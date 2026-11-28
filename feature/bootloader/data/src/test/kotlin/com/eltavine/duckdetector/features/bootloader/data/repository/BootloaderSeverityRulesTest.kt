@@ -18,6 +18,9 @@
 package com.eltavine.duckdetector.features.bootloader.data.repository
 
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssue
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssueKind
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityPolicyStatus
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingSeverity
 import org.junit.Assert.assertEquals
@@ -64,5 +67,43 @@ class BootloaderSeverityRulesTest {
                 "Attestation collection failed"
             ),
         )
+    }
+
+    @Test
+    fun `exempt legacy google factory expiry keeps trust root safe while enforced expiry is danger`() {
+        val exemptTrust = CertificateTrustResult(
+            trustRoot = TeeTrustRoot.GOOGLE,
+            chainLength = 3,
+            chainSignatureValid = true,
+            googleRootMatched = true,
+            legacyFactoryChain = true,
+            validityIssues = listOf(
+                CertificateValidityIssue(
+                    certificateIndex = 1,
+                    kind = CertificateValidityIssueKind.EXPIRED,
+                    policyStatus = CertificateValidityPolicyStatus.EXEMPT_LEGACY_FACTORY_EXPIRY,
+                    failureName = "CertificateExpiredException",
+                    summary = "Certificate 2 expired (legacy Google factory chain; trusted unless revoked).",
+                ),
+            ),
+        )
+        val enforcedTrust = exemptTrust.copy(
+            legacyFactoryChain = false,
+            rkpIndicatorsPresent = true,
+            validityIssues = listOf(
+                CertificateValidityIssue(
+                    certificateIndex = 1,
+                    kind = CertificateValidityIssueKind.EXPIRED,
+                    policyStatus = CertificateValidityPolicyStatus.ENFORCED,
+                    failureName = "CertificateExpiredException",
+                    summary = "Certificate 2 validity issue: CertificateExpiredException.",
+                ),
+            ),
+        )
+
+        assertEquals(BootloaderFindingSeverity.SAFE, BootloaderSeverityRules.trustRootSeverity(exemptTrust))
+        assertEquals(BootloaderFindingSeverity.DANGER, BootloaderSeverityRules.trustRootSeverity(enforcedTrust))
+        assertTrue(trustRootDetail(exemptTrust).contains("trusted unless revoked", ignoreCase = true))
+        assertTrue(buildChainDetail(exemptTrust).contains("trusted unless revoked", ignoreCase = true))
     }
 }

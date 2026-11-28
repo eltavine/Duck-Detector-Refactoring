@@ -26,7 +26,9 @@ internal object BootloaderSeverityRules {
     fun trustRootSeverity(trust: CertificateTrustResult): BootloaderFindingSeverity {
         return when {
             trust.chainLength == 0 -> BootloaderFindingSeverity.DANGER
-            !trust.chainSignatureValid || trust.expiredCertificates.isNotEmpty() || trust.issuerMismatches.isNotEmpty() ->
+            !trust.chainSignatureValid ||
+                trust.enforcedValidityIssues.isNotEmpty() ||
+                trust.issuerMismatches.isNotEmpty() ->
                 BootloaderFindingSeverity.DANGER
 
             trust.trustRoot == TeeTrustRoot.UNKNOWN -> BootloaderFindingSeverity.DANGER

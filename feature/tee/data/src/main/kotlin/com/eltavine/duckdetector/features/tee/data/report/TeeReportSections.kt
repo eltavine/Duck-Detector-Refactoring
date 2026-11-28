@@ -70,6 +70,7 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             chainLayoutLevel(artifacts)
         )
     )
+    certificateValidityFact(artifacts)?.let(::add)
     add(fact("RKP", rkpValue(artifacts), rkpDisplayLevel(artifacts), topic = TeeEvidenceTopic.RKP))
     if (artifacts.rkp.provisioned) {
         add(fact(
@@ -87,6 +88,31 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             TeeSignalLevel.INFO
         )
     )
+}
+
+private fun certificateValidityFact(artifacts: TeeScanArtifacts): TeeEvidenceItem? {
+    val enforced = artifacts.trust.enforcedValidityIssues
+    val exempt = artifacts.trust.exemptLegacyFactoryExpiries
+    if (enforced.isEmpty() && exempt.isEmpty()) {
+        return null
+    }
+    return if (enforced.isNotEmpty()) {
+        val parts = buildList {
+            add(enforced.joinToString(separator = " ") { it.summary })
+            if (exempt.isNotEmpty()) {
+                val slots = exempt.joinToString(separator = ", ") { "Cert ${it.certificateIndex + 1}" }
+                add("Expired legacy Google factory certificate(s) ($slots); trusted unless revoked.")
+            }
+        }
+        fact("Certificate validity", parts.joinToString(separator = " "), TeeSignalLevel.WARN)
+    } else {
+        val slots = exempt.joinToString(separator = ", ") { "Cert ${it.certificateIndex + 1}" }
+        fact(
+            "Certificate validity",
+            "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked.",
+            TeeSignalLevel.INFO,
+        )
+    }
 }
 
 private fun attestationItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = buildList {

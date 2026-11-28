@@ -83,7 +83,9 @@ internal fun buildMethods(
             },
             outcome = when {
                 trust.chainLength == 0 -> BootloaderMethodOutcome.DANGER
-                !trust.chainSignatureValid || trust.expiredCertificates.isNotEmpty() || trust.issuerMismatches.isNotEmpty() ->
+                !trust.chainSignatureValid ||
+                    trust.enforcedValidityIssues.isNotEmpty() ||
+                    trust.issuerMismatches.isNotEmpty() ->
                     BootloaderMethodOutcome.DANGER
 
                 trust.trustRoot == TeeTrustRoot.UNKNOWN -> BootloaderMethodOutcome.DANGER

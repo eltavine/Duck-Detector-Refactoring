@@ -123,8 +123,8 @@ internal fun collectPolicySoftIndicators(
         artifacts.chainStructure.issuerMismatches.forEach { mismatch ->
             add(fact("Issuer path", mismatch, TeeSignalLevel.WARN))
         }
-        artifacts.chainStructure.expiredCertificates.forEach { expired ->
-            add(fact("Certificate validity", expired, TeeSignalLevel.WARN))
+        artifacts.trust.enforcedValidityIssues.forEach { issue ->
+            add(fact("Certificate validity", issue.summary, TeeSignalLevel.WARN))
         }
         if (artifacts.chainStructure.provisioningConsistencyIssue) {
             add(

@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.certificate
 
-import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import java.security.cert.X509Certificate
 
 class ChainStructureAnalyzer {
@@ -31,11 +30,6 @@ class ChainStructureAnalyzer {
                 null
             } else {
                 "Cert ${index + 1} issuer does not match cert ${index + 2} subject."
-            }
-        }
-        val expiredCertificates = chain.mapIndexedNotNull { index, cert ->
-            runCatching { cert.checkValidity() }.exceptionOrNull()?.let { throwable ->
-                "Cert ${index + 1}: ${PlatformFailureName.of(throwable)}"
             }
         }
         val attestationIndices =
@@ -57,7 +51,6 @@ class ChainStructureAnalyzer {
             provisioningIndex = provisioningIndex,
             provisioningConsistencyIssue = provisioningConsistencyIssue,
             issuerMismatches = issuerMismatches,
-            expiredCertificates = expiredCertificates,
             detail = buildString {
                 append("len=")
                 append(chain.size)
@@ -92,6 +85,5 @@ data class ChainStructureResult(
     val provisioningIndex: Int? = null,
     val provisioningConsistencyIssue: Boolean = false,
     val issuerMismatches: List<String> = emptyList(),
-    val expiredCertificates: List<String> = emptyList(),
     val detail: String,
 )

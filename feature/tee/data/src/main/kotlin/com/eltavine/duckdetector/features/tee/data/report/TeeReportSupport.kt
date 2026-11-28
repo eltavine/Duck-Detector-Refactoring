@@ -78,7 +78,7 @@ internal fun hasLocalMassAbuseRevocation(artifacts: TeeScanArtifacts): Boolean {
 }
 
 internal fun hasLocalTrustReviewSignals(artifacts: TeeScanArtifacts): Boolean {
-    return artifacts.trust.expiredCertificates.isNotEmpty() || artifacts.trust.issuerMismatches.isNotEmpty()
+    return artifacts.trust.enforcedValidityIssues.isNotEmpty() || artifacts.trust.issuerMismatches.isNotEmpty()
 }
 
 internal fun TeeTier.displayName(): String = when (this) {

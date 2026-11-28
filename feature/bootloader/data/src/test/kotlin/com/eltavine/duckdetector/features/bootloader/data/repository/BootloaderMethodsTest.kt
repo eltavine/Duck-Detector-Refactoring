@@ -4,13 +4,18 @@ import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyProbe
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssue
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssueKind
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityPolicyStatus
 import com.eltavine.duckdetector.capability.attestation.data.PropertyReadResult
 import com.eltavine.duckdetector.capability.attestation.data.RootOfTrustSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.SystemPropertyReader
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
+import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertiesNativeSnapshot
 import com.eltavine.duckdetector.features.bootloader.data.widevine.WidevineBootloaderEvidence
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderEvidenceMode
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingSeverity
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodOutcome
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodResult
 import org.junit.Assert.assertEquals
@@ -117,6 +122,100 @@ class BootloaderMethodsTest {
                 assertEquals(BootloaderMethodOutcome.DANGER, method.outcome)
             }
         }
+    }
+
+    @Test
+    fun `certificate trust method and attestation chain finding stay clean for exempt legacy factory expiry`() {
+        val exemptTrust = CertificateTrustResult(
+            trustRoot = TeeTrustRoot.GOOGLE,
+            chainLength = 3,
+            chainSignatureValid = true,
+            googleRootMatched = true,
+            legacyFactoryChain = true,
+            validityIssues = listOf(
+                CertificateValidityIssue(
+                    certificateIndex = 1,
+                    kind = CertificateValidityIssueKind.EXPIRED,
+                    policyStatus = CertificateValidityPolicyStatus.EXEMPT_LEGACY_FACTORY_EXPIRY,
+                    failureName = "CertificateExpiredException",
+                    summary = "Certificate 2 expired (legacy Google factory chain; trusted unless revoked).",
+                ),
+            ),
+        )
+        val enforcedTrust = exemptTrust.copy(
+            legacyFactoryChain = false,
+            rkpIndicatorsPresent = true,
+            validityIssues = listOf(
+                CertificateValidityIssue(
+                    certificateIndex = 1,
+                    kind = CertificateValidityIssueKind.EXPIRED,
+                    policyStatus = CertificateValidityPolicyStatus.ENFORCED,
+                    failureName = "CertificateExpiredException",
+                    summary = "Certificate 2 validity issue: CertificateExpiredException.",
+                ),
+            ),
+        )
+
+        val exemptMethod = buildMethods(
+            evidenceMode = BootloaderEvidenceMode.ATTESTATION,
+            attestation = snapshot,
+            trust = exemptTrust,
+            bootConsistency = BootConsistencyResult(),
+            nativeSnapshot = SystemPropertiesNativeSnapshot(),
+            observedPropertyCount = 0,
+            reflectionHitCount = 0,
+            getpropHitCount = 0,
+            sourceSignals = emptyList(),
+            consistencySignals = emptyList(),
+            propertyContext = BootloaderPropertyContext.empty(),
+            widevineEvidence = WidevineBootloaderEvidence(
+                findings = emptyList(),
+                impacts = emptyList(),
+                method = BootloaderMethodResult(
+                    label = "Widevine credential",
+                    summary = "Unavailable",
+                    outcome = BootloaderMethodOutcome.SUPPORT,
+                ),
+                anomalyCount = 0,
+            ),
+        ).single { it.label == "Certificate trust" }
+
+        val enforcedMethod = buildMethods(
+            evidenceMode = BootloaderEvidenceMode.ATTESTATION,
+            attestation = snapshot,
+            trust = enforcedTrust,
+            bootConsistency = BootConsistencyResult(),
+            nativeSnapshot = SystemPropertiesNativeSnapshot(),
+            observedPropertyCount = 0,
+            reflectionHitCount = 0,
+            getpropHitCount = 0,
+            sourceSignals = emptyList(),
+            consistencySignals = emptyList(),
+            propertyContext = BootloaderPropertyContext.empty(),
+            widevineEvidence = WidevineBootloaderEvidence(
+                findings = emptyList(),
+                impacts = emptyList(),
+                method = BootloaderMethodResult(
+                    label = "Widevine credential",
+                    summary = "Unavailable",
+                    outcome = BootloaderMethodOutcome.SUPPORT,
+                ),
+                anomalyCount = 0,
+            ),
+        ).single { it.label == "Certificate trust" }
+
+        assertEquals(BootloaderMethodOutcome.CLEAN, exemptMethod.outcome)
+        assertEquals(BootloaderMethodOutcome.DANGER, enforcedMethod.outcome)
+
+        val attestedSnapshot = snapshot.copy(
+            rootOfTrust = RootOfTrustSnapshot("1122", true, "Verified", "aabb"),
+        )
+        val exemptChainFinding = buildAttestationFindings(attestedSnapshot, exemptTrust)
+            .single { it.id == "attestation_chain" }
+        val enforcedChainFinding = buildAttestationFindings(attestedSnapshot, enforcedTrust)
+            .single { it.id == "attestation_chain" }
+        assertEquals(BootloaderFindingSeverity.SAFE, exemptChainFinding.severity)
+        assertEquals(BootloaderFindingSeverity.DANGER, enforcedChainFinding.severity)
     }
 
     private fun bootMethod(

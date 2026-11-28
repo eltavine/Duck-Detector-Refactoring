@@ -25,9 +25,13 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.nio.charset.StandardCharsets
 
+public fun interface AttestationRootMatcher {
+    public fun matches(cert: X509Certificate): Boolean
+}
+
 public class GoogleAttestationRootStore(
     context: Context,
-) {
+) : AttestationRootMatcher {
 
     private val appContext = context.applicationContext
     private val certificateFactory = CertificateFactory.getInstance("X.509")
@@ -50,6 +54,8 @@ public class GoogleAttestationRootStore(
             cert.publicKey.encoded.sha256()
         }
     }
+
+    public override fun matches(cert: X509Certificate): Boolean = contains(cert)
 
     public fun contains(cert: X509Certificate): Boolean {
         val fingerprint = cert.publicKey.encoded.sha256()

@@ -19,10 +19,19 @@ package com.eltavine.duckdetector.capability.attestation.data
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.core.evidence.FailureName
+import java.security.cert.CertificateExpiredException
+import java.security.cert.CertificateNotYetValidException
 import java.security.cert.X509Certificate
+import java.util.Date
+import javax.security.auth.x500.X500Principal
+import org.bouncycastle.asn1.ASN1ObjectIdentifier
+import org.bouncycastle.asn1.x500.X500Name
+import org.bouncycastle.asn1.x500.style.BCStyle
+import org.bouncycastle.asn1.x500.style.IETFUtils
 
 public class CertificateTrustAnalyzer(
-    private val googleRoots: GoogleAttestationRootStore,
+    private val googleRoots: AttestationRootMatcher,
+    private val nowProvider: () -> Date = { Date() },
 ) {
 
     public fun inspect(chain: List<X509Certificate>): CertificateTrustResult {
@@ -32,7 +41,7 @@ public class CertificateTrustAnalyzer(
         val root = chain.last()
         val chainSignatureValid = verifyChainSignatures(chain)
         val rootFingerprint = root.publicKey.encoded.sha256()
-        val googleRootMatched = googleRoots.contains(root)
+        val googleRootMatched = googleRoots.matches(root)
         val issuerMismatches = chain.zipWithNext().mapIndexedNotNull { index, (current, next) ->
             if (current.issuerX500Principal == next.subjectX500Principal) {
                 null
@@ -40,10 +49,26 @@ public class CertificateTrustAnalyzer(
                 "Certificate ${index + 1} issuer does not match certificate ${index + 2} subject."
             }
         }
-        val expiredCertificates = chain.mapIndexedNotNull { index, cert ->
-            runCatching { cert.checkValidity() }.exceptionOrNull()?.let { throwable ->
-                "Certificate ${index + 1} validity issue: ${FailureName.of(throwable)}."
-            }
+        val rkpIndicatorsPresent = hasRkpIndicators(chain)
+        // Per Android Key Attestation guidance (security-key-attestation#expired_factory_keys) and
+        // Google's android/keyattestation KeyAttestationCertPathValidator, factory-provisioned
+        // chains terminating at Google's legacy RSA root (SERIALNUMBER=f92009e853b6b045) remain
+        // trustworthy past expiry unless revoked on CRL, whereas RKP chains must strictly enforce
+        // validity periods—even historical RKP chains anchored under the same RSA root via Droid CA2.
+        val legacyFactoryChain = chain.size >= MIN_ATTESTATION_CHAIN_LENGTH &&
+            googleRootMatched &&
+            chainSignatureValid &&
+            issuerMismatches.isEmpty() &&
+            !rkpIndicatorsPresent &&
+            isLegacyGoogleFactoryRoot(root)
+        val now = nowProvider()
+        val validityIssues = chain.mapIndexedNotNull { index, cert ->
+            inspectCertificateValidity(
+                index = index,
+                cert = cert,
+                now = now,
+                legacyFactoryChain = legacyFactoryChain,
+            )
         }
         val trustRoot = when {
             googleRootMatched -> TeeTrustRoot.GOOGLE
@@ -57,7 +82,49 @@ public class CertificateTrustAnalyzer(
             rootFingerprint = rootFingerprint,
             googleRootMatched = googleRootMatched,
             issuerMismatches = issuerMismatches,
-            expiredCertificates = expiredCertificates,
+            validityIssues = validityIssues,
+            legacyFactoryChain = legacyFactoryChain,
+            rkpIndicatorsPresent = rkpIndicatorsPresent,
+        )
+    }
+
+    private fun inspectCertificateValidity(
+        index: Int,
+        cert: X509Certificate,
+        now: Date,
+        legacyFactoryChain: Boolean,
+    ): CertificateValidityIssue? {
+        val throwable = runCatching { cert.checkValidity(now) }.exceptionOrNull() ?: return null
+        val kind = when (throwable) {
+            is CertificateExpiredException -> CertificateValidityIssueKind.EXPIRED
+            is CertificateNotYetValidException -> CertificateValidityIssueKind.NOT_YET_VALID
+            else -> CertificateValidityIssueKind.OTHER
+        }
+        // Only non-leaf expiration (index > 0) is part of immutable factory keybox provisioning.
+        // Leaf certificates are freshly generated during the scan, and CertificateNotYetValidException
+        // is never exempted by Google's verifier.
+        val policyStatus = if (
+            legacyFactoryChain &&
+            index > 0 &&
+            kind == CertificateValidityIssueKind.EXPIRED
+        ) {
+            CertificateValidityPolicyStatus.EXEMPT_LEGACY_FACTORY_EXPIRY
+        } else {
+            CertificateValidityPolicyStatus.ENFORCED
+        }
+        val failureName = FailureName.of(throwable)
+        val summary = when (policyStatus) {
+            CertificateValidityPolicyStatus.EXEMPT_LEGACY_FACTORY_EXPIRY ->
+                "Certificate ${index + 1} expired (legacy Google factory chain; trusted unless revoked)."
+            CertificateValidityPolicyStatus.ENFORCED ->
+                "Certificate ${index + 1} validity issue: $failureName."
+        }
+        return CertificateValidityIssue(
+            certificateIndex = index,
+            kind = kind,
+            policyStatus = policyStatus,
+            failureName = failureName,
+            summary = summary,
         )
     }
 
@@ -68,6 +135,48 @@ public class CertificateTrustAnalyzer(
             }
             chain.last().verify(chain.last().publicKey)
         }.isSuccess
+    }
+
+    private fun hasRkpIndicators(chain: List<X509Certificate>): Boolean {
+        if (chain.any { it.getExtensionValue(PROVISIONING_INFO_OID) != null }) {
+            return true
+        }
+        if (chain.drop(1).any(::isGoogleRkpIntermediate)) {
+            return true
+        }
+        return isGoogleRkpRoot(chain.last())
+    }
+
+    private fun isLegacyGoogleFactoryRoot(cert: X509Certificate): Boolean {
+        return extractRdnValues(cert.subjectX500Principal, BCStyle.SERIALNUMBER).any { serial ->
+            serial.equals(LEGACY_GOOGLE_FACTORY_ROOT_SERIAL, ignoreCase = true)
+        }
+    }
+
+    private fun isGoogleRkpIntermediate(cert: X509Certificate): Boolean {
+        val commonNames = extractRdnValues(cert.subjectX500Principal, BCStyle.CN)
+        val organizations = extractRdnValues(cert.subjectX500Principal, BCStyle.O)
+        return commonNames.any { it.startsWith(GOOGLE_RKP_INTERMEDIATE_CN_PREFIX, ignoreCase = true) } &&
+            organizations.any { it.equals(GOOGLE_ORGANIZATION, ignoreCase = true) }
+    }
+
+    private fun isGoogleRkpRoot(cert: X509Certificate): Boolean {
+        val commonNames = extractRdnValues(cert.subjectX500Principal, BCStyle.CN)
+        val organizations = extractRdnValues(cert.subjectX500Principal, BCStyle.O)
+        return commonNames.any { it.equals(GOOGLE_RKP_ROOT_CN, ignoreCase = true) } &&
+            organizations.any { it.equals(GOOGLE_ORGANIZATION, ignoreCase = true) }
+    }
+
+    private fun extractRdnValues(
+        principal: X500Principal,
+        oid: ASN1ObjectIdentifier,
+    ): List<String> {
+        return runCatching {
+            val x500Name = X500Name.getInstance(principal.encoded)
+            x500Name.getRDNs(oid).flatMap { rdn ->
+                rdn.typesAndValues.map { attr -> IETFUtils.valueToString(attr.value) }
+            }
+        }.getOrDefault(emptyList())
     }
 
     private fun looksLikeAospAttestationCert(cert: X509Certificate): Boolean {
@@ -88,6 +197,12 @@ public class CertificateTrustAnalyzer(
     }
 
     public companion object {
+        private const val MIN_ATTESTATION_CHAIN_LENGTH = 3
+        private const val PROVISIONING_INFO_OID = "1.3.6.1.4.1.11129.2.1.30"
+        private const val LEGACY_GOOGLE_FACTORY_ROOT_SERIAL = "f92009e853b6b045"
+        private const val GOOGLE_ORGANIZATION = "Google LLC"
+        private const val GOOGLE_RKP_INTERMEDIATE_CN_PREFIX = "Droid CA"
+        private const val GOOGLE_RKP_ROOT_CN = "Key Attestation CA1"
         private val AOSP_PATTERNS = listOf(
             "Android Keystore Software Attestation",
             "Software Attestation",
@@ -96,6 +211,25 @@ public class CertificateTrustAnalyzer(
     }
 }
 
+public enum class CertificateValidityIssueKind {
+    EXPIRED,
+    NOT_YET_VALID,
+    OTHER,
+}
+
+public enum class CertificateValidityPolicyStatus {
+    ENFORCED,
+    EXEMPT_LEGACY_FACTORY_EXPIRY,
+}
+
+public data class CertificateValidityIssue(
+    val certificateIndex: Int,
+    val kind: CertificateValidityIssueKind,
+    val policyStatus: CertificateValidityPolicyStatus,
+    val failureName: String,
+    val summary: String,
+)
+
 public data class CertificateTrustResult(
     val trustRoot: TeeTrustRoot = TeeTrustRoot.UNKNOWN,
     val chainLength: Int = 0,
@@ -103,5 +237,15 @@ public data class CertificateTrustResult(
     val rootFingerprint: String? = null,
     val googleRootMatched: Boolean = false,
     val issuerMismatches: List<String> = emptyList(),
-    val expiredCertificates: List<String> = emptyList(),
-)
+    val validityIssues: List<CertificateValidityIssue> = emptyList(),
+    val legacyFactoryChain: Boolean = false,
+    val rkpIndicatorsPresent: Boolean = false,
+) {
+    public val enforcedValidityIssues: List<CertificateValidityIssue>
+        get() = validityIssues.filter { it.policyStatus == CertificateValidityPolicyStatus.ENFORCED }
+
+    public val exemptLegacyFactoryExpiries: List<CertificateValidityIssue>
+        get() = validityIssues.filter {
+            it.policyStatus == CertificateValidityPolicyStatus.EXEMPT_LEGACY_FACTORY_EXPIRY
+        }
+}

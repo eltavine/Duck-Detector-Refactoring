@@ -81,7 +81,7 @@ internal fun buildAttestationFindings(
                 group = BootloaderFindingGroup.ATTESTATION,
                 severity = when {
                     !trust.chainSignatureValid -> BootloaderFindingSeverity.DANGER
-                    trust.expiredCertificates.isNotEmpty() || trust.issuerMismatches.isNotEmpty() ->
+                    trust.enforcedValidityIssues.isNotEmpty() || trust.issuerMismatches.isNotEmpty() ->
                         BootloaderFindingSeverity.DANGER
 
                     else -> BootloaderFindingSeverity.SAFE
@@ -171,9 +171,9 @@ internal fun trustRootDetail(trust: CertificateTrustResult): String {
             appendLine()
             append(trust.issuerMismatches.joinToString(separator = "\n"))
         }
-        if (trust.expiredCertificates.isNotEmpty()) {
+        if (trust.validityIssues.isNotEmpty()) {
             appendLine()
-            append(trust.expiredCertificates.joinToString(separator = "\n"))
+            append(trust.validityIssues.joinToString(separator = "\n") { it.summary })
         }
     }
 }
@@ -188,9 +188,9 @@ internal fun buildChainDetail(trust: CertificateTrustResult): String {
             appendLine()
             append(trust.issuerMismatches.joinToString(separator = "\n"))
         }
-        if (trust.expiredCertificates.isNotEmpty()) {
+        if (trust.validityIssues.isNotEmpty()) {
             appendLine()
-            append(trust.expiredCertificates.joinToString(separator = "\n"))
+            append(trust.validityIssues.joinToString(separator = "\n") { it.summary })
         }
     }
 }
