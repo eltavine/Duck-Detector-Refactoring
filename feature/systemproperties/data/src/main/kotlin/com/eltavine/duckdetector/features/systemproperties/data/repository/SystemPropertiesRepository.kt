@@ -35,6 +35,7 @@ class SystemPropertiesRepository(
     private val consistencyUtils: SystemPropertyConsistencyUtils = SystemPropertyConsistencyUtils(),
 ) : DetectorScanner<SystemPropertiesReport> {
     private val propertyAreaMtimeProbe = PropertyAreaMtimeProbe()
+    private val buildPropertyConsistencyProbe by lazy { BuildPropertyConsistencyProbe() }
 
     override suspend fun scan(): SystemPropertiesReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
@@ -45,7 +46,8 @@ class SystemPropertiesRepository(
 
     private fun scanInternal(): SystemPropertiesReport {
         val trackedProperties =
-            (SystemPropertiesCatalog.rules.map { it.property } + SystemPropertiesCatalog.infoProperties)
+            (SystemPropertiesCatalog.rules.map { it.property } + SystemPropertiesCatalog.infoProperties +
+                buildPropertyConsistencyProbe.propertyNames)
                 .distinct()
         val nativeSnapshot = readUtils.collectNativeSnapshot(trackedProperties)
         val propertyCache = linkedMapOf<String, MultiSourcePropertyRead>()
@@ -90,16 +92,19 @@ class SystemPropertiesRepository(
         val consistencySignals = consistencyUtils.buildConsistencySignals(
             readsByProperty = propertyCache,
             nativeSnapshot = nativeSnapshot,
+            includeFrameworkFields = false,
         )
         val propAreaSignals = buildPropAreaSignals(nativeSnapshot)
         val rawPropertySignals = buildRawPropertySignals(nativeSnapshot)
+        val buildPropertyConsistency = buildPropertyConsistencyProbe.inspect(nativeSnapshot)
 
         val propertySignals =
             ruleSignals +
                     buildSignals +
                     sourceSignals +
                     consistencySignals +
-                    rawPropertySignals
+                    rawPropertySignals +
+                    buildPropertyConsistency.signals
         if (
             propertySignals.isEmpty() &&
             propAreaSignals.isEmpty() &&
@@ -156,9 +161,10 @@ class SystemPropertiesRepository(
                 propAreaAvailable = nativeSnapshot.propAreaAvailable,
                 propAreaContextCount = nativeSnapshot.propAreaContextCount,
                 propAreaHoleCount = nativeSnapshot.propAreaHoleCount,
-            ) + buildRawPropertyMethod(nativeSnapshot),
+            ) + buildRawPropertyMethod(nativeSnapshot) + buildPropertyConsistency.method,
             propertyAreaMtimes = propertyAreaMtimeProbe.read(),
             mappedPropertyValuesAvailable = nativeSnapshot.rawPropertyReads.isNotEmpty(),
+            buildPropertyConsistencyAvailable = buildPropertyConsistency.complete,
         )
     }
 

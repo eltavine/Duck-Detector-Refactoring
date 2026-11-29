@@ -85,7 +85,7 @@ internal fun buildImpactItems(report: SystemPropertiesReport): List<SystemProper
                 add(
                     if (report.hasReducedCoverage()) {
                         SystemPropertiesImpactItemModel(
-                            text = "Observed properties matched conservative expectations, but some property memory checks were unavailable.",
+                            text = "Observed properties matched conservative expectations, but some property checks were incomplete.",
                             status = DetectorStatus.info(InfoKind.SUPPORT),
                         )
                     } else {

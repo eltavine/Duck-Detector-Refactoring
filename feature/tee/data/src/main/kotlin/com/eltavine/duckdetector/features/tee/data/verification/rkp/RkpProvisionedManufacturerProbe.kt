@@ -19,10 +19,10 @@ package com.eltavine.duckdetector.features.tee.data.verification.rkp
 
 import android.os.Build
 import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
+import com.eltavine.duckdetector.capability.systemproperties.data.readBuildManufacturerForAttestation
 import com.eltavine.duckdetector.core.platform.HiddenSystemProperties
 import com.eltavine.duckdetector.features.tee.domain.TeeRkpState
 import java.util.Locale
-import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /**
  * RKP 链的 ProvisioningInfo 扩展（OID 1.3.6.1.4.1.11129.2.1.30）里 map[3] 是 RKP 服务器签发的厂商信息
@@ -66,15 +66,6 @@ class RkpProvisionedManufacturerProbe(
     private companion object {
         const val PRODUCT_MANUFACTURER_PROPERTY = "ro.product.manufacturer"
     }
-}
-
-/** Reads the hidden @TestApi field without adding process-wide hidden API exemptions. */
-internal fun readBuildManufacturerForAttestation(): Result<String?> = runCatching {
-    val field = HiddenApiBypass.getStaticFields(Build::class.java)
-        .firstOrNull { it.name == "MANUFACTURER_FOR_ATTESTATION" }
-        ?: return@runCatching null
-    field.isAccessible = true
-    field.get(null) as? String
 }
 
 private fun isUsefulManufacturer(value: String?): Boolean =

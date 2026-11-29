@@ -71,7 +71,7 @@ internal fun buildSummary(report: SystemPropertiesReport): String {
                 "Cross-source drift, cross-property drift, or raw property-area residue suggests a review-worthy build or boot context, even if not every warning means active compromise."
 
             report.hasReducedCoverage() ->
-                "No risky property or coherence drift surfaced from available probes, but some property memory checks were unavailable."
+                "No risky property or coherence drift surfaced from available probes, but some property checks were incomplete."
 
             else ->
                 "Key properties, framework constants, native libc reads, mapped property values, raw boot parameters, and property-area layout stayed aligned."

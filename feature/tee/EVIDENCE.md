@@ -39,6 +39,8 @@ The TEE detector asks whether this device's hardware-backed keystore behaves lik
 - Result states: all available values agree, at least one pair differs, partial comparison, no pair available.
 - Interpretation: report which pair differs and the original values. A match is not proof that any source is genuine.
 
+The hidden Build field reader is shared through the systemproperties capability. Build/libc/mapped property consistency is evaluated separately by [System Properties](../systemproperties/EVIDENCE.md#build-libc-and-mapped-property-consistency); this RKP check retains the four certificate-related sources above.
+
 ### RKP provisioning build metadata
 
 - Observable signal: CBOR key 5 in the provisioning information extension, OID `1.3.6.1.4.1.11129.2.1.30`, displayed in the RKP build metadata row with its original nested keys and values.

@@ -17,6 +17,17 @@ The system properties capability reads Android property-service values through s
 - Result states: consistent, mismatch, unreadable.
 - Interpretation: Consumers apply scoped rules; JVM disagreement alone cannot establish an Android property hook. The Network Risk consumer compares only the AOSP-synchronized HTTP proxy endpoint and treats differences as inconclusive INFO.
 
+### Selected Build fields
+
+- Observable signal: current values of selected static fields in `Build` and `Build.VERSION`, including hidden attestation fields.
+- Producing subsystem: Android framework initialization of the two classes.
+- Mechanism: `readBuildFields` enumerates static fields through HiddenApiBypass and reads only requested names, without process-wide hidden API exemptions. Missing map entries mean absent fields after successful enumeration. Enumeration or field-read failures remain failed results. Scalar values preserve their text, arrays preserve element order, and string sets are sorted. The `readBuildManufacturerForAttestation` wrapper preserves the existing TEE contract of success-null for an absent field.
+- References: AOSP [Android 17 Build fields, lines 66-361](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/os/Build.java#66), [VERSION fields, lines 372-583](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/os/Build.java#372), [attestation selection, lines 1976-1980](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/os/Build.java#1976), and [Android 14 r1 selection, lines 1554-1558](https://android.googlesource.com/platform/frameworks/base/+/android-14.0.0_r1/core/java/android/os/Build.java#1554).
+- Applicability: field availability differs by release and OEM. Enumeration records actual presence rather than assuming all catalog fields exist. System Properties owns property mappings and version-sensitive conversions; TEE consumes only the attestation manufacturer wrapper.
+- Visibility limits: these fields are cached Java state and can change independently of native properties. Read failures are not silently replaced by another field. The reader neither selects property fallbacks nor assigns a verdict.
+- Result states: field value, absent field, failed lookup or unsupported value type.
+- Interpretation: consumers own consistency rules; readable Build fields are not trusted factory identity.
+
 ### Raw boot parameters and property areas
 
 - Observable signal: androidboot.* values in /proc/cmdline and /proc/bootconfig, read-only property handles, and holes in /dev/__properties__.

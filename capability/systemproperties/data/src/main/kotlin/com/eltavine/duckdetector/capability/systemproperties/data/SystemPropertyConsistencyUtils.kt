@@ -73,10 +73,11 @@ public class SystemPropertyConsistencyUtils {
     public fun buildConsistencySignals(
         readsByProperty: Map<String, MultiSourcePropertyRead>,
         nativeSnapshot: SystemPropertiesNativeSnapshot,
+        includeFrameworkFields: Boolean = true,
     ): List<SystemPropertySignal> {
         return buildList {
             addAll(buildRawBootSignals(readsByProperty, nativeSnapshot))
-            addAll(buildFrameworkConsistencySignals(readsByProperty))
+            if (includeFrameworkFields) addAll(buildFrameworkConsistencySignals(readsByProperty))
             addAll(buildBuildFingerprintTailSignals(readsByProperty))
             buildVerifiedBootLockSignal(readsByProperty)?.let(::add)
             buildUserBuildDebugSignal(readsByProperty)?.let(::add)

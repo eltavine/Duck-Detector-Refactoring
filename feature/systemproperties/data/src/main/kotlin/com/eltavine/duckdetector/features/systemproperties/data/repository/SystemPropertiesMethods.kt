@@ -141,7 +141,7 @@ internal fun buildMethods(
                 consistencySignals.isNotEmpty() -> SystemPropertiesMethodOutcome.WARNING
                 else -> SystemPropertiesMethodOutcome.CLEAN
             },
-            detail = "Framework-vs-property, fingerprint-tail, raw-boot, and lock-state coherence checks.",
+            detail = "Fingerprint-tail, raw-boot, and lock-state coherence checks.",
         ),
         buildPropAreaMethod(
             propAreaAvailable = propAreaAvailable,

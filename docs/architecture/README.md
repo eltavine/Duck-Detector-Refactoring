@@ -54,7 +54,7 @@ Arrows point from a module to the modules it may depend on. Feature units never 
 | `helperprocess` | Isolated and helper process services, remote snapshots, dex path, UID identity and supplementary groups | lsposed, mount, nativeroot, virtualization |
 | `packageinventory` | Installed package inventory and visibility checks | customrom, dangerousapps, lsposed, nativeroot, virtualization |
 | `selinuxpolicy` | SELinux context validity carriers, proc attr and policyload seqno probes, dirty policy preload queries, bounded SID-table registration, controlled context-write and AVC lookup-count observations | lsposed, selinux |
-| `systemproperties` | Multi-source system property reads, native property snapshots, independent mapped context-table and trie value reads, and the native parser of bionic's property areas | adbruntime, bootloader, systemproperties; customrom's native unit uses the property area parser |
+| `systemproperties` | Multi-source system property reads, selected Build field reads, native property snapshots, independent mapped context-table and trie value reads, and the native parser of bionic's property areas | adbruntime, bootloader, systemproperties, tee; customrom's native unit uses the property area parser |
 
 The selinuxpolicy context-write probe owns a dedicated JNI entry, IO adapter and fixed child
 report. It uses the existing disposable-child runner without sharing mutable state with SID-table

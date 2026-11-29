@@ -34,5 +34,5 @@ fun SystemPropertiesReport.toDetectorStatus(): DetectorStatus {
 }
 
 fun SystemPropertiesReport.hasReducedCoverage(): Boolean {
-    return !propAreaAvailable || mappedPropertyValuesAvailable == false
+    return !propAreaAvailable || mappedPropertyValuesAvailable == false || buildPropertyConsistencyAvailable == false
 }
