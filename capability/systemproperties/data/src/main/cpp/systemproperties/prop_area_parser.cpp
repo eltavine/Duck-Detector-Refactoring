@@ -56,17 +56,21 @@ namespace systemproperties {
         if (!mark_range(0, sizeof(DiskPropTrieNode))) {
             return false;
         }
-        if (mark_dirty_backup_ &&
-            !mark_range(static_cast<uint32_t>(sizeof(DiskPropTrieNode)),
-                        kDirtyBackupAreaSize)) {
-            return false;
-        }
-
         visit_property_ = visit_property ? &visit_property : nullptr;
         const bool walked = visit_root(root);
         visit_property_ = nullptr;
         if (!walked) {
             return false;
+        }
+
+        // Android 10 starts live objects here, Android 11 adds a dirty value backup
+        // Mark it only after the walk shows that no live object uses this range
+        const size_t backup_start = sizeof(DiskPropTrieNode);
+        const size_t backup_end = backup_start + kDirtyBackupAreaSize;
+        if (mark_dirty_backup_ && bytes_used_ >= backup_end &&
+            std::all_of(occupied_.begin() + backup_start, occupied_.begin() + backup_end,
+                        [](uint8_t occupied) { return occupied == 0; })) {
+            mark_range(static_cast<uint32_t>(backup_start), kDirtyBackupAreaSize);
         }
 
         return collect_holes(holes);

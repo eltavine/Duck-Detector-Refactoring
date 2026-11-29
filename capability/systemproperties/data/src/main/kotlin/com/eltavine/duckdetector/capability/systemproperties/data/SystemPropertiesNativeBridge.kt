@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.capability.systemproperties.data
 
 import com.eltavine.duckdetector.capability.systemproperties.domain.PropAreaFinding
+import com.eltavine.duckdetector.capability.systemproperties.domain.PropAreaValueRead
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertiesNativeSnapshot
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
@@ -63,9 +64,13 @@ public class SystemPropertiesNativeBridge(
         val propAreaFindings = mutableListOf<PropAreaFinding>()
         var readOnlyPropertyHandleAvailable = false
         var readOnlyPropertyHandleCheckedCount = 0
+        var rawPropertyAreaCount = 0
+        val rawPropertyContexts = linkedMapOf<String, Triple<String, Boolean, String>>()
+        val rawPropertyValues = mutableMapOf<String, String>()
+        val rawPropertyLibcValues = mutableMapOf<String, String>()
 
         raw.lineSequence()
-            .map { it.trim() }
+            .map { it.trimEnd('\r') }
             .filter { it.isNotEmpty() && it.contains('=') }
             .forEach { line ->
                 val key = line.substringBefore('=')
@@ -100,6 +105,25 @@ public class SystemPropertiesNativeBridge(
                     "PROP_AREA_HOLES" -> propAreaHoleCount = value.toIntOrNull() ?: 0
                     "RO_HANDLE_AVAILABLE" -> readOnlyPropertyHandleAvailable = NativePayloadCodec.decodeFlag(value)
                     "RO_HANDLE_CHECKED" -> readOnlyPropertyHandleCheckedCount = value.toIntOrNull() ?: 0
+                    "PROP_AREA_READ_CONTEXTS" -> rawPropertyAreaCount = value.toIntOrNull()?.coerceAtLeast(0) ?: 0
+                    "PROP_AREA_READ" -> {
+                        val parts = value.split('\t', limit = 4)
+                        if (parts.size >= 3 && parts[0].isNotBlank() && parts[1].isNotBlank() &&
+                            parts[2] in setOf("0", "1") &&
+                            (parts.size == 3 || parts[3].isNotBlank())) {
+                            rawPropertyContexts[parts[0].decodeValue()] = Triple(
+                                parts[1].decodeValue(), NativePayloadCodec.decodeFlag(parts[2]),
+                                parts.getOrElse(3) { parts[0] }.decodeValue(),
+                            )
+                        }
+                    }
+                    "PROP_AREA_VALUE", "PROP_AREA_LIBC_VALUE" -> {
+                        val parts = value.split('\t', limit = 2)
+                        if (parts.size == 2 && parts[0].isNotBlank()) {
+                            val values = if (key == "PROP_AREA_VALUE") rawPropertyValues else rawPropertyLibcValues
+                            values[parts[0].decodeValue()] = parts[1].decodeValue()
+                        }
+                    }
                     "PROP_AREA_FINDING" -> {
                         val parts = value.split('|', limit = 3)
                         val holeCount = parts.getOrNull(1)?.toIntOrNull()
@@ -129,6 +153,17 @@ public class SystemPropertiesNativeBridge(
             propAreaFindings = propAreaFindings,
             readOnlyPropertyHandleAvailable = readOnlyPropertyHandleAvailable,
             readOnlyPropertyHandleCheckedCount = readOnlyPropertyHandleCheckedCount,
+            rawPropertyAreaCount = rawPropertyAreaCount,
+            rawPropertyReads = rawPropertyContexts.mapNotNull { (property, metadata) ->
+                val (context, libcFound, areaProperty) = metadata
+                val areaValue = rawPropertyValues[property] ?: return@mapNotNull null
+                val libcValue = if (libcFound) {
+                    rawPropertyLibcValues[property] ?: return@mapNotNull null
+                } else {
+                    null
+                }
+                PropAreaValueRead(property, context, areaValue, libcValue, areaProperty)
+            },
         )
     }
 

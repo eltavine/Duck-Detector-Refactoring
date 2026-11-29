@@ -83,8 +83,7 @@ namespace systemproperties {
         const auto *header = reinterpret_cast<const DiskPropAreaHeader *>(mapping);
         const size_t data_size =
                 static_cast<size_t>(stat_buffer.st_size) - sizeof(DiskPropAreaHeader);
-        const size_t minimum_bytes_used = sizeof(DiskPropTrieNode) +
-                                          (mark_dirty_backup ? kDirtyBackupAreaSize : 0);
+        const size_t minimum_bytes_used = sizeof(DiskPropTrieNode);
         if (header->magic != kPropAreaMagic ||
             header->version != kPropAreaVersion ||
             header->bytes_used > data_size ||

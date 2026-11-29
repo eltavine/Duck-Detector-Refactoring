@@ -72,4 +72,8 @@ namespace systemproperties {
         char name[0];
     };
 
+    static_assert(sizeof(DiskPropAreaHeader) == 128);
+    static_assert(sizeof(DiskPropTrieNode) == 20);
+    static_assert(sizeof(DiskPropInfo) == 96);
+
 }  // namespace systemproperties

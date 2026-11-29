@@ -86,7 +86,7 @@ internal val detectorCopyImpactDetailResources = mapOf(
     "No Play Integrity Fix residue surfaced from Java-side checks, but native libc and maps coverage was unavailable." to R.string.detector_copy_detail_impact_pif_native_unavailable,
     "No suspicious naming, boot parameter, or behavior signal surfaced." to R.string.detector_copy_detail_impact_kernel_no_suspicious_signals,
     "Observed key properties matched conservative production expectations across multiple read paths." to R.string.detector_copy_detail_impact_systemproperties_multiple_paths_aligned,
-    "Observed properties matched conservative expectations, but raw property-area layout coverage was unavailable." to R.string.detector_copy_detail_impact_systemproperties_layout_unavailable,
+    "Observed properties matched conservative expectations, but some property memory checks were unavailable." to R.string.detector_copy_detail_impact_systemproperties_layout_unavailable,
     "Open detector cards below to review detailed local evidence and secondary checks." to R.string.detector_copy_detail_impact_dashboard_open_cards,
     "Persisted spoof properties are relatively strong evidence because they survive process restarts and are readable from multiple layers." to R.string.detector_copy_detail_impact_pif_persisted_properties,
     "Play Integrity, banking apps, or DRM-sensitive apps may react differently on such kernels." to R.string.detector_copy_detail_impact_kernel_play_integrity_impact,

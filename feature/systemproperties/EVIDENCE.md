@@ -39,6 +39,17 @@ The System Properties detector asks whether security-relevant properties describ
 - Result states: mismatch, hole found, consistent, unavailable.
 - Interpretation: holes and raw-versus-runtime mismatches are danger or warning by rule.
 
+### Mapped property values versus libc
+
+- Observable signal: a stable mapped property value differs exactly from two matching libc reads, including a property present in the mapped area but absent from both libc lookups.
+- Producing subsystem: bionic's process-local property lookup and the readable property-area files supplied by init.
+- Mechanism: consume paired reads from the systemproperties capability. Compare each mapped value only with the paired libc value for the same requested property; do not normalize case or whitespace, and do not replace these samples with an earlier multi-source snapshot. Android appcompat's selected name is retained in the evidence detail.
+- References: [capability collection and release-specific bionic sources](../../capability/systemproperties/EVIDENCE.md#independently-mapped-property-values); AOSP frameworks/base [Build.MANUFACTURER_FOR_ATTESTATION, android-17.0.0_r1 lines 128-129](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/os/Build.java#128) and [getVendorDeviceIdProperty, lines 1976-1980](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/os/Build.java#1976).
+- Applicability: uses the security-rule and informational property catalog, including `ro.product.manufacturer_for_attestation` and its `ro.product.vendor.manufacturer` fallback. Each manufacturer property is compared with its own libc value; they need not equal each other or `ro.product.manufacturer`. This checks software property consistency, not the RKP certificate or hardware attestation result. Android 10-17 source compatibility and appcompat handling are recorded by the capability; runtime validation is pending.
+- Visibility limits: only completed stable pairs are judged. Unreadable areas, missing mapped properties and changing samples do not become suspicious findings. Matching visible pairs do not exclude spoofing that changes both sources or hides itself from file access.
+- Result states: DANGER for any completed mismatch, CLEAN for one or more completed comparisons with no mismatch, SUPPORT/unavailable for zero completed comparisons. The report uses a typed availability field so zero comparisons reduce coverage even when the separate hole scan succeeds.
+- Interpretation: a mismatch is evidence that the two property views disagree, not attribution to Device Faker or another specific module. Existing property rules, hole scoring and unscored mtime diagnostics retain their meanings.
+
 ### Property area modification times
 
 - Research attribution: [SakanyaNotBot's work](https://github.com/SakanyaNotBot) is credited as the research source for the property-area modification-time observation/method that motivated this diagnostic. The attribution is recorded in [PR #364's clarification](https://github.com/eltavine/Duck-Detector-Refactoring/pull/364#issuecomment-6096044000).

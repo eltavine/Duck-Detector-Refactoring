@@ -255,6 +255,8 @@ internal fun SystemPropertiesRepository.friendlyInfoLabel(
         "ro.product.brand" -> "Brand"
         "ro.product.device" -> "Device codename"
         "ro.product.manufacturer" -> "Manufacturer"
+        "ro.product.manufacturer_for_attestation" -> "Manufacturer for attestation"
+        "ro.product.vendor.manufacturer" -> "Vendor manufacturer"
         "ro.hardware" -> "Hardware"
         "ro.boot.vbmeta.hash_alg" -> "VBMeta hash algorithm"
         "ro.boot.vbmeta.size" -> "VBMeta size"

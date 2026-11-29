@@ -544,7 +544,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">交叉驗證矛盾表示不同系統層對同一開機或建置狀態給出不同結果，其證據強度高於單一可疑值。</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">/dev/__properties__ 中的原始空洞殘留表示屬性儲存配置不再符合正常的僅附加配置模式。</string>
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">不同屬性 API 傳回了不同的值。這可能表示存在基於 Hook 的偽裝、轉換問題或框架與原生層之間的差異。</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">觀察到的屬性符合保守預期，但無法檢查原始屬性區域配置。</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">觀察到的屬性符合保守預期，但部分屬性記憶體檢查無法使用。</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">多個讀取路徑觀察到的關鍵屬性皆符合保守的正式環境預期。</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">系統屬性仍然是軟體可讀取的值，因此即使結果一致，也應結合核心、SU、TEE 和套件層級的訊號進行判斷。</string>
     <string name="detector_copy_detail_impact_bootloader_gathering">正在收集 Attestation、Verified Boot 和屬性一致性證據。</string>
@@ -811,10 +811,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">檔案與背景服務探針未發現異常，但 JNI 支援的 /proc 程序列舉無法使用。</string>
     <string name="detector_copy_card_sysprops_scanning">正在檢查屬性、開機狀態與資料來源</string>
     <string name="detector_copy_card_sysprops_failed">系統屬性掃描在收集證據前失敗。</string>
-    <string name="detector_copy_card_sysprops_detection">屬性值、原始開機資訊矛盾、來源間偏差、交叉檢查偏差或原始屬性區域殘留，可能代表建置狀態不安全、存在偽裝風險或開機上下文已遭修改。</string>
+    <string name="detector_copy_card_sysprops_detection">屬性值、原始開機資訊矛盾、來源間偏差、交叉檢查偏差或屬性記憶體不一致，可能代表建置狀態不安全、存在偽裝風險或開機上下文已遭修改。</string>
     <string name="detector_copy_card_sysprops_review">來源間偏差、屬性間偏差或原始屬性區域殘留，代表建置或開機上下文值得複核；但並非每項警告都表示正在遭受入侵。</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">現有探針未發現危險屬性或一致性偏差，但原始屬性區域配置的偵測涵蓋範圍無法使用。</string>
-    <string name="detector_copy_card_sysprops_clean">關鍵屬性、框架常數、原生 libc 讀取結果、原始開機參數與屬性區域配置維持一致。</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">現有探針未發現危險屬性或一致性偏差，但部分屬性記憶體檢查無法使用。</string>
+    <string name="detector_copy_card_sysprops_clean">關鍵屬性、框架常數、原生 libc 讀取結果、映射的屬性值、原始開機參數與屬性區域配置維持一致。</string>
     <string name="detector_copy_card_virtualization_scanning">正在掃描虛擬化與指令轉換狀態</string>
     <string name="detector_copy_card_virtualization_failed">虛擬化掃描在收集證據前失敗。</string>
     <string name="detector_copy_card_virtualization_direct">目前應用程式上下文中存在與模擬器、AVF Guest、裝置節點、類別路徑、UID 或執行階段服務相關的直接證據。</string>

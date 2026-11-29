@@ -92,12 +92,14 @@ class SystemPropertiesRepository(
             nativeSnapshot = nativeSnapshot,
         )
         val propAreaSignals = buildPropAreaSignals(nativeSnapshot)
+        val rawPropertySignals = buildRawPropertySignals(nativeSnapshot)
 
         val propertySignals =
             ruleSignals +
                     buildSignals +
                     sourceSignals +
-                    consistencySignals
+                    consistencySignals +
+                    rawPropertySignals
         if (
             propertySignals.isEmpty() &&
             propAreaSignals.isEmpty() &&
@@ -154,8 +156,9 @@ class SystemPropertiesRepository(
                 propAreaAvailable = nativeSnapshot.propAreaAvailable,
                 propAreaContextCount = nativeSnapshot.propAreaContextCount,
                 propAreaHoleCount = nativeSnapshot.propAreaHoleCount,
-            ),
+            ) + buildRawPropertyMethod(nativeSnapshot),
             propertyAreaMtimes = propertyAreaMtimeProbe.read(),
+            mappedPropertyValuesAvailable = nativeSnapshot.rawPropertyReads.isNotEmpty(),
         )
     }
 

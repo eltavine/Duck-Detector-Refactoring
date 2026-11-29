@@ -535,7 +535,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">Cross-check contradictions mean different system layers disagree about the same boot or build state, which is stronger than a single suspicious value.</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">Raw /dev/__properties__ hole residue means the property storage layout no longer matches a normal append-only allocation pattern.</string>
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">Different property APIs returned different values. That can indicate hook-based spoofing, translation issues, or framework/native drift.</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">Observed properties matched conservative expectations, but raw property-area layout coverage was unavailable.</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">Observed properties matched conservative expectations, but some property memory checks were unavailable.</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">Observed key properties matched conservative production expectations across multiple read paths.</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">System properties are still software-readable values, so even aligned results should be combined with kernel, SU, TEE, and package-level signals.</string>
     <string name="detector_copy_detail_impact_bootloader_gathering">Gathering Attestation, Verified Boot, and property consistency evidence.</string>
@@ -803,10 +803,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">File and daemon probes were clean, but JNI-backed /proc process enumeration was unavailable.</string>
     <string name="detector_copy_card_sysprops_scanning">Scanning property, boot, and source state</string>
     <string name="detector_copy_card_sysprops_failed">System property scan failed before evidence could be assembled.</string>
-    <string name="detector_copy_card_sysprops_detection">Property values, raw boot contradictions, cross-source drift, cross-check drift, or raw property-area residue indicate insecure build state, spoofing risk, or modified boot context.</string>
+    <string name="detector_copy_card_sysprops_detection">Property values, raw boot contradictions, cross-source drift, cross-check drift, or property memory inconsistencies indicate insecure build state, spoofing risk, or modified boot context.</string>
     <string name="detector_copy_card_sysprops_review">Cross-source drift, cross-property drift, or raw property-area residue suggests a review-worthy build or boot context, even if not every warning means active compromise.</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">No risky property or coherence drift surfaced from available probes, but raw property-area layout coverage was unavailable.</string>
-    <string name="detector_copy_card_sysprops_clean">Key properties, framework constants, native libc reads, raw boot parameters, and property-area layout stayed aligned.</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">No risky property or coherence drift surfaced from available probes, but some property memory checks were unavailable.</string>
+    <string name="detector_copy_card_sysprops_clean">Key properties, framework constants, native libc reads, mapped property values, raw boot parameters, and property-area layout stayed aligned.</string>
     <string name="detector_copy_card_virtualization_scanning">Scanning virtualization and translation state</string>
     <string name="detector_copy_card_virtualization_failed">Virtualization scan failed before evidence could be assembled.</string>
     <string name="detector_copy_card_virtualization_direct">The current app context contains direct emulator, AVF guest, device-node, classpath, UID, or runtime-service evidence.</string>

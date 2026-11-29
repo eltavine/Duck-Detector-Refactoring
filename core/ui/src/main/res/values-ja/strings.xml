@@ -702,7 +702,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">異なるプロパティ API が異なる値を返しました。Hook による偽装、変換の問題、フレームワークとネイティブ層のずれを示す場合があります。</string>
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">クロスチェックの矛盾は、同じ起動状態やビルド状態についてシステムの各レイヤーが異なる情報を示していることを意味し、単一の不審な値より強い証拠です。</string>
     <string name="detector_copy_detail_impact_systemproperties_gathering">プロパティ、起動状態、ネイティブのクロスチェック証拠を収集中です。</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">観測されたプロパティは保守的な想定と一致しましたが、プロパティ領域の生レイアウトは確認できませんでした。</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">観測されたプロパティは保守的な想定と一致しましたが、プロパティメモリの一部の検査は実行できませんでした。</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">主要なプロパティは、複数の読み取り経路で保守的な製品版の想定と一致しました。</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">/dev/__properties__ の生の穴の残留物は、プロパティストレージの配置が通常の追記専用割り当てパターンと一致しなくなったことを意味します。</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">システムプロパティはソフトウェアから読み取れる値にすぎません。整合している結果でも、カーネル、SU、TEE、パッケージレベルのシグナルと併せて評価してください。</string>
@@ -813,10 +813,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">ファイルとデーモンの検査では問題がありませんでしたが、JNI を利用した /proc のプロセス列挙は利用できませんでした。</string>
     <string name="detector_copy_card_sysprops_scanning">プロパティ、起動状態、情報ソースを確認しています</string>
     <string name="detector_copy_card_sysprops_failed">証拠を収集する前にシステムプロパティのスキャンが失敗しました。</string>
-    <string name="detector_copy_card_sysprops_detection">プロパティ値、生の起動情報の矛盾、ソース間の不一致、クロスチェックの不一致、生のプロパティ領域の残留物は、安全でないビルド状態、偽装リスク、または起動コンテキストの変更を示す場合があります。</string>
+    <string name="detector_copy_card_sysprops_detection">プロパティ値、生の起動情報の矛盾、ソース間の不一致、クロスチェックの不一致、プロパティメモリの不整合は、安全でないビルド状態、偽装リスク、または起動コンテキストの変更を示す場合があります。</string>
     <string name="detector_copy_card_sysprops_review">ソース間やプロパティ間の不一致、生のプロパティ領域の残留物は、すべての警告が侵害を意味するわけではありませんが、ビルドまたは起動コンテキストの確認が必要であることを示します。</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">利用可能なプローブでは危険なプロパティや整合性のずれは確認されませんでしたが、生のプロパティ領域レイアウトは検査できませんでした。</string>
-    <string name="detector_copy_card_sysprops_clean">主要プロパティ、フレームワーク定数、ネイティブ libc の読み取り、生の起動パラメータ、プロパティ領域のレイアウトは整合していました。</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">利用可能なプローブでは危険なプロパティや整合性のずれは確認されませんでしたが、プロパティメモリの一部の検査は実行できませんでした。</string>
+    <string name="detector_copy_card_sysprops_clean">主要プロパティ、フレームワーク定数、ネイティブ libc の読み取り、マッピングされたプロパティ値、生の起動パラメータ、プロパティ領域のレイアウトは整合していました。</string>
     <string name="detector_copy_card_virtualization_scanning">仮想化と命令変換の状態を確認しています</string>
     <string name="detector_copy_card_virtualization_failed">証拠を収集する前に仮想化スキャンが失敗しました。</string>
     <string name="detector_copy_card_virtualization_direct">現在のアプリコンテキストから、エミュレーター、AVF ゲスト、デバイスノード、クラスパス、UID、ランタイムサービスに関する直接的な証拠が確認されました。</string>

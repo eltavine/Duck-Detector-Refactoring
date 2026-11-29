@@ -702,7 +702,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">서로 다른 속성 API가 다른 값을 반환했습니다. Hook 기반 스푸핑, 변환 문제 또는 프레임워크와 네이티브 계층의 차이를 나타낼 수 있습니다.</string>
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">교차 검사 모순은 동일한 부팅 또는 빌드 상태에 대해 시스템 계층마다 의견이 다르다는 뜻이며, 단일 의심 값보다 강한 신호입니다.</string>
     <string name="detector_copy_detail_impact_systemproperties_gathering">속성, 부팅 및 네이티브 교차 검사 증거를 수집하고 있습니다.</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">관찰된 속성은 보수적인 예상과 일치했지만 원시 속성 영역 레이아웃 검사 범위를 사용할 수 없었습니다.</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">관찰된 속성은 보수적인 예상과 일치했지만 일부 속성 메모리 검사는 수행할 수 없었습니다.</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">관찰된 주요 속성은 여러 읽기 경로에서 보수적인 프로덕션 예상과 일치했습니다.</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">/dev/__properties__의 원시 hole 잔여물은 속성 저장소 레이아웃이 일반적인 append-only 할당 패턴과 더 이상 일치하지 않는다는 뜻입니다.</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">시스템 속성은 여전히 소프트웨어에서 읽을 수 있는 값이므로 일치하는 결과라도 커널, SU, TEE 및 패키지 수준 신호와 함께 판단해야 합니다.</string>
@@ -813,10 +813,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">파일 및 데몬 프로브는 정상이었지만 JNI 기반 /proc 프로세스 열거를 사용할 수 없었습니다.</string>
     <string name="detector_copy_card_sysprops_scanning">속성, 부팅 및 데이터 출처 상태를 검사하는 중입니다</string>
     <string name="detector_copy_card_sysprops_failed">증거를 수집하기 전에 시스템 속성 검사가 실패했습니다.</string>
-    <string name="detector_copy_card_sysprops_detection">속성 값, 원시 부팅 정보의 모순, 출처 간 불일치, 교차 검사 불일치 또는 원시 속성 영역 잔여물은 안전하지 않은 빌드 상태, 스푸핑 위험 또는 수정된 부팅 컨텍스트를 나타낼 수 있습니다.</string>
+    <string name="detector_copy_card_sysprops_detection">속성 값, 원시 부팅 정보의 모순, 출처 간 불일치, 교차 검사 불일치 또는 속성 메모리의 불일치는 안전하지 않은 빌드 상태, 스푸핑 위험 또는 수정된 부팅 컨텍스트를 나타낼 수 있습니다.</string>
     <string name="detector_copy_card_sysprops_review">출처 간 또는 속성 간 불일치, 원시 속성 영역 잔여물은 모든 경고가 활성 침해를 뜻하지는 않더라도 빌드 또는 부팅 컨텍스트 검토가 필요함을 나타냅니다.</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">사용 가능한 프로브에서 위험한 속성이나 일관성 불일치는 발견되지 않았지만 원시 속성 영역 레이아웃 검사는 수행할 수 없었습니다.</string>
-    <string name="detector_copy_card_sysprops_clean">주요 속성, 프레임워크 상수, 네이티브 libc 읽기, 원시 부팅 매개변수 및 속성 영역 레이아웃이 일관되게 유지되었습니다.</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">사용 가능한 프로브에서 위험한 속성이나 일관성 불일치는 발견되지 않았지만 일부 속성 메모리 검사는 수행할 수 없었습니다.</string>
+    <string name="detector_copy_card_sysprops_clean">주요 속성, 프레임워크 상수, 네이티브 libc 읽기, 매핑된 속성 값, 원시 부팅 매개변수 및 속성 영역 레이아웃이 일관되게 유지되었습니다.</string>
     <string name="detector_copy_card_virtualization_scanning">가상화 및 명령어 변환 상태를 검사하는 중입니다</string>
     <string name="detector_copy_card_virtualization_failed">증거를 수집하기 전에 가상화 검사가 실패했습니다.</string>
     <string name="detector_copy_card_virtualization_direct">현재 앱 컨텍스트에서 에뮬레이터, AVF 게스트, 장치 노드, classpath, UID 또는 런타임 서비스와 관련된 직접 증거가 확인되었습니다.</string>

@@ -702,7 +702,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">Các API thuộc tính khác nhau trả về giá trị khác nhau. Điều này có thể cho thấy giả mạo qua hook, lỗi chuyển đổi hoặc sai lệch giữa framework và native.</string>
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">Mâu thuẫn khi đối chiếu cho thấy các lớp hệ thống không thống nhất về cùng trạng thái khởi động hoặc bản dựng; đây là tín hiệu mạnh hơn một giá trị đáng ngờ đơn lẻ.</string>
     <string name="detector_copy_detail_impact_systemproperties_gathering">Đang thu thập bằng chứng thuộc tính, khởi động và đối chiếu native.</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">Các thuộc tính quan sát được phù hợp với kỳ vọng thận trọng, nhưng không thể kiểm tra bố cục thô của vùng thuộc tính.</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">Các thuộc tính quan sát được phù hợp với kỳ vọng thận trọng, nhưng một số phép kiểm tra bộ nhớ thuộc tính không khả dụng.</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">Các thuộc tính chính quan sát được khớp với kỳ vọng production thận trọng qua nhiều đường đọc.</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">Dấu vết khoảng trống thô trong /dev/__properties__ nghĩa là bố cục vùng lưu thuộc tính không còn khớp với kiểu cấp phát chỉ nối thêm thông thường.</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">Thuộc tính hệ thống vẫn là các giá trị có thể đọc bằng phần mềm, vì vậy ngay cả kết quả nhất quán cũng cần kết hợp với tín hiệu từ kernel, SU, TEE và cấp gói.</string>
@@ -813,10 +813,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">Các phép kiểm tra file và daemon đều sạch, nhưng không thể liệt kê tiến trình qua /proc bằng JNI.</string>
     <string name="detector_copy_card_sysprops_scanning">Đang kiểm tra property, trạng thái khởi động và nguồn dữ liệu</string>
     <string name="detector_copy_card_sysprops_failed">Quét system property thất bại trước khi thu thập được bằng chứng.</string>
-    <string name="detector_copy_card_sysprops_detection">Giá trị property, mâu thuẫn trong dữ liệu boot thô, sai lệch giữa các nguồn hoặc phép đối chiếu, hay phần dư prop area thô có thể cho thấy bản dựng không an toàn, nguy cơ giả mạo hoặc context khởi động đã bị sửa đổi.</string>
+    <string name="detector_copy_card_sysprops_detection">Giá trị property, mâu thuẫn trong dữ liệu boot thô, sai lệch giữa các nguồn hoặc phép đối chiếu, hay sự không nhất quán trong bộ nhớ thuộc tính có thể cho thấy bản dựng không an toàn, nguy cơ giả mạo hoặc context khởi động đã bị sửa đổi.</string>
     <string name="detector_copy_card_sysprops_review">Sai lệch giữa các nguồn hoặc property, hay phần dư prop area thô cho thấy context bản dựng/khởi động cần được xem xét, dù không phải cảnh báo nào cũng đồng nghĩa với việc bị xâm nhập đang diễn ra.</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">Các phép dò hiện có không phát hiện property nguy hiểm hay sai lệch nhất quán, nhưng không thể kiểm tra bố cục prop area thô.</string>
-    <string name="detector_copy_card_sysprops_clean">Các property quan trọng, hằng số framework, dữ liệu đọc từ native libc, tham số boot thô và bố cục prop area vẫn nhất quán.</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">Các phép dò hiện có không phát hiện property nguy hiểm hay sai lệch nhất quán, nhưng một số phép kiểm tra bộ nhớ thuộc tính không khả dụng.</string>
+    <string name="detector_copy_card_sysprops_clean">Các property quan trọng, hằng số framework, dữ liệu đọc từ native libc, giá trị thuộc tính được ánh xạ, tham số boot thô và bố cục prop area vẫn nhất quán.</string>
     <string name="detector_copy_card_virtualization_scanning">Đang kiểm tra trạng thái ảo hóa và chuyển dịch</string>
     <string name="detector_copy_card_virtualization_failed">Quét ảo hóa thất bại trước khi thu thập được bằng chứng.</string>
     <string name="detector_copy_card_virtualization_direct">Context ứng dụng hiện tại có bằng chứng trực tiếp về emulator, AVF guest, device node, classpath, UID hoặc runtime service.</string>
