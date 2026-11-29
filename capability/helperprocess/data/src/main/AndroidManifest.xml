@@ -26,7 +26,8 @@ limitations under the License.
         <service
             android:name="com.eltavine.duckdetector.capability.helperprocess.data.IsolatedHelperProbeService"
             android:exported="false"
-            android:isolatedProcess="true" />
+            android:isolatedProcess="true"
+            android:useAppZygote="false" />
     </application>
 
 </manifest>

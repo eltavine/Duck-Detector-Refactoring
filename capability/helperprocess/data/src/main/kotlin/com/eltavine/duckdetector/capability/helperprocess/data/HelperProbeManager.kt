@@ -48,6 +48,11 @@ public open class HelperProbeManager(
         payloadCollector = HelperProbeProxy::collectProcMountView,
     )
 
+    public open suspend fun collectProcessGroups(): HelperProcessSnapshot = collectRemote(
+        timeoutMs = DETECTION_TIMEOUT_MS,
+        payloadCollector = HelperProbeProxy::collectProcessGroups,
+    )
+
     private suspend fun collectRemote(
         timeoutMs: Long,
         payloadCollector: (HelperProbeProxy) -> String,

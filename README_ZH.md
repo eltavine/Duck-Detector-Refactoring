@@ -92,6 +92,9 @@ SELinux 检测还保留了 app-zygote 阶段的 SID 表查询与注册对照实�
 - **退出处理器证据：** Zygisk 检查在普通应用进程内读取 libc 回调映射及连续清空条目，明确保留覆盖限制；发现的模式属于启发式证据，不直接标识注入框架。
 - **证据关联：** 仪表盘分别展示检测项与覆盖状态，不将单个启发式信号视为确定结论。
 
+Zygisk 现有的 Methods 区域新增 [init 和 zygote 的 ptrace I/O 检测](feature/zygisk/SYSTEM_PTRACE_IO.md)。读数通过校准且唯一匹配被追踪线程时，对应行和卡片报红；无法采集、读数不稳定或存在多解时保留为未知。检测在 Android 10+ 的普通隔离服务中运行，不读取 logcat；zygote 指当前应用的父进程，不同时覆盖两个 ABI 的 zygote。
+LSPosed 现有的 **Zygote permissions** 项同时检查普通隔离 helper 的 readproc 组（GID 3009）。确认缺失时报黄色警告；组信息检查失败仍显示为不可用，不算缺失。Zygisk 的 I/O 服务保留自身的 readproc 前置检查，不再重复显示组异常警告。
+
 Native Root 另有默认关闭的 [fsnotify SRCU 时序实验](feature/nativeroot/SRCU_TIMING.md)。用户明确启用后，它在支持的 Android 12–14 环境中临时修改私有动态权限，比较 inotify 实例关闭的延迟。重复延迟只作为竞争的辅助证据，不判定 KernelSU；阈值仍待真机校准，独立进程超时也无法恢复阻塞的内核。
 
 在 arm64 进程中，Native Root 还会通过私有目录中元数据一致的两个独立文件和独立线程采集实验性的 [init.rc 钩子时序差分](feature/nativeroot/INIT_RC_TIMING.md)。结果保留原始样本与失败原因，只作为辅助证据，不能据此确认或排除 KernelSU；真机校准尚未完成。

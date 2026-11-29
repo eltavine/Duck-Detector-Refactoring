@@ -119,6 +119,13 @@ public abstract class BaseHelperProbeService : Service() {
                     true
                 }
 
+                HelperProbeProtocol.TRANSACTION_COLLECT_PROCESS_GROUPS -> {
+                    data.enforceInterface(HelperProbeProtocol.DESCRIPTOR)
+                    reply?.writeNoException()
+                    reply?.writeString(HelperProbePayloadBuilder.buildProcessGroupsPayload(profile))
+                    true
+                }
+
                 else -> super.onTransact(code, data, reply, flags)
             }
         }

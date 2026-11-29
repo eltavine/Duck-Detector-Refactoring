@@ -25,6 +25,31 @@ import org.junit.Test
 class HelperProcessSnapshotTest {
 
     @Test
+    fun `group snapshot keeps the isolated parent and exact groups`() {
+        val snapshot = HelperProcessSnapshot.parse("AVAILABLE=1\nPROFILE=ISOLATED\nPARENT_PID=250\nGROUPS=0 3009 1065")
+        assertEquals(250, snapshot.parentPid)
+        assertEquals(HelperProcessProfile.ISOLATED, snapshot.profile)
+        assertEquals(setOf(0, 3009, 1065), snapshot.supplementaryGids)
+    }
+
+    @Test
+    fun `empty groups differ from missing or malformed groups`() {
+        assertEquals(emptySet<Int>(), HelperProcessSnapshot.parse("GROUPS=").supplementaryGids)
+        assertEquals(null, HelperProcessSnapshot.parse("AVAILABLE=0").supplementaryGids)
+        for (groups in listOf("0 bad 1065", "0 -1 1065", "4294967295")) {
+            assertEquals(null, HelperProcessSnapshot.parse("GROUPS=$groups").supplementaryGids)
+        }
+    }
+
+    @Test
+    fun `proc group parser never discards invalid tokens`() {
+        assertEquals(setOf(0, 3009, 1065), HelperProcessSnapshot.parseProcessGroups("Name:\ttest\nGroups:\t0 3009 1065 "))
+        assertEquals(emptySet<Int>(), HelperProcessSnapshot.parseProcessGroups("Groups:\t"))
+        assertEquals(null, HelperProcessSnapshot.parseProcessGroups("Name:\ttest"))
+        assertEquals(null, HelperProcessSnapshot.parseProcessGroups("Groups: 0 hidden 1065"))
+    }
+
+    @Test
     fun `parse handles extended payload with isolated profile`() {
         val separator = "\u001f"
         val snapshot = HelperProcessSnapshot.parse(

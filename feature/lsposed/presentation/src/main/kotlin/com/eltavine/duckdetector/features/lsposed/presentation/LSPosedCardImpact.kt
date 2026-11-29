@@ -54,7 +54,11 @@ internal fun buildImpactItems(report: LSPosedReport): List<LSPosedImpactItemMode
 
             report.hasWarningSignals -> listOf(
                 LSPosedImpactItemModel(
-                    text = "Manager packages, Xposed module meta-data, or dirty SELinux policy drift show framework or root-policy residue, but they do not prove the current process is hooked right now.",
+                    text = if (report.hasZygoteGroupWarning()) {
+                        "The isolated helper's groups differ from the reviewed AOSP path. Review zygote or process setup changes; missing readproc alone does not prove a hook framework is active."
+                    } else {
+                        "Manager packages, Xposed module meta-data, or dirty SELinux policy drift show framework or root-policy residue, but they do not prove the current process is hooked right now."
+                    },
                     status = DetectorStatus.warning(),
                 ),
                 LSPosedImpactItemModel(

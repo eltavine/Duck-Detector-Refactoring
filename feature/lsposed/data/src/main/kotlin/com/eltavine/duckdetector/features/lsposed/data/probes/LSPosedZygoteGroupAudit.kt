@@ -1,0 +1,73 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.features.lsposed.data.probes
+
+import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessProfile
+import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+
+enum class LSPosedReadprocState { UNKNOWN, PRESENT, MISSING }
+
+internal fun LSPosedZygotePermissionProbeResult.withIsolatedGroups(
+    snapshot: HelperProcessSnapshot,
+    expectedParent: Int,
+): LSPosedZygotePermissionProbeResult {
+    val groups = snapshot.supplementaryGids
+    val failure = when {
+        !snapshot.available -> snapshot.errorDetail.ifBlank { "Isolated group check unavailable" }
+        snapshot.profile != HelperProcessProfile.ISOLATED -> "Group snapshot is not from an isolated process"
+        expectedParent <= 1 || snapshot.parentPid != expectedParent -> "App and isolated helper have different zygote parents"
+        groups == null -> "Isolated supplementary groups could not be read"
+        else -> null
+    }
+    val state = when {
+        failure != null -> LSPosedReadprocState.UNKNOWN
+        3009 in groups.orEmpty() -> LSPosedReadprocState.PRESENT
+        else -> LSPosedReadprocState.MISSING
+    }
+    val groupDetail = when (state) {
+        LSPosedReadprocState.UNKNOWN -> "Isolated readproc: $failure"
+        LSPosedReadprocState.PRESENT -> "Isolated readproc (GID 3009) is present. Groups: ${groups.orEmpty().sorted()}"
+        LSPosedReadprocState.MISSING ->
+            "The plain isolated helper is missing readproc (GID 3009). Groups: ${groups.orEmpty().sorted()}. " +
+                "The reviewed AOSP system zygote path preserves this group. " +
+                "This group difference does not prove ptrace or identify an injection framework."
+    }
+    val groupSignals = if (state == LSPosedReadprocState.MISSING) {
+        listOf(LSPosedSignal(
+            id = "zygote_isolated_readproc_missing",
+            probe = LSPosedProbe.ZYGOTE_PERMISSION,
+            label = "Isolated readproc",
+            value = "GID 3009 missing",
+            group = LSPosedSignalGroup.RUNTIME,
+            severity = LSPosedSignalSeverity.WARNING,
+            detail = groupDetail,
+        ))
+    } else {
+        emptyList()
+    }
+    return copy(
+        signals = signals + groupSignals,
+        available = available && state != LSPosedReadprocState.UNKNOWN,
+        isolatedReadproc = state,
+        detail = "$detail\n\n$groupDetail",
+    )
+}

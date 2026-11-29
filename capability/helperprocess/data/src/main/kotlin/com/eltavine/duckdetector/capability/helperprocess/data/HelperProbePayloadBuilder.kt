@@ -18,8 +18,26 @@
 package com.eltavine.duckdetector.capability.helperprocess.data
 
 import android.content.Context
+import android.system.Os
+import java.io.File
 
 internal object HelperProbePayloadBuilder {
+
+    fun buildProcessGroupsPayload(profile: HelperProcessProfile): String {
+        val groups = runCatching {
+            HelperProcessSnapshot.parseProcessGroups(File("/proc/self/status").readText())
+        }.getOrNull()
+        return buildString {
+            appendLine("AVAILABLE=${if (groups != null) 1 else 0}")
+            appendLine("PROFILE=${profile.name}")
+            appendLine("PARENT_PID=${Os.getppid()}")
+            if (groups != null) {
+                appendLine("GROUPS=${groups.joinToString(" ")}")
+            } else {
+                appendLine("ERROR=Could not read /proc/self/status Groups")
+            }
+        }
+    }
 
     fun buildSnapshotPayload(
         context: Context,

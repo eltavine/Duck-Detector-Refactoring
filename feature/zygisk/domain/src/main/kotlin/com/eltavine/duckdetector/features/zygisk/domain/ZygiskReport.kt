@@ -67,7 +67,6 @@ enum class ZygiskMethod(val label: String) {
     THREADS_AND_FDS("Threads and FDs"),
     SOLIST_ATEXIT_HEAP("Solist, atexit, heap"),
     ATEXIT_HANDLERS("Exit-handler table"),
-    INIT_TRACER("PID 1 ptrace monitor"),
 }
 
 data class ZygiskMethodResult(
@@ -94,40 +93,37 @@ data class ZygiskReport(
     val references: List<String>,
     val errorMessage: String? = null,
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
-    val initTracer: ZygiskInitTracerObservation = ZygiskInitTracerObservation(),
+    val systemPtrace: SystemPtraceObservation = SystemPtraceObservation(),
 ) {
-    val effectiveNativeStrongHitCount: Int
-        get() = maxOf(nativeStrongHitCount, if (initTracer.hasEvidence) 1 else 0)
-
     val strongHitCount: Int
-        get() = effectiveNativeStrongHitCount + if (fdTrapDetected) 1 else 0
+        get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount + if (fdTrapDetected) 1 else 0
 
     val dangerSignalCount: Int
-        get() = signals.count { it.severity == ZygiskSignalSeverity.DANGER }
+        get() = signals.count { it.severity == ZygiskSignalSeverity.DANGER } + systemPtrace.analysis.detectedCount
 
     val warningSignalCount: Int
         get() = signals.count { it.severity == ZygiskSignalSeverity.WARNING }
 
     val directSignalCount: Int
-        get() = signals.count { it.direct }
+        get() = signals.count { it.direct } + systemPtrace.analysis.detectedCount
 
     val supportOnly: Boolean
         get() = stage == ZygiskStage.READY &&
-                !fdTrapDetected &&
-                effectiveNativeStrongHitCount == 0 &&
+                strongHitCount == 0 &&
                 heuristicHitCount == 0 &&
                 !atexitTable.hasEvidence &&
-                (!fdTrapAvailable || !nativeAvailable || atexitTable.state != ZygiskAtexitState.COLLECTED)
+                (!fdTrapAvailable || !nativeAvailable || atexitTable.state != ZygiskAtexitState.COLLECTED ||
+                    (systemPtrace.requested && systemPtrace.analysis.reducedCoverage))
 
     val fullyClean: Boolean
         get() = stage == ZygiskStage.READY &&
-                !fdTrapDetected &&
-                effectiveNativeStrongHitCount == 0 &&
+                strongHitCount == 0 &&
                 heuristicHitCount == 0 &&
                 !atexitTable.hasEvidence &&
                 fdTrapAvailable &&
                 nativeAvailable &&
-                atexitTable.state == ZygiskAtexitState.COLLECTED
+                atexitTable.state == ZygiskAtexitState.COLLECTED &&
+                (!systemPtrace.requested || !systemPtrace.analysis.reducedCoverage)
 
     companion object {
         fun loading(): ZygiskReport {
@@ -156,6 +152,7 @@ data class ZygiskReport(
         fun defaultReferences(): List<String> {
             return listOf(
                 "Cross-process FD trap looks for deleted-path descriptors that should survive clean specialization but may be silently closed by Zygisk-style FD sanitization.",
+                "System ptrace I/O checks use a plain isolated service to compare init and the app's parent zygote against local controls. A traced fit does not identify an injection framework.",
                 "Native runtime probes correlate NeoZygisk TMP_PATH leakage, linker ownership, restricted-path loading, /proc maps and smaps drift, suspicious thread or fd residue, and heap entropy.",
                 "Read this card together with Mount and Memory because those cards can still show corroborating Zygisk-facing traces even when this process keeps only partial residue.",
             )

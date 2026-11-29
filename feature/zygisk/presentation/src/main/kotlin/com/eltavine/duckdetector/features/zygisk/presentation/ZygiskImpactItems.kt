@@ -30,7 +30,7 @@ internal fun buildImpactItems(
     return when (report.stage) {
         ZygiskStage.LOADING -> listOf(
             ZygiskImpactItemModel(
-                text = "Collecting the cross-process FD trap result and the native runtime snapshot in parallel.",
+                text = "Collecting the native runtime snapshot, cross-process FD trap, and init and zygote ptrace I/O results.",
                 status = DetectorStatus.info(InfoKind.SUPPORT),
             ),
         )
@@ -45,7 +45,9 @@ internal fun buildImpactItems(
         ZygiskStage.READY -> when (report.toDetectorStatus()) {
             DetectorStatus.danger() -> listOf(
                 ZygiskImpactItemModel(
-                    text = if (report.fdTrapDetected || report.effectiveNativeStrongHitCount > 0) {
+                    text = if (report.systemPtrace.analysis.detectedCount > 0) {
+                        "The init or zygote read count matches a traced-thread model. This is system-process ptrace evidence and does not identify an injection framework."
+                    } else if (report.strongHitCount > 0) {
                         "This process exposed direct runtime evidence or the cross-process specialization path behaved like a Zygisk-sanitized child process."
                     } else {
                         "Multiple heuristic families need review. Their convergence does not establish Zygisk injection."
@@ -86,7 +88,7 @@ internal fun buildImpactItems(
                     status = DetectorStatus.info(InfoKind.SUPPORT),
                 ),
                 ZygiskImpactItemModel(
-                    text = "Unavailable service binding, an unsupported heap helper, or a missing native snapshot can all reduce confidence without implying a positive detection.",
+                    text = "Unavailable service binding, inconclusive system ptrace I/O checks, or a missing native snapshot can reduce coverage without implying a positive detection.",
                     status = DetectorStatus.info(InfoKind.SUPPORT),
                 ),
             )

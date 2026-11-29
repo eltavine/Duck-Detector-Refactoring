@@ -30,14 +30,14 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 
 ### Zygote permission GIDs
 
-- Observable signal: permissions granted to this app whose mapped supplementary GIDs are missing from /proc/self/status.
-- Producing subsystem: zygote, which sets supplementary GIDs from the platform permission map.
-- Mechanism: a framework that respawns or re-specializes the process can lose the GIDs zygote would have set.
-- References: frameworks/base data/etc/platform.xml (permission to GID mapping, for example INTERNET to inet); kernel/common Documentation/filesystems/proc.rst (status Groups).
-- Applicability: permissions with a mapped GID only.
-- Visibility limits: none beyond reading this process's own status.
-- Result states: mismatch, consistent.
-- Interpretation: a missing GID for a granted permission is a warning.
+- Observable signal: a granted app permission is missing its mapped supplementary GID, or the plain isolated helper is missing readproc (GID 3009).
+- Producing subsystem: zygote's permission GID assignment for the app and group inheritance for a plain isolated child.
+- Mechanism: the existing Zygote permissions method combines the app's /proc/self/status audit with a lightweight group query to the shared isolated helper. The helper must have the ISOLATED profile and the same parent as the app. The app itself is not required to have readproc. The two observations remain separate in the details and neither failure erases a finding from the other.
+- References: frameworks/base data/etc/platform.xml (permission to GID mapping); [AID_READPROC, line 173](https://android.googlesource.com/platform/system/core/+/android16-release/libcutils/include/private/android_filesystem_config.h#173); [init.zygote64.rc, line 5](https://android.googlesource.com/platform/system/core/+/android16-release/rootdir/init.zygote64.rc#5); [ProcessList.java, lines 1879–1882](https://android.googlesource.com/platform/frameworks/base/+/android16-release/services/core/java/com/android/server/am/ProcessList.java#1879); [SetGids, lines 534–555](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/jni/com_android_internal_os_Zygote.cpp#534); [ACK proc Groups, lines 199–206](https://android.googlesource.com/kernel/common/+/refs/heads/android15-6.6/fs/proc/array.c#199). The [reviewed Android 10, 11, 16 and 17 paths](../zygisk/SYSTEM_PTRACE_IO.md#isolated-readproc-check) all retain readproc for a plain isolated child.
+- Applicability: mapped granted permissions for the host audit; the ordinary isolated helper with app zygote disabled for the readproc audit. Even if no host permission maps to an audited GID, the isolated check still runs.
+- Visibility limits: absent or malformed Groups, helper failures, wrong profiles and different parents reduce coverage without implying missing groups. An empty successful group list is observable absence. Vendor changes may differ from the AOSP inheritance path. The shared helper is a separate process from Zygisk's I/O service, which still checks its own readproc precondition.
+- Result states: host permission mismatch (existing DANGER), isolated readproc missing (WARNING/yellow), consistent, partial or unavailable. Positive results take priority over reduced coverage in the existing method row and report.
+- Interpretation: missing isolated readproc adds one yellow warning and does not establish ptrace or identify an injection framework. The existing host permission mismatch severity is unchanged; the previous documentation calling it a warning did not match the implementation. Zygisk no longer displays or counts a second readproc warning. No new card or method is added.
 
 ### Dirty policy rules and native traces
 

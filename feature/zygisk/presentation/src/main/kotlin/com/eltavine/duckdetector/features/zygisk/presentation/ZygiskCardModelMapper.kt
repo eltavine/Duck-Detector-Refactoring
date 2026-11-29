@@ -54,9 +54,9 @@ class ZygiskCardModelMapper {
         report: ZygiskReport,
     ): String {
         return when (report.stage) {
-            ZygiskStage.LOADING -> "cross-process fd trap + linker/maps/heap/runtime"
+            ZygiskStage.LOADING -> "system ptrace I/O + cross-process fd trap + linker/maps/heap/runtime"
             ZygiskStage.FAILED -> "zygote injection scan failed"
-            ZygiskStage.READY -> "${report.strongHitCount} strong · ${report.heuristicHitCount} heuristic · ${report.signals.size} signal(s)"
+            ZygiskStage.READY -> "${report.strongHitCount} strong · ${report.heuristicHitCount} heuristic · ${report.dangerSignalCount + report.warningSignalCount} signal(s)"
         }
     }
 
@@ -68,7 +68,8 @@ class ZygiskCardModelMapper {
             ZygiskStage.FAILED -> "Zygisk scan failed"
             ZygiskStage.READY -> when {
                 report.fdTrapDetected -> "Cross-process FD trap is positive"
-                report.effectiveNativeStrongHitCount > 0 -> "${report.effectiveNativeStrongHitCount} direct runtime signal(s)"
+                report.systemPtrace.analysis.detectedCount > 0 -> "System ptrace evidence detected"
+                report.nativeStrongHitCount > 0 -> "${report.nativeStrongHitCount} direct runtime signal(s)"
                 report.heuristicHitCount >= 2 -> "${report.heuristicHitCount} heuristic families converged"
                 report.heuristicHitCount == 1 -> "One heuristic family needs review"
                 report.fullyClean -> "No Zygisk runtime signal"
@@ -82,13 +83,15 @@ class ZygiskCardModelMapper {
     ): String {
         return when (report.stage) {
             ZygiskStage.LOADING ->
-                "The detector is collecting cross-process specialization evidence first, then correlating environment, linker, namespace, maps, smaps, thread, fd, and heap traces from the current process."
+                "The detector is collecting runtime traces, cross-process specialization evidence, and init and zygote ptrace I/O checks."
 
             ZygiskStage.FAILED ->
                 report.errorMessage ?: "Zygisk detection failed before evidence could be assembled."
 
             ZygiskStage.READY -> when (report.toDetectorStatus()) {
-                DetectorStatus.danger() -> if (report.fdTrapDetected || report.effectiveNativeStrongHitCount > 0) {
+                DetectorStatus.danger() -> if (report.systemPtrace.analysis.detectedCount > 0) {
+                    "Calibrated crash_dump I/O counts indicate ptrace activity on init or this app's zygote. The process rows show which target matched. This signal does not identify an injection or root framework; other findings retain their own meaning."
+                } else if (report.strongHitCount > 0) {
                     "FD trap or direct runtime probes exposed evidence consistent with TMP_PATH leakage, specialization tampering, namespace bypass, linker redirection, ptrace attachment, or libc-hook side effects."
                 } else {
                     "Multiple heuristic families surfaced in the current process. Review the individual findings and benign causes; these observations do not establish Zygisk injection."
@@ -183,9 +186,9 @@ class ZygiskCardModelMapper {
                     value = confidenceLabel(report),
                     status = confidenceStatus(report),
                     detail = when {
-                        report.fdTrapDetected || report.effectiveNativeStrongHitCount > 0 -> "Independent runtime or cross-process evidence is present."
+                        report.strongHitCount > 0 -> "Runtime or cross-process evidence is present."
                         report.heuristicHitCount > 0 -> "Only weaker corroboration probes fired."
-                        report.fullyClean -> "Both major paths completed without positive evidence."
+                        report.fullyClean -> "The requested scan paths completed without positive evidence."
                         else -> "A major scan path was unavailable, so the result is not treated as clean."
                     },
                 ),
@@ -193,7 +196,7 @@ class ZygiskCardModelMapper {
                     label = "Strong signals",
                     value = report.strongHitCount.toString(),
                     status = if (report.strongHitCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
-                    detail = "Direct strong signals include FD trap, PID 1 ptrace monitor observations, NeoZygisk TMP_PATH leakage, namespace bypass, linker hook, and TracerPid positives.",
+                    detail = "Strong signals include calibrated init or zygote ptrace I/O evidence, FD trap, NeoZygisk TMP_PATH leakage, namespace bypass, linker hook, and TracerPid positives.",
                 ),
                 ZygiskDetailRowModel(
                     label = "Heuristic signals",
@@ -226,7 +229,7 @@ class ZygiskCardModelMapper {
                     detailMonospace = false,
                     icon = method.method.rowIcon(),
                 )
-            }
+            } + systemPtraceRows(report.systemPtrace)
         }
     }
 
@@ -291,7 +294,7 @@ class ZygiskCardModelMapper {
         report: ZygiskReport,
     ): String {
         return when {
-            report.fdTrapDetected || report.effectiveNativeStrongHitCount > 0 -> "High"
+            report.strongHitCount > 0 -> "High"
             report.heuristicHitCount > 0 -> "Medium"
             report.fullyClean -> "High"
             else -> "Partial"
@@ -302,7 +305,7 @@ class ZygiskCardModelMapper {
         report: ZygiskReport,
     ): DetectorStatus {
         return when {
-            report.fdTrapDetected || report.effectiveNativeStrongHitCount > 0 -> DetectorStatus.danger()
+            report.strongHitCount > 0 -> DetectorStatus.danger()
             report.heuristicHitCount > 0 -> DetectorStatus.warning()
             report.fullyClean -> DetectorStatus.allClear()
             else -> DetectorStatus.info(InfoKind.SUPPORT)

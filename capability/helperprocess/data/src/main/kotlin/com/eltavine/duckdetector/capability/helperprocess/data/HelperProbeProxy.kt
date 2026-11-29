@@ -81,6 +81,20 @@ internal class HelperProbeProxy(
         }
     }
 
+    fun collectProcessGroups(): String {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(HelperProbeProtocol.DESCRIPTOR)
+            remote.transact(HelperProbeProtocol.TRANSACTION_COLLECT_PROCESS_GROUPS, data, reply, 0)
+            reply.readException()
+            reply.readString().orEmpty()
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
     fun runSacrificialSyscallPack(): String {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()

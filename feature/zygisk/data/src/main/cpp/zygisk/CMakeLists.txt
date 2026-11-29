@@ -1,4 +1,7 @@
 duckdetector_native_unit(duckdetector_zygisk
+    ptrace_io/crash_run.c
+    ptrace_io/coordinator.c
+    ptrace_io/native_bridge.cpp
     common/codec.cpp
     probes/fd_trap.cpp
     probes/environment_probe.cpp
@@ -13,12 +16,6 @@ duckdetector_native_unit(duckdetector_zygisk
     probes/namespace_probe.cpp
     probes/linker_hook_probe.cpp
     probes/heap_entropy_probe.cpp
-    probes/init_tracer_probe.cpp
-    probes/init_tracer/posix_helpers.cpp
-    probes/init_tracer/measure.cpp
-    probes/init_tracer/solver.cpp
-    probes/init_tracer/targets.cpp
-    probes/init_tracer/runner.cpp
     probes/thread_probe.cpp
     probes/fd_probe.cpp
     snapshot_builder.cpp

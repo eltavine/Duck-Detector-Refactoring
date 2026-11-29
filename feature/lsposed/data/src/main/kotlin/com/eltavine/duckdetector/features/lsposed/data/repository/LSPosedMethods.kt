@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbac
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedLogcatProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedRuntimeArtifactProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedZygotePermissionProbeResult
+import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedReadprocState
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
@@ -123,22 +124,7 @@ internal fun LSPosedRepository.buildMethods(
             outcome = if (binderHitCount > 0) LSPosedMethodOutcome.DETECTED else LSPosedMethodOutcome.CLEAN,
             detail = "Probes activity and serial Binder services for LSPosed bridge transaction behavior and descriptors.",
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.ZYGOTE_PERMISSIONS,
-            summary = when {
-                !zygotePermissionResult.available -> "Unavailable"
-                zygotePermissionResult.mismatchCount > 0 -> "${zygotePermissionResult.mismatchCount} mismatch(es)"
-                zygotePermissionResult.auditedGrantCount > 0 -> "${zygotePermissionResult.auditedGrantCount} grant(s) clean"
-                else -> "No mapped grants"
-            },
-            outcome = when {
-                !zygotePermissionResult.available -> LSPosedMethodOutcome.SUPPORT
-                zygotePermissionResult.mismatchCount > 0 -> LSPosedMethodOutcome.DETECTED
-                zygotePermissionResult.auditedGrantCount > 0 -> LSPosedMethodOutcome.CLEAN
-                else -> LSPosedMethodOutcome.SUPPORT
-            },
-            detail = "Compares granted app permissions against the zygote-assigned supplemental GIDs exposed through /proc/self/status. ${zygotePermissionResult.detail}",
-        ),
+        zygotePermissionMethod(zygotePermissionResult),
         LSPosedMethodResult(
             method = LSPosedMethod.RUNTIME_ARTIFACTS,
             summary = runtimeProbeSummary(runtimeArtifactResult),
@@ -217,6 +203,23 @@ internal fun LSPosedRepository.buildMethods(
         ),
     )
 }
+
+internal fun zygotePermissionMethod(result: LSPosedZygotePermissionProbeResult) = LSPosedMethodResult(
+    method = LSPosedMethod.ZYGOTE_PERMISSIONS,
+    summary = when {
+        result.mismatchCount > 0 -> "${result.mismatchCount} permission GID mismatch(es)"
+        result.isolatedReadproc == LSPosedReadprocState.MISSING -> "Isolated readproc missing"
+        !result.available -> "Partial"
+        else -> "${result.auditedGrantCount} grant(s) clean; isolated readproc present"
+    },
+    outcome = when {
+        result.signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> LSPosedMethodOutcome.DETECTED
+        result.signals.any { it.severity == LSPosedSignalSeverity.WARNING } -> LSPosedMethodOutcome.WARNING
+        !result.available -> LSPosedMethodOutcome.SUPPORT
+        else -> LSPosedMethodOutcome.CLEAN
+    },
+    detail = "Checks granted permission GIDs in the app and inherited readproc in a plain isolated helper. " + result.detail,
+)
 
 internal fun LSPosedRepository.probeSummary(
     signals: List<LSPosedSignal>,

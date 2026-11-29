@@ -25,6 +25,7 @@ android {
 
 dependencies {
     implementation(project(":core:evidence"))
+    api(project(":capability:helperprocess:data"))
     implementation(project(":capability:packageinventory:data"))
     api(project(":capability:packageinventory:domain"))
     api(project(":capability:selinuxpolicy:data"))

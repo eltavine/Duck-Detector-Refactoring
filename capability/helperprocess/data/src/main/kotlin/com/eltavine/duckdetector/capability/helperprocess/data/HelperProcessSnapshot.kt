@@ -67,6 +67,8 @@ public data class HelperProcessSnapshot(
     val codePath: String = "",
     val findings: List<VirtualizationNativeFinding> = emptyList(),
     val errorDetail: String = "",
+    val parentPid: Int = -1,
+    val supplementaryGids: Set<Int>? = null,
 ) {
     val artifactKeys: Set<String>
         get() = findings.mapTo(linkedSetOf()) { "${it.group}:${it.label}:${it.value}" }
@@ -105,6 +107,8 @@ public data class HelperProcessSnapshot(
             var cacheDir = ""
             var codePath = ""
             var errorDetail = ""
+            var parentPid = -1
+            var supplementaryGids: Set<Int>? = null
             val findings = mutableListOf<VirtualizationNativeFinding>()
 
             // Keep the Binder payload small and line-oriented so it is inspectable in tests/logs.
@@ -142,6 +146,8 @@ public data class HelperProcessSnapshot(
 
                                 "NATIVE_AVAILABLE" -> nativeAvailable = value.asBool()
                                 "UID" -> uid = value.toIntOrNull() ?: -1
+                                "PARENT_PID" -> parentPid = value.toIntOrNull() ?: -1
+                                "GROUPS" -> supplementaryGids = parseProcessGroups("Groups: $value")
                                 "PACKAGE_NAME" -> packageName = value
                                 "PROCESS_NAME" -> processName = value
                                 "UID_NAME" -> uidName = value
@@ -203,7 +209,18 @@ public data class HelperProcessSnapshot(
                 codePath = codePath,
                 findings = findings,
                 errorDetail = errorDetail,
+                parentPid = parentPid,
+                supplementaryGids = supplementaryGids,
             )
+        }
+
+        public fun parseProcessGroups(status: String?): Set<Int>? {
+            val groups = status?.lineSequence()?.firstOrNull { it.startsWith("Groups:") }
+                ?.removePrefix("Groups:")?.trim() ?: return null
+            if (groups.isEmpty()) return emptySet()
+            return groups.split(Regex("\\s+")).map { token ->
+                token.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+            }.toSet()
         }
 
         private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)

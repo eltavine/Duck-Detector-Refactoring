@@ -51,7 +51,7 @@ Arrows point from a module to the modules it may depend on. Feature units never 
 |---|---|---|
 | `attestation` | KeyStore attestation collection, extension parsing, trust roots, boot consistency | bootloader, tee |
 | `earlypreload` | Mount and virtualization evidence captured by the transparent `NativeActivity` before the activity it launches | mount, virtualization |
-| `helperprocess` | Isolated and helper process services, remote snapshots, dex path and UID identity collectors | mount, nativeroot, virtualization |
+| `helperprocess` | Isolated and helper process services, remote snapshots, dex path, UID identity and supplementary groups | lsposed, mount, nativeroot, virtualization |
 | `packageinventory` | Installed package inventory and visibility checks | customrom, dangerousapps, lsposed, nativeroot, virtualization |
 | `selinuxpolicy` | SELinux context validity carriers, proc attr and policyload seqno probes, dirty policy preload queries, bounded SID-table registration, controlled context-write and AVC lookup-count observations | lsposed, selinux |
 | `systemproperties` | Multi-source system property reads, native property snapshots, and the native parser of bionic's property areas | adbruntime, bootloader, systemproperties; customrom's native unit uses the property area parser |
@@ -74,6 +74,11 @@ only the SELinux domain classifies paired counter patterns. A nested versioned p
 measurements independent of older context-oracle fields. Missing fields remain not collected.
 
 A capability collects; each consumer interprets. A capability exists only because at least two features consume the same evidence.
+
+LSPosed reads supplementary groups through a small call to the existing isolated helper,
+without running its native snapshot. The existing Zygote permissions method combines this
+observation with the app's permission GIDs. Zygisk's I/O service separately checks its own
+readproc precondition; the two feature modules do not depend on each other.
 
 ## Build logic
 

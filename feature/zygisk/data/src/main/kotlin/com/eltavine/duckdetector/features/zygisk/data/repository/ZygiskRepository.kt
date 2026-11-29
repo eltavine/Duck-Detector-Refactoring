@@ -25,6 +25,8 @@ import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapNativeB
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeBridge
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeTrace
+import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
+import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
@@ -35,15 +37,16 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskInitTracerState
 import kotlinx.coroutines.Dispatchers
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.withContext
 
 class ZygiskRepository(
     context: Context,
     private val nativeBridge: ZygiskNativeBridge = ZygiskNativeBridge(),
     private val fdTrapManager: ZygiskFdTrapManager = ZygiskFdTrapManager(),
+    private val systemPtraceProbe: SystemPtraceProbe = SystemPtraceProbe(context.applicationContext),
 ) : DetectorScanner<ZygiskReport> {
 
     private val appContext = context.applicationContext
@@ -62,8 +65,10 @@ class ZygiskRepository(
             buildReport(
                 fdTrap = fdTrap,
                 snapshot = snapshot,
+                systemPtrace = systemPtraceProbe.collect(),
             )
         }.getOrElse { throwable ->
+            if (throwable is CancellationException) throw throwable
             ZygiskReport.failed(throwable.message ?: "Zygisk scan failed.")
         }
     }
@@ -71,6 +76,7 @@ class ZygiskRepository(
     private fun buildReport(
         fdTrap: ZygiskFdTrapDetectionResult,
         snapshot: ZygiskNativeSnapshot,
+        systemPtrace: SystemPtraceObservation,
     ): ZygiskReport {
         val signals = buildSignals(fdTrap, snapshot)
         return ZygiskReport(
@@ -79,7 +85,7 @@ class ZygiskRepository(
             fdTrapDetected = fdTrap.detected,
             nativeAvailable = snapshot.available,
             atexitTable = snapshot.atexitTable,
-            initTracer = snapshot.initTracer,
+            systemPtrace = systemPtrace,
             heapAvailable = snapshot.heapAvailable,
             nativeStrongHitCount = snapshot.strongHitCount,
             heuristicHitCount = snapshot.heuristicHitCount,
@@ -122,18 +128,6 @@ class ZygiskRepository(
                 detail = trace.detail,
                 direct = trace.isDirectRuntimeSignal(),
                 detailMonospace = trace.detail.shouldUseMonospace(),
-            )
-        }
-        if (snapshot.initTracer.hasEvidence && rows.none { it.label == "PID 1 ptrace monitor" }) {
-            rows += ZygiskSignal(
-                id = "zygisk_init_tracer",
-                label = "PID 1 ptrace monitor",
-                value = "Danger",
-                group = ZygiskSignalGroup.CROSS_PROCESS,
-                severity = ZygiskSignalSeverity.DANGER,
-                detail = snapshot.initTracer.detail,
-                direct = true,
-                detailMonospace = false,
             )
         }
         return rows
@@ -255,20 +249,6 @@ class ZygiskRepository(
                 },
                 detail = "Uses weaker corroboration probes for module unload drift, atexit routing, and jemalloc free-kept entropy.",
             ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.INIT_TRACER,
-                summary = when {
-                    snapshot.initTracer.hasEvidence -> "Traced"
-                    snapshot.initTracer.state == ZygiskInitTracerState.EVALUATED -> "Clean"
-                    else -> snapshot.initTracer.state.label
-                },
-                outcome = when {
-                    snapshot.initTracer.hasEvidence -> ZygiskMethodOutcome.DETECTED
-                    snapshot.initTracer.state == ZygiskInitTracerState.EVALUATED -> ZygiskMethodOutcome.CLEAN
-                    else -> ZygiskMethodOutcome.SUPPORT
-                },
-                detail = snapshot.initTracer.detail,
-            ),
         )
     }
 
@@ -339,7 +319,6 @@ class ZygiskRepository(
         private val DIRECT_RUNTIME_LABELS = setOf(
             "FD trap",
             "TracerPid",
-            "PID 1 ptrace monitor",
             "Namespace bypass",
             "Linker hook",
             "NeoZygisk environment marker",

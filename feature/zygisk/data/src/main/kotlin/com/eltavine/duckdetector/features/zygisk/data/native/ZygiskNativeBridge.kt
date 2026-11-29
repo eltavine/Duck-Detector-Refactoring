@@ -22,7 +22,6 @@ import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskInitTracerState
 
 class ZygiskNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -86,34 +85,6 @@ class ZygiskNativeBridge(
                 "Contradictory exit-handler counts in native payload."
             }
         }
-        val initTracer = snapshot.initTracer
-        if (initTracer.state == ZygiskInitTracerState.EVALUATED) {
-            NativePayloadContract.requireKeys(
-                raw,
-                "INIT_TRACER_TRACED_THREADS",
-                "INIT_TRACER_DERIVED_THREADS",
-                "INIT_TRACER_UNTRACED_BASELINE",
-                "INIT_TRACER_TRACED_DELTA",
-                "INIT_TRACER_PER_THREAD",
-                "INIT_TRACER_INIT_EXCESS",
-                "INIT_TRACER_ROUNDS",
-                "INIT_TRACER_DETAIL",
-            )
-            val expectedExcess =
-                (initTracer.initDerivedThreads - 1).toLong() * initTracer.perThreadSyscr.toLong() +
-                    initTracer.initTracedThreads.toLong() * initTracer.tracedControlDelta.toLong()
-            require(
-                initTracer.initDerivedThreads >= 1 &&
-                    initTracer.initTracedThreads <= initTracer.initDerivedThreads &&
-                    initTracer.untracedBaselineSyscr > 0 &&
-                    initTracer.tracedControlDelta > 0 &&
-                    initTracer.perThreadSyscr > initTracer.tracedControlDelta &&
-                    initTracer.roundsConfirmed >= 2 &&
-                    expectedExcess == initTracer.initExcessSyscr.toLong(),
-            ) {
-                "Contradictory PID 1 ptrace side-channel counts in native payload."
-            }
-        }
         return snapshot.copy(traces = traces)
     }
 
@@ -150,24 +121,6 @@ class ZygiskNativeBridge(
             "ATEXIT_TABLE_GAPS" -> copy(atexitTable = atexitTable.copy(anchoredGaps = value.toCount()))
             "ATEXIT_TABLE_CALLBACKS" -> copy(atexitTable = atexitTable.copy(anonymousCallbacks = value.toCount()))
             "ATEXIT_TABLE_DETAIL" -> copy(atexitTable = atexitTable.copy(detail = value.decodeValue()))
-            "INIT_TRACER_STATE" -> copy(initTracer = initTracer.copy(
-                state = when (value) {
-                    "EVALUATED" -> ZygiskInitTracerState.EVALUATED
-                    "UNSUPPORTED" -> ZygiskInitTracerState.UNSUPPORTED
-                    "UNAVAILABLE" -> ZygiskInitTracerState.UNAVAILABLE
-                    "PERMISSION_DENIED" -> ZygiskInitTracerState.PERMISSION_DENIED
-                    "INCONCLUSIVE" -> ZygiskInitTracerState.INCONCLUSIVE
-                    else -> ZygiskInitTracerState.NOT_COLLECTED
-                },
-            ))
-            "INIT_TRACER_TRACED_THREADS" -> copy(initTracer = initTracer.copy(initTracedThreads = value.toCount()))
-            "INIT_TRACER_DERIVED_THREADS" -> copy(initTracer = initTracer.copy(initDerivedThreads = value.toCount()))
-            "INIT_TRACER_UNTRACED_BASELINE" -> copy(initTracer = initTracer.copy(untracedBaselineSyscr = value.toCount()))
-            "INIT_TRACER_TRACED_DELTA" -> copy(initTracer = initTracer.copy(tracedControlDelta = value.toCount()))
-            "INIT_TRACER_PER_THREAD" -> copy(initTracer = initTracer.copy(perThreadSyscr = value.toCount()))
-            "INIT_TRACER_INIT_EXCESS" -> copy(initTracer = initTracer.copy(initExcessSyscr = value.toCount()))
-            "INIT_TRACER_ROUNDS" -> copy(initTracer = initTracer.copy(roundsConfirmed = value.toCount()))
-            "INIT_TRACER_DETAIL" -> copy(initTracer = initTracer.copy(detail = value.decodeValue()))
             "SMAPS_HITS" -> copy(smapsHitCount = value.toIntOrNull() ?: smapsHitCount)
             "NAMESPACE_HITS" -> copy(namespaceHitCount = value.toIntOrNull() ?: namespaceHitCount)
             "LINKER_HOOK_HITS" -> copy(

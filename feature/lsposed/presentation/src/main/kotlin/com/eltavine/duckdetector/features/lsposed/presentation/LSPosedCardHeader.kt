@@ -20,6 +20,8 @@ package com.eltavine.duckdetector.features.lsposed.presentation
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
 import com.eltavine.duckdetector.features.lsposed.domain.hasReducedCoverage
@@ -51,6 +53,7 @@ internal fun buildVerdict(report: LSPosedReport): String {
             report.lsposedPolicyRuleExposed -> "Dirty SELinux policy exposes LSPosed rule"
             report.hasDangerSignals -> "${report.dangerSignalCount} high-risk LSPosed signal(s)"
             report.hasPolicySignals() -> "Dirty SELinux policy signal(s)"
+            report.hasZygoteGroupWarning() -> "Zygote permissions need review"
             report.hasWarningSignals -> "${report.warningSignalCount} LSPosed residue signal(s)"
             report.hasReducedCoverage() -> "LSPosed scan has reduced coverage"
             else -> "No LSPosed/Xposed runtime signal"
@@ -70,6 +73,9 @@ internal fun buildSummary(report: LSPosedReport): String {
         LSPosedStage.READY -> when {
             report.hasDangerSignals ->
                 "Binder bridge replies, loaded Xposed classes, XposedBridge fields, callback handlers, runtime artifacts, logcat leaks, zygote permission GID mismatches, dirty SELinux policy rules, stack trace signatures, or native LSPosed keywords point to active hook-framework presence rather than passive install residue."
+
+            report.hasZygoteGroupWarning() ->
+                "The plain isolated helper is missing readproc (GID 3009). Review the Zygote permissions details and any other findings. This group difference does not establish LSPosed injection or ptrace."
 
             report.hasWarningSignals ->
                 "Installed managers, deep ClassLoader chains, environment residue, dirty SELinux policy drift, or pattern-only logcat traces were found, but the current process did not expose enough stronger runtime evidence to treat the framework as confirmed active here."
@@ -154,6 +160,10 @@ private fun countLabel(count: Int, reducedCoverage: Boolean = false): String {
 
 private fun LSPosedReport.hasPolicySignals(): Boolean {
     return policySignalCount > 0
+}
+
+internal fun LSPosedReport.hasZygoteGroupWarning(): Boolean = signals.any {
+    it.probe == LSPosedProbe.ZYGOTE_PERMISSION && it.severity == LSPosedSignalSeverity.WARNING
 }
 
 internal fun visibilityLabel(

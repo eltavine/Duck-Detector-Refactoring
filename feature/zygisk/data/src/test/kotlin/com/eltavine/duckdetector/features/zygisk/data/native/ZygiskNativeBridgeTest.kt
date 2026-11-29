@@ -23,7 +23,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskInitTracerState
 
 class ZygiskNativeBridgeTest {
 
@@ -172,45 +171,5 @@ class ZygiskNativeBridgeTest {
             "Environment contains NeoZygisk marker: TMP_PATH=/data/adb/neozygisk.",
             snapshot.traces[0].detail,
         )
-    }
-
-    @Test
-    fun `init tracer evaluated payload requires calibrated counts and rejects contradictions`() {
-        val valid = """
-            AVAILABLE=1
-            INIT_TRACER_STATE=EVALUATED
-            INIT_TRACER_TRACED_THREADS=1
-            INIT_TRACER_DERIVED_THREADS=3
-            INIT_TRACER_UNTRACED_BASELINE=3
-            INIT_TRACER_TRACED_DELTA=2
-            INIT_TRACER_PER_THREAD=7
-            INIT_TRACER_INIT_EXCESS=16
-            INIT_TRACER_ROUNDS=2
-            INIT_TRACER_DETAIL=Calibrated PID 1 ptrace observation
-        """.trimIndent()
-        val parsed = bridge.parse(valid).initTracer
-        assertEquals(ZygiskInitTracerState.EVALUATED, parsed.state)
-        assertTrue(parsed.hasEvidence)
-        assertEquals(1, parsed.initTracedThreads)
-        assertEquals(3, parsed.initDerivedThreads)
-        assertEquals(7, parsed.perThreadSyscr)
-
-        listOf("TRACED_THREADS", "DERIVED_THREADS", "UNTRACED_BASELINE", "TRACED_DELTA", "PER_THREAD", "INIT_EXCESS", "ROUNDS", "DETAIL")
-            .forEach { field ->
-                val missing = valid.lineSequence().filterNot { it.startsWith("INIT_TRACER_$field=") }.joinToString("\n")
-                assertThrows(IllegalArgumentException::class.java) { bridge.parse(missing) }
-            }
-
-        val contradictory = valid.replace("INIT_TRACER_TRACED_THREADS=1", "INIT_TRACER_TRACED_THREADS=4")
-        assertThrows(IllegalArgumentException::class.java) { bridge.parse(contradictory) }
-
-        val excessMismatch = valid.replace("INIT_TRACER_INIT_EXCESS=16", "INIT_TRACER_INIT_EXCESS=18")
-        assertThrows(IllegalArgumentException::class.java) { bridge.parse(excessMismatch) }
-
-        listOf("UNSUPPORTED", "UNAVAILABLE", "PERMISSION_DENIED", "INCONCLUSIVE").forEach { state ->
-            val nonEvaluated = bridge.parse("AVAILABLE=1\nINIT_TRACER_STATE=$state\nINIT_TRACER_DETAIL=reason").initTracer
-            assertEquals(state, nonEvaluated.state.name)
-            assertFalse(nonEvaluated.hasEvidence)
-        }
     }
 }

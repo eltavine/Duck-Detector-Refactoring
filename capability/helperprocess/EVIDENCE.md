@@ -2,9 +2,20 @@
 
 Status: reviewed
 
-The helper process capability runs probes in a separate helper process and in an isolated process, and returns their snapshots to the Mount, Native Root and Virtualization detectors. The evidence is the difference between process views.
+The helper process capability runs probes in a separate helper process and in an isolated process, and returns their snapshots to the LSPosed, Mount, Native Root and Virtualization detectors. The evidence is the difference between process views.
 
 ## Signals
+
+### Process supplementary groups
+
+- Observable signal: the helper's parent PID and supplementary GIDs in its own /proc/self/status.
+- Producing subsystem: kernel task credentials exposed by procfs and zygote's process setup.
+- Mechanism: a separate Binder operation reads Groups and the current parent without calling the native snapshot, EGL or mount probes. The isolated service requires Process.isIsolated on bind and explicitly disables app zygote. Empty groups remain distinct from a missing or malformed Groups field.
+- References: [ACK android15-6.6 fs/proc/array.c, lines 199–206](https://android.googlesource.com/kernel/common/+/refs/heads/android15-6.6/fs/proc/array.c#199) prints every supplementary group; [AOSP Android 16 SetGids, lines 534–555](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/jni/com_android_internal_os_Zygote.cpp#534) describes group inheritance during specialization.
+- Applicability: the existing helper service lifecycle and supported isolated-service API surface. LSPosed verifies that the helper and app have the same parent before interpreting readproc.
+- Visibility limits: read, parse, binding and profile failures leave groups unknown. The caller must verify the intended process profile and parent. Vendor specialization may differ from AOSP. No inference is made from unavailable data.
+- Result states: collected with groups, collected with an empty set, unavailable.
+- Interpretation: this capability only returns process data. LSPosed owns the missing-readproc warning; the capability does not classify tracing or frameworks.
 
 ### Cross-process identity and mount view
 

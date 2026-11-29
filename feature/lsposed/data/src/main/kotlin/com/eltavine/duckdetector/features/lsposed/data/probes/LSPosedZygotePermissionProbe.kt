@@ -21,6 +21,8 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.system.Os
+import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
@@ -33,14 +35,15 @@ data class LSPosedZygotePermissionProbeResult(
     val auditedGrantCount: Int,
     val mismatchCount: Int,
     val detail: String,
+    val isolatedReadproc: LSPosedReadprocState = LSPosedReadprocState.UNKNOWN,
 )
 
 class LSPosedZygotePermissionProbe {
 
-    fun run(context: Context): LSPosedZygotePermissionProbeResult {
+    fun run(context: Context, isolated: HelperProcessSnapshot): LSPosedZygotePermissionProbeResult {
         val grantedPermissions = loadGrantedPermissions(context)
         val statusContent = readProcStatus()
-        return evaluate(grantedPermissions, statusContent)
+        return evaluate(grantedPermissions, statusContent).withIsolatedGroups(isolated, Os.getppid())
     }
 
     internal fun evaluate(
@@ -186,17 +189,7 @@ class LSPosedZygotePermissionProbe {
     }
 
     internal fun parseProcessGroups(statusContent: String?): Set<Int>? {
-        val groupsLine = statusContent
-            ?.lineSequence()
-            ?.firstOrNull { line -> line.startsWith("Groups:") }
-            ?: return null
-        return groupsLine
-            .removePrefix("Groups:")
-            .trim()
-            .split(Regex("\\s+"))
-            .filter { token -> token.isNotBlank() }
-            .mapNotNull { token -> token.toIntOrNull() }
-            .toSet()
+        return HelperProcessSnapshot.parseProcessGroups(statusContent)
     }
 
     private data class PermissionGidMismatch(
