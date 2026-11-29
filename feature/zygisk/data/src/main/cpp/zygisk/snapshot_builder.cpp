@@ -22,6 +22,7 @@
 #include "zygisk/probes/environment_probe.h"
 #include "zygisk/probes/fd_probe.h"
 #include "zygisk/probes/heap_entropy_probe.h"
+#include "zygisk/probes/init_tracer_probe.h"
 #include "zygisk/probes/linker_hook_probe.h"
 #include "zygisk/probes/namespace_probe.h"
 #include "zygisk/probes/smaps_probe.h"
@@ -62,6 +63,7 @@ namespace duckdetector::zygisk {
         const auto heap = collect_heap_entropy_probe();
         const auto threads = collect_thread_probe();
         const auto fd = collect_fd_probe();
+        const auto init_tracer = collect_init_tracer_probe();
 
         snapshot.heap_available = heap.supported;
         snapshot.tracer_pid = threads.numeric_value;
@@ -70,6 +72,7 @@ namespace duckdetector::zygisk {
         snapshot.vmap_hits = vmap.hit_count;
         snapshot.atexit_hits = atexit.signals.hit_count;
         snapshot.atexit_table = atexit.table;
+        snapshot.init_tracer = init_tracer.observation;
         snapshot.smaps_hits = smaps.hit_count;
         snapshot.namespace_hits = namespace_probe.hit_count;
         snapshot.linker_hook_hits = linker_hook.hit_count;
@@ -87,10 +90,12 @@ namespace duckdetector::zygisk {
         merge_probe(snapshot, heap);
         merge_probe(snapshot, threads);
         merge_probe(snapshot, fd);
+        merge_probe(snapshot, init_tracer.signals);
         // Different procfs views of loader-path residue are one heuristic family.
         snapshot.heuristic_hits = count_heuristic_families({
                 &solist, &environment, &vmap, &atexit.signals, &smaps,
                 &namespace_probe, &linker_hook, &heap, &threads, &fd,
+                &init_tracer.signals,
         });
 
         return snapshot;

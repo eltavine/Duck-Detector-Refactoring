@@ -18,6 +18,7 @@
 #pragma once
 
 #include "common/installed_package_path.h"
+#include "zygisk/probes/init_tracer/solver.h"
 
 #include <algorithm>
 #include <cctype>
@@ -105,6 +106,7 @@ namespace duckdetector::zygisk {
         int thread_hits = 0;
         int fd_hits = 0;
         AtexitObservation atexit_table;
+        InitTracerObservation init_tracer;
         std::vector<Trace> traces;
     };
 

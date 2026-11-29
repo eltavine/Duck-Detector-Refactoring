@@ -45,7 +45,7 @@ internal fun buildImpactItems(
         ZygiskStage.READY -> when (report.toDetectorStatus()) {
             DetectorStatus.danger() -> listOf(
                 ZygiskImpactItemModel(
-                    text = if (report.fdTrapDetected || report.nativeStrongHitCount > 0) {
+                    text = if (report.fdTrapDetected || report.effectiveNativeStrongHitCount > 0) {
                         "This process exposed direct runtime evidence or the cross-process specialization path behaved like a Zygisk-sanitized child process."
                     } else {
                         "Multiple heuristic families need review. Their convergence does not establish Zygisk injection."

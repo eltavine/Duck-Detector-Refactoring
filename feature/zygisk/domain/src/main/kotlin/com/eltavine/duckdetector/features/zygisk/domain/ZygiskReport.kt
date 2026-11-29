@@ -67,6 +67,7 @@ enum class ZygiskMethod(val label: String) {
     THREADS_AND_FDS("Threads and FDs"),
     SOLIST_ATEXIT_HEAP("Solist, atexit, heap"),
     ATEXIT_HANDLERS("Exit-handler table"),
+    INIT_TRACER("PID 1 ptrace monitor"),
 }
 
 data class ZygiskMethodResult(
@@ -93,9 +94,13 @@ data class ZygiskReport(
     val references: List<String>,
     val errorMessage: String? = null,
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
+    val initTracer: ZygiskInitTracerObservation = ZygiskInitTracerObservation(),
 ) {
+    val effectiveNativeStrongHitCount: Int
+        get() = maxOf(nativeStrongHitCount, if (initTracer.hasEvidence) 1 else 0)
+
     val strongHitCount: Int
-        get() = nativeStrongHitCount + if (fdTrapDetected) 1 else 0
+        get() = effectiveNativeStrongHitCount + if (fdTrapDetected) 1 else 0
 
     val dangerSignalCount: Int
         get() = signals.count { it.severity == ZygiskSignalSeverity.DANGER }
@@ -109,7 +114,7 @@ data class ZygiskReport(
     val supportOnly: Boolean
         get() = stage == ZygiskStage.READY &&
                 !fdTrapDetected &&
-                nativeStrongHitCount == 0 &&
+                effectiveNativeStrongHitCount == 0 &&
                 heuristicHitCount == 0 &&
                 !atexitTable.hasEvidence &&
                 (!fdTrapAvailable || !nativeAvailable || atexitTable.state != ZygiskAtexitState.COLLECTED)
@@ -117,7 +122,7 @@ data class ZygiskReport(
     val fullyClean: Boolean
         get() = stage == ZygiskStage.READY &&
                 !fdTrapDetected &&
-                nativeStrongHitCount == 0 &&
+                effectiveNativeStrongHitCount == 0 &&
                 heuristicHitCount == 0 &&
                 !atexitTable.hasEvidence &&
                 fdTrapAvailable &&
