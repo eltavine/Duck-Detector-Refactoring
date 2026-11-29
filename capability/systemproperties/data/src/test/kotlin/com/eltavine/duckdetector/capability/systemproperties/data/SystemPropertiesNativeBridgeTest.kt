@@ -27,6 +27,89 @@ class SystemPropertiesNativeBridgeTest {
     private val bridge = SystemPropertiesNativeBridge()
 
     @Test
+    fun `parse preserves exact mapped values and paired libc reads`() {
+        val snapshot = bridge.parse(listOf(
+            "AVAILABLE=1",
+            "PROP_AREA_READ_CONTEXTS=3",
+            "PROP_AREA_READ=ro.product.model\tu:object_r:exported_default_prop:s0\t1",
+            "PROP_AREA_VALUE=ro.product.model\t 设备|model  ",
+            "PROP_AREA_LIBC_VALUE=ro.product.model\tfake model",
+            "PROP_AREA_READ=persist.test\tu:object_r:system_prop:s0\t1",
+            "PROP_AREA_VALUE=persist.test\t",
+            "PROP_AREA_LIBC_VALUE=persist.test\t",
+            "PROP_AREA_READ=ro.hidden\tu:object_r:system_prop:s0\t0",
+            "PROP_AREA_VALUE=ro.hidden\t",
+        ).joinToString("\n"))
+
+        assertEquals(3, snapshot.rawPropertyAreaCount)
+        assertEquals(3, snapshot.rawPropertyReads.size)
+        assertEquals(" 设备|model  ", snapshot.rawPropertyReads[0].areaValue)
+        assertEquals("fake model", snapshot.rawPropertyReads[0].libcValue)
+        assertEquals("", snapshot.rawPropertyReads[1].libcValue)
+        assertEquals(null, snapshot.rawPropertyReads[2].libcValue)
+        assertEquals("ro.product.model", snapshot.rawPropertyReads[0].areaProperty)
+    }
+
+    @Test
+    fun `parse keeps the appcompat lookup name separate from requested property`() {
+        val snapshot = bridge.parse(
+            """
+            AVAILABLE=1
+            PROP_AREA_READ=ro.product.model	u:object_r:build_prop:s0	1	ro.appcompat_override.ro.product.model
+            PROP_AREA_VALUE=ro.product.model	compat model
+            PROP_AREA_LIBC_VALUE=ro.product.model	compat model
+            """.trimIndent(),
+        )
+
+        val read = snapshot.rawPropertyReads.single()
+        assertEquals("ro.product.model", read.property)
+        assertEquals("ro.appcompat_override.ro.product.model", read.areaProperty)
+        assertEquals("compat model", read.areaValue)
+        assertEquals(read.areaValue, read.libcValue)
+    }
+
+    @Test
+    fun `literal backslash n does not become equal to a newline`() {
+        val snapshot = bridge.parse(listOf(
+            "AVAILABLE=1",
+            "PROP_AREA_READ=ro.test\tu:object_r:system_prop:s0\t1",
+            "PROP_AREA_VALUE=ro.test\ta\\\\nb",
+            "PROP_AREA_LIBC_VALUE=ro.test\ta\\nb",
+        ).joinToString("\n"))
+
+        val read = snapshot.rawPropertyReads.single()
+        assertEquals("a\\nb", read.areaValue)
+        assertEquals("a\nb", read.libcValue)
+    }
+
+    @Test
+    fun `incomplete records do not become missing libc evidence`() {
+        val snapshot = bridge.parse(
+            """
+            AVAILABLE=1
+            PROP_AREA_READ_CONTEXTS=-1
+            PROP_AREA_READ=ro.missing.raw	u:object_r:system_prop:s0	1
+            PROP_AREA_LIBC_VALUE=ro.missing.raw	1
+            PROP_AREA_READ=ro.missing.libc	u:object_r:system_prop:s0	1
+            PROP_AREA_VALUE=ro.missing.libc	1
+            PROP_AREA_READ=ro.invalid	u:object_r:system_prop:s0	unknown
+            PROP_AREA_VALUE=ro.invalid	1
+            """.trimIndent(),
+        )
+
+        assertEquals(0, snapshot.rawPropertyAreaCount)
+        assertTrue(snapshot.rawPropertyReads.isEmpty())
+    }
+
+    @Test
+    fun `older payload leaves independent property reads unavailable`() {
+        val snapshot = bridge.parse("AVAILABLE=1\nPROP=ro.secure|1")
+
+        assertEquals(0, snapshot.rawPropertyAreaCount)
+        assertTrue(snapshot.rawPropertyReads.isEmpty())
+    }
+
+    @Test
     fun `parse reads prop area availability and findings`() {
         val snapshot = bridge.parse(
             """

@@ -323,6 +323,10 @@ object SystemPropertiesCatalog {
         "ro.product.brand",
         "ro.product.device",
         "ro.product.manufacturer",
+        // Build.MANUFACTURER_FOR_ATTESTATION reads these two properties
+        // AOSP android-17.0.0_r1, Build.java:1976
+        "ro.product.manufacturer_for_attestation",
+        "ro.product.vendor.manufacturer",
         "ro.hardware",
         "ro.bootimage.build.fingerprint",
         "ro.vendor.build.fingerprint",

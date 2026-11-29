@@ -702,7 +702,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">API ของ property ต่างกันส่งค่าที่ไม่เหมือนกัน ซึ่งอาจบ่งชี้การปลอมแปลงผ่าน Hook ปัญหาการแปลง หรือความคลาดเคลื่อนระหว่าง framework กับ native</string>
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">ความขัดแย้งจากการตรวจสอบข้ามแหล่งหมายถึงเลเยอร์ระบบต่าง ๆ ให้ข้อมูลสถานะการบูตหรือ build เดียวกันไม่ตรงกัน ซึ่งหนักแน่นกว่าค่าที่น่าสงสัยเพียงค่าเดียว</string>
     <string name="detector_copy_detail_impact_systemproperties_gathering">กำลังรวบรวมหลักฐาน property สถานะการบูต และการตรวจสอบข้ามแบบ native</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">property ที่สังเกตได้ตรงกับค่าที่คาดไว้อย่างระมัดระวัง แต่ไม่สามารถตรวจสอบ layout ดิบของพื้นที่ property ได้</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">property ที่สังเกตได้ตรงกับค่าที่คาดไว้อย่างระมัดระวัง แต่ไม่สามารถตรวจสอบหน่วยความจำ property บางรายการได้</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">property สำคัญที่สังเกตได้ตรงกับค่าที่คาดไว้สำหรับ production อย่างระมัดระวังจากหลายเส้นทางการอ่าน</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">ร่องรอยช่องว่างดิบใน /dev/__properties__ หมายความว่า layout ของพื้นที่เก็บ property ไม่ตรงกับรูปแบบการจัดสรรแบบ append-only ตามปกติอีกต่อไป</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">System property ยังคงเป็นค่าที่ซอฟต์แวร์อ่านได้ ดังนั้นแม้ผลจะสอดคล้องกันก็ควรพิจารณาร่วมกับสัญญาณจากเคอร์เนล SU TEE และแพ็กเกจ</string>
@@ -813,10 +813,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">การตรวจไฟล์และ daemon ไม่พบปัญหา แต่ไม่สามารถใช้การแจกแจง process ผ่าน /proc ที่ทำงานด้วย JNI ได้</string>
     <string name="detector_copy_card_sysprops_scanning">กำลังตรวจสอบ property, สถานะการบูต และแหล่งข้อมูล</string>
     <string name="detector_copy_card_sysprops_failed">การสแกน system property ล้มเหลวก่อนรวบรวมหลักฐาน</string>
-    <string name="detector_copy_card_sysprops_detection">ค่า property, ความขัดแย้งของข้อมูลบูตดิบ, ความแตกต่างระหว่างแหล่งข้อมูลหรือการตรวจสอบ และเศษตกค้างใน prop area ดิบ อาจบ่งชี้ build ที่ไม่ปลอดภัย ความเสี่ยงในการปลอมแปลง หรือบริบทการบูตที่ถูกแก้ไข</string>
+    <string name="detector_copy_card_sysprops_detection">ค่า property, ความขัดแย้งของข้อมูลบูตดิบ, ความแตกต่างระหว่างแหล่งข้อมูลหรือการตรวจสอบ และความไม่สอดคล้องในหน่วยความจำ property อาจบ่งชี้ build ที่ไม่ปลอดภัย ความเสี่ยงในการปลอมแปลง หรือบริบทการบูตที่ถูกแก้ไข</string>
     <string name="detector_copy_card_sysprops_review">ความแตกต่างระหว่างแหล่งข้อมูลหรือ property และเศษตกค้างใน prop area ดิบ บ่งชี้ว่าควรตรวจสอบบริบท build หรือการบูต แม้คำเตือนทุกกรณีจะไม่ได้หมายถึงการถูกโจมตี</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">probe ที่มีไม่พบ property ที่เสี่ยงหรือความไม่สอดคล้อง แต่ไม่สามารถตรวจสอบ layout ของ prop area ดิบได้</string>
-    <string name="detector_copy_card_sysprops_clean">key property, framework constant, การอ่าน native libc, boot parameter ดิบ และ layout ของ prop area สอดคล้องกัน</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">probe ที่มีไม่พบ property ที่เสี่ยงหรือความไม่สอดคล้อง แต่ไม่สามารถตรวจสอบหน่วยความจำ property บางรายการได้</string>
+    <string name="detector_copy_card_sysprops_clean">key property, framework constant, การอ่าน native libc, ค่า property ที่แมป, boot parameter ดิบ และ layout ของ prop area สอดคล้องกัน</string>
     <string name="detector_copy_card_virtualization_scanning">กำลังตรวจสอบสถานะ virtualization และการแปลคำสั่ง</string>
     <string name="detector_copy_card_virtualization_failed">การสแกน virtualization ล้มเหลวก่อนรวบรวมหลักฐาน</string>
     <string name="detector_copy_card_virtualization_direct">context ของแอปปัจจุบันมีหลักฐานโดยตรงเกี่ยวกับ emulator, AVF guest, device node, classpath, UID หรือ runtime service</string>

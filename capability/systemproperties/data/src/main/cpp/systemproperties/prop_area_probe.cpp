@@ -18,8 +18,7 @@
 #include "systemproperties/prop_area_probe.h"
 
 #include "systemproperties/prop_area_file.h"
-
-#include <dirent.h>
+#include "systemproperties/prop_area_contexts.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -48,9 +47,6 @@ namespace systemproperties {
 
         std::optional<ParsedAreaResult>
         scan_area(const std::string &path, const std::string &context) {
-            // bionic reserves the dirty backup area only from Android 11, yet this scan marks it
-            // on every release; docs/architecture/follow-ups.md tracks matching the custom ROM
-            // probe, which marks it from API 30.
             const auto holes = scan_prop_area_file(path, /*mark_dirty_backup=*/true);
             if (!holes.has_value()) {
                 return std::nullopt;
@@ -88,17 +84,7 @@ namespace systemproperties {
     PropAreaSnapshot scan_prop_area_holes() {
         PropAreaSnapshot snapshot;
 
-        DIR *directory = opendir(kPropDir);
-        if (directory == nullptr) {
-            return snapshot;
-        }
-
-        while (dirent *entry = readdir(directory)) {
-            if (is_skipped_entry(entry->d_name)) {
-                continue;
-            }
-
-            const std::string context(entry->d_name);
+        for (const auto &context: read_prop_area_contexts()) {
             const std::string path = std::string(kPropDir) + "/" + context;
             const auto finding = scan_area(path, context);
             if (!finding.has_value()) {
@@ -113,7 +99,6 @@ namespace systemproperties {
             }
         }
 
-        closedir(directory);
         return snapshot;
     }
 

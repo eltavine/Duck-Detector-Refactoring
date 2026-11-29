@@ -32,9 +32,10 @@ namespace systemproperties {
     bool is_skipped_entry(const char *name);
 
     // Maps a property area read-only and walks it once its header carries bionic's magic and
-    // version and a bytes_used that fits the file and holds the root node, plus the dirty backup
-    // area when that is marked. Returns the holes, or nullopt when the file is not a regular file,
-    // cannot be mapped, fails those checks or does not parse.
+    // version and a bytes_used that fits the file and holds the root node
+    // Marks the dirty backup only when live objects leave its range unused
+    // Returns the holes, or nullopt when the file is not a regular file,
+    // cannot be mapped, fails those checks or does not parse
     std::optional<std::vector<HoleRun>> scan_prop_area_file(
             const std::string &path,
             bool mark_dirty_backup,

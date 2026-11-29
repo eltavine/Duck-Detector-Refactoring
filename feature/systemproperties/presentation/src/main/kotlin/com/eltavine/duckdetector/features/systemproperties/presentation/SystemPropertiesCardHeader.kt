@@ -65,16 +65,16 @@ internal fun buildSummary(report: SystemPropertiesReport): String {
 
         SystemPropertiesStage.READY -> when {
             report.hasDangerSignals ->
-                "Property values, raw boot contradictions, cross-source drift, cross-check drift, or raw property-area residue indicate insecure build state, spoofing risk, or modified boot context."
+                "Property values, raw boot contradictions, cross-source drift, cross-check drift, or property memory inconsistencies indicate insecure build state, spoofing risk, or modified boot context."
 
             report.hasWarningSignals ->
                 "Cross-source drift, cross-property drift, or raw property-area residue suggests a review-worthy build or boot context, even if not every warning means active compromise."
 
             report.hasReducedCoverage() ->
-                "No risky property or coherence drift surfaced from available probes, but raw property-area layout coverage was unavailable."
+                "No risky property or coherence drift surfaced from available probes, but some property memory checks were unavailable."
 
             else ->
-                "Key properties, framework constants, native libc reads, raw boot parameters, and property-area layout stayed aligned."
+                "Key properties, framework constants, native libc reads, mapped property values, raw boot parameters, and property-area layout stayed aligned."
         }
     }
 }

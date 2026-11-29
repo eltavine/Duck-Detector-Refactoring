@@ -544,7 +544,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">交叉验证矛盾意味着不同系统层对同一启动或构建状态给出了不同结果，其证据强度高于单个可疑值。</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">/dev/__properties__ 中的原始空洞残留意味着属性存储布局不再符合正常的仅追加分配模式。</string>
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">不同属性 API 返回了不同的值。这可能意味着存在基于 Hook 的伪装、转换问题或框架与原生层之间的偏差。</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">观察到的属性符合保守预期，但无法检查原始属性区域布局。</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">观察到的属性符合保守预期，但部分属性内存检查不可用。</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">多个读取路径观察到的关键属性均符合保守的正式环境预期。</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">系统属性仍然是软件可读取的值，因此即使结果一致，也应结合内核、SU、TEE 和软件包级别的信号进行判断。</string>
     <string name="detector_copy_detail_impact_bootloader_gathering">正在收集 Attestation、Verified Boot 和属性一致性证据。</string>
@@ -811,10 +811,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">文件和守护进程探针未发现异常，但 JNI 支持的 /proc 进程枚举不可用。</string>
     <string name="detector_copy_card_sysprops_scanning">正在检查属性、启动状态和数据来源</string>
     <string name="detector_copy_card_sysprops_failed">系统属性扫描在收集证据前失败。</string>
-    <string name="detector_copy_card_sysprops_detection">属性值、原始启动信息矛盾、来源间偏差、交叉检查偏差或原始属性区域残留，可能表明构建状态不安全、存在伪装风险或启动上下文已被修改。</string>
+    <string name="detector_copy_card_sysprops_detection">属性值、原始启动信息矛盾、来源间偏差、交叉检查偏差或属性内存不一致，可能表明构建状态不安全、存在伪装风险或启动上下文已被修改。</string>
     <string name="detector_copy_card_sysprops_review">来源间偏差、属性间偏差或原始属性区域残留，意味着构建或启动上下文值得复核；但并非每条警告都代表正在遭受入侵。</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">现有探针未发现危险属性或一致性偏差，但原始属性区域布局的检测覆盖不可用。</string>
-    <string name="detector_copy_card_sysprops_clean">关键属性、框架常量、原生 libc 读取结果、原始启动参数和属性区域布局保持一致。</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">现有探针未发现危险属性或一致性偏差，但部分属性内存检查不可用。</string>
+    <string name="detector_copy_card_sysprops_clean">关键属性、框架常量、原生 libc 读取结果、映射的属性值、原始启动参数和属性区域布局保持一致。</string>
     <string name="detector_copy_card_virtualization_scanning">正在扫描虚拟化与指令转换状态</string>
     <string name="detector_copy_card_virtualization_failed">虚拟化扫描在收集证据前失败。</string>
     <string name="detector_copy_card_virtualization_direct">当前应用上下文中存在与模拟器、AVF Guest、设备节点、类路径、UID 或运行时服务相关的直接证据。</string>

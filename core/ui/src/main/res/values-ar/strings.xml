@@ -710,7 +710,7 @@ limitations under the License.
     <string name="detector_copy_detail_impact_systemproperties_api_mismatch">أعادت واجهات خصائص مختلفة قيمًا مختلفة. وقد يشير ذلك إلى تزوير عبر Hook أو مشكلات ترجمة أو اختلاف بين إطار العمل والطبقة الأصلية.</string>
     <string name="detector_copy_detail_impact_systemproperties_crosscheck_explanation">تعني تناقضات الفحص المتقاطع أن طبقات النظام المختلفة تختلف حول حالة الإقلاع أو البناء نفسها، وهذا أقوى من قيمة واحدة مريبة.</string>
     <string name="detector_copy_detail_impact_systemproperties_gathering">جارٍ جمع أدلة الخصائص والإقلاع والفحوص الأصلية المتقاطعة.</string>
-    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">تطابقت الخصائص المرصودة مع التوقعات المتحفظة، لكن تغطية التخطيط الخام لمنطقة الخصائص لم تكن متاحة.</string>
+    <string name="detector_copy_detail_impact_systemproperties_layout_unavailable">تطابقت الخصائص المرصودة مع التوقعات المتحفظة، لكن بعض فحوص ذاكرة الخصائص لم تكن متاحة.</string>
     <string name="detector_copy_detail_impact_systemproperties_multiple_paths_aligned">تطابقت الخصائص الرئيسية المرصودة مع توقعات بيئة الإنتاج المتحفظة عبر مسارات قراءة متعددة.</string>
     <string name="detector_copy_detail_impact_systemproperties_raw_hole_residue">تعني بقايا الفجوات الخام في /dev/__properties__ أن تخطيط تخزين الخصائص لم يعد يطابق نمط التخصيص الطبيعي الذي يضيف البيانات فقط.</string>
     <string name="detector_copy_detail_impact_systemproperties_software_readable_caveat">تظل خصائص النظام قيمًا قابلة للقراءة برمجيًا، لذا ينبغي دمج النتائج المتسقة مع إشارات النواة وSU وTEE والحزم.</string>
@@ -821,10 +821,10 @@ limitations under the License.
     <string name="detector_copy_card_su_proc_unavailable">كانت فحوص الملفات والخدمات سليمة، لكن تعداد العمليات عبر /proc المدعوم بـ JNI لم يكن متاحًا.</string>
     <string name="detector_copy_card_sysprops_scanning">جارٍ فحص الخصائص وحالة الإقلاع ومصادر البيانات</string>
     <string name="detector_copy_card_sysprops_failed">فشل فحص خصائص النظام قبل تجميع الأدلة.</string>
-    <string name="detector_copy_card_sysprops_detection">تشير قيم الخصائص أو تناقضات بيانات الإقلاع الخام أو الاختلاف بين المصادر والفحوص أو بقايا منطقة الخصائص الخام إلى حالة بناء غير آمنة أو خطر انتحال أو تعديل سياق الإقلاع.</string>
+    <string name="detector_copy_card_sysprops_detection">تشير قيم الخصائص أو تناقضات بيانات الإقلاع الخام أو الاختلاف بين المصادر والفحوص أو حالات عدم الاتساق في ذاكرة الخصائص إلى حالة بناء غير آمنة أو خطر انتحال أو تعديل سياق الإقلاع.</string>
     <string name="detector_copy_card_sysprops_review">يشير الاختلاف بين المصادر أو الخصائص أو بقايا منطقة الخصائص الخام إلى سياق بناء أو إقلاع يستحق المراجعة، حتى إن لم يكن كل تحذير دليلًا على اختراق نشط.</string>
-    <string name="detector_copy_card_sysprops_native_unavailable">لم تكشف الفحوص المتاحة عن خصائص خطرة أو اختلاف في الاتساق، لكن تغطية تخطيط منطقة الخصائص الخام لم تكن متاحة.</string>
-    <string name="detector_copy_card_sysprops_clean">ظلت الخصائص الأساسية وثوابت إطار العمل وقراءات libc الأصلية ومعلمات الإقلاع الخام وتخطيط منطقة الخصائص متوافقة.</string>
+    <string name="detector_copy_card_sysprops_native_unavailable">لم تكشف الفحوص المتاحة عن خصائص خطرة أو اختلاف في الاتساق، لكن بعض فحوص ذاكرة الخصائص لم تكن متاحة.</string>
+    <string name="detector_copy_card_sysprops_clean">ظلت الخصائص الأساسية وثوابت إطار العمل وقراءات libc الأصلية وقيم الخصائص المعينة في الذاكرة ومعلمات الإقلاع الخام وتخطيط منطقة الخصائص متوافقة.</string>
     <string name="detector_copy_card_virtualization_scanning">جارٍ فحص حالة المحاكاة الافتراضية وترجمة التعليمات</string>
     <string name="detector_copy_card_virtualization_failed">فشل فحص المحاكاة الافتراضية قبل تجميع الأدلة.</string>
     <string name="detector_copy_card_virtualization_direct">يحتوي سياق التطبيق الحالي على أدلة مباشرة تتعلق بالمحاكي أو ضيف AVF أو عقد الأجهزة أو classpath أو UID أو خدمات وقت التشغيل.</string>
