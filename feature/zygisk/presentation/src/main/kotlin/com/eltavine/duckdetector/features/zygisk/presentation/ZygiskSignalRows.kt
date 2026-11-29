@@ -112,6 +112,7 @@ internal fun ZygiskMethod.rowIcon(): ZygiskRowIcon? = when (this) {
     ZygiskMethod.MAPS_AND_SMAPS,
     ZygiskMethod.SOLIST_ATEXIT_HEAP -> ZygiskRowIcon.MEMORY
     ZygiskMethod.ATEXIT_HANDLERS -> ZygiskRowIcon.LINKER
+    ZygiskMethod.INIT_TRACER -> ZygiskRowIcon.CROSS_PROCESS
     ZygiskMethod.NATIVE_SNAPSHOT,
     ZygiskMethod.THREADS_AND_FDS -> null
 }

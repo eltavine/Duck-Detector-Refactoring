@@ -79,6 +79,15 @@ namespace duckdetector::zygisk {
         output << "ATEXIT_TABLE_GAPS=" << snapshot.atexit_table.anchored_gaps << '\n';
         output << "ATEXIT_TABLE_CALLBACKS=" << snapshot.atexit_table.anonymous_callbacks << '\n';
         output << "ATEXIT_TABLE_DETAIL=" << escape_value(snapshot.atexit_table.detail) << '\n';
+        output << "INIT_TRACER_STATE=" << init_tracer::state_name(snapshot.init_tracer.state) << '\n';
+        output << "INIT_TRACER_TRACED_THREADS=" << snapshot.init_tracer.init_traced_threads << '\n';
+        output << "INIT_TRACER_DERIVED_THREADS=" << snapshot.init_tracer.init_derived_threads << '\n';
+        output << "INIT_TRACER_UNTRACED_BASELINE=" << snapshot.init_tracer.untraced_baseline_syscr << '\n';
+        output << "INIT_TRACER_TRACED_DELTA=" << snapshot.init_tracer.traced_control_delta << '\n';
+        output << "INIT_TRACER_PER_THREAD=" << snapshot.init_tracer.per_thread_syscr << '\n';
+        output << "INIT_TRACER_INIT_EXCESS=" << snapshot.init_tracer.init_excess_syscr << '\n';
+        output << "INIT_TRACER_ROUNDS=" << snapshot.init_tracer.rounds_confirmed << '\n';
+        output << "INIT_TRACER_DETAIL=" << escape_value(snapshot.init_tracer.detail) << '\n';
         output << "SMAPS_HITS=" << snapshot.smaps_hits << '\n';
         output << "NAMESPACE_HITS=" << snapshot.namespace_hits << '\n';
         output << "LINKER_HOOK_HITS=" << snapshot.linker_hook_hits << '\n';

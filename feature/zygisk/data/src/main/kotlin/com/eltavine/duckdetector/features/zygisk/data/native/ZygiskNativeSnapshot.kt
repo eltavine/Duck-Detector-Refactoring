@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.zygisk.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskInitTracerObservation
 
 data class ZygiskNativeTrace(
     val group: String,
@@ -49,4 +50,5 @@ data class ZygiskNativeSnapshot(
      */
     val collection: NativeCollectionStatus = NativeCollectionStatus.Collected,
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
+    val initTracer: ZygiskInitTracerObservation = ZygiskInitTracerObservation(),
 )

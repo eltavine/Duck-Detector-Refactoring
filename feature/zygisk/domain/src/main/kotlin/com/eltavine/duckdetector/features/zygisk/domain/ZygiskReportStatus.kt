@@ -26,7 +26,7 @@ fun ZygiskReport.toDetectorStatus(): DetectorStatus {
         ZygiskStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
         ZygiskStage.READY -> when {
             fdTrapDetected -> DetectorStatus.danger()
-            nativeStrongHitCount > 0 -> DetectorStatus.danger()
+            effectiveNativeStrongHitCount > 0 -> DetectorStatus.danger()
             heuristicHitCount >= 2 -> DetectorStatus.danger()
             heuristicHitCount == 1 || atexitTable.hasEvidence -> DetectorStatus.warning()
             fullyClean -> DetectorStatus.allClear()

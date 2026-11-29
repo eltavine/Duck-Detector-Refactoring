@@ -155,6 +155,7 @@ class ZygiskCardModelMapperTest {
                 "Threads and FDs" to null,
                 "Solist, atexit, heap" to ZygiskRowIcon.MEMORY,
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
+                "PID 1 ptrace monitor" to ZygiskRowIcon.CROSS_PROCESS,
             ),
             model.methodRows.map { it.label to it.icon },
         )
