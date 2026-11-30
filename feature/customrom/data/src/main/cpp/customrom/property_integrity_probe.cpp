@@ -71,63 +71,6 @@ namespace customrom::detail {
         return std::atoi(value);
     }
 
-    std::optional<std::string> read_selinux_context(const std::string &path) {
-        char attr[256] = {0};
-        const ssize_t length = lgetxattr(path.c_str(), kContextLabel, attr, sizeof(attr) - 1);
-        if (length < 0) {
-            return std::nullopt;
-        }
-        attr[length] = '\0';
-        return std::string(attr);
-    }
-
-    std::optional<PropertyIntegrityFinding> build_area_finding(
-            const std::string &context,
-            const std::vector<std::string> &problems
-    ) {
-        if (problems.empty()) {
-            return std::nullopt;
-        }
-
-        PropertyIntegrityFinding finding;
-        finding.category = "Prop area";
-        finding.signal = context;
-        finding.summary = "Abnormal prop area";
-        finding.detail = problems.front();
-        for (size_t index = 1; index < problems.size(); ++index) {
-            finding.detail += "; ";
-            finding.detail += problems[index];
-        }
-        return finding;
-    }
-
-    std::optional<PropertyIntegrityFinding> check_area_permissions(
-            const std::string &path,
-            const std::string &context
-    ) {
-        struct stat st {};
-        if (stat(path.c_str(), &st) != 0) {
-            return std::nullopt;
-        }
-
-        std::vector<std::string> problems;
-        const auto mode = static_cast<unsigned>(st.st_mode & 07777);
-        if (mode != 0444 || st.st_uid != 0 || st.st_gid != 0) {
-            std::ostringstream stream;
-            stream << "mode=" << std::oct << mode << std::dec
-                   << " uid=" << st.st_uid
-                   << " gid=" << st.st_gid;
-            problems.push_back(stream.str());
-        }
-
-        if (const auto label = read_selinux_context(path); label.has_value() &&
-                *label != context) {
-            problems.push_back("selinux=" + *label + " expected=" + context);
-        }
-
-        return build_area_finding(context, problems);
-    }
-
     bool has_tail_bytes(const std::array<char, PROP_VALUE_MAX> &value) {
         bool seen_terminator = false;
         for (char byte: value) {
@@ -154,64 +97,47 @@ namespace customrom {
     PropertyIntegritySnapshot scan_property_integrity() {
         PropertyIntegritySnapshot snapshot;
 
-        DIR *directory = opendir(systemproperties::kPropDir);
-        if (directory == nullptr) {
-            return snapshot;
-        }
-
         const bool mark_dirty_backup = android_sdk_level() >= 30;
-        while (dirent *entry = readdir(directory)) {
-            if (systemproperties::is_skipped_entry(entry->d_name)) {
-                continue;
-            }
-
-            const std::string context(entry->d_name);
+        for (const auto &context : systemproperties::discover_prop_area_contexts()) {
             const std::string path = std::string(systemproperties::kPropDir) + "/" + context;
-            const auto area_perm_finding = check_area_permissions(path, context);
-            const auto area = scan_area(path, context, mark_dirty_backup);
-            if (!area.has_value()) {
-                if (area_perm_finding.has_value()) {
-                    snapshot.available = true;
-                    ++snapshot.context_count;
-                    add_area_anomaly(
-                            snapshot,
-                            area_perm_finding->signal,
-                            area_perm_finding->detail
-                    );
-                }
-                continue;
-            }
-
-            snapshot.available = true;
-            ++snapshot.context_count;
-
-            if (area_perm_finding.has_value()) {
-                add_area_anomaly(snapshot, area_perm_finding->signal, area_perm_finding->detail);
-            } else if (!area->holes.empty()) {
-                std::ostringstream detail;
-                detail << "Found hole in prop area: " << context;
-                detail << " (" << area->holes.size() << " hole(s))";
-                detail << " ranges ";
-                const size_t sample_count = std::min(area->holes.size(), static_cast<size_t>(3));
-                for (size_t index = 0; index < sample_count; ++index) {
-                    if (index > 0) {
-                        detail << ", ";
-                    }
-                    detail << '@' << hex_u32(area->holes[index].offset)
-                           << '+' << area->holes[index].length;
-                }
-                if (area->holes.size() > sample_count) {
-                    detail << ", ...";
-                }
-                add_area_anomaly(snapshot, context, detail.str());
-            }
-
-            for (const auto &property: area->properties) {
+            std::vector<ParsedProperty> properties;
+            const auto area = systemproperties::inspect_prop_area(
+                    path, mark_dirty_backup,
+                    [&context, &properties](const systemproperties::PropAreaParser &parser,
+                                            uint32_t offset,
+                                            const systemproperties::DiskPropInfo &prop,
+                                            std::string_view name) {
+                        collect_detect_property(parser, offset, prop, name, context, &properties);
+                    });
+            const auto metadata = systemproperties::describe_prop_area_metadata(
+                    area.metadata, context, systemproperties::PropAreaMetadataView::kResolvedPath);
+            // Item positives from bounded, reachable records are independent of
+            // allocation/metadata results, as in NativeTest FindResetProp.
+            for (const auto &property : properties) {
                 inspect_property(snapshot, property);
             }
+            if (!area.holes) {
+                if (area.readable) ++snapshot.parse_failure_count;
+                if (area.allocation_overlap) snapshot.overlap_contexts.push_back(context);
+                // Preserve CustomROM's previous context-count semantics.
+                // Already validated property-item positives above remain intact.
+                if (metadata) {
+                    snapshot.available = true;
+                    ++snapshot.context_count;
+                    add_area_anomaly(snapshot, context, *metadata);
+                }
+                continue;
+            }
+            snapshot.available = true;
+            ++snapshot.context_count;
+            if (metadata) {
+                add_area_anomaly(snapshot, context, *metadata);
+            } else if (!area.holes->empty()) {
+                add_area_anomaly(snapshot, context,
+                        systemproperties::describe_prop_area_holes(context, *area.holes));
+            }
         }
 
-        closedir(directory);
         return snapshot;
     }
 

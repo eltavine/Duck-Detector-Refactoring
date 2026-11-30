@@ -46,11 +46,9 @@
 
 namespace customrom::detail {
 
-    namespace {
-
-        void collect_detect_property(
-                const systemproperties::PropAreaParser &area,
-                const uint32_t offset,
+    void collect_detect_property(
+                const systemproperties::PropAreaParser &,
+                const uint32_t,
                 const systemproperties::DiskPropInfo &prop,
                 const std::string_view name,
                 const std::string &context,
@@ -63,61 +61,17 @@ namespace customrom::detail {
                 entry.context = context;
                 entry.name = property_name;
                 entry.serial = prop.serial;
-                entry.is_long = (prop.serial & systemproperties::kLongFlag) != 0;
+                entry.is_long = name.starts_with("ro.") && (prop.serial & systemproperties::kLongFlag) != 0;
 
-                if (entry.is_long) {
-                    const uint32_t relative_offset = prop.long_property.offset;
-                    if (relative_offset >= sizeof(systemproperties::DiskPropInfo)) {
-                        const uint32_t long_value_offset = offset + relative_offset;
-                        const auto value_length = area.bounded_c_string_length(long_value_offset);
-                        if (value_length.has_value()) {
-                            const auto copy_length = std::min(
-                                    *value_length,
-                                    static_cast<size_t>(PROP_VALUE_MAX - 1)
-                            );
-                            std::memcpy(
-                                    entry.value.data(),
-                                    area.data() + long_value_offset,
-                                    copy_length
-                            );
-                            entry.value[copy_length] = '\0';
-                        }
-                    }
-                } else {
+                // Both original item predicates ignore long read-only values.
+                // Only fixed short-value storage is needed for the NUL-tail check.
+                if (!entry.is_long) {
                     std::memcpy(entry.value.data(), prop.value, entry.value.size());
                 }
 
                 properties->push_back(std::move(entry));
             }
         }
-
-    }  // namespace
-
-    std::optional<AreaScanResult> scan_area(
-            const std::string &path,
-            const std::string &context,
-            bool mark_dirty_backup
-    ) {
-        AreaScanResult result;
-        auto holes = systemproperties::scan_prop_area_file(
-                path,
-                mark_dirty_backup,
-                [&context, &result](
-                        const systemproperties::PropAreaParser &area,
-                        const uint32_t offset,
-                        const systemproperties::DiskPropInfo &prop,
-                        const std::string_view name
-                ) {
-                    collect_detect_property(area, offset, prop, name, context, &result.properties);
-                }
-        );
-        if (!holes.has_value()) {
-            return std::nullopt;
-        }
-        result.parsed = true;
-        result.holes = std::move(*holes);
-        return result;
-    }
 
     void add_area_anomaly(
             PropertyIntegritySnapshot &snapshot,
