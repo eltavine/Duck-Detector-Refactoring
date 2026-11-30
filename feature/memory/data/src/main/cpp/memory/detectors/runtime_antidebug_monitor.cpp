@@ -222,8 +222,8 @@ RuntimeMonitor& monitor() {
     return instance;
 }
 
-Finding observation(const char* label, std::string detail, FindingSeverity severity = FindingSeverity::kLow) {
-    return {"RUNTIME", "ANTIDEBUG_MONITOR", label, std::move(detail), severity};
+Finding observation(const char* label, std::string detail, FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {"RUNTIME", "ANTIDEBUG_MONITOR", label, std::move(detail), severity, false, {}, coverage};
 }
 }  // namespace
 
@@ -232,7 +232,7 @@ std::vector<Finding> inspect_runtime_antidebug_monitor() {
     m.start_once();
     if (!m.armed()) {
         return {observation("Continuous AntiDebug unavailable",
-            "Monitor worker could not be started; no negative result inferred.")};
+            "Monitor worker could not be started; no negative result inferred.", FindingSeverity::kLow, FindingCoverage::kIncomplete)};
     }
     std::vector<Finding> findings{observation("Continuous AntiDebug monitor",
         std::string("Periodic TracerPid (1s), self-text (5s), disposable-child hardware ") +
@@ -246,7 +246,7 @@ std::vector<Finding> inspect_runtime_antidebug_monitor() {
             "inotify errno=" + std::to_string(m.error()) +
             ", thread-watch errors=" + std::to_string(m.unavailable_thread_watches()) +
             ", overflow events=" + std::to_string(m.overflow_events()) +
-            ". Incomplete coverage never means clean.", FindingSeverity::kMedium));
+            ". Incomplete coverage never means clean.", FindingSeverity::kMedium, FindingCoverage::kIncomplete));
     }
     if (m.executable_status() == 2) {
         findings.push_back(observation("Continuous own executable text modified",
@@ -254,7 +254,7 @@ std::vector<Finding> inspect_runtime_antidebug_monitor() {
             FindingSeverity::kHigh));
     } else if (m.executable_status() < 0) {
         findings.push_back(observation("Continuous self-text unavailable",
-            "Periodic executable-text comparison could not be verified."));
+            "Periodic executable-text comparison could not be verified.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
     }
     if (m.hardware_status() == 2) {
         findings.push_back(observation("Continuous hardware breakpoint anomaly",
@@ -262,7 +262,7 @@ std::vector<Finding> inspect_runtime_antidebug_monitor() {
             FindingSeverity::kHigh));
     } else if (m.hardware_status() < 0) {
         findings.push_back(observation("Continuous hardware breakpoint unavailable",
-            "Applicable periodic disposable-child hardware regset verification did not complete."));
+            "Applicable periodic disposable-child hardware regset verification did not complete.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
     }
     if (const auto hits = m.access_count(); hits > 0) {
         findings.push_back(observation("Observed proc mem access",

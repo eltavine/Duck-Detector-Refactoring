@@ -42,8 +42,8 @@ capture_initial_argv(int argc, char **argv, char **) {
 namespace duckdetector::memory {
 namespace {
 std::vector<Finding> result(const char *label, std::string detail,
-                            FindingSeverity severity = FindingSeverity::kLow) {
-  return {{"MAPS", "LEGACY_ZYGISK_ARGV", label, std::move(detail), severity}};
+                            FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+  return {{"MAPS", "LEGACY_ZYGISK_ARGV", label, std::move(detail), severity, false, {}, coverage}};
 }
 } // namespace
 
@@ -54,7 +54,7 @@ inspect_legacy_argv_stack(const std::vector<MapEntry> &maps) {
   if (!argv || argv < byte_count) {
     return result(
         "Legacy Zygisk stack unavailable",
-        "Initial argv constructor address was not supplied by this loader.");
+        "Initial argv constructor address was not supplied by this loader.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
   }
   const uintptr_t address = argv - byte_count;
   bool verified_stack = false;
@@ -69,7 +69,7 @@ inspect_legacy_argv_stack(const std::vector<MapEntry> &maps) {
   if (!verified_stack) {
     return result(
         "Legacy Zygisk stack unavailable",
-        "argv[-7] and argv do not both belong to a readable main-stack VMA.");
+        "argv[-7] and argv do not both belong to a readable main-stack VMA.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
   }
   PipeMemoryReader reader;
   uintptr_t value = 0;
@@ -78,7 +78,7 @@ inspect_legacy_argv_stack(const std::vector<MapEntry> &maps) {
                    reinterpret_cast<uint8_t *>(&value))) {
     return result(
         "Legacy Zygisk stack unavailable",
-        "Checked read of argv[-7] failed; not an evaluated negative.");
+        "Checked read of argv[-7] failed; not an evaluated negative.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
   }
   const bool matches_try = value == kZygiskOldTryStackMarker;
   const bool matches_debug = value == kZygiskOldDebugRamdiskStackMarker;

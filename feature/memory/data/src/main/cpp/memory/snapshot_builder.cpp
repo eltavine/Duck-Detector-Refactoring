@@ -21,6 +21,14 @@
 #include "memory/detectors/fd_detector.h"
 #include "memory/detectors/function_hook_detector.h"
 #include "memory/detectors/linker_detector.h"
+#include "memory/detectors/legacy_runtime_detector.h"
+#include "memory/detectors/debug_link_map_detector.h"
+#include "memory/detectors/hwdebug_observation.h"
+#include "memory/detectors/runtime_antidebug_monitor.h"
+#include "memory/detectors/legacy_allocator_observation.h"
+#include "memory/detectors/legacy_vm_options_observation.h"
+#include "memory/detectors/self_text_detector.h"
+#include "memory/detectors/legacy_stack_argv_observation.h"
 #include "memory/detectors/maps_anomaly_detector.h"
 #include "memory/detectors/signal_detector.h"
 #include "memory/detectors/system_copy_detector.h"
@@ -28,7 +36,7 @@
 
 namespace duckdetector::memory {
 
-    Snapshot collect_snapshot() {
+    Snapshot collect_snapshot(const std::string &install_dir, int sdk) {
         Snapshot snapshot;
         const auto maps = read_self_maps();
         if (maps.empty()) {
@@ -39,12 +47,30 @@ namespace duckdetector::memory {
         snapshot.available = true;
         const auto smaps = read_self_smaps();
         snapshot.hooks = detect_function_hooks(maps);
-        snapshot.maps = detect_maps_anomalies(maps, smaps);
+        snapshot.maps = detect_maps_anomalies(maps, smaps, install_dir, sdk);
+        const auto self_text = inspect_self_text(maps);
+        snapshot.maps.findings.insert(snapshot.maps.findings.end(), self_text.begin(), self_text.end());
+        const auto argv = inspect_legacy_argv_stack(maps);
+        snapshot.maps.findings.insert(snapshot.maps.findings.end(), argv.begin(), argv.end());
         snapshot.copies = detect_system_copies(smaps);
+        append_system_text_observations(maps, snapshot.copies);
         snapshot.fd = detect_fd_anomalies(maps);
         snapshot.signal = detect_signal_anomalies(maps);
         snapshot.vdso = detect_vdso_anomalies(maps);
         snapshot.linker = detect_linker_anomalies(maps);
+        const auto legacy = inspect_legacy_runtime_state(maps);
+        snapshot.linker.findings.insert(snapshot.linker.findings.end(), legacy.begin(), legacy.end());
+        const auto options = inspect_legacy_vm_options(maps);
+        snapshot.linker.findings.insert(snapshot.linker.findings.end(), options.begin(), options.end());
+        const auto allocator = inspect_legacy_allocator(maps);
+        snapshot.linker.findings.insert(snapshot.linker.findings.end(), allocator.begin(), allocator.end());
+        const auto hardware = inspect_child_hwdebug();
+        snapshot.linker.findings.insert(snapshot.linker.findings.end(), hardware.begin(), hardware.end());
+        const auto runtime_monitor = inspect_runtime_antidebug_monitor();
+        snapshot.linker.findings.insert(snapshot.linker.findings.end(),
+                                        runtime_monitor.begin(), runtime_monitor.end());
+        const auto debugger = inspect_debug_link_map();
+        snapshot.linker.findings.insert(snapshot.linker.findings.end(), debugger.begin(), debugger.end());
         return snapshot;
     }
 

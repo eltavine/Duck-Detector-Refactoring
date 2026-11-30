@@ -74,7 +74,9 @@ std::vector<Finding> finding(const char* label, const char* detail, FindingSever
     return {{"MAPS", "SELF_TEXT", label, detail, severity}};
 }
 std::vector<Finding> unavailable(const char* reason) {
-    return finding("Own executable text unavailable", reason, FindingSeverity::kLow);
+    auto findings = finding("Own executable text unavailable", reason, FindingSeverity::kLow);
+    findings.front().coverage = FindingCoverage::kIncomplete;
+    return findings;
 }
 std::vector<Finding> compare_text(const std::vector<MapEntry>& maps, OwnImage& image,
                                   SelfTextVerification* status = nullptr) {
@@ -83,7 +85,8 @@ std::vector<Finding> compare_text(const std::vector<MapEntry>& maps, OwnImage& i
     auto unavailable = [&](const char* reason) {
         if (!system) return duckdetector::memory::unavailable(reason);
         return std::vector<Finding>{{"MAPS", "SYSTEM_TEXT", "System executable text unavailable",
-            std::string(image.system_name) + ": " + reason, FindingSeverity::kLow}};
+            std::string(image.system_name) + ": " + reason, FindingSeverity::kLow,
+            false, {}, FindingCoverage::kIncomplete}};
     };
     auto& reader = image.reader;
     if (!reader.available()) return unavailable("Safe memory reader unavailable.");

@@ -37,8 +37,8 @@
 
 namespace duckdetector::memory {
 namespace {
-std::vector<Finding> report(const char* label, std::string detail, FindingSeverity severity) {
-    return {{"LINKER", "HWDEBUG", label, std::move(detail), severity}};
+std::vector<Finding> report(const char* label, std::string detail, FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {{"LINKER", "HWDEBUG", label, std::move(detail), severity, false, {}, coverage}};
 }
 #if defined(__aarch64__)
 struct Sample {
@@ -141,9 +141,9 @@ std::vector<Finding> inspect_child_hwdebug(HardwareDebugVerification* status) {
     const auto end = common::run_disposable_child(bytes, {std::chrono::milliseconds(500), std::chrono::milliseconds(250)}, [](int fd) { return collect(fd); });
     if (end.end != common::ChildEnd::kExited || end.exit_status || end.report_length != sizeof(sample) || sample.error) {
         return report("Child hardware debug unavailable", "ARM64 child regset observation did not complete; errno=" + std::to_string(sample.error) +
-            ", child state=" + std::to_string(static_cast<int>(end.end)), FindingSeverity::kLow);
+            ", child state=" + std::to_string(static_cast<int>(end.end)), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
-    if (sample.break_count == 0 && sample.watch_count == 0) return report("Child hardware debug unavailable", "No ARM64 debug resources reported.", FindingSeverity::kLow);
+    if (sample.break_count == 0 && sample.watch_count == 0) return report("Child hardware debug unavailable", "No ARM64 debug resources reported.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     const bool original_positive = sample.configured || sample.set_break_error == ENOSPC ||
         sample.set_watch_error == ENOSPC;
     const std::string detail = "Breakpoints=" + std::to_string(sample.break_count) + "; watchpoints=" + std::to_string(sample.watch_count) +
@@ -157,13 +157,13 @@ std::vector<Finding> inspect_child_hwdebug(HardwareDebugVerification* status) {
         return report("NativeTest hardware breakpoint anomaly", detail, FindingSeverity::kHigh);
     }
     if (sample.set_break_error || sample.set_watch_error || sample.active_set_attempted != 2) {
-        return report("Child hardware SETREGSET unavailable", detail, FindingSeverity::kLow);
+        return report("Child hardware SETREGSET unavailable", detail, FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     if (status) *status = HardwareDebugVerification::kMatched;
     return report("Child hardware breakpoint active checks passed", detail, FindingSeverity::kLow);
 #else
     if (status) *status = HardwareDebugVerification::kNotApplicable;
-    return report("Child hardware debug unsupported ABI", "ARM64 hardware debug regsets are not applicable to this ABI.", FindingSeverity::kLow);
+    return report("Child hardware debug unsupported ABI", "ARM64 hardware debug regsets are not applicable to this ABI.", FindingSeverity::kLow, FindingCoverage::kNotApplicable);
 #endif
 }
 } // namespace duckdetector::memory

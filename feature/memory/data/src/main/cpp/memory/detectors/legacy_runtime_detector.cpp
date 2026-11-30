@@ -19,10 +19,10 @@
 
 namespace duckdetector::memory {
 namespace {
-Finding note(const char *label, std::string detail, FindingSeverity severity = FindingSeverity::kLow) {
+Finding note(const char *label, std::string detail, FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
     return Finding{.section = "LINKER", .category = "NATIVE_BRIDGE",
                    .label = label, .detail = std::move(detail),
-                   .severity = severity};
+                   .severity = severity, .coverage = coverage};
 }
 using BridgeFlag = bool (*)();
 
@@ -200,7 +200,8 @@ std::vector<Finding> native_bridge_state(const std::vector<MapEntry>& maps) {
         });
         result.push_back(note(mapped || maps.empty() ? "NativeBridge state unavailable" : "NativeBridge not loaded",
             mapped || maps.empty() ? "Loaded bridge exports could not be resolved and verified." :
-            "No mapped NativeBridge library; optional observation not applicable."));
+            "No mapped NativeBridge library; optional observation not applicable.",
+            FindingSeverity::kLow, mapped || maps.empty() ? FindingCoverage::kIncomplete : FindingCoverage::kNotApplicable));
         if (handle) dlclose(handle);
         return result;
     }
@@ -226,7 +227,7 @@ std::vector<Finding> native_bridge_state(const std::vector<MapEntry>& maps) {
         const std::string availableState = available ? (available() ? "true" : "false") : "unavailable";
         const std::string initializedState = initialized ? (initialized() ? "true" : "false") : "unavailable";
         result.push_back(note("NativeBridge state unavailable", "Partial API state: Error=" + errorState +
-            "; Available=" + availableState + "; Initialized=" + initializedState + ". No injection verdict."));
+            "; Available=" + availableState + "; Initialized=" + initializedState + ". No injection verdict.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
     }
     if (handle) dlclose(handle);
     return result;

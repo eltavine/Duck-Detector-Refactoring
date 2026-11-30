@@ -37,8 +37,8 @@
 
 namespace duckdetector::memory {
 namespace {
-std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity = FindingSeverity::kLow) {
-    return {{"LINKER", "SOINFO_ALLOCATOR", label, std::move(detail), severity}};
+std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {{"LINKER", "SOINFO_ALLOCATOR", label, std::move(detail), severity, false, {}, coverage}};
 }
 #if defined(__LP64__)
 constexpr size_t kMaxImage = 16 * 1024 * 1024;
@@ -212,16 +212,16 @@ int collect(dl_phdr_info* info, size_t, void* raw) {
 std::vector<Finding> inspect_legacy_allocator(const std::vector<MapEntry>& maps) {
 #if defined(__LP64__)
     Symbols symbols{};
-    if (!resolve(maps, symbols)) return note("Soinfo allocator unavailable", "Exact linker symbol table or mapped ELF identity unavailable.");
+    if (!resolve(maps, symbols)) return note("Soinfo allocator unavailable", "Exact linker symbol table or mapped ELF identity unavailable.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     Scan scan{maps, symbols};
     if (!scan.reader.available() || dl_iterate_phdr(collect, &scan) || !scan.valid || scan.nodes.size() != scan.public_phdrs.size()) {
-        return note("Soinfo allocator unavailable", "Private list or allocator layout could not be validated against the public loader view.");
+        return note("Soinfo allocator unavailable", "Private list or allocator layout could not be validated against the public loader view.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     // Validate the private ABI prefix against the full public sequence before interpreting slots.
     for (size_t i = 0; i < scan.nodes.size(); ++i) {
         const auto& n = scan.nodes[i];
         if (std::pair<uintptr_t, size_t>{n.prefix.phdr, n.prefix.phnum} != scan.public_phdrs[i]) {
-            return note("Soinfo allocator unavailable", "Private soinfo prefix did not match dl_iterate_phdr.");
+            return note("Soinfo allocator unavailable", "Private soinfo prefix did not match dl_iterate_phdr.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
         }
     }
     // NativeTest FindUnload starts from solist->next(), not from solist.
@@ -251,7 +251,7 @@ std::vector<Finding> inspect_legacy_allocator(const std::vector<MapEntry>& maps)
             if ((addr - page - kPageHeader) % scan.allocator.block_size) continue;
             page_index = p; slot = (addr - page - kPageHeader) / scan.allocator.block_size;
         }
-        if (page_index == scan.pages.size()) return note("Soinfo allocator unavailable", "Object not on a validated allocator slot; layout or mapping changed.");
+        if (page_index == scan.pages.size()) return note("Soinfo allocator unavailable", "Object not on a validated allocator slot; layout or mapping changed.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
         if (early) {
             if ((!previous && (page_index != 0 || slot != 0)) ||
                 (previous && ((page_index == prev_page && slot != prev_slot + 1) ||
@@ -262,7 +262,7 @@ std::vector<Finding> inspect_legacy_allocator(const std::vector<MapEntry>& maps)
             early = !(android && soundpool);
         }
     }
-    if (allocated != scan.allocator.allocated) return note("Soinfo allocator unavailable", "Allocator object count did not match the validated live list.");
+    if (allocated != scan.allocator.allocated) return note("Soinfo allocator unavailable", "Allocator object count did not match the validated live list.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     if (original.verdict == UnloadOrderVerdict::kMismatch) {
         // This is the branch that sets NativeTest sFoundInjection |= 4;
         // the older Duck gap heuristic is *not* used as equivalent evidence.
@@ -273,12 +273,12 @@ std::vector<Finding> inspect_legacy_allocator(const std::vector<MapEntry>& maps)
             ". Original NativeTest sFoundInjection bit4 condition.",
             FindingSeverity::kHigh);
     }
-    if (early) return note("Soinfo allocator partial coverage", "Both NativeTest early-library boundaries were not loaded; no early-order conclusion.");
+    if (early) return note("Soinfo allocator partial coverage", "Both NativeTest early-library boundaries were not loaded; no early-order conclusion.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     if (original.verdict == UnloadOrderVerdict::kUnavailable ||
         original.verdict == UnloadOrderVerdict::kPartial) {
         return note("NativeTest FindUnload unavailable",
             "Exact first-page identity or early-sentinel coverage not verified; " +
-            std::to_string(gaps) + " Duck-specific order gap(s) are diagnostic only.");
+            std::to_string(gaps) + " Duck-specific order gap(s) are diagnostic only.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     return note(gaps ? "Soinfo allocator order gaps" : "Soinfo allocator order observed",
         "Validated " + std::to_string(allocated) + " objects, " + std::to_string(scan.pages.size()) + " pages, " +
@@ -286,7 +286,7 @@ std::vector<Finding> inspect_legacy_allocator(const std::vector<MapEntry>& maps)
         std::to_string(gaps) + " early allocation-order gap(s). Normal unload/reuse can also cause gaps; diagnostic only.");
 #else
     (void)maps;
-    return note("Soinfo allocator unsupported ABI", "Private layout validated only for 64-bit Android.");
+    return note("Soinfo allocator unsupported ABI", "Private layout validated only for 64-bit Android.", FindingSeverity::kLow, FindingCoverage::kNotApplicable);
 #endif
 }
 } // namespace duckdetector::memory

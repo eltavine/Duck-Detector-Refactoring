@@ -35,10 +35,10 @@ CacheGroup classify_cache(std::string_view path) {
     return CacheGroup::kNone;
 }
 
-Finding evidence(std::string title, std::string detail, FindingSeverity severity) {
+Finding evidence(std::string title, std::string detail, FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
     return Finding{.section = "MAPS", .category = "SMAPS",
                    .label = std::move(title), .detail = std::move(detail),
-                   .severity = severity};
+                   .severity = severity, .coverage = coverage};
 }
 
 bool named_framework_jar(const std::string &path) {
@@ -123,7 +123,7 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
     std::set<std::string> inspected_odex;
     size_t anon_zygote_jit = 0;
     if (install_dir.empty() && sdk > 0) findings.push_back(evidence(
-        "ART ODEX coverage limited", "Own application installation directory was not provided.", FindingSeverity::kLow));
+        "ART ODEX coverage limited", "Own application installation directory was not provided.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
     bool odex_budget_limited = false;
     for (const auto &entry : maps) {
         if (sdk == 29 && entry.executable && entry.path == "[anon:dalvik-zygote-jit-code-cache]") ++anon_zygote_jit;
@@ -135,7 +135,7 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 if (state == OdexState::kPresent) findings.push_back(evidence(
                     "ART ODEX inlining option observed", entry.path + ": NativeTest FindMemory sets its futile-hide bit on this compiler option prefix.", FindingSeverity::kHigh));
                 else if (state == OdexState::kLimited) findings.push_back(evidence(
-                    "ART ODEX coverage limited", entry.path + ": backing identity, read or scan budget not verified.", FindingSeverity::kLow));
+                    "ART ODEX coverage limited", entry.path + ": backing identity, read or scan budget not verified.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
             }
         }
         if (entry.inode == 0) continue;
@@ -155,10 +155,10 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 findings.push_back(evidence(
                     system ? "Executable system mapping backing unavailable" : "Executable other mapping backing unavailable",
                     entry.path + ": path stat unavailable; mapping identity cannot be verified",
-                    FindingSeverity::kLow));
+                    FindingSeverity::kLow, FindingCoverage::kIncomplete));
             } else if (major(mappedFile.st_dev) != entry.dev_major || minor(mappedFile.st_dev) != entry.dev_minor) {
                 findings.push_back(evidence("Executable mapping device differs", entry.path +
-                    ": mapped device differs from stat(path); overlay or namespace changes may explain it.", FindingSeverity::kLow));
+                    ": mapped device differs from stat(path); overlay or namespace changes may explain it.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
             } else if (
                        static_cast<std::uint64_t>(mappedFile.st_ino) != entry.inode) {
                 findings.push_back(evidence(
@@ -180,7 +180,7 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                     "Framework JAR backing identity unavailable",
                     entry.path + ": the current backing file could not be stat()ed; "
                     "mapping identity is unverified, not clean",
-                    FindingSeverity::kLow));
+                    FindingSeverity::kLow, FindingCoverage::kIncomplete));
             continue;
         }
         const bool sameDevice =
@@ -190,7 +190,7 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                     "Framework JAR mapped device differs",
                     entry.path + ": mapped device differs from stat(path). "
                     "Mount namespaces, overlayfs and bind mounts may explain this",
-                    FindingSeverity::kLow));
+                    FindingSeverity::kLow, FindingCoverage::kIncomplete));
         } else if (static_cast<std::uint64_t>(st.st_ino) != entry.inode) {
             std::ostringstream out;
             out << entry.path << ": /proc/self/maps inode=" << entry.inode
@@ -203,7 +203,7 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
     }
     if (anon_zygote_jit > 1) findings.push_back(evidence("Multiple Android 10 anonymous zygote JIT mappings",
         std::to_string(anon_zygote_jit) + " executable legacy ART cache mappings; original NativeTest injection predicate.", FindingSeverity::kHigh));
-    if (odex_budget_limited) findings.push_back(evidence("ART ODEX coverage limited", "Mapped ODEX file count exceeded scan budget.", FindingSeverity::kLow));
+    if (odex_budget_limited) findings.push_back(evidence("ART ODEX coverage limited", "Mapped ODEX file count exceeded scan budget.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
     for (const auto &[group, state] : caches) {
         const std::string name = group == CacheGroup::kApp ? "ART app JIT" : "ART zygote JIT";
         if (state.executable_inodes.size() > 1 ||
@@ -225,7 +225,7 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 name + " cache view identity differs",
                 name + ": singleton non-executable and executable views have different "
                 "inodes. Independent JIT caches can explain this; inspect paired offsets.",
-                FindingSeverity::kLow));
+                FindingSeverity::kLow, FindingCoverage::kIncomplete));
         }
     }
     return findings;

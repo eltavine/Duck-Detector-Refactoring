@@ -106,8 +106,8 @@ int collect(dl_phdr_info* info, size_t, void* raw) {
     return 0;
 }
 
-std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity) {
-    return {{"LINKER", "DEBUG_LINK_MAP", label, std::move(detail), severity}};
+std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {{"LINKER", "DEBUG_LINK_MAP", label, std::move(detail), severity, false, {}, coverage}};
 }
 } // namespace
 
@@ -115,7 +115,7 @@ std::vector<Finding> inspect_debug_link_map() {
     Scan scan;
     if (!scan.reader.available() || dl_iterate_phdr(collect, &scan) != 0 || scan.invalid ||
         !scan.debug_available || scan.expected.empty()) {
-        return note("Debugger link map unavailable", "DT_DEBUG or a complete consistent link_map could not be read.", FindingSeverity::kLow);
+        return note("Debugger link map unavailable", "DT_DEBUG or a complete consistent link_map could not be read.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     size_t missing = 0;
     for (auto dynamic : scan.expected) if (!scan.debugger.contains(dynamic)) ++missing;

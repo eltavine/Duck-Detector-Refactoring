@@ -33,8 +33,13 @@ namespace {
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_eltavine_duckdetector_features_memory_data_native_MemoryNativeBridge_nativeCollectSnapshot(
         JNIEnv *env,
-        jobject
+        jobject,
+        jstring installDir, jint sdk
 ) {
+    const char *chars = env->GetStringUTFChars(installDir, nullptr);
+    if (!chars) return nullptr;
+    const std::string directory(chars);
+    env->ReleaseStringUTFChars(installDir, chars);
     return to_jstring(env, duckdetector::memory::encode_snapshot(
-            duckdetector::memory::collect_snapshot()));
+            duckdetector::memory::collect_snapshot(directory, sdk)));
 }

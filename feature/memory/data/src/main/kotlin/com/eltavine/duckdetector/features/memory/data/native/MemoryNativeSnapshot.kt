@@ -19,12 +19,15 @@ package com.eltavine.duckdetector.features.memory.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
 
+enum class MemoryFindingCoverage { UNSPECIFIED, INCOMPLETE, NOT_APPLICABLE }
+
 data class MemoryNativeFinding(
     val section: String,
     val category: String,
     val label: String,
     val severity: String,
     val detail: String,
+    val coverage: MemoryFindingCoverage = MemoryFindingCoverage.UNSPECIFIED,
 )
 
 data class MemoryNativeSnapshot(
