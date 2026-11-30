@@ -42,7 +42,7 @@ internal fun binderHookBootstrapValue(artifacts: TeeScanArtifacts): String {
     return when {
         !result.executed -> "Skipped"
         result.hookInstalled -> "Hook installed"
-        else -> "Hook bootstrap failed"
+        else -> "Hook bootstrap failed (4545)"
     }
 }
 

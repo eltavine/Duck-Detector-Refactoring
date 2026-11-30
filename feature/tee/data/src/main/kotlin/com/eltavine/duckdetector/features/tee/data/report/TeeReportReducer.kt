@@ -56,7 +56,8 @@ class TeeReportReducer(
         val nativeProbesAvailable = artifacts.native.collection.isTrustworthy
         val keystoreCoverageLimited =
                 artifacts.isolatedVbmeta.state == IsolatedVbmetaState.UNAVAILABLE ||
-                artifacts.soter.coverageLimited
+                artifacts.soter.coverageLimited ||
+                (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled)
         val report = TeeReport(
             stage = TeeScanStage.READY,
             verdict = verdict,
