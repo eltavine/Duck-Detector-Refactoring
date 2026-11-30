@@ -8,6 +8,7 @@ duckdetector_native_unit(duckdetector_memory
     detectors/legacy_runtime_detector.cpp
     detectors/debug_link_map_detector.cpp
     detectors/hwdebug_observation.cpp
+    detectors/runtime_antidebug_monitor.cpp
     detectors/legacy_allocator_observation.cpp
     detectors/legacy_vm_options_observation.cpp
     detectors/self_text_detector.cpp
