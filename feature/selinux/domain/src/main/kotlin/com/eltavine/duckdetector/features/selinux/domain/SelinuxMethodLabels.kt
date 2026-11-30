@@ -33,6 +33,7 @@ enum class SelinuxOracle(val label: String) {
     APP_ZYGOTE_AVC_LOOKUPS("App Zygote AVC lookup profile (experimental)"),
     STATUS_MMAP_ABI("Status mmap ABI conformance"),
     APP_ZYGOTE_ATTR_TIMING("App Zygote attr/current timing (experimental)"),
+    APP_ZYGOTE_MOUNT("App zygote mount permissions and ID comparison"),
 }
 
 /** The status node mmap/mprotect requests the conformance probe sends; [label] is the report text. */

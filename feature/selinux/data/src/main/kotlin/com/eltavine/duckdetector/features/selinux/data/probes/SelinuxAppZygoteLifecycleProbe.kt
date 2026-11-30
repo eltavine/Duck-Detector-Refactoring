@@ -29,6 +29,9 @@ data class SelinuxAppZygoteLifecycleObservation(
     val preloadStartedNanos: Long?,
     val preloadVersionCode: Long?,
     val preloadBuildRevision: String?,
+    val attrNativeClockExact: Boolean = false,
+    val attrCtimeDeltaNs: Long? = null,
+    val mountGapMarkers: List<String> = emptyList(),
 )
 
 /**
@@ -47,6 +50,9 @@ class SelinuxAppZygoteLifecycleProbe(context: Context) {
             preloadStartedNanos = snapshot.appZygotePreloadStartedNanos,
             preloadVersionCode = snapshot.appZygotePreloadVersionCode,
             preloadBuildRevision = snapshot.appZygotePreloadBuildRevision,
+            attrNativeClockExact = snapshot.appZygoteMount.attrNativeClockExact,
+            attrCtimeDeltaNs = snapshot.appZygoteMount.attrCtimeDeltaNs,
+            mountGapMarkers = snapshot.appZygoteMount.mountGapMarkers,
         )
     }
 }
