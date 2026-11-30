@@ -18,6 +18,7 @@
 #include "zygisk/probes/thread_probe.h"
 
 #include <dirent.h>
+#include <charconv>
 #include <sstream>
 
 namespace duckdetector::zygisk {
@@ -29,9 +30,12 @@ namespace duckdetector::zygisk {
                 if (!starts_with(line, "TracerPid:")) {
                     continue;
                 }
-                return std::atoi(trim_copy(line.substr(std::string("TracerPid:").size())).c_str());
+                const auto value = trim_copy(line.substr(std::string("TracerPid:").size()));
+                int pid = -1;
+                const auto parsed = std::from_chars(value.data(), value.data() + value.size(), pid);
+                return parsed.ec == std::errc{} && parsed.ptr == value.data() + value.size() && pid >= 0 ? pid : -1;
             }
-            return 0;
+            return -1;
         }
 
     }  // namespace
