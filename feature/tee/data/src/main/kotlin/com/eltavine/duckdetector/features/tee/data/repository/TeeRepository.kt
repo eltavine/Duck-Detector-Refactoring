@@ -84,7 +84,9 @@ class TeeRepository(
             val crl = crlStatusService.inspect(snapshot.rawCertificates)
             val native =
                 nativeBridge.collectSnapshot(snapshot.rawCertificates.firstOrNull()?.encoded)
-            val soter = runCatching { soterProbe.inspect() }.getOrDefault(TeeSoterState())
+            val soter = runCatching { soterProbe.inspect() }.getOrElse {
+                TeeSoterState(coverageLimited = true, summary = "Soter probe unavailable: ${PlatformFailureName.of(it)}")
+            }
             val bootConsistency = bootConsistencyProbe.inspect(snapshot)
             val supplementaryAttestationInfo = supplementaryAttestationInfoProbe.inspect(snapshot)
             val vintfKeyMintVersion = vintfKeyMintVersionProbe.inspect(snapshot)

@@ -54,11 +54,13 @@ class TeeReportReducer(
         )
         val normalizedTrustRoot = normalizeTrustRoot(artifacts.trust.trustRoot)
         val nativeProbesAvailable = artifacts.native.collection.isTrustworthy
+        val keystoreCoverageLimited =
+                artifacts.soter.coverageLimited
         val report = TeeReport(
             stage = TeeScanStage.READY,
             verdict = verdict,
             tier = effectiveTier,
-            headline = headlineFor(verdict, supplementaryIndicators, nativeProbesAvailable),
+            headline = headlineFor(verdict, supplementaryIndicators, nativeProbesAvailable, keystoreCoverageLimited),
             summary = summaryFor(
                 verdict = verdict,
                 artifacts = artifacts,
@@ -66,6 +68,7 @@ class TeeReportReducer(
                 policySoftIndicators = policySoftIndicators,
                 supplementaryIndicators = supplementaryIndicators,
                 nativeProbesAvailable = nativeProbesAvailable,
+                keystoreCoverageLimited = keystoreCoverageLimited,
             ),
             collapsedSummary = collapsedSummaryFor(
                 verdict = verdict,
@@ -73,6 +76,7 @@ class TeeReportReducer(
                 policySoftIndicators = policySoftIndicators,
                 supplementaryIndicators = supplementaryIndicators,
                 nativeProbesAvailable = nativeProbesAvailable,
+                keystoreCoverageLimited = keystoreCoverageLimited,
             ),
             trustRoot = normalizedTrustRoot,
             localTrustChainLevel = localTrustChainLevel(artifacts),
@@ -82,6 +86,7 @@ class TeeReportReducer(
             supplementaryIndicatorCount = supplementaryIndicators.size,
             supplementaryReviewLevel = supplementaryReviewLevel(supplementaryIndicators),
             nativeProbesAvailable = nativeProbesAvailable,
+            keystoreCoverageLimited = keystoreCoverageLimited,
             signals = buildSignals(
                 artifacts = artifacts,
                 patchState = patchState,
