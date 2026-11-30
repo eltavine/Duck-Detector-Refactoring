@@ -18,7 +18,30 @@
 #include "preload/early_detector.h"
 #include "preload/virtualization_early_detector.h"
 
+#include "common/jni_utf8.h"
+
 #include <jni.h>
+#include <string>
+#include <vector>
+
+namespace {
+    jobjectArray findings_array(JNIEnv *env, const std::vector<std::string> *findings) {
+        jclass string_class = env->FindClass("java/lang/String");
+        if (string_class == nullptr) return nullptr;
+        const auto size = findings == nullptr ? 0 : findings->size();
+        auto array = env->NewObjectArray(static_cast<jsize>(size), string_class, nullptr);
+        env->DeleteLocalRef(string_class);
+        if (array == nullptr) return nullptr;
+        for (std::size_t index = 0; index < size; ++index) {
+            jstring item = duckdetector::common::new_display_string(env, (*findings)[index]);
+            if (item == nullptr) return nullptr;
+            env->SetObjectArrayElement(array, static_cast<jsize>(index), item);
+            env->DeleteLocalRef(item);
+            if (env->ExceptionCheck()) return nullptr;
+        }
+        return array;
+    }
+}  // namespace
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBridge_nativeHasEarlyDetectionRun(
@@ -92,28 +115,28 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBridge_nativeGetLiveMountSource(
         JNIEnv *env, jobject) {
     const auto *r = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(r != nullptr ? r->liveMountSource.c_str() : "");
+    return duckdetector::common::new_display_string(env, r != nullptr ? r->liveMountSource.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBridge_nativeGetLiveMountTarget(
         JNIEnv *env, jobject) {
     const auto *r = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(r != nullptr ? r->liveMountTarget.c_str() : "");
+    return duckdetector::common::new_display_string(env, r != nullptr ? r->liveMountTarget.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBridge_nativeGetLiveMountFs(
         JNIEnv *env, jobject) {
     const auto *r = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(r != nullptr ? r->liveMountFs.c_str() : "");
+    return duckdetector::common::new_display_string(env, r != nullptr ? r->liveMountFs.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBridge_nativeGetMntStringsStatus(
         JNIEnv *env, jobject) {
     const auto *r = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(r != nullptr ? r->mntStringsStatus.c_str() : "not_attempted");
+    return duckdetector::common::new_display_string(env, r != nullptr ? r->mntStringsStatus.c_str() : "not_attempted");
 }
 
 extern "C" JNIEXPORT jint JNICALL
@@ -138,7 +161,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBri
         jobject
 ) {
     const auto *result = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->detectionMethod.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->detectionMethod.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -147,7 +170,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBri
         jobject
 ) {
     const auto *result = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->details.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->details.c_str() : "");
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL
@@ -155,23 +178,8 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBri
         JNIEnv *env,
         jobject
 ) {
-    jclass stringClass = env->FindClass("java/lang/String");
     const auto *result = duckdetector::preload::get_stored_result();
-    if (result == nullptr || result->findings.empty()) {
-        return env->NewObjectArray(0, stringClass, nullptr);
-    }
-
-    jobjectArray array = env->NewObjectArray(
-            static_cast<jsize>(result->findings.size()),
-            stringClass,
-            nullptr
-    );
-    for (std::size_t index = 0; index < result->findings.size(); ++index) {
-        jstring item = env->NewStringUTF(result->findings[index].c_str());
-        env->SetObjectArrayElement(array, static_cast<jsize>(index), item);
-        env->DeleteLocalRef(item);
-    }
-    return array;
+    return findings_array(env, result != nullptr ? &result->findings : nullptr);
 }
 
 extern "C" JNIEXPORT jlong JNICALL
@@ -198,7 +206,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBri
         jobject
 ) {
     const auto *result = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->mntStringsSource.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->mntStringsSource.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -207,7 +215,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBri
         jobject
 ) {
     const auto *result = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->mntStringsTarget.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->mntStringsTarget.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -216,7 +224,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyMountPreloadBri
         jobject
 ) {
     const auto *result = duckdetector::preload::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->mntStringsFs.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->mntStringsFs.c_str() : "");
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -312,7 +320,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         jobject
 ) {
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->detectionMethod.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->detectionMethod.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -321,7 +329,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         jobject
 ) {
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->details.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->details.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -330,7 +338,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         jobject
 ) {
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->mountNamespaceInode.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->mountNamespaceInode.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -339,7 +347,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         jobject
 ) {
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->apexMountKey.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->apexMountKey.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -348,7 +356,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         jobject
 ) {
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->systemMountKey.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->systemMountKey.c_str() : "");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -357,7 +365,7 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         jobject
 ) {
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    return env->NewStringUTF(result != nullptr ? result->vendorMountKey.c_str() : "");
+    return duckdetector::common::new_display_string(env, result != nullptr ? result->vendorMountKey.c_str() : "");
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL
@@ -365,23 +373,8 @@ Java_com_eltavine_duckdetector_capability_earlypreload_data_EarlyVirtualizationP
         JNIEnv *env,
         jobject
 ) {
-    jclass stringClass = env->FindClass("java/lang/String");
     const auto *result = duckdetector::preload::virtualization::get_stored_result();
-    if (result == nullptr || result->findings.empty()) {
-        return env->NewObjectArray(0, stringClass, nullptr);
-    }
-
-    jobjectArray array = env->NewObjectArray(
-            static_cast<jsize>(result->findings.size()),
-            stringClass,
-            nullptr
-    );
-    for (std::size_t index = 0; index < result->findings.size(); ++index) {
-        jstring item = env->NewStringUTF(result->findings[index].c_str());
-        env->SetObjectArrayElement(array, static_cast<jsize>(index), item);
-        env->DeleteLocalRef(item);
-    }
-    return array;
+    return findings_array(env, result != nullptr ? &result->findings : nullptr);
 }
 
 extern "C" JNIEXPORT void JNICALL

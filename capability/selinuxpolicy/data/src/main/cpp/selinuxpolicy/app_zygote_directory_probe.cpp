@@ -1,4 +1,5 @@
 #include <jni.h>
+#include "common/jni_utf8.h"
 #include <cerrno>
 #include <dirent.h>
 #include <fcntl.h>
@@ -161,10 +162,11 @@ Java_com_eltavine_duckdetector_capability_selinuxpolicy_data_AppZygoteMountPermi
                                       stringClass, nullptr);
     if (output == nullptr) return nullptr;
     for (std::size_t index = 0; index < descriptions.size(); ++index) {
-        jstring value = env->NewStringUTF(descriptions[index].c_str());
+        jstring value = duckdetector::common::new_display_string(env, descriptions[index]);
         if (value == nullptr) return nullptr;
         env->SetObjectArrayElement(output, static_cast<jsize>(index), value);
         env->DeleteLocalRef(value);
+        if (env->ExceptionCheck()) return nullptr;
     }
     return output;
 }
