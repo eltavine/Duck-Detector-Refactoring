@@ -56,9 +56,10 @@ internal fun operationErrorPathValue(artifacts: TeeScanArtifacts): String {
 
 internal fun pruningValue(artifacts: TeeScanArtifacts): String {
     return if (artifacts.pruning.operationsCreated == 0) {
-        "Skipped"
+        "Unavailable • ${artifacts.pruning.detail}"
     } else {
-        "${artifacts.pruning.invalidatedOperations}/${artifacts.pruning.operationsCreated} invalidated"
+        "${artifacts.pruning.invalidatedOperations}/${artifacts.pruning.operationsCreated} failed • " +
+            (if (artifacts.pruning.suspicious) "No operation invalidation observed • " else "") + artifacts.pruning.detail
     }
 }
 
