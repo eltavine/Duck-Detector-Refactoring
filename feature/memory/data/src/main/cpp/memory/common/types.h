@@ -37,6 +37,8 @@ namespace duckdetector::memory {
         std::string label;
         std::string detail;
         FindingSeverity severity = FindingSeverity::kLow;
+        bool modified_system_copy = false;
+        std::string backing_path{};
     };
 
     struct MapEntry {

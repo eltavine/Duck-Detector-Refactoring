@@ -8,6 +8,7 @@ duckdetector_native_unit(duckdetector_memory
     detectors/legacy_runtime_detector.cpp
     detectors/legacy_allocator_observation.cpp
     detectors/legacy_vm_options_observation.cpp
+    detectors/self_text_detector.cpp
     detectors/legacy_stack_argv_observation.cpp
     detectors/system_copy_comparison.cpp
     detectors/system_copy_detector.cpp

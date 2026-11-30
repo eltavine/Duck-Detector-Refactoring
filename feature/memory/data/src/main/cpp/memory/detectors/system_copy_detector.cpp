@@ -148,7 +148,10 @@ namespace duckdetector::memory {
             signals.modified = signals.modified || comparison.outcome == CopyOutcome::kDiffers;
             signals.unverified =
                     signals.unverified || comparison.outcome == CopyOutcome::kUnverified;
-            signals.findings.push_back(describe(entry, comparison));
+            auto finding = describe(entry, comparison);
+            finding.modified_system_copy = comparison.outcome == CopyOutcome::kDiffers;
+            finding.backing_path = entry.map.path;
+            signals.findings.push_back(std::move(finding));
         }
         return signals;
     }
