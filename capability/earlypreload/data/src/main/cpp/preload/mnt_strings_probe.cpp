@@ -22,6 +22,7 @@ namespace {
 constexpr std::size_t kBufferSize = BUFSIZ;
 constexpr std::size_t kMaxTlsDistance = 128 * 1024;
 constexpr int kForkTimeoutMs = 250;
+constexpr int kReapTimeoutMs = 250;
 
 std::uint64_t monotonic_millis() {
     timespec now{};
@@ -69,12 +70,14 @@ struct AddressMessage {
 
 bool read_mnt_tls_address(AddressMessage &msg) {
     int fds[2];
-    if (pipe2(fds, O_CLOEXEC) != 0) {
+    if (pipe2(fds, O_CLOEXEC | O_NONBLOCK) != 0) {
         msg.error = errno;
         return false;
     }
-    // Raw clone avoids the ART and pthread_atfork callback machinery, while the
-    // child must never return into Android/Java. It uses only getmntent and raw I/O.
+    // Preserve NativeTest's raw clone and the parent's historical TLS.
+    // setmntent/getmntent/endmntent are libc calls, not raw I/O; after a raw
+    // clone in a multithreaded process they may block on inherited locks.
+    // The parent therefore uses a bounded wait and kills/reaps a stuck child.
     const pid_t pid = static_cast<pid_t>(syscall(SYS_clone, SIGCHLD, 0, nullptr, nullptr, 0));
     if (pid < 0) {
         msg.error = errno;
@@ -118,24 +121,37 @@ bool read_mnt_tls_address(AddressMessage &msg) {
         }
         ready = poll(&item, 1, static_cast<int>(deadline - now));
     } while (ready < 0 && errno == EINTR);
+    auto terminate_and_reap = [&] {
+        (void) kill(pid, SIGKILL);
+        // A SIGKILL cannot immediately wake an uninterruptible kernel sleep.
+        // Bound cleanup separately, matching common/disposable_child.cpp.
+        const auto reap_deadline = monotonic_millis() + kReapTimeoutMs;
+        do {
+            const pid_t reaped = waitpid(pid, nullptr, WNOHANG);
+            if (reaped == pid || (reaped < 0 && errno != EINTR)) return;
+            timespec delay{0, 1000000};
+            (void) nanosleep(&delay, nullptr);
+        } while (monotonic_millis() < reap_deadline);
+        msg.error = ETIMEDOUT;
+    };
     if (ready <= 0 || !(item.revents & POLLIN)) {
-        msg.error = ready == 0 ? ETIMEDOUT : (errno == 0 ? EPROTO : errno);
-        kill(pid, SIGKILL);
+        msg.error = ready == 0 ? ETIMEDOUT : ready < 0 ? errno : EPROTO;
         close(fds[0]);
-        (void) waitpid(pid, nullptr, 0);
+        terminate_and_reap();
         return false;
     }
-    const ssize_t n = read(fds[0], &msg, sizeof(msg));
+    ssize_t n;
+    do { n = read(fds[0], &msg, sizeof(msg)); }
+    while (n < 0 && errno == EINTR && monotonic_millis() < deadline);
     close(fds[0]);
     int status = 0;
     pid_t reaped = 0;
     do {
         reaped = waitpid(pid, &status, WNOHANG);
-        if (reaped == pid || reaped < 0) break;
+        if (reaped == pid || (reaped < 0 && errno != EINTR)) break;
         if (monotonic_millis() >= deadline) {
             msg.error = ETIMEDOUT;
-            (void) kill(pid, SIGKILL);
-            (void) waitpid(pid, nullptr, 0);
+            terminate_and_reap();
             return false;
         }
         timespec delay{0, 1000000};
