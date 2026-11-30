@@ -80,7 +80,11 @@ class SystemPropertiesCardModelMapperTest {
         val model = mapper.map(report)
 
         assertEquals(DetectionSeverity.DANGER, model.status.severity)
-        assertEquals(detail, model.consistencyRows.single().detail)
+        assertEquals(
+            "Build, libc and mapped property values disagree\n" +
+                "Source: Build constant\nObserved: Mismatch\n$detail",
+            model.consistencyRows.single().detail,
+        )
     }
 
     @Test
