@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -85,6 +85,7 @@ jobs:
 
           python3 core/native/src/test/python/test_mount_id_observation.py
           python3 core/native/src/test/python/test_installed_package_path.py
+          python3 core/native/src/test/python/test_utf8_display.py
           for suite in feature/*/data/src/test/python; do
             # Device-driven scripts need their own runner; discover only host suites here.
             compgen -G "${suite}/test_*_host_native.py" > /dev/null || continue
