@@ -39,6 +39,13 @@
       "reason": "Calls the hidden android.os.SELinux context methods, which are absent from the SDK."
     },
     {
+      "path": "capability/systemproperties/data/src/main/kotlin/com/eltavine/duckdetector/capability/systemproperties/data/BuildFieldReader.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Reads selected Build and Build.VERSION fields, including hidden attestation fields, through HiddenApiBypass without adding process-wide hidden API exemptions."
+    },
+    {
       "path": "core/platform/src/main/kotlin/com/eltavine/duckdetector/core/platform/HiddenPlatformFailure.kt",
       "uses": [
         "operations",
@@ -73,6 +80,20 @@
         "operations"
       ],
       "reason": "Reads the hidden framework fields named by custom ROM signatures; the presence of those fields is the evidence."
+    },
+    {
+      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaPlatformCalls.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Invokes the hidden Context.sendBroadcastAsUser overload for a controlled permission-exception comparison; HiddenApiBypass.invoke adds no process-wide exemption."
+    },
+    {
+      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaUidPackageCalls.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Resolves the generated IPackageManager proxy and invokes UID-only permission and association methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
     },
     {
       "path": "feature/heapresidue/data/src/main/kotlin/com/eltavine/duckdetector/features/heapresidue/data/ipc/IsolatedHeapDumpService.kt",
@@ -152,13 +173,6 @@
         "operations"
       ],
       "reason": "Calls a hidden Keystore2 grant method to probe KeyMint capabilities."
-    },
-    {
-      "path": "capability/systemproperties/data/src/main/kotlin/com/eltavine/duckdetector/capability/systemproperties/data/BuildFieldReader.kt",
-      "uses": [
-        "operations"
-      ],
-      "reason": "Reads selected Build and Build.VERSION fields, including hidden attestation fields, through HiddenApiBypass without adding process-wide hidden API exemptions."
     },
     {
       "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/KeyStoreGrantJavaApi.kt",
@@ -267,20 +281,6 @@
         "operations"
       ],
       "reason": "Calls the hidden VintfObject.report method on Android 13 to distinguish the merged device HAL manifest from raw XML and compatibility matrices."
-    },
-    {
-      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaPlatformCalls.kt",
-      "uses": [
-        "operations"
-      ],
-      "reason": "Invokes the hidden Context.sendBroadcastAsUser overload for a controlled permission-exception comparison; HiddenApiBypass.invoke adds no process-wide exemption."
-    },
-    {
-      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaUidPackageCalls.kt",
-      "uses": [
-        "operations"
-      ],
-      "reason": "Resolves the generated IPackageManager proxy and invokes UID-only permission and association methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
     }
   ]
 }
