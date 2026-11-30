@@ -26,3 +26,10 @@ public open class IsolatedHelperProbeManager(
     serviceClass = IsolatedHelperProbeService::class.java,
     expectedProfile = HelperProcessProfile.ISOLATED,
 )
+
+/** Empty values are distinct from transport/Java failures, but do not prove property absence. */
+public data class IsolatedVbmetaRead(
+    val uid: Int? = null,
+    val value: String? = null,
+    val detail: String,
+)
