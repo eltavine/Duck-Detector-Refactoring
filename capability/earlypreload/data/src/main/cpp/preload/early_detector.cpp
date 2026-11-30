@@ -109,12 +109,12 @@ namespace duckdetector::preload {
                     ((static_cast<std::int64_t>(nsStat.st_ctim.tv_sec) - now.tv_sec) * kSecToNs) +
                     (nsStat.st_ctim.tv_nsec - now.tv_nsec);
             result.nsMntCtimeDeltaNs = delta;
-            if (delta < -kSecToNs) {
+            if (delta < 0) {
                 detected = true;
                 result.futileHideDetected = true;
                 result.findings.push_back(
                         "FUTILE_HIDE|ns/mnt inode ctime observation: delta=" + std::to_string(delta) +
-                        " ns|INFO"
+                        " ns|DANGER"
                 );
             }
         }
@@ -126,12 +126,12 @@ namespace duckdetector::preload {
                      kSecToNs) +
                     (mountInfoStat.st_ctim.tv_nsec - now.tv_nsec);
             result.mountInfoCtimeDeltaNs = delta;
-            if (delta < -kSecToNs) {
+            if (delta < 0) {
                 detected = true;
                 result.futileHideDetected = true;
                 result.findings.push_back(
                         "FUTILE_HIDE|mountinfo inode ctime observation: delta=" + std::to_string(delta) +
-                        " ns|INFO"
+                        " ns|DANGER"
                 );
             }
         }
@@ -181,7 +181,15 @@ namespace duckdetector::preload {
             result.mntStringsSource = rec.source;
             result.mntStringsTarget = rec.target;
             result.mntStringsFs = rec.filesystem;
-            if (!mountinfoComplete) {
+            // NativeTest ConventionalTests: a suspicious historical source/target
+            // is positive independently of a successful current mountinfo read.
+            if (mnt_strings::suspicious(rec) || rec.target.starts_with("/data/adb")) {
+                detected = true;
+                result.mntStringsDetected = true;
+                result.mntStringsStatus = "suspicious_record";
+                result.findings.push_back("MNT_STRINGS|Historical TLS mount: " +
+                    rec.source + " -> " + rec.target + " (" + rec.filesystem + ")|DANGER");
+            } else if (!mountinfoComplete) {
                 result.mntStringsStatus = "unavailable_mountinfo";
                 result.findings.push_back(
                     "MNT_STRINGS_STATUS|Current mountinfo is incomplete or unreadable; "
@@ -189,16 +197,11 @@ namespace duckdetector::preload {
             } else {
                 if (historicalStillPresent) {
                     result.mntStringsStatus = "present_in_current_mounts";
-                } else if (mnt_strings::suspicious(rec)) {
-                    detected = true;
-                    result.mntStringsDetected = true;
-                    result.mntStringsStatus = "hidden_suspicious_record";
-                    result.findings.push_back("MNT_STRINGS|Historical TLS mount absent from current mountinfo: " +
-                                              rec.source + " -> " + rec.target + " (" + rec.filesystem + ")|DANGER");
                 } else if (mnt_strings::is_sensitive_partition(rec.target)) {
+                    detected = true;
                     result.mntStringsStatus = "historical_partition_absent";
                     result.findings.push_back("MNT_STRINGS_HISTORY|Historical partition mount absent from current mountinfo: " +
-                                              rec.target + " (can reflect normal mount churn)|WARNING");
+                                              rec.target + " (NativeTest Futile Hide bit8; mount churn can also explain it)|DANGER");
                 } else {
                     result.mntStringsStatus = "historical_other_record";
                 }

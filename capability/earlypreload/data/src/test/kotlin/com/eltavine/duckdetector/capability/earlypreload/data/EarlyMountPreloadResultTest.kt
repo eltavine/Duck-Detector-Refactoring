@@ -52,9 +52,9 @@ class EarlyMountPreloadResultTest {
 
         assertTrue(danger.hasDangerSignal)
         assertTrue(danger.findings.any { it == "MNT_STRINGS|MntStrings|DANGER" })
-        assertFalse(warning.hasDangerSignal)
+        assertTrue(warning.hasDangerSignal)
         assertFalse(warning.hasWarningSignal)
-        assertTrue(warning.findings.all { it.endsWith("|INFO") })
+        assertTrue(warning.findings.contains("FUTILE_HIDE|FutileHide|DANGER"))
     }
 
     @Test
@@ -70,15 +70,15 @@ class EarlyMountPreloadResultTest {
         assertFalse(live.hasWarningSignal)
         assertTrue(live.findings.contains("LIVE_MOUNT|Live mount evidence|DANGER"))
         assertTrue(live.findings.contains("MOUNT_ID_GAP|MountIdGap|INFO"))
-        assertTrue(live.findings.contains("FUTILE_HIDE|FutileHide|INFO"))
+        assertTrue(live.findings.contains("FUTILE_HIDE|FutileHide|DANGER"))
     }
     @Test
-    fun `historical partition absence is warning and failed TLS capture is limited`() {
+    fun `historical partition absence is danger and failed TLS capture is limited`() {
         val historical = EarlyMountPreloadResult(hasRun = true, mntStringsStatus = "historical_partition_absent").normalize()
-        assertTrue(historical.hasWarningSignal)
-        assertFalse(historical.hasDangerSignal)
+        assertFalse(historical.hasWarningSignal)
+        assertTrue(historical.hasDangerSignal)
         assertEquals(1, historical.findingCount)
-        assertTrue(historical.findings.single().endsWith("|WARNING"))
+        assertTrue(historical.findings.single().endsWith("|DANGER"))
         for (status in listOf("not_attempted", "empty_or_invalid", "historical_other_record", "unavailable_read", "unavailable_mountinfo")) {
             val missing = EarlyMountPreloadResult(hasRun = true, mntStringsStatus = status).normalize()
             assertTrue(status, missing.historicalMountCoverageLimited)

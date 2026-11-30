@@ -156,6 +156,7 @@ namespace duckdetector::preload {
         const bool historical =
             result.mntStringsStatus == "present_in_current_mounts" ||
             result.mntStringsStatus == "hidden_suspicious_record" ||
+            result.mntStringsStatus == "suspicious_record" ||
             result.mntStringsStatus == "historical_partition_absent" ||
             result.mntStringsStatus == "historical_other_record" ||
             result.mntStringsStatus == "unavailable_mountinfo";

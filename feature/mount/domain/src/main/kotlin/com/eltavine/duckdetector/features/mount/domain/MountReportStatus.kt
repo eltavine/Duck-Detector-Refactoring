@@ -32,6 +32,12 @@ fun MountReport.toDetectorStatus(): DetectorStatus {
             dangerSignalCount > 0 -> DetectorStatus.danger()
             warningSignalCount > 0 -> DetectorStatus.warning()
             anonymousDeviceState?.coverageLimited == true -> DetectorStatus.info(InfoKind.SUPPORT)
+            findings.any { it.label == "Mount consistency" && it.value in setOf("Unavailable", "Partial coverage") } -> DetectorStatus.info(InfoKind.SUPPORT)
+            findings.any {
+                (it.id == "early_preload_mnt_strings_status" &&
+                    (it.value.startsWith("unavailable_") || it.value == "empty_or_invalid")) ||
+                    (it.label == "NativeTest mount ID coverage" && it.value == "Unavailable")
+            } -> DetectorStatus.info(InfoKind.SUPPORT)
             !mountsReadable || !mountInfoReadable -> DetectorStatus.info(InfoKind.SUPPORT)
             else -> DetectorStatus.allClear()
         }

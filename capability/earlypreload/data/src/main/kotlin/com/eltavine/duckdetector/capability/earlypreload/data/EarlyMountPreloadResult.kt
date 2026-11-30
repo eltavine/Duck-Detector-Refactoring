@@ -120,10 +120,11 @@ public data class EarlyMountPreloadResult(
         get() = activeSignals.size
 
     val hasDangerSignal: Boolean
-        get() = mntStringsDetected || liveMountDetected
+        get() = mntStringsDetected || liveMountDetected || futileHideDetected ||
+            mntStringsStatus == "historical_partition_absent"
 
     val hasWarningSignal: Boolean
-        get() = mntStringsStatus == "historical_partition_absent"
+        get() = false
 
     /** The TLS sample is only a negative control when a valid record was actually compared. */
     val historicalMountCoverageLimited: Boolean
@@ -158,10 +159,14 @@ public data class EarlyMountPreloadResult(
             findings.map { finding ->
                 val fields = finding.split('|')
                 if (fields.size == 3 && fields[0] in setOf(
-                    EarlyMountPreloadSignal.MOUNT_ID_GAP.key, EarlyMountPreloadSignal.FUTILE_HIDE.key,
+                    EarlyMountPreloadSignal.MOUNT_ID_GAP.key,
                     EarlyMountPreloadSignal.MINOR_DEV_GAP.key, EarlyMountPreloadSignal.PEER_GROUP_GAP.key,
                 )) {
                     "${fields[0]}|${fields[1]}|INFO"
+                } else if (fields.size == 3 && fields[0] in setOf(
+                    EarlyMountPreloadSignal.FUTILE_HIDE.key, EarlyMountPreloadSignal.MNT_STRINGS_HISTORY.key,
+                )) {
+                    "${fields[0]}|${fields[1]}|DANGER"
                 } else {
                     finding
                 }
@@ -169,8 +174,10 @@ public data class EarlyMountPreloadResult(
         } else {
             resolvedSignals.map {
                 val severity = if (it == EarlyMountPreloadSignal.MNT_STRINGS ||
-                    it == EarlyMountPreloadSignal.LIVE_MOUNT
-                ) "DANGER" else if (it == EarlyMountPreloadSignal.MNT_STRINGS_HISTORY) "WARNING" else "INFO"
+                    it == EarlyMountPreloadSignal.LIVE_MOUNT ||
+                    it == EarlyMountPreloadSignal.FUTILE_HIDE ||
+                    it == EarlyMountPreloadSignal.MNT_STRINGS_HISTORY
+                ) "DANGER" else "INFO"
                 "${it.key}|${it.label}|$severity"
             }
         }

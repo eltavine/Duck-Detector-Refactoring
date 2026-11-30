@@ -19,7 +19,9 @@
 #include "common/mount_id_observation.h"
 #include "common/mount_artifact_markers.h"
 #include "mount/detector_internal.h"
+#include "mount/legacy_mount_environment.h"
 #include <android/log.h>
+#include <android/api-level.h>
 #include <fcntl.h>
 #include <linux/magic.h>
 #include <linux/stat.h>
@@ -188,7 +190,8 @@ namespace duckdetector::mount::detail {
     void detect_mountinfo(
             MountSnapshot &snapshot,
             const std::vector<MountInfoEntry> &entries,
-            std::unordered_set<std::string> &dedupe
+            std::unordered_set<std::string> &dedupe,
+            bool completeCapture
     ) {
         snapshot.mountInfoReadable = !entries.empty();
         snapshot.mountInfoEntryCount = static_cast<int>(entries.size());
@@ -267,6 +270,34 @@ namespace duckdetector::mount::detail {
                     observation.detail()
             );
         }
+        // Same original bit4/bit16 predicate as startup. Bit8 needs a
+        // captured pre-getmntent historical target; none exists at runtime.
+        if (completeCapture) {
+            const auto environment = observe_legacy_mount_environment(
+                    entries, android_get_device_api_level(), access("/mnt/reuse", F_OK) == 0);
+            if (environment.peerGap) {
+                add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER", "NativeTest peer group gap",
+                            "Missing master IDs exceed allowance",
+                            std::to_string(environment.missingPeers) + " missing, " +
+                            std::to_string(environment.allowedMissingPeers) + " allowed. Original environment heuristic.");
+            }
+            if (environment.minorGap) {
+                add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER", "NativeTest minor device gap",
+                            environment.minorTarget, "Expected minor " + std::to_string(environment.expectedMinor) +
+                            ", observed " + std::to_string(environment.observedMinor) + ". Original environment heuristic.");
+            }
+            const auto legacy = common::observe_nativetest_mount_id_paths(entries);
+            snapshot.mountIdLoopholeDetected |= legacy.legacyBits != 0;
+            for (const auto &detail: legacy.explanations) {
+                add_finding(snapshot, dedupe, "CONSISTENCY", "INFO",
+                            "Mount ID discontinuity", "NativeTest original bit",
+                            detail + ". Mount ID gaps alone do not identify hiding.");
+            }
+        } else {
+            add_finding(snapshot, dedupe, "CONSISTENCY", "INFO",
+                        "NativeTest mount ID coverage", "Unavailable",
+                        "Incomplete mountinfo capture; no original bit4/bit16 result can be established.");
+        }
 
 #ifdef __NR_statx
         snapshot.statxSupported = is_statx_supported();
@@ -296,6 +327,22 @@ namespace duckdetector::mount::detail {
                 }
 
                 mountIdReturned = true;
+                if (android_get_device_api_level() >= 30 && completeCapture && std::string_view(check.path) == "/data/data") {
+                    uint64_t literalId = 0;
+                    const auto comparison = common::compare_nativetest_data_statx_id(
+                            entries, stx.stx_mnt_id, literalId);
+                    if (comparison == common::NativeTestStatxMountId::kDifferent) {
+                        add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER",
+                                    "NativeTest data/data mount ID",
+                                    "Literal mount ID differs",
+                                    "Original FindMountInfoLoophole predicate: last literal "
+                                    "/data/data mount ID=" + std::to_string(literalId) +
+                                    ", resolved statx mount ID=" +
+                                    std::to_string(stx.stx_mnt_id) +
+                                    ". A covered mount or symlink can legitimately resolve "
+                                    "to another ID. Not standalone Root evidence.");
+                    }
+                }
                 const bool mountRootFlagKnown =
                         (stx.stx_attributes_mask & kStatxMountRootMask) != 0;
                 const bool isMountRoot =
