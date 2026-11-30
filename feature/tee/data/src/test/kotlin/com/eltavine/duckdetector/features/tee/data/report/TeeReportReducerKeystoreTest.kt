@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.features.tee.data.native.NativeTeeSnapshot
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.BinderChainConsistencyResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.BinderHookBootstrapResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.BinderPatchModeResult
@@ -26,6 +27,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.ListEnt
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.TimingAnomalyResult
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
+import com.eltavine.duckdetector.features.tee.domain.toDetectorStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -353,5 +355,17 @@ class TeeReportReducerKeystoreTest {
                     it.value == "0 policy hard • 0 policy review • 0 local" &&
                     it.level == TeeSignalLevel.PASS
         })
+    }
+
+    @Test
+    fun `patch mode missing expected capture remains fail`() {
+        val report = reducer.reduce(baseArtifacts(
+            binderPatchMode = BinderPatchModeResult(
+                executed = true, hookInstalled = true, expectedMaterialMissing = true,
+                detail = "Expected certificate material missing",
+            ),
+        ))
+        assertEquals(TeeSignalLevel.FAIL, report.sections.single { it.title == "Checks" }.items.single { it.title == "Patch mode" }.level)
+        assertEquals(TeeSignalLevel.FAIL, report.supplementaryReviewLevel)
     }
 }

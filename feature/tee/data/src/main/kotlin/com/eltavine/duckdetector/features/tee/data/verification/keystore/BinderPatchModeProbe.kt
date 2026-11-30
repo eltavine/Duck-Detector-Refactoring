@@ -19,15 +19,11 @@ package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
 import android.os.Build
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
-import java.io.ByteArrayInputStream
-import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 
 class BinderPatchModeProbe(
     private val binderClient: Keystore2PrivateBinderClient = Keystore2PrivateBinderClient(),
 ) {
-
-    private val certificateFactory = CertificateFactory.getInstance("X.509")
 
     fun inspect(): BinderPatchModeResult {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -36,45 +32,57 @@ class BinderPatchModeProbe(
                 detail = "Binder patch-mode probe requires Android 12 or newer.",
             )
         }
-        val keyStore = AndroidKeyStoreTools.loadKeyStore()
         val alias = "duck_patch_mode_${System.nanoTime()}"
+        var keyStore: java.security.KeyStore? = null
+        var hookInstalled = false
         return runCatching {
-            val hookInstalled = KeystoreBinderCaptureHook.installHook()
+            val anyHookInstalled = KeystoreBinderCaptureHook.installHook()
+            hookInstalled = anyHookInstalled && KeystoreBinderCaptureHook.isKeystore2HookInstalled()
             if (!hookInstalled) {
-                return BinderPatchModeResult(
+                return@runCatching BinderPatchModeResult(
                     executed = true,
                     hookInstalled = false,
-                    detail = "Binder capture hook bootstrap failed before patch-mode probe.",
+                    hookInstallFailed = !anyHookInstalled,
+                    detail = if (anyHookInstalled) {
+                        "Only Keystore1 was hooked; Keystore2 patch-mode capture is unavailable."
+                    } else {
+                        "Binder capture hook bootstrap failed before patch-mode probe."
+                    },
                 )
             }
+            // NativeTest installs the interception before constructing AndroidKeyStore.
+            val loadedKeyStore = AndroidKeyStoreTools.loadKeyStore()
+            keyStore = loadedKeyStore
             KeystoreBinderCaptureHook.resetCaptures()
             AndroidKeyStoreTools.generateSigningEcKey(
-                keyStore = keyStore,
+                keyStore = loadedKeyStore,
                 alias = alias,
                 subject = "CN=DuckDetector Patch Mode, O=Eltavine",
                 useStrongBox = false,
                 challenge = "duck_patch_mode".encodeToByteArray(),
             )
+            val generate = KeystoreBinderCaptureHook.generateReply(alias)
+            val generateChain = BinderCertificateMaterial.parseReply(generate)
             val service = binderClient.getKeystoreService()
-                ?: return BinderPatchModeResult(
+                ?: return@runCatching BinderPatchModeResult(
                     executed = true,
                     hookInstalled = true,
-                    detail = "Keystore2 service interface was unavailable.",
+                    generateMaterialAvailable = generateChain.isNotEmpty(),
+                    expectedMaterialMissing = generate?.leaf == null || generateChain.isEmpty(),
+                    detail = "Keystore2 service interface was unavailable; generateKey capture length=${generateChain.size}.",
                 )
             binderClient.getKeyEntryResponse(service, binderClient.createKeyDescriptor(alias))
 
-            val generateLeaf = KeystoreBinderCaptureHook.getGenerateKeyLeafCertificate(alias)
-            val generateChainBlob = KeystoreBinderCaptureHook.getGenerateKeyCertificateChainBlob(alias)
-            val keyEntryLeaf = KeystoreBinderCaptureHook.getKeyEntryLeafCertificate(alias)
-            val keyEntryChainBlob = KeystoreBinderCaptureHook.getKeyEntryCertificateChainBlob(alias)
-            val generateChain = buildFullChain(generateLeaf, generateChainBlob)
-            val keyEntryChain = buildFullChain(keyEntryLeaf, keyEntryChainBlob)
+            val entry = KeystoreBinderCaptureHook.entryReply(alias)
+            val keyEntryChain = BinderCertificateMaterial.parseReply(entry)
+            val generateLeaf = generate?.leaf
+            val keyEntryLeaf = entry?.leaf
 
             val leafDiffers = when {
                 generateLeaf == null || keyEntryLeaf == null -> false
                 else -> !generateLeaf.contentEquals(keyEntryLeaf)
             }
-            val chainDiffers = when {
+            val chainDiffers = BinderCertificateMaterial.previousReplyDiffers(generate, entry) || when {
                 generateChain.isEmpty() || keyEntryChain.isEmpty() -> false
                 else -> !chainsEqualDer(generateChain, keyEntryChain)
             }
@@ -84,6 +92,7 @@ class BinderPatchModeProbe(
                 hookInstalled = true,
                 generateMaterialAvailable = generateChain.isNotEmpty(),
                 keyEntryMaterialAvailable = keyEntryChain.isNotEmpty(),
+                expectedMaterialMissing = generateLeaf == null || keyEntryLeaf == null || generateChain.isEmpty() || keyEntryChain.isEmpty(),
                 leafDiffers = leafDiffers,
                 chainDiffers = chainDiffers,
                 detail = "leafDiffers=$leafDiffers, chainDiffers=$chainDiffers, generateChainLength=${generateChain.size}, keyEntryChainLength=${keyEntryChain.size}",
@@ -91,33 +100,14 @@ class BinderPatchModeProbe(
         }.getOrElse { throwable ->
             BinderPatchModeResult(
                 executed = true,
-                detail = throwable.message ?: "Binder patch-mode probe failed.",
+                hookInstalled = hookInstalled,
+                executionFailed = true,
+                detail = binderClient.describeThrowable(throwable),
             )
         }.also {
-            AndroidKeyStoreTools.safeDelete(keyStore, alias)
+            keyStore?.let { store -> AndroidKeyStoreTools.safeDelete(store, alias) }
             KeystoreBinderCaptureHook.restore()
         }
-    }
-
-    private fun buildFullChain(leafDer: ByteArray?, chainBlob: ByteArray?): List<ByteArray> {
-        val out = mutableListOf<ByteArray>()
-        if (leafDer == null) {
-            return out
-        }
-        out += leafDer
-        if (chainBlob == null || chainBlob.isEmpty()) {
-            return out
-        }
-        runCatching {
-            val certificates = certificateFactory.generateCertificates(ByteArrayInputStream(chainBlob))
-            certificates.filterIsInstance<X509Certificate>().forEach { certificate ->
-                val encoded = certificate.encoded
-                if (out.none { it.contentEquals(encoded) }) {
-                    out += encoded
-                }
-            }
-        }
-        return out
     }
 
     private fun chainsEqualDer(left: List<ByteArray>, right: List<ByteArray>): Boolean {
@@ -133,4 +123,7 @@ data class BinderPatchModeResult(
     val leafDiffers: Boolean = false,
     val chainDiffers: Boolean = false,
     val detail: String,
+    val hookInstallFailed: Boolean = false,
+    val executionFailed: Boolean = false,
+    val expectedMaterialMissing: Boolean = false,
 )

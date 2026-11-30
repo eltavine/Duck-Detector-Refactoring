@@ -57,7 +57,10 @@ class TeeReportReducer(
         val keystoreCoverageLimited =
                 artifacts.isolatedVbmeta.state == IsolatedVbmetaState.UNAVAILABLE ||
                 artifacts.soter.coverageLimited ||
-                (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled)
+                (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled) ||
+                (artifacts.binderChainConsistency.executed && !artifacts.binderChainConsistency.coverageComplete) ||
+                (artifacts.binderPatchMode.executed && (!artifacts.binderPatchMode.hookInstalled ||
+                    !artifacts.binderPatchMode.generateMaterialAvailable || !artifacts.binderPatchMode.keyEntryMaterialAvailable))
         val report = TeeReport(
             stage = TeeScanStage.READY,
             verdict = verdict,

@@ -129,54 +129,17 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             )
         )
     }
-    if (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled) {
-        add(
-            fact(
-                "Binder hook",
-                "Binder hook bootstrap did not complete successfully.",
-                TeeSignalLevel.FAIL
-            )
-        )
+    val chain = artifacts.binderChainConsistency
+    val patch = artifacts.binderPatchMode
+    // The existing independent check rows retain independent score contributions.
+    if (binderHookBootstrapLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Binder hook", artifacts.binderHookBootstrap.detail, TeeSignalLevel.FAIL))
     }
-    if (artifacts.binderPatchMode.executed &&
-        artifacts.binderPatchMode.hookInstalled &&
-        (artifacts.binderPatchMode.leafDiffers || artifacts.binderPatchMode.chainDiffers)
-    ) {
-        add(
-            fact(
-                "Patch mode",
-                "generateKey and getKeyEntry returned different certificate materials.",
-                TeeSignalLevel.FAIL
-            )
-        )
+    if (binderChainConsistencyLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Binder chain", chain.detail, TeeSignalLevel.FAIL))
     }
-    if (artifacts.binderChainConsistency.executed &&
-        (
-            !artifacts.binderChainConsistency.hookInstalled ||
-                artifacts.binderChainConsistency.suspiciousLeafIssuerSpki ||
-                !artifacts.binderChainConsistency.activeProbeSecondCycleSucceeded ||
-                !artifacts.binderChainConsistency.deleteEntryRemovedAlias ||
-                (artifacts.binderChainConsistency.binderMaterialAvailable &&
-                    !artifacts.binderChainConsistency.chainMatches) ||
-                (artifacts.binderChainConsistency.generateMaterialAvailable &&
-                    artifacts.binderChainConsistency.binderMaterialAvailable &&
-                    (
-                        !artifacts.binderChainConsistency.generateVsGetKeyEntryLeafMatches ||
-                            !artifacts.binderChainConsistency.generateVsGetKeyEntryChainMatches
-                        ))
-            )
-    ) {
-        add(
-            fact(
-                "Binder chain",
-                if (!artifacts.binderChainConsistency.hookInstalled) {
-                    "Binder capture hook bootstrap failed."
-                } else {
-                    "Java KeyStore, generateKey, and getKeyEntry certificate materials diverged."
-                },
-                TeeSignalLevel.FAIL
-            )
-        )
+    if (binderPatchModeLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Patch mode", patch.detail, TeeSignalLevel.FAIL))
     }
     if (artifacts.updateSubcomponent.keyNotFoundStyleFailure || grantUpdateSubcomponentFailed(artifacts)) {
         add(

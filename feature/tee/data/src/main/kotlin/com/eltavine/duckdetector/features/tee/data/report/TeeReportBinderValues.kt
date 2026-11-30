@@ -17,21 +17,25 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
+
 internal fun binderChainConsistencyValue(artifacts: TeeScanArtifacts): String {
     val result = artifacts.binderChainConsistency
     val status = when {
+        result.hookInstallFailed -> "Hook installation failed (4545)"
         !result.executed -> "Skipped"
         !result.hookInstalled -> "Hook bootstrap failed"
         result.suspiciousLeafIssuerSpki -> "Leaf SPKI matched issuer SPKI"
-        !result.activeProbeSecondCycleSucceeded -> "Repeated active probe failed"
+        result.repeatedLifecycleContradiction -> "Generation returned success but alias absent"
+        result.aliasMissingBeforeDelete -> "Alias missing before deletion"
+        result.deleteVerificationUnavailable -> "Alias deletion verification unavailable"
         !result.deleteEntryRemovedAlias -> "deleteEntry left alias present"
-        !result.keystoreChainAvailable -> "Java chain unavailable"
-        !result.binderMaterialAvailable -> "Binder chain unavailable"
-        !result.generateVsGetKeyEntryLeafMatches -> "generateKey leaf differed from getKeyEntry"
-        !result.generateVsGetKeyEntryChainMatches -> "generateKey chain differed from getKeyEntry"
-        result.chainMatches -> "Java and binder chains aligned"
-        result.leafMatches -> "Leaf matched but chain diverged"
-        else -> "Leaf and chain diverged"
+        result.generateComparison == CertificateComparison.MISMATCH -> "generateKey certificate material differed from getKeyEntry"
+        result.javaComparison == CertificateComparison.MISMATCH -> "Java and Binder chains diverged"
+        result.nativeTestFailureReasons.isNotEmpty() -> result.nativeTestFailureReasons.joinToString("; ")
+        result.activeProbeRepeated && !result.activeProbeSecondCycleSucceeded -> "Repeated active probe failed"
+        !result.coverageComplete -> "Partial coverage"
+        else -> "Java and binder chains aligned"
     }
     val detail = result.detail.takeIf { it.isNotBlank() } ?: return status
     return "$status • $detail"
@@ -61,6 +65,7 @@ internal fun legacyKeystorePathValue(artifacts: TeeScanArtifacts): String {
 internal fun binderPatchModeValue(artifacts: TeeScanArtifacts): String {
     val result = artifacts.binderPatchMode
     return when {
+        result.hookInstallFailed -> "Hook installation failed (4545)"
         !result.executed -> "Skipped"
         !result.hookInstalled -> "Hook unavailable"
         result.leafDiffers -> "Leaf differed between generateKey and getKeyEntry"

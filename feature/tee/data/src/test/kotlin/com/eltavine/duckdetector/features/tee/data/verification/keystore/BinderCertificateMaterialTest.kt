@@ -42,6 +42,8 @@ class BinderCertificateMaterialTest {
         assertEquals(1, BinderCertificateMaterial.parseReply(unread.copy(chainRead = true)).size)
         assertTrue(BinderCertificateMaterial.parseLeaf(der)!!.contentEquals(der))
         assertTrue(BinderCertificateMaterial.parse(der, byteArrayOf(1)).isEmpty())
+        assertEquals(CertificateComparison.MISMATCH, mergeComparisons(listOf(
+            CertificateComparison.MATCH, CertificateComparison.UNAVAILABLE, CertificateComparison.MISMATCH)))
     }
 
     @Test fun `missing leaf and malformed data cannot be compared`() {
