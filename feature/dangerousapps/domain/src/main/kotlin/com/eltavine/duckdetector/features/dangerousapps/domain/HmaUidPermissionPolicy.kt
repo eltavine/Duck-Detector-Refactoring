@@ -28,6 +28,7 @@ data class HmaUidPermissionObservation(
     val candidateLimitReached: Boolean = false,
     val failureState: HmaCheckState? = null,
     val failureDetail: String = "",
+    val unattributedCandidates: Int = 0,
 )
 
 object HmaUidPermissionPolicy {
@@ -42,7 +43,7 @@ object HmaUidPermissionPolicy {
             !valid -> failureState ?: HmaCheckState.INCONCLUSIVE
             evidence.isNotEmpty() -> HmaCheckState.EXPERIMENTAL_ANOMALY
             failureState != null -> failureState
-            unstableCandidates > 0 -> HmaCheckState.INCONCLUSIVE
+            unstableCandidates > 0 || unattributedCandidates > 0 -> HmaCheckState.INCONCLUSIVE
             checked < 10000 || candidateLimitReached -> HmaCheckState.PARTIAL
             else -> HmaCheckState.CONSISTENT
         }
@@ -52,9 +53,11 @@ object HmaUidPermissionPolicy {
             "$checked/10000 ordinary app UIDs queried for this Android user; first UID=$firstUid; " +
                 "controls passed=$controlsPassed; ${findings.size} fresh permission/association discrepancy(s); " +
                 "unstable candidates=$unstableCandidates; candidate limit reached=$candidateLimitReached. " +
+                "Permission grants without an observed current-user installation=$unattributedCandidates. " +
                 "Non-instant permissions: ${PERMISSIONS.joinToString()}. " +
                 findings.joinToString { "UID ${it.uid}: ${it.permissions.joinToString()}" } +
-                " Experimental evidence only; this does not identify HMA or a package. " +
+                " Findings require a stable installed package/fullUID identity and target empty-permission denial. " +
+                "Experimental evidence only; this does not identify HMA or a package. " +
                 "A negative result does not exclude packages without these permissions. " +
                 "Failure=${failureState?.label ?: "none"}; $failureDetail",
             uids = findings.map { it.uid },

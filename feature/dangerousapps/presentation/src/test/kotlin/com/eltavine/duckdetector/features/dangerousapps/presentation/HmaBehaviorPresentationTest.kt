@@ -107,6 +107,27 @@ class HmaBehaviorPresentationTest {
             .single { it.title == "Detection methods" }.rows.single { it.label == row.label }
         assertEquals(row.detail, exportedRow.detail)
     }
+    @Test fun `grant-only UID observations stay informational across card rows header and export`() {
+        val check = HmaUidPermissionPolicy.evaluate(HmaUidPermissionObservation(
+            10000, 10000, true, unattributedCandidates = 1))
+        val result = report(check)
+        val model = DangerousAppsCardModelMapper().map(result)
+        assertEquals(DetectionSeverity.INFO, model.status.severity)
+        assertEquals(null, model.hmaAlert)
+        assertTrue(model.packageItems.isEmpty())
+        assertEquals(0, result.hiddenCount)
+        val row = model.methodRows.single { it.label == HmaCheckKind.UID_PERMISSION_VISIBILITY.label }
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), row.status)
+        assertTrue(row.detail.orEmpty().contains("current-user installation=1"))
+        val runtime = model.headerFacts.single { it.fact == DangerousAppsHeaderFact.RUNTIME }
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), runtime.status)
+        val exported = model.toDetectorReport()
+        assertEquals(DetectionSeverity.INFO, exported.severity)
+        val exportedRow = exported.blocks.filterIsInstance<ReportBlock.Rows>()
+            .single { it.title == "Detection methods" }.rows.single { it.label == row.label }
+        assertEquals(row.detail, exportedRow.detail)
+    }
+
     @Test fun `behavior row severity keeps mismatch timing failure and experimental scope distinct`() {
         for (state in HmaCheckState.entries) {
             val model = DangerousAppsCardModelMapper().map(report(HmaBehaviorCheck(

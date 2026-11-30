@@ -280,7 +280,7 @@
       "uses": [
         "operations"
       ],
-      "reason": "Resolves the generated IPackageManager proxy and invokes UID-only permission and association methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
+      "reason": "Resolves the generated IPackageManager proxy and invokes permission, UID association and candidate application-identity methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
     }
   ]
 }

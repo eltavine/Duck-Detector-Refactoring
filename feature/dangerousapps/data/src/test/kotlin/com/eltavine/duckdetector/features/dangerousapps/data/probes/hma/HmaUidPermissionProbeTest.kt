@@ -27,8 +27,9 @@ import kotlin.coroutines.cancellation.CancellationException
 class HmaUidPermissionProbeTest {
     private val caller = HmaUidPermissionCaller(10042, "caller", 37, 3_700_000, true, true)
     private val permission = HmaUidPermissionPolicy.PERMISSIONS.first()
+    private val installed = HmaUidPermissionPackage(10043, "installed.target", true, "/data/app/target/base.apk")
 
-    private open inner class Calls : HmaUidPackageCalls {
+    private open inner class Calls : HmaUidPermissionPackageCalls {
         val trace = mutableListOf<String>()
         override fun packages(uid: Int): List<String> {
             trace += "packages:$uid"
@@ -39,11 +40,24 @@ class HmaUidPermissionProbeTest {
             return uid == caller.uid && permission == "android.permission.INTERNET" ||
                 uid == 10043 && permission == this@HmaUidPermissionProbeTest.permission
         }
+        override fun application(packageName: String, userId: Int): HmaUidPermissionPackage? {
+            trace += "application:$packageName:$userId"
+            return installed.takeIf { it.packageName == packageName && it.uid / 100000 == userId }
+        }
     }
 
-    private fun probe(calls: HmaUidPackageCalls, identity: HmaUidPermissionCaller = caller,
-        now: () -> Long = { 0L }, budget: Long = 1, limit: Int = 16) =
-        HmaUidPermissionProbe(calls, { identity }, now, budget, limit)
+    private fun probe(calls: HmaUidPermissionPackageCalls, identity: HmaUidPermissionCaller = caller,
+        now: () -> Long = { 0L }, budget: Long = 1, limit: Int = 16,
+        installations: () -> List<HmaUidPermissionPackage> = { listOf(installed) }) =
+        HmaUidPermissionProbe(calls, { identity }, installations, now, budget, limit)
+
+    @Test fun `a numeric UID system-config grant without an installed package is not a visibility anomaly`() = runTest {
+        // PermissionService falls back to SystemConfig grants when getPackage(uid) is null.
+        val result = probe(Calls(), installations = { emptyList() }).run(DangerousPackageVisibility.FULL)
+        assertTrue("A permission grant alone is not an installed package: ${result.uids}", result.uids.isEmpty())
+        assertEquals(HmaCheckState.INCONCLUSIVE, result.state)
+        assertTrue(result.detail.contains("current-user installation=1"))
+    }
 
     @Test fun `supported versions before Android 17 QPR2 compare UIDs with fresh caller controls`() = runTest {
         for ((sdk, sdkFull) in listOf(35 to 0, 36 to 3_600_000, 36 to 3_600_001,
@@ -55,6 +69,105 @@ class HmaUidPermissionProbeTest {
             assertEquals(2, calls.trace.count { it == "packages:10043" })
             assertEquals(2, calls.trace.count { it == "permission:10043:$permission" })
             assertEquals(2, calls.trace.count { it == "packages:10042" })
+            assertEquals(2, calls.trace.count { it == "application:installed.target:0" })
+        }
+    }
+
+    @Test fun `another user with the same appId and uninstalled records do not establish an installation`() = runTest {
+        for (record in listOf(installed.copy(uid = 110043), installed.copy(installed = false))) {
+            val calls = Calls()
+            val result = probe(calls, installations = { listOf(record) }).run(DangerousPackageVisibility.FULL)
+            assertEquals(HmaCheckState.INCONCLUSIVE, result.state)
+            assertTrue(result.uids.isEmpty())
+            assertFalse(calls.trace.any { it.startsWith("application:") })
+        }
+    }
+
+    @Test fun `both fresh point queries must retain the installed fullUID package and source identity`() = runTest {
+        val changed = listOf(null, installed.copy(uid = 10044), installed.copy(installed = false),
+            installed.copy(packageName = "replaced.target"), installed.copy(sourceDir = "/data/app/replacement/base.apk"))
+        for (changedRead in 1..2) for (replacement in changed) {
+            val calls = object : Calls() {
+                var reads = 0
+                override fun application(packageName: String, userId: Int): HmaUidPermissionPackage? =
+                    if (++reads == changedRead) replacement else super.application(packageName, userId)
+            }
+            val result = probe(calls).run(DangerousPackageVisibility.FULL)
+            assertEquals("Changed read $changedRead: $replacement", HmaCheckState.INCONCLUSIVE, result.state)
+            assertTrue(result.uids.isEmpty())
+        }
+    }
+
+    @Test fun `granting an empty permission to a foreign UID invalidates its candidate`() = runTest {
+        val calls = object : Calls() {
+            override fun permission(uid: Int, permission: String): Boolean =
+                uid == installed.uid && permission.isEmpty() || super.permission(uid, permission)
+        }
+        val result = probe(calls).run(DangerousPackageVisibility.FULL)
+        assertEquals(HmaCheckState.INCONCLUSIVE, result.state)
+        assertTrue(result.uids.isEmpty())
+    }
+
+    @Test fun `secondary user installation point queries retain the full UID and current user`() = runTest {
+        val secondaryCaller = caller.copy(uid = 1010042)
+        val secondaryPackage = installed.copy(uid = 1010043)
+        val calls = object : Calls() {
+            override fun packages(uid: Int) = if (uid == secondaryCaller.uid) listOf(caller.packageName) else emptyList()
+            override fun permission(uid: Int, permission: String): Boolean =
+                uid == secondaryCaller.uid && permission == "android.permission.INTERNET" ||
+                    uid == secondaryPackage.uid && permission == this@HmaUidPermissionProbeTest.permission
+            override fun application(packageName: String, userId: Int): HmaUidPermissionPackage {
+                assertEquals(secondaryPackage.packageName, packageName)
+                assertEquals(10, userId)
+                return secondaryPackage
+            }
+        }
+        val result = probe(calls, secondaryCaller, installations = { listOf(secondaryPackage) })
+            .run(DangerousPackageVisibility.FULL)
+        assertEquals(HmaCheckState.EXPERIMENTAL_ANOMALY, result.state)
+        assertEquals(listOf(1010043), result.uids)
+    }
+
+    @Test fun `installation inventory and point query failures remain failures`() = runTest {
+        for ((cause, state) in listOf(SecurityException() to HmaCheckState.PERMISSION_LIMITED,
+            NoSuchMethodException() to HmaCheckState.UNAVAILABLE)) {
+            val inventoryResult = probe(Calls(), installations = { throw InvocationTargetException(cause) })
+                .run(DangerousPackageVisibility.FULL)
+            assertEquals(state, inventoryResult.state)
+            assertTrue(inventoryResult.uids.isEmpty())
+            val calls = object : Calls() {
+                override fun application(packageName: String, userId: Int): HmaUidPermissionPackage? =
+                    throw InvocationTargetException(cause)
+            }
+            val pointResult = probe(calls).run(DangerousPackageVisibility.FULL)
+            assertEquals(state, pointResult.state)
+            assertTrue(pointResult.uids.isEmpty())
+        }
+    }
+
+    @Test fun `grant-only UIDs do not consume installed candidate verification slots`() = runTest {
+        val calls = object : Calls() {
+            override fun permission(uid: Int, permission: String): Boolean =
+                uid in 10000..10030 && permission == this@HmaUidPermissionProbeTest.permission ||
+                    super.permission(uid, permission)
+        }
+        val result = probe(calls).run(DangerousPackageVisibility.FULL)
+        assertEquals(HmaCheckState.EXPERIMENTAL_ANOMALY, result.state)
+        assertEquals(listOf(installed.uid), result.uids)
+        assertTrue(result.detail.contains("current-user installation=31"))
+        assertTrue(result.detail.contains("candidate limit reached=false"))
+    }
+
+    @Test fun `wrapped inventory and point query cancellation escape`() = runTest {
+        val cancellation = { InvocationTargetException(InvocationTargetException(CancellationException("cancelled"))) }
+        val calls = object : Calls() {
+            override fun application(packageName: String, userId: Int): HmaUidPermissionPackage? = throw cancellation()
+        }
+        for (query in listOf(probe(Calls(), installations = { throw cancellation() }), probe(calls))) {
+            try {
+                query.run(DangerousPackageVisibility.FULL)
+                fail("Cancellation was swallowed")
+            } catch (_: CancellationException) { }
         }
     }
 
@@ -151,11 +264,14 @@ class HmaUidPermissionProbeTest {
     }
 
     @Test fun `the candidate cap preserves verified hits and bounded coverage`() = runTest {
+        val second = installed.copy(uid = 10044, packageName = "second.target")
         val calls = object : Calls() {
             override fun permission(uid: Int, permission: String): Boolean =
                 uid == 10044 && permission == this@HmaUidPermissionProbeTest.permission || super.permission(uid, permission)
+            override fun application(packageName: String, userId: Int): HmaUidPermissionPackage? =
+                if (packageName == second.packageName) second else super.application(packageName, userId)
         }
-        val result = probe(calls, limit = 1).run(DangerousPackageVisibility.FULL)
+        val result = probe(calls, limit = 1, installations = { listOf(installed, second) }).run(DangerousPackageVisibility.FULL)
         assertEquals(listOf(10043), result.uids)
         assertTrue(result.detail.contains("44/10000"))
         assertTrue(result.detail.contains("candidate limit reached=true"))

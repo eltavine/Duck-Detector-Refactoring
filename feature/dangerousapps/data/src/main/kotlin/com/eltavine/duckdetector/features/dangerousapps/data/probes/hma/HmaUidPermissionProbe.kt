@@ -42,13 +42,14 @@ internal data class HmaUidPermissionCaller(
 )
 
 internal class HmaUidPermissionProbe(
-    private val calls: HmaUidPackageCalls,
+    private val calls: HmaUidPermissionPackageCalls,
     private val caller: () -> HmaUidPermissionCaller,
+    private val installedPackages: () -> List<HmaUidPermissionPackage>,
     private val now: () -> Long = System::nanoTime,
     private val budgetNanos: Long = 1_000_000_000L,
     private val candidateLimit: Int = 16,
 ) {
-    constructor(context: Context, calls: HmaUidPackageCalls) : this(calls, {
+    constructor(context: Context, calls: HmaUidPermissionPackageCalls) : this(calls, {
         HmaUidPermissionCaller(
             Process.myUid(), context.packageName, Build.VERSION.SDK_INT,
             if (Build.VERSION.SDK_INT >= 36) Build.VERSION.SDK_INT_FULL else 0,
@@ -58,6 +59,9 @@ internal class HmaUidPermissionProbe(
                     PermissionInfo.PROTECTION_FLAG_INSTANT == 0
             },
         )
+    }, {
+        @Suppress("DEPRECATION")
+        context.packageManager.getInstalledApplications(0).map(HmaUidPermissionPackage::from)
     })
 
     suspend fun run(visibility: DangerousPackageVisibility): HmaBehaviorCheck {
@@ -84,6 +88,7 @@ internal class HmaUidPermissionProbe(
         val firstUid = identity.uid / 100000 * 100000 + 10000
         var checked = 0
         var unstable = 0
+        var unattributed = 0
         var candidates = 0
         var limited = false
         var before = false
@@ -93,6 +98,9 @@ internal class HmaUidPermissionProbe(
         val started = now()
         try {
             before = controls(identity)
+            val installations = if (before) installedPackages().filter {
+                it.installed && it.uid in firstUid until firstUid + 10000
+            }.groupBy { it.uid } else emptyMap()
             if (before) for (uid in firstUid until firstUid + 10000) {
                 coroutineContext.ensureActive()
                 if (now() - started >= budgetNanos) break
@@ -101,13 +109,27 @@ internal class HmaUidPermissionProbe(
                     checked++
                     continue
                 }
+                // A numeric UID can have SystemConfig permission grants without an installed app.
+                val installation = installations[uid]?.firstOrNull()
+                if (installation == null) {
+                    unattributed++
+                    checked++
+                    continue
+                }
                 candidates++
                 if (candidates > candidateLimit) { limited = true; break }
+                val userId = uid / 100000
+                val installedBefore = calls.application(installation.packageName, userId)
                 // Both passes use the Binder proxy; a cached empty array is not a repeat.
                 val repeated = granted.filter { calls.permission(uid, it) }
                 val absentAgain = calls.packages(uid).isEmpty()
+                val installedAfter = calls.application(installation.packageName, userId)
+                val deniedUnknownPermission = !calls.permission(uid, "")
                 checked++
-                if (repeated.isNotEmpty() && absentAgain) evidence += HmaUidPermissionEvidence(uid, repeated)
+                if (repeated.isNotEmpty() && absentAgain && deniedUnknownPermission &&
+                    installedBefore == installation && installedAfter == installation) {
+                    evidence += HmaUidPermissionEvidence(uid, repeated)
+                }
                 else unstable++
             }
         } catch (cause: Exception) {
@@ -126,6 +148,7 @@ internal class HmaUidPermissionProbe(
         }
         return HmaUidPermissionPolicy.evaluate(HmaUidPermissionObservation(
             firstUid, checked, before && after, evidence, unstable, limited, failure?.state, failure?.detail.orEmpty(),
+            unattributed,
         ))
     }
 
