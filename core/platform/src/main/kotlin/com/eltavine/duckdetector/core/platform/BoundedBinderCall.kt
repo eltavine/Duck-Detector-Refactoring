@@ -31,11 +31,11 @@ public class BoundedBinderCall<T>(
     private val busy = AtomicBoolean(false)
 
     public fun run(block: (expired: () -> Boolean) -> T): T {
+        val cancelled = AtomicBoolean(false)
         if (!busy.compareAndSet(false, true)) return unavailable("Previous Binder call is still running")
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
-        val cancelled = AtomicBoolean(false)
-        val expired = { cancelled.get() || System.nanoTime() - deadline >= 0 }
         val task = try {
+            val expired = { cancelled.get() || System.nanoTime() - deadline >= 0 }
             FutureTask {
                 try {
                     block(expired)
