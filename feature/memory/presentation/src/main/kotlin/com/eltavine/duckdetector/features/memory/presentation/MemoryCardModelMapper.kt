@@ -81,7 +81,7 @@ class MemoryCardModelMapper {
             MemoryStage.READY -> when {
                 report.dangerFindingCount > 0 -> "${report.dangerFindingCount} high-risk memory signal(s)"
                 report.reviewFindingCount > 0 -> "Runtime memory needs review"
-                !report.nativeAvailable -> "Memory scan has reduced native coverage"
+                !report.nativeAvailable || report.methods.any { it.outcome == MemoryMethodOutcome.SUPPORT } -> "Memory scan has reduced native coverage"
                 else -> "No hook-like memory signals"
             }
         }
@@ -103,8 +103,8 @@ class MemoryCardModelMapper {
                 report.reviewFindingCount > 0 ->
                     "The current process memory stayed mostly clean, but there are still runtime indicators that deserve review."
 
-                !report.nativeAvailable ->
-                    "Native memory evidence was unavailable, so this card cannot treat the absence of findings as a clean runtime result."
+                !report.nativeAvailable || report.methods.any { it.outcome == MemoryMethodOutcome.SUPPORT } ->
+                    "Some native memory observations were unavailable or inconclusive, so the absence of high-risk findings is not a complete negative."
 
                 else ->
                     "No hook-style prologue changes, suspicious executable memfd paths, or loader visibility mismatches surfaced."
