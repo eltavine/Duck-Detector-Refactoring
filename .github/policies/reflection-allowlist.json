@@ -11,6 +11,14 @@
   ],
   "allowed": [
     {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",
+      "uses": [
+        "operations",
+        "class_identity"
+      ],
+      "reason": "Device-only instrumentation reflectively calls internal property-area, memory and LSPosed collectors in the installed application, then reports failure class identity if an implementation is unavailable; no production reflection surface is introduced."
+    },
+    {
       "path": "app/src/test/java/com/eltavine/duckdetector/integration/dashboard/CardFixtures.kt",
       "uses": [
         "operations"

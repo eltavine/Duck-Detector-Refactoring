@@ -66,6 +66,15 @@
       "reason": "Exercises the signed canary against the actual installed application, whose application ID, signing key, asset and version are required for self-update semantics."
     },
     {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",
+      "detectors": [
+        "customrom",
+        "lsposed",
+        "memory"
+      ],
+      "reason": "App-only instrumentation compares CustomROM property area, Memory native mappings and LSPosed Binder observations in one installed process; reflective integration is test-only and cannot be reproduced by an isolated feature test."
+    },
+    {
       "path": "build-logic/src/main/kotlin/com/eltavine/duckdetector/buildlogic/DuckDetectorDependencyAnalysisPlugin.kt",
       "detectors": [
         "tee"
