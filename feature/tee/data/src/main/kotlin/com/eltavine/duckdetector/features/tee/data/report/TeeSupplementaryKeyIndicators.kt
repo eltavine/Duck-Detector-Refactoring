@@ -238,7 +238,9 @@ internal fun MutableList<TeeEvidenceItem>.addNativeAndStrongBoxIndicators(artifa
 
 internal fun strongBoxAvailabilityIndicator(artifacts: TeeScanArtifacts): TeeEvidenceItem? {
     val strongBox = artifacts.strongBox
-    return if (strongBox.hardFailures.isEmpty() && strongBox.binderObservation?.failed == true) {
+    return if (strongBox.hardFailures.isEmpty() && strongBox.binderObservation != null &&
+        strongBoxLevel(artifacts) == TeeSignalLevel.FAIL
+    ) {
         strongBoxFact(artifacts)
     } else {
         null

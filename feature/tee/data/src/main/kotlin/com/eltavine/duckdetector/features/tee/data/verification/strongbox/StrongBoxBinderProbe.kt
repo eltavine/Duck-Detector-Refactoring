@@ -20,13 +20,15 @@ package com.eltavine.duckdetector.features.tee.data.verification.strongbox
 import android.os.Build
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PrivateBinderClient
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionFamily
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.describeKeystoreThrowable
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.keystoreServiceSpecificErrorCode
 import java.lang.reflect.InvocationTargetException
 
 internal fun inspectStrongBoxBinder(
     sdkInt: Int,
-    manifestPaths: List<String>,
+    manifest: VintfKeyMintVersionResult,
     advertised: Boolean?,
     readMergedManifest: () -> Boolean?,
     listServices: () -> Result<List<String>> = HiddenServiceManager::listServices,
@@ -41,15 +43,25 @@ internal fun inspectStrongBoxBinder(
     // Android 14 libvintf can omit vendor APEX fragments when the app cannot read the APEX list.
     val checkMergedManifest = sdkInt == Build.VERSION_CODES.TIRAMISU
     val mergedDeclaration = if (checkMergedManifest) readMergedManifest() else null
+    val manifestPaths = manifest.strongBoxManifestPaths
+    val manifestListsStrongBox = when {
+        mergedDeclaration == true || manifestPaths.isNotEmpty() -> true
+        mergedDeclaration == false || manifest.unreadablePaths.isEmpty() -> false
+        else -> null
+    }
     // ServiceManager authorizes listing separately from finding the KeyMint binder.
     val serviceList = listServices()
     val serviceNames = serviceList.getOrNull()
     val listFailure = serviceList.exceptionOrNull()
-    val strongBoxRegistered = STRONGBOX_KEYMINT_SERVICE in serviceNames.orEmpty()
-    val confirmedDeclaration = advertised == true || mergedDeclaration == true || strongBoxRegistered
-    val shouldQuery = !checkMergedManifest || confirmedDeclaration ||
-        (mergedDeclaration != false && manifestPaths.isNotEmpty())
-    if (!shouldQuery && advertised == false && mergedDeclaration == false) return null
+    // keystore2/src/globals.rs routes HIDL StrongBox through its compatibility service.
+    val expectedService = if (manifest.strongBoxHalFamilies == setOf(VintfKeyMintVersionFamily.KEYMASTER_HIDL) &&
+        STRONGBOX_KEYMINT_SERVICE !in serviceNames.orEmpty()
+    ) {
+        KEYMASTER_COMPAT_SERVICE
+    } else {
+        STRONGBOX_KEYMINT_SERVICE
+    }
+    val serviceRegistered = serviceNames?.takeIf { it.isNotEmpty() }?.contains(expectedService)
 
     val declarations = buildList {
         add(
@@ -78,21 +90,16 @@ internal fun inspectStrongBoxBinder(
         } else if (!checkMergedManifest) {
             add("No StrongBox declaration was found in the readable VINTF files.")
         }
+        if (manifest.unreadablePaths.isNotEmpty()) {
+            add("Unreadable VINTF paths: ${manifest.unreadablePaths.joinToString()}")
+        }
         add(
             when {
-                strongBoxRegistered -> "ServiceManager lists $STRONGBOX_KEYMINT_SERVICE"
+                serviceRegistered == true -> "ServiceManager lists $expectedService"
                 listFailure != null -> "Could not list ServiceManager services (${describeKeystoreThrowable(listFailure)})"
-                serviceNames.isNullOrEmpty() -> "ServiceManager service list was unavailable"
-                else -> "ServiceManager did not list $STRONGBOX_KEYMINT_SERVICE"
+                serviceRegistered == null -> "ServiceManager service list was unavailable"
+                else -> "ServiceManager did not list $expectedService"
             },
-        )
-    }
-    if (!shouldQuery) {
-        return StrongBoxBinderObservation(
-            queryFailed = false,
-            confirmedDeclaration = false,
-            summary = DECLARATION_UNVERIFIED,
-            detail = (declarations + "The Keystore2 query was skipped.").joinToString("\n"),
         )
     }
 
@@ -100,30 +107,22 @@ internal fun inspectStrongBoxBinder(
     val failure = query.exceptionOrNull()
     val invocationFailure = (failure as? InvocationTargetException)?.targetException
     val hardwareUnavailable = invocationFailure?.let(::keystoreServiceSpecificErrorCode) == HARDWARE_TYPE_UNAVAILABLE
-    if (hardwareUnavailable && advertised == false && !confirmedDeclaration && manifestPaths.isEmpty()) return null
-
     val interfaceAvailable = query.getOrNull() != null
-    val registeredInterfaceMissing = strongBoxRegistered && query.isSuccess && !interfaceAvailable
-    val missingSystemFeature = advertised == false &&
-        (mergedDeclaration == true || strongBoxRegistered || interfaceAvailable)
-    val queryIssue = when {
-        hardwareUnavailable -> "Keystore2 reports it unavailable."
-        invocationFailure != null -> "The Keystore2 query failed."
-        registeredInterfaceMissing -> "Keystore2 returned no StrongBox interface."
+    val keystoreSupportsStrongBox = when {
+        query.isSuccess -> interfaceAvailable
+        hardwareUnavailable -> false
         else -> null
     }
+    val failed = manifestListsStrongBox == null ||
+        manifestListsStrongBox != advertised ||
+        manifestListsStrongBox != serviceRegistered ||
+        manifestListsStrongBox != keystoreSupportsStrongBox
     val summary = when {
-        missingSystemFeature && mergedDeclaration == true ->
-            listOfNotNull("VINTF declares StrongBox. Android does not advertise it.", queryIssue).joinToString(" ")
-        missingSystemFeature && strongBoxRegistered ->
-            listOfNotNull("ServiceManager lists StrongBox. Android does not advertise it.", queryIssue).joinToString(" ")
-        missingSystemFeature -> "Keystore2 exposes a StrongBox interface. Android does not advertise it."
-        !confirmedDeclaration && advertised == false && manifestPaths.isNotEmpty() ->
-            "VINTF XML lists StrongBox. Android does not advertise it."
-        interfaceAvailable -> "Keystore2 exposes a StrongBox interface"
-        !confirmedDeclaration -> DECLARATION_UNVERIFIED
-        queryIssue != null -> "The device declares StrongBox. $queryIssue"
-        else -> "Could not check StrongBox availability"
+        failed -> "StrongBox support checks did not agree. VINTF=${manifestListsStrongBox ?: "unknown"}, " +
+            "PackageManager=${advertised ?: "unknown"}, ServiceManager=${serviceRegistered ?: "unknown"}, " +
+            "Keystore2=${keystoreSupportsStrongBox ?: "unknown"}"
+        manifestListsStrongBox == true -> "All checks report StrongBox support."
+        else -> "All checks report no StrongBox support."
     }
     val queryDetail = when {
         invocationFailure != null -> "getSecurityLevel(STRONGBOX) threw ${describeKeystoreThrowable(invocationFailure)}"
@@ -132,14 +131,12 @@ internal fun inspectStrongBoxBinder(
         else -> "getSecurityLevel(STRONGBOX) returned no interface"
     }
     return StrongBoxBinderObservation(
-        queryFailed = invocationFailure != null || registeredInterfaceMissing,
-        confirmedDeclaration = confirmedDeclaration,
+        failed = failed,
         summary = summary,
         detail = (declarations + queryDetail).joinToString("\n"),
-        missingSystemFeature = missingSystemFeature,
     )
 }
 
 private const val HARDWARE_TYPE_UNAVAILABLE = -68
 private const val STRONGBOX_KEYMINT_SERVICE = "android.hardware.security.keymint.IKeyMintDevice/strongbox"
-private const val DECLARATION_UNVERIFIED = "StrongBox declaration could not be verified"
+private const val KEYMASTER_COMPAT_SERVICE = "android.security.compat"
