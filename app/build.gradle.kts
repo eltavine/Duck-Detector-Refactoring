@@ -92,6 +92,8 @@ dependencies {
     androidTestImplementation(project(":core:platform"))
     androidTestImplementation(project(":feature:selinux:data"))
     androidTestImplementation(project(":feature:nativeroot:data"))
+    androidTestImplementation(project(":feature:nativeroot:domain"))
+    androidTestImplementation(project(":feature:memory:data"))
     androidTestImplementation(project(":feature:selinux:domain"))
     androidTestImplementation(project(":feature:rootmanagers:data"))
     androidTestImplementation(project(":feature:rootmanagers:domain"))

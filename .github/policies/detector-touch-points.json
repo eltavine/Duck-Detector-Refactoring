@@ -32,9 +32,10 @@
         "nativeroot",
         "rootmanagers",
         "selinux",
-        "zygisk"
+        "zygisk",
+        "memory"
       ],
-      "reason": "The composition root signs and packages the feature-owned installer-canary manifest with the host application key; host instrumentation needs the feature data and domain test dependencies. App Zygote lifecycle instrumentation holds the feature-owned ThroneHunt carrier while exercising SELinux preload recovery, so the native-root data dependency is test-only. The feature-owned exit-handler device fixture is assembled into the host instrumentation APK to exercise its actual native runtime with an ordinary app UID."
+      "reason": "The composition root signs and packages the feature-owned installer-canary manifest with the host application key; host instrumentation needs the feature data and domain test dependencies. App Zygote lifecycle instrumentation holds the feature-owned ThroneHunt carrier while exercising SELinux preload recovery, so the native-root data dependency is test-only. The feature-owned exit-handler device fixture is assembled into the host instrumentation APK to exercise its actual native runtime with an ordinary app UID. Legacy native runtime instrumentation exercises the actual host memory mappings and native-root evidence types."
     },
     {
       "path": "app/src/androidTest/java/com/eltavine/duckdetector/AppZygoteLifecycleRuntimeTest.kt",
@@ -64,6 +65,23 @@
         "rootmanagers"
       ],
       "reason": "Exercises the signed canary against the actual installed application, whose application ID, signing key, asset and version are required for self-update semantics."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/KernelSuDualTimingRuntimeTest.kt",
+      "detectors": [
+        "nativeroot"
+      ],
+      "reason": "Instrumented APK runtime checks the native-root detector's two KernelSU timing probes on the actual device; this test-only reference is required to validate the installed app and does not add a production dependency."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/LegacyNativeTestRuntimeTest.kt",
+      "detectors": [
+        "lsposed",
+        "memory",
+        "nativeroot",
+        "tee"
+      ],
+      "reason": "Device-only integration fixture exercises actual host UID, memory mappings, native probes and Kotlin-internal Binder collectors; no production dependency is added. Exercises real Binder certificate and alias lifecycle collectors without running the complete TEE scan."
     },
     {
       "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",

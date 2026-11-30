@@ -11,6 +11,13 @@
   ],
   "allowed": [
     {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/LegacyNativeTestRuntimeTest.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Device-only debug instrumentation invokes internal LSPosed collectors and isolated helper without exposing them as SDK API or adding production dependencies."
+    },
+    {
       "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",
       "uses": [
         "operations",
