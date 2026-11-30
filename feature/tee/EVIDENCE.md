@@ -68,6 +68,17 @@ Consequently no Fingerprint or historical VBMeta comparison is currently perform
 
 For a future implementation, absent fields, malformed encodings, unknown schemas, unauthenticated chains and unavailable current values must remain distinct from a completed comparison. Build updates and pre/post-OTA certificates require explicit historical-change handling. Even a confirmed historical difference must not alone raise FAIL, a tampering verdict or a CTS conclusion. Parser/analyzer tests already cover missing and malformed fields and trust gates; reducer regressions ensure apparent Fingerprint/VBMeta values remain INFO with unchanged verdict, score and indicator counts.
 
+### Isolated VBMeta property view
+
+- Observable signal: the runtime `ro.boot.vbmeta.digest` read in the ordinary app and the existing isolated helper.
+- Producing subsystem: init boot properties, Bionic property areas, SELinux bootloader_prop and ActivityManager isolated services.
+- Mechanism: a fixed read-only helper transaction returns the digest and the isolated UID after verifying Process.isIsolated(); compare valid SHA-256/SHA-512 hexadecimal strings case-insensitively. No arbitrary property access is exposed.
+- References: system/sepolicy `2d47275cd`, public/isolated_app.te (domain), private/property_contexts (ro.boot. prefix), private/domain.te (get_prop(domain, bootloader_prop)), public/te_macros; frameworks/base `5dc587ee35be`, core/jni/android_os_SystemProperties.cpp; bionic `aa576c5c9`, libc/system_properties/system_properties.cpp.
+- Applicability: Android versions with a readable VBMeta digest and the existing isolated helper binding.
+- Visibility limits: missing/empty properties (including legacy devices), hidden API failures, malformed digests, binding failure or timeout; a matching pair is not hardware attestation.
+- Result states: match, mismatch, unavailable, not run.
+- Interpretation: different valid values independently warrant supplementary WARN, including one all-zero digest differing from the other nonzero digest. A previously confirmed Boot consistency hard anomaly takes precedence without adding a duplicate score. Missing reads are INFO, not evidence of tampering.
+
 ### Keystore behaviour probes
 
 - Observable signal: the rows Key pair, AES-GCM, Lifecycle, KeyMint crypto, Timing, Oversized challenge, Keybox, ImportKey narrative, Pure cert, Pure cert level, Pure cert metadata, Update path, Update persistence, Pruning, Dual algorithm, Biometric TEE, StrongBox and ID attestation.
@@ -75,9 +86,31 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 - Mechanism: each probe performs a keystore operation whose result a genuine stack fixes, for example a fresh signature that verifies against the leaf certificate.
 - References: system/security keystore2/src/operation.rs (operation pruning, BACKEND_BUSY, MAX_RECEIVE_DATA, check_active); hardware/interfaces security/keymint IKeyMintOperation.aidl and KeyCreationResult.aidl (attestation IDs and patch level tags); frameworks/base core/java/android/content/pm/PackageManager.java (FEATURE_STRONGBOX_KEYSTORE).
 - Applicability: deep checks run only when attestation reports a TEE or StrongBox tier.
-- Visibility limits: the probes run in parallel with a probe that fills operation slots, so keystore2 may prune this app's own operations; a probe that throws therefore did not complete rather than failed.
+- Visibility limits: the probes can compete with other operations; the bounded operation-slot observation runs after the other deep probes. A probe that throws did not complete rather than establishing a violation.
 - Result states: passed, failed, did not complete, skipped.
 - Interpretation: only an observed contradiction is a failure; exceptions and skipped probes read "Did not complete" or "Skipped" at INFO.
+
+### Legacy certificate path and Binder comparison coverage
+
+- Observable signal: certificate DER differences across Java KeyStore, generateKey and getKeyEntry (or Keystore1 get), leaf/issuer public-key equality, and the result of a fresh signing operation.
+- Producing subsystem: AndroidKeyStore, Keystore1/Keystore2 Binder APIs and KeyMint.
+- Mechanism: compare independently obtained, parseable certificate materials; reset captures per cycle and retain an observed difference even when a later cycle fails. Remove the probe alias and restore the local capture hook on every normal or exceptional return.
+- References: NativeTest-publish KeyAttestation.java and KeyDetector BinderConsistencyChecker; frameworks/base keystore/java/android/security/keystore2; system/hardware/interfaces/keystore2/aidl/android/system/keystore2.
+- Applicability: legacy get path on API 23–30, Keystore2 path on API 31+, when the deep scan is applicable.
+- Visibility limits: missing captures, denied hidden APIs, inaccessible services, failed DER parsing and failed signing are incomplete observations. A missing certificate is not proof of equality or tampering.
+- Result states: match, mismatch, unavailable, coverage limited, observed signing failure. Independent verified contradictions are not suppressed by missing coverage.
+- Interpretation: comparable divergent DER is FAIL; identical leaf/issuer SPKI is a legacy WARNING (the same key is not universally forbidden by X.509). A failed Keystore2 capture-hook installation retains the established supplementary FAIL, independently of certificate comparisons, with each established independent check retaining its score contribution. Legacy-only hook failure remains WARN. Failure of the original active key generation, signing, Java chain or direct entry read and material collection requirements remains FAIL; missing additional independent capture material alone reduces coverage. Repeated generateKey/getKeyEntry divergence contributes one supplementary finding.
+
+### Operation resource observations and challenge length
+
+- Observable signal: operation creation and completion indices, and accepted or rejected oversized attestation challenges.
+- Producing subsystem: Keystore2 operation database and KeyMint.
+- Mechanism: observe the existing bounded 18-operation workload after other deep probes; do not infer a fixed hardware capacity or FIFO eviction guarantee. Always attempt challenge requests of 256, 512 and 4096 bytes; a 32-byte control qualifies negative evidence only.
+- References: system/security keystore2/src/operation.rs (pruning malus, operation age, running siblings); hardware/interfaces/security/keymint/aidl/android/hardware/security/keymint/Tag.aidl (ATTESTATION_CHALLENGE maximum 128 bytes) and ErrorCode.aidl (INVALID_INPUT_LENGTH = -21); frameworks/base keystore/java/android/security/KeyStoreException.java (internal vs public error codes).
+- Applicability: the selected hardware security level; hidden internal errors may be unavailable.
+- Visibility limits: hardware operation limits, competing clients, and general signing failures are vendor dependent. A rejected challenge with an unknown error does not establish length enforcement.
+- Result states: completion/failure indices, creation failure; accepted challenge, confirmed length rejection, inconclusive, control failure.
+- Interpretation: operation order/capacity remain INFO; preserve the original 18-operation no-invalidation predicate. A successful oversized attestation is WARNING; confirmed length rejections can pass; inconclusive rejection or failed control reduces coverage. KeyDetector's unreachable 32-operation branch and fixed 15-operation assumption are not imported.
 
 ### Operation error path
 
@@ -158,6 +191,14 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 
 ## Known gaps
 
-- The oversized challenge probe treats any exception as a rejection; distinguishing a length rejection needs the KeyStoreException error code (API 33 and later).
+- Oversized challenge rejection is confirmed only with the internal KeyMint INVALID_INPUT_LENGTH (-21) code after a successful normal-length control. Where the code is inaccessible or other errors occur, the result is inconclusive; the public numeric error category alone does not identify this error.
 - The update subcomponent probe matches exception message text to recognise key-not-found style failures.
 - TeeCardModelMapper chooses the dashboard's top finding by matching report text; see docs/architecture/follow-ups.md.
+
+### Isolated boot hash and SOTER safety follow-up
+
+- AOSP CTS KeyAttestationTest.checkRootOfTrust checks verifiedBootHash against the runtime digest for products launched on API 34+ (ro.product.first_api_level), with a 32-byte hash. The supplementary trusted reference uses that known launch range, matching hardware attestation/keymaster levels, locked Verified boot, matched challenge, Google anchor, valid chain signatures, no issuer or enforced validity issues, and no known revocations. An unavailable launch property does not establish applicability. Older or unknown launch versions retain process-to-process comparison; the existing BootConsistencyProbe policy is unchanged. CRL absence is not proof of non-revocation.
+- An isolated mismatch warrants WARN unless an existing Boot consistency hard anomaly already accounts for it. Dual-zero without a qualifying reference, or missing material without a demonstrable contradiction, is unavailable rather than match.
+- Tencent SOTER 2.0.7 (26880b0), SoterCoreTreble.hasAppGlobalSecureKey catches RemoteException and returns false, and removeAppGlobalSecureKey calls removeAllAuthKey(uid). The adapter reads the actual service reply for ASK/AuthKey existence. Only the standalone Duck main process with an exclusive application UID may provision an explicitly absent ASK, after a second absence check, with no automatic UID-wide deletion. This creates a persistent own-UID ASK for subsequent scans; other SDK hosts cannot provision it. There is no atomic vendor create-if-absent contract, so an unsuccessful/unknown creation is not retried in the same scan. AuthKey cleanup uses only the attempted unique alias with autoDeleteAsk=false. Cleanup coverage is independent of functional damage and reply anomalies.
+- Binder chain collection preserves each cycle's confirmed lifecycle contradiction, compares Java certificates with both captured and direct replies independently, and treats reflection failure separately from a successfully read null CA field. Valid leaf comparisons survive malformed CA chains. Deletion is checked only for a generation that actually completed; the next failed generation may already have deleted the previous alias as part of its setup.
+- Unavailable isolated VBMeta and SOTER cleanup can limit dashboard coverage. Once the SOTER service is reachable, failed key preparation or signing remains a functional FAIL even when coverage is incomplete; independent reply anomalies remain visible.
