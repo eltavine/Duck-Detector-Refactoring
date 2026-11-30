@@ -16,6 +16,7 @@ duckdetector_native_unit(duckdetector_nativeroot
     probes/kernelpatch_latency_evidence.cpp
     probes/statx_timing_probe.cpp
     probes/legacy_apatch_timing_probe.cpp
+    probes/sulist_atime_probe.cpp
     probes/kernelpatch_superkey_probe.cpp
     probes/devpts_abnormal_permission_probe.cpp
     probes/permission_boundary_link.cpp
