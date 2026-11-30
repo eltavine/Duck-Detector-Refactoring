@@ -34,10 +34,23 @@ fun NativeRootReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
+// Distinguish core availability for the detailed summary; the overall verdict
+// still includes all applicable methods, with positive findings taking priority.
+fun NativeRootReport.hasCoreReducedCoverage(): Boolean =
+    ksuSupercallBlocked || !ksuSupercallAttempted ||
+        findings.any { it.label == "RTM_GETLINK send coverage limited" } ||
+        hasRuntimeReducedCoverage()
+
 fun NativeRootReport.hasReducedCoverage(): Boolean {
-    return wrapperLeak.reducesCoverage() || srcuTiming.reducesCoverage() || kernelSuTiming.verdict == KernelSuTimingVerdict.INCONCLUSIVE || ksuSupercallBlocked ||
-            !ksuSupercallAttempted ||
-            hasRuntimeReducedCoverage()
+    return hasCoreReducedCoverage() ||
+        wrapperLeak.reducesCoverage() || srcuTiming.reducesCoverage() ||
+        kernelSuTiming.verdict == KernelSuTimingVerdict.INCONCLUSIVE ||
+        kernelSuSyscallTiming.state ==
+            KernelSuSyscallTimingState.UNAVAILABLE ||
+        findings.any { it.label in setOf("NativeTest APatch timing", "NativeTest APatch mincore") && it.value == "Unavailable" } ||
+        findings.any { it.id == "legacy_pty_binder" && it.value == "Unavailable" } ||
+        findings.any { it.label == "Procfs child atime observation" && it.value == "Unavailable" } ||
+        findings.any { it.label == "statx/fstatat latency unavailable" && it.value in setOf("Unavailable", "Inconclusive") }
 }
 
 // The timing experiment is opt-in. An Android or kernel it never applies to is not a gap in this

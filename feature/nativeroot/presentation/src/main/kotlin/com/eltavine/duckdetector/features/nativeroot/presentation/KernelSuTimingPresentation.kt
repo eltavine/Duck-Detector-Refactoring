@@ -76,6 +76,6 @@ internal fun kernelSuTimingRow(observation: KernelSuTimingObservation): NativeRo
         }
     }.trimEnd()
     return NativeRootDetailRowModel("kernelSuPrctlTiming", value,
-        if (verdict == KernelSuTimingVerdict.REPEATED_PATTERN) DetectorStatus.warning()
+        if (verdict == KernelSuTimingVerdict.REPEATED_PATTERN) DetectorStatus.danger()
         else DetectorStatus.info(InfoKind.SUPPORT), detail = detail, hiddenCopyText = detail, detailMonospace = true)
 }

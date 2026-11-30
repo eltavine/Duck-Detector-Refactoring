@@ -154,6 +154,13 @@
       "reason": "Calls hidden PackageManager binder methods through HiddenApiBypass; the service class and method signatures reported when a method is missing distinguish a vendor signature change from reflection filtering."
     },
     {
+      "path": "feature/nativeroot/data/src/main/kotlin/com/eltavine/duckdetector/features/nativeroot/data/native/KernelSuSyscallTimingNativeBridge.kt",
+      "uses": [
+        "class_identity"
+      ],
+      "reason": "The native timing bridge distinguishes an unavailable measurement by the caught exception's runtime type for diagnostic output, without hiding or altering any confirmed KernelSU result."
+    },
+    {
       "path": "feature/nativeroot/data/src/test/kotlin/com/eltavine/duckdetector/features/nativeroot/data/binder/PackageManagerPrivateBinderClientTest.kt",
       "uses": [
         "operations"

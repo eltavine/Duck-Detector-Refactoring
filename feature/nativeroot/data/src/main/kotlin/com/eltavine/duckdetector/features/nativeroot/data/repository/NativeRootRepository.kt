@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObserv
 import android.content.Context
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.detector.DetectorScanner
+import com.eltavine.duckdetector.features.nativeroot.data.native.KernelSuSyscallTimingNativeBridge
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeBridge
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeFinding
 import com.eltavine.duckdetector.features.nativeroot.data.probes.CgroupProcessLeakProbe
@@ -64,6 +65,7 @@ class NativeRootRepository(
     private val initRcTimingProbe: InitRcTimingProbe = InitRcTimingProbe(context?.applicationContext),
     private val wrapperLeakProbe: KernelSuWrapperLeakProbe = KernelSuWrapperLeakProbe(),
     private val kernelSuTimingProbe: KernelSuTimingProbe = KernelSuTimingProbe(context?.applicationContext),
+    private val kernelSuSyscallTimingBridge: KernelSuSyscallTimingNativeBridge = KernelSuSyscallTimingNativeBridge(),
 ) : DetectorScanner<NativeRootReport> {
 
     private val appContext = context?.applicationContext
@@ -97,6 +99,7 @@ class NativeRootRepository(
         // Stimuli run last, serially. The timing experiments precede the asynchronous MIME
         // rewrite so this detector cannot introduce its own delayed write into the idle controls.
         val srcuTiming = srcuTimingProbe.collect()
+        val kernelSuSyscallTiming = kernelSuSyscallTimingBridge.collect()
         val kernelSuTiming = kernelSuTimingProbe.collect()
         val throneHuntRoundResult = throneHuntRound.run(scanStartedAt)
         val throneHuntResult = throneHuntProbe.run(throneHuntRoundResult)
@@ -116,6 +119,7 @@ class NativeRootRepository(
             wrapperLeak = wrapperLeak,
             srcuTiming = srcuTiming,
             kernelSuTiming = kernelSuTiming,
+            kernelSuSyscallTiming = kernelSuSyscallTiming,
             findings = findings,
             rootDetected = snapshot.rootDetected,
             kernelSuDetected = snapshot.kernelSuDetected,

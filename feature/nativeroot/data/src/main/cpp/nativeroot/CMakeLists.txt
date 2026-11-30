@@ -10,6 +10,7 @@ duckdetector_native_unit(duckdetector_nativeroot
     probes/ksu_wrapper_leak_probe.cpp
     probes/ksu_wrapper_leak_posix.cpp
     ksu_timing_native_bridge.cpp
+    ksu_syscall_timing_native_bridge.cpp
     probes/srcu_close_probe.cpp
     probes/prctl_probe.cpp
     probes/kernelpatch_nr_supercall_latency_probe.cpp
