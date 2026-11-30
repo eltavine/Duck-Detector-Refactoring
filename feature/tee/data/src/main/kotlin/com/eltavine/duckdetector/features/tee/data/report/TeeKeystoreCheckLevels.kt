@@ -202,10 +202,16 @@ internal fun legacyKeystorePathLevel(artifacts: TeeScanArtifacts): TeeSignalLeve
     val result = artifacts.legacyKeystorePath
     return when {
         !result.executed -> TeeSignalLevel.INFO
-        !result.hookInstalled -> TeeSignalLevel.INFO
-        !result.legacyMaterialAvailable -> TeeSignalLevel.INFO
-        result.chainMatches -> TeeSignalLevel.PASS
-        else -> TeeSignalLevel.WARN
+        // NativeTest returns non-success on hook bootstrap failure, absent
+        // captured leaf, divergent service/Java chain or equal issuer SPKI.
+        // These are not ordinary missing optional coverage.
+        result.hookInstallFailed || result.executionFailed || !result.hookInstalled ||
+            result.hookLeafMissing || result.privateBinderChainMismatch ||
+            result.suspiciousLeafIssuerSpki || result.leafDiffers ||
+            result.previousChainDiffers || result.certificateChainTooShort -> TeeSignalLevel.FAIL
+        !result.legacyMaterialAvailable -> TeeSignalLevel.FAIL
+        !result.chainMatches -> TeeSignalLevel.FAIL
+        else -> TeeSignalLevel.PASS
     }
 }
 

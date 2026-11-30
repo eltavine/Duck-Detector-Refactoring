@@ -141,6 +141,9 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
     if (binderPatchModeLevel(artifacts) == TeeSignalLevel.FAIL) {
         add(fact("Patch mode", patch.detail, TeeSignalLevel.FAIL))
     }
+    if (artifacts.legacyKeystorePath.hookInstallFailed) {
+        add(fact("Legacy Binder hook", artifacts.legacyKeystorePath.detail, TeeSignalLevel.WARN))
+    }
     if (artifacts.updateSubcomponent.keyNotFoundStyleFailure || grantUpdateSubcomponentFailed(artifacts)) {
         add(
             fact(

@@ -60,7 +60,8 @@ class TeeReportReducer(
                 (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled) ||
                 (artifacts.binderChainConsistency.executed && !artifacts.binderChainConsistency.coverageComplete) ||
                 (artifacts.binderPatchMode.executed && (!artifacts.binderPatchMode.hookInstalled ||
-                    !artifacts.binderPatchMode.generateMaterialAvailable || !artifacts.binderPatchMode.keyEntryMaterialAvailable))
+                    !artifacts.binderPatchMode.generateMaterialAvailable || !artifacts.binderPatchMode.keyEntryMaterialAvailable)) ||
+                (artifacts.legacyKeystorePath.executed && !artifacts.legacyKeystorePath.legacyMaterialAvailable)
         val report = TeeReport(
             stage = TeeScanStage.READY,
             verdict = verdict,

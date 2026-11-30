@@ -53,9 +53,15 @@ internal fun binderHookBootstrapValue(artifacts: TeeScanArtifacts): String {
 internal fun legacyKeystorePathValue(artifacts: TeeScanArtifacts): String {
     val result = artifacts.legacyKeystorePath
     return when {
+        result.privateBinderChainMismatch -> "Private Keystore1 Binder chain diverged"
+        result.hookLeafMissing -> "No USRCERT/CACERT leaf captured after successful key generation"
+        result.executionFailed -> "Legacy Keystore1 lifecycle failed"
+        result.hookInstallFailed -> "Hook installation failed (4545)"
         !result.executed -> "Skipped"
         !result.hookInstalled -> "Hook unavailable"
-        !result.legacyMaterialAvailable -> "Legacy path not observed"
+        result.suspiciousLeafIssuerSpki -> "Leaf SPKI matched issuer SPKI"
+        result.certificateChainTooShort -> "NativeTest issuer certificate missing from generated chain"
+        !result.legacyMaterialAvailable && !result.privateBinderAvailable -> "Keystore1 certificate material missing"
         result.chainMatches -> "Legacy path aligned"
         result.userCertCaptured || result.caCertCaptured -> "Legacy path captured but diverged"
         else -> "Legacy path unavailable"

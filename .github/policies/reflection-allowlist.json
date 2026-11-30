@@ -269,6 +269,14 @@
       "reason": "Installs a dynamic proxy on the hidden Keystore2 binder to capture raw transactions, which needs HiddenApiBypass, hidden fields and proxies."
     },
     {
+      "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/LegacyKeystore1PrivateBinderClient.kt",
+      "uses": [
+        "operations",
+        "class_identity"
+      ],
+      "reason": "Reads pre-hook Keystore1 raw certificate material using the hidden ServiceManager and version-specific IKeystoreService Stub.Proxy through reflection. Class names of invocation failures are diagnostics of vendor AIDL incompatibility, not standalone tampering indicators."
+    },
+    {
       "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/RawRsaOaepKey.kt",
       "uses": [
         "class_identity"
@@ -288,6 +296,13 @@
         "operations"
       ],
       "reason": "Calls the hidden VintfObject.report method on Android 13 to distinguish the merged device HAL manifest from raw XML and compatibility matrices."
+    },
+    {
+      "path": "feature/tee/data/src/test/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/LegacyKeystore1PrivateBinderClientTest.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Verifies old and modern Keystore1 reflective get signatures against test-only fake AIDL service classes."
     }
   ]
 }
