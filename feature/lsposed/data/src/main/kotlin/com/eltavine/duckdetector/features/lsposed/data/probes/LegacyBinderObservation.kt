@@ -119,8 +119,7 @@ internal object LegacySystemServerProbe {
     }
 }
 
-/** A deliberately non-mutating subset of FindTransactions. Action 0 is unhandled in the
- * inspected LSPosed-Irena and Sui switches; never send GET_BINDER repeatedly or call unknown protocols. */
+/** NativeTest FindTransactions target identifiers and strict ratio thresholds. */
 internal enum class LegacyBinderTarget(val cutoff: Double) {
     LSPOSED(1.4),
     SUI(1.7),

@@ -63,6 +63,7 @@ internal object NativeTestBinderTransactionProbe {
                 service = it
                 completed = 0
             }
+            val completedBeforeScan = completed
             while (completed < profile.ROUNDS && !expired()) {
                 val round = mutableMapOf<String, NativeTestBinderTimingProtocol.Batch>()
                 for (target in order) {
@@ -98,6 +99,8 @@ internal object NativeTestBinderTransactionProbe {
             val detail = "NativeTest original activity Binder: " +
                 completed + "/" + profile.ROUNDS + " complete rounds; " +
                 profile.CALLS_PER_ROUND + " transacts/batch; action=" + profile.ACTION + "; " +
+                "new rounds this scan=" + (completed - completedBeforeScan) + "; " +
+                (if (completedBeforeScan == profile.ROUNDS) "Reused completed lifetime sample; " else "") +
                 profile.targets.entries.joinToString { (target, config) ->
                     config.name + "=" + (ratios[target]?.toString() ?: "pending") +
                         " (>" + config.threshold + ")"

@@ -30,14 +30,14 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 
 ### Package service output and Binder timing
 
-- Observable signal: a fixed package shell-command argument error containing a legacy hook fingerprint, and independent paired latency ratios for the activity service's LSPosed/Sui transaction paths.
+- Observable signal: a fixed package shell-command argument error containing a legacy hook fingerprint, and latency ratios for the activity service's four NativeTest transaction paths.
 - Producing subsystem: PackageManager shell command dispatch and Binder transaction handling.
-- Mechanism: the expected missing-argument exception supplies a response control for the server-side stack observation. Timing compares a non-mutating action with an unhandled transaction, alternating order across 20 pairs. The direct bridge probes remain independent.
+- Mechanism: the expected missing-argument exception supplies a response control for the server-side stack observation. Timing reproduces NativeTest InitTransactions: 20 complete rounds, each with 100 synchronous calls for the control and each of four targets, using action 2 and the original parcel fields. The direct bridge probes remain independent.
 - References: frameworks/base `5dc587ee35be`, core/java/android/os/Binder.java, services/core/java/com/android/server/pm/PackageManagerShellCommand.java; frameworks/libs/modules-utils `a11fa5c`, BasicShellCommandHandler; inspected LSPosed-Irena `0c2a7798` and Sui `2d81fb2` bridge handlers. NativeTest-publish checker.cpp (FindSystemServer, FindTransactions) supplies the legacy markers and thresholds, not an AOSP guarantee.
-- Applicability: server observation on Android 13–17; timing requires accessible activity Binder and the expected unhandled response. The Android 17 ordinary-app fixture exercised both.
-- Visibility limits: hidden APIs, service visibility, synchronous Binder deadlines and scheduling noise. The original repeated GET_BINDER workload is not used; SR and Pumpcin contracts are unverified and those paths are not sent.
-- Result states: server expected response without marker, marker present, unavailable or unsupported; timing above threshold (>1.4 for LSPosed, >1.7 for Sui), below threshold, partial coverage, unavailable. SR/Pumpcin >1.4 thresholds are retained but unmeasured.
-- Interpretation: either validated server marker or elevated timing independently produces WARNING, without requiring a direct bridge hit. Timing cannot identify a framework. Multiple elevated timing targets form one finding. A direct bridge answer retains its stronger verdict; partial or failed timing is not a complete negative.
+- Applicability: server observation on Android 13–17; timing requires an accessible activity Binder. Both handled and unhandled replies are timed; the response is not required to be unhandled.
+- Visibility limits: hidden APIs, service visibility, synchronous Binder deadlines and scheduling noise. The original action-2 workload is used. GET_BINDER handling may change remote state; SR and Pumpcin contracts are not verified independently. Completed samples are retained for the lifetime of the live remote Binder and are not a fresh measurement on every scan.
+- Result states: server expected response without marker, marker present, unavailable or unsupported; timing above threshold (>1.4 for LSPosed, SR and Pumpcin, >1.7 for Sui), below threshold, partial coverage, unavailable.
+- Interpretation: either a validated server marker or an original timing predicate independently produces DANGER, without requiring a direct bridge hit. Timing remains heuristic evidence and does not establish framework identity. A direct bridge answer retains its stronger verdict; partial or failed timing is not a complete negative.
 
 ### Zygote permission GIDs
 
