@@ -61,6 +61,7 @@ public class SystemPropertiesNativeBridge(
         var propAreaAvailable = false
         var propAreaContextCount = 0
         var propAreaHoleCount = 0
+        var propAreaParseFailures = 0
         val propAreaFindings = mutableListOf<PropAreaFinding>()
         var readOnlyPropertyHandleAvailable = false
         var readOnlyPropertyHandleCheckedCount = 0
@@ -102,6 +103,7 @@ public class SystemPropertiesNativeBridge(
                     "RAW_BOOTCONFIG" -> rawBootconfig = value.decodeValue()
                     "PROP_AREA_AVAILABLE" -> propAreaAvailable = NativePayloadCodec.decodeFlag(value)
                     "PROP_AREA_CONTEXTS" -> propAreaContextCount = value.toIntOrNull() ?: 0
+                    "PROP_AREA_PARSE_FAILURES" -> propAreaParseFailures = value.toIntOrNull() ?: 0
                     "PROP_AREA_HOLES" -> propAreaHoleCount = value.toIntOrNull() ?: 0
                     "RO_HANDLE_AVAILABLE" -> readOnlyPropertyHandleAvailable = NativePayloadCodec.decodeFlag(value)
                     "RO_HANDLE_CHECKED" -> readOnlyPropertyHandleCheckedCount = value.toIntOrNull() ?: 0
@@ -124,16 +126,19 @@ public class SystemPropertiesNativeBridge(
                             values[parts[0].decodeValue()] = parts[1].decodeValue()
                         }
                     }
-                    "PROP_AREA_FINDING" -> {
-                        val parts = value.split('|', limit = 3)
+                    "PROP_AREA_FINDING", "PROP_AREA_FINDING_V2", "PROP_AREA_OVERLAP" -> {
+                        val parts = value.split(if (key == "PROP_AREA_FINDING") '|' else '\t', limit = 3)
                         val holeCount = parts.getOrNull(1)?.toIntOrNull()
-                        val context = parts.getOrNull(0).orEmpty()
+                        val context = parts.getOrNull(0).orEmpty().let {
+                            if (key == "PROP_AREA_FINDING") it else it.decodeValue()
+                        }
                         val detail = parts.getOrNull(2)?.decodeValue().orEmpty()
                         if (parts.size == 3 && context.isNotBlank() && holeCount != null) {
                             propAreaFindings += PropAreaFinding(
                                 context = context,
                                 holeCount = holeCount,
                                 detail = detail,
+                                allocationOverlap = key == "PROP_AREA_OVERLAP",
                             )
                         }
                     }
@@ -150,6 +155,7 @@ public class SystemPropertiesNativeBridge(
             propAreaAvailable = propAreaAvailable,
             propAreaContextCount = propAreaContextCount,
             propAreaHoleCount = propAreaHoleCount,
+            propAreaParseFailures = propAreaParseFailures,
             propAreaFindings = propAreaFindings,
             readOnlyPropertyHandleAvailable = readOnlyPropertyHandleAvailable,
             readOnlyPropertyHandleCheckedCount = readOnlyPropertyHandleCheckedCount,

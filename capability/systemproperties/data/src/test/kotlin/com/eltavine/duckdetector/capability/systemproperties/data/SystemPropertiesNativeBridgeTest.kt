@@ -138,6 +138,16 @@ class SystemPropertiesNativeBridgeTest {
     }
 
     @Test
+    fun `overlap and escaped context records retain their meaning`() {
+        val snapshot = bridge.parse("AVAILABLE=1\nPROP_AREA_OVERLAP=vendor|prop\t0\tOverlapping allocations\nPROP_AREA_FINDING_V2=vendor.prop\t1\tHole")
+        assertEquals(2, snapshot.propAreaFindings.size)
+        assertEquals("vendor|prop", snapshot.propAreaFindings.first().context)
+        assertTrue(snapshot.propAreaFindings.first().allocationOverlap)
+        assertFalse(snapshot.propAreaFindings.last().allocationOverlap)
+        assertEquals(1, snapshot.propAreaFindings.last().holeCount)
+    }
+
+    @Test
     fun `blank raw output returns empty snapshot`() {
         val snapshot = bridge.parse("")
 

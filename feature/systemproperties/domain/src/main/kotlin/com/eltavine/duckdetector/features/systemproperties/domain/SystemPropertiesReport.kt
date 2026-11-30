@@ -32,6 +32,7 @@ enum class SystemPropertiesMethodOutcome {
     WARNING,
     DANGER,
     SUPPORT,
+    ERROR,
 }
 
 data class SystemPropertiesMethodResult(
@@ -60,6 +61,7 @@ data class SystemPropertiesReport(
     val propAreaAvailable: Boolean,
     val propAreaContextCount: Int,
     val propAreaHoleCount: Int,
+    val propAreaParseFailures: Int = 0,
     val methods: List<SystemPropertiesMethodResult>,
     val errorMessage: String? = null,
     /** Diagnostic only: the status, verdict and review counts never read it. */
@@ -68,6 +70,7 @@ data class SystemPropertiesReport(
     val mappedPropertyValuesAvailable: Boolean? = null,
     // Null means this snapshot did not run the Build property consistency check
     val buildPropertyConsistencyAvailable: Boolean? = null,
+    val propAreaOverlapContexts: List<String> = emptyList(),
 ) {
     val signals: List<SystemPropertySignal>
         get() = propertySignals + propAreaSignals

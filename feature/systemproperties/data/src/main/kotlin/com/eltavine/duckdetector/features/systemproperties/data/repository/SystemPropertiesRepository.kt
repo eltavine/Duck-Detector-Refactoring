@@ -89,12 +89,17 @@ class SystemPropertiesRepository(
 
         val buildSignals = buildBuildConstantSignals()
         val sourceSignals = consistencyUtils.buildSourceMismatchSignals(propertyCache.values)
+        // Preserve the original independent Build.TYPE/TAGS/FINGERPRINT
+        // versus property WARNING checks. The newer Build/libc/mapped-area
+        // probe is complementary and may intentionally skip comparisons
+        // when appcompat override state is unknown or active. It must not
+        // suppress a positive emitted by the pre-existing detector.
         val consistencySignals = consistencyUtils.buildConsistencySignals(
             readsByProperty = propertyCache,
             nativeSnapshot = nativeSnapshot,
-            includeFrameworkFields = false,
         )
         val propAreaSignals = buildPropAreaSignals(nativeSnapshot)
+        val propAreaOverlapContexts = nativeSnapshot.propAreaFindings.filter { it.allocationOverlap }.map { it.context }
         val rawPropertySignals = buildRawPropertySignals(nativeSnapshot)
         val buildPropertyConsistency = buildPropertyConsistencyProbe.inspect(nativeSnapshot)
 
@@ -109,6 +114,7 @@ class SystemPropertiesRepository(
             propertySignals.isEmpty() &&
             propAreaSignals.isEmpty() &&
             infoSignals.isEmpty() &&
+            propAreaOverlapContexts.isEmpty() &&
             !nativeSnapshot.propAreaAvailable
         ) {
             return SystemPropertiesReport.failed(
@@ -145,6 +151,8 @@ class SystemPropertiesRepository(
             propAreaAvailable = nativeSnapshot.propAreaAvailable,
             propAreaContextCount = nativeSnapshot.propAreaContextCount,
             propAreaHoleCount = nativeSnapshot.propAreaHoleCount,
+            propAreaParseFailures = nativeSnapshot.propAreaParseFailures,
+            propAreaOverlapContexts = propAreaOverlapContexts,
             methods = buildMethods(
                 ruleSignals = ruleSignals,
                 infoSignals = infoSignals,
@@ -161,6 +169,8 @@ class SystemPropertiesRepository(
                 propAreaAvailable = nativeSnapshot.propAreaAvailable,
                 propAreaContextCount = nativeSnapshot.propAreaContextCount,
                 propAreaHoleCount = nativeSnapshot.propAreaHoleCount,
+                propAreaParseFailures = nativeSnapshot.propAreaParseFailures,
+                propAreaOverlapContexts = propAreaOverlapContexts,
             ) + buildRawPropertyMethod(nativeSnapshot) + buildPropertyConsistency.method,
             propertyAreaMtimes = propertyAreaMtimeProbe.read(),
             mappedPropertyValuesAvailable = nativeSnapshot.rawPropertyReads.isNotEmpty(),

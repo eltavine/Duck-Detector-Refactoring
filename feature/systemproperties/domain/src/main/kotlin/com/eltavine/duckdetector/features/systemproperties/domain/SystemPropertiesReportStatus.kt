@@ -27,6 +27,7 @@ fun SystemPropertiesReport.toDetectorStatus(): DetectorStatus {
         SystemPropertiesStage.READY -> when {
             hasDangerSignals -> DetectorStatus.danger()
             hasWarningSignals -> DetectorStatus.warning()
+            propAreaOverlapContexts.isNotEmpty() -> DetectorStatus.info(InfoKind.ERROR)
             hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
             else -> DetectorStatus.allClear()
         }
@@ -34,5 +35,7 @@ fun SystemPropertiesReport.toDetectorStatus(): DetectorStatus {
 }
 
 fun SystemPropertiesReport.hasReducedCoverage(): Boolean {
-    return !propAreaAvailable || mappedPropertyValuesAvailable == false || buildPropertyConsistencyAvailable == false
+    return propAreaOverlapContexts.isNotEmpty() || !propAreaAvailable ||
+        propAreaParseFailures > 0 || mappedPropertyValuesAvailable == false ||
+        buildPropertyConsistencyAvailable == false
 }
