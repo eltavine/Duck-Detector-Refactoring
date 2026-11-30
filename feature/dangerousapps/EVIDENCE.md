@@ -384,7 +384,7 @@ filter stack, not an implementation of the concealment countermeasures named in 
   hooks the caller-filtered AppsFilter entry. This is a conditional mechanism reference, not an
   observed HMA-positive result. Android 13/14 r1 still select PermissionManagerServiceImpl and do
   not establish this same observation model; API 38 and later remain unsupported pending review.
-- Applicability: API 35–37, ordinary caller UID, this Android user's app IDs 10000–19999, full normal
+- Applicability: API 35–37 below full SDK 37.2, ordinary caller UID, this Android user's app IDs 10000–19999, full normal
   package visibility and reviewed non-instant permission definitions. No target process, target
   package name or requested probe permission is required. There is a 1 s collection budget and a
   16-candidate verification bound. Synchronous Binder calls cannot be interrupted by that budget;
@@ -647,3 +647,11 @@ INTERNET remains a caller control and does not qualify a foreign UID as a candid
 Presentation regression cases now assert warning status across the card, method row, runtime header,
 impact row and export without adding package hits or an HMA alert. These tests were not rerun for
 this change; no build or device validation was performed.
+
+### Android 17 QPR2 version gate (2026-11-30)
+
+The probe returns unsupported before UID scanning when Build.VERSION.SDK_INT_FULL >= 3700002.
+Android 17 QPR2's [release notes](https://developer.android.com/about/versions/17/qpr2/release-notes)
+identify API 37.2; [CINNAMON_BUN_2](https://developer.android.com/reference/android/os/Build.VERSION_CODES_FULL#CINNAMON_BUN_2)
+defines 3700002. SDK_INT_FULL is read only on API 36 and later. Earlier supported versions keep
+the existing comparison. Version-boundary tests were added but not run; no build or device validation.

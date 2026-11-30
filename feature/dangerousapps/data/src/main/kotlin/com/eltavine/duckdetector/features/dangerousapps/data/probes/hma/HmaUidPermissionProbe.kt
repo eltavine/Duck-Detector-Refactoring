@@ -36,6 +36,7 @@ internal data class HmaUidPermissionCaller(
     val uid: Int,
     val packageName: String,
     val sdk: Int,
+    val sdkFull: Int,
     val internetGranted: Boolean,
     val nonInstantDefinitions: Boolean,
 )
@@ -50,6 +51,7 @@ internal class HmaUidPermissionProbe(
     constructor(context: Context, calls: HmaUidPackageCalls) : this(calls, {
         HmaUidPermissionCaller(
             Process.myUid(), context.packageName, Build.VERSION.SDK_INT,
+            if (Build.VERSION.SDK_INT >= 36) Build.VERSION.SDK_INT_FULL else 0,
             context.packageManager.checkPermission(INTERNET, context.packageName) == PackageManager.PERMISSION_GRANTED,
             HmaUidPermissionPolicy.PERMISSIONS.all {
                 context.packageManager.getPermissionInfo(it, 0).protectionFlags and
@@ -69,6 +71,11 @@ internal class HmaUidPermissionProbe(
             return failed(failure)
         } catch (failure: LinkageError) {
             return failed(failure)
+        }
+        if (identity.sdkFull >= ANDROID_17_QPR2_SDK_FULL) {
+            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED,
+                "UID permission comparison is disabled on Android 17 QPR2 and later " +
+                    "(SDK_INT_FULL=${identity.sdkFull}).")
         }
         if (identity.sdk !in 35..37 || identity.uid % 100000 !in 10000..19999 || !identity.nonInstantDefinitions) {
             return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED,
@@ -133,5 +140,9 @@ internal class HmaUidPermissionProbe(
             "Experimental UID permission comparison unavailable: ${failure.detail}")
     }
 
-    private companion object { const val INTERNET = "android.permission.INTERNET" }
+    private companion object {
+        const val INTERNET = "android.permission.INTERNET"
+        // API 37.2 is not in this project's compile SDK 37.0
+        const val ANDROID_17_QPR2_SDK_FULL = 3_700_002
+    }
 }
