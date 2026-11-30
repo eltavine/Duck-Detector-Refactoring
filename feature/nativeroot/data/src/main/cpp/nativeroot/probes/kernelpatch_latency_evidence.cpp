@@ -16,6 +16,7 @@
  */
 
 #include "nativeroot/probes/kernelpatch_latency_evidence.h"
+#include "nativeroot/probes/legacy_timing_thresholds.h"
 #include "nativeroot/probes/kernelpatch_nr_supercall_latency_probe.h"
 
 #include <cmath>
@@ -50,9 +51,10 @@ namespace duckdetector::nativeroot {
         result.aux_flags |= kLatencyAuxMeasured;
         char detail[384];
         snprintf(detail, sizeof(detail),
-                 "Key path: %.4f us, empty key: %.4f us, diff: %.4f us, ratio: %.2f, same-core: %s. "
+                 "Key path: %.4f us, empty key: %.4f us, diff: %.4f us, ratio: %.2f, same-core: %s. NativeTest >= 2.0: %s (reference only; different workload). "
                  "Supporting timing evidence only; this ratio neither identifies nor excludes KernelPatch.",
-                 full_us, empty_us, full_us - empty_us, ratio, pinned ? "yes" : "no");
+                 full_us, empty_us, full_us - empty_us, ratio, pinned ? "yes" : "no",
+                 legacy_timing::inclusive_ratio(ratio, legacy_timing::kAPatchRatio) == legacy_timing::Threshold::kMet ? "met" : "not met");
         result.extra_text = detail;
 
         if (ratio > kElevatedRatio) {
