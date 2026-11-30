@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.nativeroot.data.probes
 
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PtyBinderObservationTest {
@@ -40,5 +41,17 @@ class PtyBinderObservationTest {
         }
         assertEquals("Unavailable", PtyBinderObservation.classify(control, null, null, false).value)
         assertEquals("Unavailable", PtyBinderObservation.classify("denied", control, null, false).value)
+    }
+    @Test fun lateCompletedPositiveSurvivesUnavailableOrRejectedScan() {
+        val positive = PtyBinderObservation.classify(control, "", null, false)
+        val unavailable = PtyBinderObservation.classify(control, null, null, false)
+        val rejected = PtyBinderObservation.classify(control, null, control, true)
+        for (current in listOf(unavailable, rejected)) {
+            val retained = PtyBinderObservation.retainPositive(current, positive)
+            assertEquals(NativeRootFindingSeverity.DANGER, retained.severity)
+            assertTrue(retained.detail.contains("current observation: " + current.value))
+        }
+        assertEquals(unavailable, PtyBinderObservation.retainPositive(unavailable, null))
+        assertEquals(positive, PtyBinderObservation.retainPositive(positive, positive))
     }
 }

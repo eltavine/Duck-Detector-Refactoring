@@ -33,19 +33,23 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSev
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import java.io.File
 import java.io.RandomAccessFile
+import java.util.concurrent.atomic.AtomicReference
 
 /** Controlled FD transfer using the caller's own PTY and a read-only package query. */
 object PtyBinderObservation {
     private const val SHELL_COMMAND = 0x5f434d44
     private const val MAX_OUTPUT = 16 * 1024
     private val worker = BoundedBinderCall(::unavailable)
+    // NativeTest's sFoundPermissionLoophole is sticky. A worker may complete
+    // after its caller's deadline; retain the actual positive separately.
+    private val lastPositive = AtomicReference<NativeRootFinding?>(null)
     private external fun nativeOpenPty(): IntArray?
 
     fun run(context: Context?): NativeRootFinding {
         if (context == null || Build.VERSION.SDK_INT !in 33..37 || !DuckDetectorNativeLibrary.isLoaded) {
             return unavailable("App context, supported Android or native library unavailable")
         }
-        return worker.run { expired ->
+        val observation = worker.run { expired ->
             val binder = HiddenServiceManager.getService("package").getOrNull()
                 ?: return@run unavailable("Package service unavailable")
             val control = regularControl(context, binder, expired)
@@ -54,25 +58,33 @@ object PtyBinderObservation {
             val fds = nativeOpenPty() ?: return@run unavailable("Fresh app-labelled PTY not available")
             ParcelFileDescriptor.adoptFd(fds[0]).use { master ->
                 ParcelFileDescriptor.adoptFd(fds[1]).use { slave ->
+                    var transactionStarted = false
                     try {
-                        if (!transact(binder, context.packageName, slave, slave, expired)) {
-                            return@run if (expired()) unavailable("PTY deadline exceeded") else result(
-                                "Detected",
+                        val handled = transact(binder, context.packageName, slave, slave, expired,
+                            readReplyException = false, onTransactionStarted = { transactionStarted = true })
+                        if (handled == null) return@run unavailable("PTY deadline exceeded before transaction")
+                        if (!handled) {
+                            return@run rememberPositive(
                                 "NativeTest PTY Binder transaction returned without DeadObjectException, even though transact was unhandled.",
-                                NativeRootFindingSeverity.DANGER,
                             )
                         }
                     } catch (_: DeadObjectException) {
+                        if (!transactionStarted) return@run unavailable("PTY parcel preparation failed")
                         val repeated = if (expired()) null else regularControl(context, binder, expired)
                         return@run classify(control, null, repeated, true)
                     } catch (_: Exception) {
+                        if (!transactionStarted) return@run unavailable("PTY parcel preparation failed")
                         // NativeTest treats every non-DeadObjectException outcome as a
                         // positive; keep this branch distinct from the expected denial.
-                        return@run result(
-                            "Detected", "NativeTest PTY Binder returned an exception other than DeadObjectException.",
-                            NativeRootFindingSeverity.DANGER,
+                        return@run rememberPositive(
+                            "NativeTest PTY Binder returned an exception other than DeadObjectException.",
                         )
                     }
+                    // The original predicate is decided by the transaction.
+                    // Publish before optional output processing, even on a deadline.
+                    val positive = rememberPositive(
+                        "NativeTest PTY Binder transaction returned without DeadObjectException.",
+                    )
                     val bytes = ByteArray(MAX_OUTPUT)
                     var used = 0
                     while (used < bytes.size && !expired()) {
@@ -89,19 +101,29 @@ object PtyBinderObservation {
                     // The Binder call already returned without DeadObjectException.
                     // NativeTest marks that as positive regardless of whether the
                     // diagnostic PTY output is complete or readable.
-                    if (used == bytes.size || expired()) return@run result(
-                        "Detected",
-                        "NativeTest PTY Binder transaction returned without DeadObjectException; diagnostic output was incomplete.",
-                        NativeRootFindingSeverity.DANGER,
-                    )
+                    if (used == bytes.size || expired()) return@run positive
                     classify(control, String(bytes, 0, used, Charsets.UTF_8), null, false)
+                        .also { if (it.severity == NativeRootFindingSeverity.DANGER) lastPositive.set(it) }
                 }
             }
         }
+        return retainPositive(observation, lastPositive.get())
+    }
+
+    private fun rememberPositive(detail: String): NativeRootFinding =
+        result("Detected", detail, NativeRootFindingSeverity.DANGER).also(lastPositive::set)
+
+    internal fun retainPositive(current: NativeRootFinding, historical: NativeRootFinding?): NativeRootFinding {
+        if (current.severity == NativeRootFindingSeverity.DANGER ||
+            historical?.severity != NativeRootFindingSeverity.DANGER) return current
+        return historical.copy(detail = historical.detail +
+            " Retained process-lifetime positive; current observation: " + current.value +
+            " (" + current.detail + ").")
     }
 
     private fun transact(binder: IBinder, pkg: String, input: ParcelFileDescriptor, output: ParcelFileDescriptor,
-                         expired: () -> Boolean): Boolean {
+                         expired: () -> Boolean, readReplyException: Boolean = true,
+                         onTransactionStarted: () -> Unit = {}): Boolean? {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
@@ -111,9 +133,14 @@ object PtyBinderObservation {
             data.writeStringArray(arrayOf("path", pkg))
             data.writeStrongBinder(null)
             data.writeStrongBinder(null)
-            if (expired() || !binder.transact(SHELL_COMMAND, data, reply, 0)) return false
-            reply.readException()
-            return true
+            if (expired()) return null
+            onTransactionStarted()
+            val handled = binder.transact(SHELL_COMMAND, data, reply, 0)
+            // NativeTest examines the exception from transact itself, not the
+            // contents of the reply Parcel. Only the regular FD control needs
+            // to decode the reply to verify successful command execution.
+            if (handled && readReplyException) reply.readException()
+            return handled
         } finally {
             data.recycle()
             reply.recycle()
@@ -128,7 +155,7 @@ object PtyBinderObservation {
                 ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_WRITE_ONLY).use { output ->
                     if (!file.delete()) return null
                     ParcelFileDescriptor.open(File("/dev/null"), ParcelFileDescriptor.MODE_READ_ONLY).use { input ->
-                        if (!transact(binder, context.packageName, input, output, expired)) return null
+                        if (transact(binder, context.packageName, input, output, expired) != true) return null
                     }
                     val size = reader.length()
                     if (size <= 0 || size >= MAX_OUTPUT) return null
