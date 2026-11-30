@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuWrapperLeakProbe
+import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObservation
 import android.content.Context
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.detector.DetectorScanner
@@ -65,6 +66,8 @@ class NativeRootRepository(
     private val kernelSuTimingProbe: KernelSuTimingProbe = KernelSuTimingProbe(context?.applicationContext),
 ) : DetectorScanner<NativeRootReport> {
 
+    private val appContext = context?.applicationContext
+
     override suspend fun scan(): NativeRootReport = withContext(Dispatchers.IO) {
         try {
             scanInternal()
@@ -82,6 +85,7 @@ class NativeRootRepository(
         val nativeFindings = snapshot.findings.mapIndexed { index, finding ->
             finding.toDomainFinding(index)
         }
+        val ptyBinder = PtyBinderObservation.run(appContext)
         val shellTmpResult = shellTmpMetadataProbe.run()
         val rootProcessResult = rootProcessAuditProbe.run()
         val cgroupResult = cgroupProcessLeakProbe.run()
@@ -97,7 +101,7 @@ class NativeRootRepository(
         val throneHuntRoundResult = throneHuntRound.run(scanStartedAt)
         val throneHuntResult = throneHuntProbe.run(throneHuntRoundResult)
         val findings =
-            nativeFindings +
+            nativeFindings + listOf(ptyBinder) +
                     shellTmpResult.findings +
                     rootProcessResult.findings +
                     cgroupResult.findings +
