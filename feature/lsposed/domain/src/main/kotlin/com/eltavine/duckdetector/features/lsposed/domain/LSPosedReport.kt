@@ -88,6 +88,8 @@ enum class LSPosedMethod(val label: String) {
     STACK_TRACE("Stack trace"),
     HOOK_CALLBACKS("Hook callbacks"),
     BINDER_BRIDGE("Binder bridge"),
+    SYSTEM_SERVER_OUTPUT("System server output"),
+    BINDER_TIMING("Binder timing observation"),
     ZYGOTE_PERMISSIONS("Zygote permissions"),
     RUNTIME_ARTIFACTS("Runtime artifacts"),
     LOGCAT_LEAKS("Logcat leaks"),
@@ -136,6 +138,8 @@ data class LSPosedReport(
     /** A SELinux oracle that passed its own controls allowed untrusted_app to read lsposed_file. */
     val lsposedPolicyRuleExposed: Boolean = false,
     val errorMessage: String? = null,
+    val legacyServerCoverageLimited: Boolean = false,
+    val legacyTimingCoverageLimited: Boolean = false,
 ) {
     val dangerSignalCount: Int
         get() = signals.count { it.severity == LSPosedSignalSeverity.DANGER }
