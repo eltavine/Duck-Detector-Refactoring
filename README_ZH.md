@@ -79,7 +79,7 @@ System Properties 还会逐项比较有属性来源的 Build / Build.VERSION 字
 
 Dangerous Apps 还根据 frknkrc44 提供的报告，检查广播与包查询的对照行为、内核 UID 任务可见性，以及 seccomp 用户通知过滤器对 getpriority 查询的拦截。异常与回调语义差异只作为辅助警告。重复回调超时须通过穿插的自身包名对照，仅作为低置信度时间异常；可见性受限与扫描不完整分别保留覆盖状态。版本限制与来源说明见 [HMA 行为检测证据](./feature/dangerousapps/EVIDENCE.md#hma-behavior-checks)。
 
-Android 15–17 还会以信息级展示实验性的非即时应用 UID 权限与包关联一致性检查，无需目标进程正在运行，也不据此识别隐藏模块；UID 包关联复核绕过 Java 客户端缓存。
+Android 15–17 还会比较非即时应用 UID 权限与包关联；前后对照通过且重复查询仍有差异时显示警告，无需目标进程正在运行，也不据此识别隐藏模块；UID 包关联复核绕过 Java 客户端缓存。
 
 其中，`Play Integrity Fix` 检测的是与完整性伪装修改相关的本地迹象，并不会返回 Google Play Integrity API 的官方判定。TEE 模块检查 Android KeyStore 与设备证明证据，包括证书链、安全级别、吊销数据，以及设备支持时的部分 KeyMint、StrongBox 和 Soter 行为。RKP 构建元数据仅作为证书诊断信息展示，其中的 approval 值不能用于判定 CTS 状态，RKP V3 也同样如此。
 

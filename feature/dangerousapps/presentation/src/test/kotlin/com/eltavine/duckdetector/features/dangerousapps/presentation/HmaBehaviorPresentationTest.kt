@@ -82,16 +82,30 @@ class HmaBehaviorPresentationTest {
         assertEquals("Behavior checks incomplete", model.verdict)
         assertEquals(null, model.hmaAlert)
     }
-    @Test fun `experimental UID permission findings stay informational without a hidden package`() {
-        val check = HmaBehaviorCheck(HmaCheckKind.UID_PERMISSION_VISIBILITY,
-            HmaCheckState.EXPERIMENTAL_ANOMALY, "UID 10043: android.permission.RECEIVE_BOOT_COMPLETED", uids = listOf(10043))
+    @Test fun `verified UID permission discrepancy warns across card rows header and export without a hidden package`() {
+        val check = HmaUidPermissionPolicy.evaluate(HmaUidPermissionObservation(10000, 44, true,
+            evidence = listOf(HmaUidPermissionEvidence(10043, listOf("android.permission.RECEIVE_BOOT_COMPLETED")))))
         val result = report(check)
         val model = DangerousAppsCardModelMapper().map(result)
-        assertEquals(DetectionSeverity.INFO, model.status.severity)
+        assertEquals(DetectionSeverity.WARNING, model.status.severity)
         assertEquals(null, model.hmaAlert)
         assertEquals(0, result.hiddenCount)
+        assertEquals(0, result.detectedCount)
+        assertTrue(model.packageItems.isEmpty())
         assertEquals("Experimental UID discrepancy observed", model.verdict)
-        assertTrue(model.methodRows.any { it.detail.orEmpty().contains("RECEIVE_BOOT_COMPLETED") })
+        assertTrue(model.summary.contains("non-instant permissions"))
+        val row = model.methodRows.single { it.label == HmaCheckKind.UID_PERMISSION_VISIBILITY.label }
+        assertEquals(DetectorStatus.warning(), row.status)
+        assertTrue(row.detail.orEmpty().contains("UID 10043: android.permission.RECEIVE_BOOT_COMPLETED"))
+        val runtime = model.headerFacts.single { it.fact == DangerousAppsHeaderFact.RUNTIME }
+        assertEquals(DetectorStatus.warning(), runtime.status)
+        assertEquals("1 signal(s)", runtime.value)
+        assertEquals(DetectorStatus.warning(), model.impactRows.single().status)
+        val exported = model.toDetectorReport()
+        assertEquals(DetectionSeverity.WARNING, exported.severity)
+        val exportedRow = exported.blocks.filterIsInstance<ReportBlock.Rows>()
+            .single { it.title == "Detection methods" }.rows.single { it.label == row.label }
+        assertEquals(row.detail, exportedRow.detail)
     }
     @Test fun `behavior row severity keeps mismatch timing failure and experimental scope distinct`() {
         for (state in HmaCheckState.entries) {
@@ -99,7 +113,8 @@ class HmaBehaviorPresentationTest {
                 HmaCheckKind.UID_TASK_VISIBILITY, state, "Measured scope", uids = listOf(10042))))
             val row = model.methodRows.single { it.label == HmaCheckKind.UID_TASK_VISIBILITY.label }
             val expected = when (state) {
-                HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY -> DetectorStatus.warning()
+                HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY,
+                HmaCheckState.EXPERIMENTAL_ANOMALY -> DetectorStatus.warning()
                 HmaCheckState.CONSISTENT -> DetectorStatus.allClear()
                 HmaCheckState.UNAVAILABLE -> DetectorStatus.info(InfoKind.ERROR)
                 else -> DetectorStatus.info(InfoKind.SUPPORT)

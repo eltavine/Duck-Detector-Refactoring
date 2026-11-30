@@ -92,13 +92,13 @@ class DangerousAppsCardModelMapper {
                 report.hiddenCount > 0 -> "HMA-style concealment detected"
                 report.behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } -> "Platform behavior mismatch observed"
                 report.behaviorChecks.any { it.state == HmaCheckState.TIMING_ANOMALY } -> "Repeated callback timeout asymmetry"
+                report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> "Experimental UID discrepancy observed"
                 report.detectedCount > 0 -> "${report.detectedCount} risky package(s) surfaced"
                 report.thanoxIpc.state == ThanoxIpcState.MATCHED -> "Thanox-compatible runtime service observed"
                 report.suspiciousSharedStorageDenied -> "Shared storage baseline denied"
                 report.suspiciousLowPmInventory -> "Package inventory unusually small"
                 report.packageVisibility == DangerousPackageVisibility.RESTRICTED -> "Inventory visibility limited"
                 report.packageVisibility == DangerousPackageVisibility.UNKNOWN -> "Package inventory unavailable"
-                report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> "Experimental UID discrepancy observed"
                 report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> "Behavior checks incomplete"
                 !report.thanoxIpc.complete -> "Thanox IPC check incomplete"
                 report.packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> "Package change history incomplete"
@@ -126,6 +126,9 @@ class DangerousAppsCardModelMapper {
 
                 report.behaviorChecks.any { it.state == HmaCheckState.TIMING_ANOMALY } ->
                     "Target callbacks repeatedly missed their deadlines while interleaved caller controls succeeded. This is lower-confidence timing evidence; scheduling and OEM behavior can also delay delivery."
+
+                report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } ->
+                    "Some UIDs held non-instant permissions while fresh package queries exposed no association. This warning does not establish a hiding module."
 
                 report.detectedCount > 0 ->
                     buildString {
@@ -157,9 +160,6 @@ class DangerousAppsCardModelMapper {
                 report.packageVisibility == DangerousPackageVisibility.UNKNOWN ->
                     report.issues.firstOrNull()
                         ?: "PackageManager inventory was unavailable or anomalous, so package absence is inconclusive."
-
-                report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } ->
-                    "Some UIDs held non-instant permissions while fresh package queries exposed no association. This experimental observation does not establish a hiding module."
 
                 report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } ->
                     "No behavior mismatch was established, but some checks were partial, unavailable or inconclusive. Review each check's scope and controls."

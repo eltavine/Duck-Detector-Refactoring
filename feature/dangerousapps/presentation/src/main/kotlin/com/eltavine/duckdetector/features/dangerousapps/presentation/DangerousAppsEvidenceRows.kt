@@ -35,6 +35,7 @@ internal fun dangerousAppsImpactRows(report: DangerousAppsReport): List<Dangerou
         report.stage != DangerousAppsStage.READY -> "Evaluation incomplete"
         report.hiddenCount > 0 -> "Package visibility mismatch"
         report.behaviorChecks.any { it.state in setOf(HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY) } -> "Behavior evidence observed"
+        report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> "Experimental UID discrepancy observed"
         report.detectedCount > 0 -> "Catalog package presence"
         report.thanoxIpc.state == ThanoxIpcState.MATCHED -> "Runtime service presence"
         else -> "Available evidence only"
@@ -57,10 +58,11 @@ internal fun dangerousAppsMethodRows(report: DangerousAppsReport): List<Dangerou
         }, "A listed probe ran in this scan. Zero hits do not establish full visibility; related package probes can share the same underlying mechanism.")
     } + report.thanoxIpc.toMethodRow() + report.behaviorChecks.map { check ->
         DangerousAppsDetailRowModel(check.kind.label, check.state.label, when (check.state) {
-            HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY -> DetectorStatus.warning()
+            HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY,
+            HmaCheckState.EXPERIMENTAL_ANOMALY -> DetectorStatus.warning()
             HmaCheckState.CONSISTENT -> DetectorStatus.allClear()
             HmaCheckState.UNAVAILABLE -> DetectorStatus.info(InfoKind.ERROR)
-            HmaCheckState.EXPERIMENTAL_ANOMALY, HmaCheckState.UNSUPPORTED, HmaCheckState.INCONCLUSIVE,
+            HmaCheckState.UNSUPPORTED, HmaCheckState.INCONCLUSIVE,
             HmaCheckState.PERMISSION_LIMITED, HmaCheckState.PARTIAL -> DetectorStatus.info(InfoKind.SUPPORT)
         }, buildString {
             append(check.detail)
@@ -71,14 +73,15 @@ internal fun dangerousAppsMethodRows(report: DangerousAppsReport): List<Dangerou
 }
 
 internal fun dangerousAppsRuntimeFact(report: DangerousAppsReport): DangerousAppsHeaderFactModel {
-    val hits = report.behaviorChecks.count { it.state in setOf(HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY) } +
+    val hits = report.behaviorChecks.count {
+        it.state in setOf(HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY, HmaCheckState.EXPERIMENTAL_ANOMALY)
+    } +
         if (report.thanoxIpc.state == ThanoxIpcState.MATCHED) 1 else 0
     val behaviorKinds = report.behaviorChecks.mapTo(mutableSetOf()) { it.kind }
     val complete = report.thanoxIpc.complete && behaviorKinds.containsAll(HmaCheckKind.entries) &&
         report.behaviorChecks.all { it.state == HmaCheckState.CONSISTENT }
     val value = when {
         hits > 0 || complete -> "$hits signal(s)"
-        report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> "Experimental observation"
         else -> "Incomplete"
     }
     return DangerousAppsHeaderFactModel(DangerousAppsHeaderFact.RUNTIME,

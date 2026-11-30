@@ -28,6 +28,7 @@ fun DangerousAppsReport.toDetectorStatus(): DetectorStatus {
             hiddenCount > 0 -> DetectorStatus.danger()
             behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } -> DetectorStatus.warning()
             behaviorChecks.any { it.state == HmaCheckState.TIMING_ANOMALY } -> DetectorStatus.warning()
+            behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> DetectorStatus.warning()
             detectedCount > 0 -> DetectorStatus.warning()
             thanoxIpc.state == ThanoxIpcState.MATCHED -> DetectorStatus.warning()
             suspiciousSharedStorageDenied -> DetectorStatus.warning()
