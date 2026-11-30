@@ -2,6 +2,7 @@
 #include "systemproperties/prop_area_file.h"
 #include <algorithm>
 #include <fstream>
+#include <filesystem>
 #include <string>
 #include <cassert>
 #include <cstring>
@@ -246,11 +247,58 @@ static void shared_metadata_fixture(const char *path) {
     assert(observation.metadata.link.available && observation.metadata.target.available);
 }
 
+static void resource_boundary_fixture(const char *path) {
+    namespace fs = std::filesystem;
+    const fs::path parent = fs::path(path).parent_path() / "area_discovery";
+    fs::create_directories(parent / "appcompat_override");
+    fs::create_directories(parent / "not_a_context");
+    fs::create_directories(parent / "u:object_r:replaced_prop:s0");
+    std::ofstream(parent / "u:object_r:normal_prop:s0").close();
+    // The catalog is the authoritative context list; directory enumeration
+    // supplements it and must not erase the replaced context.
+    const std::string name = "u:object_r:replaced_prop:s0";
+    constexpr uint32_t offset = 6 * sizeof(uint32_t);
+    constexpr uint32_t pos = offset + 2 * sizeof(uint32_t);
+    std::vector<uint8_t> catalog(pos + name.size() + 1);
+    const uint32_t header[6] = {1, 1, static_cast<uint32_t>(catalog.size()), offset, 0, 0};
+    const uint32_t count = 1;
+    put(catalog, 0, header, sizeof(header));
+    put(catalog, offset, &count, sizeof(count));
+    put(catalog, offset + sizeof(count), &pos, sizeof(pos));
+    put(catalog, pos, name.c_str(), name.size() + 1);
+    {
+        std::ofstream stream(parent / "property_info", std::ios::binary);
+        stream.write(reinterpret_cast<const char*>(catalog.data()), catalog.size());
+    }
+    const auto contexts = discover_prop_area_contexts(parent.string());
+    assert(contexts.size() == 2);
+    assert(std::find(contexts.begin(), contexts.end(), name) != contexts.end());
+    assert(std::find(contexts.begin(), contexts.end(), "u:object_r:normal_prop:s0") != contexts.end());
+    assert(is_skipped_entry("appcompat_override"));
+
+    DiskPropAreaHeader area{};
+    area.magic = kPropAreaMagic;
+    area.version = kPropAreaVersion;
+    area.bytes_used = 16 * 1024 * 1024 + 4;
+    {
+        std::ofstream stream(path, std::ios::binary | std::ios::trunc);
+        stream.write(reinterpret_cast<const char*>(&area), sizeof(area));
+    }
+    fs::resize_file(path, sizeof(area) + static_cast<uint64_t>(area.bytes_used));
+    auto over = inspect_prop_area(path, true);
+    assert(over.readable && !over.holes && !over.allocation_overlap);
+    fs::resize_file(path, sizeof(area));
+    auto truncated = inspect_prop_area(path, true);
+    assert(truncated.readable && !truncated.holes && !truncated.allocation_overlap);
+    fs::remove_all(parent);
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2);
     catalog_fixture(argv[1]);
     deep_area_fixture(argv[1]);
     shared_metadata_fixture(argv[1]);
+    resource_boundary_fixture(argv[1]);
     fixture(false);
     fixture(true);
     mutable_serial_fixture(false);

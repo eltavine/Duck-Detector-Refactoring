@@ -35,7 +35,8 @@ namespace systemproperties {
     // This does not grant access to any individual property area.
     std::vector<std::string> read_catalog_prop_area_contexts(
             const std::string &path = std::string(kPropDir) + "/property_info");
-    std::vector<std::string> discover_prop_area_contexts();
+    std::vector<std::string> discover_prop_area_contexts(
+            const std::string &directory_path = kPropDir);
 
     // Raw observations shared by SystemProperties and CustomROM; consumers retain their
     // own scoring, presentation and context accounting. Do not cache across scan epochs.

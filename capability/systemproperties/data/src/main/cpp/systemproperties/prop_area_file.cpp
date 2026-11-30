@@ -44,6 +44,9 @@ namespace systemproperties {
         constexpr std::string_view kSerialFilename = "properties_serial";
 
         constexpr std::string_view kPropertyInfoFilename = "property_info";
+        // Bionic currently allocates 128 KiB or 1 MiB per area. This is a
+        // resource budget, not a layout predicate; exceeding it is incomplete.
+        constexpr size_t kMaxSnapshotBytes = 16 * 1024 * 1024;
 
 #ifdef O_NOFOLLOW
         constexpr int kOpenReadFlags = O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOFOLLOW;
@@ -51,11 +54,13 @@ namespace systemproperties {
         constexpr int kOpenReadFlags = O_RDONLY | O_CLOEXEC | O_NONBLOCK;
 #endif
 
-        bool read_exact(int fd, void *buffer, size_t size, off_t offset) {
+        bool read_exact(int fd, void *buffer, size_t size, off64_t offset) {
+            if (offset < 0 || size > static_cast<uint64_t>(std::numeric_limits<off64_t>::max()) -
+                    static_cast<uint64_t>(offset)) return false;
             auto *bytes = static_cast<char *>(buffer);
             size_t done = 0;
             while (done < size) {
-                const ssize_t n = pread(fd, bytes + done, size - done, offset + static_cast<off_t>(done));
+                const ssize_t n = pread64(fd, bytes + done, size - done, offset + static_cast<off64_t>(done));
                 if (n < 0 && errno == EINTR) continue;
                 if (n <= 0) return false;
                 done += static_cast<size_t>(n);
@@ -73,13 +78,14 @@ namespace systemproperties {
         // catalog size/count or SELinux label grammar limits are needed.
         std::set<std::string> catalog_contexts(int fd, uint64_t size) {
             constexpr size_t kHeaderSize = 6 * sizeof(uint32_t);
-            if (size < kHeaderSize || size > std::numeric_limits<uint32_t>::max()) return {};
+            if (size < kHeaderSize || size > std::numeric_limits<uint32_t>::max() ||
+                size > static_cast<uint64_t>(std::numeric_limits<off64_t>::max())) return {};
             std::array<uint32_t, 6> header{};
             if (!read_exact(fd, header.data(), kHeaderSize, 0) || header[1] > 1 || header[2] != size) return {};
             const uint64_t offset = header[3];
             if (offset < kHeaderSize || offset % alignof(uint32_t) != 0 || offset > size - sizeof(uint32_t)) return {};
             uint32_t count = 0;
-            if (!read_exact(fd, &count, sizeof(count), static_cast<off_t>(offset)) ||
+            if (!read_exact(fd, &count, sizeof(count), static_cast<off64_t>(offset)) ||
                 count > (size - offset - sizeof(uint32_t)) / sizeof(uint32_t)) return {};
 
             std::set<std::string> result;
@@ -87,10 +93,10 @@ namespace systemproperties {
             for (uint64_t i = 0; i < count; ++i) {
                 uint32_t pos = 0;
                 const uint64_t entry = offset + (i + 1) * sizeof(uint32_t);
-                if (!read_exact(fd, &pos, sizeof(pos), static_cast<off_t>(entry)) ||
+                if (!read_exact(fd, &pos, sizeof(pos), static_cast<off64_t>(entry)) ||
                     pos < kHeaderSize || pos >= size) return {};
                 const size_t length = static_cast<size_t>(std::min<uint64_t>(buffer.size(), size - pos));
-                if (!read_exact(fd, buffer.data(), length, static_cast<off_t>(pos))) return {};
+                if (!read_exact(fd, buffer.data(), length, static_cast<off64_t>(pos))) return {};
                 const auto *end = static_cast<const char *>(std::memchr(buffer.data(), 0, length));
                 if (!end) {
                     if (length == size - pos) return {};
@@ -110,9 +116,9 @@ namespace systemproperties {
         std::set<std::string> catalog_contexts(const std::string &path) {
             const int fd = open(path.c_str(), kOpenReadFlags);
             if (fd < 0) return {};
-            struct stat metadata{};
+            struct stat64 metadata{};
             std::set<std::string> result;
-            if (fstat(fd, &metadata) == 0 && S_ISREG(metadata.st_mode) && metadata.st_size >= 0) {
+            if (fstat64(fd, &metadata) == 0 && S_ISREG(metadata.st_mode) && metadata.st_size >= 0) {
                 result = catalog_contexts(fd, static_cast<uint64_t>(metadata.st_size));
             }
             close(fd);
@@ -127,7 +133,8 @@ namespace systemproperties {
         return std::strcmp(name, ".") == 0 ||
                std::strcmp(name, "..") == 0 ||
                kSerialFilename == name ||
-               kPropertyInfoFilename == name;
+               kPropertyInfoFilename == name ||
+               std::strcmp(name, "appcompat_override") == 0;
     }
 
     std::vector<std::string> read_catalog_prop_area_contexts(const std::string &path) {
@@ -135,14 +142,21 @@ namespace systemproperties {
         return {contexts.begin(), contexts.end()};
     }
 
-    std::vector<std::string> discover_prop_area_contexts() {
+    std::vector<std::string> discover_prop_area_contexts(const std::string &directory_path) {
         // AOSP ContextsSerialized::InitializeContextNodes obtains the names from property_info;
         // Initialize creates the directory with 0711 (contexts_serialized.cpp:45 and :109).
         // Directory enumeration is supplemental when the caller can list it.
-        auto contexts = catalog_contexts(std::string(kPropDir) + "/property_info");
-        if (DIR *directory = opendir(kPropDir)) {
+        auto contexts = catalog_contexts(directory_path + "/property_info");
+        if (DIR *directory = opendir(directory_path.c_str())) {
             while (dirent *entry = readdir(directory)) {
-                if (!is_skipped_entry(entry->d_name)) contexts.emplace(entry->d_name);
+                if (is_skipped_entry(entry->d_name) || contexts.contains(entry->d_name)) continue;
+                // Bionic's context catalog names files, not directories.
+                // A catalog-listed name still survives a directory replacement.
+                // Keep symlinks as metadata observations, but not ordinary directories.
+                struct stat64 st{};
+                if (fstatat64(dirfd(directory), entry->d_name, &st, AT_SYMLINK_NOFOLLOW) == 0 &&
+                    S_ISDIR(st.st_mode)) continue;
+                contexts.emplace(entry->d_name);
             }
             closedir(directory);
         }
@@ -150,7 +164,7 @@ namespace systemproperties {
     }
 
     namespace {
-        PropAreaPathStat to_path_stat(const struct stat &st) {
+        PropAreaPathStat to_path_stat(const struct stat64 &st) {
             return {.available = true, .regular = S_ISREG(st.st_mode),
                     .mode = static_cast<unsigned>(st.st_mode & 07777),
                     .uid = static_cast<unsigned>(st.st_uid),
@@ -159,11 +173,11 @@ namespace systemproperties {
 
         PropAreaMetadata read_metadata(const std::string &path) {
             PropAreaMetadata metadata;
-            struct stat link{}, target{};
-            if (lstat(path.c_str(), &link) == 0) {
+            struct stat64 link{}, target{};
+            if (lstat64(path.c_str(), &link) == 0) {
                 metadata.link = to_path_stat(link);
             }
-            if (stat(path.c_str(), &target) == 0) {
+            if (stat64(path.c_str(), &target) == 0) {
                 metadata.target = to_path_stat(target);
             }
             std::array<char, 256> label{};
@@ -176,8 +190,8 @@ namespace systemproperties {
             }
             // SystemProperties' original finding requires stable lstat identity and ctime.
             if (metadata.link.regular) {
-                struct stat after{};
-                metadata.link_stable = lstat(path.c_str(), &after) == 0 &&
+                struct stat64 after{};
+                metadata.link_stable = lstat64(path.c_str(), &after) == 0 &&
                     after.st_ino == link.st_ino && after.st_dev == link.st_dev &&
                     after.st_ctim.tv_sec == link.st_ctim.tv_sec &&
                     after.st_ctim.tv_nsec == link.st_ctim.tv_nsec;
@@ -263,8 +277,8 @@ namespace systemproperties {
             return std::nullopt;
         }
 
-        struct stat stat_buffer {};
-        if (fstat(fd, &stat_buffer) != 0 || !S_ISREG(stat_buffer.st_mode)) {
+        struct stat64 stat_buffer {};
+        if (fstat64(fd, &stat_buffer) != 0 || !S_ISREG(stat_buffer.st_mode)) {
             close(fd);
             return std::nullopt;
         }
@@ -273,7 +287,7 @@ namespace systemproperties {
         // the reader uses the actual file size, not the writer's PA_SIZE.
         // Unlike Bionic's live mapping, use bounded pread snapshots here to avoid
         // dereferencing an area that changes size or allocation layout during inspection.
-        if (stat_buffer.st_size < static_cast<off_t>(sizeof(DiskPropAreaHeader)) ||
+        if (stat_buffer.st_size < static_cast<off64_t>(sizeof(DiskPropAreaHeader)) ||
             static_cast<uint64_t>(stat_buffer.st_size) > std::numeric_limits<size_t>::max()) {
             close(fd);
             return std::nullopt;
@@ -290,6 +304,9 @@ namespace systemproperties {
                 header.bytes_used > data_size || header.bytes_used < minimum_bytes_used) continue;
             // Only allocated bytes participate in the trie scan. The unused file
             // capacity is not a validity limit and need not be copied twice.
+            if (header.bytes_used > kMaxSnapshotBytes) break;
+            // Native libraries may be compiled without C++ exceptions. The
+            // bounded allocation also prevents attacker-sized vector requests.
             bytes.resize(header.bytes_used);
             check.resize(header.bytes_used);
             stable = read_exact(fd, bytes.data(), bytes.size(), sizeof(header)) &&
@@ -297,8 +314,8 @@ namespace systemproperties {
                      read_exact(fd, &after_header, sizeof(after_header), 0) &&
                      std::memcmp(&header, &after_header, sizeof(header)) == 0 && bytes == check;
         }
-        struct stat after{};
-        stable = stable && fstat(fd, &after) == 0 &&
+        struct stat64 after{};
+        stable = stable && fstat64(fd, &after) == 0 &&
                  after.st_size == stat_buffer.st_size &&
                  after.st_dev == stat_buffer.st_dev && after.st_ino == stat_buffer.st_ino;
         close(fd);
