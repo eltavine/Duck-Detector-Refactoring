@@ -35,19 +35,21 @@ public class BoundedBinderCall<T>(
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
         val cancelled = AtomicBoolean(false)
         val expired = { cancelled.get() || System.nanoTime() - deadline >= 0 }
-        val task = FutureTask {
-            try {
-                block(expired)
-            } catch (e: Exception) {
-                unavailable(PlatformFailureName.of(e))
-            } finally {
-                busy.set(false)
-            }
-        }
-        try {
-            Thread(task, "duck-binder-observation").apply { isDaemon = true }.start()
-        } catch (e: Exception) {
+        val task = try {
+            FutureTask {
+                try {
+                    block(expired)
+                } catch (e: Exception) {
+                    unavailable(PlatformFailureName.of(e))
+                } finally {
+                    busy.set(false)
+                }
+            }.also { Thread(it, "duck-binder-observation").apply { isDaemon = true }.start() }
+        } catch (e: Throwable) {
+            // No worker was started: release the reservation even on a VM Error.
+            // Do not swallow fatal errors or release a running worker on timeout.
             busy.set(false)
+            if (e !is Exception) throw e
             return unavailable(PlatformFailureName.of(e))
         }
         return try {
