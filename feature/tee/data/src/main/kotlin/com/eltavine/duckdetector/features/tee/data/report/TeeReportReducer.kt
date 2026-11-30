@@ -61,7 +61,10 @@ class TeeReportReducer(
                 (artifacts.binderChainConsistency.executed && !artifacts.binderChainConsistency.coverageComplete) ||
                 (artifacts.binderPatchMode.executed && (!artifacts.binderPatchMode.hookInstalled ||
                     !artifacts.binderPatchMode.generateMaterialAvailable || !artifacts.binderPatchMode.keyEntryMaterialAvailable)) ||
-                (artifacts.legacyKeystorePath.executed && !artifacts.legacyKeystorePath.legacyMaterialAvailable)
+                (artifacts.legacyKeystorePath.executed && !artifacts.legacyKeystorePath.legacyMaterialAvailable) ||
+                artifacts.pairConsistency.signingFailed ||
+                artifacts.oversizedChallenge.inconclusiveSizes.isNotEmpty() ||
+                (!artifacts.oversizedChallenge.executed && artifacts.oversizedChallenge.detail.startsWith("Normal-length"))
         val report = TeeReport(
             stage = TeeScanStage.READY,
             verdict = verdict,

@@ -228,6 +228,9 @@ internal fun binderPatchModeLevel(artifacts: TeeScanArtifacts): TeeSignalLevel {
 }
 
 internal fun keyPairLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
+    // NativeTest generateKey() returns failure when the freshly generated key
+    // cannot sign, even when a later certificate comparison never ran.
+    artifacts.pairConsistency.signingFailed -> TeeSignalLevel.FAIL
     !artifacts.pairConsistency.executed -> TeeSignalLevel.INFO
     artifacts.pairConsistency.keyMatchesCertificate -> TeeSignalLevel.PASS
     else -> TeeSignalLevel.FAIL
@@ -248,7 +251,9 @@ internal fun keyboxLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
 internal fun oversizedChallengeLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
     !artifacts.oversizedChallenge.executed -> TeeSignalLevel.INFO
     artifacts.oversizedChallenge.acceptedOversizedChallenge -> TeeSignalLevel.WARN
-    else -> TeeSignalLevel.PASS
+    artifacts.oversizedChallenge.attemptedSizes.isNotEmpty() &&
+        artifacts.oversizedChallenge.confirmedRejectedSizes.containsAll(artifacts.oversizedChallenge.attemptedSizes) -> TeeSignalLevel.PASS
+    else -> TeeSignalLevel.INFO
 }
 
 internal fun generateModeAnomalyLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when (

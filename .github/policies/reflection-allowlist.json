@@ -277,6 +277,13 @@
       "reason": "Reads pre-hook Keystore1 raw certificate material using the hidden ServiceManager and version-specific IKeystoreService Stub.Proxy through reflection. Class names of invocation failures are diagnostics of vendor AIDL incompatibility, not standalone tampering indicators."
     },
     {
+      "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/OversizedChallengeProbe.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Reads the hidden platform KeyStoreException.getErrorCode to distinguish explicit KeyMint INVALID_INPUT_LENGTH from a generic failure; inaccessible API yields inconclusive, not rejection."
+    },
+    {
       "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/RawRsaOaepKey.kt",
       "uses": [
         "class_identity"

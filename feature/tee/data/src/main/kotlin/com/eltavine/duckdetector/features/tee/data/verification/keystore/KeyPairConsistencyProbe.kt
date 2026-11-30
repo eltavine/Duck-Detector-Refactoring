@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
+import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
 import java.security.KeyStore
 import java.security.Signature
@@ -42,13 +43,18 @@ class KeyPairConsistencyProbe {
             val privateKey = AndroidKeyStoreTools.readPrivateKey(keyStore, alias)
             val certificate = AndroidKeyStoreTools.readLeafCertificate(keyStore, alias)
             if (privateKey == null || certificate == null) {
-                return KeyPairConsistencyResult(
+                return@runCatching KeyPairConsistencyResult(
                     keyMatchesCertificate = false,
                     detail = "Missing private key or certificate after key generation.",
                 )
             }
             val payload = "duck_pair_probe".encodeToByteArray()
-            val signature = AndroidKeyStoreTools.signData(privateKey, payload)
+            val signature = runCatching { AndroidKeyStoreTools.signData(privateKey, payload) }.getOrElse {
+                return@runCatching KeyPairConsistencyResult(
+                    executed = false, keyMatchesCertificate = false, signingFailed = true,
+                    detail = "Freshly generated key could not sign: ${it.message ?: PlatformFailureName.of(it)}",
+                )
+            }
             val verified = verifySignature(certificate, payload, signature)
             val timings = runCatching { sampleSigningMicros(privateKey) }.getOrDefault(TimingStats())
             KeyPairConsistencyResult(
@@ -123,6 +129,7 @@ data class KeyPairConsistencyResult(
     val executed: Boolean = true,
     val keyMatchesCertificate: Boolean,
     val probeError: String? = null,
+    val signingFailed: Boolean = false,
     val medianSignMicros: Int? = null,
     val jitterRatio: Double? = null,
     val detail: String,

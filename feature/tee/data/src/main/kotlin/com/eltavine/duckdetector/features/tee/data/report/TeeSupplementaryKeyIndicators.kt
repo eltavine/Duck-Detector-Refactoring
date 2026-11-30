@@ -17,11 +17,14 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
 internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(artifacts: TeeScanArtifacts) {
-    if (artifacts.pairConsistency.executed && !artifacts.pairConsistency.keyMatchesCertificate) {
+    if (artifacts.pairConsistency.signingFailed) {
+        add(fact("Key pair signing", artifacts.pairConsistency.detail, TeeSignalLevel.FAIL))
+    } else if (artifacts.pairConsistency.executed && !artifacts.pairConsistency.keyMatchesCertificate) {
         add(
             fact(
                 "Key pair",

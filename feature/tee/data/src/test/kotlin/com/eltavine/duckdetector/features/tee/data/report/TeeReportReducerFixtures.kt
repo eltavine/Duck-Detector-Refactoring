@@ -99,6 +99,7 @@ internal fun baseArtifacts(
         acceptedOversizedChallenge = false,
         acceptedSizes = emptyList(),
         attemptedSizes = listOf(256, 512, 4096),
+        confirmedRejectedSizes = listOf(256, 512, 4096),
         detail = "ok",
     ),
     native: NativeTeeSnapshot = NativeTeeSnapshot(
