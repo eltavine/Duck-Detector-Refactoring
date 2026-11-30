@@ -62,6 +62,9 @@ class CustomRomCoverageTest {
     @Test
     fun `confirmed modification still wins over a separate parse failure`() {
         val finding = CustomRomModificationFinding("Prop serial", "ro.secure", "Abnormal", "nonzero serial")
-        assertEquals(CustomRomMethodOutcome.DETECTED, modificationRow(1, listOf(finding)).outcome)
+        val row = modificationRow(1, listOf(finding))
+        assertEquals(CustomRomMethodOutcome.DETECTED, row.outcome)
+        assertTrue(row.detail.orEmpty().contains("ro.secure"))
+        assertTrue(row.detail.orEmpty().contains("810"))
     }
 }

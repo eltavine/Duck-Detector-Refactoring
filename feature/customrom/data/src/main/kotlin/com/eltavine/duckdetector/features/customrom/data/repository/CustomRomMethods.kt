@@ -84,8 +84,19 @@ internal fun buildMethods(
             },
             detail = when {
                 modificationFindings.isNotEmpty() ->
-                    modificationFindings.joinToString(separator = "\n") {
-                        "${it.category}: ${it.signal} = ${it.summary} (${it.detail})"
+                    buildString {
+                        append(modificationFindings.joinToString(separator = "\n") {
+                            "${it.category}: ${it.signal} = ${it.summary} (${it.detail})"
+                        })
+                        if (propertyAreaParseFailures > 0) {
+                            append("\nReadable property areas not validated: ")
+                            append(propertyAreaParseFailures)
+                            append(".")
+                        }
+                        if (propertyAreaOverlapContexts.isNotEmpty()) {
+                            append("\nNativeTest error 810 (overlapping allocations) at: ")
+                            append(propertyAreaOverlapContexts.joinToString())
+                        }
                     }
 
                 propertyAreaParseFailures > 0 -> buildString {
