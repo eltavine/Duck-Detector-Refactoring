@@ -19,9 +19,13 @@ name: CI
 # tests, Android lint, and the native build unverified on every pull request. This workflow runs
 # exactly the checks CODING_STANDARDS.md asks contributors to run locally, and needs no secrets.
 #
-# Only pull_request is used, not push. A branch in this repository that has an open pull request
-# would otherwise match both triggers and run the whole matrix twice for one commit.
+# On upstream, PRs and manual dispatch are enough because the release workflow
+# already runs for main. Forks have no maintainer signing/Telegram secrets,
+# so main pushes need their own real, secret-free compile/test gate.
 on:
+  push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -35,6 +39,7 @@ permissions:
 jobs:
   contracts:
     name: Architecture and cross-language contracts
+    if: github.event_name != 'push' || github.event.repository.fork
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -148,6 +153,7 @@ jobs:
           }
 
   verify:
+    if: github.event_name != 'push' || github.event.repository.fork
     name: Unit tests, lint, and native build
     runs-on: ubuntu-24.04
     timeout-minutes: 60
