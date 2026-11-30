@@ -111,15 +111,10 @@ enum class StrongBoxAcceptance {
 }
 
 data class StrongBoxBinderObservation(
-    val queryFailed: Boolean,
-    val confirmedDeclaration: Boolean,
+    val failed: Boolean,
     val summary: String,
     val detail: String,
-    val missingSystemFeature: Boolean = false,
-) {
-    val failed: Boolean
-        get() = missingSystemFeature || (queryFailed && confirmedDeclaration)
-}
+)
 
 data class StrongBoxBehaviorResult(
     val requested: Boolean,

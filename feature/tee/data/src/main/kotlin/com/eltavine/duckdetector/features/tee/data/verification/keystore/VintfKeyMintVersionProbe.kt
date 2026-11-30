@@ -141,7 +141,8 @@ class VintfKeyMintVersionProbe(
                     keymasterVersion = actualKeymasterVersion,
                 )
             },
-            strongBoxManifestPaths = manifest.strongBoxPaths,
+            strongBoxManifestPaths = manifest.strongBoxDeclarations.map { it.sourcePath }.distinct(),
+            strongBoxHalFamilies = manifest.strongBoxDeclarations.map { it.family }.toSet(),
         )
     }
 
@@ -157,7 +158,7 @@ class VintfKeyMintVersionProbe(
             .filterIsInstance<String>()
             .mapNotNull { xml -> runCatching { parseManifest("merged device manifest", xml) }.getOrNull() }
             .firstOrNull { it.isDeviceManifest }
-            ?.declaresStrongBox
+            ?.strongBoxDeclarations?.isNotEmpty()
     }
 
     private fun readManifests(skuManifestPaths: List<String>): ManifestReadResult {
@@ -187,7 +188,7 @@ class VintfKeyMintVersionProbe(
         }
 
         val declarations = mutableListOf<VintfKeyMintVersionDeclaration>()
-        val strongBoxPaths = mutableListOf<String>()
+        val strongBoxDeclarations = mutableListOf<VintfKeyMintVersionDeclaration>()
         val skuFiles = skuManifestPaths.map(::File).filter { it.isFile }.associateBy { it.absolutePath }
         (files + skuFiles).forEach { (path, file) ->
             // SKU files supplement the StrongBox file evidence without affecting the version comparison.
@@ -213,14 +214,12 @@ class VintfKeyMintVersionProbe(
                 return@forEach
             }
             if (compareVersions) declarations += manifest.declarations
-            if (manifest.declaresStrongBox) {
-                strongBoxPaths += path
-            }
+            strongBoxDeclarations += manifest.strongBoxDeclarations
         }
         return ManifestReadResult(
             declarations = declarations.distinct(),
             unreadablePaths = unreadablePaths.distinct(),
-            strongBoxPaths = strongBoxPaths,
+            strongBoxDeclarations = strongBoxDeclarations,
         )
     }
 
@@ -318,16 +317,16 @@ class VintfKeyMintVersionProbe(
     private data class ManifestReadResult(
         val declarations: List<VintfKeyMintVersionDeclaration>,
         val unreadablePaths: List<String>,
-        val strongBoxPaths: List<String>,
+        val strongBoxDeclarations: List<VintfKeyMintVersionDeclaration>,
     )
 
     private data class ParsedManifest(
         val isDeviceManifest: Boolean,
         val declarations: List<VintfKeyMintVersionDeclaration>,
     ) {
-        val declaresStrongBox: Boolean
-            get() = isDeviceManifest && declarations.any { declaration ->
-                declaration.instance == STRONGBOX_INSTANCE && when (declaration.family) {
+        val strongBoxDeclarations: List<VintfKeyMintVersionDeclaration>
+            get() = declarations.filter { declaration ->
+                isDeviceManifest && declaration.instance == STRONGBOX_INSTANCE && when (declaration.family) {
                     VintfKeyMintVersionFamily.KEYMINT_AIDL -> declaration.format == "aidl"
                     VintfKeyMintVersionFamily.KEYMASTER_HIDL ->
                         (declaration.format == "hidl" || declaration.format.isEmpty()) &&

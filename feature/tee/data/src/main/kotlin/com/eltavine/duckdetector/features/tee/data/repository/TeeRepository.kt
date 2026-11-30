@@ -100,7 +100,7 @@ class TeeRepository(
             }
             val strongBoxBinder = inspectStrongBoxBinder(
                 sdkInt = Build.VERSION.SDK_INT,
-                manifestPaths = vintfKeyMintVersion.strongBoxManifestPaths,
+                manifest = vintfKeyMintVersion,
                 advertised = strongBoxAdvertised,
                 readMergedManifest = { vintfKeyMintVersionProbe.mergedDeviceManifestDeclaresStrongBox() },
             )
