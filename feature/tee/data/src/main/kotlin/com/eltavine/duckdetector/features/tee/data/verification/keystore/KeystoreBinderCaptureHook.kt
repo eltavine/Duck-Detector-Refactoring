@@ -53,6 +53,7 @@ object KeystoreBinderCaptureHook {
     private var hookTarget = HookTarget.NONE
 
     private var originalKeystore2CacheValue: IBinder? = null
+    private var unhookedKeystore2Binder: IBinder? = null
     private var originalKeystore2CachePresent = false
     private var keystore2CacheTouched = false
     private var legacyCacheTouched = false
@@ -87,6 +88,11 @@ object KeystoreBinderCaptureHook {
 
     /** A successful Keystore1 fallback does not intercept Keystore2 getKeyEntry/generateKey. */
     fun isKeystore2HookInstalled(): Boolean = hookInstalled && hookTarget == HookTarget.KEYSTORE2
+
+    // Only the remote fetched after evicting the old cache, never our capture proxy.
+    internal fun unhookedKeystore2Remote(): IBinder? = synchronized(lock) {
+        unhookedKeystore2Binder
+    }
 
     internal fun generateReply(alias: String): CertificateReply? = generateReplies[alias]
     internal fun entryReply(alias: String): CertificateReply? = entryReplies[alias]
@@ -135,6 +141,7 @@ object KeystoreBinderCaptureHook {
                 BinderProxyHandler(rawBinder, proxyService, KEYSTORE2_INTERFACE),
             ) as IBinder
             cache[KEYSTORE2_SERVICE_NAME] = proxyBinder
+            unhookedKeystore2Binder = rawBinder
             true
         }.getOrDefault(false).also { installed ->
             if (!installed) restoreKeystore2CacheLocked()
@@ -220,6 +227,7 @@ object KeystoreBinderCaptureHook {
             }
         }
         originalKeystore2CacheValue = null
+        unhookedKeystore2Binder = null
         originalKeystore2CachePresent = false
         keystore2CacheTouched = false
     }

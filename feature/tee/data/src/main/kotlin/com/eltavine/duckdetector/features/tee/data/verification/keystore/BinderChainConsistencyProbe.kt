@@ -143,7 +143,7 @@ class BinderChainConsistencyProbe(
         val javaCapture = KeystoreBinderCaptureHook.entryReply(alias)
         var directResponseAvailable = false
         val directReply = runCatching {
-            val service = binderClient.getKeystoreService() ?: error("Keystore2 service unavailable")
+            val service = binderClient.getUnhookedKeystoreService() ?: error("Keystore2 service unavailable")
             val response = binderClient.getKeyEntryResponse(service, binderClient.createKeyDescriptor(alias))
             directResponseAvailable = response != null
             KeystoreBinderCaptureHook.readEntryReply(response)
@@ -184,8 +184,10 @@ class BinderChainConsistencyProbe(
             if (legacyGenerateDifference) CertificateComparison.MISMATCH else CertificateComparison.UNAVAILABLE))
         val complete = signed && javaDer.isNotEmpty() && generateChain.isNotEmpty() && chains.all { it.isNotEmpty() }
         // Keep the original active-operation requirements separate from the added
-        // three-source comparison coverage. Missing an additional capture alone
-        // must not change whether the original active cycle succeeded.
+        // three-source comparison coverage. Upstream Duck already required a
+        // successful explicit getKeyEntry response; keep that failure semantics.
+        // Missing an additional Java capture alone cannot alter active success;
+        // NativeTest's independent missing-capture positives remain above.
         val activeSucceeded = signed && javaDer.isNotEmpty() && directResponseAvailable &&
             (generateChain.isNotEmpty() || chains.any { it.isNotEmpty() })
         return ActiveCycleResult(
@@ -224,7 +226,7 @@ class BinderChainConsistencyProbe(
     // AndroidKeyStoreSpi.getKeyMetadata returns null for *all* KeyStoreException
     // values, not only KEY_NOT_FOUND. Use the existing typed service error path.
     private fun queryAlias(alias: String): AliasPresence {
-        val service = runCatching { binderClient.getKeystoreService() }.getOrNull() ?: return AliasPresence.UNAVAILABLE
+        val service = runCatching { binderClient.getUnhookedKeystoreService() }.getOrNull() ?: return AliasPresence.UNAVAILABLE
         return runCatching {
             if (binderClient.getKeyEntryResponse(service, binderClient.createKeyDescriptor(alias)) != null)
                 AliasPresence.PRESENT else AliasPresence.UNAVAILABLE
