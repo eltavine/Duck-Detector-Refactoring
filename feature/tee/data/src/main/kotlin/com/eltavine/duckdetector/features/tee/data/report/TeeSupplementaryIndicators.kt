@@ -38,6 +38,9 @@ internal fun collectSupplementaryIndicators(artifacts: TeeScanArtifacts): List<T
 }
 
 private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifacts: TeeScanArtifacts) {
+    if (artifacts.isolatedVbmeta.state == IsolatedVbmetaState.MISMATCH && !artifacts.bootConsistency.hasHardAnomaly) {
+        add(fact("Boot consistency", artifacts.isolatedVbmeta.detail, TeeSignalLevel.WARN))
+    }
     if (artifacts.soter.abnormalEnvironment) {
         add(
             fact(

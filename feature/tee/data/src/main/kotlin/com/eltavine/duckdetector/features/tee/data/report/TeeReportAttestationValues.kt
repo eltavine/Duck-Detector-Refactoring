@@ -236,7 +236,7 @@ internal fun crlValue(artifacts: TeeScanArtifacts): String {
 internal fun bootConsistencyValue(artifacts: TeeScanArtifacts): String {
     val result = artifacts.bootConsistency
     val root = artifacts.snapshot.rootOfTrust
-    return when {
+    val mainValue = when {
         result.hasHardAnomaly -> "Mismatch • ${result.detail}"
         root == null -> "Unavailable • ${result.detail}"
         !result.runtimePropsAvailable -> "Unavailable • ${result.detail}"
@@ -245,6 +245,8 @@ internal fun bootConsistencyValue(artifacts: TeeScanArtifacts): String {
 
         else -> "State only • ${result.detail}"
     }
+    return if (artifacts.isolatedVbmeta.state == IsolatedVbmetaState.NOT_RUN) mainValue
+    else "$mainValue • Isolated: ${artifacts.isolatedVbmeta.detail}"
 }
 
 private fun patchSignalValue(patchState: TeePatchState): String = when (patchState.grade) {
@@ -269,6 +271,7 @@ internal fun bootSignalValue(artifacts: TeeScanArtifacts): String {
     val root = artifacts.snapshot.rootOfTrust
     return when {
         artifacts.bootConsistency.hasHardAnomaly -> "Mismatch"
+        artifacts.isolatedVbmeta.state == IsolatedVbmetaState.MISMATCH -> "Process mismatch"
         root == null -> "Unavailable"
         !artifacts.bootConsistency.runtimePropsAvailable -> "Unavailable"
         artifacts.bootConsistency.runtimeComparisonPerformed -> "Matched"
