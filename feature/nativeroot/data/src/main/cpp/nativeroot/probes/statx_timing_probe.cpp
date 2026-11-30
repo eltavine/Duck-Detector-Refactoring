@@ -61,7 +61,7 @@ uint64_t original_arm64_batch(bool use_statx) {
         "mov x0, #-100\n\tsvc #0\n\t"
         "mov x0, #-100\n\tsvc #0\n\t"
         "mrs %1, cntvct_el0\n\t"
-        : "=r"(begin), "=r"(end), "+r"(x0)
+        : "=&r"(begin), "=&r"(end), "+r"(x0)
         : "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x8)
         : "memory", "cc");
     return end > begin ? end - begin : 0;
