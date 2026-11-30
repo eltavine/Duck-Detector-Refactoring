@@ -18,8 +18,6 @@
 package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
-import android.os.Build
-import android.security.KeyStoreException
 import java.security.KeyStore
 import java.security.SecureRandom
 
@@ -66,25 +64,32 @@ class OversizedChallengeProbe {
     }
 
     private fun isLengthRejection(error: Throwable): Boolean {
-        // getNumericErrorCode is a broad public category, not the KeyMint error.
-        // If the platform-internal code cannot be read, leave the result inconclusive.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
-        var current: Throwable? = error
-        repeat(8) {
-            val cause = current ?: return false
-            if (cause is KeyStoreException) {
-                val rawCode = runCatching {
-                    KeyStoreException::class.java.getMethod("getErrorCode").invoke(cause) as? Int
-                }.getOrNull()
-                return rawCode == -21 // KeyMint INVALID_INPUT_LENGTH
-            }
-            current = cause.cause
-        }
-        return false
+        // Android 10–12 expose this class as a hidden platform API, not a
+        // public SDK type. Avoid a direct class reference before API 33.
+        ensureHiddenApiAccess()
+        val exceptionClass = runCatching { loadClass("android.security.KeyStoreException") }.getOrNull()
+            ?: return false
+        return isRawLengthRejection(error, exceptionClass)
     }
 
     companion object {
         val CHALLENGE_SIZES: List<Int> = listOf(256, 512, 4096)
+
+        internal fun isRawLengthRejection(error: Throwable, exceptionClass: Class<*>): Boolean {
+            var current: Throwable? = error
+            repeat(8) {
+                val cause = current ?: return false
+                if (exceptionClass.isInstance(cause)) {
+                    // Use the raw Keymaster/KeyMint code, not a public category.
+                    val code = runCatching {
+                        exceptionClass.getMethod("getErrorCode").invoke(cause) as? Int
+                    }.getOrNull()
+                    return code == -21 // INVALID_INPUT_LENGTH
+                }
+                current = cause.cause
+            }
+            return false
+        }
     }
 }
 
