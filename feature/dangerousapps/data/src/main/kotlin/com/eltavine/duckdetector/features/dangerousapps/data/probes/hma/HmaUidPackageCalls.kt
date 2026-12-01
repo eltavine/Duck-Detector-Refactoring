@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.data.probes.hma
 
+import android.content.pm.ApplicationInfo
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
@@ -30,12 +31,29 @@ internal interface HmaUidPackageCalls {
     fun permission(uid: Int, permission: String): Boolean
 }
 
+internal data class HmaUidPermissionPackage(
+    val uid: Int,
+    val packageName: String,
+    val installed: Boolean,
+    val sourceDir: String?,
+) {
+    companion object {
+        fun from(info: ApplicationInfo) = HmaUidPermissionPackage(
+            info.uid, info.packageName, info.flags and ApplicationInfo.FLAG_INSTALLED != 0, info.sourceDir,
+        )
+    }
+}
+
+internal interface HmaUidPermissionPackageCalls : HmaUidPackageCalls {
+    fun application(packageName: String, userId: Int): HmaUidPermissionPackage?
+}
+
 internal class HmaPackageManagerBinder(
     private val resolve: () -> Any = ::resolvePackageService,
     private val invoke: (Any, String, Array<out Any?>) -> Any? = { service, method, args ->
         HiddenApiBypass.invoke(service.javaClass, service, method, *args)
     },
-) : HmaUidPackageCalls {
+) : HmaUidPermissionPackageCalls {
     // One proxy belongs to one scan. No process-wide exemption or cache setting is changed.
     private val service by lazy(resolve)
 
@@ -54,6 +72,13 @@ internal class HmaPackageManagerBinder(
             -1 -> false
             else -> error("Invalid UID permission response")
         }
+
+    override fun application(packageName: String, userId: Int): HmaUidPermissionPackage? {
+        val value = invoke(service, "getApplicationInfo", arrayOf<Any?>(packageName, 0L, userId)) ?: return null
+        check(value is ApplicationInfo) { "Invalid application identity response" }
+        check(value.packageName == packageName) { "Mismatched application identity response" }
+        return HmaUidPermissionPackage.from(value)
+    }
 }
 
 private fun resolvePackageService(): Any {

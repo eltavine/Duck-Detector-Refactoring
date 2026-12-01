@@ -339,20 +339,31 @@ filter stack, not an implementation of the concealment countermeasures named in 
 
 ### Experimental UID permission visibility
 
-- Observable signal: a current-user ordinary application UID repeatedly holds a selected non-instant
-  permission while fresh package-service queries expose no package association, with successful
-  caller association, caller INTERNET state and empty-permission denial controls before and after.
+- Observable signal: an observed current-user installed package retains its package name, full UID,
+  installed flag and installation path across two fresh application-info lookups, while its UID
+  repeatedly holds a selected non-instant permission and fresh reverse-association queries return
+  no package. Caller association, caller INTERNET state, caller empty-permission denial and target
+  empty-permission denial controls must pass.
 - Producing subsystem: PermissionService UID permission state and ComputerEngine package visibility.
 - Mechanism: Android 15–17 use AccessCheckingService's PermissionService. Its checkUidPermission
   obtains the installed package with getPackage(uid), whose internal lookup uses SYSTEM_UID, then
   reads permission state without the legacy caller filter. getPackagesForUid instead filters using
-  the actual caller. The feature-owned IPackageManager proxy avoids both Java clients' caches and
-  uses generated method signatures rather than hard-coded transaction numbers. It does not change
+  the actual caller. Android also filters installed-application queries by package visibility, so
+  absence from the inventory is not evidence that no hidden installation exists. The feature-owned
+  IPackageManager proxy avoids both Java clients' caches and uses generated method signatures rather
+  than hard-coded transaction numbers. It does not change
   process-global hidden-API exemptions or cache settings. RECEIVE_BOOT_COMPLETED, ACCESS_WIFI_STATE
   and REORDER_TASKS lack the instant protection flag in all three reviewed manifests; active platform
   definitions are checked again. PermissionService denies these permissions to instant apps.
-- References: Android [Context.checkPermission](https://developer.android.com/reference/android/content/Context)
-  and [package visibility](https://developer.android.com/training/package-visibility/declaring);
+  A UID permission grant alone is not an installation identity: when getPackage(uid) is null,
+  PermissionService can still grant a permission from SystemConfig's numeric-UID assignments.
+  The probe seeds identities from getInstalledApplications(0), keeps only FLAG_INSTALLED entries
+  with a full UID in the current user's ordinary application range, and verifies a candidate's
+  ApplicationInfo twice through the uncached IPackageManager proxy with flags=0 and that user ID.
+  Package name, full UID, installed state and sourceDir must match the seed on both reads.
+- References: Android [Context.checkPermission](https://developer.android.com/reference/android/content/Context),
+  [package visibility](https://developer.android.com/training/package-visibility/declaring) and
+  [PackageManager.getInstalledApplications](https://developer.android.com/reference/android/content/pm/PackageManager#getInstalledApplications(int)).
   AOSP Android 15 [PermissionManager](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/permission/PermissionManager.java)
   / [PermissionManagerService](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/pm/permission/PermissionManagerService.java)
   / [PermissionService](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/permission/java/com/android/server/permission/access/permission/PermissionService.kt);
@@ -361,6 +372,13 @@ filter stack, not an implementation of the concealment countermeasures named in 
   [permission definitions](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/res/AndroidManifest.xml),
   [AIDL](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/content/pm/IPackageManager.aidl)
   and [client cache](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/app/ApplicationPackageManager.java).
+  The numeric-UID counterexample follows PermissionService.checkUidPermission /
+  isSystemUidPermissionGranted, [SystemConfig assign-permission parsing](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/services/core/java/com/android/server/SystemConfig.java)
+  and [Process.getUidForName](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/os/Process.java).
+  [AppsFilterBase.shouldFilterApplication](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/services/core/java/com/android/server/pm/AppsFilterBase.java)
+  also bypasses filtering for the caller's own appId, but denies a foreign package when an enabled
+  server-side visibility cache lacks its UID entry. Thus passing self controls and avoiding Java
+  caches do not establish a valid foreign-package installation identity.
   The same path was checked at Android 16 security pin e96ce2b091188de3bf9cf6385e50a4559839d921.
   Android 17 `android-17.0.0_r1` was checked at frameworks/base commit
   `94b4c163b7dfe5ce3607f7bb8456f9573f7de57d`:
@@ -390,6 +408,11 @@ filter stack, not an implementation of the concealment countermeasures named in 
   16-candidate verification bound. Synchronous Binder calls cannot be interrupted by that budget;
   cancellation is checked between calls and propagated through reflection wrappers.
 - Visibility limits: ordinary visibility filtering reproduces the discrepancy without a module.
+  Numeric-UID SystemConfig grants without an observed installation remain diagnostic observations,
+  not package-visibility warnings. Candidate identities that change or disappear during verification
+  are unstable. Installed-package inventory and application-info reads share PackageManager's
+  filtering surface; hiding both the inventory entry and direct lookup is outside this signal's
+  positive coverage. This check compares package-service views and adds no independent HMA proof.
   INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK and VIBRATE allow instant apps and cannot qualify a hit.
   An unmodified instant app can hold INTERNET while remaining hidden even to QUERY_ALL_PACKAGES.
   Shared UID siblings can expose an association and suppress evidence. Packages holding none of the
@@ -397,6 +420,8 @@ filter stack, not an implementation of the concealment countermeasures named in 
   state or other hooks remain alternative explanations; changing observations are inconclusive.
 - Result states: consistent in evaluated scope, experimental discrepancy, partial, permission limited,
   unavailable, unsupported and inconclusive. Failed final controls discard all foreign UID claims.
+  Grant-only candidates without a matching installation are counted explicitly and produce
+  inconclusive when there is no verified installed-package discrepancy.
   Per-UID permission names, evaluated prefix and verification limits remain visible in the report.
 - Interpretation: verified experimental discrepancies are warning-level across the card, method row,
   runtime header, impact row and exported report. They never add a named package, increase hidden
@@ -655,3 +680,23 @@ Android 17 QPR2's [release notes](https://developer.android.com/about/versions/1
 identify API 37.2; [CINNAMON_BUN_2](https://developer.android.com/reference/android/os/Build.VERSION_CODES_FULL#CINNAMON_BUN_2)
 defines 3700002. SDK_INT_FULL is read only on API 36 and later. Earlier supported versions keep
 the existing comparison. Version-boundary tests were added but not run; no build or device validation.
+
+### UID permission installation identity regression (2026-11-30)
+
+A regression representing PermissionService's no-package/SystemConfig-grant branch reproduced
+the old warning for numeric UID 10043. The corrected probe keeps that observation diagnostic and
+requires a stable current-user installed identity for a reverse-association warning. Grant-only
+UIDs do not consume the 16 installed-candidate verification slots. No process/task prerequisite
+was added; stopped installed applications retain coverage.
+
+The repository's pinned Gradle/Kotlin dependencies compiled the changed data/domain code and ran
+`:feature:dangerousapps:data:testDebugUnitTest`, `:feature:dangerousapps:domain:test` and
+`:feature:dangerousapps:presentation:test`: 148 tests passed (82 data, 40 domain, 26 presentation).
+Coverage includes absent/uninstalled/other-user identities, either fresh lookup changing identity,
+source-path changes, target empty-permission grants, failures, wrapped cancellation, candidate
+budgets, retained positive findings and diagnostic card/header/export projections. All seven
+repository guard scripts and `git diff --check` passed.
+
+`unitTest :app:assembleDebug :app:lintDebug` stopped during configuration because the host lacked
+the pinned NDK 30.0.16138531 and its accepted SDK license. This change has no new device-validation
+result; the earlier emulator observations above remain historical coverage.

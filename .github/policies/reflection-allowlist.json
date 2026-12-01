@@ -108,7 +108,7 @@
       "uses": [
         "operations"
       ],
-      "reason": "Resolves the generated IPackageManager proxy and invokes UID-only permission and association methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
+      "reason": "Resolves the generated IPackageManager proxy and invokes UID permission, UID association and application-identity methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
     },
     {
       "path": "feature/heapresidue/data/src/main/kotlin/com/eltavine/duckdetector/features/heapresidue/data/ipc/IsolatedHeapDumpService.kt",
