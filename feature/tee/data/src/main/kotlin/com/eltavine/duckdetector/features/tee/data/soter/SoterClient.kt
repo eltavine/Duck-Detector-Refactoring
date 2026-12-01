@@ -39,6 +39,7 @@ internal interface SoterClient {
     fun isSystemHasBiometric(biometricType: Int): Boolean
     fun hasAppGlobalSecureKey(): Boolean?
     fun provisionAbsentAsk(): Boolean? = null
+    fun resetAskForRetry(): Boolean? = null
     fun getAppGlobalSecureKeyModel(): SoterPubKeyModel?
     fun generateAuthKey(alias: String): SoterCoreResult?
     fun hasAuthKey(alias: String): Boolean?
@@ -81,13 +82,21 @@ internal class AndroidSoterClient(
     override fun hasAppGlobalSecureKey(): Boolean? = SoterAskQuery.read(android.os.Process.myUid())
 
 
-    override fun provisionAbsentAsk(): Boolean? {
-        val uid = android.os.Process.myUid()
-        val standalone = appContext.packageName == "com.eltavine.duckdetector" &&
+    private fun ownsStandaloneUid(uid: Int): Boolean =
+        appContext.packageName == "com.eltavine.duckdetector" &&
             android.app.Application.getProcessName() == appContext.packageName &&
             appContext.packageManager.getPackagesForUid(uid)?.toList() == listOf(appContext.packageName)
-        if (!standalone) return null
+
+    override fun provisionAbsentAsk(): Boolean? {
+        val uid = android.os.Process.myUid()
+        if (!ownsStandaloneUid(uid)) return null
         return SoterAskQuery.provisionAbsent(uid)
+    }
+
+    override fun resetAskForRetry(): Boolean? {
+        val uid = android.os.Process.myUid()
+        if (!ownsStandaloneUid(uid)) return null
+        return SoterAskQuery.resetForRetry(uid)
     }
 
     override fun getAppGlobalSecureKeyModel(): SoterPubKeyModel? = SoterCore.getAppGlobalSecureKeyModel()

@@ -66,4 +66,19 @@ final class SoterAskQuery extends SoterCoreTreble {
             return null;
         }
     }
+
+    // Recovery only, never routine cleanup or a shared/SDK host UID.
+    static Boolean resetForRetry(int callerUid) {
+        if (callerUid != Process.myUid() || uid != callerUid) return null;
+        ISoterService service = mSoterService;
+        if (service == null || !service.asBinder().isBinderAlive()) return null;
+        try {
+            if (!service.hasAskAlready(callerUid)) return null;
+            if (service != mSoterService || uid != callerUid) return null;
+            boolean removed = service.removeAllAuthKey(callerUid) == 0;
+            return service == mSoterService && uid == callerUid ? removed : null;
+        } catch (RemoteException | RuntimeException failure) {
+            return null;
+        }
+    }
 }
