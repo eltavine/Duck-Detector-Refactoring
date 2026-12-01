@@ -64,7 +64,8 @@ class SoterCapabilityProbe internal constructor(
     }
 
     private fun runProbe(): ProbeResult {
-        val testAlias = "$TEST_ALIAS_PREFIX${UUID.randomUUID()}"
+        // Keep UUID uniqueness without a long alias that may exceed vendor TA limits.
+        val testAlias = UUID.randomUUID().toString().replace("-", "")
         val environment = runCatching { environmentInspector.inspect() }.getOrDefault(SoterEnvironmentSnapshot())
         val requestedUid = currentUid()
 
@@ -301,7 +302,6 @@ class SoterCapabilityProbe internal constructor(
 
     companion object {
         private val probeLock = Any()
-        private const val TEST_ALIAS_PREFIX = "duckdetector_soter_probe_"
         private const val TEST_CHALLENGE_PREFIX = "duckdetector_probe_"
         private const val MAX_WECHAT_PREPARE_RETRY = 3
         private const val UNKNOWN_RESULT_CODE = -999

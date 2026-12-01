@@ -42,6 +42,9 @@ class SoterCapabilityProbeTest {
         assertTrue(state.available)
         assertTrue(client.removeAuthCalled)
         assertFalse(client.autoDeleteAskRequested)
+        assertTrue(client.authAliases.first().matches(Regex("[0-9a-f]{32}")))
+        assertEquals(5, client.authAliases.size)
+        assertEquals(1, client.authAliases.distinct().size)
     }
 
     @Test
@@ -349,6 +352,7 @@ private class FakeSoterClient(
     var autoDeleteAskRequested = false
     var trebleUid: Int? = null
     var trebleUidSetBeforeInit = false
+    val authAliases = mutableListOf<String>()
 
     override fun setTrebleUid(uid: Int) {
         trebleUid = uid
@@ -399,23 +403,32 @@ private class FakeSoterClient(
     override fun getAppGlobalSecureKeyModel(): SoterPubKeyModel? =
         askModelJson?.takeIf { hasAsk }?.let { SoterPubKeyModel(it, "") }
 
-    override fun generateAuthKey(alias: String): SoterCoreResult? =
-        if (authFailuresBeforeSuccess > 0) {
+    override fun generateAuthKey(alias: String): SoterCoreResult? {
+        authAliases += alias
+        return if (authFailuresBeforeSuccess > 0) {
             authFailuresBeforeSuccess--
             SoterCoreResult(6, "auth failed")
         } else if (authGenerateSuccess) SoterCoreResult(0) else SoterCoreResult(6, "auth failed")
+    }
 
-    override fun hasAuthKey(alias: String): Boolean = hasAuth
+    override fun hasAuthKey(alias: String): Boolean {
+        authAliases += alias
+        return hasAuth
+    }
 
-    override fun getAuthKeyModel(alias: String): SoterPubKeyModel? =
-        authModelJson?.let { SoterPubKeyModel(it, "") }
+    override fun getAuthKeyModel(alias: String): SoterPubKeyModel? {
+        authAliases += alias
+        return authModelJson?.let { SoterPubKeyModel(it, "") }
+    }
 
     override fun initSigh(alias: String, challenge: String): SoterSessionResult? {
+        authAliases += alias
         initSighCalled = true
         return sessionResult
     }
 
     override fun removeAuthKey(alias: String, autoDeleteAsk: Boolean): SoterCoreResult? {
+        authAliases += alias
         removeAuthCalled = true
         autoDeleteAskRequested = autoDeleteAsk
         return SoterCoreResult(0)
