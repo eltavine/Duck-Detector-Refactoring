@@ -52,6 +52,7 @@ class SoterCapabilityProbeTest {
         assertTrue(state.damaged)
         assertFalse(client.removeAuthCalled)
         assertFalse(client.initSighCalled)
+        assertEquals(0, client.resetCalls)
     }
 
     @Test
@@ -61,6 +62,37 @@ class SoterCapabilityProbeTest {
         assertTrue(state.damaged)
         assertTrue(state.coverageLimited)
         assertFalse(client.removeAuthCalled)
+        assertEquals(0, client.resetCalls)
+    }
+
+    @Test
+    fun `failed auth generation resets ask once and provisions again`() {
+        val client = FakeSoterClient(
+            true, SoterCore.IS_TREBLE, true, hasAsk = true,
+            provisionAllowed = true, resetAllowed = true,
+            askModelJson = CLEAN_MODEL_JSON, authGenerateSuccess = true,
+            authFailuresBeforeSuccess = 1, hasAuth = true, authModelJson = CLEAN_MODEL_JSON,
+            sessionResult = SoterSessionResult().apply { resultCode = 0; session = 42L },
+        )
+        val state = probe(client).inspect()
+        assertEquals(1, client.resetCalls)
+        assertEquals(1, client.provisionCalls)
+        assertTrue(state.available)
+        assertTrue(state.summary.contains("askResetResult=true"))
+        assertFalse(client.autoDeleteAskRequested)
+    }
+
+    @Test
+    fun `persistent auth failure stays damaged and requests reset only once`() {
+        val client = FakeSoterClient(
+            true, SoterCore.IS_TREBLE, true, hasAsk = true,
+            askModelJson = CLEAN_MODEL_JSON, authGenerateSuccess = false,
+        )
+        val state = probe(client).inspect()
+        assertEquals(1, client.resetCalls)
+        assertEquals(0, client.provisionCalls)
+        assertTrue(state.damaged)
+        assertFalse(state.available)
     }
 
     @Test
@@ -139,6 +171,7 @@ class SoterCapabilityProbeTest {
         assertTrue(state.summary.contains("keyPrep askQuery=true"))
         assertTrue(state.summary.contains("signing resultCode="))
         assertTrue(state.summary.contains("ASK preserved"))
+        assertEquals(0, client.resetCalls)
         assertTrue(client.removeAuthCalled)
         assertFalse(client.autoDeleteAskRequested)
     }
@@ -299,6 +332,8 @@ private class FakeSoterClient(
     private var hasAsk: Boolean = false,
     private val askQueryFails: Boolean = false,
     private val provisionAllowed: Boolean = false,
+    private val resetAllowed: Boolean = false,
+    private var authFailuresBeforeSuccess: Int = 0,
     private val askModelJson: String? = null,
     private val authGenerateSuccess: Boolean = false,
     private val hasAuth: Boolean = false,
@@ -307,6 +342,7 @@ private class FakeSoterClient(
 ) : SoterClient {
 
     var provisionCalls = 0
+    var resetCalls = 0
     var initTrebleCalled = false
     var initSighCalled = false
     var removeAuthCalled = false
@@ -353,11 +389,21 @@ private class FakeSoterClient(
         return true
     }
 
+    override fun resetAskForRetry(): Boolean? {
+        resetCalls++
+        if (!resetAllowed) return null
+        hasAsk = false
+        return true
+    }
+
     override fun getAppGlobalSecureKeyModel(): SoterPubKeyModel? =
         askModelJson?.takeIf { hasAsk }?.let { SoterPubKeyModel(it, "") }
 
     override fun generateAuthKey(alias: String): SoterCoreResult? =
-        if (authGenerateSuccess) SoterCoreResult(0) else SoterCoreResult(6, "auth failed")
+        if (authFailuresBeforeSuccess > 0) {
+            authFailuresBeforeSuccess--
+            SoterCoreResult(6, "auth failed")
+        } else if (authGenerateSuccess) SoterCoreResult(0) else SoterCoreResult(6, "auth failed")
 
     override fun hasAuthKey(alias: String): Boolean = hasAuth
 

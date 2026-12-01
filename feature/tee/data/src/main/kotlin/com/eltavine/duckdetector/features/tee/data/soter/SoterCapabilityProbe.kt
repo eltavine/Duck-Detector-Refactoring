@@ -73,6 +73,7 @@ class SoterCapabilityProbe internal constructor(
         var trebleConnected = false
         var authAttempted = false
         var preparationUnavailable = false
+        var askResetRequested = false
         var keyPrepareOk = false
         var signSessionOk = false
         var halStatesBeforePrepare: Map<String, String> = emptyMap()
@@ -111,10 +112,11 @@ class SoterCapabilityProbe internal constructor(
                 halStatesBeforePrepare = runCatching { soterHalStates() }.getOrDefault(emptyMap())
                 val prepareState = prepareKeyLikeWechat(testAlias)
                 authAttempted = prepareState.authAttempted
+                askResetRequested = prepareState.askResetRequested
                 preparationUnavailable = prepareState.existenceUnavailable
                 keyEvidence += keyEvidence(prepareState)
                 keyPrepareOk = prepareState.keyPrepareOk
-                summary += ", keyPrep askQuery=${prepareState.askExists}, provisionAttempted=${prepareState.provisionAttempted}, provisionResult=${prepareState.provisionResult}, ask=${prepareState.askOk}, askModel=${prepareState.askModelPresent}, auth=${prepareState.authOk}, hasAuth=${prepareState.authPresent}, authQuery=${prepareState.authExists}, authModel=${prepareState.authModelPresent}, retries=${prepareState.retryCount}, finalErr=${prepareState.finalErrCode}: ${prepareState.finalErrMsg}"
+                summary += ", keyPrep askQuery=${prepareState.askExists}, provisionAttempted=${prepareState.provisionAttempted}, provisionResult=${prepareState.provisionResult}, askResetRequested=${prepareState.askResetRequested}, askResetResult=${prepareState.askResetResult}, ask=${prepareState.askOk}, askModel=${prepareState.askModelPresent}, auth=${prepareState.authOk}, hasAuth=${prepareState.authPresent}, authQuery=${prepareState.authExists}, authModel=${prepareState.authModelPresent}, retries=${prepareState.retryCount}, finalErr=${prepareState.finalErrCode}: ${prepareState.finalErrMsg}"
             } catch (throwable: Throwable) {
                 preparationUnavailable = true
                 summary += ", keyPrep=${PlatformFailureName.of(throwable)}"
@@ -153,9 +155,9 @@ class SoterCapabilityProbe internal constructor(
             cleanupDetail = PlatformFailureName.of(throwable)
         }
         // SDK removeAppGlobalSecureKey delegates to removeAllAuthKey(uid).
-        // Never call that UID-wide mutation from a diagnostic.
+        // Routine cleanup remains alias-scoped; recovery is restricted to the standalone UID.
         val cleanupUnavailable = authAttempted && !removeAuthOk
-        summary += ", cleanup authAttempted=$authAttempted, removeAuth=$removeAuthOk ($cleanupDetail), ASK preserved"
+        summary += ", cleanup authAttempted=$authAttempted, removeAuth=$removeAuthOk ($cleanupDetail), ${if (askResetRequested) "ASK reset requested" else "ASK preserved"}"
 
         val initServiceOk = nativeSupport && trebleConnected
         return ProbeResult(
@@ -181,7 +183,7 @@ class SoterCapabilityProbe internal constructor(
     }
 
     private fun keyEvidence(state: PrepareState): List<SoterKeyEvidence> = buildList {
-        state.askModel?.let { add(SoterKeyEvidence(SoterKeyRole.ASK, it.rawJson, it.signature)) }
+        addAll(state.askEvidence.distinct())
         state.authModel?.let { add(SoterKeyEvidence(SoterKeyRole.AUTH_KEY, it.rawJson, it.signature)) }
     }
 
@@ -193,6 +195,12 @@ class SoterCapabilityProbe internal constructor(
 
         repeat(MAX_WECHAT_PREPARE_RETRY) { attempt ->
             state.retryCount = attempt
+            // Restore the old second-attempt recovery only for a previously readable ASK.
+            if (attempt == 1 && state.askOk && state.askModelPresent && state.authAttempted && !state.authOk) {
+                state.askResetRequested = true
+                state.askResetResult = runCatching { client.resetAskForRetry() }.getOrNull()
+                if (state.askResetResult == true) provisionAttempted = false
+            }
             // Read the SDK's actual service reply; retain public model evidence
             // independently even if existence cannot be established.
             var askExists = runCatching { client.hasAppGlobalSecureKey() }.getOrNull()
@@ -209,6 +217,7 @@ class SoterCapabilityProbe internal constructor(
             }
             state.askExists = askExists
             state.askOk = askExists == true
+            askModel?.let { state.askEvidence.add(SoterKeyEvidence(SoterKeyRole.ASK, it.rawJson, it.signature)) }
             state.askModel = askModel
             state.askModelPresent = askModel != null
             if (askExists != true || askModel == null) {
@@ -260,6 +269,9 @@ class SoterCapabilityProbe internal constructor(
         var askExists: Boolean? = null,
         var authExists: Boolean? = null,
         var provisionAttempted: Boolean = false,
+        var askResetRequested: Boolean = false,
+        var askResetResult: Boolean? = null,
+        val askEvidence: MutableList<SoterKeyEvidence> = mutableListOf(),
         var provisionResult: Boolean? = null,
         var existenceUnavailable: Boolean = false,
         var askOk: Boolean = false,
