@@ -5,6 +5,7 @@ duckdetector_native_unit(duckdetector_zygisk
     common/codec.cpp
     probes/fd_trap.cpp
     probes/environment_probe.cpp
+    probes/solist_analysis.cpp
     probes/solist_probe.cpp
     probes/vmap_probe.cpp
     probes/atexit_probe.cpp

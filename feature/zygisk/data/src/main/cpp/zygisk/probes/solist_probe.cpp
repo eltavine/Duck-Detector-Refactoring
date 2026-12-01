@@ -18,13 +18,28 @@
 #include "zygisk/probes/solist_probe.h"
 
 #include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <link.h>
 #include <set>
-#include <sstream>
 
 namespace duckdetector::zygisk {
 
 namespace {
+
+constexpr size_t kMaxDebugMapEntries = 4096;
+
+struct EnumeratedObject {
+    uintptr_t load_bias = 0;
+    const char* name_ptr = nullptr;
+};
+
+struct DebugMapEntry {
+    uintptr_t node_address = 0;
+    uintptr_t load_bias = 0;
+    const char* name_ptr = nullptr;
+    bool matched = false;
+};
 
 struct SoListScanState {
     int callback_index = 0;
@@ -34,6 +49,9 @@ struct SoListScanState {
     uint64_t dlpi_adds = 0;
     uint64_t dlpi_subs = 0;
     bool counters_inconsistent = false;
+    std::vector<EnumeratedObject> enumerated_objects;
+    bool debug_map_attempted = false;
+    std::vector<DebugMapEntry> debug_map;
 };
 
 std::string normalize_library_path(std::string path) {
@@ -45,71 +63,99 @@ std::string normalize_library_path(std::string path) {
     return path;
 }
 
-}  // namespace
-
-ProbeResult analyze_solist_observation(const SoListObservation& observation) {
-    ProbeResult result;
-
-    if (observation.empty_path_count > 0) {
-        result.traces.push_back({
-            SignalGroup::kLinker,
-            SignalSeverity::kWarning,
-            "SoList empty-path drift",
-            "dl_iterate_phdr exposed " + std::to_string(observation.empty_path_count) +
-                " additional shared-object entries with empty names.",
-        });
+bool covered_by_load_segment(
+    const dl_phdr_info& info,
+    const uintptr_t segment_vaddr,
+    const uintptr_t segment_memsz
+) {
+    if (info.dlpi_phdr == nullptr || segment_memsz == 0) {
+        return false;
     }
-
-    if (observation.mapped_shared_object_count > observation.named_library_count + 3) {
-        std::ostringstream detail;
-        detail << "Executable maps expose " << observation.mapped_shared_object_count
-               << " unique shared-object paths while dl_iterate_phdr only reported "
-               << observation.named_library_count << " named libraries.";
-        result.traces.push_back({
-            SignalGroup::kLinker,
-            SignalSeverity::kWarning,
-            "Module visibility drift",
-            detail.str(),
-        });
+    const uintptr_t bias = static_cast<uintptr_t>(info.dlpi_addr);
+    if (std::numeric_limits<uintptr_t>::max() - bias < segment_vaddr) {
+        return false;
     }
-
-    if (observation.has_counters && !observation.counters_inconsistent && observation.total_entries > 0) {
-        if (observation.dlpi_subs > observation.dlpi_adds) {
-            std::ostringstream detail;
-            detail << "Linker unload counter exceeds load counter (dlpi_adds="
-                   << observation.dlpi_adds << ", dlpi_subs=" << observation.dlpi_subs << ").";
-            result.traces.push_back({
-                SignalGroup::kLinker,
-                SignalSeverity::kWarning,
-                "Linker counter underflow",
-                detail.str(),
-            });
-        } else {
-            const uint64_t expected_active = observation.dlpi_adds - observation.dlpi_subs;
-            const uint64_t observed_entries = static_cast<uint64_t>(observation.total_entries);
-            if (expected_active > observed_entries) {
-                std::ostringstream detail;
-                detail << "Linker counters account for " << expected_active
-                       << " active objects (dlpi_adds=" << observation.dlpi_adds
-                       << ", dlpi_subs=" << observation.dlpi_subs
-                       << ") while dl_iterate_phdr only exposed " << observed_entries
-                       << " entries (missing " << (expected_active - observed_entries) << ").";
-                result.traces.push_back({
-                    SignalGroup::kLinker,
-                    SignalSeverity::kWarning,
-                    "Linker counter drift",
-                    detail.str(),
-                });
-            }
+    const uintptr_t runtime_start = bias + segment_vaddr;
+    if (std::numeric_limits<uintptr_t>::max() - runtime_start < segment_memsz) {
+        return false;
+    }
+    for (ElfW(Half) index = 0; index < info.dlpi_phnum; ++index) {
+        const ElfW(Phdr)& phdr = info.dlpi_phdr[index];
+        if (phdr.p_type != PT_LOAD) {
+            continue;
+        }
+        const uintptr_t load_vaddr = static_cast<uintptr_t>(phdr.p_vaddr);
+        const uintptr_t load_memsz = static_cast<uintptr_t>(phdr.p_memsz);
+        if (segment_vaddr >= load_vaddr &&
+            (segment_vaddr - load_vaddr) <= load_memsz &&
+            segment_memsz <= load_memsz - (segment_vaddr - load_vaddr)) {
+            return true;
         }
     }
-
-    result.hit_count = static_cast<int>(result.traces.size());
-    if (result.hit_count > 0) {
-        result.heuristic_families.insert(HeuristicFamily::kSolist);
-    }
-    return result;
+    return false;
 }
+
+void capture_debug_link_map(const dl_phdr_info& info, SoListScanState& state) {
+    if (state.debug_map_attempted || info.dlpi_phdr == nullptr) {
+        return;
+    }
+    for (ElfW(Half) index = 0; index < info.dlpi_phnum; ++index) {
+        const ElfW(Phdr)& phdr = info.dlpi_phdr[index];
+        if (phdr.p_type != PT_DYNAMIC) {
+            continue;
+        }
+        const uintptr_t dyn_vaddr = static_cast<uintptr_t>(phdr.p_vaddr);
+        const uintptr_t dyn_memsz = static_cast<uintptr_t>(phdr.p_memsz);
+        if (dyn_memsz < sizeof(ElfW(Dyn)) ||
+            !covered_by_load_segment(info, dyn_vaddr, dyn_memsz)) {
+            continue;
+        }
+        const auto* dyn = reinterpret_cast<const ElfW(Dyn)*>(
+            static_cast<uintptr_t>(info.dlpi_addr) + dyn_vaddr
+        );
+        const size_t max_entries = dyn_memsz / sizeof(ElfW(Dyn));
+        for (size_t dyn_index = 0; dyn_index < max_entries; ++dyn_index) {
+            if (dyn[dyn_index].d_tag == DT_NULL) {
+                break;
+            }
+            if (dyn[dyn_index].d_tag != DT_DEBUG || dyn[dyn_index].d_un.d_ptr == 0) {
+                continue;
+            }
+            state.debug_map_attempted = true;
+            const auto* debug_info = reinterpret_cast<const r_debug*>(
+                static_cast<uintptr_t>(dyn[dyn_index].d_un.d_ptr)
+            );
+            // SVR4 / Bionic r_debug::RT_CONSISTENT has integer value 0 across glibc and Bionic.
+            if (debug_info->r_version < 1 ||
+                static_cast<int>(debug_info->r_state) != 0 ||
+                debug_info->r_map == nullptr) {
+                return;
+            }
+            const link_map* prev = nullptr;
+            const link_map* cur = debug_info->r_map;
+            for (size_t step = 0; cur != nullptr && step < kMaxDebugMapEntries; ++step) {
+                if (cur->l_prev != prev) {
+                    state.debug_map.clear();
+                    return;
+                }
+                state.debug_map.push_back({
+                    reinterpret_cast<uintptr_t>(cur),
+                    static_cast<uintptr_t>(cur->l_addr),
+                    cur->l_name,
+                    false,
+                });
+                prev = cur;
+                cur = cur->l_next;
+            }
+            if (cur != nullptr) {
+                state.debug_map.clear();
+            }
+            return;
+        }
+    }
+}
+
+}  // namespace
 
 ProbeResult collect_solist_probe() {
     SoListScanState state;
@@ -130,6 +176,11 @@ ProbeResult collect_solist_probe() {
                     state->counters_inconsistent = true;
                 }
             }
+            capture_debug_link_map(*info, *state);
+            state->enumerated_objects.push_back({
+                static_cast<uintptr_t>(info->dlpi_addr),
+                info->dlpi_name,
+            });
             const std::string name = info->dlpi_name == nullptr ? std::string() : std::string(info->dlpi_name);
             if (state->callback_index > 0 && name.empty()) {
                 state->empty_path_count += 1;
@@ -160,6 +211,22 @@ ProbeResult collect_solist_probe() {
     observation.dlpi_adds = state.dlpi_adds;
     observation.dlpi_subs = state.dlpi_subs;
     observation.counters_inconsistent = state.counters_inconsistent;
+
+    if (!state.debug_map.empty()) {
+        observation.link_map_addresses.reserve(state.enumerated_objects.size());
+        for (const auto& object : state.enumerated_objects) {
+            for (auto& node : state.debug_map) {
+                if (!node.matched &&
+                    node.load_bias == object.load_bias &&
+                    node.name_ptr == object.name_ptr) {
+                    node.matched = true;
+                    observation.link_map_addresses.push_back(node.node_address);
+                    break;
+                }
+            }
+        }
+    }
+
     return analyze_solist_observation(observation);
 }
 

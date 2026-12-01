@@ -18,10 +18,22 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
 
 #include "zygisk/common/types.h"
 
 namespace duckdetector::zygisk {
+
+struct SoInfoBlockAccounting {
+    bool resolved = false;
+    uintptr_t stride = 0;
+    uint64_t unfilled_holes = 0;
+    uint64_t reclaimed_blocks = 0;
+
+    uint64_t minimum_freed_blocks() const {
+        return unfilled_holes + reclaimed_blocks;
+    }
+};
 
 struct SoListObservation {
     int total_entries = 0;
@@ -32,8 +44,12 @@ struct SoListObservation {
     uint64_t dlpi_adds = 0;
     uint64_t dlpi_subs = 0;
     bool counters_inconsistent = false;
+    std::vector<uintptr_t> link_map_addresses;
 };
 
+SoInfoBlockAccounting measure_soinfo_block_accounting(
+    const std::vector<uintptr_t>& link_map_addresses
+);
 ProbeResult analyze_solist_observation(const SoListObservation& observation);
 ProbeResult collect_solist_probe();
 

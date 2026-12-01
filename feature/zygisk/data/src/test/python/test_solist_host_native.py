@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Verify SoList dl_iterate_phdr linker counter drift and underflow evidence."""
+"""Verify SoList dl_iterate_phdr linker counter and block-allocator accounting."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,6 +22,7 @@ class SoListCounterTest(unittest.TestCase):
                 compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror",
                 "-fsanitize=undefined", "-fno-sanitize-recover=undefined",
                 "-I", str(cpp), "-I", str(ROOT / "core/native/src/main/cpp"),
+                str(cpp / "zygisk/probes/solist_analysis.cpp"),
                 str(cpp / "zygisk/probes/solist_probe.cpp"),
                 str(OWNER / "src/test/native/solist_probe_test.cpp"), "-o", str(binary),
             ], check=True)
