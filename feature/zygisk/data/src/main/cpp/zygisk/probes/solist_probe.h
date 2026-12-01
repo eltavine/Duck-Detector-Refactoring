@@ -17,10 +17,24 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "zygisk/common/types.h"
 
 namespace duckdetector::zygisk {
 
+struct SoListObservation {
+    int total_entries = 0;
+    int empty_path_count = 0;
+    int named_library_count = 0;
+    int mapped_shared_object_count = 0;
+    bool has_counters = false;
+    uint64_t dlpi_adds = 0;
+    uint64_t dlpi_subs = 0;
+    bool counters_inconsistent = false;
+};
+
+ProbeResult analyze_solist_observation(const SoListObservation& observation);
 ProbeResult collect_solist_probe();
 
 }  // namespace duckdetector::zygisk

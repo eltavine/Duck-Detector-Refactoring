@@ -17,6 +17,7 @@
 
 #include "zygisk/probes/solist_probe.h"
 
+#include <cstddef>
 #include <link.h>
 #include <set>
 #include <sstream>
@@ -29,6 +30,10 @@ struct SoListScanState {
     int callback_index = 0;
     int empty_path_count = 0;
     std::set<std::string> named_libraries;
+    bool has_counters = false;
+    uint64_t dlpi_adds = 0;
+    uint64_t dlpi_subs = 0;
+    bool counters_inconsistent = false;
 };
 
 std::string normalize_library_path(std::string path) {
@@ -42,14 +47,88 @@ std::string normalize_library_path(std::string path) {
 
 }  // namespace
 
-ProbeResult collect_solist_probe() {
+ProbeResult analyze_solist_observation(const SoListObservation& observation) {
     ProbeResult result;
+
+    if (observation.empty_path_count > 0) {
+        result.traces.push_back({
+            SignalGroup::kLinker,
+            SignalSeverity::kWarning,
+            "SoList empty-path drift",
+            "dl_iterate_phdr exposed " + std::to_string(observation.empty_path_count) +
+                " additional shared-object entries with empty names.",
+        });
+    }
+
+    if (observation.mapped_shared_object_count > observation.named_library_count + 3) {
+        std::ostringstream detail;
+        detail << "Executable maps expose " << observation.mapped_shared_object_count
+               << " unique shared-object paths while dl_iterate_phdr only reported "
+               << observation.named_library_count << " named libraries.";
+        result.traces.push_back({
+            SignalGroup::kLinker,
+            SignalSeverity::kWarning,
+            "Module visibility drift",
+            detail.str(),
+        });
+    }
+
+    if (observation.has_counters && !observation.counters_inconsistent && observation.total_entries > 0) {
+        if (observation.dlpi_subs > observation.dlpi_adds) {
+            std::ostringstream detail;
+            detail << "Linker unload counter exceeds load counter (dlpi_adds="
+                   << observation.dlpi_adds << ", dlpi_subs=" << observation.dlpi_subs << ").";
+            result.traces.push_back({
+                SignalGroup::kLinker,
+                SignalSeverity::kWarning,
+                "Linker counter underflow",
+                detail.str(),
+            });
+        } else {
+            const uint64_t expected_active = observation.dlpi_adds - observation.dlpi_subs;
+            const uint64_t observed_entries = static_cast<uint64_t>(observation.total_entries);
+            if (expected_active > observed_entries) {
+                std::ostringstream detail;
+                detail << "Linker counters account for " << expected_active
+                       << " active objects (dlpi_adds=" << observation.dlpi_adds
+                       << ", dlpi_subs=" << observation.dlpi_subs
+                       << ") while dl_iterate_phdr only exposed " << observed_entries
+                       << " entries (missing " << (expected_active - observed_entries) << ").";
+                result.traces.push_back({
+                    SignalGroup::kLinker,
+                    SignalSeverity::kWarning,
+                    "Linker counter drift",
+                    detail.str(),
+                });
+            }
+        }
+    }
+
+    result.hit_count = static_cast<int>(result.traces.size());
+    if (result.hit_count > 0) {
+        result.heuristic_families.insert(HeuristicFamily::kSolist);
+    }
+    return result;
+}
+
+ProbeResult collect_solist_probe() {
     SoListScanState state;
     dl_iterate_phdr(
-        [](dl_phdr_info* info, size_t, void* user_data) -> int {
+        [](dl_phdr_info* info, size_t size, void* user_data) -> int {
             auto* state = reinterpret_cast<SoListScanState*>(user_data);
-            if (state == nullptr) {
+            if (state == nullptr || info == nullptr) {
                 return 0;
+            }
+            if (size >= offsetof(dl_phdr_info, dlpi_subs) + sizeof(info->dlpi_subs)) {
+                const uint64_t adds = static_cast<uint64_t>(info->dlpi_adds);
+                const uint64_t subs = static_cast<uint64_t>(info->dlpi_subs);
+                if (!state->has_counters) {
+                    state->has_counters = true;
+                    state->dlpi_adds = adds;
+                    state->dlpi_subs = subs;
+                } else if (state->dlpi_adds != adds || state->dlpi_subs != subs) {
+                    state->counters_inconsistent = true;
+                }
             }
             const std::string name = info->dlpi_name == nullptr ? std::string() : std::string(info->dlpi_name);
             if (state->callback_index > 0 && name.empty()) {
@@ -72,36 +151,16 @@ ProbeResult collect_solist_probe() {
         }
     }
 
-    if (state.empty_path_count > 0) {
-        result.traces.push_back({
-            SignalGroup::kLinker,
-            SignalSeverity::kWarning,
-            "SoList empty-path drift",
-            "dl_iterate_phdr exposed " + std::to_string(state.empty_path_count) +
-                " additional shared-object entries with empty names.",
-        });
-    }
-
-    const int mapped_count = static_cast<int>(mapped_shared_objects.size());
-    const int named_count = static_cast<int>(state.named_libraries.size());
-    if (mapped_count > named_count + 3) {
-        std::ostringstream detail;
-        detail << "Executable maps expose " << mapped_count
-               << " unique shared-object paths while dl_iterate_phdr only reported "
-               << named_count << " named libraries.";
-        result.traces.push_back({
-            SignalGroup::kLinker,
-            SignalSeverity::kWarning,
-            "Module visibility drift",
-            detail.str(),
-        });
-    }
-
-    result.hit_count = static_cast<int>(result.traces.size());
-    if (result.hit_count > 0) {
-        result.heuristic_families.insert(HeuristicFamily::kSolist);
-    }
-    return result;
+    SoListObservation observation;
+    observation.total_entries = state.callback_index;
+    observation.empty_path_count = state.empty_path_count;
+    observation.named_library_count = static_cast<int>(state.named_libraries.size());
+    observation.mapped_shared_object_count = static_cast<int>(mapped_shared_objects.size());
+    observation.has_counters = state.has_counters;
+    observation.dlpi_adds = state.dlpi_adds;
+    observation.dlpi_subs = state.dlpi_subs;
+    observation.counters_inconsistent = state.counters_inconsistent;
+    return analyze_solist_observation(observation);
 }
 
 }  // namespace duckdetector::zygisk
