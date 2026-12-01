@@ -45,6 +45,8 @@ class CustomRomNativeBridge(
         var propertyAreaContextCount = 0
         var propertyAreaAnomalyCount = 0
         var propertyAreaItemCount = 0
+        var propertyAreaParseFailures = 0
+        val propertyAreaOverlapContexts = mutableListOf<String>()
         var symbolScanAvailable = false
         val platformFiles = mutableListOf<CustomRomFinding>()
         val modificationFindings = mutableListOf<CustomRomModificationFinding>()
@@ -69,6 +71,8 @@ class CustomRomNativeBridge(
 
                     "PROPAREA_ITEM_ANOMALIES",
                     "PROPAREA_ITEM_COUNT" -> propertyAreaItemCount = value.toIntOrNull() ?: 0
+                    "PROPAREA_PARSE_FAILURES" -> propertyAreaParseFailures = value.toIntOrNull() ?: 0
+                    "PROPAREA_OVERLAP" -> propertyAreaOverlapContexts += value.decodeValue()
                     "SYMBOL_AVAILABLE" -> symbolScanAvailable = NativePayloadCodec.decodeFlag(value)
                     "PLATFORM" -> parseFinding(value)?.let(platformFiles::add)
                     "MODIFICATION" -> parseModificationFinding(value)?.let(modificationFindings::add)
@@ -86,6 +90,8 @@ class CustomRomNativeBridge(
             propertyAreaContextCount = propertyAreaContextCount,
             propertyAreaAnomalyCount = propertyAreaAnomalyCount,
             propertyAreaItemCount = propertyAreaItemCount,
+            propertyAreaParseFailures = propertyAreaParseFailures,
+            propertyAreaOverlapContexts = propertyAreaOverlapContexts,
             symbolScanAvailable = symbolScanAvailable,
             platformFiles = platformFiles,
             modificationFindings = modificationFindings,

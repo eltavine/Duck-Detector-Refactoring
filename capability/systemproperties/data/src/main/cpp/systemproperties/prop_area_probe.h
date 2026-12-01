@@ -26,11 +26,13 @@ namespace systemproperties {
         std::string context;
         int hole_count = 0;
         std::string detail;
+        bool allocation_overlap = false;
     };
 
     struct PropAreaSnapshot {
         bool available = false;
         int context_count = 0;
+        int parse_failure_count = 0;
         int hole_count = 0;
         std::vector<PropAreaFinding> findings;
     };

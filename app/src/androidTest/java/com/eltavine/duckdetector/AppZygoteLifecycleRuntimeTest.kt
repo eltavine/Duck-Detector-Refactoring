@@ -94,6 +94,20 @@ class AppZygoteLifecycleRuntimeTest {
                 val acceptedParentPid = requireNotNull(replacement.appZygoteParentPid) {
                     "Fresh carrier did not report its App-Zygote parent PID"
                 }
+                Log.i(TAG, "NativeTest attr original clock=${replacement.attrNativeClockExact} " +
+                    "deltaNs=${replacement.attrCtimeDeltaNs}; mountMarkers=${replacement.mountGapMarkers}")
+                assertTrue(
+                    "The original NativeTest coarse clock JNI did not run in the real app_zygote",
+                    replacement.attrNativeClockExact,
+                )
+                assertTrue(
+                    "App Zygote original mount observations were not reported",
+                    replacement.mountGapMarkers.any { it.startsWith("NativeTest original") },
+                )
+                if (InstrumentationRegistry.getArguments().getString("requireHistoricalTls") == "true") {
+                    assertTrue("Historical TLS read did not yield an original record: " + replacement.mountGapMarkers,
+                        replacement.mountGapMarkers.any { it.startsWith("NativeTest original: NativeTest bit8 historical TLS target=") })
+                }
                 assertEquals(
                     "Preload version code was not captured from the actual App-Zygote build",
                     com.eltavine.duckdetector.sdk.BuildConfig.PRELOAD_VERSION_CODE.toLong(),

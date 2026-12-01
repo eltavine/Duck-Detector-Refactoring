@@ -29,10 +29,16 @@ class SoterDamageEvaluator {
         errorMessage: String?,
         abnormalEnvironment: Boolean = false,
         anomalies: List<TeeSoterAnomaly> = emptyList(),
+        preparationUnavailable: Boolean = false,
+        cleanupUnavailable: Boolean = false,
     ): TeeSoterState {
-        val available = serviceReachable && keyPrepared && signSessionAvailable
+        val available = serviceReachable && keyPrepared && signSessionAvailable && !preparationUnavailable
+        // Preserve the established functional verdict after the service is reachable.
+        // Coverage describes why a check could not complete; it does not waive failure.
         val damaged = serviceReachable && !available
         val outcome = when {
+            preparationUnavailable -> "Soter key preparation failed after the Treble service became reachable."
+            available && cleanupUnavailable -> "Soter checks succeeded, but AuthKey cleanup was unavailable."
             available -> "Soter checks succeeded: Treble service was reachable and ASK/AuthKey/initSigh all succeeded."
             abnormalEnvironment ->
                 "Abnormal Soter environment: Simplified Chinese locale on a likely Soter-supporting device, but PackageManager could not resolve com.tencent.soter.soterserver and no biometric authentication was available."
@@ -53,17 +59,13 @@ class SoterDamageEvaluator {
             signSessionAvailable = signSessionAvailable,
             available = available,
             damaged = damaged,
+            coverageLimited = preparationUnavailable || cleanupUnavailable,
             abnormalEnvironment = abnormalEnvironment,
             anomalies = anomalies,
-            summary = summary,
+            summary = listOfNotNull(summary, errorMessage?.takeIf { it.isNotBlank() && outcome != withSoterHint(it) }).joinToString("\n"),
         )
     }
 
-    private fun withSoterHint(message: String): String {
-        return if (message.contains("soter", ignoreCase = true)) {
-            message
-        } else {
-            "Soter check: $message"
-        }
-    }
+    private fun withSoterHint(message: String): String =
+        if (message.contains("soter", ignoreCase = true)) message else "Soter check: $message"
 }

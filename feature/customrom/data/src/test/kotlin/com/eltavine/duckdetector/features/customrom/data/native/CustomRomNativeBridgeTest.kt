@@ -79,5 +79,16 @@ class CustomRomNativeBridgeTest {
         assertEquals(3, snapshot.propertyAreaContextCount)
         assertEquals(1, snapshot.propertyAreaAnomalyCount)
         assertEquals(2, snapshot.propertyAreaItemAnomalyCount)
+    }    @Test
+    fun `partial property area scan carries separate failure and original 810 code`() {
+        val snapshot = CustomRomNativeBridge().parse(
+            "AVAILABLE=1\nPROPAREA_AVAILABLE=1\nPROPAREA_CONTEXTS=2\n" +
+                "PROPAREA_PARSE_FAILURES=1\nPROPAREA_OVERLAP=u:object_r:vendor_prop:s0\n"
+        )
+        assertEquals(1, snapshot.propertyAreaParseFailures)
+        assertEquals(listOf("u:object_r:vendor_prop:s0"), snapshot.propertyAreaOverlapContexts)
+        assertEquals(0, snapshot.propertyAreaAnomalyCount)
+        assertTrue(snapshot.modificationFindings.isEmpty())
     }
+
 }

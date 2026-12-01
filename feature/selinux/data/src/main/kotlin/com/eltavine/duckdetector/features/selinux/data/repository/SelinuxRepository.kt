@@ -122,6 +122,14 @@ class SelinuxRepository(
             carrierSnapshot.ksuProcAttrTimingBatchDifferencesNs.takeIf { carrierUsable },
             SelinuxOracle.KSU_PROC_ATTR_TIMING,
         )
+        methods += buildAppZygoteMountMethod(
+            if (carrierUsable) carrierSnapshot.appZygoteMount
+            else com.eltavine.duckdetector.capability.selinuxpolicy.data.AppZygoteMountSnapshot(
+                failureReason = "Carrier snapshot not usable in this scan.",
+            ),
+            carrierFailed = carrierResult.carrierState ==
+                com.eltavine.duckdetector.capability.selinuxpolicy.data.DedicatedCarrierState.FAILED,
+        )
         methods += buildPolicyloadSeqnoMethod(contextValidityResult)
         methods += buildProcAttrCurrentMethod(carrierResult, EvidenceSource.DEDICATED_CARRIER)
         methods += buildAvcLookupMethod(carrierSnapshot.avcLookup)

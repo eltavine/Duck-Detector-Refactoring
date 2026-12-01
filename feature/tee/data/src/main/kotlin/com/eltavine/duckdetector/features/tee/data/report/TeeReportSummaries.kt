@@ -58,10 +58,12 @@ internal fun headlineFor(
     verdict: TeeVerdict,
     supplementaryIndicators: List<TeeEvidenceItem>,
     nativeProbesAvailable: Boolean,
+    keystoreCoverageLimited: Boolean = false,
 ): String = when (verdict) {
     TeeVerdict.CONSISTENT -> when {
         supplementaryIndicators.isNotEmpty() -> "Attestation aligned; local probes need review"
         !nativeProbesAvailable -> "Attestation aligned; native probes did not run"
+        keystoreCoverageLimited -> "Attestation aligned; probe coverage limited"
         else -> "Local TEE attestation checks aligned"
     }
 
@@ -94,10 +96,13 @@ internal fun summaryFor(
     policySoftIndicators: List<TeeEvidenceItem>,
     supplementaryIndicators: List<TeeEvidenceItem>,
     nativeProbesAvailable: Boolean,
+    keystoreCoverageLimited: Boolean = false,
 ): String = when (verdict) {
     TeeVerdict.CONSISTENT -> supplementaryIndicators.highestPriority()?.let { item ->
         "${item.body} Attestation and trust-path checks still aligned."
-    } ?: if (nativeProbesAvailable) {
+    } ?: if (keystoreCoverageLimited) {
+        "Attestation and trust-path checks aligned, but some supplementary probes could not complete."
+    } else if (nativeProbesAvailable) {
         "Attestation, trust path, and revocation checks line up."
     } else {
         "Attestation, trust path, and revocation checks line up, but the native process-side probes did not run."
@@ -122,10 +127,12 @@ internal fun collapsedSummaryFor(
     policySoftIndicators: List<TeeEvidenceItem>,
     supplementaryIndicators: List<TeeEvidenceItem>,
     nativeProbesAvailable: Boolean,
+    keystoreCoverageLimited: Boolean = false,
 ): String = when (verdict) {
     TeeVerdict.CONSISTENT -> when {
         supplementaryIndicators.isNotEmpty() -> "Aligned • local review"
         !nativeProbesAvailable -> "Aligned • native unavailable"
+        keystoreCoverageLimited -> "Aligned • probe coverage limited"
         else -> "Checks aligned"
     }
 

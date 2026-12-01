@@ -178,7 +178,9 @@ namespace duckdetector::mount::detail {
         std::array<char, PATH_MAX> resolved{};
         const ssize_t resolvedLength = syscall_readlink_path("/proc/self/exe", resolved.data(),
                                                              resolved.size() - 1);
-        if (resolvedLength <= 0) {
+        if (resolvedLength <= 0 || static_cast<size_t>(resolvedLength) >= resolved.size() - 1) {
+            add_finding(snapshot, dedupe, "CONSISTENCY", "INFO", "Mount consistency",
+                        "Unavailable", "Executable readlink failed or was truncated.");
             return;
         }
         resolved[static_cast<size_t>(resolvedLength)] = '\0';
@@ -187,6 +189,8 @@ namespace duckdetector::mount::detail {
         struct statfs resolvedFs{};
         if (statfs("/proc/self/exe", &directFs) != 0 ||
             statfs(resolved.data(), &resolvedFs) != 0) {
+            add_finding(snapshot, dedupe, "CONSISTENCY", "INFO", "Mount consistency",
+                        "Unavailable", "Executable filesystem comparison could not complete.");
             return;
         }
 
@@ -208,6 +212,11 @@ namespace duckdetector::mount::detail {
 
         if (static_cast<unsigned long>(directFs.f_type) ==
             static_cast<unsigned long>(OVERLAYFS_SUPER_MAGIC)) {
+            if (!snapshot.mountsReadable) {
+                add_finding(snapshot, dedupe, "CONSISTENCY", "INFO", "Mount consistency",
+                            "Partial coverage", "Overlay filesystem observed; mount table unavailable.");
+                return;
+            }
             const bool hasSystemOverlay = std::any_of(
                     mounts.begin(),
                     mounts.end(),

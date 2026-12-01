@@ -47,8 +47,6 @@ namespace customrom::detail {
 
     constexpr uint32_t kSerialResidueMask = 0x00fffffeU;
 
-    constexpr const char *kContextLabel = "security.selinux";
-
     constexpr std::string_view kDetectProperties[] = {
             "ro.boot.vbmeta.device_state",
             "ro.boot.verifiedbootstate",
@@ -78,12 +76,6 @@ namespace customrom::detail {
         std::array<char, PROP_VALUE_MAX> value{};
     };
 
-    struct AreaScanResult {
-        bool parsed = false;
-        std::vector<systemproperties::HoleRun> holes;
-        std::vector<ParsedProperty> properties;
-    };
-
     bool starts_with_ro(const std::string &name);
 
     bool is_detect_property(std::string_view name);
@@ -92,24 +84,15 @@ namespace customrom::detail {
 
     int android_sdk_level();
 
-    std::optional<std::string> read_selinux_context(const std::string &path);
-
-    std::optional<PropertyIntegrityFinding> build_area_finding(
-            const std::string &context,
-            const std::vector<std::string> &problems
-    );
-
-    std::optional<PropertyIntegrityFinding> check_area_permissions(
-            const std::string &path,
-            const std::string &context
-    );
-
     bool has_tail_bytes(const std::array<char, PROP_VALUE_MAX> &value);
 
-    std::optional<AreaScanResult> scan_area(
-            const std::string &path,
+    void collect_detect_property(
+            const systemproperties::PropAreaParser &area,
+            uint32_t offset,
+            const systemproperties::DiskPropInfo &prop,
+            std::string_view name,
             const std::string &context,
-            bool mark_dirty_backup
+            std::vector<ParsedProperty> *properties
     );
 
     void add_area_anomaly(

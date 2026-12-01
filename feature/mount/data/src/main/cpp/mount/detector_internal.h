@@ -242,7 +242,8 @@ namespace duckdetector::mount::detail {
     void detect_mountinfo(
             MountSnapshot &snapshot,
             const std::vector<MountInfoEntry> &entries,
-            std::unordered_set<std::string> &dedupe
+            std::unordered_set<std::string> &dedupe,
+            bool completeCapture = true
     );
 
     void detect_namespace(

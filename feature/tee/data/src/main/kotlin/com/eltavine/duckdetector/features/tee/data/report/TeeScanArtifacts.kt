@@ -109,4 +109,5 @@ data class TeeScanArtifacts(
     val native: NativeTeeSnapshot,
     val soter: TeeSoterState,
     val bootConsistency: BootConsistencyResult,
+    val isolatedVbmeta: IsolatedVbmetaObservation = IsolatedVbmetaObservation(),
 )

@@ -34,7 +34,8 @@ fun LSPosedReport.toDetectorStatus(): DetectorStatus {
 }
 
 fun LSPosedReport.hasReducedCoverage(): Boolean {
-    return !nativeAvailable ||
+    return legacyServerCoverageLimited || legacyTimingCoverageLimited ||
+            !nativeAvailable ||
             !nativeMapsAvailable ||
             !nativeHeapAvailable ||
             !zygotePermissionAvailable ||

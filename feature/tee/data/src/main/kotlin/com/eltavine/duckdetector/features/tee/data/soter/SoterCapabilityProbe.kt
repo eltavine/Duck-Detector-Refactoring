@@ -23,8 +23,8 @@ import com.eltavine.duckdetector.capability.systemproperties.data.SystemProperty
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.tee.domain.TeeSoterState
 import com.tencent.soter.core.model.ConstantsSoter
-import com.tencent.soter.core.model.SoterCoreResult
 import com.tencent.soter.core.model.SoterPubKeyModel
+import java.util.UUID
 
 class SoterCapabilityProbe internal constructor(
     private val client: SoterClient,
@@ -49,27 +49,30 @@ class SoterCapabilityProbe internal constructor(
         damageEvaluator,
     )
 
-    fun inspect(): TeeSoterState {
+    fun inspect(): TeeSoterState = synchronized(probeLock) {
         val result = runProbe()
-        return damageEvaluator.evaluate(
+        damageEvaluator.evaluate(
             serviceReachable = result.initServiceOk,
             keyPrepared = result.keyPrepareOk,
             signSessionAvailable = result.signSessionOk,
             errorMessage = result.uiSummary,
             abnormalEnvironment = result.abnormalEnvironment,
             anomalies = abuseAnalyzer.analyze(result.keys, result.service),
+            preparationUnavailable = result.preparationUnavailable,
+            cleanupUnavailable = result.cleanupUnavailable,
         )
     }
 
     private fun runProbe(): ProbeResult {
-        val testAlias = "$TEST_ALIAS_PREFIX${System.currentTimeMillis()}"
+        val testAlias = "$TEST_ALIAS_PREFIX${UUID.randomUUID()}"
         val environment = runCatching { environmentInspector.inspect() }.getOrDefault(SoterEnvironmentSnapshot())
         val requestedUid = currentUid()
 
         var nativeSupport = false
         var coreType = 0
         var trebleConnected = false
-        var askPreExisted = true
+        var authAttempted = false
+        var preparationUnavailable = false
         var keyPrepareOk = false
         var signSessionOk = false
         var halStatesBeforePrepare: Map<String, String> = emptyMap()
@@ -105,13 +108,15 @@ class SoterCapabilityProbe internal constructor(
 
         if (nativeSupport && trebleConnected) {
             try {
-                halStatesBeforePrepare = soterHalStates()
+                halStatesBeforePrepare = runCatching { soterHalStates() }.getOrDefault(emptyMap())
                 val prepareState = prepareKeyLikeWechat(testAlias)
+                authAttempted = prepareState.authAttempted
+                preparationUnavailable = prepareState.existenceUnavailable
                 keyEvidence += keyEvidence(prepareState)
-                askPreExisted = prepareState.askPreExisted
                 keyPrepareOk = prepareState.keyPrepareOk
-                summary += ", keyPrep ask=${prepareState.askOk}, askModel=${prepareState.askModelPresent}, auth=${prepareState.authOk}, hasAuth=${prepareState.authPresent}, authModel=${prepareState.authModelPresent}, retries=${prepareState.retryCount}, finalErr=${prepareState.finalErrCode}"
+                summary += ", keyPrep askQuery=${prepareState.askExists}, provisionAttempted=${prepareState.provisionAttempted}, provisionResult=${prepareState.provisionResult}, ask=${prepareState.askOk}, askModel=${prepareState.askModelPresent}, auth=${prepareState.authOk}, hasAuth=${prepareState.authPresent}, authQuery=${prepareState.authExists}, authModel=${prepareState.authModelPresent}, retries=${prepareState.retryCount}, finalErr=${prepareState.finalErrCode}: ${prepareState.finalErrMsg}"
             } catch (throwable: Throwable) {
+                preparationUnavailable = true
                 summary += ", keyPrep=${PlatformFailureName.of(throwable)}"
             }
         } else {
@@ -133,36 +138,30 @@ class SoterCapabilityProbe internal constructor(
             summary += ", signing=skipped"
         }
         if (signSessionOk) {
-            halStatesAfterSigning = soterHalStates()
+            halStatesAfterSigning = runCatching { soterHalStates() }.getOrDefault(emptyMap())
         }
 
         var removeAuthOk = false
-        var removeAskOk = false
-        var removeAskSkipped = false
+        var cleanupDetail = "not attempted"
         try {
-            val removeAuthResult = client.removeAuthKey(testAlias, false)
-            removeAuthOk = removeAuthResult != null && removeAuthResult.isSuccess()
-        } catch (_: Throwable) {
-        }
-        if (nativeSupport && trebleConnected) {
-            if (!askPreExisted) {
-                try {
-                    val removeAskResult = client.removeAppGlobalSecureKey()
-                    removeAskOk = removeAskResult != null &&
-                        (removeAskResult.isSuccess() || isCleanupNonFatal(removeAskResult))
-                } catch (_: Throwable) {
-                }
-            } else {
-                removeAskSkipped = true
+            if (authAttempted) {
+                val removeAuthResult = client.removeAuthKey(testAlias, false)
+                removeAuthOk = removeAuthResult != null && removeAuthResult.isSuccess()
+                cleanupDetail = "code=${removeAuthResult?.errCode}, message=${removeAuthResult?.errMsg}"
             }
-        } else {
-            removeAskSkipped = true
+        } catch (throwable: Throwable) {
+            cleanupDetail = PlatformFailureName.of(throwable)
         }
-        summary += ", cleanup removeAuth=$removeAuthOk, removeAsk=$removeAskOk, removeAskSkipped=$removeAskSkipped"
+        // SDK removeAppGlobalSecureKey delegates to removeAllAuthKey(uid).
+        // Never call that UID-wide mutation from a diagnostic.
+        val cleanupUnavailable = authAttempted && !removeAuthOk
+        summary += ", cleanup authAttempted=$authAttempted, removeAuth=$removeAuthOk ($cleanupDetail), ASK preserved"
 
         val initServiceOk = nativeSupport && trebleConnected
         return ProbeResult(
             initServiceOk = initServiceOk,
+            preparationUnavailable = preparationUnavailable,
+            cleanupUnavailable = cleanupUnavailable,
             keyPrepareOk = keyPrepareOk,
             signSessionOk = signSessionOk,
             abnormalEnvironment = environment.abnormalEnvironment,
@@ -187,41 +186,43 @@ class SoterCapabilityProbe internal constructor(
     }
 
     private fun prepareKeyLikeWechat(testAlias: String): PrepareState {
-        val state = PrepareState(
-            askPreExisted = runCatching { client.hasAppGlobalSecureKey() }.getOrDefault(false),
-        )
+        val state = PrepareState()
+        var provisionAttempted = false
         var lastErrCode = 0
         var lastErrMsg = "ok"
 
         repeat(MAX_WECHAT_PREPARE_RETRY) { attempt ->
             state.retryCount = attempt
-            if (attempt == 1) {
-                runCatching { client.removeAppGlobalSecureKey() }
-            }
-
-            var askExists = runCatching { client.hasAppGlobalSecureKey() }.getOrDefault(false)
-            if (!askExists) {
-                val askResult = runCatching { client.generateAppGlobalSecureKey() }.getOrNull()
-                askExists = askResult?.isSuccess() == true
-                if (askExists) {
-                    state.askGeneratedByProbe = true
-                } else {
-                    lastErrCode = askResult?.errCode ?: UNKNOWN_RESULT_CODE
-                    lastErrMsg = askResult?.errMsg ?: "ASK generate result null"
-                    return@repeat
+            // Read the SDK's actual service reply; retain public model evidence
+            // independently even if existence cannot be established.
+            var askExists = runCatching { client.hasAppGlobalSecureKey() }.getOrNull()
+            var askModel = runCatching { client.getAppGlobalSecureKeyModel() }.getOrNull()
+            if (askExists == false && askModel == null && !provisionAttempted) {
+                provisionAttempted = true
+                state.provisionAttempted = true
+                val provisioned = runCatching { client.provisionAbsentAsk() }.getOrNull()
+                state.provisionResult = provisioned
+                if (provisioned == true) {
+                    askExists = runCatching { client.hasAppGlobalSecureKey() }.getOrNull()
+                    askModel = runCatching { client.getAppGlobalSecureKeyModel() }.getOrNull()
                 }
             }
-
-            state.askOk = askExists
-            val askModel = runCatching { client.getAppGlobalSecureKeyModel() }.getOrNull()
-            state.askModelPresent = askModel != null
-            if (!state.askModelPresent) {
-                lastErrCode = ASK_MODEL_MISSING
-                lastErrMsg = "ask model missing"
-                return@repeat
-            }
+            state.askExists = askExists
+            state.askOk = askExists == true
             state.askModel = askModel
+            state.askModelPresent = askModel != null
+            if (askExists != true || askModel == null) {
+                state.existenceUnavailable = true
+                state.finalErrCode = if (askExists == true) ASK_MODEL_MISSING else UNKNOWN_RESULT_CODE
+                state.finalErrMsg = when (askExists) {
+                    null -> "ASK existence query unavailable"
+                    false -> "ASK absent; standalone provisioning unavailable or failed"
+                    true -> "ASK model unavailable"
+                }
+                return state
+            }
 
+            state.authAttempted = true
             val authResult = runCatching { client.generateAuthKey(testAlias) }.getOrNull()
             state.authOk = authResult?.isSuccess() == true
             if (!state.authOk) {
@@ -230,15 +231,18 @@ class SoterCapabilityProbe internal constructor(
                 return@repeat
             }
 
-            state.authPresent = runCatching { client.hasAuthKey(testAlias) }.getOrDefault(false)
+            val authExists = runCatching { client.hasAuthKey(testAlias) }.getOrNull()
+            state.authExists = authExists
+            state.authPresent = authExists == true
             val authModel = runCatching { client.getAuthKeyModel(testAlias) }.getOrNull()
+            state.authModel = authModel
             state.authModelPresent = authModel != null
             if (!state.authPresent || !state.authModelPresent) {
-                lastErrCode = AUTH_MODEL_MISSING
-                lastErrMsg = "auth key model is null or auth key absent after generation"
-                return@repeat
+                state.existenceUnavailable = authExists == null || (authExists == true && !state.authModelPresent)
+                state.finalErrCode = AUTH_MODEL_MISSING
+                state.finalErrMsg = "AuthKey existence or model unavailable after generation"
+                return state
             }
-            state.authModel = authModel
 
             state.keyPrepareOk = true
             state.finalErrCode = 0
@@ -251,13 +255,13 @@ class SoterCapabilityProbe internal constructor(
         return state
     }
 
-    private fun isCleanupNonFatal(result: SoterCoreResult): Boolean {
-        return result.errCode == 7 || result.errCode == -5 || result.errCode == -300
-    }
-
     private class PrepareState(
-        val askPreExisted: Boolean,
-        var askGeneratedByProbe: Boolean = false,
+        var authAttempted: Boolean = false,
+        var askExists: Boolean? = null,
+        var authExists: Boolean? = null,
+        var provisionAttempted: Boolean = false,
+        var provisionResult: Boolean? = null,
+        var existenceUnavailable: Boolean = false,
         var askOk: Boolean = false,
         var askModelPresent: Boolean = false,
         var authOk: Boolean = false,
@@ -273,6 +277,8 @@ class SoterCapabilityProbe internal constructor(
 
     private class ProbeResult(
         val initServiceOk: Boolean,
+        val preparationUnavailable: Boolean,
+        val cleanupUnavailable: Boolean,
         val keyPrepareOk: Boolean,
         val signSessionOk: Boolean,
         val abnormalEnvironment: Boolean,
@@ -282,6 +288,7 @@ class SoterCapabilityProbe internal constructor(
     )
 
     companion object {
+        private val probeLock = Any()
         private const val TEST_ALIAS_PREFIX = "duckdetector_soter_probe_"
         private const val TEST_CHALLENGE_PREFIX = "duckdetector_probe_"
         private const val MAX_WECHAT_PREPARE_RETRY = 3

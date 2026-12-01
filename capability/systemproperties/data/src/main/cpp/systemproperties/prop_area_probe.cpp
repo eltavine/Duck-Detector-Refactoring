@@ -18,84 +18,46 @@
 #include "systemproperties/prop_area_probe.h"
 
 #include "systemproperties/prop_area_file.h"
-#include "systemproperties/prop_area_contexts.h"
 
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <ios>
-#include <optional>
-#include <sstream>
+#include <android/api-level.h>
 #include <string>
-#include <vector>
 
 namespace systemproperties {
-    namespace {
-
-        constexpr size_t kMaxHoleSamples = 3;
-
-        struct ParsedAreaResult {
-            bool parsed = false;
-            std::optional<PropAreaFinding> finding;
-        };
-
-        std::string hex_offset(uint32_t offset) {
-            std::ostringstream stream;
-            stream << "0x" << std::hex << std::nouppercase << offset;
-            return stream.str();
-        }
-
-        std::optional<ParsedAreaResult>
-        scan_area(const std::string &path, const std::string &context) {
-            const auto holes = scan_prop_area_file(path, /*mark_dirty_backup=*/true);
-            if (!holes.has_value()) {
-                return std::nullopt;
-            }
-
-            ParsedAreaResult result;
-            result.parsed = true;
-            if (!holes->empty()) {
-                std::ostringstream detail;
-                detail << "Found hole in prop area: " << context;
-                detail << " (" << holes->size() << " hole(s))";
-                detail << " ranges ";
-                const size_t sample_count = std::min(holes->size(), kMaxHoleSamples);
-                for (size_t index = 0; index < sample_count; ++index) {
-                    if (index > 0) {
-                        detail << ", ";
-                    }
-                    detail << '@' << hex_offset((*holes)[index].offset) << '+'
-                           << (*holes)[index].length;
-                }
-                if (holes->size() > sample_count) {
-                    detail << ", ...";
-                }
-                result.finding = PropAreaFinding{
-                        .context = context,
-                        .hole_count = static_cast<int>(holes->size()),
-                        .detail = detail.str(),
-                };
-            }
-            return result;
-        }
-
-    }  // namespace
-
     PropAreaSnapshot scan_prop_area_holes() {
         PropAreaSnapshot snapshot;
 
-        for (const auto &context: read_prop_area_contexts()) {
+        const int api = android_get_device_api_level();
+        for (const auto &context : discover_prop_area_contexts()) {
             const std::string path = std::string(kPropDir) + "/" + context;
-            const auto finding = scan_area(path, context);
-            if (!finding.has_value()) {
+            const auto area = inspect_prop_area(path, /*mark_dirty_backup=*/api >= 30, {},
+                                                /*scan_layout=*/api >= 26);
+            if (const auto metadata = describe_prop_area_metadata(area.metadata, context,
+                    PropAreaMetadataView::kStableRegularLink)) {
+                snapshot.findings.push_back(PropAreaFinding{
+                        .context = context, .hole_count = 0, .detail = *metadata});
+            }
+            if (!area.holes) {
+                if (area.allocation_overlap) {
+                    // NativeTest ScanArea records error 810 separately from property modification.
+                    snapshot.findings.push_back(PropAreaFinding{
+                            .context = context, .hole_count = 0,
+                            .detail = "Overlapping or repeated property area allocations",
+                            .allocation_overlap = true});
+                    ++snapshot.parse_failure_count;
+                } else if (area.readable) {
+                    // Access denied to other property contexts is normal.
+                    ++snapshot.parse_failure_count;
+                }
                 continue;
             }
-
             snapshot.available = true;
             ++snapshot.context_count;
-            if (finding->finding.has_value()) {
-                snapshot.hole_count += finding->finding->hole_count;
-                snapshot.findings.push_back(*finding->finding);
+            if (!area.holes->empty()) {
+                snapshot.hole_count += static_cast<int>(area.holes->size());
+                snapshot.findings.push_back(PropAreaFinding{
+                        .context = context,
+                        .hole_count = static_cast<int>(area.holes->size()),
+                        .detail = describe_prop_area_holes(context, *area.holes)});
             }
         }
 

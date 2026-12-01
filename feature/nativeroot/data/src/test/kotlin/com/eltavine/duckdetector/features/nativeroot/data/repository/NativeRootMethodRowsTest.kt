@@ -22,6 +22,9 @@ import com.eltavine.duckdetector.features.nativeroot.data.native.SusfsProbeOutco
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuThroneHuntProbe
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuThroneHuntRoundResult
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -141,6 +144,27 @@ class NativeRootMethodRowsTest {
         assertEquals(NativeRootMethodOutcome.DETECTED, row(SusfsProbeOutcome.KILLED).outcome)
         assertEquals("UID changed", row(SusfsProbeOutcome.CHANGED_UID).summary)
         assertEquals(NativeRootMethodOutcome.DETECTED, row(SusfsProbeOutcome.CHANGED_UID).outcome)
+    }
+
+    @Test
+    fun `native test permission positives independently detect even without other boundary evidence`() {
+        val cases = listOf(
+            Triple("legacy_pty_binder", "App PTY Binder transfer", "devpts permission check"),
+            Triple("netlink_aux", "RTM_GETLINK send accepted", "permission boundary check"),
+        )
+        for ((id, label, method) in cases) {
+            val finding = NativeRootFinding(
+                id = id, label = label, value = "Detected", detail = "sample",
+                group = NativeRootGroup.SYSCALL, severity = NativeRootFindingSeverity.DANGER,
+            )
+            val snapshot = NativeRootNativeSnapshot(
+                available = true, devptsAbnormalPermissionCheckedCount = 1,
+                devptsAbnormalPermissionAvailable = true, permissionBoundaryAvailable = true,
+            )
+            assertEquals(NativeRootMethodOutcome.DETECTED, methodRow(snapshot, method, auxiliaryFindings = listOf(finding)).outcome)
+            val stronger = snapshot.copy(devptsAbnormalPermission = true, permissionBoundaryDetected = true)
+            assertEquals(NativeRootMethodOutcome.DETECTED, methodRow(stronger, method, auxiliaryFindings = listOf(finding)).outcome)
+        }
     }
 
     private companion object {

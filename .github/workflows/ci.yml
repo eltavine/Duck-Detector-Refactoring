@@ -19,14 +19,18 @@ name: CI
 # tests, Android lint, and the native build unverified on every pull request. This workflow runs
 # exactly the checks CODING_STANDARDS.md asks contributors to run locally, and needs no secrets.
 #
-# Only pull_request is used, not push. A branch in this repository that has an open pull request
-# would otherwise match both triggers and run the whole matrix twice for one commit.
+# On upstream, PRs and manual dispatch are enough because the release workflow
+# already runs for main. Forks have no maintainer signing/Telegram secrets,
+# so main pushes need their own real, secret-free compile/test gate.
 on:
+  push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -35,6 +39,7 @@ permissions:
 jobs:
   contracts:
     name: Architecture and cross-language contracts
+    if: github.event_name != 'push' || github.event.repository.fork
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -80,6 +85,7 @@ jobs:
 
           python3 core/native/src/test/python/test_mount_id_observation.py
           python3 core/native/src/test/python/test_installed_package_path.py
+          python3 core/native/src/test/python/test_utf8_display.py
           for suite in feature/*/data/src/test/python; do
             # Device-driven scripts need their own runner; discover only host suites here.
             compgen -G "${suite}/test_*_host_native.py" > /dev/null || continue
@@ -148,6 +154,7 @@ jobs:
           }
 
   verify:
+    if: github.event_name != 'push' || github.event.repository.fork
     name: Unit tests, lint, and native build
     runs-on: ubuntu-24.04
     timeout-minutes: 60

@@ -16,20 +16,19 @@
  */
 
 #include "preload/early_detector.h"
+#include "preload/mnt_strings_probe.h"
 
 #include <android/log.h>
 
 #include <cerrno>
-#include <csignal>
 #include <cstring>
 #include <fcntl.h>
 #include <mntent.h>
 #include <string>
 #include <sys/stat.h>
-#include <sys/syscall.h>
-#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include <utility>
 
 #define LOG_TAG "EarlyMountPreload"
 #define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, __VA_ARGS__)
@@ -52,79 +51,47 @@ namespace duckdetector::preload {
             return (static_cast<std::int64_t>(now.tv_sec) * kSecToNs) + now.tv_nsec;
         }
 
-        bool get_mnt_strings(std::string &outSource, std::string &outTarget, std::string &outFs) {
-            constexpr uintptr_t kMask = static_cast<uintptr_t>(0xffa13e300ULL);
-            int pipes[2];
-            if (pipe(pipes) == -1) {
-                LOGE("pipe() failed: %s", strerror(errno));
-                return false;
-            }
-
-            const pid_t pid = static_cast<pid_t>(syscall(SYS_clone, SIGCHLD, 0));
-            if (pid < 0) {
-                LOGE("clone() failed: %s", strerror(errno));
-                close(pipes[0]);
-                close(pipes[1]);
-                return false;
-            }
-
-            if (pid == 0) {
-                close(pipes[0]);
-                FILE *file = setmntent("/proc/self/mounts", "r");
-                if (file == nullptr) {
-                    uintptr_t value = kMask;
-                    write(pipes[1], &value, sizeof(value));
-                    close(pipes[1]);
-                    _Exit(1);
-                }
-
-                struct mntent *entry = nullptr;
-                while ((entry = getmntent(file)) != nullptr) {
-                }
-
-                uintptr_t value = kMask;
-                if (entry != nullptr) {
-                    value = reinterpret_cast<uintptr_t>(entry + 1) ^ kMask;
-                }
-
-                endmntent(file);
-                write(pipes[1], &value, sizeof(value));
-                close(pipes[1]);
-                _Exit(0);
-            }
-
-            close(pipes[1]);
-            uintptr_t value = kMask;
-            read(pipes[0], &value, sizeof(value));
-            close(pipes[0]);
-
-            int status = 0;
-            waitpid(pid, &status, 0);
-            value ^= kMask;
-            if (value == 0) {
-                LOGE("Failed to get mntent_strings buffer");
-                return false;
-            }
-
+        bool get_live_mount_evidence(std::string &outSource, std::string &outTarget, std::string &outFs) {
             FILE *file = setmntent("/proc/self/mounts", "r");
             if (file == nullptr) {
+                LOGE("setmntent() failed: %s", strerror(errno));
                 return false;
             }
 
-            struct mntent *lastEntry = nullptr;
+            std::string source;
+            std::string target;
+            std::string filesystem;
+            bool observed = false;
+            bool suspiciousCaptured = false;
             struct mntent *entry = nullptr;
             while ((entry = getmntent(file)) != nullptr) {
-                lastEntry = entry;
-            }
-
-            if (lastEntry != nullptr) {
-                outSource = lastEntry->mnt_fsname ? lastEntry->mnt_fsname : "";
-                outTarget = lastEntry->mnt_dir ? lastEntry->mnt_dir : "";
-                outFs = lastEntry->mnt_type ? lastEntry->mnt_type : "";
+                // Copy before calling getmntent() again: the next iteration overwrites its
+                // thread-local buffer, and EOF returns nullptr.
+                const std::string currentSource = entry->mnt_fsname ? entry->mnt_fsname : "";
+                const std::string currentTarget = entry->mnt_dir ? entry->mnt_dir : "";
+                const bool suspicious = currentSource == "KSU" ||
+                                        currentSource == "magisk" ||
+                                        currentSource == "APatch" ||
+                                        (currentTarget == "/data/adb" ||
+                                         currentTarget.starts_with("/data/adb/"));
+                // Preserve the first suspicious *live* entry, otherwise the last parsed
+                // entry for display. A subsequent clean entry must not erase a hit.
+                if (!suspiciousCaptured) {
+                    source = currentSource;
+                    target = currentTarget;
+                    filesystem = entry->mnt_type ? entry->mnt_type : "";
+                    suspiciousCaptured = suspicious;
+                }
+                observed = true;
             }
 
             endmntent(file);
-            return lastEntry != nullptr;
+            if (observed) {
+                outSource = std::move(source);
+                outTarget = std::move(target);
+                outFs = std::move(filesystem);
+            }
+            return observed;
         }
 
     }  // namespace
@@ -142,12 +109,12 @@ namespace duckdetector::preload {
                     ((static_cast<std::int64_t>(nsStat.st_ctim.tv_sec) - now.tv_sec) * kSecToNs) +
                     (nsStat.st_ctim.tv_nsec - now.tv_nsec);
             result.nsMntCtimeDeltaNs = delta;
-            if (delta < -kSecToNs) {
+            if (delta < 0) {
                 detected = true;
                 result.futileHideDetected = true;
                 result.findings.push_back(
                         "FUTILE_HIDE|ns/mnt inode ctime observation: delta=" + std::to_string(delta) +
-                        " ns|INFO"
+                        " ns|DANGER"
                 );
             }
         }
@@ -159,12 +126,12 @@ namespace duckdetector::preload {
                      kSecToNs) +
                     (mountInfoStat.st_ctim.tv_nsec - now.tv_nsec);
             result.mountInfoCtimeDeltaNs = delta;
-            if (delta < -kSecToNs) {
+            if (delta < 0) {
                 detected = true;
                 result.futileHideDetected = true;
                 result.findings.push_back(
                         "FUTILE_HIDE|mountinfo inode ctime observation: delta=" + std::to_string(delta) +
-                        " ns|INFO"
+                        " ns|DANGER"
                 );
             }
         }
@@ -173,32 +140,77 @@ namespace duckdetector::preload {
     }
 
     bool detect_mnt_strings_anomaly(EarlyMountPreloadResult &result) {
+        // Always snapshot parent TLS *before* this process calls getmntent(),
+        // because doing so irreversibly overwrites the very historical bytes of interest.
+        const auto historical = mnt_strings::sample_parent_tls();
+        result.mntStringsStatus = historical.status;
+        result.mntStringsErrno = historical.error;
+        result.findings.push_back(
+                "MNT_STRINGS_STATUS|Historical Bionic TLS: " + historical.status +
+                " (errno=" + std::to_string(historical.error) + ")|SUPPORT");
+
+        bool mountinfoComplete = false;
+        bool historicalStillPresent = false;
+        if (historical.observed) {
+            FILE *fp = fopen("/proc/self/mountinfo", "r");
+            if (fp) {
+                historicalStillPresent = mnt_strings::present_in_mountinfo_stream(
+                    historical.record, fp, mountinfoComplete);
+                if (fclose(fp) != 0) mountinfoComplete = false;
+            }
+        }
+
         std::string source;
         std::string target;
         std::string fs;
-        if (!get_mnt_strings(source, target, fs)) {
-            return false;
-        }
-
-        result.mntStringsSource = source;
-        result.mntStringsTarget = target;
-        result.mntStringsFs = fs;
-
+        const bool liveAvailable = get_live_mount_evidence(source, target, fs);
         bool detected = false;
-        if (source == "KSU" || source == "magisk" || source == "APatch") {
+        if (liveAvailable && (source == "KSU" || source == "magisk" || source == "APatch" ||
+                              target == "/data/adb" || target.starts_with("/data/adb/"))) {
+            result.liveMountDetected = true;
+            result.liveMountSource = source;
+            result.liveMountTarget = target;
+            result.liveMountFs = fs;
             detected = true;
-            result.mntStringsDetected = true;
-            result.findings.push_back(
-                    "MNT_STRINGS|Suspicious source name in mntent: " + source + "|DANGER"
-            );
+            result.findings.push_back("LIVE_MOUNT|Visible early mount: " + source + " -> " +
+                                      target + " (" + fs + ")|DANGER");
         }
 
-        if (target == "/data/adb" || target.starts_with("/data/adb/")) {
-            detected = true;
-            result.mntStringsDetected = true;
-            result.findings.push_back(
-                    "MNT_STRINGS|Suspicious target path in mntent: " + target + "|DANGER"
-            );
+        if (historical.observed) {
+            const auto &rec = historical.record;
+            result.mntStringsSource = rec.source;
+            result.mntStringsTarget = rec.target;
+            result.mntStringsFs = rec.filesystem;
+            // NativeTest ConventionalTests: a suspicious historical source/target
+            // is positive independently of a successful current mountinfo read.
+            if (mnt_strings::suspicious(rec) || rec.target.starts_with("/data/adb")) {
+                detected = true;
+                result.mntStringsDetected = true;
+                result.mntStringsStatus = "suspicious_record";
+                result.findings.push_back("MNT_STRINGS|Historical TLS mount: " +
+                    rec.source + " -> " + rec.target + " (" + rec.filesystem + ")|DANGER");
+            } else if (!mountinfoComplete) {
+                result.mntStringsStatus = "unavailable_mountinfo";
+                result.findings.push_back(
+                    "MNT_STRINGS_STATUS|Current mountinfo is incomplete or unreadable; "
+                    "historical absence cannot be established|SUPPORT");
+            } else {
+                if (historicalStillPresent) {
+                    result.mntStringsStatus = "present_in_current_mounts";
+                } else if (mnt_strings::is_sensitive_partition(rec.target)) {
+                    detected = true;
+                    result.mntStringsStatus = "historical_partition_absent";
+                    result.findings.push_back("MNT_STRINGS_HISTORY|Historical partition mount absent from current mountinfo: " +
+                                              rec.target + " (NativeTest Futile Hide bit8; mount churn can also explain it)|DANGER");
+                } else {
+                    result.mntStringsStatus = "historical_other_record";
+                }
+            }
+        } else if (liveAvailable) {
+            // Display only: this live observation is not a TLS-residue detection.
+            result.mntStringsSource = source;
+            result.mntStringsTarget = target;
+            result.mntStringsFs = fs;
         }
 
         return detected;
@@ -229,6 +241,9 @@ namespace duckdetector::preload {
         }
         if (result.mntStringsDetected) {
             methods += methods.empty() ? "MntStrings" : ", MntStrings";
+        }
+        if (result.liveMountDetected) {
+            methods += methods.empty() ? "LiveMount" : ", LiveMount";
         }
         if (result.mountIdGapDetected) {
             methods += methods.empty() ? "MountIdGap" : ", MountIdGap";

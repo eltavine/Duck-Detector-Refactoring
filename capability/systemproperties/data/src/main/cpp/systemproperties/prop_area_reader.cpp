@@ -116,7 +116,10 @@ namespace systemproperties {
                     return std::nullopt;
                 }
                 std::string value;
-                if ((serial & kLongFlag) != 0) {
+                // AOSP bionic/libc/system_properties/system_properties.cpp, ReadCallback:
+                // is_long() is meaningful only for ro. properties; mutable serials
+                // may set the same bit as part of their update counter.
+                if (property.starts_with("ro.") && (serial & kLongFlag) != 0) {
                     const uint32_t relative = prop->long_property.offset;
                     if (relative < sizeof(DiskPropInfo) || relative >= size_ - offset) {
                         return std::nullopt;

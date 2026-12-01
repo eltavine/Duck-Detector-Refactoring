@@ -23,6 +23,7 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.Parcel
 import android.os.Process
+import com.eltavine.duckdetector.core.platform.HiddenSystemProperties
 
 public abstract class BaseHelperProbeService : Service() {
 
@@ -123,6 +124,16 @@ public abstract class BaseHelperProbeService : Service() {
                     data.enforceInterface(HelperProbeProtocol.DESCRIPTOR)
                     reply?.writeNoException()
                     reply?.writeString(HelperProbePayloadBuilder.buildProcessGroupsPayload(profile))
+                    true
+                }
+
+                HelperProbeProtocol.TRANSACTION_READ_VBMETA_DIGEST -> {
+                    data.enforceInterface(HelperProbeProtocol.DESCRIPTOR)
+                    val isolated = profile == HelperProcessProfile.ISOLATED && Process.isIsolated()
+                    val value = if (isolated) HiddenSystemProperties.read("ro.boot.vbmeta.digest").getOrNull() else null
+                    reply?.writeNoException()
+                    reply?.writeInt(if (isolated) Process.myUid() else -1)
+                    reply?.writeString(value)
                     true
                 }
 

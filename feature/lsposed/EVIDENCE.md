@@ -28,6 +28,17 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 - Result states: detected, clean, unavailable.
 - Interpretation: framework frames and bridge answers are danger; log tags are supporting evidence.
 
+### Package service output and Binder timing
+
+- Observable signal: a fixed package shell-command argument error containing a legacy hook fingerprint, and latency ratios for the activity service's four NativeTest transaction paths.
+- Producing subsystem: PackageManager shell command dispatch and Binder transaction handling.
+- Mechanism: the expected missing-argument exception supplies a response control for the server-side stack observation. Timing reproduces NativeTest InitTransactions: 20 complete rounds, each with 100 synchronous calls for the control and each of four targets, using action 2 and the original parcel fields. The direct bridge probes remain independent.
+- References: frameworks/base `5dc587ee35be`, core/java/android/os/Binder.java, services/core/java/com/android/server/pm/PackageManagerShellCommand.java; frameworks/libs/modules-utils `a11fa5c`, BasicShellCommandHandler; inspected LSPosed-Irena `0c2a7798` and Sui `2d81fb2` bridge handlers. NativeTest-publish checker.cpp (FindSystemServer, FindTransactions) supplies the legacy markers and thresholds, not an AOSP guarantee.
+- Applicability: server observation on Android 13–17; timing requires an accessible activity Binder. Both handled and unhandled replies are timed; the response is not required to be unhandled.
+- Visibility limits: hidden APIs, service visibility, synchronous Binder deadlines and scheduling noise. The original action-2 workload is used. GET_BINDER handling may change remote state; SR and Pumpcin contracts are not verified independently. Completed samples are retained for the lifetime of the live remote Binder and are not a fresh measurement on every scan.
+- Result states: server expected response without marker, marker present, unavailable or unsupported; timing above threshold (>1.4 for LSPosed, SR and Pumpcin, >1.7 for Sui), below threshold, partial coverage, unavailable.
+- Interpretation: either a validated server marker or an original timing predicate independently produces DANGER, without requiring a direct bridge hit. Timing remains heuristic evidence and does not establish framework identity. A direct bridge answer retains its stronger verdict; partial or failed timing is not a complete negative.
+
 ### Zygote permission GIDs
 
 - Observable signal: a granted app permission is missing its mapped supplementary GID, or the plain isolated helper is missing readproc (GID 3009).
@@ -60,3 +71,4 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 - Visibility limits: without QUERY_ALL_PACKAGES, filtering hides most packages, which is reported.
 - Result states: found, clean, restricted.
 - Interpretation: packages alone are softer residue than runtime signals.
+- Optional legacy Binder timing and server observations retain their individual support rows and positive evidence, but an unimplemented optional protocol alone does not reduce the core detector's coverage verdict.

@@ -31,12 +31,18 @@ namespace duckdetector::memory {
         kLow,
     };
 
+    // Collection completeness is independent of finding severity.
+    enum class FindingCoverage { kUnspecified, kIncomplete, kNotApplicable };
+
     struct Finding {
         std::string section;
         std::string category;
         std::string label;
         std::string detail;
         FindingSeverity severity = FindingSeverity::kLow;
+        bool modified_system_copy = false;
+        std::string backing_path{};
+        FindingCoverage coverage = FindingCoverage::kUnspecified;
     };
 
     struct MapEntry {

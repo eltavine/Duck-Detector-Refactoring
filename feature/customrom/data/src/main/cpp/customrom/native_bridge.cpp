@@ -290,6 +290,10 @@ Java_com_eltavine_duckdetector_features_customrom_data_native_CustomRomNativeBri
     output << "PROPAREA_CONTEXTS=" << property_integrity.context_count << "\n";
     output << "PROPAREA_AREA_ANOMALIES=" << property_integrity.area_anomaly_count << "\n";
     output << "PROPAREA_ITEM_ANOMALIES=" << property_integrity.item_anomaly_count << "\n";
+    output << "PROPAREA_PARSE_FAILURES=" << property_integrity.parse_failure_count << "\n";
+    for (const auto &context : property_integrity.overlap_contexts) {
+        output << "PROPAREA_OVERLAP=" << escape_line(context) << "\n";
+    }
 
     const auto map_injection_lines = parse_map_injection();
     if (!map_injection_lines.empty()) {

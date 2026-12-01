@@ -26,7 +26,8 @@ namespace duckdetector::memory {
 
     MapsSignals detect_maps_anomalies(
             const std::vector<MapEntry> &maps,
-            const std::vector<SmapsEntry> &smaps
+            const std::vector<SmapsEntry> &smaps,
+            const std::string &install_dir, int sdk
     );
 
 }  // namespace duckdetector::memory

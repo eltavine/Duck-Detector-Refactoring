@@ -61,7 +61,7 @@ class KeyboxImportProbe(
             )
             val retrieved = keyStore.getCertificate(alias) as? X509Certificate
             if (retrieved == null) {
-                return KeyboxImportResult(
+                return@runCatching KeyboxImportResult(
                     executed = false,
                     markerPreserved = true,
                     marker = FIXTURE_MARKER,

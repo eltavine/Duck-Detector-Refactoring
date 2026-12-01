@@ -78,3 +78,14 @@ The System Properties detector asks whether security-relevant properties describ
 - Visibility limits: the three types carry core_property_type, which AOSP policy lets appdomain read, getattr included. A vendor policy that denies it, a missing file and a non-regular file are recorded for that file with the errno or reason, and show no time.
 - Result states: one informational row under the detection methods with each file's UTC mtime, its lstat errno, or "not a regular file". It never changes the card's status, verdict or review count.
 - Interpretation: none. No tool or modification is known to leave a particular order: a normal boot can stamp the radio area before the clock is set while the debug and system areas take later faults, and root can rewrite any of these times with utimensat. The times are kept so that devices can be compared; scoring them needs a mechanism-backed hypothesis and data from stock and modified devices.
+
+### Property-area structure and metadata follow-up
+
+- Observable signal: overlapping allocated objects, readable areas that cannot be parsed, and stable file metadata discrepancies.
+- Producing subsystem: Bionic system property areas and init-created SELinux context files.
+- Mechanism: reserve the dirty backup region only on API 30+, reject overlapping and repeated allocations and excessive trie depth, parse a bounded twice-read stable snapshot, and enumerate context names from the ordinary readable Bionic property_info catalog when the 0711 directory cannot be listed. Observe regular context-named file mode, owner/group and readable SELinux label after checking stable path identity and ctime.
+- References: bionic libc/system_properties/prop_area.cpp, prop_area.h, contexts_serialized.cpp; system/core/property_service/libpropertyinfoparser/include/property_info_parser/property_info_parser.h; system/core/init/property_service.cpp; dirty backup commit 0cf90556de2bde53a1957c5946036b2fe2e4e429.
+- Applicability: readable serialized property areas on supported Android releases; Android 10 uses the pre-dirty-backup layout.
+- Visibility limits: denied contexts are expected, unknown layouts and concurrent modifications may prevent validation, and unavailable labels are not evidence.
+- Result states: validated, readable but unvalidated, metadata discrepancy, unavailable.
+- Interpretation: readable parse failures limit coverage; stable metadata discrepancy is WARNING, not proof of tampering. Private serial-mask and trailing-byte heuristics are not imported.

@@ -213,6 +213,8 @@ The build uses the `ciRelease` signing configuration only when all four variable
 
 Without the complete set, the local `release` build is signed with the debug key. Do not treat such an artifact as an official release.
 
+Forks run the secret-free **CI** workflow (tests, native compilation and lint) on pushes to `main`; automatic Telegram publication is opt-in. To enable it, add the repository Actions variable `ENABLE_TELEGRAM_RELEASE=true` under **Settings → Secrets and variables → Actions → Variables**, then configure the `Telegram` environment with all six secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`. Manually dispatched and version-tag release jobs continue to fail when signing credentials are missing; a debug-signed APK is never silently published as a release.
+
 # Privacy and limitations
 
 - Detection is performed on the device. The project does not claim that every modified environment can be detected.

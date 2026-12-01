@@ -212,12 +212,14 @@ class ZygiskRepository(
                 summary = when {
                     !snapshot.available -> "Unavailable"
                     snapshot.tracerPid > 0 || snapshot.threadHitCount + snapshot.fdHitCount > 0 -> "Residue"
+                    snapshot.tracerPid < 0 -> "Partial coverage"
                     else -> "Clean"
                 },
                 outcome = when {
                     !snapshot.available -> ZygiskMethodOutcome.SUPPORT
                     snapshot.tracerPid > 0 -> ZygiskMethodOutcome.DETECTED
                     snapshot.threadHitCount + snapshot.fdHitCount > 0 -> ZygiskMethodOutcome.WARNING
+                    snapshot.tracerPid < 0 -> ZygiskMethodOutcome.SUPPORT
                     else -> ZygiskMethodOutcome.CLEAN
                 },
                 detail = "Correlates TracerPid, suspicious thread names, and open descriptor targets that frequently survive runtime tampering stacks.",

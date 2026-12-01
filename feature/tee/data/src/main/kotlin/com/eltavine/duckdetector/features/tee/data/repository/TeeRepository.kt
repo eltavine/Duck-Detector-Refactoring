@@ -20,7 +20,10 @@ package com.eltavine.duckdetector.features.tee.data.repository
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedHelperProbeManager
+import com.eltavine.duckdetector.features.tee.data.report.IsolatedVbmetaObservation
 import com.eltavine.duckdetector.capability.attestation.data.AndroidAttestationCollector
+import com.eltavine.duckdetector.core.platform.HiddenSystemProperties
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.tee.data.native.TeeNativeBridge
 import com.eltavine.duckdetector.features.tee.data.preferences.TeeNetworkConsentStore
@@ -84,8 +87,18 @@ class TeeRepository(
             val crl = crlStatusService.inspect(snapshot.rawCertificates)
             val native =
                 nativeBridge.collectSnapshot(snapshot.rawCertificates.firstOrNull()?.encoded)
-            val soter = runCatching { soterProbe.inspect() }.getOrDefault(TeeSoterState())
+            val soter = runCatching { soterProbe.inspect() }.getOrElse {
+                TeeSoterState(coverageLimited = true, summary = "Soter probe unavailable: ${PlatformFailureName.of(it)}")
+            }
             val bootConsistency = bootConsistencyProbe.inspect(snapshot)
+            val isolatedVbmeta = IsolatedVbmetaObservation.compare(
+                bootConsistency.runtimeVbmetaDigest,
+                IsolatedHelperProbeManager(appContext).readIsolatedVbmetaDigest(),
+                IsolatedVbmetaObservation.trustedReference(
+                    snapshot, trust, crl,
+                    HiddenSystemProperties.read("ro.product.first_api_level").getOrNull()?.toIntOrNull(),
+                ),
+            )
             val supplementaryAttestationInfo = supplementaryAttestationInfoProbe.inspect(snapshot)
             val vintfKeyMintVersion = vintfKeyMintVersionProbe.inspect(snapshot)
             val deepChecksAllowed = snapshot.tier == TeeTier.TEE || snapshot.tier == TeeTier.STRONGBOX
@@ -191,6 +204,7 @@ class TeeRepository(
                     native = native,
                     soter = soter,
                     bootConsistency = bootConsistency,
+                    isolatedVbmeta = isolatedVbmeta,
                 ),
             )
         }.getOrElse { throwable ->

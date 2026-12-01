@@ -32,6 +32,23 @@ class TeeReportReducerSoterTest {
     private val reducer = TeeReportReducer()
 
     @Test
+    fun `soter preparation failure remains fail with incomplete coverage`() {
+        val incomplete = TeeSoterState(serviceReachable = true, damaged = true, coverageLimited = true,
+            summary = "ASK query unavailable")
+        val baseline = reducer.reduce(baseArtifacts())
+        val report = reducer.reduce(baseArtifacts(soter = incomplete))
+        assertTrue(report.keystoreCoverageLimited)
+        assertTrue(report.tamperScore > baseline.tamperScore)
+        assertEquals(TeeSignalLevel.FAIL, soterRowLevel(report))
+        val positive = incomplete.copy(anomalies = listOf(
+            TeeSoterAnomaly(TeeSoterAnomalyKind.D_SOTER_ZERO_SIGNATURE, TeeSignalLevel.FAIL, "zero signature"),
+        ))
+        val review = reducer.reduce(baseArtifacts(soter = positive))
+        assertEquals(TeeSignalLevel.FAIL, soterRowLevel(review))
+        assertTrue(review.tamperScore >= report.tamperScore)
+    }
+
+    @Test
     fun `fabricated soter signature is a local failure without changing the attestation verdict`() {
         val report = reducer.reduce(
             baseArtifacts(

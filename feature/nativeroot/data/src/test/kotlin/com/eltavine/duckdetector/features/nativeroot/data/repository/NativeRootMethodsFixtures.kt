@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuThroneH
 import com.eltavine.duckdetector.features.nativeroot.data.probes.MountNamespaceDriftProbeResult
 import com.eltavine.duckdetector.features.nativeroot.data.probes.TempRootArtifactProbeResult
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 
 /** The method row named [label], with the remaining Kotlin-side probes left unavailable. */
 internal fun methodRow(
@@ -45,9 +46,10 @@ internal fun methodRow(
         findings = emptyList(),
         detail = "",
     ),
+    auxiliaryFindings: List<NativeRootFinding> = emptyList(),
 ): NativeRootMethodResult = buildMethods(
     snapshot = snapshot,
-    findings = throneHuntResult.findings,
+    findings = throneHuntResult.findings + auxiliaryFindings,
     shellTmpDetail = "",
     rootProcessDetail = "",
     cgroupResult = CgroupProcessLeakProbeResult(false, 0, 0, 0, 0, emptyList(), ""),

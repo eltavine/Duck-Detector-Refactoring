@@ -26,6 +26,7 @@ android {
 dependencies {
     implementation(project(":core:evidence"))
     api(project(":capability:selinuxpolicy:data"))
+    implementation(project(":capability:earlypreload:data"))
     api(project(":core:detector"))
     api(project(":core:native"))
     implementation(project(":core:platform"))

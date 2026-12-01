@@ -78,6 +78,7 @@ class MountEvidenceNativeTest(unittest.TestCase):
                 "linux/magic.h": "#pragma once\n#define OVERLAYFS_SUPER_MAGIC 0x794c7630\n#define TMPFS_MAGIC 0x01021994\n",
                 "sys/statfs.h": "#pragma once\nextern long testFsType;\nstruct statfs { long f_type; };\ninline int statfs(const char *, struct statfs *value) { value->f_type = testFsType; return 0; }\n",
                 "android/log.h": "#pragma once\n",
+                "android/api-level.h": "#pragma once\nextern int testApiLevel;\ninline int android_get_device_api_level() { return testApiLevel; }\n",
             }
             # glibc also imports linux/stat.h; preserve its native statx definition.
             if sys.platform != "linux":

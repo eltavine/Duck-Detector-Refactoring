@@ -90,6 +90,7 @@ data class TeeSoterState(
     val abnormalEnvironment: Boolean = false,
     val anomalies: List<TeeSoterAnomaly> = emptyList(),
     val summary: String = "Soter check skipped",
+    val coverageLimited: Boolean = false,
 )
 
 data class TeeNetworkState(

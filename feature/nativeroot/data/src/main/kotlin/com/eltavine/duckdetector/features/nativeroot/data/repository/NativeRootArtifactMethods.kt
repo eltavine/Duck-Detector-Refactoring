@@ -221,14 +221,16 @@ internal fun NativeRootMethodEvidence.namespaceAndArtifactMethods(): List<Native
     NativeRootMethodResult(
         method = NativeRootMethod.SIGNAL_SUMMARY,
         summary = when {
-            directFindings.isNotEmpty() -> "${directFindings.size} direct"
-            findings.isNotEmpty() -> "${findings.size} indirect"
+            directFindings.any { it.severity != NativeRootFindingSeverity.INFO } -> "${directFindings.count { it.severity != NativeRootFindingSeverity.INFO }} direct"
+            findings.any { it.severity != NativeRootFindingSeverity.INFO } -> "${findings.count { it.severity != NativeRootFindingSeverity.INFO }} indirect"
+            findings.isNotEmpty() -> "Observations"
             snapshot.available -> "Clean"
             else -> "Unavailable"
         },
         outcome = when {
             directFindings.any { it.severity == NativeRootFindingSeverity.DANGER } -> NativeRootMethodOutcome.DETECTED
-            findings.isNotEmpty() -> NativeRootMethodOutcome.WARNING
+            findings.any { it.severity != NativeRootFindingSeverity.INFO } -> NativeRootMethodOutcome.WARNING
+            findings.isNotEmpty() -> NativeRootMethodOutcome.SUPPORT
             snapshot.available -> NativeRootMethodOutcome.CLEAN
             else -> NativeRootMethodOutcome.SUPPORT
         },

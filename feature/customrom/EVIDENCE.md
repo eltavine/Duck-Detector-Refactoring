@@ -38,3 +38,14 @@ The Custom ROM detector asks whether this build is a community or modified ROM r
 - Visibility limits: ServiceManager lookups can fail and package visibility can be restricted; both reduce coverage instead of reading clean.
 - Result states: detected, clean, unavailable.
 - Interpretation: residue corroborates the property markers; a failed service scan reports reduced coverage.
+
+### Shared property-area enumeration
+
+- Observable signal: original property-area metadata, allocation holes, selected property serial and short read-only value residue.
+- Producing subsystem: Bionic serialized system properties.
+- Mechanism: share the SystemProperties capability's property_info context discovery and bounded stable area parser; retain existing CustomROM predicates. A separate bounded traversal of reachable property records in the same stable snapshot preserves independent serial/tail positives even if layout validation fails (including Error 810). Each area is opened under ordinary application permissions.
+- References: bionic libc/system_properties/contexts_serialized.cpp and prop_area.cpp; system/core init/property_service.cpp; system/core/property_service/libpropertyinfoparser/include/property_info_parser/property_info_parser.h.
+- Applicability: supported serialized areas and readable context catalog or directory.
+- Visibility limits: inaccessible contexts and unstable snapshots may not be examined; property_info is not a list of all possible unregistered files.
+- Result states: scanned context count, area and item observations, or unavailable.
+- Interpretation: normal app scans on API 34/35/37 reported 140/144/136 areas with zero area/item anomalies. These are execution results, not a controlled positive or negative calibration.

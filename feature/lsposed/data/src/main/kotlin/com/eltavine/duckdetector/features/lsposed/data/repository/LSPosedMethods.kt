@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.lsposed.data.repository
 
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnapshot
+import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderObservation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbeResult
@@ -43,6 +44,8 @@ internal fun LSPosedRepository.buildMethods(
     stackHitCount: Int,
     hookCallbackResult: LSPosedHookCallbackProbeResult,
     binderHitCount: Int,
+    serverObservation: LegacyBinderObservation,
+    timingObservation: LegacyBinderObservation,
     zygotePermissionResult: LSPosedZygotePermissionProbeResult,
     runtimeArtifactResult: LSPosedRuntimeArtifactProbeResult,
     logcatResult: LSPosedLogcatProbeResult,
@@ -56,6 +59,7 @@ internal fun LSPosedRepository.buildMethods(
             !zygotePermissionResult.available ||
             !runtimeArtifactResult.available ||
             !logcatResult.available ||
+            serverObservation.coverageLimited || timingObservation.coverageLimited ||
             packageVisibility != LSPosedPackageVisibility.FULL
     return listOf(
         LSPosedMethodResult(
@@ -123,6 +127,18 @@ internal fun LSPosedRepository.buildMethods(
             summary = if (binderHitCount > 0) "$binderHitCount hit(s)" else "Clean",
             outcome = if (binderHitCount > 0) LSPosedMethodOutcome.DETECTED else LSPosedMethodOutcome.CLEAN,
             detail = "Probes activity and serial Binder services for LSPosed bridge transaction behavior and descriptors.",
+        ),
+        LSPosedMethodResult(
+            method = LSPosedMethod.SYSTEM_SERVER_OUTPUT,
+            summary = serverObservation.summary,
+            outcome = serverObservation.outcome,
+            detail = serverObservation.detail,
+        ),
+        LSPosedMethodResult(
+            method = LSPosedMethod.BINDER_TIMING,
+            summary = timingObservation.summary,
+            outcome = timingObservation.outcome,
+            detail = timingObservation.detail,
         ),
         zygotePermissionMethod(zygotePermissionResult),
         LSPosedMethodResult(

@@ -41,6 +41,8 @@
 #include <string>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <sys/stat.h>
+#include <algorithm>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -59,7 +61,7 @@ namespace duckdetector::mount {
 
         const std::string mountsRaw = read_file_direct("/proc/self/mounts", 131072,
                                                        &mountsReadable);
-        const std::string mountInfoRaw = read_file_direct("/proc/self/mountinfo", 196608,
+        const std::string mountInfoRaw = read_file_direct("/proc/self/mountinfo", 8 * 1024 * 1024,
                                                           &mountInfoReadable);
         const std::string mapsRaw = read_file_direct("/proc/self/maps", 196608, &mapsReadable);
 
@@ -74,10 +76,21 @@ namespace duckdetector::mount {
         detect_busybox(snapshot, dedupe);
         detect_root_data_paths(snapshot, dedupe);
         detect_debug_ramdisk(snapshot, dedupe);
+        if (mountInfoReadable && mountInfoComplete && !mountInfo.empty()) {
+            const bool visible = std::any_of(mountInfo.begin(), mountInfo.end(), [](const auto &entry) {
+                return entry.target == "/debug_ramdisk";
+            });
+            struct stat rootStat{}, ramdiskStat{};
+            if (!visible && stat("/debug_ramdisk", &ramdiskStat) == 0 &&
+                stat("/", &rootStat) == 0 && ramdiskStat.st_dev != rootStat.st_dev) {
+                add_finding(snapshot, dedupe, "CONSISTENCY", "INFO", "Debug ramdisk device",
+                            "Observation", "Different device from root without an exact mountinfo target; legitimate covering mounts or debug images can explain this.");
+            }
+        }
         detect_hybrid_paths(snapshot, dedupe);
         detect_maps(snapshot, mapsRaw, dedupe);
         detect_mounts(snapshot, mounts, dedupe);
-        detect_mountinfo(snapshot, mountInfo, dedupe);
+        detect_mountinfo(snapshot, mountInfo, dedupe, mountInfoReadable && mountInfoComplete);
         snapshot.anonymousDevices = observe_anonymous_devices(
                 mountInfo, mountInfoReadable && mountInfoComplete, externalStorageRoot);
         detect_namespace(snapshot, dedupe);

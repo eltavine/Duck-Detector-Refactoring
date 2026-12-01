@@ -27,7 +27,8 @@ fun MemoryReport.toDetectorStatus(): DetectorStatus {
         MemoryStage.READY -> when {
             dangerFindingCount > 0 -> DetectorStatus.danger()
             reviewFindingCount > 0 -> DetectorStatus.warning()
-            !nativeAvailable -> DetectorStatus.info(InfoKind.SUPPORT)
+            !nativeAvailable || methods.any { it.outcome == MemoryMethodOutcome.SUPPORT } ->
+                DetectorStatus.info(InfoKind.SUPPORT)
             else -> DetectorStatus.allClear()
         }
     }

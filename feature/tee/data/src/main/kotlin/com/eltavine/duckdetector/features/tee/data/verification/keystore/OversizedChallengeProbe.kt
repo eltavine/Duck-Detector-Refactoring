@@ -27,47 +27,69 @@ class OversizedChallengeProbe {
         keyStore: KeyStore = AndroidKeyStoreTools.loadKeyStore(),
         useStrongBox: Boolean = false,
     ): OversizedChallengeResult {
-        val acceptedSizes = buildList {
-            CHALLENGE_SIZES.forEach { size ->
-                val alias = "duck_long_challenge_${size}_${System.nanoTime()}"
-                val accepted = runCatching {
-                    val challenge = ByteArray(size).also { SecureRandom().nextBytes(it) }
-                    val chain = AndroidKeyStoreTools.generateAttestedEcChain(
-                        keyStore = keyStore,
-                        alias = alias,
-                        challenge = challenge,
-                        useStrongBox = useStrongBox,
-                    )
-                    chain.isNotEmpty()
-                }.getOrDefault(false)
+        val acceptedSizes = mutableListOf<Int>()
+        val rejectedSizes = mutableListOf<Int>()
+        val unknownSizes = mutableListOf<Int>()
+        val controlAlias = "duck_challenge_control_${System.nanoTime()}"
+        val control = try {
+            AndroidKeyStoreTools.generateAttestedEcChain(
+                keyStore, controlAlias, ByteArray(32).also { SecureRandom().nextBytes(it) }, useStrongBox,
+            ).isNotEmpty()
+        } catch (_: Exception) {
+            false
+        } finally {
+            AndroidKeyStoreTools.safeDelete(keyStore, controlAlias)
+        }
+        // The control qualifies negative evidence only; never suppress an accepted oversized input.
+        for (size in CHALLENGE_SIZES) {
+            val alias = "duck_long_challenge_${size}_${System.nanoTime()}"
+            try {
+                val challenge = ByteArray(size).also { SecureRandom().nextBytes(it) }
+                val chain = AndroidKeyStoreTools.generateAttestedEcChain(keyStore, alias, challenge, useStrongBox)
+                if (chain.isNotEmpty()) acceptedSizes.add(size) else unknownSizes.add(size)
+            } catch (e: Exception) {
+                if (control && isLengthRejection(e)) rejectedSizes.add(size) else unknownSizes.add(size)
+            } finally {
                 AndroidKeyStoreTools.safeDelete(keyStore, alias)
-                if (accepted) {
-                    add(size)
-                }
             }
         }
         return OversizedChallengeResult(
             acceptedOversizedChallenge = acceptedSizes.isNotEmpty(),
             acceptedSizes = acceptedSizes,
             attemptedSizes = CHALLENGE_SIZES,
-            detail = if (acceptedSizes.isNotEmpty()) {
-                "Attestation accepted oversized challenge sizes: ${
-                    acceptedSizes.joinToString(
-                        separator = ", "
-                    ) { "${it}B" }
-                }."
-            } else {
-                "Attestation rejected oversized challenge sizes: ${
-                    CHALLENGE_SIZES.joinToString(
-                        separator = ", "
-                    ) { "${it}B" }
-                }."
-            },
+            confirmedRejectedSizes = rejectedSizes,
+            inconclusiveSizes = unknownSizes,
+            detail = "Normal-length control=$control; accepted=$acceptedSizes, confirmed length rejection=$rejectedSizes, inconclusive=$unknownSizes.",
         )
+    }
+
+    private fun isLengthRejection(error: Throwable): Boolean {
+        // Android 10–12 expose this class as a hidden platform API, not a
+        // public SDK type. Avoid a direct class reference before API 33.
+        ensureHiddenApiAccess()
+        val exceptionClass = runCatching { loadClass("android.security.KeyStoreException") }.getOrNull()
+            ?: return false
+        return isRawLengthRejection(error, exceptionClass)
     }
 
     companion object {
         val CHALLENGE_SIZES: List<Int> = listOf(256, 512, 4096)
+
+        internal fun isRawLengthRejection(error: Throwable, exceptionClass: Class<*>): Boolean {
+            var current: Throwable? = error
+            repeat(8) {
+                val cause = current ?: return false
+                if (exceptionClass.isInstance(cause)) {
+                    // Use the raw Keymaster/KeyMint code, not a public category.
+                    val code = runCatching {
+                        exceptionClass.getMethod("getErrorCode").invoke(cause) as? Int
+                    }.getOrNull()
+                    return code == -21 // INVALID_INPUT_LENGTH
+                }
+                current = cause.cause
+            }
+            return false
+        }
     }
 }
 
@@ -77,6 +99,8 @@ data class OversizedChallengeResult(
     val acceptedSizes: List<Int> = emptyList(),
     val attemptedSizes: List<Int> = OversizedChallengeProbe.CHALLENGE_SIZES,
     val detail: String,
+    val confirmedRejectedSizes: List<Int> = emptyList(),
+    val inconclusiveSizes: List<Int> = emptyList(),
 ) {
     val acceptedLargestSize: Int?
         get() = acceptedSizes.maxOrNull()

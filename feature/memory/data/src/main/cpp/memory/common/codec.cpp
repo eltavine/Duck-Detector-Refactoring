@@ -126,12 +126,17 @@ namespace duckdetector::memory {
                << '\n';
 
         for (const Finding &finding: collect_all_findings(snapshot)) {
-            output << "FINDING="
+            const bool explicitCoverage = finding.coverage != FindingCoverage::kUnspecified;
+            output << (explicitCoverage ? "FINDING_V2=" : "FINDING=")
                    << finding.section << '\t'
                    << finding.category << '\t'
                    << finding.label << '\t'
-                   << to_string(finding.severity) << '\t'
-                   << escape_value(finding.detail)
+                   << to_string(finding.severity) << '\t';
+            if (explicitCoverage) {
+                output << (finding.coverage == FindingCoverage::kNotApplicable ?
+                           "NOT_APPLICABLE" : "INCOMPLETE") << '\t';
+            }
+            output << escape_value(finding.detail)
                    << '\n';
         }
 

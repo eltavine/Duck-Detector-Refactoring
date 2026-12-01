@@ -40,6 +40,8 @@ internal fun buildMethods(
     propAreaAvailable: Boolean,
     propAreaContextCount: Int,
     propAreaHoleCount: Int,
+    propAreaParseFailures: Int = 0,
+    propAreaOverlapContexts: List<String> = emptyList(),
 ): List<SystemPropertiesMethodResult> {
     val buildDangerCount = buildSignals.count { it.severity == SystemPropertySeverity.DANGER }
     val buildWarningCount = buildSignals.count { it.severity == SystemPropertySeverity.WARNING }
@@ -147,6 +149,8 @@ internal fun buildMethods(
             propAreaAvailable = propAreaAvailable,
             propAreaContextCount = propAreaContextCount,
             propAreaHoleCount = propAreaHoleCount,
+            propAreaParseFailures = propAreaParseFailures,
+            propAreaOverlapContexts = propAreaOverlapContexts,
             propAreaSignals = propAreaSignals,
         ),
         SystemPropertiesMethodResult(
@@ -168,24 +172,37 @@ internal fun buildPropAreaMethod(
     propAreaContextCount: Int,
     propAreaHoleCount: Int,
     propAreaSignals: List<SystemPropertySignal>,
+    propAreaParseFailures: Int = 0,
+    propAreaOverlapContexts: List<String> = emptyList(),
 ): SystemPropertiesMethodResult {
     return SystemPropertiesMethodResult(
         label = "Prop area layout",
         summary = when {
-            !propAreaAvailable -> "Unavailable"
             propAreaHoleCount > 0 -> "$propAreaHoleCount hole(s)"
+            propAreaSignals.isNotEmpty() -> "Review observations"
+            propAreaOverlapContexts.isNotEmpty() -> "Allocation overlap (810)"
+            !propAreaAvailable -> "Unavailable"
+            propAreaParseFailures > 0 -> "Partial coverage"
             else -> "Clean"
         },
         outcome = when {
             propAreaSignals.any { it.severity == SystemPropertySeverity.DANGER } -> SystemPropertiesMethodOutcome.DANGER
             propAreaSignals.isNotEmpty() -> SystemPropertiesMethodOutcome.WARNING
+            propAreaOverlapContexts.isNotEmpty() -> SystemPropertiesMethodOutcome.ERROR
+            propAreaParseFailures > 0 -> SystemPropertiesMethodOutcome.SUPPORT
             propAreaAvailable -> SystemPropertiesMethodOutcome.CLEAN
             else -> SystemPropertiesMethodOutcome.SUPPORT
         },
-        detail = if (propAreaAvailable) {
-            "Raw /dev/__properties__ layout scan across $propAreaContextCount area(s)."
-        } else {
-            "Raw /dev/__properties__ layout scan unavailable."
+        detail = buildString {
+            if (propAreaAvailable) {
+                append("Raw /dev/__properties__ layout scan across $propAreaContextCount area(s); $propAreaParseFailures readable area(s) not validated.")
+            } else {
+                append("Raw /dev/__properties__ layout scan unavailable.")
+            }
+            if (propAreaOverlapContexts.isNotEmpty()) {
+                append("\nOverlapping or repeated allocations (810): ")
+                append(propAreaOverlapContexts.joinToString())
+            }
         },
     )
 }

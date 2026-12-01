@@ -42,7 +42,35 @@ import org.junit.Test
 class MountRepositoryTest {
 
     @Test
-    fun `preload proc inode timestamp is informational`() = runBlocking {
+    fun `historical partition absence detects through report and startup method`() = runBlocking {
+        val report = MountRepository(
+            nativeBridge = FakeMountNativeBridge(snapshot = cleanSnapshot()),
+            preloadResultProvider = {
+                EarlyMountPreloadResult(hasRun = true, mntStringsStatus = "historical_partition_absent").normalize()
+            },
+        ).scan()
+        assertEquals(DetectorStatus.danger(), report.toDetectorStatus())
+        assertEquals(MountMethodOutcome.DANGER, report.methods.single { it.label == "Startup preload" }.outcome)
+        assertTrue(report.dangerFindings.any { it.id == "early_preload_mnt_strings_status" })
+    }
+
+    @Test
+    fun `failed historical TLS observation is not clean startup method`() = runBlocking {
+        val report = MountRepository(
+            nativeBridge = FakeMountNativeBridge(snapshot = cleanSnapshot()),
+            preloadResultProvider = {
+                EarlyMountPreloadResult(hasRun = true, mntStringsStatus = "unavailable_read", mntStringsErrno = 13).normalize()
+            },
+        ).scan()
+        assertEquals(MountMethodOutcome.SUPPORT, report.methods.single { it.label == "Startup preload" }.outcome)
+        assertEquals(DetectorStatus.info(com.eltavine.duckdetector.core.evidence.InfoKind.SUPPORT), report.toDetectorStatus())
+        assertTrue(report.warningFindings.isEmpty())
+        assertTrue(report.dangerFindings.isEmpty())
+    }
+
+
+    @Test
+    fun `preload negative inode timestamp retains original positive`() = runBlocking {
         val report = MountRepository(
             nativeBridge = FakeMountNativeBridge(snapshot = cleanSnapshot()),
             preloadResultProvider = { preloadResult(futileHideDetected = true) },
@@ -51,8 +79,8 @@ class MountRepositoryTest {
         assertEquals(MountStage.READY, report.stage)
         assertTrue(report.earlyPreloadAvailable)
         assertTrue(report.earlyPreloadDetected)
-        assertTrue(report.findings.any { it.id == "early_preload_futile_hide" && it.severity == MountFindingSeverity.INFO })
-        assertTrue(report.dangerFindings.isEmpty())
+        assertTrue(report.findings.any { it.id == "early_preload_futile_hide" && it.severity == MountFindingSeverity.DANGER })
+        assertEquals(DetectorStatus.danger(), report.toDetectorStatus())
     }
 
     @Test

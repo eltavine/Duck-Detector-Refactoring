@@ -212,6 +212,8 @@ for s in .github/scripts/check-*.py; do python3 "$s"; done
 
 未完整配置时，本地 `release` 构建会使用 debug 密钥签名，不能将该产物视为官方发布版本。
 
+对于 fork 仓库，推送 `main` 会运行无需 Secrets 的 `CI`（单元测试、原生构建、lint 等），不会默认使用上游的 Telegram 发布流程。要启用自己的自动发布，请先在仓库 **Settings → Secrets and variables → Actions → Variables** 创建 `ENABLE_TELEGRAM_RELEASE=true`，再在 **Settings → Environments → Telegram** 中配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`。未配置这些凭据时，手动触发或通过版本标签启动的发布流程仍会明确失败，绝不回退为 debug 签名的正式发布包。
+
 # 隐私与限制
 
 - 检测在设备端执行，但项目不声称能够发现所有经过修改的运行环境。
