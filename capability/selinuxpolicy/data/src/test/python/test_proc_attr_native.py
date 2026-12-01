@@ -87,6 +87,7 @@ WriteResult write_current(const char *value) {
     if (mode == "target_eintr") return {0, EINTR, -1};
     if (!strcmp(value, targets[0].context) && (mode == "recognized" ||
         (mode == "unstable" && targets_written <= static_cast<int>(kTargets)))) return {0, EACCES, -1};
+    if (!strcmp(value, "u:object_r:zygisk_file:s0") && mode == "recognized_zygisk") return {0, EACCES, -1};
     return {0, EINVAL, -1};
 }
 }
@@ -117,14 +118,14 @@ static void reset(const char *test) {
     targets_written = malformed_written = stock_written = 0;
 }
 int main() {
-    for (const char *test : {"stock", "carrier_plain", "carrier_secondary", "carrier_all", "recognized", "unstable", "target_open", "target_eperm", "target_eintr",
+    for (const char *test : {"stock", "carrier_plain", "carrier_secondary", "carrier_all", "recognized", "recognized_zygisk", "unstable", "target_open", "target_eperm", "target_eintr",
         "wrong_uid", "wrong_domain", "domain_prefix", "wrong_role", "level_prefix", "empty_categories", "bad_categories", "unreadable", "open_denied", "no_setcurrent", "malformed_success",
         "stock_invalid", "stock_success", "late_control", "success", "short_write", "zero_write",
         "identity_changed", "identity_categories", "identity_removed", "identity_added", "lost_identity", "not_started", "setup_failed", "timeout", "signal", "seccomp",
         "unreaped", "failed_exit", "truncated", "partial"}) {
         reset(test);
         const auto result = collect();
-        const bool complete = mode == "stock" || mode == "carrier_plain" || mode == "carrier_secondary" || mode == "carrier_all" || mode == "recognized" ||
+        const bool complete = mode == "stock" || mode == "carrier_plain" || mode == "carrier_secondary" || mode == "carrier_all" || mode == "recognized" || mode == "recognized_zygisk" ||
             mode == "unstable" || mode == "target_open" || mode == "target_eperm" || mode == "target_eintr";
         assert((result.report.state == State::kComplete) == complete);
         if (complete) assert(result.report.completed_rounds == kRounds && targets_written == static_cast<int>(kRounds * kTargets) &&
@@ -148,10 +149,13 @@ int main() {
         const std::string payload = Java_com_eltavine_duckdetector_capability_selinuxpolicy_data_SelinuxProcAttrCurrentProbe_nativeCollectProcAttr(&env, nullptr);
         assert(payload.starts_with("SCHEMA=1\nRESULT=Controls\t\t") && payload.size() < 32768);
         assert((payload.find("CONTROLS_PASSED") != std::string::npos) == complete);
-        assert((payload.find("CONTEXT_RECOGNIZED") != std::string::npos) == (mode == "recognized"));
+        assert((payload.find("CONTEXT_RECOGNIZED") != std::string::npos) == (mode == "recognized" || mode == "recognized_zygisk"));
         if (mode == "recognized") assert(payload.find("RESULT=KernelSU\tu:r:ksu:s0\tCONTEXT_RECOGNIZED") != std::string::npos);
+        if (mode == "recognized_zygisk") assert(payload.find("RESULT=Zygisk file\tu:object_r:zygisk_file:s0\tCONTEXT_RECOGNIZED") != std::string::npos);
         if (complete) assert(payload.find("RESULT=ADB root\tu:r:adbroot:s0\t") != std::string::npos &&
-            payload.find("RESULT=Xposed file\tu:object_r:xposed_file:s0\t") != std::string::npos);
+            payload.find("RESULT=Xposed file\tu:object_r:xposed_file:s0\t") != std::string::npos &&
+            payload.find("RESULT=Zygisk file\tu:object_r:zygisk_file:s0\t") != std::string::npos &&
+            payload.find("RESULT=YukiZygisk file\tu:object_r:yukizygisk_file:s0\t") != std::string::npos);
         assert(payload.find("RESULT=KernelSU file\tu:object_r:ksu_file:s0\t") != std::string::npos);
         if (!complete) assert(payload.find("NORMAL_EINVAL") == std::string::npos);
     }

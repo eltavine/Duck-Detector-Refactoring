@@ -106,8 +106,10 @@ namespace duckdetector::selinux::proc_attr {
     }
     Result collect() {
         Result result;
-        // At most 33 progress records, including the final state. Retain completed IO on faults.
-        std::array<unsigned char, sizeof(Report) * 40> bytes{};
+        // Each round emits 7 control/step progress records plus kTargets candidate records, followed
+        // by one final state record. Size the buffer from kRounds and kTargets to retain completed IO.
+        constexpr size_t kMaxProgressReports = kRounds * (kTargets + 8) + 2;
+        std::array<unsigned char, sizeof(Report) * kMaxProgressReports> bytes{};
         result.child = common::run_disposable_child(bytes, kDeadlines, [](int fd) { return run_child(fd); });
         if (result.child.report_length >= sizeof(Report)) {
             const auto offset = (result.child.report_length / sizeof(Report) - 1) * sizeof(Report);
