@@ -729,7 +729,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_bridge_state">XposedBridge.disableHooks と XposedBridge.sHookedMethodCallbacks を読み取り、クラスの残留だけでなくブリッジの実際の状態を確認します。</string>
     <string name="detector_copy_detail_method_lsposed_class_resolution">既知の Xposed、libXposed、LSPosed の実行時クラスを、ブートおよびアプリ側のクラスローダーで解決します。</string>
     <string name="detector_copy_detail_method_lsposed_classloader_chain">アプリ側 ClassLoader の親チェーンをたどり、LSPosed/Xposed の注入に似たローダー名やチェーンの深さを検出します。</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">/proc/self/mem 経由で読み取り可能な Dalvik ヒープ領域をサンプリングし、LSPosed と Xposed のキーワード残留を調べます。</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">読み取り可能な Dalvik ヒープ領域をサンプリングし、LSPosed と Xposed のキーワード残留を調べます。</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">直接的な実行時シグナルは、クラス、スタックトレース、Binder ブリッジ、ネイティブトレースに由来します。パッケージだけのシグナルは弱い残留物です。</string>
     <string name="detector_copy_detail_method_lsposed_exception_handler">既定の未処理例外ハンドラーのクラスが、Xposed または LSPosed の実行時コードを指しているか確認します。</string>
     <string name="detector_copy_detail_method_lsposed_manager_packages">LSPosed、LSPatch、EdXposed、Xposed インストーラー、TaiChi、VirtualXposed、および一般的なモジュールマネージャーのパッケージを確認します。</string>

@@ -34,6 +34,7 @@
             ":core:evidence",
             ":core:native",
             ":core:platform",
+            ":core:scan",
             ":core:detector",
             ":capability:*:domain",
             ":capability:*:data"
@@ -158,7 +159,8 @@
       "ui": false,
       "allowed_project_dependencies": [
         ":core:evidence",
-        ":core:report"
+        ":core:report",
+        ":core:scan"
       ]
     },
     ":core:evidence": {

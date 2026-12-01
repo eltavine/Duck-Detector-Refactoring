@@ -24,6 +24,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
+#include "common/pipe_memory_reader.h"
 #include <set>
 #include <string>
 #include <unistd.h>
@@ -143,10 +144,10 @@ namespace duckdetector::lsposed {
         }
 
         bool scan_sample_window(
-                const int mem_fd,
+                duckdetector::common::PipeMemoryReader& reader,
                 const Region &region,
                 const std::uintptr_t offset,
-                std::vector<char> &buffer
+                std::vector<char> &buffer, bool& complete
         ) {
             const std::uintptr_t absolute = region.start + offset;
             const std::size_t remaining = static_cast<std::size_t>(region.end - absolute);
@@ -155,17 +156,15 @@ namespace duckdetector::lsposed {
                 return false;
             }
 
-            const ssize_t bytes_read = ::pread(mem_fd, buffer.data(), window,
-                                               static_cast<off_t>(absolute));
-            if (bytes_read <= 0) {
-                return false;
-            }
-            return buffer_contains_keyword(buffer.data(), static_cast<std::size_t>(bytes_read));
+            const auto bytes_read = reader.read_prefix(
+                    absolute, window, reinterpret_cast<std::uint8_t*>(buffer.data()));
+            if (bytes_read != window) complete = false;
+            return buffer_contains_keyword(buffer.data(), bytes_read);
         }
 
         bool region_contains_keyword(
-                const int mem_fd,
-                const Region &region
+                duckdetector::common::PipeMemoryReader& reader,
+                const Region &region, bool& complete
         ) {
             const std::size_t region_size = static_cast<std::size_t>(region.end - region.start);
             if (region_size == 0U) {
@@ -184,7 +183,7 @@ namespace duckdetector::lsposed {
                 if (!visited_offsets.insert(sample_offset).second) {
                     continue;
                 }
-                if (scan_sample_window(mem_fd, region, sample_offset, buffer)) {
+                if (scan_sample_window(reader, region, sample_offset, buffer, complete)) {
                     return true;
                 }
             }
@@ -198,14 +197,14 @@ namespace duckdetector::lsposed {
         const std::vector<Region> regions = collect_candidate_regions();
         result.scanned_count = static_cast<int>(regions.size());
 
-        const int mem_fd = ::open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
-        if (mem_fd < 0) {
+        duckdetector::common::PipeMemoryReader reader;
+        if (!reader.available() || regions.empty()) {
             result.available = false;
             return result;
         }
 
         for (const Region &region: regions) {
-            if (!region_contains_keyword(mem_fd, region)) {
+            if (!region_contains_keyword(reader, region, result.available)) {
                 continue;
             }
             ++result.hit_count;
@@ -219,7 +218,6 @@ namespace duckdetector::lsposed {
             );
         }
 
-        ::close(mem_fd);
         return result;
     }
 

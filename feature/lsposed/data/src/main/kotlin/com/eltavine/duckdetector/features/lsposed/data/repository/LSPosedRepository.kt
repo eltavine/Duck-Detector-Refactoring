@@ -21,6 +21,7 @@ import android.content.Context
 import android.os.SystemClock
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedHelperProbeManager
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
+import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeBridge
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeTrace
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacySystemServerProbe
@@ -87,7 +88,7 @@ class LSPosedRepository(
         val hookCallbackResult = hookCallbackProbe.run()
         val binderResult = binderProbe.run()
         val serverObservation = LegacySystemServerProbe.run(appContext)
-        val timingObservation = LegacyBinderTimingProbe.run()
+        val timingObservation = ScanExecutionGate.exclusivePhase { LegacyBinderTimingProbe.run() }
         val zygotePermissionResult = zygotePermissionProbe.run(appContext, isolatedProbeManager.collectProcessGroups())
         val runtimeArtifactResult = runtimeArtifactProbe.run(appContext.packageName)
         val logcatResult = logcatProbe.run()

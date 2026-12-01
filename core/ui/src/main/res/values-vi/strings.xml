@@ -729,7 +729,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_bridge_state">Đọc XposedBridge.disableHooks và XposedBridge.sHookedMethodCallbacks để xác nhận trạng thái bridge thực tế, không chỉ dấu vết class.</string>
     <string name="detector_copy_detail_method_lsposed_class_resolution">Phân giải các lớp runtime Xposed, libXposed và LSPosed đã biết qua class loader boot và phía ứng dụng.</string>
     <string name="detector_copy_detail_method_lsposed_classloader_chain">Duyệt chuỗi ClassLoader cha phía ứng dụng và đánh dấu tên loader hoặc độ sâu chuỗi giống việc inject LSPosed/Xposed.</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">Lấy mẫu các vùng Dalvik heap có thể đọc qua /proc/self/mem để tìm dấu vết từ khóa LSPosed và Xposed.</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">Lấy mẫu các vùng Dalvik heap có thể đọc để tìm dấu vết từ khóa LSPosed và Xposed.</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">Tín hiệu runtime trực tiếp đến từ class, stack trace, cầu nối Binder và native trace; tín hiệu chỉ từ gói ứng dụng là dấu vết yếu hơn.</string>
     <string name="detector_copy_detail_method_lsposed_exception_handler">Kiểm tra xem lớp xử lý ngoại lệ chưa bắt mặc định có trỏ đến mã runtime Xposed hoặc LSPosed hay không.</string>
     <string name="detector_copy_detail_method_lsposed_manager_packages">Kiểm tra các gói LSPosed, LSPatch, EdXposed, Xposed installer, TaiChi, VirtualXposed và trình quản lý mô-đun phổ biến.</string>

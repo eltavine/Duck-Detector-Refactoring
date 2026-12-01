@@ -37,5 +37,6 @@ kotlin {
 dependencies {
     api(project(":core:evidence"))
     api(project(":core:report"))
+    implementation(project(":core:scan"))
     api(libs.kotlinx.coroutines.core)
 }

@@ -737,7 +737,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_bridge_state">تقرأ XposedBridge.disableHooks وXposedBridge.sHookedMethodCallbacks لتأكيد حالة الجسر الفعلية، لا مجرد بقايا الفئات.</string>
     <string name="detector_copy_detail_method_lsposed_class_resolution">تحاول حل فئات وقت تشغيل Xposed وlibXposed وLSPosed المعروفة عبر محمّلات فئات الإقلاع والتطبيق.</string>
     <string name="detector_copy_detail_method_lsposed_classloader_chain">تجتاز سلاسل الآباء لـ ClassLoader التي تستخدمها التطبيقات وتحدد أسماء المحملات أو عمق السلسلة المشابهة لحقن LSPosed/Xposed.</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">تأخذ عينات من مناطق كومة Dalvik القابلة للقراءة عبر /proc/self/mem للبحث عن بقايا كلمات LSPosed وXposed.</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">تأخذ عينات من مناطق كومة Dalvik القابلة للقراءة للبحث عن بقايا كلمات LSPosed وXposed.</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">تأتي إشارات وقت التشغيل المباشرة من الفئات ومكدسات الاستدعاء وجسور Binder والتتبعات الأصلية؛ أما إشارات الحزم وحدها فهي بقايا أضعف.</string>
     <string name="detector_copy_detail_method_lsposed_exception_handler">يتحقق مما إذا كان صنف معالج الاستثناءات غير المعالجة الافتراضي يشير إلى شيفرة وقت تشغيل Xposed أو LSPosed.</string>
     <string name="detector_copy_detail_method_lsposed_manager_packages">يتحقق من حزم LSPosed وLSPatch وEdXposed ومثبت Xposed وTaiChi وVirtualXposed وحزم مديري الوحدات الشائعة.</string>

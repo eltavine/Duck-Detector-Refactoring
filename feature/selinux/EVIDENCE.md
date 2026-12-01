@@ -407,3 +407,7 @@ and candidate errors, child outcome and preload capture age on each stock/modifi
 ## Known gaps
 
 - The policy notes pick their severity by matching the note text; see docs/architecture/follow-ups.md.
+
+### Ordinary detector process domain
+
+NativeTest checker.cpp AntiDebug checks that /proc/self/attr/current starts with u:r:untrusted_app. AOSP system/sepolicy/private/seapp_contexts has target-SDK-specific untrusted_app domains for ordinary installed apps, but also legitimate platform, privileged, isolated and instant-app domains. Apply the original prefix predicate to the standalone ordinary detector APK; do not impose it on arbitrary SDK hosts. Unexpected ordinary-app domains are strong diagnostic anomalies independent of the observed enforcing mode, not proof of a particular root framework. Failed context reads remain unavailable, and a labelled context alone does not prove enforcement.

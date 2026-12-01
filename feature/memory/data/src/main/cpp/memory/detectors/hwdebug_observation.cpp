@@ -16,6 +16,7 @@
  */
 
 #include "memory/detectors/hwdebug_observation.h"
+#include "memory/detectors/hwdebug_result.h"
 #include "common/disposable_child.h"
 #include <cerrno>
 #include <chrono>
@@ -41,19 +42,11 @@ std::vector<Finding> report(const char* label, std::string detail, FindingSeveri
     return {{"LINKER", "HWDEBUG", label, std::move(detail), severity, false, {}, coverage}};
 }
 #if defined(__aarch64__)
-struct Sample {
-    int error = 0;
-    int break_count = 0;
-    int watch_count = 0;
-    int active = 0;
-    int configured = 0;
-    int set_break_error = 0;
-    int set_watch_error = 0;
-    int active_set_attempted = 0;
-};
+using hwdebug::Sample;
+
 
 // Only examine the regsets of our disposable child. Do not attach to the app,
-// another process, or change hardware registers. Kernel UAPI exposes 16 slots.
+// another process, or change its hardware registers. Kernel UAPI exposes 16 slots.
 int inspect_regset(pid_t pid, int type, int& count, Sample& result) {
     user_hwdebug_state state{};
     iovec vec{&state, sizeof(state)};
@@ -73,7 +66,7 @@ int inspect_regset(pid_t pid, int type, int& count, Sample& result) {
 // NativeTest set_hw_breakpoint() actively tests whether the disposable
 // traced child accepts disabled HW breakpoint/watchpoint register slots.
 // The parent process and its registers are never modified.
-int test_setregset(pid_t pid, int type, Sample& result) {
+int test_setregset(pid_t pid, int type, Sample& result, int& post_error) {
     user_hwdebug_state state{};
     iovec vec{&state, sizeof(state)};
     if (ptrace(PTRACE_GETREGSET, pid, reinterpret_cast<void*>(static_cast<uintptr_t>(type)), &vec) < 0)
@@ -86,14 +79,21 @@ int test_setregset(pid_t pid, int type, Sample& result) {
     for (unsigned i = 0; i < count; ++i) {
         state.dbg_regs[i].addr = UINT64_C(0x400000) + i * 8;
         // arch_hw_breakpoint_ctrl: len=1, type=0/1, privilege=2, enabled=0
-        state.dbg_regs[i].ctrl = (1u << 19) |
-            (static_cast<uint32_t>(type == NT_ARM_HW_WATCH) << 27) | (2u << 29);
+        // ACK arch/arm64/include/asm/hw_breakpoint.h encode_ctrl_reg:
+        // len[12:5], type[4:3], privilege[2:1], enabled[0].
+        state.dbg_regs[i].ctrl = hwdebug::disabled_control(type == NT_ARM_HW_WATCH);
     }
     vec.iov_len = head + count * sizeof(state.dbg_regs[0]);
     ++result.active_set_attempted;
-    if (ptrace(PTRACE_SETREGSET, pid, reinterpret_cast<void*>(static_cast<uintptr_t>(type)), &vec) < 0)
-        return errno;
-    return 0;
+    const int set_error = ptrace(PTRACE_SETREGSET, pid,
+        reinterpret_cast<void*>(static_cast<uintptr_t>(type)), &vec) < 0 ? errno : 0;
+    // NativeTest reads back the regset after SETREGSET. Nonzero values after
+    // our own writes are not evidence of pre-existing breakpoints.
+    Sample post{};
+    int post_count = 0;
+    post_error = inspect_regset(pid, type, post_count, post);
+    result.post_configured += post.configured;
+    return set_error;
 }
 
 int collect(int fd) {
@@ -115,12 +115,13 @@ int collect(int fd) {
         if (waited != child) result.error = errno ? errno : ECHILD;
         else if (!WIFSTOPPED(status) || WSTOPSIG(status) != SIGSTOP) result.error = EACCES;
         else {
-            result.error = inspect_regset(child, NT_ARM_HW_BREAK, result.break_count, result);
-            if (!result.error) result.error = inspect_regset(child, NT_ARM_HW_WATCH, result.watch_count, result);
-            if (!result.error) {
-                result.set_break_error = test_setregset(child, NT_ARM_HW_BREAK, result);
-                result.set_watch_error = test_setregset(child, NT_ARM_HW_WATCH, result);
-            }
+            result.get_break_error = inspect_regset(child, NT_ARM_HW_BREAK, result.break_count, result);
+            result.get_watch_error = inspect_regset(child, NT_ARM_HW_WATCH, result.watch_count, result);
+            // Independent arms: a denied or unsupported regset does not skip the other.
+            if (!result.get_break_error)
+                result.set_break_error = test_setregset(child, NT_ARM_HW_BREAK, result, result.post_break_error);
+            if (!result.get_watch_error)
+                result.set_watch_error = test_setregset(child, NT_ARM_HW_WATCH, result, result.post_watch_error);
         }
         if (waited != child || WIFSTOPPED(status)) {
             kill(child, SIGKILL);
@@ -139,24 +140,34 @@ std::vector<Finding> inspect_child_hwdebug(HardwareDebugVerification* status) {
     Sample sample{};
     auto bytes = std::span(reinterpret_cast<unsigned char*>(&sample), sizeof(sample));
     const auto end = common::run_disposable_child(bytes, {std::chrono::milliseconds(500), std::chrono::milliseconds(250)}, [](int fd) { return collect(fd); });
-    if (end.end != common::ChildEnd::kExited || end.exit_status || end.report_length != sizeof(sample) || sample.error) {
+    const auto outcome = hwdebug::classify(sample, end.report_length == sizeof(sample),
+        end.end == common::ChildEnd::kExited && end.exit_status == 0);
+    if (outcome == hwdebug::Outcome::kUnavailable) {
         return report("Child hardware debug unavailable", "ARM64 child regset observation did not complete; errno=" + std::to_string(sample.error) +
             ", child state=" + std::to_string(static_cast<int>(end.end)), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
-    if (sample.break_count == 0 && sample.watch_count == 0) return report("Child hardware debug unavailable", "No ARM64 debug resources reported.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
-    const bool original_positive = sample.configured || sample.set_break_error == ENOSPC ||
-        sample.set_watch_error == ENOSPC;
     const std::string detail = "Breakpoints=" + std::to_string(sample.break_count) + "; watchpoints=" + std::to_string(sample.watch_count) +
         "; enabled=" + std::to_string(sample.active) + "; configured=" + std::to_string(sample.configured) +
         "; active SETREGSET attempts=" + std::to_string(sample.active_set_attempted) +
         "; break errno=" + std::to_string(sample.set_break_error) +
         "; watch errno=" + std::to_string(sample.set_watch_error) +
+        "; initial GET errno=" + std::to_string(sample.get_break_error) + "/" + std::to_string(sample.get_watch_error) +
+        "; post GET errno=" + std::to_string(sample.post_break_error) + "/" + std::to_string(sample.post_watch_error) +
+        "; post configured=" + std::to_string(sample.post_configured) +
+        "; child errno=" + std::to_string(sample.error) +
         ". All writes target a disposable traced child only.";
-    if (original_positive) {
+    if (outcome == hwdebug::Outcome::kAnomaly) {
         if (status) *status = HardwareDebugVerification::kAnomaly;
         return report("NativeTest hardware breakpoint anomaly", detail, FindingSeverity::kHigh);
     }
-    if (sample.set_break_error || sample.set_watch_error || sample.active_set_attempted != 2) {
+    if (outcome == hwdebug::Outcome::kInitialUnavailable) {
+        return report("Child hardware debug unavailable", detail, FindingSeverity::kLow, FindingCoverage::kIncomplete);
+    }
+    if (outcome == hwdebug::Outcome::kNotApplicable) {
+        if (status) *status = HardwareDebugVerification::kNotApplicable;
+        return report("Child hardware debug unsupported regsets", detail, FindingSeverity::kLow, FindingCoverage::kNotApplicable);
+    }
+    if (outcome == hwdebug::Outcome::kSetUnavailable) {
         return report("Child hardware SETREGSET unavailable", detail, FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     if (status) *status = HardwareDebugVerification::kMatched;

@@ -94,3 +94,13 @@ target_link_libraries(duckdetector PRIVATE
     log
     mediandk
 )
+
+
+# Independent build-time text baseline, analogous to NativeTest's checksum
+# injection. Seal the final linked image for every ABI/configuration.
+find_program(DUCKDETECTOR_HOST_PYTHON NAMES python3 python REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+set(text_checksum_script "${CMAKE_CURRENT_SOURCE_DIR}/patch_text_checksum.py")
+set_property(TARGET duckdetector APPEND PROPERTY LINK_DEPENDS "${text_checksum_script}")
+add_custom_command(TARGET duckdetector POST_BUILD
+    COMMAND "${DUCKDETECTOR_HOST_PYTHON}" "${text_checksum_script}" "$<TARGET_FILE:duckdetector>"
+    VERBATIM)

@@ -193,7 +193,7 @@ internal fun LSPosedRepository.buildMethods(
                 nativeSnapshot.heapAvailable -> LSPosedMethodOutcome.CLEAN
                 else -> LSPosedMethodOutcome.SUPPORT
             },
-            detail = "Samples readable Dalvik heap regions through /proc/self/mem for LSPosed and Xposed keyword residuals.",
+            detail = "Samples readable Dalvik heap regions for LSPosed and Xposed keyword residuals.",
         ),
         LSPosedMethodResult(
             method = LSPosedMethod.NATIVE_LIBRARY,

@@ -56,6 +56,14 @@ class SelinuxRepository(
         SelinuxContextValidityCarrierManager(context?.applicationContext),
 ) : DetectorScanner<SelinuxReport> {
 
+    // The standalone APK runs as a regular installed app, unlike arbitrary SDK hosts.
+    private val expectUntrustedApp = context?.let {
+        it.packageName == "com.eltavine.duckdetector" &&
+            it.applicationInfo.uid == android.os.Process.myUid() &&
+            it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0 &&
+            (Build.VERSION.SDK_INT < 26 || !it.packageManager.isInstantApp)
+    } == true
+
     private val hideTimingProbe = SelinuxHideTimingNativeBridge()
 
     override suspend fun scan(): SelinuxReport = withContext(Dispatchers.IO) {
@@ -102,7 +110,7 @@ class SelinuxRepository(
         val getenforceResult = checkViaGetenforce()
         methods += getenforceResult
 
-        val procAttrResult = checkViaProcAttr()
+        val procAttrResult = checkViaProcAttr(expectUntrustedApp)
         methods += procAttrResult
         // Independent ordinary-app write timing channel, NOT the dedicated
         // app_zygote attr/current oracle. It never requires root privileges.

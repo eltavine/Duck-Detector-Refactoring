@@ -51,7 +51,7 @@ internal val detectorCopyMethodDetailResources = mapOf(
     "Reports returned statx mount-ID and mount-root fields. Missing fields or syscall errors limit coverage; non-atomic differences do not establish tampering." to R.string.detector_copy_detail_method_mount_statx,
     "Resolve known Xposed, libXposed, and LSPosed runtime classes through boot and app-facing class loaders." to R.string.detector_copy_detail_method_lsposed_class_resolution,
     "Runtime mount table scan for Magisk paths, writable system partitions, overlays, loop devices, and observed source paths." to R.string.detector_copy_detail_method_mount_runtime_table,
-    "Samples readable Dalvik heap regions through /proc/self/mem for LSPosed and Xposed keyword residuals." to R.string.detector_copy_detail_method_lsposed_dalvik_heap,
+    "Samples readable Dalvik heap regions for LSPosed and Xposed keyword residuals." to R.string.detector_copy_detail_method_lsposed_dalvik_heap,
     "Scans /data/local/tmp for temp root exploit artifacts (ksud, temp_su, ksu-helper, ksu-payload, libcve43499root.so). Files matching the CVE-2026-43499 tooling show it was staged on this device; they do not show whether an escalation succeeded or is still active. Paths this process cannot stat leave the check unavailable." to R.string.detector_copy_detail_method_nativeroot_temp_root_artifacts,
     "Scans /proc/self/maps for LSPosed, XposedBridge, libXposed, LSPlant, EdXposed, and LSPatch runtime mappings." to R.string.detector_copy_detail_method_lsposed_proc_maps,
     "Scans installed app manifest meta-data such as xposedmodule, xposedminversion, and xposedscope." to R.string.detector_copy_detail_method_lsposed_module_metadata,

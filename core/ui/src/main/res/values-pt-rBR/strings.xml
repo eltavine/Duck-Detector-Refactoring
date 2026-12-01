@@ -624,7 +624,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_exception_handler">Verifica se a classe do manipulador padrão de exceções não capturadas aponta de volta para código de runtime do Xposed ou LSPosed.</string>
     <string name="detector_copy_detail_method_lsposed_binder_services">Sonda os serviços Binder de activity e serial em busca de comportamento de transação e descritores da bridge do LSPosed.</string>
     <string name="detector_copy_detail_method_lsposed_proc_maps">Examina /proc/self/maps em busca de mapeamentos de runtime do LSPosed, XposedBridge, libXposed, LSPlant, EdXposed e LSPatch.</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">Amostra regiões legíveis do heap do Dalvik através de /proc/self/mem em busca de resíduos de palavras-chave do LSPosed e Xposed.</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">Amostra regiões legíveis do heap do Dalvik em busca de resíduos de palavras-chave do LSPosed e Xposed.</string>
     <string name="detector_copy_detail_method_lsposed_native_probes">Sondas de maps e heap apoiadas em JNI para evidências de runtime específicas do LSPosed.</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">Sinais diretos de runtime vêm de classes, stack traces, bridges Binder e rastros nativos; sinais apenas de pacote são resíduos mais fracos.</string>
     <string name="detector_copy_detail_method_mount_early_launcher">Um launcher NativeActivity transparente executa verificações iniciais de namespace e mount antes de a MainActivity iniciar.</string>

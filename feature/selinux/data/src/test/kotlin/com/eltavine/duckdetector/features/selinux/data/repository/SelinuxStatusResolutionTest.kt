@@ -92,6 +92,18 @@ class SelinuxStatusResolutionTest {
         }
     }
 
+    @Test
+    fun `original ordinary app context predicate does not misclassify SDK hosts`() {
+        for (domain in listOf("magisk", "platform_app", "isolated_app", "runas_app")) {
+            val context = "u:r:$domain:s0"
+            assertEquals(false, classifyProcAttrContext(context, expectUntrustedApp = true).isSecure)
+            assertNull(classifyProcAttrContext(context).isSecure)
+        }
+        for (domain in listOf("untrusted_app", "untrusted_app_25", "untrusted_app_34")) {
+            assertNull(classifyProcAttrContext("u:r:$domain:s0", expectUntrustedApp = true).isSecure)
+        }
+    }
+
     private fun filesystem(status: String) = result("filesystem", status)
 
     private fun result(method: String, status: String, permissionDenied: Boolean = false) =

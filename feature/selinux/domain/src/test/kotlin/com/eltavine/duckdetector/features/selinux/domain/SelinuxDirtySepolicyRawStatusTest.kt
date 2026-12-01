@@ -44,6 +44,18 @@ class SelinuxDirtySepolicyRawStatusTest {
         assertEquals(DetectorStatus.allClear(), report(null).toDetectorStatus())
     }
 
+    @Test
+    fun `unexpected process context is danger independent of enforcement visibility`() {
+        val result = report(null).copy(methods = listOf(SelinuxCheckResult(
+            method = "proc/self/attr",
+            status = "Unexpected context",
+            isSecure = false,
+            permissionDenied = false,
+        )))
+        assertEquals(DetectorStatus.danger(), result.toDetectorStatus())
+        assertEquals(DetectorStatus.danger(), result.copy(mode = SelinuxMode.UNKNOWN).toDetectorStatus())
+    }
+
     private fun report(secure: Boolean?, danger: Boolean = false) = SelinuxReport(
         stage = SelinuxStage.READY,
         mode = SelinuxMode.ENFORCING,

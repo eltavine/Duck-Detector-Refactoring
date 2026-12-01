@@ -724,7 +724,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_bridge_state">Зчитує XposedBridge.disableHooks і XposedBridge.sHookedMethodCallbacks, щоб підтвердити реальний стан мосту, а не лише залишки класів.</string>
     <string name="detector_copy_detail_method_lsposed_class_resolution">Шукає відомі класи часу виконання Xposed, libXposed і LSPosed через завантажувачі класів завантаження та програми.</string>
     <string name="detector_copy_detail_method_lsposed_classloader_chain">Проходить ланцюжками батьківських ClassLoader програми та позначає назви завантажувачів або глибину ланцюга, схожі на ін’єкцію LSPosed/Xposed.</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">Вибірково читає доступні області купи Dalvik через /proc/self/mem для пошуку залишків ключових слів LSPosed і Xposed.</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">Вибірково читає доступні області купи Dalvik для пошуку залишків ключових слів LSPosed і Xposed.</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">Прямі сигнали часу виконання походять із класів, трас стеку, мостів Binder і нативних трас; сигнали лише з пакетів є слабшими залишками.</string>
     <string name="detector_copy_detail_method_lsposed_exception_handler">Перевіряє, чи вказує клас стандартного обробника неперехоплених винятків на код часу виконання Xposed або LSPosed.</string>
     <string name="detector_copy_detail_method_lsposed_manager_packages">Перевіряє пакети LSPosed, LSPatch, EdXposed, Xposed installer, TaiChi, VirtualXposed і поширених менеджерів модулів.</string>
