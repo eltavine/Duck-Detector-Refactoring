@@ -30,6 +30,7 @@ dependencies {
     api(project(":core:detector"))
     api(project(":core:native"))
     implementation(project(":core:platform"))
+    implementation(project(":core:scan"))
     api(project(":feature:nativeroot:domain"))
     implementation(libs.hiddenapibypass)
     api(libs.kotlinx.coroutines.android)

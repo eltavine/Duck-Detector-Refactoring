@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObserv
 import android.content.Context
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.detector.DetectorScanner
+import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 import com.eltavine.duckdetector.features.nativeroot.data.native.KernelSuSyscallTimingNativeBridge
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeBridge
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeFinding
@@ -72,7 +73,7 @@ class NativeRootRepository(
 
     override suspend fun scan(): NativeRootReport = withContext(Dispatchers.IO) {
         try {
-            scanInternal()
+            ScanExecutionGate.shared { scanInternal() }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (throwable: Throwable) {
@@ -83,10 +84,7 @@ class NativeRootRepository(
 
     internal suspend fun scanInternal(): NativeRootReport {
         val scanStartedAt = SystemClock.elapsedRealtime()
-        val snapshot = nativeBridge.collectSnapshot()
-        val nativeFindings = snapshot.findings.mapIndexed { index, finding ->
-            finding.toDomainFinding(index)
-        }
+        val snapshot = nativeBridge.collectBaseSnapshot()
         val ptyBinder = PtyBinderObservation.run(appContext)
         val shellTmpResult = shellTmpMetadataProbe.run()
         val rootProcessResult = rootProcessAuditProbe.run()
@@ -101,6 +99,12 @@ class NativeRootRepository(
         val srcuTiming = srcuTimingProbe.collect()
         val kernelSuSyscallTiming = kernelSuSyscallTimingBridge.collect()
         val kernelSuTiming = kernelSuTimingProbe.collect()
+        // Drain participating scans before the short procfs experiment. Run before
+        // the asynchronous MIME stimulus; neither phase changes the legacy cutoff.
+        val sulistFinding = nativeBridge.collectSulistFinding()
+        val nativeFindings = (snapshot.findings + sulistFinding).mapIndexed { index, finding ->
+            finding.toDomainFinding(index)
+        }
         val throneHuntRoundResult = throneHuntRound.run(scanStartedAt)
         val throneHuntResult = throneHuntProbe.run(throneHuntRoundResult)
         val findings =

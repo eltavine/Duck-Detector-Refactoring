@@ -27,6 +27,7 @@
 
 #include "nativeroot/common/codec.h"
 #include "nativeroot/snapshot_builder.h"
+#include "nativeroot/probes/sulist_atime_probe.h"
 
 namespace {
 
@@ -47,6 +48,16 @@ Java_com_eltavine_duckdetector_features_nativeroot_data_native_NativeRootNativeB
                     duckdetector::nativeroot::collect_snapshot()
             )
     );
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_eltavine_duckdetector_features_nativeroot_data_native_NativeRootNativeBridge_nativeCollectSulist(
+        JNIEnv *env, jobject) {
+    using namespace duckdetector::nativeroot;
+    Snapshot snapshot;
+    snapshot.available = true;
+    snapshot.findings = run_sulist_atime_observation().findings;
+    return to_jstring(env, encode_snapshot(snapshot));
 }
 
 extern "C" JNIEXPORT jintArray JNICALL

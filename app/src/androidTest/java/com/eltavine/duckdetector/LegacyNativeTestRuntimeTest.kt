@@ -144,7 +144,7 @@ class LegacyNativeTestRuntimeTest {
         }
     }
 
-    @Test fun sulistReportsExplicitState() {
+    @Test fun sulistReportsExplicitState() = runBlocking {
         context()
         val snapshot = NativeRootNativeBridge().collectSnapshot()
         val findings = snapshot.findings

@@ -20,16 +20,51 @@ package com.eltavine.duckdetector.features.nativeroot.data.native
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
+import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 
 class NativeRootNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
 ) {
 
-    fun collectSnapshot(): NativeRootNativeSnapshot = collector.collect(
+    // The repository schedules the phases separately; standalone callers use the same gate.
+    suspend fun collectSnapshot(): NativeRootNativeSnapshot = ScanExecutionGate.shared {
+        val base = collectBaseSnapshot()
+        base.copy(findings = base.findings + collectSulistFinding())
+    }
+
+    internal fun collectBaseSnapshot(): NativeRootNativeSnapshot = collector.collect(
         readPayload = ::nativeCollectSnapshot,
         parse = ::parse,
         unavailable = { status -> NativeRootNativeSnapshot(collection = status) },
     )
+
+    internal suspend fun collectSulistFinding(): NativeRootNativeFinding = ScanExecutionGate.exclusivePhase {
+        collectSulistFindingInternal()
+    }
+
+    private fun collectSulistFindingInternal(): NativeRootNativeFinding = collector.collect(
+        readPayload = ::nativeCollectSulist,
+        parse = ::parseSulistFinding,
+        unavailable = { status ->
+            NativeRootNativeFinding(
+                "SYSCALL", "INFO", SULIST_LABEL, "Unavailable",
+                status.explain("Procfs child atime collection failed"),
+            )
+        },
+    )
+
+    internal fun parseSulistFinding(raw: String): NativeRootNativeFinding {
+        val snapshot = parse(raw)
+        require(snapshot.available && snapshot.findings.size == 1)
+        return snapshot.findings.single().also {
+            require(it.group == "SYSCALL" && it.label == SULIST_LABEL)
+            require(when (it.value) {
+                "Elevated difference" -> it.severity == "DANGER"
+                "Below threshold", "Unavailable" -> it.severity == "INFO"
+                else -> false
+            })
+        }
+    }
 
     internal fun parse(raw: String): NativeRootNativeSnapshot {
         if (raw.isBlank()) {
@@ -159,4 +194,9 @@ class NativeRootNativeBridge(
     private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)
 
     private external fun nativeCollectSnapshot(): String
+    private external fun nativeCollectSulist(): String
+
+    private companion object {
+        const val SULIST_LABEL = "Procfs child atime observation"
+    }
 }
