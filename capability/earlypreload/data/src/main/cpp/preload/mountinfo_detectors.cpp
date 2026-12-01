@@ -145,10 +145,31 @@ namespace duckdetector::preload {
     }  // namespace
 
     bool detect_mount_id_loophole(EarlyMountPreloadResult &result) {
-        const auto observations = common::observe_mount_id_discontinuities(parse_mountinfo());
+        const auto mounts = parse_mountinfo();
+        const auto observations = common::observe_mount_id_discontinuities(mounts);
         result.mountIdGapDetected = !observations.empty();
         for (const auto &observation: observations) {
             result.findings.push_back("MOUNT_ID_GAP|" + observation.detail() + "|INFO");
+        }
+        // The native historical mntent is captured before getmntent overwrites
+        // Bionic TLS. Do not substitute a later live mount for NativeTest bit8.
+        const bool historical =
+            result.mntStringsStatus == "present_in_current_mounts" ||
+            result.mntStringsStatus == "hidden_suspicious_record" ||
+            result.mntStringsStatus == "suspicious_record" ||
+            result.mntStringsStatus == "historical_partition_absent" ||
+            result.mntStringsStatus == "historical_other_record" ||
+            result.mntStringsStatus == "unavailable_mountinfo";
+        const auto original = common::observe_nativetest_mount_id_paths(
+            mounts, historical ? std::string_view(result.mntStringsTarget)
+                                          : std::string_view{});
+        if (original.legacyBits != 0) {
+            result.mountIdGapDetected = true;
+            for (const auto &detail: original.explanations) {
+                result.findings.push_back(
+                    "MOUNT_ID_GAP|" + detail +
+                    ". Historical bit condition only: mount IDs may be reused or skipped.|INFO");
+            }
         }
         return result.mountIdGapDetected;
     }

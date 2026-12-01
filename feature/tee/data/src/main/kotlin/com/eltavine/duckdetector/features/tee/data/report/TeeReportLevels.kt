@@ -68,6 +68,8 @@ internal fun bootSignalLevel(artifacts: TeeScanArtifacts): TeeSignalLevel {
     val root = artifacts.snapshot.rootOfTrust
     return when {
         artifacts.bootConsistency.hasHardAnomaly -> TeeSignalLevel.FAIL
+        artifacts.isolatedVbmeta.state == IsolatedVbmetaState.MISMATCH -> TeeSignalLevel.WARN
+        artifacts.isolatedVbmeta.state == IsolatedVbmetaState.UNAVAILABLE -> TeeSignalLevel.INFO
         root == null -> TeeSignalLevel.INFO
         !artifacts.bootConsistency.runtimePropsAvailable -> TeeSignalLevel.INFO
         artifacts.bootConsistency.runtimeComparisonPerformed -> TeeSignalLevel.PASS

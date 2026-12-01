@@ -53,4 +53,19 @@ class MemoryReportStatusTest {
             readyWith(MemoryFindingSeverity.MEDIUM).toDetectorStatus().severity,
         )
     }
+
+    @Test
+    fun `incomplete method prevents all clear but preserves positive findings`() {
+        val report = MemoryReport.loading().copy(
+            stage = MemoryStage.READY,
+            nativeAvailable = true,
+            methods = listOf(MemoryMethodResult(MemoryMethod.LOADER_VISIBILITY,
+                "Optional observation unavailable", MemoryMethodOutcome.SUPPORT, "Partial")),
+        )
+        assertEquals(com.eltavine.duckdetector.core.evidence.DetectorStatus.info(
+            com.eltavine.duckdetector.core.evidence.InfoKind.SUPPORT), report.toDetectorStatus())
+        val withEvidence = report.copy(findings = readyWith(MemoryFindingSeverity.MEDIUM).findings)
+        assertEquals(DetectionSeverity.WARNING, withEvidence.toDetectorStatus().severity)
+    }
+
 }

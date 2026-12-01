@@ -47,7 +47,12 @@ internal fun buildImpactItems(report: NativeRootReport): List<NativeRootImpactIt
             if (report.hasDangerFindings) {
                 add(
                     NativeRootImpactItemModel(
-                        text = "Direct native hits are stronger than plain package or property signals because they come from syscall behavior, runtime processes, cgroup visibility mismatches, or corroborated runtime residue paths.",
+                        text = if (report.findings.none { it.severity ==
+                                com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity.DANGER } &&
+                            (report.kernelSuSyscallTiming.detected ||
+                                report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN)) {
+                            "Either the prctl timing pattern or the faccessat/fchownat rank comparison is positive. Both remain separate observations; timing alone does not prove KernelSU identity."
+                        } else "Direct native hits are stronger than plain package or property signals because they come from syscall behavior, runtime processes, cgroup visibility mismatches, or corroborated runtime residue paths.",
                         status = DetectorStatus.danger(),
                     ),
                 )
@@ -77,7 +82,7 @@ internal fun buildImpactItems(report: NativeRootReport): List<NativeRootImpactIt
                 add(
                     if (report.hasReducedCoverage()) {
                         NativeRootImpactItemModel(
-                            text = "No native root indicator surfaced from available probes, but one or more support-only evidence paths were unavailable or scoped.",
+                            text = "No native root indicator surfaced from available probes, but one or more applicable evidence paths were unavailable or scoped.",
                             status = DetectorStatus.info(InfoKind.SUPPORT),
                         )
                     } else {
@@ -92,7 +97,7 @@ internal fun buildImpactItems(report: NativeRootReport): List<NativeRootImpactIt
                 NativeRootImpactItemModel(
                     text = if (report.nativeAvailable) {
                         if (report.hasReducedCoverage()) {
-                            "Reduced coverage lowers confidence without implying a positive root detection."
+                            "Any incomplete optional experiment is disclosed in its method row; core findings and confirmed positives retain their own severity."
                         } else {
                             "A determined root can still hide or remove residue, so absence of native hits is not proof of a stock device."
                         }

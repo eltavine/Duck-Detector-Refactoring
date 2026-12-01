@@ -26,6 +26,9 @@ fun CustomRomReport.toDetectorStatus(): DetectorStatus {
         CustomRomStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
         CustomRomStage.READY -> when {
             hasIndicators -> DetectorStatus.warning()
+            // NativeTest records overlapping allocations separately as error 810.
+            // This is an evaluated format error, not a property-modification signal.
+            propertyAreaOverlapContexts.isNotEmpty() -> DetectorStatus.info(InfoKind.ERROR)
             hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
             else -> DetectorStatus.allClear()
         }
@@ -35,6 +38,7 @@ fun CustomRomReport.toDetectorStatus(): DetectorStatus {
 fun CustomRomReport.hasReducedCoverage(): Boolean {
     return !nativeAvailable ||
             !propertyAreaAvailable ||
+            propertyAreaParseFailures > 0 ||
             !symbolScanAvailable ||
             !serviceScanAvailable ||
             packageVisibility != CustomRomPackageVisibility.FULL

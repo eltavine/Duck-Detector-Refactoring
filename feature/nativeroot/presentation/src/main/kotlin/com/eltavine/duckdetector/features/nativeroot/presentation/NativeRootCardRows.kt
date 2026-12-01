@@ -31,13 +31,13 @@ import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRo
 internal fun buildNativeRows(report: NativeRootReport): List<NativeRootDetailRowModel> {
     return when (report.stage) {
         NativeRootStage.LOADING -> placeholderRows(
-            listOf("KSU supercall", "KernelSU prctl", "SUSFS side-channel"),
+            listOf("KSU supercall", "KernelSU prctl", "KSU faccessat/fchownat", "SUSFS side-channel"),
             DetectorStatus.info(InfoKind.SUPPORT),
             "Pending",
         )
 
         NativeRootStage.FAILED -> placeholderRows(
-            listOf("KSU supercall", "KernelSU prctl", "SUSFS side-channel"),
+            listOf("KSU supercall", "KernelSU prctl", "KSU faccessat/fchownat", "SUSFS side-channel"),
             DetectorStatus.info(InfoKind.ERROR),
             "Error",
         )
@@ -189,7 +189,8 @@ internal fun buildMethodRows(report: NativeRootReport): List<NativeRootDetailRow
                 },
                 detailMonospace = true,
             )
-        } + srcuTimingRow(report.srcuTiming) + initRcTimingRow(report.initRcTiming) + kernelSuTimingRow(report.kernelSuTiming)
+        } + srcuTimingRow(report.srcuTiming) + initRcTimingRow(report.initRcTiming) +
+            kernelSuTimingRow(report.kernelSuTiming) + kernelSuSyscallTimingRow(report.kernelSuSyscallTiming)
     }
 }
 
@@ -200,6 +201,8 @@ private fun placeholderMethodRows(
     return listOf(
         "ksuReadonlySupercall",
         "prctlProbe",
+        "kernelSuPrctlTiming",
+        "kernelSuSyscallTiming",
         "susfsSideChannel",
         "selfProcessIoc",
         "isolatedMountDrift",

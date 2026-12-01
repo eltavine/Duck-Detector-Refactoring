@@ -66,13 +66,14 @@ internal fun buildMethods(
                 preloadResult.hasDangerSignal -> "${preloadResult.findingCount} hit(s)"
                 preloadResult.hasWarningSignal -> "${preloadResult.findingCount} signal(s)"
                 preloadResult.findingCount > 0 -> "Observation"
+                preloadResult.historicalMountCoverageLimited -> "Partial coverage"
                 else -> "Clean"
             },
             outcome = when {
                 !preloadResult.available -> MountMethodOutcome.SUPPORT
                 preloadResult.hasDangerSignal -> MountMethodOutcome.DANGER
                 preloadResult.hasWarningSignal -> MountMethodOutcome.WARNING
-                preloadResult.findingCount > 0 -> MountMethodOutcome.SUPPORT
+                preloadResult.findingCount > 0 || preloadResult.historicalMountCoverageLimited -> MountMethodOutcome.SUPPORT
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Transparent NativeActivity launcher runs early namespace and mount checks before MainActivity starts.",
@@ -195,6 +196,7 @@ internal fun buildMethods(
         MountMethodResult(
             label = "statx cross-check",
             summary = when {
+                findings.any { it.label == "NativeTest data/data mount ID" && it.severity == MountFindingSeverity.DANGER } -> "Literal mount ID differs"
                 !snapshot.statxSupported -> "Unavailable"
                 !snapshot.mountInfoReadable -> "Partial"
                 snapshot.statxMntIdMismatch || snapshot.statxMountRootAnomaly -> "Observation"
@@ -202,6 +204,7 @@ internal fun buildMethods(
                 else -> "Clean"
             },
             outcome = when {
+                findings.any { it.label == "NativeTest data/data mount ID" && it.severity == MountFindingSeverity.DANGER } -> MountMethodOutcome.DANGER
                 !snapshot.statxSupported || !snapshot.mountInfoReadable -> MountMethodOutcome.SUPPORT
                 snapshot.statxMntIdMismatch || snapshot.statxMountRootAnomaly -> MountMethodOutcome.SUPPORT
                 snapshot.statxMountRootAttribute -> MountMethodOutcome.SUPPORT

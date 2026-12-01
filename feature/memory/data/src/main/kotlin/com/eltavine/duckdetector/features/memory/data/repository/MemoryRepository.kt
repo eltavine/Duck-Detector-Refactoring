@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.memory.data.repository
 
 import com.eltavine.duckdetector.core.detector.DetectorScanner
+import com.eltavine.duckdetector.features.memory.data.native.MemoryFindingCoverage
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeBridge
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeFinding
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeSnapshot
@@ -34,6 +35,8 @@ import kotlinx.coroutines.withContext
 
 class MemoryRepository(
     private val nativeBridge: MemoryNativeBridge = MemoryNativeBridge(),
+    private val installDir: String = "",
+    private val sdk: Int = 0,
 ) : DetectorScanner<MemoryReport> {
 
     override suspend fun scan(): MemoryReport = withContext(Dispatchers.IO) {
@@ -44,7 +47,7 @@ class MemoryRepository(
     }
 
     private fun scanInternal(): MemoryReport {
-        val snapshot = sanitizeSnapshot(nativeBridge.collectSnapshot())
+        val snapshot = sanitizeSnapshot(nativeBridge.collectSnapshot(installDir, sdk))
         if (!snapshot.available) {
             return MemoryReport.failed(
                 snapshot.collection.explain("Native memory snapshot was unavailable"),
@@ -101,6 +104,56 @@ class MemoryRepository(
     }
 
     internal fun buildMethods(snapshot: MemoryNativeSnapshot): List<MemoryMethodResult> {
+        val legacyMapsDetected = snapshot.findings.any {
+            it.label == "Framework JAR mapped inode differs" ||
+                it.label == "Executable system mapping inode differs" || it.label == "Executable other mapping inode differs" ||
+                it.label == "Own executable text differs" || it.label == "System executable text differs" ||
+                it.label == "ART ODEX inlining option observed" ||
+                it.label == "Legacy Zygisk argv marker" ||
+                it.label == "Multiple Android 10 anonymous zygote JIT mappings" ||
+                (it.label.startsWith("Multiple ART ") && it.label.endsWith(" cache backing inodes"))
+        }
+        val legacyMapsSupport = snapshot.findings.any {
+            if (it.coverage != MemoryFindingCoverage.UNSPECIFIED) {
+                return@any it.coverage == MemoryFindingCoverage.INCOMPLETE && it.section == "MAPS"
+            }
+            // Compatibility with old snapshots lacking structured coverage.
+            it.label == "Own executable text unavailable" || it.label == "System executable text unavailable" ||
+                it.label == "Legacy Zygisk stack unavailable" ||
+                it.label == "Framework JAR backing identity unavailable" ||
+                it.label == "Executable system mapping backing unavailable" || it.label == "Executable other mapping backing unavailable" ||
+                it.label == "Framework JAR mapped device differs" ||
+                it.label == "ART ODEX coverage limited" ||
+                it.label == "Executable mapping device differs" || it.label == "Executable mapping coverage limited" ||
+                it.label.contains("cache view identity differs")
+        }
+        val legacyRuntimeDetected = snapshot.findings.any {
+            it.label == "NativeTest NativeBridgeError positive" ||
+                it.label == "NativeTest NativeBridge VM pointer delta positive" ||
+                it.label == "NativeTest FindUnload abnormal soinfo address" ||
+                it.label == "NativeTest hardware breakpoint anomaly" ||
+                it.label == "Continuous own executable text modified" ||
+                it.label == "Continuous hardware breakpoint anomaly" ||
+                it.label == "Observed proc mem access" || it.label == "Continuous thread TracerPid"
+        }
+        val legacyRuntimeReview = snapshot.findings.any {
+            it.label == "Debugger link map mismatch" || it.label == "Child hardware debug registers configured"
+        }
+        val legacyRuntimeSupport = snapshot.findings.any {
+            if (it.coverage != MemoryFindingCoverage.UNSPECIFIED) {
+                return@any it.coverage == MemoryFindingCoverage.INCOMPLETE && it.section in setOf("LINKER", "RUNTIME")
+            }
+            it.label == "NativeBridge state unavailable" ||
+                it.label == "Debugger link map unavailable" || it.label == "Child hardware debug unavailable" ||
+                it.label == "Soinfo allocator unavailable" || it.label == "Soinfo allocator partial coverage" ||
+                it.label == "NativeTest FindUnload unavailable" ||
+                it.label == "VM options unavailable" || it.label == "Child hardware SETREGSET unavailable" ||
+                it.label == "Continuous AntiDebug unavailable" || it.label == "Continuous AntiDebug coverage incomplete" ||
+                it.label == "Continuous self-text unavailable" || it.label == "Continuous hardware breakpoint unavailable"
+        }
+        val legacyRuntimeObserved = snapshot.findings.any { it.label == "Android NativeBridge runtime state" ||
+            it.label == "Child hardware debug registers observed" || it.label == "VM options observation" ||
+            it.label == "Soinfo allocator order observed" || it.label == "Soinfo allocator order gaps" }
         return listOf(
             MemoryMethodResult(
                 method = MemoryMethod.GOT_PLT_RESOLUTION,
@@ -137,14 +190,16 @@ class MemoryRepository(
                 method = MemoryMethod.MAPS_SMAPS,
                 summary = when {
                     snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                            snapshot.systemCopyModified -> "Anomaly"
+                            snapshot.systemCopyModified || legacyMapsDetected -> "Anomaly"
                     snapshot.swappedExec || snapshot.systemCopyUnverified -> "Review"
+                    legacyMapsSupport -> "Observation / partial coverage"
                     else -> "Clean"
                 },
                 outcome = when {
                     snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                            snapshot.systemCopyModified -> MemoryMethodOutcome.DETECTED
+                            snapshot.systemCopyModified || legacyMapsDetected -> MemoryMethodOutcome.DETECTED
                     snapshot.swappedExec || snapshot.systemCopyUnverified -> MemoryMethodOutcome.REVIEW
+                    legacyMapsSupport -> MemoryMethodOutcome.SUPPORT
                     else -> MemoryMethodOutcome.CLEAN
                 },
                 detail = "Scans non-ART executable mappings for writable or anonymous code, shared-dirty system code and swapped pages, and compares each privately copied page of system code with its file.",
@@ -180,13 +235,16 @@ class MemoryRepository(
             MemoryMethodResult(
                 method = MemoryMethod.LOADER_VISIBILITY,
                 summary = when {
-                    snapshot.hiddenModule || snapshot.deletedLibrary -> "Mismatch"
-                    snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase -> "Review"
+                    snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> "Mismatch"
+                    snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase || legacyRuntimeReview -> "Review"
+                    legacyRuntimeSupport -> "Observation / partial coverage"
+                    legacyRuntimeObserved -> "Observation"
                     else -> "Clean"
                 },
                 outcome = when {
-                    snapshot.hiddenModule || snapshot.deletedLibrary -> MemoryMethodOutcome.DETECTED
-                    snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase -> MemoryMethodOutcome.REVIEW
+                    snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> MemoryMethodOutcome.DETECTED
+                    snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase || legacyRuntimeReview -> MemoryMethodOutcome.REVIEW
+                    legacyRuntimeSupport -> MemoryMethodOutcome.SUPPORT
                     else -> MemoryMethodOutcome.CLEAN
                 },
                 detail = if (snapshot.vdsoChecksRan) {

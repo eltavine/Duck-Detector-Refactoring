@@ -84,4 +84,16 @@ class TeeReportReducerNativeTest {
         assertTrue(report.nativeProbesAvailable)
         assertEquals(DetectorStatus.allClear(), report.toDetectorStatus())
     }
+
+    @Test
+    fun `inconclusive attestation does not erase independent fail`() {
+        val report = reducer.reduce(baseArtifacts(tier = TeeTier.TEE)).copy(verdict = TeeVerdict.INCONCLUSIVE)
+        assertEquals(DetectorStatus.info(InfoKind.ERROR), report.copy(
+            supplementaryReviewLevel = com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel.INFO,
+        ).toDetectorStatus())
+        assertEquals(DetectorStatus.danger(), report.copy(
+            supplementaryReviewLevel = com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel.FAIL,
+        ).toDetectorStatus())
+    }
+
 }

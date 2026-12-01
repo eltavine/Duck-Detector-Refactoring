@@ -26,7 +26,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  fork-publishing-notice:
+    name: Fork release publishing is not configured
+    if: github.event_name == 'push' && github.event.repository.fork && vars.ENABLE_TELEGRAM_RELEASE != 'true'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Explain why fork publication is skipped
+        shell: bash
+        run: |
+          echo "::notice::Fork publishing is disabled. Real build and test checks run in CI; no release APK was published."
+          {
+            echo "### Fork publication is disabled"
+            echo
+            echo "The secret-free **CI** workflow builds and tests pushes to main."
+            echo "To opt into automatic release publishing, set repository variable"
+            echo 'ENABLE_TELEGRAM_RELEASE=true and configure all six signing/Telegram'
+            echo 'Secrets in the Telegram environment.'
+            echo "The release job still fails closed on missing/invalid credentials."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   build-and-push:
+    # Upstream's automatic releases are unchanged. Forks must opt in so a
+    # push without maintainer secrets does not masquerade as a broken build.
+    # Manual dispatch still runs the full credential checks and fails closed.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.fork || vars.ENABLE_TELEGRAM_RELEASE == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: Telegram

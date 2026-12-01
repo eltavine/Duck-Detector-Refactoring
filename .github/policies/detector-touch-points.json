@@ -27,39 +27,84 @@
   ],
   "exceptions": [
     {
-      "path": "build-logic/src/main/kotlin/com/eltavine/duckdetector/buildlogic/DuckDetectorDependencyAnalysisPlugin.kt",
-      "detectors": ["tee"],
-      "reason": "Dependency-analysis configuration names the TEE UI Gradle module only to preserve its existing public Compose API configuration; it does not import or access detector implementation code."
-    },
-    {
-      "path": "samples/sdk-consumer/src/main/kotlin/com/eltavine/duckdetector/sample/ScanActivity.kt",
-      "detectors": ["su"],
-      "reason": "Shows a consumer using one detector's typed object through the SDK."
-    },
-    {
       "path": "app/build.gradle.kts",
-      "detectors": ["nativeroot", "rootmanagers", "selinux", "zygisk"],
-      "reason": "The composition root signs and packages the feature-owned installer-canary manifest with the host application key; host instrumentation needs the feature data and domain test dependencies. App Zygote lifecycle instrumentation holds the feature-owned ThroneHunt carrier while exercising SELinux preload recovery, so the native-root data dependency is test-only. The feature-owned exit-handler device fixture is assembled into the host instrumentation APK to exercise its actual native runtime with an ordinary app UID."
+      "detectors": [
+        "nativeroot",
+        "rootmanagers",
+        "selinux",
+        "zygisk",
+        "memory"
+      ],
+      "reason": "The composition root signs and packages the feature-owned installer-canary manifest with the host application key; host instrumentation needs the feature data and domain test dependencies. App Zygote lifecycle instrumentation holds the feature-owned ThroneHunt carrier while exercising SELinux preload recovery, so the native-root data dependency is test-only. The feature-owned exit-handler device fixture is assembled into the host instrumentation APK to exercise its actual native runtime with an ordinary app UID. Legacy native runtime instrumentation exercises the actual host memory mappings and native-root evidence types."
     },
     {
-      "path": "app/src/androidTest/java/com/eltavine/duckdetector/InstallerCanaryRuntimeTest.kt",
-      "detectors": ["rootmanagers"],
-      "reason": "Exercises the signed canary against the actual installed application, whose application ID, signing key, asset and version are required for self-update semantics."
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/AppZygoteLifecycleRuntimeTest.kt",
+      "detectors": [
+        "nativeroot",
+        "selinux"
+      ],
+      "reason": "The lifecycle regression test deliberately holds the feature-owned ThroneHunt App-Zygote child alive while verifying SELinux stale-preload recovery. Both detector integrations are instrumentation-only and are required to reproduce the real cross-carrier lifecycle race."
     },
     {
       "path": "app/src/androidTest/java/com/eltavine/duckdetector/AppZygoteTimingRuntimeTest.kt",
-      "detectors": ["selinux"],
+      "detectors": [
+        "selinux"
+      ],
       "reason": "Opt-in integration coverage needs the actual installed host and its SDK App Zygote preload; assertions remain test-only and the generic detector smoke test stays independent."
     },
     {
       "path": "app/src/androidTest/java/com/eltavine/duckdetector/DirtySepolicyRawRuntimeTest.kt",
-      "detectors": ["selinux"],
+      "detectors": [
+        "selinux"
+      ],
       "reason": "Runtime instrumentation verifies SELinux Raw and DirtySepolicy compatibility inside the installed host's App Zygote preload; the dependency is test-only and cannot run equivalently in a standalone feature module."
     },
     {
-      "path": "app/src/androidTest/java/com/eltavine/duckdetector/AppZygoteLifecycleRuntimeTest.kt",
-      "detectors": ["nativeroot", "selinux"],
-      "reason": "The lifecycle regression test deliberately holds the feature-owned ThroneHunt App-Zygote child alive while verifying SELinux stale-preload recovery. Both detector integrations are instrumentation-only and are required to reproduce the real cross-carrier lifecycle race."
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/InstallerCanaryRuntimeTest.kt",
+      "detectors": [
+        "rootmanagers"
+      ],
+      "reason": "Exercises the signed canary against the actual installed application, whose application ID, signing key, asset and version are required for self-update semantics."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/KernelSuDualTimingRuntimeTest.kt",
+      "detectors": [
+        "nativeroot"
+      ],
+      "reason": "Instrumented APK runtime checks the native-root detector's two KernelSU timing probes on the actual device; this test-only reference is required to validate the installed app and does not add a production dependency."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/LegacyNativeTestRuntimeTest.kt",
+      "detectors": [
+        "lsposed",
+        "memory",
+        "nativeroot",
+        "tee"
+      ],
+      "reason": "Device-only integration fixture exercises actual host UID, memory mappings, native probes and Kotlin-internal Binder collectors; no production dependency is added. Exercises real Binder certificate and alias lifecycle collectors without running the complete TEE scan."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",
+      "detectors": [
+        "customrom",
+        "lsposed",
+        "memory"
+      ],
+      "reason": "App-only instrumentation compares CustomROM property area, Memory native mappings and LSPosed Binder observations in one installed process; reflective integration is test-only and cannot be reproduced by an isolated feature test."
+    },
+    {
+      "path": "build-logic/src/main/kotlin/com/eltavine/duckdetector/buildlogic/DuckDetectorDependencyAnalysisPlugin.kt",
+      "detectors": [
+        "tee"
+      ],
+      "reason": "Dependency-analysis configuration names the TEE UI Gradle module only to preserve its existing public Compose API configuration; it does not import or access detector implementation code."
+    },
+    {
+      "path": "samples/sdk-consumer/src/main/kotlin/com/eltavine/duckdetector/sample/ScanActivity.kt",
+      "detectors": [
+        "su"
+      ],
+      "reason": "Shows a consumer using one detector's typed object through the SDK."
     }
   ]
 }

@@ -28,6 +28,8 @@ internal fun buildMethods(
     buildFindings: List<CustomRomFinding>,
     modificationFindings: List<CustomRomModificationFinding>,
     propertyAreaAvailable: Boolean,
+    propertyAreaParseFailures: Int,
+    propertyAreaOverlapContexts: List<String>,
     packageFindings: List<CustomRomFinding>,
     packageVisibility: CustomRomPackageVisibility,
     serviceFindings: List<CustomRomFinding>,
@@ -69,19 +71,43 @@ internal fun buildMethods(
             label = "modificationScan",
             summary = when {
                 modificationFindings.isNotEmpty() -> "${modificationFindings.size} signal(s)"
+                propertyAreaOverlapContexts.isNotEmpty() -> "Layout error (810)"
+                propertyAreaParseFailures > 0 -> "Partial coverage"
                 propertyAreaAvailable -> "Clean"
                 else -> "Unavailable"
             },
             outcome = when {
                 modificationFindings.isNotEmpty() -> CustomRomMethodOutcome.DETECTED
+                propertyAreaParseFailures > 0 -> CustomRomMethodOutcome.SUPPORT
                 propertyAreaAvailable -> CustomRomMethodOutcome.CLEAN
                 else -> CustomRomMethodOutcome.SUPPORT
             },
             detail = when {
                 modificationFindings.isNotEmpty() ->
-                    modificationFindings.joinToString(separator = "\n") {
-                        "${it.category}: ${it.signal} = ${it.summary} (${it.detail})"
+                    buildString {
+                        append(modificationFindings.joinToString(separator = "\n") {
+                            "${it.category}: ${it.signal} = ${it.summary} (${it.detail})"
+                        })
+                        if (propertyAreaParseFailures > 0) {
+                            append("\nReadable property areas not validated: ")
+                            append(propertyAreaParseFailures)
+                            append(".")
+                        }
+                        if (propertyAreaOverlapContexts.isNotEmpty()) {
+                            append("\nNativeTest error 810 (overlapping allocations) at: ")
+                            append(propertyAreaOverlapContexts.joinToString())
+                        }
                     }
+
+                propertyAreaParseFailures > 0 -> buildString {
+                    append("Readable property areas not validated: ")
+                    append(propertyAreaParseFailures)
+                    append(". This is a coverage error, not evidence of property modification.")
+                    if (propertyAreaOverlapContexts.isNotEmpty()) {
+                        append(" NativeTest error 810 (overlapping allocations) at: ")
+                        append(propertyAreaOverlapContexts.joinToString())
+                    }
+                }
 
                 propertyAreaAvailable -> buildCleanModificationDetail(
                     checkedModificationPropertyCount = checkedModificationPropertyCount,

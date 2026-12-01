@@ -95,7 +95,7 @@ class ZygiskNativeBridge(
         return when (key) {
             "AVAILABLE" -> copy(available = value.asBool())
             "HEAP_AVAILABLE" -> copy(heapAvailable = value.asBool())
-            "TRACER_PID" -> copy(tracerPid = value.toIntOrNull() ?: tracerPid)
+            "TRACER_PID" -> copy(tracerPid = value.toIntOrNull()?.takeIf { it >= 0 } ?: -1)
             "STRONG_HITS" -> copy(strongHitCount = value.toIntOrNull() ?: strongHitCount)
             "HEURISTIC_HITS" -> copy(heuristicHitCount = value.toIntOrNull() ?: heuristicHitCount)
             "SOLIST_HITS" -> copy(solistHitCount = value.toIntOrNull() ?: solistHitCount)

@@ -16,6 +16,7 @@
  */
 
 #include "preload/preload_extras.h"
+#include "common/jni_utf8.h"
 
 #include <cstdint>
 #include <string>
@@ -24,6 +25,7 @@ namespace {
 
     void put_boolean_extra(JNIEnv *env, jobject intent, jclass intentClass, const char *key,
                            bool value) {
+        if (env->ExceptionCheck()) return;
         jmethodID putBooleanExtra = env->GetMethodID(
                 intentClass,
                 "putExtra",
@@ -33,12 +35,14 @@ namespace {
             return;
         }
         jstring keyString = env->NewStringUTF(key);
+        if (keyString == nullptr) return;
         env->CallObjectMethod(intent, putBooleanExtra, keyString, static_cast<jboolean>(value));
         env->DeleteLocalRef(keyString);
     }
 
     void put_long_extra(JNIEnv *env, jobject intent, jclass intentClass, const char *key,
                         std::int64_t value) {
+        if (env->ExceptionCheck()) return;
         jmethodID putLongExtra = env->GetMethodID(
                 intentClass,
                 "putExtra",
@@ -48,12 +52,14 @@ namespace {
             return;
         }
         jstring keyString = env->NewStringUTF(key);
+        if (keyString == nullptr) return;
         env->CallObjectMethod(intent, putLongExtra, keyString, static_cast<jlong>(value));
         env->DeleteLocalRef(keyString);
     }
 
     void put_string_extra(JNIEnv *env, jobject intent, jclass intentClass, const char *key,
                           const std::string &value) {
+        if (env->ExceptionCheck()) return;
         jmethodID putStringExtra = env->GetMethodID(
                 intentClass,
                 "putExtra",
@@ -63,8 +69,11 @@ namespace {
             return;
         }
         jstring keyString = env->NewStringUTF(key);
-        jstring valueString = env->NewStringUTF(value.c_str());
-        env->CallObjectMethod(intent, putStringExtra, keyString, valueString);
+        if (keyString == nullptr) return;
+        jstring valueString = duckdetector::common::new_display_string(env, value);
+        if (valueString != nullptr) {
+            env->CallObjectMethod(intent, putStringExtra, keyString, valueString);
+        }
         env->DeleteLocalRef(keyString);
         env->DeleteLocalRef(valueString);
     }
@@ -93,6 +102,9 @@ namespace duckdetector::preload {
         );
         put_boolean_extra(env, intent, intentClass, "early_futile_hide", result.futileHideDetected);
         put_boolean_extra(env, intent, intentClass, "early_mnt_strings", result.mntStringsDetected);
+        put_boolean_extra(env, intent, intentClass, "early_live_mount", result.liveMountDetected);
+        put_string_extra(env, intent, intentClass, "early_mnt_strings_status", result.mntStringsStatus);
+        put_long_extra(env, intent, intentClass, "early_mnt_strings_errno", result.mntStringsErrno);
         put_boolean_extra(env, intent, intentClass, "early_mount_id_gap",
                           result.mountIdGapDetected);
         put_boolean_extra(env, intent, intentClass, "early_minor_dev_gap",
@@ -108,6 +120,9 @@ namespace duckdetector::preload {
         put_string_extra(env, intent, intentClass, "early_mnt_strings_target",
                          result.mntStringsTarget);
         put_string_extra(env, intent, intentClass, "early_mnt_strings_fs", result.mntStringsFs);
+        put_string_extra(env, intent, intentClass, "early_live_mount_source", result.liveMountSource);
+        put_string_extra(env, intent, intentClass, "early_live_mount_target", result.liveMountTarget);
+        put_string_extra(env, intent, intentClass, "early_live_mount_fs", result.liveMountFs);
     }
 
     void attach_virtualization_preload_extras(

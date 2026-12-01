@@ -29,6 +29,7 @@ internal fun notRunValue(probeError: String?): String =
     probeError?.let { "Did not complete • $it" } ?: "Skipped"
 
 internal fun keyPairValue(artifacts: TeeScanArtifacts): String {
+    if (artifacts.pairConsistency.signingFailed) return "Fresh-key signing failed • ${artifacts.pairConsistency.detail}"
     if (!artifacts.pairConsistency.executed) return notRunValue(artifacts.pairConsistency.probeError)
     val base = if (artifacts.pairConsistency.keyMatchesCertificate) {
         "Signature matched certificate"
@@ -360,7 +361,13 @@ internal fun oversizedChallengeValue(artifacts: TeeScanArtifacts): String {
     } else if (artifacts.oversizedChallenge.acceptedOversizedChallenge) {
         "Accepted ${artifacts.oversizedChallenge.acceptedSizesLabel()}"
     } else {
-        "Rejected ${artifacts.oversizedChallenge.attemptedSizesLabel()}"
+        if (artifacts.oversizedChallenge.inconclusiveSizes.isNotEmpty()) {
+            artifacts.oversizedChallenge.detail
+        } else if (artifacts.oversizedChallenge.confirmedRejectedSizes.isNotEmpty()) {
+            "Confirmed length rejection: ${artifacts.oversizedChallenge.confirmedRejectedSizes.joinToString()}"
+        } else {
+            "Length rejection not verified"
+        }
     }
 }
 

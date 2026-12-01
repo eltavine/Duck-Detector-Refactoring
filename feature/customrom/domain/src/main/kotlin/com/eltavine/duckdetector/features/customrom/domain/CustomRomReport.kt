@@ -84,6 +84,8 @@ data class CustomRomReport(
     val methods: List<CustomRomMethodResult>,
     val errorMessage: String? = null,
     val propertyAreaContextCount: Int = 0,
+    val propertyAreaParseFailures: Int = 0,
+    val propertyAreaOverlapContexts: List<String> = emptyList(),
     val propertyAreaAnomalyCount: Int = 0,
     val propertyAreaItemAnomalyCount: Int = 0,
 ) {

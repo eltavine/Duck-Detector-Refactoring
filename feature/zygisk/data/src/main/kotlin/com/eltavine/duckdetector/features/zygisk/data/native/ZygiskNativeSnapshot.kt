@@ -30,7 +30,7 @@ data class ZygiskNativeTrace(
 data class ZygiskNativeSnapshot(
     val available: Boolean = false,
     val heapAvailable: Boolean = false,
-    val tracerPid: Int = 0,
+    val tracerPid: Int = -1,
     val strongHitCount: Int = 0,
     val heuristicHitCount: Int = 0,
     val solistHitCount: Int = 0,

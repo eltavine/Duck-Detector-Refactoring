@@ -29,24 +29,36 @@ import java.util.concurrent.ConcurrentHashMap
 
 object KeystoreBinderCaptureHook {
 
+    private enum class HookTarget { NONE, KEYSTORE2, KEYSTORE1 }
+
     private const val KEYSTORE2_SERVICE_NAME = "android.system.keystore2.IKeystoreService/default"
     private const val KEYSTORE2_INTERFACE = "android.system.keystore2.IKeystoreService"
     private const val KEYSTORE2_SECURITY_LEVEL = "android.system.keystore2.IKeystoreSecurityLevel"
     private const val LEGACY_SERVICE_NAME = "android.security.keystore"
 
-    private val generateKeyLeafCertsByAlias = ConcurrentHashMap<String, ByteArray>()
-    private val generateKeyChainBlobsByAlias = ConcurrentHashMap<String, ByteArray>()
-    private val getKeyEntryLeafCertsByAlias = ConcurrentHashMap<String, ByteArray>()
-    private val getKeyEntryChainBlobsByAlias = ConcurrentHashMap<String, ByteArray>()
-    private val legacyGetByName = ConcurrentHashMap<String, ByteArray>()
+    internal data class CertificateReply(
+        val leaf: ByteArray?, val chain: ByteArray?,
+        val leafRead: Boolean = true, val chainRead: Boolean = true,
+    )
+    private val generateReplies = ConcurrentHashMap<String, CertificateReply>()
+    private val entryReplies = ConcurrentHashMap<String, CertificateReply>()
+    internal data class LegacyReply(val bytes: ByteArray?)
+    private val legacyGetByName = ConcurrentHashMap<String, LegacyReply>()
 
     private val lock = Any()
 
     @Volatile
     private var hookInstalled = false
 
-    private var originalKeystore2Binder: IBinder? = null
-    private var originalLegacyBinder: IBinder? = null
+    private var hookTarget = HookTarget.NONE
+
+    private var originalKeystore2CacheValue: IBinder? = null
+    private var unhookedKeystore2Binder: IBinder? = null
+    private var originalKeystore2CachePresent = false
+    private var keystore2CacheTouched = false
+    private var legacyCacheTouched = false
+    private var originalLegacyCacheValue: IBinder? = null
+    private var originalLegacyCachePresent = false
 
     fun installHook(): Boolean = synchronized(lock) {
         resetCaptures()
@@ -55,11 +67,13 @@ object KeystoreBinderCaptureHook {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && installKeystore2HookLocked()) {
             hookInstalled = true
+            hookTarget = HookTarget.KEYSTORE2
             return@synchronized true
         }
 
         if (installLegacyHookLocked()) {
             hookInstalled = true
+            hookTarget = HookTarget.KEYSTORE1
             return@synchronized true
         }
 
@@ -72,21 +86,28 @@ object KeystoreBinderCaptureHook {
 
     fun isHookInstalled(): Boolean = hookInstalled
 
-    fun getGenerateKeyLeafCertificate(alias: String): ByteArray? = generateKeyLeafCertsByAlias[alias]
+    /** A successful Keystore1 fallback does not intercept Keystore2 getKeyEntry/generateKey. */
+    fun isKeystore2HookInstalled(): Boolean = hookInstalled && hookTarget == HookTarget.KEYSTORE2
 
-    fun getGenerateKeyCertificateChainBlob(alias: String): ByteArray? = generateKeyChainBlobsByAlias[alias]
+    // Only the remote fetched after evicting the old cache, never our capture proxy.
+    internal fun unhookedKeystore2Remote(): IBinder? = synchronized(lock) {
+        unhookedKeystore2Binder
+    }
 
-    fun getKeyEntryLeafCertificate(alias: String): ByteArray? = getKeyEntryLeafCertsByAlias[alias]
+    internal fun generateReply(alias: String): CertificateReply? = generateReplies[alias]
+    internal fun entryReply(alias: String): CertificateReply? = entryReplies[alias]
+    internal fun clearEntryReply(alias: String) { entryReplies.remove(alias) }
+    fun getGenerateKeyLeafCertificate(alias: String): ByteArray? = generateReply(alias)?.leaf
+    fun getGenerateKeyCertificateChainBlob(alias: String): ByteArray? = generateReply(alias)?.chain
+    fun getKeyEntryLeafCertificate(alias: String): ByteArray? = entryReply(alias)?.leaf
+    fun getKeyEntryCertificateChainBlob(alias: String): ByteArray? = entryReply(alias)?.chain
 
-    fun getKeyEntryCertificateChainBlob(alias: String): ByteArray? = getKeyEntryChainBlobsByAlias[alias]
-
-    fun getLegacyKeystoreBlob(name: String): ByteArray? = legacyGetByName[name]
+    fun getLegacyKeystoreBlob(name: String): ByteArray? = legacyGetByName[name]?.bytes
+    internal fun legacyReply(name: String): LegacyReply? = legacyGetByName[name]
 
     fun resetCaptures() {
-        generateKeyLeafCertsByAlias.clear()
-        generateKeyChainBlobsByAlias.clear()
-        getKeyEntryLeafCertsByAlias.clear()
-        getKeyEntryChainBlobsByAlias.clear()
+        generateReplies.clear()
+        entryReplies.clear()
         legacyGetByName.clear()
     }
 
@@ -95,8 +116,13 @@ object KeystoreBinderCaptureHook {
             val serviceManager = Class.forName("android.os.ServiceManager")
             val cache = getServiceManagerCache(serviceManager)
             val getService = serviceManager.getMethod("getService", String::class.java)
-            val rawBinder = getService.invoke(null, KEYSTORE2_SERVICE_NAME) as? IBinder ?: return false
-            originalKeystore2Binder = rawBinder
+            // NativeTest evicts the cached entry before obtaining the real remote Binder.
+            // Do not wrap a pre-existing proxy and mistake it for a fresh capture hook.
+            originalKeystore2CachePresent = cache.containsKey(KEYSTORE2_SERVICE_NAME)
+            originalKeystore2CacheValue = cache.remove(KEYSTORE2_SERVICE_NAME)
+            keystore2CacheTouched = true
+            val rawBinder = getService.invoke(null, KEYSTORE2_SERVICE_NAME) as? IBinder
+                ?: return@runCatching false
 
             val serviceInterface = Class.forName(KEYSTORE2_INTERFACE)
             val proxyClass = Class.forName("${KEYSTORE2_INTERFACE}\$Stub\$Proxy")
@@ -115,8 +141,11 @@ object KeystoreBinderCaptureHook {
                 BinderProxyHandler(rawBinder, proxyService, KEYSTORE2_INTERFACE),
             ) as IBinder
             cache[KEYSTORE2_SERVICE_NAME] = proxyBinder
+            unhookedKeystore2Binder = rawBinder
             true
-        }.getOrDefault(false)
+        }.getOrDefault(false).also { installed ->
+            if (!installed) restoreKeystore2CacheLocked()
+        }
     }
 
     private fun installLegacyHookLocked(): Boolean {
@@ -124,8 +153,14 @@ object KeystoreBinderCaptureHook {
             val serviceManager = Class.forName("android.os.ServiceManager")
             val cache = getServiceManagerCache(serviceManager)
             val getService = serviceManager.getMethod("getService", String::class.java)
-            val rawBinder = getService.invoke(null, LEGACY_SERVICE_NAME) as? IBinder ?: return false
-            originalLegacyBinder = rawBinder
+            // NativeTest first evicts sCache so that getService() fetches
+            // the real remote Binder, rather than a stale/previous proxy.
+            // Remember the *exact* old cache state for restoration.
+            originalLegacyCachePresent = cache.containsKey(LEGACY_SERVICE_NAME)
+            originalLegacyCacheValue = cache.remove(LEGACY_SERVICE_NAME)
+            legacyCacheTouched = true
+            val rawBinder = getService.invoke(null, LEGACY_SERVICE_NAME) as? IBinder
+                ?: return@runCatching false
 
             val interfaceName = resolveLegacyInterfaceName()
             val serviceInterface = Class.forName(interfaceName)
@@ -146,7 +181,9 @@ object KeystoreBinderCaptureHook {
             ) as IBinder
             cache[LEGACY_SERVICE_NAME] = proxyBinder
             true
-        }.getOrDefault(false)
+        }.getOrDefault(false).also { installed ->
+            if (!installed) restoreLegacyCacheLocked()
+        }
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -162,16 +199,44 @@ object KeystoreBinderCaptureHook {
         }.getOrDefault("android.security.IKeystoreService")
     }
 
-    private fun restoreLocked() {
+    private fun restoreLegacyCacheLocked() {
+        if (!legacyCacheTouched) return
         runCatching {
             val serviceManager = Class.forName("android.os.ServiceManager")
             val cache = getServiceManagerCache(serviceManager)
-            originalKeystore2Binder?.let { cache[KEYSTORE2_SERVICE_NAME] = it }
-            originalLegacyBinder?.let { cache[LEGACY_SERVICE_NAME] = it }
+            if (originalLegacyCachePresent && originalLegacyCacheValue != null) {
+                cache[LEGACY_SERVICE_NAME] = originalLegacyCacheValue!!
+            } else {
+                cache.remove(LEGACY_SERVICE_NAME)
+            }
         }
-        originalKeystore2Binder = null
-        originalLegacyBinder = null
+        originalLegacyCacheValue = null
+        originalLegacyCachePresent = false
+        legacyCacheTouched = false
+    }
+
+    private fun restoreKeystore2CacheLocked() {
+        if (!keystore2CacheTouched) return
+        runCatching {
+            val serviceManager = Class.forName("android.os.ServiceManager")
+            val cache = getServiceManagerCache(serviceManager)
+            if (originalKeystore2CachePresent && originalKeystore2CacheValue != null) {
+                cache[KEYSTORE2_SERVICE_NAME] = originalKeystore2CacheValue!!
+            } else {
+                cache.remove(KEYSTORE2_SERVICE_NAME)
+            }
+        }
+        originalKeystore2CacheValue = null
+        unhookedKeystore2Binder = null
+        originalKeystore2CachePresent = false
+        keystore2CacheTouched = false
+    }
+
+    private fun restoreLocked() {
+        restoreKeystore2CacheLocked()
+        restoreLegacyCacheLocked()
         hookInstalled = false
+        hookTarget = HookTarget.NONE
     }
 
     private fun ensureHiddenApiAccess() {
@@ -221,8 +286,11 @@ object KeystoreBinderCaptureHook {
     ) : InvocationHandler {
         override fun invoke(proxy: Any?, method: Method, args: Array<out Any?>?): Any? {
             val result = invokeTarget(realService, method, args)
-            if (method.name == "get" && result is ByteArray && args?.getOrNull(0) is String) {
-                legacyGetByName[args[0] as String] = result
+            if (method.name == "get" && args?.getOrNull(0) is String) {
+                val name = args[0] as String
+                if (result == null || result is ByteArray) {
+                    legacyGetByName[name] = LegacyReply((result as ByteArray?)?.copyOf())
+                } else legacyGetByName.remove(name)
             }
             return result
         }
@@ -256,23 +324,28 @@ object KeystoreBinderCaptureHook {
         }.getOrNull()
     }
 
+    internal fun readEntryReply(response: Any?): CertificateReply? =
+        tryGetFieldValue(response, "metadata")?.let(::readCertificateReply)
+
+    private fun readCertificateReply(metadata: Any): CertificateReply {
+        fun read(name: String): Result<ByteArray?> = runCatching {
+            val field = findField(metadata.javaClass, name)
+            field.isAccessible = true
+            (field.get(metadata) as ByteArray?)?.copyOf()
+        }
+        val leaf = read("certificate")
+        val chain = read("certificateChain")
+        return CertificateReply(leaf.getOrNull(), chain.getOrNull(), leaf.isSuccess, chain.isSuccess)
+    }
+
     private fun captureGenerateKey(alias: String, result: Any?) {
-        tryGetByteArrayField(result, "certificate")?.let {
-            generateKeyLeafCertsByAlias[alias] = it
-        }
-        tryGetByteArrayField(result, "certificateChain")?.let {
-            generateKeyChainBlobsByAlias[alias] = it
-        }
+        if (result != null) generateReplies[alias] = readCertificateReply(result)
+        else generateReplies.remove(alias)
     }
 
     private fun captureGetKeyEntry(alias: String, result: Any?) {
-        val metadata = tryGetFieldValue(result, "metadata")
-        tryGetByteArrayField(metadata, "certificate")?.let {
-            getKeyEntryLeafCertsByAlias[alias] = it
-        }
-        tryGetByteArrayField(metadata, "certificateChain")?.let {
-            getKeyEntryChainBlobsByAlias[alias] = it
-        }
+        val reply = readEntryReply(result)
+        if (reply != null) entryReplies[alias] = reply else entryReplies.remove(alias)
     }
 
     private fun tryExtractAlias(args: Array<out Any?>?, index: Int): String? {

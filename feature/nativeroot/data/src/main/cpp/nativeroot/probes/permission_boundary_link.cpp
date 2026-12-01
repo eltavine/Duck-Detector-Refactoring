@@ -25,6 +25,8 @@
 
 #include <cerrno>
 #include <cstring>
+#include <cstdio>
+#include <string_view>
 #include <string>
 
 namespace duckdetector::nativeroot::permission_boundary {
@@ -50,6 +52,19 @@ namespace duckdetector::nativeroot::permission_boundary {
         // and 12 still granted it to apps targeting SDK 29 or lower (system/sepolicy
         // untrusted_app_29.te and older). From Android 13 no untrusted app holds it
         // (app_neverallows.te), and CTS expects EACCES (SELinuxTargetSdkTestBase).
+        bool caller_is_untrusted_app() {
+            FILE* file = std::fopen("/proc/self/attr/current", "re");
+            if (!file) return false;
+            char context[256]{};
+            const auto count = std::fread(context, 1, sizeof(context) - 1, file);
+            std::fclose(file);
+            const std::string_view value(context, count);
+            const auto end = value.find(':', 4);
+            if (!value.starts_with("u:r:") || end == std::string_view::npos) return false;
+            const auto type = value.substr(4, end - 4);
+            return type == "untrusted_app" || type.starts_with("untrusted_app_");
+        }
+
         bool getlink_restricted(const int api_level, const int target_sdk) {
             if (api_level < 30) return false;
             return api_level >= 33 || target_sdk >= 30;
@@ -190,7 +205,19 @@ namespace duckdetector::nativeroot::permission_boundary {
             append_line(result.extra_text, "Netlink link boundary: not enforced, physical MAC exposed on " + leaked_ifname +
                                            " (" + leaked_mac + ").");
         } else {
-            append_line(result.extra_text, "Netlink link boundary: not enforced, RTM_GETLINK was answered but exposed no physical interface MAC.");
+            if (caller_is_untrusted_app()) {
+                // security_netlink_send runs synchronously before netlink_unicast.
+                // A full send is independent of whether a physical MAC was returned.
+                result.findings.push_back({"PERMISSION_BOUNDARY", "RTM_GETLINK send accepted",
+                    "Unexpected send permission", "The restricted app's complete RTM_GETLINK request was accepted; NativeTest reports a permission-loophole positive even without a physical MAC response. No root-family attribution.",
+                    Severity::kDanger});
+                append_line(result.extra_text, "Netlink link boundary: send accepted; no physical MAC confirmed (NativeTest permission-loophole positive).");
+            } else {
+                result.findings.push_back({"PERMISSION_BOUNDARY", "RTM_GETLINK send coverage limited",
+                    "Unavailable", "Send accepted, but the caller's applicable untrusted-app domain could not be verified.",
+                    Severity::kInfo});
+                append_line(result.extra_text, "Netlink link boundary: send accepted; caller domain not verified for an auxiliary verdict.");
+            }
         }
     }
 

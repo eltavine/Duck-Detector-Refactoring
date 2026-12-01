@@ -109,4 +109,20 @@ class TeeReportReducerDeepCheckTest {
         assertEquals(TeeSignalLevel.FAIL, row.level)
         assertEquals(1, report.supplementaryIndicatorCount)
     }
+
+    @Test
+    fun `native test generated key signing failure stays fail instead of skipped`() {
+        val report = reducer.reduce(baseArtifacts().copy(
+            pairConsistency = KeyPairConsistencyResult(
+                executed = false,
+                keyMatchesCertificate = false,
+                signingFailed = true,
+                detail = "Freshly generated key could not sign",
+            ),
+        ))
+        val row = report.sections.single { it.title == "Checks" }.items.single { it.title == "Key pair" }
+        assertEquals(TeeSignalLevel.FAIL, row.level)
+        assertTrue(row.body.contains("signing failed"))
+        assertEquals(TeeSignalLevel.FAIL, report.supplementaryReviewLevel)
+    }
 }

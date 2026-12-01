@@ -112,7 +112,7 @@ data class ZygiskReport(
                 strongHitCount == 0 &&
                 heuristicHitCount == 0 &&
                 !atexitTable.hasEvidence &&
-                (!fdTrapAvailable || !nativeAvailable || atexitTable.state != ZygiskAtexitState.COLLECTED ||
+                (!fdTrapAvailable || !nativeAvailable || tracerPid < 0 || atexitTable.state != ZygiskAtexitState.COLLECTED ||
                     (systemPtrace.requested && systemPtrace.analysis.reducedCoverage))
 
     val fullyClean: Boolean
@@ -122,6 +122,7 @@ data class ZygiskReport(
                 !atexitTable.hasEvidence &&
                 fdTrapAvailable &&
                 nativeAvailable &&
+                tracerPid >= 0 &&
                 atexitTable.state == ZygiskAtexitState.COLLECTED &&
                 (!systemPtrace.requested || !systemPtrace.analysis.reducedCoverage)
 

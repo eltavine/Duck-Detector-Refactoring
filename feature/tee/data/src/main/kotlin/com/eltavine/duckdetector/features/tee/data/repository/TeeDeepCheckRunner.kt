@@ -187,7 +187,6 @@ internal class TeeDeepCheckRunner(
         val operationErrorPath = async { operationErrorPathProbe.inspect() }
         val biometricIntegration = async { biometricIntegrationProbe.inspect() }
         val updateSubcomponent = async { updateSubcomponentProbe.inspect(useStrongBox = useStrongBox) }
-        val pruning = async { operationPruningProbe.inspect(useStrongBox = useStrongBox) }
         val dualAlgorithm = async {
             val comparison = collector.collectComparisonChains(useStrongBox = useStrongBox)
             dualAlgorithmProbe.inspect(comparison.first, comparison.second)
@@ -212,7 +211,6 @@ internal class TeeDeepCheckRunner(
         val operationErrorPathResult = operationErrorPath.await()
         val biometricIntegrationResult = biometricIntegration.await()
         val updateSubcomponentResult = updateSubcomponent.await()
-        val pruningResult = pruning.await()
         val dualAlgorithmResult = dualAlgorithm.await()
         val idAttestationResult = idAttestation.await()
         val strongBoxResult = strongBox.await()
@@ -244,6 +242,8 @@ internal class TeeDeepCheckRunner(
         // 放在基础 update 失败探针之后：此探针判断成功 KEY_ID update 后的持久叙事，而不是 update 失败本身。
         val updateSubcomponentStaleResponsePersistence =
             updateSubcomponentStaleResponsePersistenceProbe.inspect(useStrongBox = useStrongBox)
+
+        val pruningResult = operationPruningProbe.inspect(useStrongBox = useStrongBox)
 
         DeferredChecks(
             pairConsistency = pairConsistencyResult,

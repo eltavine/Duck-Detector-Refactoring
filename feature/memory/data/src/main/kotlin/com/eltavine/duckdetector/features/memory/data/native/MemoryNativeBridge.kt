@@ -25,8 +25,8 @@ class MemoryNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
 ) {
 
-    fun collectSnapshot(): MemoryNativeSnapshot = collector.collect(
-        readPayload = ::nativeCollectSnapshot,
+    fun collectSnapshot(installDir: String = "", sdk: Int = 0): MemoryNativeSnapshot = collector.collect(
+        readPayload = { nativeCollectSnapshot(installDir, sdk) },
         parse = ::parse,
         unavailable = { status -> MemoryNativeSnapshot(collection = status) },
     )
@@ -45,15 +45,20 @@ class MemoryNativeBridge(
             .filter { it.isNotEmpty() }
             .forEach { line ->
                 when {
-                    line.startsWith("FINDING=") -> {
-                        val parts = line.removePrefix("FINDING=").split('\t', limit = 5)
-                        if (parts.size == 5) {
+                    line.startsWith("FINDING=") || line.startsWith("FINDING_V2=") -> {
+                        val explicitCoverage = line.startsWith("FINDING_V2=")
+                        val columns = if (explicitCoverage) 6 else 5
+                        val parts = line.substringAfter('=').split('\t', limit = columns)
+                        if (parts.size == columns) {
                             findings += MemoryNativeFinding(
                                 section = parts[0],
                                 category = parts[1],
                                 label = parts[2],
                                 severity = parts[3],
-                                detail = parts[4].decodeValue(),
+                                detail = parts.last().decodeValue(),
+                                coverage = if (!explicitCoverage) MemoryFindingCoverage.UNSPECIFIED
+                                else if (parts[4] == "NOT_APPLICABLE") MemoryFindingCoverage.NOT_APPLICABLE
+                                else MemoryFindingCoverage.INCOMPLETE,
                             )
                         }
                     }
@@ -117,5 +122,5 @@ class MemoryNativeBridge(
 
     private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)
 
-    private external fun nativeCollectSnapshot(): String
+    private external fun nativeCollectSnapshot(installDir: String, sdk: Int): String
 }

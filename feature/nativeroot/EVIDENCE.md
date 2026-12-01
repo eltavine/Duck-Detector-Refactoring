@@ -15,7 +15,7 @@ The Native Root detector asks whether kernel-level root solutions (KernelSU and 
 - Applicability: arm64 processes only; the negative superkey result is trusted only on kernels up to 6.6, where KernelPatch's read faults the page.
 - Visibility limits: seccomp can block syscall 45 in the child; other ABIs use another syscall numbering and report the probes as not run.
 - Result states: residency detected, residency clean within its supported scope, unavailable; timing unavailable (other ABI, blocked, unmeasured, non-positive or non-finite samples/ratio), timing ratio below threshold, elevated timing ratio.
-- Interpretation: the separate residency probe retains its version and control requirements. Timing ratios above the provisional 3.0 threshold produce only a WARNING, with no root-family flag; lower ratios remain SUPPORT and cannot exclude the older leak or KernelPatch. Ratios cancel common multiplicative scaling, but not additive syscall overhead or differing path-lookup costs. The three upstream averages and the reported additional device (7.1569/3.6943 us, ratio 1.94) are reference samples, not population bounds; cross-device positive/negative calibration remains unperformed.
+- Interpretation: the separate residency probe retains its version and control requirements. NativeTest FindAPatch uses a different workload and an inclusive 2.0 threshold, reported as a reference on the existing ratio without changing its verdict. Timing ratios above the provisional 3.0 threshold produce only a WARNING, with no root-family flag; lower ratios remain SUPPORT and cannot exclude the older leak or KernelPatch. Ratios cancel common multiplicative scaling, but not additive syscall overhead or differing path-lookup costs. The three upstream averages and the reported additional device (7.1569/3.6943 us, ratio 1.94) are reference samples, not population bounds; cross-device positive/negative calibration remains unperformed.
 
 ### Netlink permission boundary
 
@@ -26,7 +26,7 @@ The Native Root detector asks whether kernel-level root solutions (KernelSU and 
 - Applicability: RTM_GETLINK is denied from Android 11 to apps targeting SDK 30 or later and from Android 13 to every untrusted app; RTM_GETNEIGH is denied only from Android 13 to apps targeting SDK 32 or later.
 - Visibility limits: the check is skipped where the denial does not apply to this process, which the target SDK of an SDK host decides.
 - Result states: enforced, not enforced, not applicable, not evaluated.
-- Interpretation: an answered request that exposes hardware addresses is a DANGER finding about the boundary, without attributing it to a particular root solution.
+- Interpretation: an answered request that exposes hardware addresses is a DANGER finding about the boundary, without attributing it to a particular root solution. A full RTM_GETLINK send accepted in a verified, applicable untrusted app domain is independently WARNING if no physical MAC is confirmed; reuse the same request and suppress the weaker finding when the MAC leak is confirmed. ACK `32477eb3fa` net/netlink/af_netlink.c calls security_netlink_send before delivery; security/selinux/hooks.c checks the message-specific permission synchronously. Successful send does not prove the receiving handler returned a valid dump. The Android 17 ordinary-app fixture received EACCES for both RTM_GETLINK and RTM_GETNEIGH; the auxiliary positive path has method-row fixtures, not a modified-device control.
 
 ### KernelSU prctl timing
 
@@ -139,6 +139,28 @@ The Native Root detector asks whether kernel-level root solutions (KernelSU and 
 - Visibility limits: procfs, ioctl and terminal permissions, namespaces and vendor accounting can prevent evaluation. Matching TTY numbers cannot prove underlying mount identity across distinct devpts mounts. Wrappers outside this process and non-PTY wrappers are not evaluated. Every control open must retain the pinned direct descriptor's device/inode/rdev identity.
 - Result states: not requested, no candidate/not evaluated, unavailable, permission limited, malformed counter, I/O failure, timed out, cleanup failure, noisy/inconclusive, complete without the pattern, repeated growth.
 - Interpretation: repeated growth is WARNING only and sets no root/family flag; correlated global activity remains a confounder. Noise stops further stimulus. Complete quiet samples cannot exclude fixed KSU or other root infrastructure. Failure/inconclusive states reduce coverage; no candidate is outside this method's applicability. Each scanner permits one attempt, including exceptions/cancellation, and at most 768 wrapped reopens; a new scanner has a new budget. The eight-second deadline is cooperative, and affected kernels can retain induced references after process exit. Thresholds lack cross-device calibration and no attached-device differential validation has been performed.
+
+### App-owned PTY Binder file descriptor transfer
+
+- Observable signal: the PackageManager service returns the same own-package path through a fresh caller-owned, app-labelled PTY as through an ordinary file descriptor, or rejects the transfer while ordinary controls succeed.
+- Producing subsystem: Binder FD transfer and SELinux receiver permissions, independently of local PTY ownership/label checks.
+- Mechanism: read-only own-package query with an ordinary FD control; transfer the caller's PTY only if its owner and app devpts label are verified; on rejection repeat the ordinary control. No remote state mutation.
+- References: kernel/common (ACK `32477eb3fa`), drivers/android/binder.c and security/selinux/hooks.c (selinux_binder_transfer_file); frameworks/base `5dc587ee35be`, Binder.java and PackageManagerShellCommand.java; NativeTest-publish checker.cpp (FindPtyPermissionLoophole).
+- Applicability: Android 13–17 ordinary apps with native library, valid PTY label and accessible service.
+- Visibility limits: failed controls, hidden service access, unexpected output, Binder deadlines, ROM policy differences; a rejection is not a specific SELinux errno proof.
+- Result states: matching PTY output, controlled rejection, unavailable.
+- Interpretation: matching output independently warrants WARNING, even when the local devpts check is negative; confirmed local anomaly retains its existing stronger verdict. Both are included in the existing devpts method row. Android 17 ordinary-app fixture observed controlled rejection.
+
+### Legacy statx/newfstatat timing and procfs child atime
+
+- Observable signal: median ratio of fstatat/statx elapsed groups, and the difference in earlier-than-reference procfs inode atime counts for two child groups.
+- Producing subsystem: VFS syscall paths, procfs inode lifetime and atime policy.
+- Mechanism: alternate 20 groups of 10 calls to the same missing path with ENOENT controls; compare the central two sorted values per syscall. For atime, alternate five groups of five own children per condition, with the original coarse clock reference, inherited dumpability and bounded cleanup.
+- References: kernel/common (ACK `32477eb3fa`), fs/stat.c, fs/proc/base.c and fs/inode.c; NativeTest-publish checker.cpp (FindDelayedSyscall, FindSulist) supplies the experimental thresholds.
+- Applicability: statx Android 11+ where both syscall numbers and controls are available; child atime requires working fork/stat/cleanup. The Android 17 ordinary-app fixture exercised both.
+- Visibility limits: scheduling and clock overhead, seccomp, inode instantiation and atime policy, process visibility, fork/cleanup failures; the original dumpability change is not reproduced.
+- Result states: ratio >=1.1 or count difference >=10 (equivalent to original >=2.0 sum of group fractions), below threshold, unavailable or unsupported.
+- Interpretation: either threshold hit independently produces WARNING without requiring another root indicator; below threshold cannot exclude a root framework. Failed applicable runs reduce coverage. Neither observation identifies KernelSU or SUList alone; modified-environment calibration is outstanding.
 
 ## Known gaps
 

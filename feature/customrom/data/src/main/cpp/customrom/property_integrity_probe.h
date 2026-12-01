@@ -34,6 +34,8 @@ namespace customrom {
         int context_count = 0;
         int area_anomaly_count = 0;
         int item_anomaly_count = 0;
+        int parse_failure_count = 0;
+        std::vector<std::string> overlap_contexts;
         std::vector<PropertyIntegrityFinding> findings;
     };
 

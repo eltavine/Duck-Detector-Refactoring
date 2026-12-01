@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.GrantSe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SyntheticGrantGetKeyEntryAccessVectorBlindnessAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SyntheticGrantGranteeBlindReadbackAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.UpdateSubcomponentStaleResponseAnomalyKind
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
 internal fun aesGcmLevel(artifacts: TeeScanArtifacts): TeeSignalLevel {
@@ -175,15 +176,16 @@ internal fun biometricIntegrationLevel(artifacts: TeeScanArtifacts): TeeSignalLe
 internal fun binderChainConsistencyLevel(artifacts: TeeScanArtifacts): TeeSignalLevel {
     val result = artifacts.binderChainConsistency
     return when {
+        result.hookInstallFailed -> TeeSignalLevel.FAIL
         !result.executed -> TeeSignalLevel.INFO
         !result.hookInstalled -> TeeSignalLevel.FAIL
-        result.suspiciousLeafIssuerSpki -> TeeSignalLevel.FAIL
-        !result.activeProbeSecondCycleSucceeded -> TeeSignalLevel.FAIL
-        !result.deleteEntryRemovedAlias -> TeeSignalLevel.FAIL
-        !result.keystoreChainAvailable || !result.binderMaterialAvailable -> TeeSignalLevel.INFO
-        !result.generateVsGetKeyEntryLeafMatches || !result.generateVsGetKeyEntryChainMatches -> TeeSignalLevel.FAIL
-        result.chainMatches -> TeeSignalLevel.PASS
-        else -> TeeSignalLevel.FAIL
+        result.suspiciousLeafIssuerSpki || result.repeatedLifecycleContradiction || result.aliasMissingBeforeDelete || !result.deleteEntryRemovedAlias ||
+            result.javaComparison == CertificateComparison.MISMATCH ||
+            result.generateComparison == CertificateComparison.MISMATCH ||
+            result.nativeTestFailureReasons.isNotEmpty() -> TeeSignalLevel.FAIL
+        !result.activeProbeSecondCycleSucceeded || result.deleteVerificationUnavailable -> TeeSignalLevel.FAIL
+        !result.coverageComplete -> TeeSignalLevel.INFO
+        else -> TeeSignalLevel.PASS
     }
 }
 
@@ -200,25 +202,35 @@ internal fun legacyKeystorePathLevel(artifacts: TeeScanArtifacts): TeeSignalLeve
     val result = artifacts.legacyKeystorePath
     return when {
         !result.executed -> TeeSignalLevel.INFO
-        !result.hookInstalled -> TeeSignalLevel.INFO
-        !result.legacyMaterialAvailable -> TeeSignalLevel.INFO
-        result.chainMatches -> TeeSignalLevel.PASS
-        else -> TeeSignalLevel.WARN
+        // NativeTest returns non-success on hook bootstrap failure, absent
+        // captured leaf, divergent service/Java chain or equal issuer SPKI.
+        // These are not ordinary missing optional coverage.
+        result.hookInstallFailed || result.executionFailed || !result.hookInstalled ||
+            result.hookLeafMissing || result.privateBinderChainMismatch ||
+            result.suspiciousLeafIssuerSpki || result.leafDiffers ||
+            result.previousChainDiffers || result.certificateChainTooShort -> TeeSignalLevel.FAIL
+        !result.legacyMaterialAvailable -> TeeSignalLevel.FAIL
+        !result.chainMatches -> TeeSignalLevel.FAIL
+        else -> TeeSignalLevel.PASS
     }
 }
 
 internal fun binderPatchModeLevel(artifacts: TeeScanArtifacts): TeeSignalLevel {
     val result = artifacts.binderPatchMode
     return when {
+        result.hookInstallFailed -> TeeSignalLevel.FAIL
         !result.executed -> TeeSignalLevel.INFO
         !result.hookInstalled -> TeeSignalLevel.FAIL
-        result.leafDiffers || result.chainDiffers -> TeeSignalLevel.FAIL
+        result.executionFailed || result.leafDiffers || result.chainDiffers || result.expectedMaterialMissing -> TeeSignalLevel.FAIL
         result.generateMaterialAvailable && result.keyEntryMaterialAvailable -> TeeSignalLevel.PASS
         else -> TeeSignalLevel.INFO
     }
 }
 
 internal fun keyPairLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
+    // NativeTest generateKey() returns failure when the freshly generated key
+    // cannot sign, even when a later certificate comparison never ran.
+    artifacts.pairConsistency.signingFailed -> TeeSignalLevel.FAIL
     !artifacts.pairConsistency.executed -> TeeSignalLevel.INFO
     artifacts.pairConsistency.keyMatchesCertificate -> TeeSignalLevel.PASS
     else -> TeeSignalLevel.FAIL
@@ -239,7 +251,9 @@ internal fun keyboxLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
 internal fun oversizedChallengeLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
     !artifacts.oversizedChallenge.executed -> TeeSignalLevel.INFO
     artifacts.oversizedChallenge.acceptedOversizedChallenge -> TeeSignalLevel.WARN
-    else -> TeeSignalLevel.PASS
+    artifacts.oversizedChallenge.attemptedSizes.isNotEmpty() &&
+        artifacts.oversizedChallenge.confirmedRejectedSizes.containsAll(artifacts.oversizedChallenge.attemptedSizes) -> TeeSignalLevel.PASS
+    else -> TeeSignalLevel.INFO
 }
 
 internal fun generateModeAnomalyLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when (
@@ -276,6 +290,7 @@ internal fun strongBoxLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when 
 internal fun soterLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
     artifacts.soter.damaged -> TeeSignalLevel.FAIL
     artifacts.soter.anomalies.isNotEmpty() -> artifacts.soter.anomalies.maxOf { it.level }
+    artifacts.soter.coverageLimited && !artifacts.soter.abnormalEnvironment -> TeeSignalLevel.INFO
     artifacts.soter.available -> TeeSignalLevel.PASS
     artifacts.soter.abnormalEnvironment -> TeeSignalLevel.WARN
     !artifacts.soter.serviceReachable -> TeeSignalLevel.WARN

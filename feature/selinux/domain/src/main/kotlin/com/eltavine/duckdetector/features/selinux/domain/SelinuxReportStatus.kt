@@ -49,6 +49,7 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_ATTR_TIMING &&
                     it.avcLookup?.timingVerdict == SelinuxAppZygoteTimingVerdict.POSITIVE } -> DetectorStatus.danger()
                 methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } -> DetectorStatus.danger()
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } -> DetectorStatus.danger()
                 ksuContextTimingDetected() -> DetectorStatus.danger()
                 procAttrCurrent?.isSecure == false -> DetectorStatus.warning()
                 dirtyPolicyHit != null -> DetectorStatus.warning()
@@ -65,12 +66,14 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
                         policyAnalysis?.weakness == SelinuxPolicyWeakness.MODERATE ||
                         auditIntegrity?.state == SelinuxAuditIntegrityState.EXPOSED ||
                         auditIntegrity?.state == SelinuxAuditIntegrityState.RESIDUE -> DetectorStatus.warning()
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == null } -> DetectorStatus.info(InfoKind.SUPPORT)
 
                 else -> DetectorStatus.allClear()
             }
 
             SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> DetectorStatus.danger()
-            SelinuxMode.UNKNOWN -> if (ksuContextTimingDetected() || methods.any {
+            SelinuxMode.UNKNOWN -> if (ksuContextTimingDetected() ||
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } || methods.any {
                 it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger
             } || methods.any {
                 it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false

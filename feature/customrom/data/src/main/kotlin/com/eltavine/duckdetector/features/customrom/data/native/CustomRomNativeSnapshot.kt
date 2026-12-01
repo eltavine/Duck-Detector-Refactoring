@@ -28,6 +28,8 @@ data class CustomRomNativeSnapshot(
     val propertyAreaAnomalyCount: Int = 0,
     val propertyAreaItemCount: Int = 0,
     val symbolScanAvailable: Boolean = false,
+    val propertyAreaParseFailures: Int = 0,
+    val propertyAreaOverlapContexts: List<String> = emptyList(),
     val platformFiles: List<CustomRomFinding> = emptyList(),
     val modificationFindings: List<CustomRomModificationFinding> = emptyList(),
     val resourceInjectionFindings: List<CustomRomFinding> = emptyList(),

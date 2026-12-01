@@ -105,12 +105,16 @@ internal fun NativeRootMethodEvidence.kernelInterfaceMethods(): List<NativeRootM
         method = NativeRootMethod.DEVPTS_PERMISSION_CHECK,
         summary = when {
             snapshot.devptsAbnormalPermission -> "Detected"
+            findings.any { it.id == "legacy_pty_binder" && it.value == "Detected" } -> "Detected"
+            findings.any { it.id == "legacy_pty_binder" && it.value == "Unavailable" } -> "Partial coverage"
             snapshot.devptsAbnormalPermissionCheckedCount == 0 -> "Unavailable"
             !snapshot.devptsAbnormalPermissionAvailable -> "Limited"
             else -> "Clean"
         },
         outcome = when {
             snapshot.devptsAbnormalPermission -> NativeRootMethodOutcome.DETECTED
+            findings.any { it.id == "legacy_pty_binder" && it.value == "Detected" } -> NativeRootMethodOutcome.DETECTED
+            findings.any { it.id == "legacy_pty_binder" && it.value == "Unavailable" } -> NativeRootMethodOutcome.SUPPORT
             snapshot.devptsAbnormalPermissionCheckedCount == 0 -> NativeRootMethodOutcome.SUPPORT
             !snapshot.devptsAbnormalPermissionAvailable -> NativeRootMethodOutcome.SUPPORT
             else -> NativeRootMethodOutcome.CLEAN
@@ -129,24 +133,31 @@ internal fun NativeRootMethodEvidence.kernelInterfaceMethods(): List<NativeRootM
             }
             append("\nTest Result: \n")
             append(snapshot.devptsAbnormalPermissionDetail)
+            findings.firstOrNull { it.id == "legacy_pty_binder" }?.let {
+                append("\nBinder FD transfer: ${it.value}. ${it.detail}")
+            }
         },
     ),
     NativeRootMethodResult(
         method = NativeRootMethod.PERMISSION_BOUNDARY_CHECK,
         summary = when {
             snapshot.permissionBoundaryDetected -> "Detected"
+            findings.any { it.label == "RTM_GETLINK send accepted" } -> "Detected"
+            findings.any { it.label == "RTM_GETLINK send coverage limited" } -> "Partial coverage"
             !snapshot.permissionBoundaryAvailable -> "Unavailable"
             else -> "Clean"
         },
         outcome = when {
             snapshot.permissionBoundaryDetected -> NativeRootMethodOutcome.DETECTED
+            findings.any { it.label == "RTM_GETLINK send accepted" } -> NativeRootMethodOutcome.DETECTED
+            findings.any { it.label == "RTM_GETLINK send coverage limited" } -> NativeRootMethodOutcome.SUPPORT
             !snapshot.permissionBoundaryAvailable -> NativeRootMethodOutcome.SUPPORT
             else -> NativeRootMethodOutcome.CLEAN
         },
         detail = buildString {
             append("Checks SELinux's netlink boundaries for RTM_GETLINK and RTM_GETNEIGH.")
             append("\nAOSP policy denies RTM_GETLINK to apps targeting SDK 30 or later on Android 11 and 12 and to every app from Android 13, and denies RTM_GETNEIGH from Android 13 to apps targeting SDK 32 or later; CTS checks both. Where a denial does not apply to this process, that check is not applicable.")
-            append("\nAn answered request that exposes a physical MAC or a LAN neighbour shows SELinux did not enforce the denial, which modified policy, a permissive domain or a kernel without Android's netlink patches can cause.")
+            append("\nAn answered request that exposes a physical MAC or a LAN neighbour shows SELinux did not enforce the denial, which modified policy, a permissive domain or a kernel without Android's netlink patches can cause. NativeTest also treats a successful RTM_GETLINK send as positive in an applicable untrusted app, independently of whether a MAC was returned.")
             append("\nTest Result:\n")
             append(snapshot.permissionBoundaryDetail)
         },

@@ -221,5 +221,6 @@ private fun methodStatus(
         SystemPropertiesMethodOutcome.WARNING -> DetectorStatus.warning()
         SystemPropertiesMethodOutcome.DANGER -> DetectorStatus.danger()
         SystemPropertiesMethodOutcome.SUPPORT -> DetectorStatus.info(InfoKind.SUPPORT)
+        SystemPropertiesMethodOutcome.ERROR -> DetectorStatus.info(InfoKind.ERROR)
     }
 }

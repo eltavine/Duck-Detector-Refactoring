@@ -32,15 +32,24 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             )
         )
     }
-    if (artifacts.legacyKeystorePath.executed &&
-        artifacts.legacyKeystorePath.legacyMaterialAvailable &&
-        !artifacts.legacyKeystorePath.chainMatches
-    ) {
+    if (legacyKeystorePathLevel(artifacts) == TeeSignalLevel.FAIL) {
         add(
             fact(
                 "Legacy keystore",
-                "Legacy USRCERT_/CACERT_ path diverged from the Java KeyStore certificate chain.",
-                TeeSignalLevel.WARN
+                when {
+                    artifacts.legacyKeystorePath.suspiciousLeafIssuerSpki ->
+                        "Legacy leaf and issuer public keys were identical."
+                    artifacts.legacyKeystorePath.certificateChainTooShort ->
+                        "Legacy Java certificate chain has no issuer."
+                    artifacts.legacyKeystorePath.hookLeafMissing ->
+                        "Keystore1: neither USRCERT_ nor CACERT_ supplied a leaf after key generation."
+                    artifacts.legacyKeystorePath.hookInstallFailed ->
+                        "Legacy Keystore1 Binder hook bootstrap failed."
+                    artifacts.legacyKeystorePath.executionFailed ->
+                        "Legacy Keystore1 key-generation or chain-reading lifecycle failed."
+                    else -> "Legacy USRCERT_/CACERT_ path diverged from the Java KeyStore certificate chain."
+                },
+                TeeSignalLevel.FAIL
             )
         )
     }

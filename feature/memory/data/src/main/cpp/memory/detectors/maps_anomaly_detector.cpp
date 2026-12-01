@@ -18,6 +18,7 @@
 #include "memory/detectors/maps_anomaly_detector.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/detectors/legacy_map_identity_detector.h"
 
 #include <sstream>
 
@@ -47,7 +48,8 @@ namespace duckdetector::memory {
 
     MapsSignals detect_maps_anomalies(
             const std::vector<MapEntry> &maps,
-            const std::vector<SmapsEntry> &smaps
+            const std::vector<SmapsEntry> &smaps,
+            const std::string &install_dir, int sdk
     ) {
         MapsSignals signals;
 
@@ -108,6 +110,10 @@ namespace duckdetector::memory {
                 );
             }
         }
+
+        const auto legacyFindings = inspect_legacy_map_identities(maps, install_dir, sdk);
+        signals.findings.insert(
+                signals.findings.end(), legacyFindings.begin(), legacyFindings.end());
 
         return signals;
     }

@@ -173,6 +173,7 @@ data class NativeRootReport(
     val srcuTiming: SrcuTimingObservation = SrcuTimingObservation(),
     val initRcTiming: InitRcTimingObservation = InitRcTimingObservation(),
     val kernelSuTiming: KernelSuTimingObservation = KernelSuTimingObservation(),
+    val kernelSuSyscallTiming: KernelSuSyscallTimingObservation = KernelSuSyscallTimingObservation(),
     val wrapperLeak: KernelSuWrapperLeakObservation = KernelSuWrapperLeakObservation(),
 ) {
     val directFindings: List<NativeRootFinding>
@@ -195,12 +196,13 @@ data class NativeRootReport(
         get() = findings.filter { it.group == NativeRootGroup.PROPERTY }
 
     val dangerFindingCount: Int
-        get() = findings.count { it.severity == NativeRootFindingSeverity.DANGER }
+        get() = findings.count { it.severity == NativeRootFindingSeverity.DANGER } +
+            (if (kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN) 1 else 0) +
+            (if (kernelSuSyscallTiming.detected) 1 else 0)
 
     val warningFindingCount: Int
         get() = findings.count { it.severity == NativeRootFindingSeverity.WARNING } +
             (if (srcuTiming.analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY) 1 else 0) +
-            (if (kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN) 1 else 0) +
             (if (wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH) 1 else 0)
 
     val hasDangerFindings: Boolean

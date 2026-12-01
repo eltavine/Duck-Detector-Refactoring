@@ -36,7 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KernelSuTimingPresentationTest {
-    @Test fun `timing alone is warning only and retains metrics in export`() {
+    @Test fun `either timing positive is danger and retains metrics in export`() {
         val cpus = KernelSuTimingCpuSnapshot(listOf(0), listOf(0), listOf(0))
         val round = KernelSuTimingClassifier.summarize(listOf(10uL, 20uL, 10uL, 10uL, 10uL, 10uL)
             .map { tick -> List(10000) { tick } })
@@ -48,14 +48,14 @@ class KernelSuTimingPresentationTest {
                 KernelSuTimingPreflight.fromFrequencies(listOf(100uL, 10000uL)), windows)))
         val report = NativeRootReport.loading().copy(stage = NativeRootStage.READY, kernelSuTiming = observation)
         val model = NativeRootCardModelMapper().map(report)
-        assertEquals(DetectorStatus.warning(), model.status)
-        assertEquals("Repeated prctl timing pattern", model.verdict)
-        assertEquals(DetectorStatus.warning(), model.impactItems.first().status)
+        assertEquals(DetectorStatus.danger(), model.status)
+        assertEquals("KernelSU timing anomaly detected", model.verdict)
+        assertEquals(DetectorStatus.danger(), model.impactItems.first().status)
         assertFalse(report.rootDetected)
         assertFalse(report.kernelSuDetected)
         assertTrue(report.detectedFamilies.isEmpty())
         assertTrue(model.toDetectorReport().toString().contains("frequency", ignoreCase = true))
-        val detail = model.methodRows.last().detail.orEmpty()
+        val detail = model.methodRows.single { it.label == "kernelSuPrctlTiming" }.detail.orEmpty()
         assertTrue(detail.contains("actual=0"))
         assertTrue(detail.contains("syscallOutcomes="))
         assertTrue(detail.contains("validity=VALID"))

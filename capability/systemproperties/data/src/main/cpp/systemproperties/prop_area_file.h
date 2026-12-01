@@ -31,15 +31,69 @@ namespace systemproperties {
     // True for the entries of kPropDir that are not property areas.
     bool is_skipped_entry(const char *name);
 
-    // Maps a property area read-only and walks it once its header carries bionic's magic and
-    // version and a bytes_used that fits the file and holds the root node
-    // Marks the dirty backup only when live objects leave its range unused
-    // Returns the holes, or nullopt when the file is not a regular file,
-    // cannot be mapped, fails those checks or does not parse
+    // Enumerates ordinary context files via Bionic property_info, plus readable directory entries.
+    // This does not grant access to any individual property area.
+    std::vector<std::string> read_catalog_prop_area_contexts(
+            const std::string &path = std::string(kPropDir) + "/property_info");
+    std::vector<std::string> discover_prop_area_contexts(
+            const std::string &directory_path = kPropDir);
+
+    // Raw observations shared by SystemProperties and CustomROM; consumers retain their
+    // own scoring, presentation and context accounting. Do not cache across scan epochs.
+    struct PropAreaPathStat {
+        bool available = false;
+        bool regular = false;
+        unsigned mode = 0;
+        unsigned uid = 0;
+        unsigned gid = 0;
+    };
+
+    struct PropAreaMetadata {
+        PropAreaPathStat link;     // lstat: SystemProperties' original metadata view
+        PropAreaPathStat target;   // stat: CustomROM's original metadata view
+        bool link_stable = false;
+        std::optional<std::string> label;  // lgetxattr, if readable
+    };
+
+    enum class PropAreaMetadataView { kStableRegularLink, kResolvedPath };
+
+    struct PropAreaObservation {
+        PropAreaMetadata metadata;
+        std::optional<std::vector<HoleRun>> holes;
+        bool readable = false;
+        bool allocation_overlap = false;
+    };
+
+    // Both detectors call this collector. It reads metadata, checks a stable Bionic
+    // property trie and returns neutral observations, not verdicts or signals.
+    PropAreaObservation inspect_prop_area(
+            const std::string &path,
+            bool mark_dirty_backup,
+            const PropAreaParser::PropertyVisitor &visit_property = {},
+            bool scan_layout = true
+    );
+
+    // Preserve each pre-existing UI's metadata semantics without duplicating checks.
+    std::optional<std::string> describe_prop_area_metadata(
+            const PropAreaMetadata &metadata,
+            const std::string &context,
+            PropAreaMetadataView view
+    );
+    std::string describe_prop_area_holes(const std::string &context,
+                                         const std::vector<HoleRun> &holes);
+
+    // Reads a property area into a stable read-only snapshot, checking Bionic magic,
+    // version, and bytes_used against the actual file size and minimum layout.
+    // Android 10 starts live allocations immediately after the root node; Android 11+
+    // reserves PROP_VALUE_MAX bytes there (Bionic prop_area.h, prop_area constructor).
+    // When mark_dirty_backup is true, reserve that range before walking live objects;
+    // an overlap is malformed layout, not an ordinary hole.
+    // Returns holes, or nullopt if the file cannot be read stably or does not parse.
     std::optional<std::vector<HoleRun>> scan_prop_area_file(
             const std::string &path,
             bool mark_dirty_backup,
-            const PropAreaParser::PropertyVisitor &visit_property = {}
+            const PropAreaParser::PropertyVisitor &visit_property = {},
+            bool *allocation_overlap = nullptr
     );
 
 }  // namespace systemproperties

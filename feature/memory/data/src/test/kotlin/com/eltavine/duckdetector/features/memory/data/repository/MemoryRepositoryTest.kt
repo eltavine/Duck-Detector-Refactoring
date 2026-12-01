@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.memory.data.repository
 
+import com.eltavine.duckdetector.features.memory.data.native.MemoryFindingCoverage
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeFinding
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeSnapshot
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodOutcome
@@ -28,6 +29,141 @@ import org.junit.Test
 class MemoryRepositoryTest {
 
     private val repository = MemoryRepository()
+
+    @Test
+    fun `native test mapped system inode finding remains a detection`() {
+        val methods = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                findings = listOf(
+                    MemoryNativeFinding(
+                        section = "MAPS", category = "SMAPS",
+                        label = "Executable system mapping inode differs",
+                        severity = "HIGH", detail = "/system/lib64/libc.so",
+                    ),
+                ),
+            ),
+        )
+        val maps = methods.first { it.label == "maps + smaps" }
+        assertEquals("Anomaly", maps.summary)
+        assertEquals(MemoryMethodOutcome.DETECTED, maps.outcome)
+    }
+
+    @Test
+    fun `native test legacy odex and argv findings remain detected`() {
+        for (label in listOf("ART ODEX inlining option observed", "Legacy Zygisk argv marker")) {
+            val methods = repository.buildMethods(MemoryNativeSnapshot(
+                available = true,
+                findings = listOf(MemoryNativeFinding(
+                    section = "MAPS", category = "LEGACY", label = label,
+                    severity = "HIGH", detail = "NativeTest positive predicate",
+                )),
+            ))
+            assertEquals(label, MemoryMethodOutcome.DETECTED,
+                methods.first { it.label == "maps + smaps" }.outcome)
+        }
+    }
+
+    @Test
+    fun `native bridge state observation is not a hook verdict`() {
+        val methods = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                findings = listOf(
+                    MemoryNativeFinding(
+                        section = "LINKER", category = "NATIVE_BRIDGE",
+                        label = "Android NativeBridge runtime state",
+                        severity = "LOW", detail = "Available=true",
+                    ),
+                ),
+            ),
+        )
+        val loader = methods.first { it.label == "Loader visibility" }
+        assertEquals("Observation", loader.summary)
+        assertEquals(MemoryMethodOutcome.CLEAN, loader.outcome)
+    }
+
+    @Test
+    fun `ambiguous legacy map observations do not turn into clean or warning`() {
+        for (label in listOf("ART app JIT cache view identity differs",
+            "Framework JAR backing identity unavailable", "Framework JAR mapped device differs",
+            "ART ODEX coverage limited", "Executable mapping device differs", "Executable mapping coverage limited")) {
+            val methods = repository.buildMethods(MemoryNativeSnapshot(available = true, findings = listOf(
+                MemoryNativeFinding(section = "MAPS", category = "SMAPS", label = label, severity = "LOW", detail = "sample"),
+            )))
+            assertEquals(label, MemoryMethodOutcome.SUPPORT, methods.first { it.label == "maps + smaps" }.outcome)
+        }
+    }
+
+    @Test
+    fun `native bridge partial state remains support`() {
+        for ((label, outcome) in listOf("NativeBridge state unavailable" to MemoryMethodOutcome.SUPPORT)) {
+            val methods = repository.buildMethods(MemoryNativeSnapshot(available = true, findings = listOf(
+                MemoryNativeFinding(section = "LINKER", category = "NATIVE_BRIDGE", label = label,
+                    severity = if (outcome == MemoryMethodOutcome.REVIEW) "MEDIUM" else "LOW", detail = "sample"),
+            )))
+            assertEquals(label, outcome, methods.first { it.label == "Loader visibility" }.outcome)
+        }
+    }
+
+    @Test
+    fun `legacy linker and own text observations preserve warning and support`() {
+        for ((label, section, method, outcome) in listOf(
+            LegacyObservation("Child hardware debug registers configured", "LINKER", "Loader visibility", MemoryMethodOutcome.REVIEW),
+            LegacyObservation("Debugger link map mismatch", "LINKER", "Loader visibility", MemoryMethodOutcome.REVIEW),
+            LegacyObservation("Debugger link map unavailable", "LINKER", "Loader visibility", MemoryMethodOutcome.SUPPORT),
+            LegacyObservation("Own executable text differs", "MAPS", "maps + smaps", MemoryMethodOutcome.DETECTED),
+            LegacyObservation("Own executable text unavailable", "MAPS", "maps + smaps", MemoryMethodOutcome.SUPPORT),
+        )) {
+            val snapshot = MemoryNativeSnapshot(available = true, findings = listOf(
+                MemoryNativeFinding(section = section, category = "LEGACY", label = label,
+                    severity = when (outcome) {
+                        MemoryMethodOutcome.DETECTED -> "HIGH"
+                        MemoryMethodOutcome.REVIEW -> "MEDIUM"
+                        else -> "LOW"
+                    }, detail = "sample"),
+            ))
+            assertEquals(label, outcome, repository.buildMethods(snapshot).first { it.label == method }.outcome)
+        }
+    }
+
+    @Test
+    fun `full ELF mismatch independently detects and incomplete comparison is still support`() {
+        val auxiliary = MemoryNativeFinding(
+            section = "MAPS", category = "SYSTEM_TEXT", label = "System executable text differs",
+            severity = "HIGH", detail = "sample",
+        )
+        val incomplete = auxiliary.copy(label = "System executable text unavailable", severity = "LOW")
+        val snapshot = MemoryNativeSnapshot(available = true, findings = listOf(auxiliary))
+        fun mapsOutcome(value: MemoryNativeSnapshot) =
+            repository.buildMethods(value).first { it.label == "maps + smaps" }.outcome
+        assertEquals(MemoryMethodOutcome.DETECTED, mapsOutcome(snapshot))
+        assertEquals(MemoryMethodOutcome.DETECTED, mapsOutcome(snapshot.copy(systemCopyModified = true)))
+        assertEquals(MemoryMethodOutcome.SUPPORT, mapsOutcome(snapshot.copy(findings = listOf(incomplete))))
+        assertEquals(MemoryMethodOutcome.DETECTED, mapsOutcome(snapshot.copy(systemCopyModified = true, findings = listOf(incomplete))))
+    }
+
+    @Test
+    fun `native test native bridge error and original linker positives remain detected`() {
+        for (label in listOf(
+            "NativeTest NativeBridgeError positive",
+            "NativeTest NativeBridge VM pointer delta positive",
+            "NativeTest FindUnload abnormal soinfo address",
+            "NativeTest hardware breakpoint anomaly",
+        )) {
+            val methods = repository.buildMethods(MemoryNativeSnapshot(
+                available = true,
+                findings = listOf(MemoryNativeFinding(
+                    section = "LINKER", category = "LEGACY", label = label,
+                    severity = "HIGH", detail = "original NativeTest predicate",
+                )),
+            ))
+            assertEquals(label, MemoryMethodOutcome.DETECTED,
+                methods.first { it.label == "Loader visibility" }.outcome)
+        }
+    }
+
+    private data class LegacyObservation(val label: String, val section: String, val method: String, val outcome: MemoryMethodOutcome)
 
     @Test
     fun `entry prologue is unsupported on ABIs without its instruction patterns`() {
@@ -230,4 +366,33 @@ class MemoryRepositoryTest {
 
         assertEquals(snapshot, repository.sanitizeSnapshot(snapshot))
     }
+
+    @Test
+    fun `all applicable legacy collection failures prevent clean methods`() {
+        val labels = listOf(
+            "Legacy Zygisk stack unavailable" to "maps + smaps",
+            "Child hardware SETREGSET unavailable" to "Loader visibility",
+            "NativeTest FindUnload unavailable" to "Loader visibility",
+            "Continuous AntiDebug unavailable" to "Loader visibility",
+            "Continuous AntiDebug coverage incomplete" to "Loader visibility",
+            "Continuous self-text unavailable" to "Loader visibility",
+            "Continuous hardware breakpoint unavailable" to "Loader visibility",
+        )
+        for ((label, method) in labels) {
+            val failure = MemoryNativeFinding("LINKER", "LEGACY", label, "LOW", "sample")
+            val snapshot = MemoryNativeSnapshot(available = true, findings = listOf(failure))
+            assertEquals(label, MemoryMethodOutcome.SUPPORT,
+                repository.buildMethods(snapshot).single { it.label == method }.outcome)
+        }
+        val typed = MemoryNativeFinding("MAPS", "LEGACY", "Any presentation label", "LOW", "sample",
+            MemoryFindingCoverage.INCOMPLETE)
+        assertEquals(MemoryMethodOutcome.SUPPORT, repository.buildMethods(
+            MemoryNativeSnapshot(available = true, findings = listOf(typed))).single { it.label == "maps + smaps" }.outcome)
+        val unsupported = MemoryNativeFinding("LINKER", "HWDEBUG",
+            "Child hardware debug unsupported ABI", "LOW", "not applicable", MemoryFindingCoverage.NOT_APPLICABLE)
+        assertEquals(MemoryMethodOutcome.CLEAN, repository.buildMethods(
+            MemoryNativeSnapshot(available = true, findings = listOf(unsupported)),
+        ).single { it.label == "Loader visibility" }.outcome)
+    }
+
 }

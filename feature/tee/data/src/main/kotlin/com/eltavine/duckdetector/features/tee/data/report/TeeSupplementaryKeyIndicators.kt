@@ -17,11 +17,14 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
 internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(artifacts: TeeScanArtifacts) {
-    if (artifacts.pairConsistency.executed && !artifacts.pairConsistency.keyMatchesCertificate) {
+    if (artifacts.pairConsistency.signingFailed) {
+        add(fact("Key pair signing", artifacts.pairConsistency.detail, TeeSignalLevel.FAIL))
+    } else if (artifacts.pairConsistency.executed && !artifacts.pairConsistency.keyMatchesCertificate) {
         add(
             fact(
                 "Key pair",
@@ -129,54 +132,20 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             )
         )
     }
-    if (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled) {
-        add(
-            fact(
-                "Binder hook",
-                "Binder hook bootstrap did not complete successfully.",
-                TeeSignalLevel.FAIL
-            )
-        )
+    val chain = artifacts.binderChainConsistency
+    val patch = artifacts.binderPatchMode
+    // The existing independent check rows retain independent score contributions.
+    if (binderHookBootstrapLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Binder hook", artifacts.binderHookBootstrap.detail, TeeSignalLevel.FAIL))
     }
-    if (artifacts.binderPatchMode.executed &&
-        artifacts.binderPatchMode.hookInstalled &&
-        (artifacts.binderPatchMode.leafDiffers || artifacts.binderPatchMode.chainDiffers)
-    ) {
-        add(
-            fact(
-                "Patch mode",
-                "generateKey and getKeyEntry returned different certificate materials.",
-                TeeSignalLevel.FAIL
-            )
-        )
+    if (binderChainConsistencyLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Binder chain", chain.detail, TeeSignalLevel.FAIL))
     }
-    if (artifacts.binderChainConsistency.executed &&
-        (
-            !artifacts.binderChainConsistency.hookInstalled ||
-                artifacts.binderChainConsistency.suspiciousLeafIssuerSpki ||
-                !artifacts.binderChainConsistency.activeProbeSecondCycleSucceeded ||
-                !artifacts.binderChainConsistency.deleteEntryRemovedAlias ||
-                (artifacts.binderChainConsistency.binderMaterialAvailable &&
-                    !artifacts.binderChainConsistency.chainMatches) ||
-                (artifacts.binderChainConsistency.generateMaterialAvailable &&
-                    artifacts.binderChainConsistency.binderMaterialAvailable &&
-                    (
-                        !artifacts.binderChainConsistency.generateVsGetKeyEntryLeafMatches ||
-                            !artifacts.binderChainConsistency.generateVsGetKeyEntryChainMatches
-                        ))
-            )
-    ) {
-        add(
-            fact(
-                "Binder chain",
-                if (!artifacts.binderChainConsistency.hookInstalled) {
-                    "Binder capture hook bootstrap failed."
-                } else {
-                    "Java KeyStore, generateKey, and getKeyEntry certificate materials diverged."
-                },
-                TeeSignalLevel.FAIL
-            )
-        )
+    if (binderPatchModeLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Patch mode", patch.detail, TeeSignalLevel.FAIL))
+    }
+    if (artifacts.legacyKeystorePath.hookInstallFailed) {
+        add(fact("Legacy Binder hook", artifacts.legacyKeystorePath.detail, TeeSignalLevel.WARN))
     }
     if (artifacts.updateSubcomponent.keyNotFoundStyleFailure || grantUpdateSubcomponentFailed(artifacts)) {
         add(

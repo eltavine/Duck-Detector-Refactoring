@@ -18,6 +18,15 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssue
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssueKind
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityPolicyStatus
+import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
+import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificate
+import com.eltavine.duckdetector.features.tee.domain.toDetectorStatus
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedVbmetaRead
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateSecurityLevelResult
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
@@ -29,6 +38,79 @@ import org.junit.Test
 class TeeReportReducerBootTest {
 
     private val reducer = TeeReportReducer()
+
+    @Test
+    fun `reference requires launch api and coherent trusted hardware attestation`() {
+        val base = baseArtifacts()
+        val hash = "ab".repeat(32)
+        val snapshot = base.snapshot.copy(rootOfTrust = base.snapshot.rootOfTrust!!.copy(verifiedBootHashHex = hash))
+        val trust = base.trust
+        val crl = base.crl
+        assertEquals(hash, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, 34))
+        for (api in listOf(null, 29, 33)) {
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, api))
+        }
+        for (invalid in listOf(
+            snapshot.copy(challengeVerified = false),
+            snapshot.copy(keymasterTier = TeeTier.SOFTWARE),
+            snapshot.copy(rootOfTrust = snapshot.rootOfTrust!!.copy(deviceLocked = false)),
+            snapshot.copy(rootOfTrust = snapshot.rootOfTrust!!.copy(verifiedBootHashHex = "0".repeat(64))),
+            snapshot.copy(rootOfTrust = snapshot.rootOfTrust!!.copy(verifiedBootHashHex = "ab".repeat(64))),
+        )) {
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(invalid, trust, crl, 34))
+        }
+        val expired = CertificateValidityIssue(0, CertificateValidityIssueKind.EXPIRED,
+            CertificateValidityPolicyStatus.ENFORCED, "Expired", "expired")
+        for (invalidTrust in listOf(
+            trust.copy(googleRootMatched = false),
+            trust.copy(chainSignatureValid = false),
+            trust.copy(issuerMismatches = listOf("mismatch")),
+            trust.copy(validityIssues = listOf(expired)),
+        )) {
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, invalidTrust, crl, 34))
+        }
+        assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust,
+            crl.copy(revokedCertificates = listOf(RevokedCertificate("01", "revoked"))), 34))
+    }
+
+    @Test
+    fun `trusted hash detects double zero and independent isolated mismatch`() {
+        val zero = "0".repeat(64)
+        val hash = "ab".repeat(32)
+        val remote = IsolatedVbmetaRead(99001, zero, "ok")
+        assertEquals(IsolatedVbmetaState.UNAVAILABLE, IsolatedVbmetaObservation.compare(zero, remote).state)
+        assertEquals(IsolatedVbmetaState.MISMATCH, IsolatedVbmetaObservation.compare(zero, remote, hash).state)
+        assertEquals(IsolatedVbmetaState.MISMATCH, IsolatedVbmetaObservation.compare(null, remote, hash).state)
+        assertEquals(IsolatedVbmetaState.UNAVAILABLE, IsolatedVbmetaObservation.compare(null, IsolatedVbmetaRead(99001, hash, "ok"), hash).state)
+    }
+
+    @Test
+    fun `isolated digest compares only complete hex values and warns independently`() {
+        val main = "ab".repeat(32)
+        val same = IsolatedVbmetaObservation.compare(main, IsolatedVbmetaRead(99001, main.uppercase(), "ok"))
+        assertEquals(IsolatedVbmetaState.MATCH, same.state)
+        val diff = IsolatedVbmetaObservation.compare(main, IsolatedVbmetaRead(99001, "0".repeat(64), "ok"))
+        assertEquals(IsolatedVbmetaState.MISMATCH, diff.state)
+        val baseline = reducer.reduce(baseArtifacts())
+        val report = reducer.reduce(baseArtifacts().copy(isolatedVbmeta = diff))
+        assertEquals(baseline.supplementaryIndicatorCount + 1, report.supplementaryIndicatorCount)
+        assertEquals(TeeSignalLevel.WARN, report.signals.single { it.label == "Boot" }.level)
+        val hard = baseArtifacts(bootConsistency = BootConsistencyResult(vbmetaDigestMismatch = true))
+        assertEquals(reducer.reduce(hard).tamperScore, reducer.reduce(hard.copy(isolatedVbmeta = diff)).tamperScore)
+    }
+
+    @Test
+    fun `empty malformed and failed isolated reads stay informational`() {
+        for (value in listOf(null, "", "0", "z".repeat(64))) {
+            val observation = IsolatedVbmetaObservation.compare("ab".repeat(32), IsolatedVbmetaRead(99001, value, "test"))
+            assertEquals(IsolatedVbmetaState.UNAVAILABLE, observation.state)
+            val report = reducer.reduce(baseArtifacts().copy(isolatedVbmeta = observation))
+            assertEquals(TeeSignalLevel.INFO, report.signals.single { it.label == "Boot" }.level)
+            assertTrue(report.keystoreCoverageLimited)
+            assertEquals(DetectorStatus.info(InfoKind.SUPPORT), report.toDetectorStatus())
+            assertEquals(reducer.reduce(baseArtifacts()).tamperScore, report.tamperScore)
+        }
+    }
 
     @Test
     fun `readable runtime properties without comparison remain informational`() {

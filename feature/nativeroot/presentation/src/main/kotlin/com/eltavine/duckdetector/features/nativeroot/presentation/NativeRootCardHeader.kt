@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakVerdict
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingVerdict
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingVerdict
 import com.eltavine.duckdetector.features.nativeroot.domain.hasReducedCoverage
+import com.eltavine.duckdetector.features.nativeroot.domain.hasCoreReducedCoverage
 import com.eltavine.duckdetector.features.nativeroot.domain.hasRuntimeReducedCoverage
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootHeaderFact
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootHeaderFactModel
@@ -61,6 +62,9 @@ internal fun buildVerdict(report: NativeRootReport): String {
             report.aPatchDetected -> "APatch indicators detected"
             report.magiskDetected -> "Magisk native indicators detected"
             report.rootDetected -> "Root indicators detected"
+            report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN ||
+                report.kernelSuSyscallTiming.detected ->
+                    "KernelSU timing anomaly detected"
             report.hasDangerFindings -> "${report.dangerFindingCount} runtime root signal(s)"
             report.mountAnchorDriftCount > 0 -> "Isolated mount drift suggests namespace tampering"
             report.mountDriftSignalCount > 0 -> "Isolated-process namespace drift needs review"
@@ -73,6 +77,7 @@ internal fun buildVerdict(report: NativeRootReport): String {
             report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN -> "Repeated prctl timing pattern"
             report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> "Repeated wrapper file-object growth"
             !report.nativeAvailable -> "Native detector unavailable"
+            report.hasCoreReducedCoverage() -> "Native root core scan has reduced coverage"
             report.hasReducedCoverage() -> "Native root scan has reduced coverage"
             else -> "No native root indicators"
         }
@@ -88,6 +93,12 @@ internal fun buildSummary(report: NativeRootReport): String {
             report.errorMessage ?: "Native Root scan failed before evidence could be assembled."
 
         NativeRootStage.READY -> when {
+            report.hasDangerFindings &&
+                report.findings.none { it.severity == NativeRootFindingSeverity.DANGER } &&
+                (report.kernelSuSyscallTiming.detected ||
+                    report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN) ->
+                "At least one independent KernelSU timing method crossed its own positive threshold. This raises the card to danger as requested but does not establish KernelSU identity without corroboration."
+
             report.hasDangerFindings ->
                 "Read-only ksu_driver hits, direct syscall hits, self-process IOC, root-manager paths, curated runtime residue paths, /data/local/tmp metadata drift, cgroup/process leakage, unexpected root processes, or isolated-process namespace drift indicate active native root infrastructure."
 
@@ -106,8 +117,10 @@ internal fun buildSummary(report: NativeRootReport): String {
             !report.nativeAvailable ->
                 "This detector relies mostly on JNI-backed native probes. Native coverage was unavailable on this build, and the remaining runtime checks stayed clean."
 
+            report.hasCoreReducedCoverage() ->
+                "No native root indicator surfaced from available probes, but core evidence coverage was limited."
             report.hasReducedCoverage() ->
-                "No native root indicator surfaced from available probes, but one or more direct, cgroup, isolated-process, or package-visibility evidence paths had reduced coverage."
+                "No root indicator surfaced from the available core checks. One or more optional experiments remain incomplete; their individual rows retain Support status."
 
             else ->
                 "KernelSU read-only supercall, prctl-side probes, self-process IOC, isolated-process mount drift and cross-process mount view comparison, manager manifest fingerprint, SUSFS side-channel, /data/adb artifacts, curated tmp/system/storage residue paths, /data/local/tmp metadata, root-process audit, cgroup/process leakage, kernel strings, and properties stayed clean. KernelPatch timing remains supporting evidence only."

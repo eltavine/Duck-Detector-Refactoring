@@ -98,6 +98,7 @@ Java_com_eltavine_duckdetector_capability_systemproperties_data_SystemProperties
     output << "RAW_BOOTCONFIG=" << systemproperties::escape_value(raw_bootconfig) << "\n";
     output << "PROP_AREA_AVAILABLE=" << (prop_area_snapshot.available ? 1 : 0) << "\n";
     output << "PROP_AREA_CONTEXTS=" << prop_area_snapshot.context_count << "\n";
+    output << "PROP_AREA_PARSE_FAILURES=" << prop_area_snapshot.parse_failure_count << "\n";
     output << "PROP_AREA_HOLES=" << prop_area_snapshot.hole_count << "\n";
     output << "RO_HANDLE_AVAILABLE=" << (readonly_handle_snapshot.available ? 1 : 0) << "\n";
     output << "RO_HANDLE_CHECKED=" << readonly_handle_snapshot.checked_count << "\n";
@@ -115,11 +116,11 @@ Java_com_eltavine_duckdetector_capability_systemproperties_data_SystemProperties
     }
     for (const auto &finding: prop_area_snapshot.findings) {
         output
-                << "PROP_AREA_FINDING="
-                << finding.context
-                << '|'
+                << (finding.allocation_overlap ? "PROP_AREA_OVERLAP=" : "PROP_AREA_FINDING_V2=")
+                << systemproperties::escape_value(finding.context)
+                << '\t'
                 << finding.hole_count
-                << '|'
+                << '\t'
                 << systemproperties::escape_value(finding.detail)
                 << "\n";
     }

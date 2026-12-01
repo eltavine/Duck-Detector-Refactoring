@@ -18,6 +18,12 @@
 #include <jni.h>
 
 #include <string>
+#include <cerrno>
+#include <cstdlib>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/xattr.h>
+#include <unistd.h>
 
 #include "nativeroot/common/codec.h"
 #include "nativeroot/snapshot_builder.h"
@@ -41,4 +47,35 @@ Java_com_eltavine_duckdetector_features_nativeroot_data_native_NativeRootNativeB
                     duckdetector::nativeroot::collect_snapshot()
             )
     );
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_eltavine_duckdetector_features_nativeroot_data_probes_PtyBinderObservation_nativeOpenPty(
+        JNIEnv* env, jobject) {
+    const int master = posix_openpt(O_RDWR | O_NOCTTY | O_CLOEXEC | O_NONBLOCK);
+    if (master < 0) return nullptr;
+    char path[128]{};
+    if (grantpt(master) || unlockpt(master) || ptsname_r(master, path, sizeof(path))) {
+        close(master); return nullptr;
+    }
+    const int slave = open(path, O_RDWR | O_NOCTTY | O_CLOEXEC | O_NONBLOCK);
+    if (slave < 0) { close(master); return nullptr; }
+    struct stat st{};
+    char label[256]{};
+    const auto size = fgetxattr(slave, "security.selinux", label, sizeof(label) - 1);
+    const std::string context = size > 0 ? std::string(label, static_cast<size_t>(size)) : "";
+    const auto type_start = context.find("u:object_r:");
+    const auto type_end = context.find(':', 11);
+    // Do not transfer a device with an unknown or non-app SELinux type.
+    const auto type = type_start == 0 && type_end != std::string::npos ? context.substr(11, type_end - 11) : "";
+    if (fstat(slave, &st) || !S_ISCHR(st.st_mode) || st.st_uid != getuid() ||
+        !type.starts_with("untrusted_app") || !type.ends_with("_devpts")) {
+        close(slave); close(master); return nullptr;
+    }
+    const jint fds[] = {master, slave};
+    auto result = env->NewIntArray(2);
+    if (!result) { close(slave); close(master); return nullptr; }
+    env->SetIntArrayRegion(result, 0, 2, fds);
+    if (env->ExceptionCheck()) { close(slave); close(master); return nullptr; }
+    return result;
 }

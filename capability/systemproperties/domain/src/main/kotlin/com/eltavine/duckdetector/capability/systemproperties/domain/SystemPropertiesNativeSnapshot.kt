@@ -23,6 +23,7 @@ public data class PropAreaFinding(
     val context: String,
     val holeCount: Int,
     val detail: String,
+    val allocationOverlap: Boolean = false,
 )
 
 public data class PropAreaValueRead(
@@ -43,6 +44,7 @@ public data class SystemPropertiesNativeSnapshot(
     val propAreaAvailable: Boolean = false,
     val propAreaContextCount: Int = 0,
     val propAreaHoleCount: Int = 0,
+    val propAreaParseFailures: Int = 0,
     val propAreaFindings: List<PropAreaFinding> = emptyList(),
     val readOnlyPropertyHandleAvailable: Boolean = false,
     val readOnlyPropertyHandleCheckedCount: Int = 0,

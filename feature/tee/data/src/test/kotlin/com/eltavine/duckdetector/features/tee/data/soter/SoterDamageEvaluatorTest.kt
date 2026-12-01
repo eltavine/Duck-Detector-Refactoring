@@ -30,6 +30,13 @@ class SoterDamageEvaluatorTest {
     private val evaluator = SoterDamageEvaluator()
 
     @Test
+    fun `cleanup failure does not erase signing failure`() {
+        val state = evaluator.evaluate(true, true, false, "sign failed", cleanupUnavailable = true)
+        assertTrue(state.damaged)
+        assertTrue(state.coverageLimited)
+    }
+
+    @Test
     fun `service failure skips probe without warning`() {
         val state = evaluator.evaluate(
             serviceReachable = false,

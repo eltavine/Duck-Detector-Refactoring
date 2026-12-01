@@ -23,6 +23,8 @@ import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedHelperPro
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeBridge
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeTrace
+import com.eltavine.duckdetector.features.lsposed.data.probes.LegacySystemServerProbe
+import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderTimingProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBinderProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassProbe
@@ -84,6 +86,8 @@ class LSPosedRepository(
         val stackResult = stackProbe.run()
         val hookCallbackResult = hookCallbackProbe.run()
         val binderResult = binderProbe.run()
+        val serverObservation = LegacySystemServerProbe.run(appContext)
+        val timingObservation = LegacyBinderTimingProbe.run()
         val zygotePermissionResult = zygotePermissionProbe.run(appContext, isolatedProbeManager.collectProcessGroups())
         val runtimeArtifactResult = runtimeArtifactProbe.run(appContext.packageName)
         val logcatResult = logcatProbe.run()
@@ -101,6 +105,8 @@ class LSPosedRepository(
             addAll(stackResult.signals)
             addAll(hookCallbackResult.signals)
             addAll(binderResult.signals)
+            addAll(serverObservation.signals)
+            addAll(timingObservation.signals)
             addAll(zygotePermissionResult.signals)
             addAll(runtimeArtifactResult.signals)
             addAll(logcatResult.signals)
@@ -117,6 +123,8 @@ class LSPosedRepository(
             runtimeArtifactAvailable = runtimeArtifactResult.available,
             logcatAvailable = logcatResult.available,
             dirtyPolicyAvailable = dirtyPolicyResult.available,
+            legacyServerCoverageLimited = serverObservation.coverageLimited,
+            legacyTimingCoverageLimited = timingObservation.coverageLimited,
             lsposedPolicyRuleExposed = dirtyPolicyResult.lsposedFileReadAllowed == true &&
                 dirtyPolicyResult.lsposedFileReadTrusted,
             packageVisibility = packageResult.packageVisibility,
@@ -131,6 +139,8 @@ class LSPosedRepository(
                 stackHitCount = stackResult.hitCount,
                 hookCallbackResult = hookCallbackResult,
                 binderHitCount = binderResult.hitCount,
+                serverObservation = serverObservation,
+                timingObservation = timingObservation,
                 zygotePermissionResult = zygotePermissionResult,
                 runtimeArtifactResult = runtimeArtifactResult,
                 logcatResult = logcatResult,

@@ -39,6 +39,39 @@ The Memory detector asks whether this process's own code and mappings show signs
 - Result states: detected, review, clean.
 - Interpretation: handlers in anonymous or loader-suspicious memory are review or danger by target.
 
+### Executable ELF bytes, backing identity and ART cache views
+
+- Observable signal: executable PT_LOAD bytes from the detector image and mapped libc/libart, current device/inode versus maps identity, framework.jar backing identity, JIT cache alias identities and legacy anonymous cache count, and bounded ODEX option-string observations.
+- Producing subsystem: the ELF loader, kernel file mappings and ART JIT/dex2oat.
+- Mechanism: compare executable bytes to the same mapped regular backing file independently of whether pagemap reports a private copied page. Check file identity and bounds before reading, and recheck mappings before reporting a difference. Inspect ART cache names and backing identities without treating names as a unique cache identifier.
+- References: bionic `aa576c5c9`, linker/linker_phdr.cpp and linker/linker.cpp; kernel/common procfs maps/smaps and pagemap documentation referenced above; ART runtime/jit/jit_code_cache.cc; NativeTest-publish checker.cpp (FindModification, FindMemory).
+- Applicability: own image on supported mapped file layouts; libc/libart whole executable segment comparison on LP64 only, with a 24 MiB per-image budget; the existing system copied-page check applies independently.
+- Visibility limits: execute-only mappings, unreadable or replaced backing files, ELF relocation/layout differences, scan budgets, concurrent mapping changes. ODEX file contents are not necessarily the contents of every mapped VMA; the option prefix is legitimate compiler metadata.
+- Result states: matching bytes (no anomaly), differing bytes, unavailable; backing identity mismatch or unavailable, multiple cache instances or unpaired aliases, ODEX option observed or coverage limited.
+- Interpretation: a verified executable byte difference or same-device backing inode mismatch independently warrants WARNING. An existing modified-system-copy finding retains DANGER; if the full comparison corroborates that same image, attach its result to the existing finding. ART cache observations, device changes and ODEX observations are supporting information, not root evidence. A failed comparison is not clean. The Android 17 x86_64 ordinary-app fixture reported zero system ELF auxiliary findings; modified-code positive calibration remains outstanding.
+
+### Private linker and debugger views
+
+- Observable signal: early soinfo allocator slot order and list consistency, and differences between the debugger link map and the public program-header view.
+- Producing subsystem: Bionic dynamic linker.
+- Mechanism: validate mapped ELF identity and private symbol sizes, bound private list/page traversal and compare program headers with the public loader view. Independently traverse the debugger link map with consistency checks.
+- References: bionic `aa576c5c9`, linker/linker_soinfo.h, linker/linker_block_allocator.h/.cpp, linker/linker_main.cpp, linker/linker_gdb_support.cpp, linker/dlfcn.cpp; NativeTest-publish checker.cpp (FindUnload).
+- Applicability: private allocator on supported 64-bit symbol/layout combinations; debugger map where DT_DEBUG and its public ABI are available.
+- Visibility limits: stripped symbols, old/private ABI layouts, absent early-library boundaries, concurrent loader changes; both views may omit the same object.
+- Result states: validated order, gaps, partial or unavailable, unsupported; debugger list mismatch or unavailable.
+- Interpretation: debugger map mismatch warrants WARNING independently of the upstream loader visibility check. Order gaps alone are supporting information (one gap was observed on the Android 17 ordinary-app fixture). Do not infer injection from a gap or missing symbol.
+
+### NativeBridge and child hardware debug state
+
+- Observable signal: NativeBridge Error/Available/Initialized API state, legacy Runtime option-vector pointer distance, and configured ARM64 breakpoint/watchpoint registers in a disposable child.
+- Producing subsystem: ART native translation, AndroidRuntime, and kernel arm64 ptrace regsets.
+- Mechanism: observe already-loaded NativeBridge state without loading a new bridge. Resolve C-linkage exports first, with legacy C++ names as fallback. On LP64 when ordinary lookup fails, verify the unique loaded ELF, backing inode/device, executable mapping and matching bytes of the three fixed exported read-only functions. Verify the mapped AndroidRuntime getter (including ARM64 BTI) and data slot before reading its vector, normalizing tagged ARM64 data addresses for read-only range checks. Read child regsets without modifying registers or tracing unrelated processes.
+- References: art/libnativebridge/native_bridge.cc; frameworks/base `5dc587ee35be`, core/jni/AndroidRuntime.cpp and AndroidRuntime.h, libutils VectorImpl.h; ACK `32477eb3fa`, arch/arm64/kernel/ptrace.c and arch/arm64/include/uapi/asm/ptrace.h; NativeTest-publish checker.cpp (FindNativeBridge, CheckHardwareBreakpoint).
+- Applicability: matching runtime symbols/layout and getter encoding on supported 64-bit ABIs; hardware debug observation on ARM64.
+- Visibility limits: linker namespace visibility, stale startup buffers, compiler stack layout, unavailable regsets or child tracing permission. The original active hardware-resource experiment is not reproduced.
+- Result states: bridge flags observed, partial or unavailable; VM options observed or unavailable; child registers configured, observed, unavailable or unsupported.
+- Interpretation: configured child registers are WARNING; API translation/error flags and inferred pointer distance are supporting information. The Android 17 fixture matched the legacy 0x70 distance without confirming NativeBridge string contents. API 34/35 ARM64 and API 37 x86_64 app scans observed all three bridge flags and vector counts of 53/53/49 respectively; startup string contents remain unverified. ARM64 shell fixture read 8 breakpoint/4 watchpoint slots; ordinary ARM64 app-domain calibration remains outstanding. TracerPid is owned by the existing Zygisk probe, not collected again here.
+
 ## Installed package path keywords
 
 - Observable signal: framework names in mapping and signal-handler paths.
@@ -48,3 +81,9 @@ The Memory detector asks whether this process's own code and mappings show signs
 - Regression: issue #400's `com.google.android.webview-EhjSUe61CRiru01kMjxgJw==` contains `Riru` only in its installation token. The APK, ART and VDEX paths must not become suspicious loader candidates on that basis. Real module names such as `libriru.so` still count.
 - Anonymous VMA labels are not compared as ELF object filenames, including the shortened `[anon:dalvik-/data/app/~~ZRBshrwX...bview-EhjSUe61CRiru01kMjxgJw==/oat/arm64/base.art]` from the report. [ART MemMap::SetDebugName](https://android.googlesource.com/platform/art/+/refs/heads/main/libartbase/base/mem_map.cc) assigns `dalvik-` debug names through `PR_SET_VMA_ANON_NAME`; [Bionic do_dl_iterate_phdr](https://android.googlesource.com/platform/bionic/+/refs/heads/main/linker/linker.cpp) enumerates linker objects. A label mismatch is not module hiding. Anonymous executable mapping and signal-handler checks remain separate and unchanged.
 - Verification: `python3 core/native/src/test/python/test_installed_package_path.py` and `python3 feature/memory/data/src/test/python/test_loader_path_host_native.py`. Host fixtures exercise the production classifier and signal probe with synthetic mappings and an empty loader inventory; they do not reproduce a particular OEM's WebView build.
+
+### Application-specific mapping scope
+
+- The existing identity observation accepts ordinary file-backed executable mappings from system paths and the app installation directory, skips deleted/container/synthetic names, and requires a regular backing file. Same-device inode differences are review observations, not proof of injection.
+- The ODEX scan is limited to the application's own sourceDir parent/oat subtree and checks backing identity, size and timestamps around the bounded read. The Android 10 anonymous zygote JIT name heuristic is gated to API 29. Other installation layouts and compiler storage locations may remain outside coverage.
+- Executable text comparison explicitly records matched byte counts and revalidates backing-file metadata and mapping identity after each completed mapped portion. Ordinary allocator, NativeBridge and child register observations do not by themselves imply missing coverage; actual collection failures remain support. Legacy probes now carry explicit incomplete/not-applicable coverage independently of finding severity; unsupported ARM64 register checks are not failed checks.

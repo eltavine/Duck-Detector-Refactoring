@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.eltavine.duckdetector.core.detector.Detector
 import com.eltavine.duckdetector.core.report.DetectorHeadline
+import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.sdk.DuckDetector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -46,6 +47,12 @@ class DetectorRuntimeSmokeTest {
         val report = detector.export(model)
         assertTrue(report.title.isNotBlank())
         assertTrue(report.blocks.isNotEmpty())
+        InstrumentationRegistry.getArguments().getString("requirePositiveNumericRow")?.let { label ->
+            val row = report.blocks.filterIsInstance<ReportBlock.Rows>()
+                .flatMap { it.rows }.singleOrNull { it.label == label }
+            assertTrue("Expected positive numeric report row $label, got ${row?.value}",
+                (row?.value?.toIntOrNull() ?: 0) > 0)
+        }
         Log.i("DetectorRuntimeSmoke", "${detector.id}: ${report.verdict}")
         report.blocks.forEach { block ->
             block.toString().chunked(3000).forEach { Log.i("DetectorRuntimeSmoke", it) }

@@ -93,4 +93,15 @@ class MemoryNativeBridgeTest {
         assertTrue(snapshot.findings.isEmpty())
         assertEquals(0, snapshot.modifiedFunctionCount)
     }
+
+    @Test
+    fun `parse preserves explicit coverage independently from labels and severity`() {
+        val findings = bridge.parse(
+            "AVAILABLE=1\nFINDING_V2=MAPS\tLEGACY\tAny label\tLOW\tINCOMPLETE\tDetail\n" +
+                "FINDING_V2=LINKER\tHWDEBUG\tOther label\tLOW\tNOT_APPLICABLE\tDetail\n",
+        ).findings
+        assertEquals(MemoryFindingCoverage.INCOMPLETE, findings[0].coverage)
+        assertEquals(MemoryFindingCoverage.NOT_APPLICABLE, findings[1].coverage)
+        assertEquals("Detail", findings[0].detail)
+    }
 }

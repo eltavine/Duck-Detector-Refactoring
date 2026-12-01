@@ -11,6 +11,21 @@
   ],
   "allowed": [
     {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/LegacyNativeTestRuntimeTest.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Device-only debug instrumentation invokes internal LSPosed collectors and isolated helper without exposing them as SDK API or adding production dependencies."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",
+      "uses": [
+        "operations",
+        "class_identity"
+      ],
+      "reason": "Device-only instrumentation reflectively calls internal property-area, memory and LSPosed collectors in the installed application, then reports failure class identity if an implementation is unavailable; no production reflection surface is introduced."
+    },
+    {
       "path": "app/src/test/java/com/eltavine/duckdetector/integration/dashboard/CardFixtures.kt",
       "uses": [
         "operations"
@@ -37,6 +52,13 @@
         "operations"
       ],
       "reason": "Calls the hidden android.os.SELinux context methods, which are absent from the SDK."
+    },
+    {
+      "path": "capability/systemproperties/data/src/main/kotlin/com/eltavine/duckdetector/capability/systemproperties/data/BuildFieldReader.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Reads selected Build and Build.VERSION fields, including hidden attestation fields, through HiddenApiBypass without adding process-wide hidden API exemptions."
     },
     {
       "path": "core/platform/src/main/kotlin/com/eltavine/duckdetector/core/platform/HiddenPlatformFailure.kt",
@@ -73,6 +95,20 @@
         "operations"
       ],
       "reason": "Reads the hidden framework fields named by custom ROM signatures; the presence of those fields is the evidence."
+    },
+    {
+      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaPlatformCalls.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Invokes the hidden Context.sendBroadcastAsUser overload for a controlled permission-exception comparison; HiddenApiBypass.invoke adds no process-wide exemption."
+    },
+    {
+      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaUidPackageCalls.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Resolves the generated IPackageManager proxy and invokes UID-only permission and association methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
     },
     {
       "path": "feature/heapresidue/data/src/main/kotlin/com/eltavine/duckdetector/features/heapresidue/data/ipc/IsolatedHeapDumpService.kt",
@@ -133,6 +169,13 @@
       "reason": "Calls hidden PackageManager binder methods through HiddenApiBypass; the service class and method signatures reported when a method is missing distinguish a vendor signature change from reflection filtering."
     },
     {
+      "path": "feature/nativeroot/data/src/main/kotlin/com/eltavine/duckdetector/features/nativeroot/data/native/KernelSuSyscallTimingNativeBridge.kt",
+      "uses": [
+        "class_identity"
+      ],
+      "reason": "The native timing bridge distinguishes an unavailable measurement by the caught exception's runtime type for diagnostic output, without hiding or altering any confirmed KernelSU result."
+    },
+    {
       "path": "feature/nativeroot/data/src/test/kotlin/com/eltavine/duckdetector/features/nativeroot/data/binder/PackageManagerPrivateBinderClientTest.kt",
       "uses": [
         "operations"
@@ -152,13 +195,6 @@
         "operations"
       ],
       "reason": "Calls a hidden Keystore2 grant method to probe KeyMint capabilities."
-    },
-    {
-      "path": "capability/systemproperties/data/src/main/kotlin/com/eltavine/duckdetector/capability/systemproperties/data/BuildFieldReader.kt",
-      "uses": [
-        "operations"
-      ],
-      "reason": "Reads selected Build and Build.VERSION fields, including hidden attestation fields, through HiddenApiBypass without adding process-wide hidden API exemptions."
     },
     {
       "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/KeyStoreGrantJavaApi.kt",
@@ -248,6 +284,21 @@
       "reason": "Installs a dynamic proxy on the hidden Keystore2 binder to capture raw transactions, which needs HiddenApiBypass, hidden fields and proxies."
     },
     {
+      "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/LegacyKeystore1PrivateBinderClient.kt",
+      "uses": [
+        "operations",
+        "class_identity"
+      ],
+      "reason": "Reads pre-hook Keystore1 raw certificate material using the hidden ServiceManager and version-specific IKeystoreService Stub.Proxy through reflection. Class names of invocation failures are diagnostics of vendor AIDL incompatibility, not standalone tampering indicators."
+    },
+    {
+      "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/OversizedChallengeProbe.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Reads the hidden platform KeyStoreException.getErrorCode to distinguish explicit KeyMint INVALID_INPUT_LENGTH from a generic failure; inaccessible API yields inconclusive, not rejection."
+    },
+    {
       "path": "feature/tee/data/src/main/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/RawRsaOaepKey.kt",
       "uses": [
         "class_identity"
@@ -269,18 +320,11 @@
       "reason": "Calls the hidden VintfObject.report method on Android 13 to distinguish the merged device HAL manifest from raw XML and compatibility matrices."
     },
     {
-      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaPlatformCalls.kt",
+      "path": "feature/tee/data/src/test/kotlin/com/eltavine/duckdetector/features/tee/data/verification/keystore/LegacyKeystore1PrivateBinderClientTest.kt",
       "uses": [
         "operations"
       ],
-      "reason": "Invokes the hidden Context.sendBroadcastAsUser overload for a controlled permission-exception comparison; HiddenApiBypass.invoke adds no process-wide exemption."
-    },
-    {
-      "path": "feature/dangerousapps/data/src/main/kotlin/com/eltavine/duckdetector/features/dangerousapps/data/probes/hma/HmaUidPackageCalls.kt",
-      "uses": [
-        "operations"
-      ],
-      "reason": "Resolves the generated IPackageManager proxy and invokes UID-only permission and association methods without public-client caches. The adapter belongs to the package-visibility checks and does not change global hidden-API exemptions."
+      "reason": "Verifies old and modern Keystore1 reflective get signatures against test-only fake AIDL service classes."
     }
   ]
 }

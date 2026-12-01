@@ -40,7 +40,10 @@ import com.eltavine.duckdetector.features.memory.presentation.toDetectorReport
 public object MemoryDetector : Detector<MemoryReport, MemoryCardModel> {
     override val id: DetectorId = DetectorId("memory")
 
-    override fun createScanner(context: Context): DetectorScanner<MemoryReport> = MemoryRepository()
+    override fun createScanner(context: Context): DetectorScanner<MemoryReport> = MemoryRepository(
+        installDir = java.io.File(context.applicationInfo.sourceDir).parent.orEmpty(),
+        sdk = android.os.Build.VERSION.SDK_INT,
+    )
 
     override fun loadingReport(): MemoryReport = MemoryReport.loading()
 

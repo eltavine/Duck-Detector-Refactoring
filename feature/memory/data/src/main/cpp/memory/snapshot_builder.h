@@ -22,7 +22,7 @@
 
 namespace duckdetector::memory {
 
-Snapshot collect_snapshot();
+Snapshot collect_snapshot(const std::string &install_dir, int sdk);
 
 }  // namespace duckdetector::memory
 

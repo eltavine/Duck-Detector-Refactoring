@@ -34,7 +34,11 @@ class BinderHookBootstrapProbe {
                 executed = true,
                 hookInstalled = installed,
                 detail = if (installed) {
-                    "Binder capture hook bootstrap confirmed."
+                    if (KeystoreBinderCaptureHook.isKeystore2HookInstalled()) {
+                        "Keystore2 Binder capture hook bootstrap confirmed."
+                    } else {
+                        "NativeTest-style Keystore1 fallback installed; Keystore2 was not intercepted."
+                    }
                 } else {
                     "Binder capture hook bootstrap failed."
                 },

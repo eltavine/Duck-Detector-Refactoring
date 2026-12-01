@@ -80,7 +80,12 @@ class SystemPropertiesCardModelMapperTest {
         val model = mapper.map(report)
 
         assertEquals(DetectionSeverity.DANGER, model.status.severity)
-        assertEquals(detail, model.consistencyRows.single().detail)
+        // The row adds evidence source and observed value before the original
+        // diagnostic; verify that no evidence was discarded or downgraded.
+        val renderedDetail = model.consistencyRows.single().detail.orEmpty()
+        assertTrue(renderedDetail.contains("Source: Build constant"))
+        assertTrue(renderedDetail.contains("Observed: Mismatch"))
+        assertTrue(renderedDetail.contains(detail))
     }
 
     @Test

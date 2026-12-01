@@ -42,8 +42,9 @@ namespace systemproperties {
     // does not fit the area.
     class PropAreaParser {
     public:
-        // Called for each property once its prop_info allocation is marked, before its long
-        // value is checked, so a walk that fails later has still reported it.
+        // Called with a bounds-checked property record and a bounded name.
+        // Allocation validation and property-item observations are independent:
+        // an invalid layout cannot turn an already validated item into a negative.
         using PropertyVisitor = std::function<void(
                 const PropAreaParser &area,
                 uint32_t offset,
@@ -53,7 +54,14 @@ namespace systemproperties {
 
         PropAreaParser(const uint8_t *data, size_t bytes_used, bool mark_dirty_backup);
 
-        bool parse(std::vector<HoleRun> *holes, const PropertyVisitor &visit_property = {});
+        bool parse(std::vector<HoleRun> *holes);
+
+        // Bionic SystemProperties::Foreach walks reachable property references,
+        // not allocation intervals. Keep that path independent of Error 810.
+        // False indicates incomplete traversal; already visited records remain valid.
+        bool visit_properties(const PropertyVisitor &visit_property) const;
+
+        bool allocation_overlap() const { return allocation_overlap_; }
 
         const uint8_t *data() const;
 
@@ -77,7 +85,7 @@ namespace systemproperties {
         size_t bytes_used_;
         std::vector<uint8_t> occupied_;
         bool mark_dirty_backup_;
-        const PropertyVisitor *visit_property_ = nullptr;
+        bool allocation_overlap_ = false;
         std::unordered_set<uint32_t> visited_nodes_;
         std::unordered_set<uint32_t> visited_props_;
     };

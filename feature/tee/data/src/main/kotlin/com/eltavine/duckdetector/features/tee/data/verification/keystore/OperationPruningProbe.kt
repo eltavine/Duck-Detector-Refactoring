@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
+import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -46,33 +47,38 @@ class OperationPruningProbe {
             generator.initialize(builder.build())
             generator.generateKeyPair()
             val privateKey = keyStore.getKey(alias, null) as? PrivateKey
-                ?: return OperationPruningResult(
+                ?: return@runCatching OperationPruningResult(
                     suspicious = false,
                     operationsCreated = 0,
                     invalidatedOperations = 0,
                     detail = "Could not read private key for pruning probe.",
                 )
-            val signatures = buildList {
-                repeat(18) { index ->
+            val signatures = mutableListOf<Signature>()
+            var creationError: String? = null
+            for (index in 0 until 18) {
+                try {
                     val signature = Signature.getInstance("SHA256withECDSA")
                     signature.initSign(privateKey)
                     signature.update("duck_prune_$index".encodeToByteArray())
-                    add(signature)
+                    signatures.add(signature)
+                } catch (e: Exception) {
+                    creationError = PlatformFailureName.of(e)
+                    break
                 }
             }
-            var invalidated = 0
-            signatures.forEach { signature ->
-                runCatching { signature.sign() }.onFailure { invalidated++ }
+            val failures = mutableListOf<Int>()
+            val successes = mutableListOf<Int>()
+            signatures.forEachIndexed { index, signature ->
+                runCatching { signature.sign() }
+                    .onSuccess { successes.add(index) }
+                    .onFailure { failures.add(index) }
             }
             OperationPruningResult(
-                suspicious = signatures.size >= 18 && invalidated == 0,
+                suspicious = signatures.size >= 18 && failures.isEmpty(),
                 operationsCreated = signatures.size,
-                invalidatedOperations = invalidated,
-                detail = if (invalidated == 0) {
-                    "No operation invalidation was observed after creating 18 concurrent signers."
-                } else {
-                    "Observed $invalidated invalidated operations while saturating signer slots."
-                },
+                invalidatedOperations = failures.size,
+                detail = "Completed indices=$successes; failed indices=$failures; creation error=${creationError ?: "none"}. " +
+                    "No invalidation after 18 created operations retains the existing suspicious observation; capacity and order alone do not prove a violation.",
             )
         }.getOrElse { throwable ->
             OperationPruningResult(
