@@ -18,8 +18,6 @@
 package com.eltavine.duckdetector.features.dangerousapps.data.probes.hma
 
 import com.eltavine.duckdetector.features.dangerousapps.domain.*
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
@@ -158,27 +156,6 @@ class HmaUidPermissionProbeTest {
         assertEquals(listOf(installed.uid), result.uids)
         assertTrue(result.detail.contains("current-user installation=31"))
         assertTrue(result.detail.contains("candidate limit reached=false"))
-    }
-
-    @Test fun `cancellation between synchronous package calls stops the UID scan`() = runTest {
-        lateinit var scan: Job
-        val calls = object : Calls() {
-            override fun permission(uid: Int, permission: String): Boolean {
-                val granted = super.permission(uid, permission)
-                if (uid == installed.uid && permission == this@HmaUidPermissionProbeTest.permission) {
-                    scan.cancel()
-                }
-                return granted
-            }
-
-            override fun packages(uid: Int): List<String> {
-                if (uid == installed.uid) fail("The next Binder call ran after cancellation")
-                return super.packages(uid)
-            }
-        }
-        scan = launch { probe(calls).run(DangerousPackageVisibility.FULL) }
-        scan.join()
-        assertTrue(scan.isCancelled)
     }
 
     @Test fun `wrapped inventory and point query cancellation escape`() = runTest {

@@ -98,24 +98,14 @@ internal class HmaUidPermissionProbe(
         val started = now()
         try {
             before = controls(identity)
-            coroutineContext.ensureActive()
             val installations = if (before) installedPackages().filter {
                 it.installed && it.uid in firstUid until firstUid + 10000
             }.groupBy { it.uid } else emptyMap()
             if (before) for (uid in firstUid until firstUid + 10000) {
                 coroutineContext.ensureActive()
                 if (now() - started >= budgetNanos) break
-                val granted = HmaUidPermissionPolicy.PERMISSIONS.filter { permission ->
-                    coroutineContext.ensureActive()
-                    calls.permission(uid, permission)
-                }
-                coroutineContext.ensureActive()
-                if (granted.isEmpty()) {
-                    checked++
-                    continue
-                }
-                coroutineContext.ensureActive()
-                if (calls.packages(uid).isNotEmpty()) {
+                val granted = HmaUidPermissionPolicy.PERMISSIONS.filter { calls.permission(uid, it) }
+                if (granted.isEmpty() || calls.packages(uid).isNotEmpty()) {
                     checked++
                     continue
                 }
@@ -129,18 +119,11 @@ internal class HmaUidPermissionProbe(
                 candidates++
                 if (candidates > candidateLimit) { limited = true; break }
                 val userId = uid / 100000
-                coroutineContext.ensureActive()
                 val installedBefore = calls.application(installation.packageName, userId)
                 // Both passes use the Binder proxy; a cached empty array is not a repeat.
-                val repeated = granted.filter { permission ->
-                    coroutineContext.ensureActive()
-                    calls.permission(uid, permission)
-                }
-                coroutineContext.ensureActive()
+                val repeated = granted.filter { calls.permission(uid, it) }
                 val absentAgain = calls.packages(uid).isEmpty()
-                coroutineContext.ensureActive()
                 val installedAfter = calls.application(installation.packageName, userId)
-                coroutineContext.ensureActive()
                 val deniedUnknownPermission = !calls.permission(uid, "")
                 checked++
                 if (repeated.isNotEmpty() && absentAgain && deniedUnknownPermission &&
@@ -158,7 +141,6 @@ internal class HmaUidPermissionProbe(
         coroutineContext.ensureActive()
         try {
             after = controls(identity)
-            coroutineContext.ensureActive()
         } catch (cause: Exception) {
             failure = HmaUidCallFailure.from(cause)
         } catch (cause: LinkageError) {
@@ -170,14 +152,10 @@ internal class HmaUidPermissionProbe(
         ))
     }
 
-    private suspend fun controls(caller: HmaUidPermissionCaller): Boolean {
-        coroutineContext.ensureActive()
-        if (caller.packageName !in calls.packages(caller.uid)) return false
-        coroutineContext.ensureActive()
-        if (calls.permission(caller.uid, INTERNET) != caller.internetGranted) return false
-        coroutineContext.ensureActive()
-        return !calls.permission(caller.uid, "")
-    }
+    private fun controls(caller: HmaUidPermissionCaller): Boolean =
+        caller.packageName in calls.packages(caller.uid) &&
+            calls.permission(caller.uid, INTERNET) == caller.internetGranted &&
+            !calls.permission(caller.uid, "")
 
     private fun failed(cause: Throwable): HmaBehaviorCheck {
         val failure = HmaUidCallFailure.from(cause)

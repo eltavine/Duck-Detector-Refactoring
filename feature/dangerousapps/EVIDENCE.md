@@ -348,10 +348,8 @@ filter stack, not an implementation of the concealment countermeasures named in 
 - Mechanism: Android 15–17 use AccessCheckingService's PermissionService. Its checkUidPermission
   obtains the installed package with getPackage(uid), whose internal lookup uses SYSTEM_UID, then
   reads permission state without the legacy caller filter. getPackagesForUid instead filters using
-  the actual caller. Android also filters installed-application queries by package visibility, so
-  absence from the inventory is not evidence that no hidden installation exists. The feature-owned
-  IPackageManager proxy avoids both Java clients' caches and uses generated method signatures rather
-  than hard-coded transaction numbers. It does not change
+  the actual caller. The feature-owned IPackageManager proxy avoids both Java clients' caches and
+  uses generated method signatures rather than hard-coded transaction numbers. It does not change
   process-global hidden-API exemptions or cache settings. RECEIVE_BOOT_COMPLETED, ACCESS_WIFI_STATE
   and REORDER_TASKS lack the instant protection flag in all three reviewed manifests; active platform
   definitions are checked again. PermissionService denies these permissions to instant apps.
@@ -361,9 +359,8 @@ filter stack, not an implementation of the concealment countermeasures named in 
   with a full UID in the current user's ordinary application range, and verifies a candidate's
   ApplicationInfo twice through the uncached IPackageManager proxy with flags=0 and that user ID.
   Package name, full UID, installed state and sourceDir must match the seed on both reads.
-- References: Android [Context.checkPermission](https://developer.android.com/reference/android/content/Context),
-  [package visibility](https://developer.android.com/training/package-visibility/declaring) and
-  [PackageManager.getInstalledApplications](https://developer.android.com/reference/android/content/pm/PackageManager#getInstalledApplications(int)).
+- References: Android [Context.checkPermission](https://developer.android.com/reference/android/content/Context)
+  and [package visibility](https://developer.android.com/training/package-visibility/declaring);
   AOSP Android 15 [PermissionManager](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/permission/PermissionManager.java)
   / [PermissionManagerService](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/pm/permission/PermissionManagerService.java)
   / [PermissionService](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/permission/java/com/android/server/permission/access/permission/PermissionService.kt);
