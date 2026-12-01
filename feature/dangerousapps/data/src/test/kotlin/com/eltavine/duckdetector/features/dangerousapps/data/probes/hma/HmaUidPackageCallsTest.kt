@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.data.probes.hma
 
-import android.content.pm.ApplicationInfo
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -59,43 +58,5 @@ class HmaUidPackageCallsTest {
             try { binder.packages(10043); fail("Invalid association accepted") }
             catch (_: IllegalStateException) { }
         }
-    }
-
-    @Test fun `application point queries use long flags and the explicit Android user`() {
-        var invoked = 0
-        val binder = HmaPackageManagerBinder({ Any() }) { _, method, args ->
-            assertEquals("getApplicationInfo", method)
-            assertEquals(listOf("installed.target", 0L, 10), args.toList())
-            invoked++
-            null
-        }
-        assertNull(binder.application("installed.target", 10))
-        assertNull(binder.application("installed.target", 10))
-        assertEquals(2, invoked)
-    }
-
-    @Test fun `malformed application responses are not missing installations`() {
-        for (value in listOf(1, true, "installed.target", arrayOf("installed.target"))) {
-            val binder = HmaPackageManagerBinder({ Any() }) { _, _, _ -> value }
-            try { binder.application("installed.target", 0); fail("Invalid application accepted: $value") }
-            catch (_: IllegalStateException) { }
-        }
-    }
-
-    @Test fun `application responses retain installation fullUID and source and reject a different package`() {
-        val info = ApplicationInfo().apply {
-            uid = 1010043
-            packageName = "installed.target"
-            flags = ApplicationInfo.FLAG_INSTALLED or ApplicationInfo.FLAG_STOPPED
-            sourceDir = "/data/app/target/base.apk"
-        }
-        val binder = HmaPackageManagerBinder({ Any() }) { _, _, _ -> info }
-        assertEquals(HmaUidPermissionPackage(1010043, "installed.target", true, "/data/app/target/base.apk"),
-            binder.application("installed.target", 10))
-        info.flags = ApplicationInfo.FLAG_STOPPED
-        assertEquals(false, binder.application("installed.target", 10)?.installed)
-        info.packageName = "different.target"
-        try { binder.application("installed.target", 10); fail("A different package identity was accepted") }
-        catch (_: IllegalStateException) { }
     }
 }

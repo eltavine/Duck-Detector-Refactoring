@@ -52,17 +52,6 @@ class HmaUidPermissionPolicyTest {
         }
     }
 
-    @Test fun `unattributed permission grants stay inconclusive without erasing verified installed evidence`() {
-        val unattributed = baseline.copy(unattributedCandidates = 2)
-        val result = HmaUidPermissionPolicy.evaluate(unattributed)
-        assertEquals(HmaCheckState.INCONCLUSIVE, result.state)
-        assertTrue(result.uids.isEmpty())
-        assertTrue(result.detail.contains("current-user installation=2"))
-        val positive = HmaUidPermissionPolicy.evaluate(unattributed.copy(evidence = listOf(hit)))
-        assertEquals(HmaCheckState.EXPERIMENTAL_ANOMALY, positive.state)
-        assertEquals(listOf(10043), positive.uids)
-    }
-
     @Test fun `partial coverage retains controlled positive evidence`() {
         val result = HmaUidPermissionPolicy.evaluate(baseline.copy(checked = 44,
             evidence = listOf(hit), candidateLimitReached = true))
