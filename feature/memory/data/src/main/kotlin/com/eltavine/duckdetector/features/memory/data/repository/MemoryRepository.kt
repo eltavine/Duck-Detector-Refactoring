@@ -133,6 +133,7 @@ class MemoryRepository(
                 it.label == "NativeTest FindUnload abnormal soinfo address" ||
                 it.label == "NativeTest hardware breakpoint anomaly" ||
                 it.label == "Continuous own executable text modified" ||
+                it.label == "Continuous build text checksum differs" ||
                 it.label == "Continuous hardware breakpoint anomaly" ||
                 it.label == "Observed proc mem access" || it.label == "Continuous thread TracerPid"
         }
@@ -149,7 +150,7 @@ class MemoryRepository(
                 it.label == "NativeTest FindUnload unavailable" ||
                 it.label == "VM options unavailable" || it.label == "Child hardware SETREGSET unavailable" ||
                 it.label == "Continuous AntiDebug unavailable" || it.label == "Continuous AntiDebug coverage incomplete" ||
-                it.label == "Continuous self-text unavailable" || it.label == "Continuous hardware breakpoint unavailable"
+                it.label == "Continuous self-text unavailable" || it.label == "Continuous build text checksum unavailable" || it.label == "Continuous hardware breakpoint unavailable"
         }
         val legacyRuntimeObserved = snapshot.findings.any { it.label == "Android NativeBridge runtime state" ||
             it.label == "Child hardware debug registers observed" || it.label == "VM options observation" ||

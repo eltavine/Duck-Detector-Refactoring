@@ -16,11 +16,14 @@
  */
 package com.eltavine.duckdetector.features.lsposed.data.probes
 
-import android.os.IBinder
-import android.os.Parcel
-import android.os.SystemClock
+import android.os.Handler
+import android.os.Looper
+import android.view.Choreographer
+import androidx.annotation.Keep
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import com.eltavine.duckdetector.core.native.DuckDetectorNativeLibrary
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
-import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
@@ -31,8 +34,8 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 /**
  * NativeTest InitTransactions: real Binder transactions for all four targets
  * and a shared control, each with the exact original payload, 100 calls per
- * batch and 20 rounds. A slow Binder may take multiple foreground scans to
- * finish. An incomplete round is never added or classified clean.
+ * batch and 20 rounds. Every invocation is a fresh sample; incomplete
+ * rounds are never reused or classified clean.
  */
 internal object NativeTestBinderTransactionProbe {
     private val profile = NativeTestBinderTimingProtocol
@@ -42,68 +45,65 @@ internal object NativeTestBinderTransactionProbe {
     ).map(profile.targets::getValue)
     // Original protocol sends 10,000 synchronous Binder calls. Use a
     // per-probe 5s budget without relaxing the 1.5s default of other probes.
+    private const val TIMEOUT_MS = 5_000L
     private val worker = BoundedBinderCall<LegacyBinderObservation>(
         unavailable = { reason -> LegacyBinderObservation("Unavailable", reason, coverageLimited = true) },
-        timeoutMillis = 5_000L,
+        timeoutMillis = TIMEOUT_MS,
     )
-    private var service: IBinder? = null
-    private val observed = linkedMapOf<String, MutableList<NativeTestBinderTimingProtocol.Batch>>()
-    private var completed = 0
-
-    fun run(): LegacyBinderObservation = worker.run { expired ->
-        val binder = HiddenServiceManager.getService("activity").getOrNull()
-            ?: return@run LegacyBinderObservation("Unavailable", "Activity service unavailable", coverageLimited = true)
-        synchronized(observed) {
-            // BinderProxy Java identities are not guaranteed to remain the
-            // same on every lookup. Pin the live remote Binder across scans;
-            // reset only when the previous remote has died.
-            val activeBinder = service?.takeIf { it.isBinderAlive } ?: binder.also {
-                observed.clear()
-                order.forEach { target -> observed[target.name] = mutableListOf() }
-                service = it
-                completed = 0
-            }
-            val completedBeforeScan = completed
-            while (completed < profile.ROUNDS && !expired()) {
-                val round = mutableMapOf<String, NativeTestBinderTimingProtocol.Batch>()
-                for (target in order) {
-                    if (expired()) break
-                    val batch = try {
-                        measure(activeBinder, target, expired)
-                    } catch (exception: Exception) {
-                        return@run LegacyBinderObservation(
-                            "Unavailable",
-                            "Original " + target.name + " transaction failed at " +
-                                completed + "/" + profile.ROUNDS + " rounds: " +
-                                PlatformFailureName.of(exception) + "; no negative result inferred",
-                            coverageLimited = true,
-                        )
-                    }
-                    if (batch == null) break
-                    round[target.name] = batch
+    fun run(): LegacyBinderObservation {
+        // Android System.nanoTime uses CLOCK_MONOTONIC (libcore System.c).
+        // Start the native deadline before worker admission, never later than
+        // the bounded caller's deadline.
+        val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS)
+        return worker.run { expired ->
+            if (!DuckDetectorNativeLibrary.isLoaded) return@run LegacyBinderObservation(
+                "Unavailable", DuckDetectorNativeLibrary.loadFailureDetail, coverageLimited = true,
+            )
+            val samples = try {
+                nativeCollect(
+                    order.map { it.transaction }.toIntArray(),
+                    order.map { it.token }.toTypedArray(),
+                    FrameGate(expired),
+                    deadlineNanos,
+                )
+            } catch (failure: LinkageError) {
+                return@run LegacyBinderObservation(
+                    "Unavailable", PlatformFailureName.of(failure), coverageLimited = true,
+                )
+            } ?: return@run LegacyBinderObservation(
+                "Unavailable", "Original JNI transaction setup unavailable", coverageLimited = true,
+            )
+            if (samples.size % order.size != 0 || samples.size > profile.ROUNDS * order.size ||
+                samples.any { it <= 0 }
+            ) return@run LegacyBinderObservation(
+                "Unavailable", "Invalid native Binder sample", coverageLimited = true,
+            )
+            val completed = samples.size / order.size
+            val observed = order.mapIndexed { index, target ->
+                target.name to List(completed) { round ->
+                    NativeTestBinderTimingProtocol.Batch(samples[round * order.size + index])
                 }
-                if (round.size != order.size) break
-                order.forEach { observed.getValue(it.name).add(round.getValue(it.name)) }
-                completed++
-            }
-
+            }.toMap()
             val controls = observed.getValue(profile.control.name)
             val totals = profile.targets.mapValues { (_, target) -> observed.getValue(target.name) }
             val verdicts = profile.evaluate(controls, totals)
             val ratios = profile.targets.mapValues { (_, target) ->
-                val samples = observed.getValue(target.name)
-                if (controls.size != profile.ROUNDS || samples.size != profile.ROUNDS) null
-                else samples.sumOf { it.nanoseconds.toDouble() } /
+                val batches = observed.getValue(target.name)
+                if (completed != profile.ROUNDS) null
+                else batches.sumOf { it.nanoseconds.toDouble() } /
                     controls.sumOf { it.nanoseconds.toDouble() }
             }
             val detail = "NativeTest original activity Binder: " +
                 completed + "/" + profile.ROUNDS + " complete rounds; " +
                 profile.CALLS_PER_ROUND + " transacts/batch; action=" + profile.ACTION + "; " +
-                "new rounds this scan=" + (completed - completedBeforeScan) + "; " +
-                (if (completedBeforeScan == profile.ROUNDS) "Reused completed lifetime sample; " else "") +
+                "new rounds this scan=" + completed + "; " +
                 profile.targets.entries.joinToString { (target, config) ->
                     config.name + "=" + (ratios[target]?.toString() ?: "pending") +
                         " (>" + config.threshold + ")"
+                } + "; JNI batches; frame-paced; raw round ns (" +
+                order.joinToString("/") { it.name } + "): " +
+                (0 until completed).joinToString("; ") { round ->
+                    order.joinToString("/") { observed.getValue(it.name)[round].nanoseconds.toString() }
                 }
             val signals = classifyRatios(ratios, verdicts)
             LegacyBinderObservation(
@@ -121,6 +121,35 @@ internal object NativeTestBinderTransactionProbe {
                 signals = signals,
                 coverageLimited = completed != profile.ROUNDS,
             )
+        }
+    }
+
+    // NativeTest performs one complete round per render-loop invocation.
+    // The dashboard is not a NativeActivity; wait for actual frame events
+    // rather than a fixed sleep, without executing Binder calls on the UI thread.
+    @Keep
+    private class FrameGate(private val expired: () -> Boolean) {
+        @Keep
+        fun allowBatch(): Boolean = !expired()
+
+        @Keep
+        fun nextFrame(): Boolean {
+            if (expired()) return false
+            val handler = Handler(Looper.getMainLooper())
+            val latch = CountDownLatch(1)
+            val callback = Choreographer.FrameCallback { latch.countDown() }
+            if (!handler.post {
+                    if (!expired()) Choreographer.getInstance().postFrameCallback(callback)
+                }
+            ) return false
+            try {
+                while (!expired()) {
+                    if (latch.await(50, TimeUnit.MILLISECONDS)) return !expired()
+                }
+                return false
+            } finally {
+                handler.post { Choreographer.getInstance().removeFrameCallback(callback) }
+            }
         }
     }
 
@@ -142,29 +171,10 @@ internal object NativeTestBinderTransactionProbe {
         )
     }
 
-    private fun measure(
-        binder: IBinder,
-        target: NativeTestBinderTimingProtocol.Target,
-        expired: () -> Boolean,
-    ): NativeTestBinderTimingProtocol.Batch? {
-        val data = Parcel.obtain()
-        val reply = Parcel.obtain()
-        try {
-            data.writeInterfaceToken(target.token)
-            data.writeInt(profile.ACTION)
-            data.writeString(profile.STRING_PAYLOAD)
-            data.writeStrongBinder(binder)
-            val start = SystemClock.elapsedRealtimeNanos()
-            repeat(profile.CALLS_PER_ROUND) {
-                if (expired()) return null
-                // Like NativeTest, time handled and unhandled transactions.
-                binder.transact(target.transaction, data, reply, 0)
-            }
-            val elapsed = SystemClock.elapsedRealtimeNanos() - start
-            return if (elapsed > 0) NativeTestBinderTimingProtocol.Batch(elapsed) else null
-        } finally {
-            reply.recycle()
-            data.recycle()
-        }
-    }
+    private external fun nativeCollect(
+        transactions: IntArray,
+        tokens: Array<String>,
+        gate: FrameGate,
+        deadlineNanos: Long,
+    ): LongArray?
 }

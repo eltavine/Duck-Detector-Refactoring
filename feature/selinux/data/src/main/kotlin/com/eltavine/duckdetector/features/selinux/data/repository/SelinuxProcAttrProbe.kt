@@ -20,11 +20,11 @@ package com.eltavine.duckdetector.features.selinux.data.repository
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import java.io.File
 
-internal fun checkViaProcAttr(): SelinuxCheckResult {
+internal fun checkViaProcAttr(expectUntrustedApp: Boolean = false): SelinuxCheckResult {
     return try {
         val procAttrFile = File(PROC_ATTR_PATH)
         if (procAttrFile.exists() && procAttrFile.canRead()) {
-            classifyProcAttrContext(procAttrFile.readText())
+            classifyProcAttrContext(procAttrFile.readText(), expectUntrustedApp)
         } else {
             SelinuxCheckResult(
                 method = METHOD_PROC_ATTR,
@@ -58,7 +58,7 @@ internal fun checkViaProcAttr(): SelinuxCheckResult {
  * is enforced (selinux_getprocattr in security/selinux/hooks.c), so a labelled context shows that
  * SELinux is enabled, never whether it enforces.
  */
-internal fun classifyProcAttrContext(raw: String): SelinuxCheckResult {
+internal fun classifyProcAttrContext(raw: String, expectUntrustedApp: Boolean = false): SelinuxCheckResult {
     val context = raw.trim().replace("\u0000", "")
     val type = context.split(":").getOrNull(2)
     return when {
@@ -85,6 +85,16 @@ internal fun classifyProcAttrContext(raw: String): SelinuxCheckResult {
             isSecure = false,
             permissionDenied = false,
             details = "Context: $context. An app process never keeps the $type domain.",
+        )
+
+        // NativeTest AntiDebug expects its ordinary app to retain an untrusted_app*
+        // context. Do not impose that expectation on legitimate privileged SDK hosts.
+        expectUntrustedApp && !context.startsWith("u:r:untrusted_app") -> SelinuxCheckResult(
+            method = METHOD_PROC_ATTR,
+            status = "Unexpected context",
+            isSecure = false,
+            permissionDenied = false,
+            details = "Context: $context. The ordinary detector app expects an untrusted_app domain.",
         )
 
         else -> SelinuxCheckResult(

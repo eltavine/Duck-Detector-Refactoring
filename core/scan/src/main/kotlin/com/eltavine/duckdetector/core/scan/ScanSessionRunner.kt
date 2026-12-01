@@ -42,6 +42,7 @@ public value class ScanSessionId(public val value: Long)
  */
 public class ScanSessionRunner(
     private val scope: CoroutineScope,
+    private val exclusive: Boolean = false,
 ) {
     private val admission = Mutex()
     private val newest = AtomicLong(0)
@@ -64,9 +65,11 @@ public class ScanSessionRunner(
                 if (!isNewest(session)) {
                     return@withLock
                 }
-                val result = collect()
-                if (isNewest(session)) {
-                    publish(result)
+                ScanExecutionGate.run(exclusive) {
+                    // Waiting for the global gate can supersede this request too.
+                    if (!isNewest(session)) return@run
+                    val result = collect()
+                    if (isNewest(session)) publish(result)
                 }
             }
         }

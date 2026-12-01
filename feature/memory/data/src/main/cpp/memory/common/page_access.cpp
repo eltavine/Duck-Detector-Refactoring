@@ -30,10 +30,6 @@ namespace duckdetector::memory {
 
         constexpr std::size_t kPagemapEntriesPerRead = 512;
 
-        // Past pipe-user-pages-soft a new pipe can get a single page of buffer, so each write stays
-        // within 4096 bytes, the smallest page size, which an empty pipe takes in one write.
-        constexpr std::size_t kPipeChunk = 4096;
-
         PageResidency classify(const std::uint64_t entry) {
             if ((entry & kPagePresent) != 0) {
                 return (entry & kPageFileOrSharedAnonymous) != 0 ? PageResidency::kFilePage
@@ -76,53 +72,6 @@ namespace duckdetector::memory {
             done += batch;
         }
         return true;
-    }
-
-    PipeMemoryReader::PipeMemoryReader() {
-        int fds[2] = {-1, -1};
-        if (pipe2(fds, O_CLOEXEC | O_NONBLOCK) == 0) {
-            read_end_.reset(fds[0]);
-            write_end_.reset(fds[1]);
-        }
-    }
-
-    bool PipeMemoryReader::read(
-            const std::uintptr_t address,
-            const std::size_t size,
-            std::uint8_t *out
-    ) {
-        if (!available()) {
-            return false;
-        }
-        std::size_t done = 0;
-        while (done < size) {
-            const std::size_t chunk = std::min(kPipeChunk, size - done);
-            const ssize_t written = TEMP_FAILURE_RETRY(::write(
-                    write_end_.get(), reinterpret_cast<const void *>(address + done), chunk));
-            if (written <= 0) {
-                drain();
-                return false;
-            }
-            const auto expected = static_cast<std::size_t>(written);
-            std::size_t copied = 0;
-            while (copied < expected) {
-                const ssize_t got = TEMP_FAILURE_RETRY(
-                        ::read(read_end_.get(), out + done + copied, expected - copied));
-                if (got <= 0) {
-                    drain();
-                    return false;
-                }
-                copied += static_cast<std::size_t>(got);
-            }
-            done += expected;
-        }
-        return true;
-    }
-
-    void PipeMemoryReader::drain() {
-        std::uint8_t sink[kPipeChunk];
-        while (TEMP_FAILURE_RETRY(::read(read_end_.get(), sink, sizeof(sink))) > 0) {
-        }
     }
 
 }  // namespace duckdetector::memory

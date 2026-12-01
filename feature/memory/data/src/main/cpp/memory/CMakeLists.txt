@@ -9,9 +9,11 @@ duckdetector_native_unit(duckdetector_memory
     detectors/debug_link_map_detector.cpp
     detectors/hwdebug_observation.cpp
     detectors/runtime_antidebug_monitor.cpp
+    detectors/runtime_tracer_sample.cpp
     detectors/legacy_allocator_observation.cpp
     detectors/legacy_vm_options_observation.cpp
     detectors/self_text_detector.cpp
+    detectors/build_text_checksum.cpp
     detectors/legacy_stack_argv_observation.cpp
     detectors/system_copy_comparison.cpp
     detectors/system_copy_detector.cpp

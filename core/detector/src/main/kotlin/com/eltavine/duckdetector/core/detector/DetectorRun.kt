@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.core.detector
 import android.content.Context
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorResult
+import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 
 /**
  * Scans once with a fresh scanner and returns the verdict and the export, without any UI.
@@ -28,6 +29,6 @@ import com.eltavine.duckdetector.core.report.DetectorResult
  * from the card model's headline and the report from the same export projection.
  */
 public suspend fun <R : Any, M : DetectorHeadline> Detector<R, M>.run(context: Context): DetectorResult {
-    val model = describe(createScanner(context).scan())
+    val model = describe(ScanExecutionGate.shared { createScanner(context).scan() })
     return DetectorResult(id = id, status = model.status, report = export(model))
 }

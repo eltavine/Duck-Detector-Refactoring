@@ -70,6 +70,7 @@ jobs:
           python3 .github/scripts/test-nightly-release.py
           python3 .github/scripts/test-nightly-channel.py
           python3 scripts/test_new_detector.py
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
       - name: Test SELinux native parsing and experiment control flow
         run: |
@@ -86,6 +87,7 @@ jobs:
           python3 core/native/src/test/python/test_mount_id_observation.py
           python3 core/native/src/test/python/test_installed_package_path.py
           python3 core/native/src/test/python/test_utf8_display.py
+          python3 core/native/src/test/python/test_pipe_memory_reader.py
           for suite in feature/*/data/src/test/python; do
             # Device-driven scripts need their own runner; discover only host suites here.
             compgen -G "${suite}/test_*_host_native.py" > /dev/null || continue

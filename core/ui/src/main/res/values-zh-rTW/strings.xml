@@ -632,7 +632,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_exception_handler">檢查預設未捕獲例外處理常式的類別是否指向 Xposed 或 LSPosed 執行階段程式碼。</string>
     <string name="detector_copy_detail_method_lsposed_binder_services">探測 Activity 和序號 Binder 服務，檢查 LSPosed 橋接交易行為及介面描述符。</string>
     <string name="detector_copy_detail_method_lsposed_proc_maps">掃描 /proc/self/maps，查找 LSPosed、XposedBridge、libXposed、LSPlant、EdXposed 和 LSPatch 的執行階段記憶體映射。</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">透過 /proc/self/mem 抽樣讀取 Dalvik 堆積區域，查找 LSPosed 和 Xposed 關鍵字殘留。</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">抽樣讀取 Dalvik 堆積區域，查找 LSPosed 和 Xposed 關鍵字殘留。</string>
     <string name="detector_copy_detail_method_lsposed_native_probes">透過 JNI 支援的 maps 和堆積探針檢查 LSPosed 專屬執行階段證據。</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">直接執行階段訊號來自類別、呼叫堆疊、Binder 橋接和原生追蹤；僅來自套件的資訊屬於較弱的殘留證據。</string>
     <string name="detector_copy_detail_method_mount_early_launcher">透明 NativeActivity 啟動器會在 MainActivity 啟動前執行早期命名空間和掛載檢查。</string>

@@ -729,7 +729,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_bridge_state">อ่าน XposedBridge.disableHooks และ XposedBridge.sHookedMethodCallbacks เพื่อยืนยันสถานะ bridge ที่ทำงานจริง ไม่ใช่เพียงร่องรอยของคลาส</string>
     <string name="detector_copy_detail_method_lsposed_class_resolution">ค้นหาคลาส runtime ของ Xposed, libXposed และ LSPosed ที่รู้จักผ่าน class loader ของ boot และฝั่งแอป</string>
     <string name="detector_copy_detail_method_lsposed_classloader_chain">ไล่ตรวจ parent chain ของ ClassLoader ฝั่งแอป และทำเครื่องหมายชื่อ loader หรือความลึกของ chain ที่คล้ายการฉีด LSPosed/Xposed</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">สุ่มอ่านพื้นที่ Dalvik heap ที่อ่านได้ผ่าน /proc/self/mem เพื่อค้นหาร่องรอยคีย์เวิร์ด LSPosed และ Xposed</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">สุ่มอ่านพื้นที่ Dalvik heap ที่อ่านได้ เพื่อค้นหาร่องรอยคีย์เวิร์ด LSPosed และ Xposed</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">สัญญาณ runtime โดยตรงมาจากคลาส stack trace, Binder bridge และ native trace ส่วนสัญญาณจากแพ็กเกจเพียงอย่างเดียวเป็นร่องรอยที่มีน้ำหนักน้อยกว่า</string>
     <string name="detector_copy_detail_method_lsposed_exception_handler">ตรวจสอบว่าคลาส uncaught-exception handler เริ่มต้นชี้ไปยังโค้ด runtime ของ Xposed หรือ LSPosed หรือไม่</string>
     <string name="detector_copy_detail_method_lsposed_manager_packages">ตรวจสอบแพ็กเกจ LSPosed, LSPatch, EdXposed, Xposed installer, TaiChi, VirtualXposed และตัวจัดการโมดูลที่พบบ่อย</string>

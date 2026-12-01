@@ -19,6 +19,7 @@
 #define DUCKDETECTOR_MEMORY_COMMON_PAGE_ACCESS_H
 
 #include <unistd.h>
+#include "common/pipe_memory_reader.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -77,25 +78,7 @@ namespace duckdetector::memory {
         ScopedFd fd_;
     };
 
-    // Copies this process's memory through a pipe. write(2) reads the source with
-    // copy_from_user, so a page unmapped meanwhile fails with EFAULT instead of SIGSEGV, and
-    // nothing pins the page: process_vm_readv and /proc/self/mem go through get_user_pages, which
-    // on kernels with the forced COW break makes a private copy of the very file page they read.
-    class PipeMemoryReader {
-    public:
-        PipeMemoryReader();
-
-        bool available() const { return read_end_.valid() && write_end_.valid(); }
-
-        // False when any byte of [address, address + size) could not be read.
-        bool read(std::uintptr_t address, std::size_t size, std::uint8_t *out);
-
-    private:
-        void drain();
-
-        ScopedFd read_end_;
-        ScopedFd write_end_;
-    };
+    using PipeMemoryReader = duckdetector::common::PipeMemoryReader;
 
 }  // namespace duckdetector::memory
 

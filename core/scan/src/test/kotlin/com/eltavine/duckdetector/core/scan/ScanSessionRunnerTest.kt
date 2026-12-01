@@ -140,4 +140,106 @@ class ScanSessionRunnerTest {
         assertFalse(runner.isNewest(first))
         assertTrue(runner.isNewest(second))
     }
+    @Test
+    fun `exclusive scan waits for active scans and blocks new readers`() = runTest(UnconfinedTestDispatcher()) {
+        val reader = ScanSessionRunner(backgroundScope)
+        val writer = ScanSessionRunner(backgroundScope, exclusive = true)
+        val nextReader = ScanSessionRunner(backgroundScope)
+        val firstGate = CompletableDeferred<Unit>()
+        val writerGate = CompletableDeferred<Unit>()
+        reader.launch(begin = {}, collect = {
+            events += "reader"; firstGate.await()
+        }, publish = {})
+        writer.launch(begin = {}, collect = {
+            events += "writer"; writerGate.await()
+        }, publish = {})
+        nextReader.launch(begin = {}, collect = { events += "next" }, publish = {})
+        assertEquals(listOf("reader"), events)
+        firstGate.complete(Unit)
+        assertEquals(listOf("reader", "writer"), events)
+        writerGate.complete(Unit)
+        assertEquals(listOf("reader", "writer", "next"), events)
+    }
+    @Test
+    fun `superseded request waiting for global gate never collects`() = runTest(UnconfinedTestDispatcher()) {
+        val blocker = ScanSessionRunner(backgroundScope, exclusive = true)
+        val runner = ScanSessionRunner(backgroundScope)
+        val gate = CompletableDeferred<Unit>()
+        blocker.launch(begin = {}, collect = { gate.await() }, publish = {})
+        runner.launch(begin = {}, collect = { events += "stale"; 1 }, publish = { events += "published $it" })
+        runner.launch(begin = {}, collect = { events += "fresh"; 2 }, publish = { events += "published $it" })
+        assertTrue(events.isEmpty())
+        gate.complete(Unit)
+        assertEquals(listOf("fresh", "published 2"), events)
+    }
+
+    @Test
+    fun `superseded exclusive request waiting for active reader never collects`() = runTest(UnconfinedTestDispatcher()) {
+        val blocker = ScanSessionRunner(backgroundScope)
+        val runner = ScanSessionRunner(backgroundScope, exclusive = true)
+        val gate = CompletableDeferred<Unit>()
+        blocker.launch(begin = {}, collect = { gate.await() }, publish = {})
+        runner.launch(begin = {}, collect = { events += "stale"; 1 }, publish = { events += "published $it" })
+        runner.launch(begin = {}, collect = { events += "fresh"; 2 }, publish = { events += "published $it" })
+        gate.complete(Unit)
+        assertEquals(listOf("fresh", "published 2"), events)
+    }
+    @Test
+    fun `exclusive timing phase releases its reader and allows parallel trailing work`() = runTest(UnconfinedTestDispatcher()) {
+        val reader = ScanSessionRunner(backgroundScope)
+        val timing = ScanSessionRunner(backgroundScope)
+        val later = ScanSessionRunner(backgroundScope)
+        val readerDone = CompletableDeferred<Unit>()
+        val timingDone = CompletableDeferred<Unit>()
+        val trailingDone = CompletableDeferred<Unit>()
+        reader.launch(begin = {}, collect = {
+            events += "reader"; readerDone.await()
+        }, publish = {})
+        timing.launch(begin = {}, collect = {
+            events += "pre"
+            ScanExecutionGate.exclusivePhase {
+                events += "timing"; timingDone.await()
+            }
+            events += "post"; trailingDone.await()
+        }, publish = {})
+        later.launch(begin = {}, collect = { events += "later" }, publish = {})
+        assertEquals(listOf("reader", "pre"), events)
+        readerDone.complete(Unit)
+        assertEquals(listOf("reader", "pre", "timing"), events)
+        timingDone.complete(Unit)
+        assertTrue(events.containsAll(listOf("post", "later")))
+        assertFalse(trailingDone.isCompleted)
+        trailingDone.complete(Unit)
+    }
+
+    @Test
+    fun `two readers can enter timing phases without upgrading deadlock`() = runTest(UnconfinedTestDispatcher()) {
+        val start = CompletableDeferred<Unit>()
+        val first = ScanSessionRunner(backgroundScope)
+        val second = ScanSessionRunner(backgroundScope)
+        first.launch(begin = {}, collect = {
+            start.await(); ScanExecutionGate.exclusivePhase { events += "first" }
+        }, publish = { events += "first done" })
+        second.launch(begin = {}, collect = {
+            start.await(); ScanExecutionGate.exclusivePhase { events += "second" }
+        }, publish = { events += "second done" })
+        start.complete(Unit)
+        assertEquals(setOf("first", "second", "first done", "second done"), events.toSet())
+    }
+
+    @Test
+    fun `cancelled phase waiting for readers does not strand admission`() = runTest(UnconfinedTestDispatcher()) {
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
+        val reader = CompletableDeferred<Unit>()
+        val readerRunner = ScanSessionRunner(backgroundScope)
+        readerRunner.launch(begin = {}, collect = { reader.await() }, publish = {})
+        val timing = ScanSessionRunner(scope)
+        timing.launch(begin = {}, collect = {
+            ScanExecutionGate.exclusivePhase { events += "unexpected" }
+        }, publish = {})
+        scope.cancel()
+        reader.complete(Unit)
+        ScanSessionRunner(backgroundScope).launch(begin = {}, collect = { events += "recovered" }, publish = {})
+        assertEquals(listOf("recovered"), events)
+    }
 }

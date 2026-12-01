@@ -729,7 +729,7 @@ limitations under the License.
     <string name="detector_copy_detail_method_lsposed_bridge_state">XposedBridge.disableHooks와 XposedBridge.sHookedMethodCallbacks를 읽어 클래스 잔여물만이 아닌 실제 브리지 상태를 확인합니다.</string>
     <string name="detector_copy_detail_method_lsposed_class_resolution">알려진 Xposed, libXposed 및 LSPosed 런타임 클래스를 부팅 및 앱 측 클래스 로더에서 확인합니다.</string>
     <string name="detector_copy_detail_method_lsposed_classloader_chain">앱 측 ClassLoader 부모 체인을 순회해 LSPosed/Xposed 주입과 유사한 로더 이름이나 체인 깊이를 찾습니다.</string>
-    <string name="detector_copy_detail_method_lsposed_dalvik_heap">/proc/self/mem을 통해 읽을 수 있는 Dalvik 힙 영역을 샘플링해 LSPosed 및 Xposed 키워드 잔여물을 찾습니다.</string>
+    <string name="detector_copy_detail_method_lsposed_dalvik_heap">읽을 수 있는 Dalvik 힙 영역을 샘플링해 LSPosed 및 Xposed 키워드 잔여물을 찾습니다.</string>
     <string name="detector_copy_detail_method_lsposed_evidence_strength">직접적인 런타임 신호는 클래스, 스택 추적, Binder 브리지 및 네이티브 추적에서 나옵니다. 패키지만으로 확인되는 신호는 약한 잔여물입니다.</string>
     <string name="detector_copy_detail_method_lsposed_exception_handler">기본 미처리 예외 처리기 클래스가 Xposed 또는 LSPosed 런타임 코드를 가리키는지 확인합니다.</string>
     <string name="detector_copy_detail_method_lsposed_manager_packages">LSPosed, LSPatch, EdXposed, Xposed 설치 프로그램, TaiChi, VirtualXposed 및 일반적인 모듈 관리자 패키지를 확인합니다.</string>

@@ -23,6 +23,9 @@ import kotlinx.coroutines.runBlocking
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import android.os.Process
+import android.system.Os
+import android.system.OsConstants
+import java.io.RandomAccessFile
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,6 +34,7 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObserv
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeBridge
 import java.io.File
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -217,6 +221,123 @@ class LegacyNativeTestRuntimeTest {
         }
     }
 
+    @Test fun nonDumpableMemWatchRegistrationAndSelfReadControl() {
+        // The process-lifetime monitor must be initialized by this test, not an
+        // earlier Memory test. Run via a separate instrumentation invocation.
+        assumeTrue(
+            "Requires the dedicated fresh-process AntiDebug instrumentation invocation",
+            InstrumentationRegistry.getArguments().getString("requireFreshAntiDebugProcess") == "true",
+        )
+        val ctx = context()
+        fun getDumpable() = Os.prctl(OsConstants.PR_GET_DUMPABLE, 0, 0, 0, 0)
+        fun setDumpable(value: Int) = Os.prctl(OsConstants.PR_SET_DUMPABLE, value.toLong(), 0, 0, 0)
+        val original = getDumpable()
+        assertTrue("Unexpected original dumpability $original", original in 0..1)
+        val bridge = MemoryNativeBridge()
+        fun snapshot() = bridge.collectSnapshot(File(ctx.applicationInfo.sourceDir).parent.orEmpty(),
+            android.os.Build.VERSION.SDK_INT)
+        try {
+            setDumpable(0)
+            val initial = snapshot()
+            val monitor = initial.findings.single { it.label == "Continuous AntiDebug monitor" }
+            Log.i("NativeTestRuntime", "Non-dumpable watch: " + monitor.detail)
+            assertTrue(monitor.detail, monitor.detail.contains("initialized this snapshot=1"))
+            assertTrue(monitor.detail, monitor.detail.contains("watch setup dumpable=0"))
+            assertTrue(monitor.detail, monitor.detail.contains("build checksum state=1"))
+            assertTrue(monitor.detail, monitor.detail.contains("inotify armed=1"))
+            assertTrue(monitor.detail, monitor.detail.contains("historical thread-watch errors=0"))
+            assertTrue(monitor.detail, monitor.detail.contains("dumpability restore errno=0"))
+            assertTrue("Monitor did not restore dumpability", getDumpable() == 0)
+            val type = Class.forName("com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeBridge")
+            val lsposed = type.getConstructor().newInstance()
+            val heap = type.getMethod("collectSnapshot").invoke(lsposed)
+            Log.i("NativeTestRuntime", "LSPosed own heap control: $heap")
+            assertTrue("Heap snapshot unavailable: $heap", heap.javaClass.getMethod("getHeapAvailable").invoke(heap) == true)
+            assertTrue("No heap regions sampled: $heap",
+                (heap.javaClass.getMethod("getHeapScannedRegions").invoke(heap) as Int) > 0)
+            Thread.sleep(750)
+            val afterHeap = snapshot()
+            assertTrue("Heap self-read triggered mem monitor", afterHeap.findings.none { it.label == "Observed proc mem access" })
+            val address = File("/proc/self/maps").useLines { lines ->
+                lines.first { it.split(' ', limit = 3)[1].startsWith("r") }
+                    .substringBefore('-').toLong(16)
+            }
+            setDumpable(1)
+            try {
+                RandomAccessFile("/proc/self/mem", "r").use { file ->
+                    file.seek(address)
+                    assertTrue("Controlled read failed", file.read() >= 0)
+                }
+            } finally {
+                setDumpable(0)
+            }
+            Thread.sleep(750)
+            val positive = snapshot()
+            val finding = positive.findings.firstOrNull { it.label == "Observed proc mem access" }
+            Log.i("NativeTestRuntime", "Controlled mem access: " + finding?.detail)
+            assertTrue("IN_ACCESS positive control missing", finding != null)
+            assertTrue("Dumpability changed after watch refresh", getDumpable() == 0)
+        } finally {
+            setDumpable(original)
+        }
+    }
+
+    @Test fun runtimeWatchTracksNewAndExitedThreads() {
+        val ctx = context()
+        val bridge = MemoryNativeBridge()
+        fun snapshot() = bridge.collectSnapshot(
+            File(ctx.applicationInfo.sourceDir).parent.orEmpty(), android.os.Build.VERSION.SDK_INT,
+        )
+        fun monitorValue(key: String): Int = snapshot().findings
+            .single { it.label == "Continuous AntiDebug monitor" }.detail
+            .substringAfter("$key=").substringBefore(';').toInt()
+        fun hits(): Int = snapshot().findings.firstOrNull { it.label == "Observed proc mem access" }
+            ?.detail?.substringAfter("since first scan=")?.substringBefore('.')?.toInt() ?: 0
+        fun await(message: String, predicate: () -> Boolean) {
+            val end = android.os.SystemClock.elapsedRealtime() + 6000
+            while (android.os.SystemClock.elapsedRealtime() < end) {
+                if (predicate()) return
+                Thread.sleep(200)
+            }
+            assertTrue(message, predicate())
+        }
+        val before = monitorValue("watches added")
+        val invalidations = monitorValue("watch invalidations")
+        val ready = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        var tid = 0
+        val thread = Thread {
+            tid = Process.myTid()
+            ready.countDown()
+            release.await()
+        }
+        thread.start()
+        try {
+            assertTrue(ready.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            await("New thread was not watched") { monitorValue("watches added") > before }
+            val previousHits = hits()
+            val address = File("/proc/self/maps").useLines { lines ->
+                lines.first { it.split(' ', limit = 3)[1].startsWith("r") }
+                    .substringBefore('-').toLong(16)
+            }
+            val dumpable = Os.prctl(OsConstants.PR_GET_DUMPABLE, 0, 0, 0, 0)
+            try {
+                Os.prctl(OsConstants.PR_SET_DUMPABLE, 1, 0, 0, 0)
+                RandomAccessFile("/proc/self/task/$tid/mem", "r").use {
+                    it.seek(address)
+                    assertTrue(it.read() >= 0)
+                }
+            } finally {
+                Os.prctl(OsConstants.PR_SET_DUMPABLE, dumpable.toLong(), 0, 0, 0)
+            }
+            await("New thread mem access was not observed") { hits() > previousHits }
+        } finally {
+            release.countDown()
+            thread.join(5000)
+        }
+        await("Exited thread watch was not invalidated") { monitorValue("watch invalidations") > invalidations }
+    }
+
     @Test fun ptyBinderReportsExplicitState() {
         val result = PtyBinderObservation.run(context())
         Log.i("NativeTestRuntime", "PTY ${result.value}: ${result.detail}")
@@ -240,6 +361,12 @@ class LegacyNativeTestRuntimeTest {
                 val detail = result.javaClass.getMethod("getDetail").invoke(result).toString()
                 assertTrue("Original 20x100 transactions incomplete: $detail",
                     detail.contains("20/20 complete rounds"))
+                assertTrue("No native raw batch trace: $detail", detail.contains("JNI batches") &&
+                    detail.contains("raw round ns"))
+                if (InstrumentationRegistry.getArguments().getString("requireCleanBinderTiming") == "true") {
+                    assertTrue("Stock control unexpectedly positive: $detail",
+                        result.javaClass.getMethod("getSignals").invoke(result).let { it is List<*> && it.isEmpty() })
+                }
             }
         }
     }

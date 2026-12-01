@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 
 fun SelinuxReport.toDetectorStatus(): DetectorStatus {
+    val unexpectedProcessContext = methods.any { it.method == "proc/self/attr" && it.isSecure == false }
     val contextValidity = contextValidityResult(this)
     val procAttrCurrent = procAttrCurrentResult(this)
     val policyloadSeqno = policyloadSeqnoResult(this)
@@ -31,6 +32,7 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
         SelinuxStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
         SelinuxStage.READY -> when (mode) {
             SelinuxMode.ENFORCING -> when {
+                unexpectedProcessContext -> DetectorStatus.danger()
                 auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED -> DetectorStatus.danger()
                 contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT -> DetectorStatus.danger()
                 methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } -> DetectorStatus.danger()
@@ -72,7 +74,7 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
             }
 
             SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> DetectorStatus.danger()
-            SelinuxMode.UNKNOWN -> if (ksuContextTimingDetected() ||
+            SelinuxMode.UNKNOWN -> if (unexpectedProcessContext || ksuContextTimingDetected() ||
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } || methods.any {
                 it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger
             } || methods.any {
