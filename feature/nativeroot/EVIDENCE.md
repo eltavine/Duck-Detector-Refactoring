@@ -155,12 +155,12 @@ The Native Root detector asks whether kernel-level root solutions (KernelSU and 
 
 - Observable signal: median ratio of fstatat/statx elapsed groups, and the difference in earlier-than-reference procfs inode atime counts for two child groups.
 - Producing subsystem: VFS syscall paths, procfs inode lifetime and atime policy.
-- Mechanism: alternate 20 groups of 10 calls to the same missing path with ENOENT controls; compare the central two sorted values per syscall. For atime, alternate five groups of five own children per condition, with the original coarse clock reference, inherited dumpability and bounded cleanup.
+- Mechanism: alternate 20 groups of 10 calls to the same missing path with ENOENT controls; compare the central two sorted values per syscall. For atime, run five triggered groups followed by five control groups of five own children, with child-only PR_SET_DUMPABLE=1, pause, original coarse clock reference and bounded per-child cleanup. The repository schedules the separate JNI phase exclusively against participating scans before the asynchronous MIME stimulus. Parent-death protection is retained; liveness is checked after stat rather than in the measurement window.
 - References: kernel/common (ACK `32477eb3fa`), fs/stat.c, fs/proc/base.c and fs/inode.c; NativeTest-publish checker.cpp (FindDelayedSyscall, FindSulist) supplies the experimental thresholds.
 - Applicability: statx Android 11+ where both syscall numbers and controls are available; child atime requires working fork/stat/cleanup. The Android 17 ordinary-app fixture exercised both.
-- Visibility limits: scheduling and clock overhead, seccomp, inode instantiation and atime policy, process visibility, fork/cleanup failures; the original dumpability change is not reproduced.
+- Visibility limits: scheduling and clock overhead, seccomp, inode instantiation and atime policy, process visibility, fork/cleanup failures; the probe does not establish system-wide idleness or identify who instantiated the procfs inode.
 - Result states: ratio >=1.1 or count difference >=10 (equivalent to original >=2.0 sum of group fractions), below threshold, unavailable or unsupported.
-- Interpretation: either threshold hit independently produces WARNING without requiring another root indicator; below threshold cannot exclude a root framework. Failed applicable runs reduce coverage. Neither observation identifies KernelSU or SUList alone; modified-environment calibration is outstanding.
+- Interpretation: the atime threshold hit independently produces DANGER without requiring another root indicator; statx timing hits produce DANGER on ARM64 and WARNING for the non-ARM64 fallback; below threshold cannot exclude a root framework. Failed applicable runs reduce coverage. Neither observation identifies KernelSU or SUList alone; modified-environment calibration is outstanding.
 
 ## Known gaps
 

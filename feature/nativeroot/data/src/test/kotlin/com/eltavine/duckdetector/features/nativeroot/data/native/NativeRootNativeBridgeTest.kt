@@ -17,6 +17,9 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.native
 
+import com.eltavine.duckdetector.core.native.NativeLibraryHandle
+import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,6 +28,53 @@ import org.junit.Test
 class NativeRootNativeBridgeTest {
 
     private val bridge = NativeRootNativeBridge()
+
+    @Test
+    fun `standalone atime payload preserves danger finding`() {
+        val finding = bridge.parseSulistFinding(
+            "AVAILABLE=1\nFINDING=SYSCALL\tDANGER\tProcfs child atime observation\tElevated difference\tdifference=10",
+        )
+        assertEquals("DANGER", finding.severity)
+        assertEquals("Elevated difference", finding.value)
+        assertEquals("difference=10", finding.detail)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `standalone atime payload must contain a finding`() {
+        bridge.parseSulistFinding("AVAILABLE=1")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `standalone atime payload rejects inconsistent verdict`() {
+        bridge.parseSulistFinding(
+            "AVAILABLE=1\nFINDING=SYSCALL\tINFO\tProcfs child atime observation\tElevated difference\tdifference=10",
+        )
+    }
+
+    @Test
+    fun `standalone atime payload preserves below threshold and unavailable states`() {
+        for (value in listOf("Below threshold", "Unavailable")) {
+            val finding = bridge.parseSulistFinding(
+                "AVAILABLE=1\nFINDING=SYSCALL\tINFO\tProcfs child atime observation\t$value\tdetail",
+            )
+            assertEquals(value, finding.value)
+            assertEquals("INFO", finding.severity)
+        }
+    }
+
+    @Test
+    fun `missing native library reports unavailable atime not negative`() = runBlocking {
+        val unavailable = NativeRootNativeBridge(NativeSnapshotCollector(object : NativeLibraryHandle {
+            override val isLoaded = false
+            override val loadFailureDetail = "test load failure"
+        }))
+        val finding = unavailable.collectSulistFinding()
+        assertEquals("Unavailable", finding.value)
+        assertTrue(finding.detail.contains("test load failure"))
+        val snapshot = unavailable.collectSnapshot()
+        assertFalse(snapshot.available)
+        assertEquals(listOf(finding), snapshot.findings)
+    }
 
     @Test
     fun `parse decodes snapshot entries and findings`() {

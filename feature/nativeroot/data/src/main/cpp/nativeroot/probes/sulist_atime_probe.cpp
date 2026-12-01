@@ -31,7 +31,7 @@
 
 namespace duckdetector::nativeroot {
 namespace {
-// Match NativeTest's five groups of five children in the same condition order.
+// Use five groups of five children per condition.
 // PR_SET_DUMPABLE is applied only to the disposable child, never the app.
 constexpr int kGroups = legacy_timing::kSulistGroups;
 constexpr int kChildren = legacy_timing::kSulistChildren;
@@ -44,22 +44,20 @@ bool delay_ms(long ms) {
 
 class Children {
 public:
-    int fds[2]{-1, -1};
     std::array<pid_t, kChildren> ids{};
     int start() {
-        if (pipe2(fds, O_CLOEXEC) != 0) return errno;
+        const auto parent = getpid();
         for (auto& pid : ids) {
             pid = fork();
             if (pid == 0) {
-                close(fds[1]);
+                // Keep the child asleep without orphaning it if its parent dies.
+                // Check whether the parent exited before PDEATHSIG was armed.
+                if (prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0) != 0 || getppid() != parent) _exit(3);
                 if (prctl(PR_SET_DUMPABLE, 1, 0, 0, 0) != 0) _exit(3);
-                char byte;
-                while (read(fds[0], &byte, 1) < 0 && errno == EINTR) {}
-                _exit(0);
+                for (;;) pause();
             }
             if (pid < 0) { const int error = errno; pid = 0; return error; }
         }
-        close(fds[0]); fds[0] = -1;
         return 0;
     }
     int check_live() {
@@ -77,27 +75,51 @@ public:
         return 0;
     }
     int finish() {
-        for (auto pid : ids) if (pid > 0) kill(pid, SIGKILL);
-        for (auto& fd : fds) if (fd >= 0) { close(fd); fd = -1; }
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
         int error = 0;
-        for (;;) {
-            bool pending = false;
-            for (auto& pid : ids) {
-                if (pid <= 0) continue;
-                int status{};
-                pid_t rv;
-                do { rv = waitpid(pid, &status, WNOHANG); } while (rv < 0 && errno == EINTR);
-                if (rv == pid) pid = 0;
-                else if (rv < 0) { error = errno; pid = 0; }
-                else pending = true;
+        // Terminate and reap each child in order. Even after a timeout,
+        // signal every remaining child and attempt to reap it.
+        for (auto& pid : ids) {
+            if (pid <= 0) continue;
+            int status{};
+            pid_t rv;
+            do { rv = waitpid(pid, &status, WNOHANG); } while (rv < 0 && errno == EINTR);
+            if (rv == pid || (rv < 0 && errno == ECHILD)) {
+                if (!error) error = rv == pid ? ECHILD : errno;
+                pid = 0;
+                continue;
             }
-            if (!pending) return error;
-            if (std::chrono::steady_clock::now() >= deadline) return ETIMEDOUT;
-            delay_ms(1);
+            if (rv < 0 && !error) error = errno;
+            if (kill(pid, SIGKILL) != 0 && errno != ESRCH && !error) error = errno;
+            for (;;) {
+                do { rv = waitpid(pid, &status, WNOHANG); } while (rv < 0 && errno == EINTR);
+                if (rv == pid || rv < 0) {
+                    if (rv < 0 && !error) error = errno;
+                    if (rv == pid || errno == ECHILD) pid = 0;
+                    break;
+                }
+                if (std::chrono::steady_clock::now() >= deadline) {
+                    if (!error) error = ETIMEDOUT;
+                    break;
+                }
+                delay_ms(1);
+            }
         }
+        // On the exceptional path do not discard ownership of a child just
+        // because the polling deadline expired. All remaining children have
+        // already been signalled; drain their exit status before returning.
+        // This can exceed the normal cleanup budget, but the result remains
+        // unavailable and no later sample runs with outstanding children.
+        for (auto& pid : ids) {
+            if (pid <= 0) continue;
+            int status{};
+            pid_t rv;
+            do { rv = waitpid(pid, &status, 0); } while (rv < 0 && errno == EINTR);
+            if (rv == pid || (rv < 0 && errno == ECHILD)) pid = 0;
+            else if (!error) error = errno;
+        }
+        return error;
     }
-    ~Children() { for (auto fd : fds) if (fd >= 0) close(fd); }
 };
 
 Sample sample(bool trigger) {
@@ -118,7 +140,6 @@ Sample sample(bool trigger) {
     if (!result.error && (!delay_ms(25) || clock_gettime(CLOCK_REALTIME_COARSE, &reference) != 0 || !delay_ms(5))) {
         result.error = errno ? errno : EIO;
     }
-    if (!result.error) result.error = children.check_live();
     if (!result.error) {
         for (const auto child : children.ids) {
             char path[64];
@@ -129,6 +150,8 @@ Sample sample(bool trigger) {
                 (st.st_atim.tv_sec == reference.tv_sec && st.st_atim.tv_nsec < reference.tv_nsec);
         }
     }
+    // Validate liveness after the timestamp reads, not between reference and stat.
+    if (!result.error) result.error = children.check_live();
     const int cleanup = children.finish();
     if (!result.error) result.error = cleanup;
     return result;
@@ -138,8 +161,8 @@ Sample sample(bool trigger) {
 ProbeResult run_sulist_atime_observation() {
     ProbeResult result;
     int trigger_before = 0, control_before = 0;
-    // NativeTest samples all triggered groups before its controls, rather
-    // than alternating. Preserve that order; a failed child/control is
+    std::string trigger_groups, control_groups;
+    // Sample all triggered groups before the controls. A failed group is
     // unavailable and cannot become an evaluated negative.
     for (int i = 0; i < kGroups; ++i) {
         const auto observed = sample(true);
@@ -150,6 +173,7 @@ ProbeResult run_sulist_atime_observation() {
             return result;
         }
         trigger_before += observed.before;
+        trigger_groups += (i ? "," : "") + std::to_string(observed.before);
     }
     for (int i = 0; i < kGroups; ++i) {
         const auto observed = sample(false);
@@ -160,13 +184,15 @@ ProbeResult run_sulist_atime_observation() {
             return result;
         }
         control_before += observed.before;
+        control_groups += (i ? "," : "") + std::to_string(observed.before);
     }
     const int difference = trigger_before - control_before;
     const bool elevated = legacy_timing::sulist(trigger_before, control_before) == legacy_timing::Threshold::kMet;
     result.findings.push_back({"SYSCALL", "Procfs child atime observation", elevated ? "Elevated difference" : "Below threshold",
         "Earlier than reference: trigger=" + std::to_string(trigger_before) + "/25, control=" + std::to_string(control_before) +
         "/25; difference=" + std::to_string(difference) + "; legacy cutoff >= " + std::to_string(legacy_timing::kSulistDifference) + ": " + (elevated ? "met" : "not met") +
-        ". PR_SET_DUMPABLE=1 applied only to child; inode lifetime and atime policy can explain either result. NativeTest FindSulist positive; not proof of a particular root family.", elevated ? Severity::kDanger : Severity::kInfo});
+        ". Groups (trigger/control): [" + trigger_groups + "]/[" + control_groups + "]; PR_SET_DUMPABLE=1 applied only to child; inode lifetime and atime policy can explain either result. " +
+        (elevated ? "NativeTest FindSulist positive" : "NativeTest FindSulist below threshold") + "; not proof of a particular root family.", elevated ? Severity::kDanger : Severity::kInfo});
     return result;
 }
 } // namespace duckdetector::nativeroot
