@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.certificate.Chai
 import java.security.InvalidAlgorithmParameterException
 import java.security.ProviderException
 import java.security.cert.X509Certificate
+import org.bouncycastle.asn1.x500.X500Name
 
 /**
  * Classifies a StrongBox key generation attempt by which layer refused it, from what it threw.
@@ -99,7 +100,7 @@ internal data class StrongBoxAttestationAssessment(
 )
 
 /**
- * Checks constraints in the leaf-to-root chain returned by the dedicated StrongBox request.
+ * Checks StrongBox subject consistency and constraints in the dedicated leaf-to-root chain.
  *
  * The final certificate is treated as the trust anchor, not as part of the certification path.
  * RFC 5280 pathLenConstraint counts non-self-issued intermediate CA certificates: neither the
@@ -116,6 +117,14 @@ internal fun assessStrongBoxCertificateChain(
     }
 
     val failures = mutableListOf<String>()
+    // CTS checks the whole intermediate Subject, not only its organization. Keep this independent
+    // of issuance constraints: a structurally valid TEE issuer chain is not a StrongBox chain.
+    val intermediateSubjects = chain.drop(1).dropLast(1).map {
+        it.subjectX500Principal.encoded
+    }
+    if (!hasStrongBoxIntermediateSubjectMarker(intermediateSubjects)) {
+        failures += "StrongBox attestation chain had no intermediate certificate subject containing StrongBox."
+    }
     var nonSelfIssuedCaBelow = 0
     for (index in 1 until chain.lastIndex) {
         val certificate = chain[index]
@@ -146,3 +155,10 @@ internal fun assessStrongBoxCertificateChain(
         hardFailure = failures.takeIf { it.isNotEmpty() }?.joinToString(" "),
     )
 }
+
+internal fun hasStrongBoxIntermediateSubjectMarker(subjects: List<ByteArray>): Boolean =
+    subjects.any { encodedSubject ->
+        runCatching {
+            X500Name.getInstance(encodedSubject).toString().contains("STRONGBOX", ignoreCase = true)
+        }.getOrDefault(false)
+    }

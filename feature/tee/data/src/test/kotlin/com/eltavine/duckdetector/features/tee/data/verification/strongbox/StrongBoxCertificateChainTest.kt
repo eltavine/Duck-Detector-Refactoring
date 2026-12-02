@@ -28,11 +28,11 @@ import org.junit.Test
 
 class StrongBoxCertificateChainTest {
     @Test
-    fun `a factory chain needs neither RKP nor a StrongBox subject marker`() {
+    fun `a factory StrongBox chain does not require RKP`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer", attestation = true),
-                certificate("issuer", "root", pathLength = 0),
+                certificate("target", "StrongBox issuer", attestation = true),
+                certificate("StrongBox issuer", "root", pathLength = 0),
                 certificate("root", "root"),
             ),
         )
@@ -46,8 +46,8 @@ class StrongBoxCertificateChainTest {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
                 certificate("target", "inserted", attestation = true),
-                certificate("inserted", "issuer", pathLength = 0),
-                certificate("issuer", "root", pathLength = 0),
+                certificate("inserted", "StrongBox issuer", pathLength = 0),
+                certificate("StrongBox issuer", "root", pathLength = 0),
                 certificate("root", "root"),
             ),
         )
@@ -62,8 +62,8 @@ class StrongBoxCertificateChainTest {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
                 certificate("target", "intermediate", attestation = true),
-                certificate("intermediate", "issuer", pathLength = 0),
-                certificate("issuer", "root", pathLength = 1),
+                certificate("intermediate", "StrongBox issuer", pathLength = 0),
+                certificate("StrongBox issuer", "root", pathLength = 1),
                 certificate("root", "root"),
             ),
         )
@@ -75,9 +75,9 @@ class StrongBoxCertificateChainTest {
     fun `self issued rollover certificates do not consume path length`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer", attestation = true),
-                certificate("issuer", "issuer", pathLength = 0),
-                certificate("issuer", "root", pathLength = 0),
+                certificate("target", "StrongBox issuer", attestation = true),
+                certificate("StrongBox issuer", "StrongBox issuer", pathLength = 0),
+                certificate("StrongBox issuer", "root", pathLength = 0),
                 certificate("root", "root"),
             ),
         )
@@ -89,8 +89,8 @@ class StrongBoxCertificateChainTest {
     fun `the target attestation CA does not consume path length`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("attest key", "issuer", pathLength = 0, attestation = true),
-                certificate("issuer", "root", pathLength = 0),
+                certificate("attest key", "StrongBox issuer", pathLength = 0, attestation = true),
+                certificate("StrongBox issuer", "root", pathLength = 0),
                 certificate("root", "root"),
             ),
         )
@@ -103,8 +103,8 @@ class StrongBoxCertificateChainTest {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
                 certificate("target", "intermediate", attestation = true),
-                certificate("intermediate", "issuer", pathLength = 0),
-                certificate("issuer", "root", pathLength = 1),
+                certificate("intermediate", "StrongBox issuer", pathLength = 0),
+                certificate("StrongBox issuer", "root", pathLength = 1),
                 certificate("root", "root", pathLength = 0, keyCertSign = false),
             ),
         )
@@ -116,8 +116,8 @@ class StrongBoxCertificateChainTest {
     fun `an issuer needs CA basic constraints`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer", attestation = true),
-                certificate("issuer", "root"),
+                certificate("target", "StrongBox issuer", attestation = true),
+                certificate("StrongBox issuer", "root"),
                 certificate("root", "root"),
             ),
         )
@@ -129,8 +129,8 @@ class StrongBoxCertificateChainTest {
     fun `an explicit key usage must permit certificate signing`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer", attestation = true),
-                certificate("issuer", "root", pathLength = 0, keyCertSign = false),
+                certificate("target", "StrongBox issuer", attestation = true),
+                certificate("StrongBox issuer", "root", pathLength = 0, keyCertSign = false),
                 certificate("root", "root"),
             ),
         )
@@ -142,8 +142,8 @@ class StrongBoxCertificateChainTest {
     fun `keyCertSign permission allows a CA issuer`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer", attestation = true),
-                certificate("issuer", "root", pathLength = 0, keyCertSign = true),
+                certificate("target", "StrongBox issuer", attestation = true),
+                certificate("StrongBox issuer", "root", pathLength = 0, keyCertSign = true),
                 certificate("root", "root"),
             ),
         )
@@ -155,8 +155,8 @@ class StrongBoxCertificateChainTest {
     fun `RKP provisioning info adjacent to attestation is consistent`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer", attestation = true),
-                certificate("issuer", "root", pathLength = 0, provisioning = true),
+                certificate("target", "StrongBox issuer", attestation = true),
+                certificate("StrongBox issuer", "root", pathLength = 0, provisioning = true),
                 certificate("root", "root"),
             ),
         )
@@ -169,8 +169,8 @@ class StrongBoxCertificateChainTest {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
                 certificate("target", "inserted", attestation = true),
-                certificate("inserted", "issuer", pathLength = 0),
-                certificate("issuer", "root", pathLength = 1, provisioning = true),
+                certificate("inserted", "StrongBox issuer", pathLength = 0),
+                certificate("StrongBox issuer", "root", pathLength = 1, provisioning = true),
                 certificate("root", "root"),
             ),
         )
@@ -183,8 +183,8 @@ class StrongBoxCertificateChainTest {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
                 certificate("target", "attest key", attestation = true),
-                certificate("attest key", "issuer", pathLength = 0, attestation = true),
-                certificate("issuer", "root", pathLength = 1, provisioning = true),
+                certificate("attest key", "StrongBox issuer", pathLength = 0, attestation = true),
+                certificate("StrongBox issuer", "root", pathLength = 1, provisioning = true),
                 certificate("root", "root"),
             ),
         )
@@ -196,8 +196,8 @@ class StrongBoxCertificateChainTest {
     fun `RKP provisioning info with no attestation extension is inconsistent`() {
         val assessment = assessStrongBoxCertificateChain(
             listOf(
-                certificate("target", "issuer"),
-                certificate("issuer", "root", pathLength = 0, provisioning = true),
+                certificate("target", "StrongBox issuer"),
+                certificate("StrongBox issuer", "root", pathLength = 0, provisioning = true),
                 certificate("root", "root"),
             ),
         )
@@ -206,8 +206,62 @@ class StrongBoxCertificateChainTest {
     }
 
     @Test
+    fun `a structurally valid TEE issuer chain is not a StrongBox chain`() {
+        val assessment = assessStrongBoxCertificateChain(
+            listOf(
+                certificate("target", "issuer,O=TEE", attestation = true),
+                certificate("issuer,O=TEE", "root", pathLength = 0),
+                certificate("root", "root"),
+            ),
+        )
+
+        assertTrue(assessment.hardFailure.orEmpty().contains("no intermediate certificate subject containing StrongBox"))
+        assertNull(assessment.warning)
+    }
+
+    @Test
+    fun `valid RKP adjacency does not make a TEE issuer a StrongBox issuer`() {
+        val assessment = assessStrongBoxCertificateChain(
+            listOf(
+                certificate("target", "issuer,O=TEE", attestation = true),
+                certificate("issuer,O=TEE", "root", pathLength = 0, provisioning = true),
+                certificate("root", "root"),
+            ),
+        )
+
+        assertTrue(assessment.hardFailure.orEmpty().contains("no intermediate certificate subject containing StrongBox"))
+    }
+
+    @Test
+    fun `a StrongBox intermediate subject marker is case insensitive and can be in CN`() {
+        val assessment = assessStrongBoxCertificateChain(
+            listOf(
+                certificate("target", "Android sTrOnGbOx", attestation = true),
+                certificate("Android sTrOnGbOx", "root", pathLength = 0),
+                certificate("root", "root"),
+            ),
+        )
+
+        assertNull(assessment.hardFailure)
+        assertNull(assessment.warning)
+    }
+
+    @Test
+    fun `StrongBox markers only in the leaf and root do not identify an intermediate`() {
+        val assessment = assessStrongBoxCertificateChain(
+            listOf(
+                certificate("StrongBox target", "issuer,O=TEE", attestation = true),
+                certificate("issuer,O=TEE", "StrongBox root", pathLength = 0),
+                certificate("StrongBox root", "StrongBox root"),
+            ),
+        )
+
+        assertTrue(assessment.hardFailure.orEmpty().contains("no intermediate certificate subject containing StrongBox"))
+    }
+
+    @Test
     fun `missing and incomplete chains are unavailable instead of violations`() {
-        listOf(emptyList(), listOf(certificate("target", "issuer"))).forEach { chain ->
+        listOf(emptyList(), listOf(certificate("target", "StrongBox issuer"))).forEach { chain ->
             val assessment = assessStrongBoxCertificateChain(chain)
 
             assertNull(assessment.hardFailure)
