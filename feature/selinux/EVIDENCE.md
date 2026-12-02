@@ -19,10 +19,10 @@ The SELinux detector asks whether SELinux is enforcing for this app, whether the
 
 ### Dirty policy rules
 
-- Observable signal: whether the loaded policy allows edges stock policy denies, such as untrusted_app to magisk binder call or system_server execmem.
+- Observable signal: whether the loaded policy allows edges stock policy denies, such as untrusted_app to magisk binder call, system_server execmem, or `zygote -> system_lib_file:file execmod`.
 - Producing subsystem: the loaded SELinux policy, queried through an app_zygote access oracle.
 - Mechanism: the capability asks security_compute_av style questions from app_zygote, with a control edge stock policy allows and one it denies to prove the oracle answers.
-- References: system/sepolicy private/app_neverallows.te and the domain .te files for the stock expectations; capability/selinuxpolicy/EVIDENCE.md for the oracle.
+- References: system/sepolicy private/app_neverallows.te, public/domain.te (`neverallow { domain -untrusted_app_25 -untrusted_app_27 } file_type:file execmod`), and the domain .te files for the stock expectations; capability/selinuxpolicy/EVIDENCE.md for the oracle and pinned BreZygisk/ReZygisk `sepolicy.rule` sources.
 - Applicability: Android releases whose app_zygote can reach the oracle; see the capability record.
 - Visibility limits: an oracle that fails its own controls is untrusted; its answers are shown at lower confidence.
 - Result states: rule present, not observed, untrusted oracle, unavailable.

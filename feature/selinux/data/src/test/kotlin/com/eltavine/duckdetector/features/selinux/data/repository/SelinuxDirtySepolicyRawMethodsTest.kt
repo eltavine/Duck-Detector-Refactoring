@@ -295,6 +295,29 @@ class SelinuxDirtySepolicyRawMethodsTest {
     }
 
     @Test
+    fun `zygote system_lib_file execmod is reported as an alert-eligible dirty policy finding`() {
+        val snapshot = SelinuxContextValiditySnapshot(
+            javaDirtyPolicyAvailable = true,
+            javaDirtyPolicyProbeAttempted = true,
+            javaDirtyPolicyCarrierMatchesExpected = true,
+            javaDirtyPolicyControlsPassed = true,
+            javaDirtyPolicyStable = true,
+            javaDirtyPolicyAccessControlAllowed = true,
+            javaDirtyPolicyNegativeControlRejected = true,
+            javaDirtyPolicyAdditionalRules = mapOf("zygote -> system_lib_file execmod" to true),
+        )
+        val method = buildDirtyPolicyMethods(snapshot)
+            .single { it.policyRule?.edge == "zygote -> system_lib_file execmod" }
+        assertEquals("Allowed", method.status)
+        assertEquals(false, method.isSecure)
+        assertEquals(true, method.dirtyPolicyTrusted)
+        assertEquals(
+            com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyRuleSet.DIRTY_SEPOLICY,
+            method.policyRule?.set,
+        )
+    }
+
+    @Test
     fun `invalid access response is warning evidence on original dirty policy flow`() {
         val result = buildDirtyPolicyAccessProtocolMethod(
             SelinuxContextValiditySnapshot(

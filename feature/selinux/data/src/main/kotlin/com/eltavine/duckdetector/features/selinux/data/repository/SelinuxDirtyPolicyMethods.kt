@@ -338,6 +338,7 @@ private val ADDITIONAL_DIRTY_POLICY_EDGES = listOf(
     "kernel -> adb_data_file read",
     SYSTEM_SERVER_APK_EXECUTE_EDGE,
     DEX2OAT_EXECUTE_NO_TRANS_EDGE,
+    "zygote -> system_lib_file execmod",
 )
 
 private const val DEX2OAT_EXECUTE_NO_TRANS_EDGE = "dex2oat -> dex2oat_exec execute_no_trans"

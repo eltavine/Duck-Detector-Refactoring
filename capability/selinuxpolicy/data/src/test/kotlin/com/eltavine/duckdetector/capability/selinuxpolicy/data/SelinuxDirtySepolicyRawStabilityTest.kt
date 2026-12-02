@@ -33,13 +33,14 @@ class SelinuxDirtySepolicyRawStabilityTest : SelinuxDirtySepolicyRawFixture() {
     }
 
     @Test
-    fun `all five additional rules reject inconsistent or missing repeated results`() {
+    fun `all additional rules reject inconsistent or missing repeated results`() {
         val edges = listOf(
             "u:object_r:tmpfs:s0" to "associate",
             "u:object_r:tmpfs:s0" to "open",
             "u:object_r:adb_data_file:s0" to "read",
             "u:object_r:apk_data_file:s0" to "execute",
             "u:object_r:dex2oat_exec:s0" to "execute_no_trans",
+            "u:object_r:system_lib_file:s0" to "execmod",
         )
         for ((target, permission) in edges) {
             for ((first, second) in listOf(
@@ -180,6 +181,7 @@ class SelinuxDirtySepolicyRawStabilityTest : SelinuxDirtySepolicyRawFixture() {
             "rootfs -> tmpfs associate", "kernel -> tmpfs fifo open",
             "kernel -> adb_data_file read", "zygote -> adb_data_file search",
             "shell -> su transition", "adbd -> adbroot binder",
+            "zygote -> system_lib_file execmod",
         )
         previouslyMissing.forEach { edge ->
             assertTrue(edge, SelinuxDirtyPolicyRuleClassification.isAlertEligible(edge))
@@ -192,7 +194,7 @@ class SelinuxDirtySepolicyRawStabilityTest : SelinuxDirtySepolicyRawFixture() {
     }
 
     @Test
-    fun `six original DirtySepolicy edges keep their alert eligibility on raw-only hits`() {
+    fun `alert-eligible DirtySepolicy edges keep their alert eligibility on raw-only hits`() {
         val edges = listOf(
             "rootfs -> tmpfs associate" to { s: String, t: String, p: String ->
                 s == "u:object_r:rootfs:s0" && t == "u:object_r:tmpfs:s0" && p == "associate"
@@ -211,6 +213,9 @@ class SelinuxDirtySepolicyRawStabilityTest : SelinuxDirtySepolicyRawFixture() {
             },
             "adbd -> adbroot binder" to { s: String, t: String, p: String ->
                 s == "u:r:adbd:s0" && t == "u:r:adbroot:s0" && p == "call"
+            },
+            "zygote -> system_lib_file execmod" to { s: String, t: String, p: String ->
+                s == "u:r:zygote:s0" && t == "u:object_r:system_lib_file:s0" && p == "execmod"
             },
         )
         for ((edge, matches) in edges) {
