@@ -74,6 +74,7 @@ private val RAW_CONTEXT_TARGETS = listOf(
     "u:object_r:magisk_file:s0", "u:object_r:lsposed_file:s0", "u:r:droidspacesd:s0",
     "u:r:msd_app:s0", "u:r:msd_daemon:s0", "u:object_r:xposed_data:s0",
     "u:r:adbroot:s0", "u:object_r:xposed_file:s0",
+    "u:object_r:zygisk_file:s0", "u:object_r:yukizygisk_file:s0",
 )
 
 /** Direct selinuxfs transaction shared with the existing policyload/seqno oracle. */

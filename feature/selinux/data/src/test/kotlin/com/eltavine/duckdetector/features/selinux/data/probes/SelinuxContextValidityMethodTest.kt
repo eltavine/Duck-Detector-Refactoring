@@ -75,9 +75,9 @@ class SelinuxContextValidityMethodTest {
     @Test
     fun `attr current recognition requires complete controls and names only repeated hits`() {
         val method = attrMethod(controlledResults())
-        assertEquals(listOf("KernelSU", "LSPosed file"), method.attrCurrentDetections)
+        assertEquals(listOf("KernelSU", "LSPosed file", "Zygisk file"), method.attrCurrentDetections)
         assertEquals(SelinuxProcAttrCurrentVerdict.CONTEXT_RECOGNIZED, method.attrCurrentVerdict)
-        assertEquals("Context recognized: KernelSU, LSPosed file", method.status)
+        assertEquals("Context recognized: KernelSU, LSPosed file, Zygisk file", method.status)
         assertEquals(false, method.isSecure)
     }
 
@@ -150,8 +150,11 @@ class SelinuxContextValidityMethodTest {
 
     private fun controlledResults() = listOf(
         attrResult(SelinuxProcAttrCurrentResult.CONTROL_LABEL, SelinuxProcAttrCurrentResult.OUTCOME_CONTROLS_PASSED),
-    ) + listOf("KernelSU", "Magisk", "LSPosed file", "file1", "file2", "domain1", "domain2", "domain3", "file3", "ADB root", "Xposed file")
-        .map { attrResult(it, if (it in listOf("KernelSU", "LSPosed file"))
+    ) + listOf(
+        "KernelSU", "Magisk", "LSPosed file", "file1", "file2", "domain1", "domain2",
+        "domain3", "file3", "ADB root", "Xposed file", "Zygisk file", "YukiZygisk file",
+    )
+        .map { attrResult(it, if (it in listOf("KernelSU", "LSPosed file", "Zygisk file"))
             SelinuxProcAttrCurrentResult.OUTCOME_CONTEXT_RECOGNIZED else SelinuxProcAttrCurrentResult.OUTCOME_NORMAL_EINVAL) }
 
     private fun attrMethod(rows: List<SelinuxProcAttrCurrentResult>) = buildProcAttrCurrentMethod(

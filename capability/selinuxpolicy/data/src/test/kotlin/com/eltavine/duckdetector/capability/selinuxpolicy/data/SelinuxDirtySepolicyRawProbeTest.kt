@@ -104,6 +104,7 @@ class SelinuxDirtySepolicyRawProbeTest : SelinuxDirtySepolicyRawFixture() {
             "u:object_r:magisk_file:s0", "u:object_r:lsposed_file:s0", "u:r:droidspacesd:s0",
             "u:r:msd_app:s0", "u:r:msd_daemon:s0", "u:object_r:xposed_data:s0",
             "u:r:adbroot:s0", "u:object_r:xposed_file:s0",
+            "u:object_r:zygisk_file:s0", "u:object_r:yukizygisk_file:s0",
         )
         val results = listOf(
             SelinuxProcAttrCurrentResult("Controls", "", "CONTROLS_PASSED", "controls OK"),
@@ -124,7 +125,7 @@ class SelinuxDirtySepolicyRawProbeTest : SelinuxDirtySepolicyRawFixture() {
         )
         assertEquals(9L, probeResult.avdSeqno)
         assertEquals(SelinuxDirtySepolicyRawState.COMPLETE, probeResult.state)
-        assertEquals(11, probeResult.contextChecks.size)
+        assertEquals(13, probeResult.contextChecks.size)
         val file = probeResult.contextChecks.single { it.context == "u:object_r:xposed_file:s0" }
         assertEquals("INVALID", file.contextNode)
         assertEquals("INVALID", file.accessNode)
@@ -210,5 +211,50 @@ class SelinuxDirtySepolicyRawProbeTest : SelinuxDirtySepolicyRawFixture() {
         assertTrue("system_server -> apk_data_file execute" in result.allowedRules)
         assertTrue("system_server execmem" in result.warningRules)
         assertTrue("system_server -> apk_data_file execute" !in result.warningRules)
+    }
+
+    @Test
+    fun `custom Zygisk file types are recognized across context node class zero and controlled attr`() {
+        val contexts = listOf(
+            "u:r:ksu:s0", "u:object_r:ksu_file:s0", "u:r:magisk:s0",
+            "u:object_r:magisk_file:s0", "u:object_r:lsposed_file:s0", "u:r:droidspacesd:s0",
+            "u:r:msd_app:s0", "u:r:msd_daemon:s0", "u:object_r:xposed_data:s0",
+            "u:r:adbroot:s0", "u:object_r:xposed_file:s0",
+            "u:object_r:zygisk_file:s0", "u:object_r:yukizygisk_file:s0",
+        )
+        val byContextNode = inspect(contextNode = { candidate ->
+            when (candidate) {
+                carrier.carrierContext, "u:object_r:zygisk_file:s0" -> "VALID"
+                else -> "INVALID"
+            }
+        })
+        assertEquals(listOf("u:object_r:zygisk_file:s0"), byContextNode.recognizedContexts)
+        assertEquals(
+            SelinuxRawContextSource.CONTEXT_NODE,
+            byContextNode.contextChecks.single { it.context == "u:object_r:zygisk_file:s0" }.verifiedBy,
+        )
+
+        val attrRows = listOf(SelinuxProcAttrCurrentResult("Controls", "", "CONTROLS_PASSED", "ok")) +
+            contexts.map { candidate ->
+                SelinuxProcAttrCurrentResult(
+                    candidate,
+                    candidate,
+                    if (candidate == "u:object_r:yukizygisk_file:s0") "CONTEXT_RECOGNIZED" else "NORMAL_EINVAL",
+                    "two rounds",
+                )
+            }
+        val byAttrFallback = inspect(
+            snapshot = carrier.copy(procAttrCurrentResults = attrRows),
+            contextNode = { "INVALID" },
+            queryClassZero = { source, _ ->
+                if (source == "u:r:untrusted_app:s0") response(false)
+                else throw android.system.ErrnoException("write", android.system.OsConstants.EINVAL)
+            },
+        )
+        assertEquals(listOf("u:object_r:yukizygisk_file:s0"), byAttrFallback.recognizedContexts)
+        assertEquals(
+            SelinuxRawContextSource.ATTR_CURRENT,
+            byAttrFallback.contextChecks.single { it.context == "u:object_r:yukizygisk_file:s0" }.verifiedBy,
+        )
     }
 }

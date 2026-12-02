@@ -89,7 +89,7 @@ class SelinuxDirtySepolicyRawStabilityTest : SelinuxDirtySepolicyRawFixture() {
             if (it == carrier.carrierContext || it == "u:r:adbroot:s0") "VALID" else "INVALID"
         })
         assertTrue(calls > 0)
-        assertEquals(11, result.contextChecks.size)
+        assertEquals(13, result.contextChecks.size)
         assertTrue("u:r:adbroot:s0" in result.recognizedContexts)
     }
 
@@ -138,6 +138,7 @@ class SelinuxDirtySepolicyRawStabilityTest : SelinuxDirtySepolicyRawFixture() {
             "u:object_r:magisk_file:s0", "u:object_r:lsposed_file:s0", "u:r:droidspacesd:s0",
             "u:r:msd_app:s0", "u:r:msd_daemon:s0", "u:object_r:xposed_data:s0",
             "u:r:adbroot:s0", "u:object_r:xposed_file:s0",
+            "u:object_r:zygisk_file:s0", "u:object_r:yukizygisk_file:s0",
         )
         val rows = listOf(SelinuxProcAttrCurrentResult("Controls", "", "CONTROLS_PASSED", "ok")) +
             contexts.map { context ->

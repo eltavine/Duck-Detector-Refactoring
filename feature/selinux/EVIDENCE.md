@@ -30,14 +30,14 @@ The SELinux detector asks whether SELinux is enforcing for this app, whether the
 
 ### Context validity
 
-- Observable signal: whether root-tool contexts are valid in the loaded policy, and the native and Java app_zygote tracks that carry the checks.
+- Observable signal: whether non-stock root-tool or Zygisk contexts (including custom file types such as `u:object_r:zygisk_file:s0` and `u:object_r:yukizygisk_file:s0`) are valid in the loaded policy, and the native and Java app_zygote tracks that carry the checks.
 - Producing subsystem: the loaded SELinux policy, queried by the selinuxpolicy capability's carriers.
-- Mechanism: a context is valid only if the loaded policy defines it, so a root-tool domain's validity shows the policy was extended.
-- References: kernel/common security/selinux/selinuxfs.c (sel_write_context); capability/selinuxpolicy/EVIDENCE.md.
+- Mechanism: a context is valid only if the loaded policy defines its type, so non-AOSP root-tool domains and module-injected Zygisk file types show the policy was extended even when kernel-level SELinux hiding masks only `ksu` and `ksu_file`.
+- References: kernel/common security/selinux/selinuxfs.c (sel_write_context); system/sepolicy for stock types; capability/selinuxpolicy/EVIDENCE.md for the pinned ReZygisk, NeoZygisk and YukiZygisk `sepolicy.rule` sources.
 - Applicability: where a carrier can start.
-- Visibility limits: a carrier that cannot start leaves the check unavailable.
+- Visibility limits: a carrier that cannot start leaves the check unavailable; frameworks that label control sockets with built-in AOSP types such as `zygote_socket` instead of adding custom types do not trigger this signal.
 - Result states: clean, valid root context, unavailable.
-- Interpretation: a valid root-tool context is supporting evidence of a modified policy.
+- Interpretation: a valid non-stock root or Zygisk context is supporting evidence of a modified policy, not identification of a specific framework.
 
 ### xxksu SELinuxFS ignored fourth-field access transaction probe
 
