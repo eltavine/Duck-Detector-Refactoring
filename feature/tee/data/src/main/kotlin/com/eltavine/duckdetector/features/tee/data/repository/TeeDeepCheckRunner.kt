@@ -21,6 +21,7 @@ import android.content.Context
 import com.eltavine.duckdetector.capability.attestation.data.AndroidAttestationCollector
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.DualAlgorithmChainProbe
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainVerifier
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.AesGcmRoundTripProbe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.BinderChainConsistencyProbe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.BinderHookBootstrapProbe
@@ -71,6 +72,7 @@ internal class TeeDeepCheckRunner(
     private val appContext: Context,
     private val collector: AndroidAttestationCollector,
     private val trustAnalyzer: CertificateTrustAnalyzer,
+    chainVerifier: SystemAttestationChainVerifier,
 ) {
     private val pairConsistencyProbe = KeyPairConsistencyProbe()
     private val aesGcmProbe = AesGcmRoundTripProbe()
@@ -106,7 +108,7 @@ internal class TeeDeepCheckRunner(
     private val operationPruningProbe = OperationPruningProbe()
     private val dualAlgorithmProbe = DualAlgorithmChainProbe(trustAnalyzer)
     private val idAttestationProbe = IdAttestationProbe()
-    private val strongBoxProbe = StrongBoxBehaviorProbeSuite(collector)
+    private val strongBoxProbe = StrongBoxBehaviorProbeSuite(collector, chainVerifier)
 
     suspend fun collect(
         useStrongBox: Boolean,

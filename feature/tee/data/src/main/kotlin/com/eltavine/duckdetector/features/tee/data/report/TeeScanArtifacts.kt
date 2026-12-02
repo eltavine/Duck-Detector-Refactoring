@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.features.tee.data.native.NativeTeeSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureResult
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.DualAlgorithmChainResult
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
@@ -110,4 +111,5 @@ data class TeeScanArtifacts(
     val soter: TeeSoterState,
     val bootConsistency: BootConsistencyResult,
     val isolatedVbmeta: IsolatedVbmetaObservation = IsolatedVbmetaObservation(),
+    val chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(),
 )

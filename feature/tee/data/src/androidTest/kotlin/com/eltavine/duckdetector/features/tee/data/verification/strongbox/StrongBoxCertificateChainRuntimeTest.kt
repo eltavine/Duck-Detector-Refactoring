@@ -23,7 +23,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.eltavine.duckdetector.capability.attestation.data.AndroidAttestationCollector
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
+import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
+import com.eltavine.duckdetector.capability.attestation.data.GoogleAttestationRootStore
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainVerifier
 import java.security.KeyStore
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
@@ -47,6 +51,7 @@ class StrongBoxCertificateChainRuntimeTest {
             value.toBoolean()
         }
         val collector = AndroidAttestationCollector()
+        val chainVerifier = SystemAttestationChainVerifier(CertificateTrustAnalyzer(GoogleAttestationRootStore(context)))
         val keyStore = AndroidKeyStoreTools.loadKeyStore()
         val seenPublicKeys = mutableSetOf<String>()
 
@@ -81,10 +86,15 @@ class StrongBoxCertificateChainRuntimeTest {
                         " provisioning30=${certificate.getExtensionValue(PROVISIONING_OID) != null}")
                 }
 
-                val assessment = assessStrongBoxCertificateChain(chain)
-                val hardFailure = assessment.hardFailure
-                val warning = assessment.warning
-                log("scope=$scopeLabel run=$run hardFailure=$hardFailure warning=$warning")
+                val subject = assessStrongBoxIntermediateSubject(chain)
+                val validation = chainVerifier.inspect(snapshot)
+                val failures = listOfNotNull(subject.hardFailure,
+                    validation.detail.takeIf { validation.status == CertificateValidationStatus.INVALID })
+                val hardFailure = failures.takeIf { it.isNotEmpty() }?.joinToString(" ")
+                val warnings = listOfNotNull(subject.warning,
+                    validation.detail.takeIf { validation.status == CertificateValidationStatus.INCONCLUSIVE })
+                val warning = warnings.takeIf { it.isNotEmpty() }?.joinToString(" ")
+                log("scope=$scopeLabel run=$run chainValidation=${validation.status} hardFailure=$hardFailure warning=$warning")
 
                 assertTrue("No complete StrongBox chain: scope=$scopeLabel run=$run error=$error",
                     chain.size >= 2)

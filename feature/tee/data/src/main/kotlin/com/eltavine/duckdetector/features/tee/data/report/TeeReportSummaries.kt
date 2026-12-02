@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import android.os.Build
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
@@ -117,7 +118,10 @@ internal fun summaryFor(
     TeeVerdict.BROKEN -> artifacts.snapshot.errorMessage
         ?: "Local verification could not establish hardware-backed trust."
 
-    TeeVerdict.INCONCLUSIVE -> "Signals were mixed and did not converge on a stable local result."
+    TeeVerdict.INCONCLUSIVE -> certificatePaths(artifacts)
+        .firstOrNull { it.second.status == CertificateValidationStatus.INCONCLUSIVE }
+        ?.let { "${it.first} certificate path: ${it.second.detail}" }
+        ?: "Signals were mixed and did not converge on a stable local result."
     TeeVerdict.LOADING -> "Collecting local attestation and keystore evidence."
 }
 
@@ -147,14 +151,30 @@ internal fun trustSummaryFor(artifacts: TeeScanArtifacts): String {
     return buildString {
         append("Local trust path: ")
         append(trustRootLabel(normalizeTrustRoot(artifacts.trust.trustRoot)))
-        append(", chain ")
-        append(if (artifacts.trust.chainSignatureValid) "verified" else "failed")
+        append(", issuance authorization ")
+        append(when {
+            hasFailedChainSignatures(artifacts) -> "failed"
+            artifacts.chainValidation.status == CertificateValidationStatus.INVALID ->
+                if (artifacts.trust.chainSignatureValid) "failed (signatures verified)"
+                else "failed (signatures not verified)"
+            artifacts.chainValidation.status == CertificateValidationStatus.INCONCLUSIVE -> "not fully verified"
+            else -> "verified"
+        })
+        if (artifacts.strongBox.requested) {
+            append(", StrongBox issuance authorization ")
+            append(when (artifacts.strongBox.chainValidation.status) {
+                CertificateValidationStatus.VERIFIED -> "verified"
+                CertificateValidationStatus.INVALID -> "failed"
+                CertificateValidationStatus.INCONCLUSIVE -> "not fully verified"
+            })
+        }
         if (artifacts.rkp.provisioned) {
             append(", ")
             append(
                 when {
-                    !artifacts.trust.chainSignatureValid -> "RKP observed on an invalid local chain"
-                    hasLocalTrustReviewSignals(artifacts) -> "RKP observed, local trust needs review"
+                    hasFailedChainSignatures(artifacts) || artifacts.chainValidation.status == CertificateValidationStatus.INVALID -> "RKP observed on an invalid local chain"
+                    hasLocalTrustReviewSignals(artifacts.trust) -> "RKP observed, local trust needs review"
+                    artifacts.chainValidation.status == CertificateValidationStatus.INCONCLUSIVE -> "RKP observed, CA/issuance authorization incomplete"
                     else -> "RKP observed"
                 }
             )

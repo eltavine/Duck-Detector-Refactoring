@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.tee.data.verification.strongbox
 
 import android.security.keystore.StrongBoxUnavailableException
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import java.security.KeyStore
 import java.security.ProviderException
 
@@ -148,6 +149,7 @@ data class StrongBoxBehaviorResult(
      */
     val concurrentHandles: ConcurrentSigningHandleObservation = ConcurrentSigningHandleObservation(),
     val binderObservation: StrongBoxBinderObservation? = null,
+    val chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(),
 ) {
     /**
      * Only [hardFailures] count. [warnings] are informational notes such as an unusually fast

@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeePatchState
@@ -36,6 +37,7 @@ internal fun determineVerdict(
         tier == TeeTier.SOFTWARE -> TeeVerdict.BROKEN
         tier == TeeTier.UNKNOWN && artifacts.snapshot.rawCertificates.isEmpty() -> TeeVerdict.BROKEN
         policySoftIndicators.isNotEmpty() -> TeeVerdict.SUSPICIOUS
+        certificatePathStatus(artifacts) == CertificateValidationStatus.INCONCLUSIVE -> TeeVerdict.INCONCLUSIVE
         tier == TeeTier.TEE || tier == TeeTier.STRONGBOX -> TeeVerdict.CONSISTENT
         else -> TeeVerdict.INCONCLUSIVE
     }
@@ -43,7 +45,15 @@ internal fun determineVerdict(
 
 internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> {
     return buildList {
-        if (!artifacts.trust.chainSignatureValid) {
+        val challengeMismatch = artifacts.snapshot.errorMessage == null &&
+            artifacts.snapshot.trustedAttestationIndex != null && !artifacts.snapshot.challengeVerified
+        certificatePaths(artifacts).forEach { (label, result) ->
+            val alreadyReported = label == "Main" && (hasFailedChainSignatures(artifacts) || challengeMismatch)
+            if (result.status == CertificateValidationStatus.INVALID && !alreadyReported) {
+                add(fact("$label certificate path", result.detail, TeeSignalLevel.FAIL))
+            }
+        }
+        if (hasFailedChainSignatures(artifacts)) {
             add(
                 fact(
                     "Chain signature",
@@ -52,7 +62,7 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 )
             )
         }
-        if (artifacts.snapshot.trustedAttestationIndex != null && !artifacts.snapshot.challengeVerified) {
+        if (challengeMismatch) {
             add(
                 fact(
                     "Challenge",
@@ -120,13 +130,21 @@ internal fun collectPolicySoftIndicators(
         artifacts.snapshot.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
             add(fact("Collector", message, TeeSignalLevel.WARN))
         }
-        artifacts.chainStructure.issuerMismatches.forEach { mismatch ->
+        artifacts.trust.issuerMismatches.filter {
+            artifacts.chainValidation.status != CertificateValidationStatus.INVALID
+        }.forEach { mismatch ->
             add(fact("Issuer path", mismatch, TeeSignalLevel.WARN))
         }
         artifacts.trust.enforcedValidityIssues.forEach { issue ->
             add(fact("Certificate validity", issue.summary, TeeSignalLevel.WARN))
         }
-        if (artifacts.chainStructure.provisioningConsistencyIssue) {
+        if (artifacts.strongBox.requested) {
+            artifacts.strongBox.chainValidation.trust.enforcedValidityIssues.forEach { issue ->
+                add(fact("StrongBox certificate validity", issue.summary, TeeSignalLevel.WARN))
+            }
+        }
+        if (artifacts.chainStructure.provisioningConsistencyIssue &&
+            artifacts.chainValidation.status == CertificateValidationStatus.VERIFIED) {
             add(
                 fact(
                     "Provisioning layout",
@@ -144,7 +162,9 @@ internal fun collectPolicySoftIndicators(
                 )
             )
         }
-        artifacts.rkp.consistencyIssue?.let { issue ->
+        artifacts.rkp.consistencyIssue?.takeIf {
+            artifacts.chainValidation.status == CertificateValidationStatus.VERIFIED
+        }?.let { issue ->
             add(fact("RKP consistency", issue, TeeSignalLevel.WARN))
         }
         if (hasLocalMassAbuseRevocation(artifacts)) {
@@ -170,8 +190,8 @@ internal fun buildSignals(
         add(
             TeeSignal(
                 "Local chain",
-                if (artifacts.trust.chainSignatureValid) "Verified" else "Failed",
-                if (artifacts.trust.chainSignatureValid) TeeSignalLevel.PASS else TeeSignalLevel.FAIL
+                certificatePathValue(artifacts),
+                localTrustChainLevel(artifacts)
             )
         )
         add(TeeSignal("Boot", bootSignalValue(artifacts), bootSignalLevel(artifacts)))

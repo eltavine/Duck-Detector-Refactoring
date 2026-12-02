@@ -77,7 +77,7 @@ internal fun versionsValue(snapshot: AttestationSnapshot): String {
 
 internal fun challengeValue(snapshot: AttestationSnapshot): String {
     return when {
-        snapshot.trustedAttestationIndex == null -> "Unavailable"
+        snapshot.trustedAttestationIndex == null || snapshot.errorMessage != null -> "Unavailable"
         snapshot.challengeVerified -> snapshot.challengeSummary?.let { "Matched • $it" }
             ?: "Matched"
 
@@ -193,7 +193,7 @@ internal fun chainLayoutValue(artifacts: TeeScanArtifacts): String {
 internal fun rkpValue(artifacts: TeeScanArtifacts): String {
     return when {
         artifacts.rkp.provisioned && !artifacts.trust.chainSignatureValid -> "Observed • local chain failed"
-        artifacts.rkp.provisioned && hasLocalTrustReviewSignals(artifacts) -> "Observed • local trust needs review"
+        artifacts.rkp.provisioned && hasLocalTrustReviewSignals(artifacts.trust) -> "Observed • local trust needs review"
         artifacts.rkp.provisioned && artifacts.rkp.validityDays != null -> "Provisioned • ${artifacts.rkp.validityDays}d leaf"
         artifacts.rkp.provisioned -> "Provisioned"
         artifacts.rkp.consistencyIssue != null -> "Review provisioning"

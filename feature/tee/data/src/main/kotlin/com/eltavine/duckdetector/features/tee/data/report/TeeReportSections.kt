@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSection
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSectionKind
@@ -51,10 +53,17 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
     add(
         fact(
             "Local chain",
-            if (artifacts.trust.chainSignatureValid) "Verified" else "Failed",
-            if (artifacts.trust.chainSignatureValid) TeeSignalLevel.PASS else TeeSignalLevel.FAIL
+            certificatePathValue(artifacts),
+            localTrustChainLevel(artifacts)
         )
     )
+    certificatePaths(artifacts).forEach { (label, result) ->
+        add(fact("$label issuance authorization", result.detail, when (result.status) {
+            com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.VERIFIED -> TeeSignalLevel.PASS
+            com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.INVALID -> TeeSignalLevel.FAIL
+            com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.INCONCLUSIVE -> TeeSignalLevel.INFO
+        }))
+    }
     add(
         fact(
             "Trust root",
@@ -70,7 +79,10 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             chainLayoutLevel(artifacts)
         )
     )
-    certificateValidityFact(artifacts)?.let(::add)
+    certificateValidityFact(artifacts.trust)?.let(::add)
+    if (artifacts.strongBox.requested) {
+        certificateValidityFact(artifacts.strongBox.chainValidation.trust, "StrongBox certificate validity")?.let(::add)
+    }
     add(fact("RKP", rkpValue(artifacts), rkpDisplayLevel(artifacts), topic = TeeEvidenceTopic.RKP))
     if (artifacts.rkp.provisioned) {
         add(fact(
@@ -90,9 +102,12 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
     )
 }
 
-private fun certificateValidityFact(artifacts: TeeScanArtifacts): TeeEvidenceItem? {
-    val enforced = artifacts.trust.enforcedValidityIssues
-    val exempt = artifacts.trust.exemptLegacyFactoryExpiries
+private fun certificateValidityFact(
+    trust: CertificateTrustResult,
+    title: String = "Certificate validity",
+): TeeEvidenceItem? {
+    val enforced = trust.enforcedValidityIssues
+    val exempt = trust.exemptLegacyFactoryExpiries
     if (enforced.isEmpty() && exempt.isEmpty()) {
         return null
     }
@@ -104,11 +119,11 @@ private fun certificateValidityFact(artifacts: TeeScanArtifacts): TeeEvidenceIte
                 add("Expired legacy Google factory certificate(s) ($slots); trusted unless revoked.")
             }
         }
-        fact("Certificate validity", parts.joinToString(separator = " "), TeeSignalLevel.WARN)
+        fact(title, parts.joinToString(separator = " "), TeeSignalLevel.WARN)
     } else {
         val slots = exempt.joinToString(separator = ", ") { "Cert ${it.certificateIndex + 1}" }
         fact(
-            "Certificate validity",
+            title,
             "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked.",
             TeeSignalLevel.INFO,
         )

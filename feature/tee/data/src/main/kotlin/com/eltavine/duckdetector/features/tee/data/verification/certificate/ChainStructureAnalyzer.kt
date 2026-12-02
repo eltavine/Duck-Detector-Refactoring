@@ -25,13 +25,6 @@ class ChainStructureAnalyzer {
         if (chain.isEmpty()) {
             return ChainStructureResult(detail = "No certificate chain was available.")
         }
-        val issuerMismatches = chain.zipWithNext().mapIndexedNotNull { index, (current, next) ->
-            if (current.issuerX500Principal == next.subjectX500Principal) {
-                null
-            } else {
-                "Cert ${index + 1} issuer does not match cert ${index + 2} subject."
-            }
-        }
         val attestationIndices =
             chain.indices.filter { chain[it].getExtensionValue(KEY_ATTESTATION_OID) != null }
         val trustedAttestationIndex = attestationIndices.lastOrNull()
@@ -50,7 +43,6 @@ class ChainStructureAnalyzer {
             hasMultipleAttestationExtensions = attestationIndices.size > 1,
             provisioningIndex = provisioningIndex,
             provisioningConsistencyIssue = provisioningConsistencyIssue,
-            issuerMismatches = issuerMismatches,
             detail = buildString {
                 append("len=")
                 append(chain.size)
@@ -84,6 +76,5 @@ data class ChainStructureResult(
     val hasMultipleAttestationExtensions: Boolean = false,
     val provisioningIndex: Int? = null,
     val provisioningConsistencyIssue: Boolean = false,
-    val issuerMismatches: List<String> = emptyList(),
     val detail: String,
 )

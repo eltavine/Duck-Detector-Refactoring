@@ -17,6 +17,9 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
+import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificateEvidenceKind
@@ -77,8 +80,35 @@ internal fun hasLocalMassAbuseRevocation(artifacts: TeeScanArtifacts): Boolean {
     }
 }
 
-internal fun hasLocalTrustReviewSignals(artifacts: TeeScanArtifacts): Boolean {
-    return artifacts.trust.enforcedValidityIssues.isNotEmpty() || artifacts.trust.issuerMismatches.isNotEmpty()
+internal fun hasLocalTrustReviewSignals(trust: CertificateTrustResult): Boolean {
+    return trust.enforcedValidityIssues.isNotEmpty() || trust.issuerMismatches.isNotEmpty()
+}
+
+internal fun certificatePaths(artifacts: TeeScanArtifacts): List<Pair<String, SystemAttestationChainResult>> = buildList {
+    add("Main" to artifacts.chainValidation)
+    if (artifacts.strongBox.requested) add("StrongBox" to artifacts.strongBox.chainValidation)
+}
+
+internal fun hasFailedChainSignatures(artifacts: TeeScanArtifacts): Boolean =
+    !artifacts.trust.chainSignatureValid && artifacts.trust.signatureStatus != CertificateValidationStatus.INCONCLUSIVE
+
+internal fun certificatePathStatus(artifacts: TeeScanArtifacts): CertificateValidationStatus {
+    val statuses = certificatePaths(artifacts).map { it.second.status } + when {
+        hasFailedChainSignatures(artifacts) -> CertificateValidationStatus.INVALID
+        !artifacts.trust.chainSignatureValid -> CertificateValidationStatus.INCONCLUSIVE
+        else -> CertificateValidationStatus.VERIFIED
+    }
+    return when {
+        CertificateValidationStatus.INVALID in statuses -> CertificateValidationStatus.INVALID
+        CertificateValidationStatus.INCONCLUSIVE in statuses -> CertificateValidationStatus.INCONCLUSIVE
+        else -> CertificateValidationStatus.VERIFIED
+    }
+}
+
+internal fun certificatePathValue(artifacts: TeeScanArtifacts): String = when (certificatePathStatus(artifacts)) {
+    CertificateValidationStatus.INVALID -> "Issuance failed"
+    CertificateValidationStatus.INCONCLUSIVE -> "Issuance unverified"
+    CertificateValidationStatus.VERIFIED -> "Issuance verified"
 }
 
 internal fun TeeTier.displayName(): String = when (this) {

@@ -33,7 +33,7 @@ import com.eltavine.duckdetector.features.tee.data.report.TeeScanArtifacts
 import com.eltavine.duckdetector.features.tee.data.soter.SoterCapabilityProbe
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyProbe
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
-import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureAnalyzer
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainVerifier
 import com.eltavine.duckdetector.capability.attestation.data.GoogleAttestationRootStore
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusService
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoProbe
@@ -62,10 +62,10 @@ class TeeRepository(
     private val consentStore: TeeNetworkPrefsStore = TeeNetworkConsentStore.getInstance(appContext)
     private val bootConsistencyProbe = BootConsistencyProbe()
     private val trustAnalyzer = CertificateTrustAnalyzer(GoogleAttestationRootStore(appContext))
-    private val chainStructureAnalyzer = ChainStructureAnalyzer()
+    private val chainVerifier = SystemAttestationChainVerifier(trustAnalyzer)
     private val rkpAnalyzer = RkpExtensionAnalyzer()
     private val crlStatusService = CrlStatusService(appContext, consentStore)
-    private val deepCheckRunner = TeeDeepCheckRunner(appContext, collector, trustAnalyzer)
+    private val deepCheckRunner = TeeDeepCheckRunner(appContext, collector, trustAnalyzer, chainVerifier)
     private val timingSideChannelProbe = TimingSideChannelProbe()
     private val supplementaryAttestationInfoProbe = SupplementaryAttestationInfoProbe(appContext)
     private val vintfKeyMintVersionProbe = VintfKeyMintVersionProbe()
@@ -76,13 +76,12 @@ class TeeRepository(
     override suspend fun scan(): TeeReport = withContext(Dispatchers.IO) {
         runCatching {
             val snapshot = collector.collect(useStrongBox = false)
-            val trust = trustAnalyzer.inspect(snapshot.rawCertificates)
-            val chainStructure = chainStructureAnalyzer.inspect(snapshot.rawCertificates)
+            val chainValidation = chainVerifier.inspect(snapshot)
+            val trust = chainValidation.trust
+            val chainStructure = chainValidation.structure
             val rkp = rkpAnalyzer.analyze(
                 snapshot.rawCertificates,
-                chainStructure,
-                trust.googleRootMatched,
-                trust.chainSignatureValid,
+                chainValidation,
             )
             val crl = crlStatusService.inspect(snapshot.rawCertificates)
             val native =
@@ -97,6 +96,7 @@ class TeeRepository(
                 IsolatedVbmetaObservation.trustedReference(
                     snapshot, trust, crl,
                     HiddenSystemProperties.read("ro.product.first_api_level").getOrNull()?.toIntOrNull(),
+                    chainValidation.status,
                 ),
             )
             val supplementaryAttestationInfo = supplementaryAttestationInfoProbe.inspect(snapshot)
@@ -205,6 +205,7 @@ class TeeRepository(
                     soter = soter,
                     bootConsistency = bootConsistency,
                     isolatedVbmeta = isolatedVbmeta,
+                    chainValidation = chainValidation,
                 ),
             )
         }.getOrElse { throwable ->
