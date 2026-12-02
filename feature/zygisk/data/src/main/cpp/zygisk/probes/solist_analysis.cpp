@@ -29,7 +29,7 @@ namespace duckdetector::zygisk {
 
 namespace {
 
-constexpr size_t kMinMatchedBlocks = 8;
+constexpr size_t kMinAllocatorBlocks = 7;
 constexpr size_t kMinModalStrideCount = 6;
 constexpr uintptr_t kMinSoinfoStride = sizeof(uintptr_t) * 4;
 constexpr uintptr_t kMaxSoinfoStride = 4096;
@@ -62,6 +62,28 @@ bool find_containing_vma(
     return false;
 }
 
+// AOSP platform/bionic/linker/linker_main.cpp + dlfcn.cpp (get_libdl_info):
+// solinker is placement-new'ed into static __libdl_info_buf inside the linker's own .bss
+// (writable PT_LOAD) rather than allocated from g_soinfo_allocator, with realpath set from
+// PT_INTERP (/system/bin/[bootstrap/]linker* or /apex/com.android.runtime*/bin/linker*).
+bool is_bionic_linker_interp_path(const std::string_view path) {
+    const bool valid_dir = starts_with(std::string(path), "/system/bin/") ||
+        (starts_with(std::string(path), "/apex/com.android.runtime") &&
+         path.find("/bin/") != std::string_view::npos);
+    if (!valid_dir) {
+        return false;
+    }
+    const size_t slash = path.find_last_of('/');
+    const std::string_view base = slash == std::string_view::npos ? path : path.substr(slash + 1);
+    return base == "linker" || base == "linker64" ||
+           base == "linker_asan" || base == "linker_asan64" ||
+           base == "linker_hwasan" || base == "linker_hwasan64";
+}
+
+bool is_static_solinker_node(const MatchedLinkMapNode& node) {
+    return node.in_own_writable_segment && is_bionic_linker_interp_path(node.path);
+}
+
 }  // namespace
 
 const char* solist_accounting_state_name(const SolistAccountingState state) {
@@ -79,39 +101,60 @@ const char* solist_accounting_state_name(const SolistAccountingState state) {
 }
 
 SoInfoBlockAccounting measure_soinfo_block_accounting(
-    const std::vector<uintptr_t>& link_map_addresses,
+    const std::vector<MatchedLinkMapNode>& link_map_nodes,
     const std::vector<AllocatorVma>& allocator_vmas
 ) {
     SoInfoBlockAccounting accounting;
-    accounting.matched_blocks = link_map_addresses.size();
-    if (link_map_addresses.size() < kMinMatchedBlocks) {
+    if (link_map_nodes.size() < kMinAllocatorBlocks) {
+        accounting.matched_blocks = link_map_nodes.size();
         accounting.unresolved_reason = "insufficient_matched_blocks";
         return accounting;
     }
     if (allocator_vmas.empty()) {
+        accounting.matched_blocks = link_map_nodes.size();
         accounting.unresolved_reason = "allocator_vma_unavailable";
         return accounting;
     }
 
     std::unordered_set<uintptr_t> seen;
-    seen.reserve(link_map_addresses.size());
+    seen.reserve(link_map_nodes.size());
     std::map<size_t, std::vector<uintptr_t>> ordered_by_page;
-    for (const uintptr_t address : link_map_addresses) {
-        if (!seen.insert(address).second) {
+    size_t allocator_blocks = 0;
+    for (const MatchedLinkMapNode& node : link_map_nodes) {
+        if (!seen.insert(node.address).second) {
+            accounting.matched_blocks = allocator_blocks;
             accounting.unresolved_reason = "duplicate_link_map_address";
             return accounting;
         }
         size_t vma_index = 0;
-        if (!find_containing_vma(address, allocator_vmas, &vma_index)) {
+        if (!find_containing_vma(node.address, allocator_vmas, &vma_index)) {
+            if (is_static_solinker_node(node)) {
+                if (accounting.static_solinker_excluded) {
+                    accounting.matched_blocks = allocator_blocks;
+                    accounting.unresolved_reason = "duplicate_static_solinker";
+                    return accounting;
+                }
+                accounting.static_solinker_excluded = true;
+                continue;
+            }
+            accounting.matched_blocks = allocator_blocks;
             accounting.unresolved_reason = "link_map_outside_allocator_vma";
             return accounting;
         }
         const uintptr_t vma_size = allocator_vmas[vma_index].end - allocator_vmas[vma_index].start;
         if (!is_single_allocator_page_size(vma_size)) {
+            accounting.matched_blocks = allocator_blocks;
             accounting.unresolved_reason = "ambiguous_allocator_page_boundary";
             return accounting;
         }
-        ordered_by_page[vma_index].push_back(address);
+        ordered_by_page[vma_index].push_back(node.address);
+        ++allocator_blocks;
+    }
+
+    accounting.matched_blocks = allocator_blocks;
+    if (allocator_blocks < kMinAllocatorBlocks) {
+        accounting.unresolved_reason = "insufficient_matched_blocks";
+        return accounting;
     }
 
     std::map<size_t, std::vector<uintptr_t>> sorted_by_page;
@@ -183,6 +226,18 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
     return accounting;
 }
 
+SoInfoBlockAccounting measure_soinfo_block_accounting(
+    const std::vector<uintptr_t>& link_map_addresses,
+    const std::vector<AllocatorVma>& allocator_vmas
+) {
+    std::vector<MatchedLinkMapNode> nodes;
+    nodes.reserve(link_map_addresses.size());
+    for (const uintptr_t address : link_map_addresses) {
+        nodes.push_back({address, {}, false});
+    }
+    return measure_soinfo_block_accounting(nodes, allocator_vmas);
+}
+
 SoListProbeOutput analyze_solist_observation(const SoListObservation& observation) {
     SoListProbeOutput output;
     ProbeResult& result = output.signals;
@@ -192,7 +247,9 @@ SoListProbeOutput analyze_solist_observation(const SoListObservation& observatio
     accounting.dlpi_subs = observation.dlpi_subs;
     accounting.observed_entries =
         observation.total_entries > 0 ? static_cast<size_t>(observation.total_entries) : 0;
-    accounting.matched_blocks = observation.link_map_addresses.size();
+    accounting.matched_blocks = !observation.link_map_nodes.empty()
+        ? observation.link_map_nodes.size()
+        : observation.link_map_addresses.size();
 
     if (observation.empty_path_count > 0) {
         result.traces.push_back({
@@ -250,9 +307,10 @@ SoListProbeOutput analyze_solist_observation(const SoListObservation& observatio
             }
         }
 
-        const SoInfoBlockAccounting block_accounting = measure_soinfo_block_accounting(
-            observation.link_map_addresses, observation.allocator_vmas
-        );
+        const SoInfoBlockAccounting block_accounting = !observation.link_map_nodes.empty()
+            ? measure_soinfo_block_accounting(observation.link_map_nodes, observation.allocator_vmas)
+            : measure_soinfo_block_accounting(observation.link_map_addresses, observation.allocator_vmas);
+        accounting.matched_blocks = block_accounting.matched_blocks;
         if (block_accounting.resolved) {
             accounting.allocator_evaluated = true;
             accounting.unfilled_holes = block_accounting.unfilled_holes;

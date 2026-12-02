@@ -288,5 +288,74 @@ int main() {
         assert(acc.unresolved_reason == "allocator_vma_unavailable");
     }
 
+    // 10. Regression [P1]: AVD stock process with 8 r_debug nodes = 1 static solinker
+    // (/system/bin/linker64 in own .bss writable PT_LOAD) + 7 allocator-backed nodes in
+    // [anon:linker_alloc]. Must exclude solinker, evaluate the 7 allocator blocks
+    // (allocator_evaluated=true, EVALUATED), and still fail closed on non-linker out-of-range
+    // nodes, duplicate static solinker nodes, or merged cross-page VMAs.
+    {
+        constexpr uintptr_t kLinkerBssLinkMap = 0x7100123400ULL;
+        constexpr uintptr_t kBase = 0x7000000000ULL;
+        SoListObservation avd_stock;
+        avd_stock.total_entries = 8;
+        avd_stock.has_counters = true;
+        avd_stock.dlpi_adds = 8;
+        avd_stock.dlpi_subs = 0;
+        avd_stock.allocator_vmas = {{kBase, kBase + kPageSize384K}};
+        avd_stock.link_map_nodes.push_back({
+            kLinkerBssLinkMap, "/system/bin/linker64", true,
+        });
+        for (size_t i = 0; i < 7; ++i) {
+            avd_stock.link_map_nodes.push_back({
+                kBase + 0x10U + i * kStride,
+                "/apex/com.android.runtime/lib64/bionic/libc.so",
+                false,
+            });
+        }
+        const auto avd_out = analyze_solist_observation(avd_stock);
+        assert(avd_out.signals.hit_count == 0);
+        assert(avd_out.accounting.state == SolistAccountingState::kEvaluated);
+        assert(avd_out.accounting.counters_evaluated);
+        assert(avd_out.accounting.allocator_evaluated);
+        assert(avd_out.accounting.matched_blocks == 7);
+        assert(avd_out.accounting.unfilled_holes == 0);
+        assert(avd_out.accounting.reclaimed_blocks == 0);
+
+        // Arbitrary non-linker out-of-range node must NOT be ignored; fail closed as PARTIAL.
+        auto rogue_out_of_range = avd_stock;
+        rogue_out_of_range.link_map_nodes.push_back({
+            0x7200000100ULL, "/data/app/base.apk!/lib/arm64-v8a/libfoo.so", true,
+        });
+        rogue_out_of_range.total_entries = 9;
+        rogue_out_of_range.dlpi_adds = 9;
+        const auto rogue_out = analyze_solist_observation(rogue_out_of_range);
+        assert(rogue_out.signals.hit_count == 0);
+        assert(rogue_out.accounting.state == SolistAccountingState::kPartial);
+        assert(!rogue_out.accounting.allocator_evaluated);
+        assert(rogue_out.accounting.reason == "link_map_outside_allocator_vma");
+
+        // Second static solinker claim must also fail closed.
+        auto duplicate_solinker = avd_stock;
+        duplicate_solinker.link_map_nodes.push_back({
+            0x7100223400ULL, "/apex/com.android.runtime/bin/linker64", true,
+        });
+        duplicate_solinker.total_entries = 9;
+        duplicate_solinker.dlpi_adds = 9;
+        const auto dup_out = analyze_solist_observation(duplicate_solinker);
+        assert(dup_out.signals.hit_count == 0);
+        assert(dup_out.accounting.state == SolistAccountingState::kPartial);
+        assert(!dup_out.accounting.allocator_evaluated);
+        assert(dup_out.accounting.reason == "duplicate_static_solinker");
+
+        // Static solinker + merged cross-page VMA still fails closed on page boundary.
+        auto merged_with_solinker = avd_stock;
+        merged_with_solinker.allocator_vmas = {{kBase, kBase + 2 * kPageSize384K}};
+        const auto merged_out = analyze_solist_observation(merged_with_solinker);
+        assert(merged_out.signals.hit_count == 0);
+        assert(merged_out.accounting.state == SolistAccountingState::kPartial);
+        assert(!merged_out.accounting.allocator_evaluated);
+        assert(merged_out.accounting.reason == "ambiguous_allocator_page_boundary");
+    }
+
     return 0;
 }

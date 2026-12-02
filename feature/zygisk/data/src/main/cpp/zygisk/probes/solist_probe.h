@@ -30,8 +30,15 @@ struct AllocatorVma {
     uintptr_t end = 0;
 };
 
+struct MatchedLinkMapNode {
+    uintptr_t address = 0;
+    std::string path;
+    bool in_own_writable_segment = false;
+};
+
 struct SoInfoBlockAccounting {
     bool resolved = false;
+    bool static_solinker_excluded = false;
     uintptr_t stride = 0;
     size_t matched_blocks = 0;
     uint64_t unfilled_holes = 0;
@@ -52,6 +59,7 @@ struct SoListObservation {
     uint64_t dlpi_adds = 0;
     uint64_t dlpi_subs = 0;
     bool counters_inconsistent = false;
+    std::vector<MatchedLinkMapNode> link_map_nodes;
     std::vector<uintptr_t> link_map_addresses;
     std::vector<AllocatorVma> allocator_vmas;
     std::string link_map_unavailable_reason;
@@ -63,6 +71,10 @@ struct SoListProbeOutput {
 };
 
 const char* solist_accounting_state_name(SolistAccountingState state);
+SoInfoBlockAccounting measure_soinfo_block_accounting(
+    const std::vector<MatchedLinkMapNode>& link_map_nodes,
+    const std::vector<AllocatorVma>& allocator_vmas = {}
+);
 SoInfoBlockAccounting measure_soinfo_block_accounting(
     const std::vector<uintptr_t>& link_map_addresses,
     const std::vector<AllocatorVma>& allocator_vmas = {}

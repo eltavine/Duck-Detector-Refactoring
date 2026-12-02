@@ -29,9 +29,16 @@ namespace {
 
 constexpr size_t kMaxDebugMapEntries = 4096;
 
+struct WritableRange {
+    uintptr_t start = 0;
+    uintptr_t end = 0;
+};
+
 struct EnumeratedObject {
     uintptr_t load_bias = 0;
     const char* name_ptr = nullptr;
+    std::string name;
+    std::vector<WritableRange> writable_ranges;
 };
 
 struct DebugMapEntry {
@@ -62,6 +69,48 @@ std::string normalize_library_path(std::string path) {
         path.erase(path.size() - kDeletedSuffix.size());
     }
     return path;
+}
+
+std::vector<WritableRange> collect_writable_load_ranges(const dl_phdr_info& info) {
+    std::vector<WritableRange> ranges;
+    if (info.dlpi_phdr == nullptr) {
+        return ranges;
+    }
+    const uintptr_t bias = static_cast<uintptr_t>(info.dlpi_addr);
+    for (ElfW(Half) index = 0; index < info.dlpi_phnum; ++index) {
+        const ElfW(Phdr)& phdr = info.dlpi_phdr[index];
+        if (phdr.p_type != PT_LOAD || (phdr.p_flags & PF_W) == 0 || phdr.p_memsz == 0) {
+            continue;
+        }
+        const uintptr_t vaddr = static_cast<uintptr_t>(phdr.p_vaddr);
+        const uintptr_t memsz = static_cast<uintptr_t>(phdr.p_memsz);
+        if (std::numeric_limits<uintptr_t>::max() - bias < vaddr) {
+            continue;
+        }
+        const uintptr_t start = bias + vaddr;
+        if (std::numeric_limits<uintptr_t>::max() - start < memsz) {
+            continue;
+        }
+        ranges.push_back({start, start + memsz});
+    }
+    return ranges;
+}
+
+bool within_writable_ranges(
+    const std::vector<WritableRange>& ranges,
+    const uintptr_t address,
+    const size_t size
+) {
+    if (size == 0 || std::numeric_limits<uintptr_t>::max() - address < size) {
+        return false;
+    }
+    const uintptr_t end = address + size;
+    for (const auto& range : ranges) {
+        if (address >= range.start && end <= range.end) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool covered_by_load_segment(
@@ -181,11 +230,13 @@ SoListProbeOutput collect_solist_probe() {
                 }
             }
             capture_debug_link_map(*info, *state);
+            const std::string name = info->dlpi_name == nullptr ? std::string() : std::string(info->dlpi_name);
             state->enumerated_objects.push_back({
                 static_cast<uintptr_t>(info->dlpi_addr),
                 info->dlpi_name,
+                name,
+                collect_writable_load_ranges(*info),
             });
-            const std::string name = info->dlpi_name == nullptr ? std::string() : std::string(info->dlpi_name);
             if (state->callback_index > 0 && name.empty()) {
                 state->empty_path_count += 1;
             }
@@ -225,6 +276,7 @@ SoListProbeOutput collect_solist_probe() {
     } else if (!state.debug_map_unavailable_reason.empty()) {
         observation.link_map_unavailable_reason = state.debug_map_unavailable_reason;
     } else if (!state.debug_map.empty()) {
+        observation.link_map_nodes.reserve(state.enumerated_objects.size());
         observation.link_map_addresses.reserve(state.enumerated_objects.size());
         for (const auto& object : state.enumerated_objects) {
             for (auto& node : state.debug_map) {
@@ -232,6 +284,11 @@ SoListProbeOutput collect_solist_probe() {
                     node.load_bias == object.load_bias &&
                     node.name_ptr == object.name_ptr) {
                     node.matched = true;
+                    observation.link_map_nodes.push_back({
+                        node.node_address,
+                        object.name,
+                        within_writable_ranges(object.writable_ranges, node.node_address, sizeof(link_map)),
+                    });
                     observation.link_map_addresses.push_back(node.node_address);
                     break;
                 }
