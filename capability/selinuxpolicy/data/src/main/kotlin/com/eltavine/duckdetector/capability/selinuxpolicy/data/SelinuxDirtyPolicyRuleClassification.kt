@@ -22,6 +22,7 @@ public object SelinuxDirtyPolicyRuleClassification {
         "rootfs -> tmpfs associate",
         "kernel -> tmpfs fifo open",
         "kernel -> adb_data_file read",
+        "zygote -> system_lib_file execmod",
     )
 
     public fun isAlertEligible(edge: String): Boolean = edge in alertEligible
