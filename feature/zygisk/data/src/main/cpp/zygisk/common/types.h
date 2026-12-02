@@ -84,8 +84,10 @@ namespace duckdetector::zygisk {
         int dumpable = -1;
         size_t entries = 0;
         size_t null_entries = 0;
+        size_t extracted_entries = 0;
         size_t anchored_gaps = 0;
         size_t anonymous_callbacks = 0;
+        bool metadata_drift = false;
         std::string detail;
     };
 

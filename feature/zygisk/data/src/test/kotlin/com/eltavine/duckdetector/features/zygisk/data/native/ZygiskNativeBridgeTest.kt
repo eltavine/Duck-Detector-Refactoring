@@ -108,8 +108,10 @@ class ZygiskNativeBridgeTest {
         assertEquals(ZygiskAtexitState.PARTIAL, table.state)
         assertEquals(456, table.entries)
         assertEquals(36, table.nullEntries)
+        assertEquals(36, table.extractedEntries)
         assertEquals(1, table.anchoredGaps)
         assertEquals(2, table.anonymousCallbacks)
+        assertFalse(table.metadataDrift)
         assertTrue(table.hasEvidence)
         assertEquals("Read table\nOne unresolved callback", table.detail)
     }
@@ -145,6 +147,63 @@ class ZygiskNativeBridgeTest {
         assertEquals(ZygiskSolistAccountingState.UNAVAILABLE, unavailable.state)
         assertFalse(unavailable.countersEvaluated)
         assertEquals("counters_unavailable", unavailable.reason)
+    }
+
+    @Test
+    fun `atexit metadata drift decodes extracted mismatch and rejects contradictions`() {
+        val drifted = bridge.parse("""
+            AVAILABLE=1
+            ATEXIT_TABLE_STATE=COLLECTED
+            ATEXIT_TABLE_ENTRIES=1547
+            ATEXIT_TABLE_NULLS=0
+            ATEXIT_TABLE_EXTRACTED=4
+            ATEXIT_TABLE_GAPS=0
+            ATEXIT_TABLE_CALLBACKS=0
+            ATEXIT_TABLE_METADATA_DRIFT=1
+            ATEXIT_TABLE_DETAIL=Read 1547 exit handlers
+        """.trimIndent()).atexitTable
+        assertEquals(ZygiskAtexitState.COLLECTED, drifted.state)
+        assertEquals(0, drifted.nullEntries)
+        assertEquals(4, drifted.extractedEntries)
+        assertTrue(drifted.metadataDrift)
+        assertTrue(drifted.hasEvidence)
+
+        listOf(
+            """
+                AVAILABLE=1
+                ATEXIT_TABLE_STATE=COLLECTED
+                ATEXIT_TABLE_ENTRIES=10
+                ATEXIT_TABLE_NULLS=2
+                ATEXIT_TABLE_EXTRACTED=2
+                ATEXIT_TABLE_GAPS=0
+                ATEXIT_TABLE_CALLBACKS=0
+                ATEXIT_TABLE_METADATA_DRIFT=1
+                ATEXIT_TABLE_DETAIL=Equal counts marked drifted
+            """.trimIndent(),
+            """
+                AVAILABLE=1
+                ATEXIT_TABLE_STATE=COLLECTED
+                ATEXIT_TABLE_ENTRIES=10
+                ATEXIT_TABLE_NULLS=0
+                ATEXIT_TABLE_EXTRACTED=3
+                ATEXIT_TABLE_GAPS=0
+                ATEXIT_TABLE_CALLBACKS=0
+                ATEXIT_TABLE_METADATA_DRIFT=0
+                ATEXIT_TABLE_DETAIL=Unequal counts marked clean
+            """.trimIndent(),
+            """
+                AVAILABLE=1
+                ATEXIT_TABLE_STATE=COLLECTED
+                ATEXIT_TABLE_ENTRIES=10
+                ATEXIT_TABLE_NULLS=0
+                ATEXIT_TABLE_GAPS=0
+                ATEXIT_TABLE_CALLBACKS=0
+                ATEXIT_TABLE_METADATA_DRIFT=1
+                ATEXIT_TABLE_DETAIL=Missing extracted count
+            """.trimIndent(),
+        ).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) { bridge.parse(invalid) }
+        }
     }
 
     @Test

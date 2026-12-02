@@ -31,12 +31,15 @@ class ZygiskAtexitCoverageTest {
 
     @Test fun tableEvidenceCannotBeClearedByAnEmptyAggregateCounter() {
         listOf(ZygiskAtexitState.COLLECTED, ZygiskAtexitState.PARTIAL).forEach { state ->
-            val observed = report(state).copy(atexitTable = ZygiskAtexitObservation(
-                state = state, entries = 10, anonymousCallbacks = 1,
-            ))
-            assertFalse(observed.fullyClean)
-            assertFalse(observed.supportOnly)
-            assertEquals(DetectorStatus.warning(), observed.toDetectorStatus())
+            listOf(
+                ZygiskAtexitObservation(state = state, entries = 10, anonymousCallbacks = 1),
+                ZygiskAtexitObservation(state = state, entries = 10, extractedEntries = 3, metadataDrift = true),
+            ).forEach { table ->
+                val observed = report(state).copy(atexitTable = table)
+                assertFalse(observed.fullyClean)
+                assertFalse(observed.supportOnly)
+                assertEquals(DetectorStatus.warning(), observed.toDetectorStatus())
+            }
         }
     }
 }
