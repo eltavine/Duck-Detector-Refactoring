@@ -23,6 +23,7 @@
 #include <ios>
 #include <map>
 #include <sstream>
+#include <unordered_set>
 
 namespace duckdetector::zygisk {
 
@@ -32,34 +33,101 @@ constexpr size_t kMinMatchedBlocks = 8;
 constexpr size_t kMinModalStrideCount = 6;
 constexpr uintptr_t kMinSoinfoStride = sizeof(uintptr_t) * 4;
 constexpr uintptr_t kMaxSoinfoStride = 4096;
-constexpr uintptr_t kMaxHoleSlotsPerGap = 64;
+// AOSP platform/bionic/linker/linker_block_allocator.cpp:
+// - Android 10-14: kAllocateSize = PAGE_SIZE * 100 (400 KiB on 4 KiB pages)
+// - Android 15-16: kAllocateSize = kMaxPageSize * 6 (384 KiB on 4 KiB / 16 KiB pages)
+// Requiring an exact single-page [anon:linker_alloc] VMA prevents Linux vma_merge of two
+// adjacent allocator pages from being misclassified as one contiguous slot run.
+constexpr uintptr_t kAndroid15PlusAllocatorPageSize = 65536U * 6U;
+constexpr uintptr_t kLegacyAllocatorPageSize = 4096U * 100U;
+
+bool is_single_allocator_page_size(const uintptr_t vma_size) {
+    return vma_size == kAndroid15PlusAllocatorPageSize ||
+           vma_size == kLegacyAllocatorPageSize;
+}
+
+bool find_containing_vma(
+    const uintptr_t address,
+    const std::vector<AllocatorVma>& vmas,
+    size_t* out_index
+) {
+    for (size_t index = 0; index < vmas.size(); ++index) {
+        if (vmas[index].end > vmas[index].start &&
+            address >= vmas[index].start &&
+            address < vmas[index].end) {
+            *out_index = index;
+            return true;
+        }
+    }
+    return false;
+}
 
 }  // namespace
 
+const char* solist_accounting_state_name(const SolistAccountingState state) {
+    switch (state) {
+        case SolistAccountingState::kNotEvaluated:
+            return "NOT_EVALUATED";
+        case SolistAccountingState::kEvaluated:
+            return "EVALUATED";
+        case SolistAccountingState::kPartial:
+            return "PARTIAL";
+        case SolistAccountingState::kUnavailable:
+            return "UNAVAILABLE";
+    }
+    return "NOT_EVALUATED";
+}
+
 SoInfoBlockAccounting measure_soinfo_block_accounting(
-    const std::vector<uintptr_t>& link_map_addresses
+    const std::vector<uintptr_t>& link_map_addresses,
+    const std::vector<AllocatorVma>& allocator_vmas
 ) {
     SoInfoBlockAccounting accounting;
+    accounting.matched_blocks = link_map_addresses.size();
     if (link_map_addresses.size() < kMinMatchedBlocks) {
+        accounting.unresolved_reason = "insufficient_matched_blocks";
+        return accounting;
+    }
+    if (allocator_vmas.empty()) {
+        accounting.unresolved_reason = "allocator_vma_unavailable";
         return accounting;
     }
 
-    std::vector<uintptr_t> sorted = link_map_addresses;
-    std::sort(sorted.begin(), sorted.end());
-    for (size_t index = 1; index < sorted.size(); ++index) {
-        if (sorted[index] == sorted[index - 1]) {
+    std::unordered_set<uintptr_t> seen;
+    seen.reserve(link_map_addresses.size());
+    std::map<size_t, std::vector<uintptr_t>> ordered_by_page;
+    for (const uintptr_t address : link_map_addresses) {
+        if (!seen.insert(address).second) {
+            accounting.unresolved_reason = "duplicate_link_map_address";
             return accounting;
         }
+        size_t vma_index = 0;
+        if (!find_containing_vma(address, allocator_vmas, &vma_index)) {
+            accounting.unresolved_reason = "link_map_outside_allocator_vma";
+            return accounting;
+        }
+        const uintptr_t vma_size = allocator_vmas[vma_index].end - allocator_vmas[vma_index].start;
+        if (!is_single_allocator_page_size(vma_size)) {
+            accounting.unresolved_reason = "ambiguous_allocator_page_boundary";
+            return accounting;
+        }
+        ordered_by_page[vma_index].push_back(address);
     }
 
+    std::map<size_t, std::vector<uintptr_t>> sorted_by_page;
     std::map<uintptr_t, size_t> delta_histogram;
-    for (size_t index = 1; index < sorted.size(); ++index) {
-        const uintptr_t delta = sorted[index] - sorted[index - 1];
-        if (delta >= kMinSoinfoStride &&
-            delta <= kMaxSoinfoStride &&
-            (delta % alignof(uintptr_t)) == 0) {
-            delta_histogram[delta] += 1;
+    for (const auto& [page_index, addresses] : ordered_by_page) {
+        std::vector<uintptr_t> sorted = addresses;
+        std::sort(sorted.begin(), sorted.end());
+        for (size_t index = 1; index < sorted.size(); ++index) {
+            const uintptr_t delta = sorted[index] - sorted[index - 1];
+            if (delta >= kMinSoinfoStride &&
+                delta <= kMaxSoinfoStride &&
+                (delta % alignof(uintptr_t)) == 0) {
+                delta_histogram[delta] += 1;
+            }
         }
+        sorted_by_page.emplace(page_index, std::move(sorted));
     }
 
     uintptr_t modal_stride = 0;
@@ -75,40 +143,35 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
         }
     }
     if (modal_stride == 0 || modal_count < kMinModalStrideCount || stride_tied) {
+        accounting.unresolved_reason = "ambiguous_stride";
         return accounting;
     }
 
-    // Partition sorted blocks into contiguous LinkerBlockAllocator page runs.
-    std::map<uintptr_t, size_t> run_by_address;
-    size_t current_run = 0;
     uint64_t unfilled_holes = 0;
-    run_by_address.emplace(sorted.front(), current_run);
-    for (size_t index = 1; index < sorted.size(); ++index) {
-        const uintptr_t delta = sorted[index] - sorted[index - 1];
-        if ((delta % modal_stride) == 0 &&
-            ((delta / modal_stride) - 1) <= kMaxHoleSlotsPerGap) {
-            unfilled_holes += static_cast<uint64_t>((delta / modal_stride) - 1);
-        } else {
-            current_run += 1;
-        }
-        run_by_address.emplace(sorted[index], current_run);
-    }
-
-    // Fresh slots within one LinkerBlockAllocator page advance monotonically while solist
-    // appends at the tail. Any live entry whose slot address falls below an earlier live entry
-    // in the same run must have been popped from free_block_list_ after a prior free().
-    // Because reclaimed entries are live and unfilled_holes are absent, the two sets of freed
-    // slots are disjoint, giving a strict lower bound on LinkerBlockAllocator::free() calls.
-    std::map<size_t, uintptr_t> prefix_max_by_run;
     uint64_t reclaimed_blocks = 0;
-    for (const uintptr_t address : link_map_addresses) {
-        const size_t run = run_by_address[address];
-        const auto [it, inserted] = prefix_max_by_run.emplace(run, address);
-        if (!inserted) {
-            if (address < it->second) {
+    for (const auto& [page_index, sorted] : sorted_by_page) {
+        for (size_t index = 1; index < sorted.size(); ++index) {
+            const uintptr_t delta = sorted[index] - sorted[index - 1];
+            if ((delta % modal_stride) != 0) {
+                accounting.unresolved_reason = "non_stride_aligned_within_page";
+                return accounting;
+            }
+            unfilled_holes += static_cast<uint64_t>((delta / modal_stride) - 1);
+        }
+
+        // Within a single proven LinkerBlockAllocatorPage, fresh slots advance monotonically
+        // while solist appends at the tail. Any live entry below an earlier live entry in the
+        // same page must have been popped from free_block_list_ after a prior free().
+        uintptr_t prefix_max = 0;
+        bool has_prefix = false;
+        for (const uintptr_t address : ordered_by_page[page_index]) {
+            if (!has_prefix) {
+                prefix_max = address;
+                has_prefix = true;
+            } else if (address < prefix_max) {
                 reclaimed_blocks += 1;
-            } else if (address > it->second) {
-                it->second = address;
+            } else if (address > prefix_max) {
+                prefix_max = address;
             }
         }
     }
@@ -120,8 +183,16 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
     return accounting;
 }
 
-ProbeResult analyze_solist_observation(const SoListObservation& observation) {
-    ProbeResult result;
+SoListProbeOutput analyze_solist_observation(const SoListObservation& observation) {
+    SoListProbeOutput output;
+    ProbeResult& result = output.signals;
+    SolistAccountingObservation& accounting = output.accounting;
+
+    accounting.dlpi_adds = observation.dlpi_adds;
+    accounting.dlpi_subs = observation.dlpi_subs;
+    accounting.observed_entries =
+        observation.total_entries > 0 ? static_cast<size_t>(observation.total_entries) : 0;
+    accounting.matched_blocks = observation.link_map_addresses.size();
 
     if (observation.empty_path_count > 0) {
         result.traces.push_back({
@@ -146,20 +217,23 @@ ProbeResult analyze_solist_observation(const SoListObservation& observation) {
         });
     }
 
-    if (observation.has_counters && !observation.counters_inconsistent && observation.total_entries > 0) {
-        if (observation.dlpi_subs > observation.dlpi_adds) {
-            std::ostringstream detail;
-            detail << "Linker unload counter exceeds load counter (dlpi_adds="
-                   << observation.dlpi_adds << ", dlpi_subs=" << observation.dlpi_subs << ").";
-            result.traces.push_back({
-                SignalGroup::kLinker,
-                SignalSeverity::kWarning,
-                "Linker counter underflow",
-                detail.str(),
-            });
-        } else {
+    if (!observation.has_counters) {
+        accounting.state = SolistAccountingState::kUnavailable;
+        accounting.reason = "counters_unavailable";
+    } else if (observation.counters_inconsistent) {
+        accounting.state = SolistAccountingState::kUnavailable;
+        accounting.reason = "counters_inconsistent";
+    } else if (observation.total_entries <= 0) {
+        accounting.state = SolistAccountingState::kUnavailable;
+        accounting.reason = "no_enumerated_entries";
+    } else {
+        accounting.counters_evaluated = true;
+        const uint64_t observed_entries = static_cast<uint64_t>(observation.total_entries);
+        // On stock Bionic, failed dlopen() (e.g. missing DT_NEEDED) increments
+        // g_module_unload_counter without incrementing g_module_load_counter, so
+        // dlpi_subs > dlpi_adds is a valid non-injected state and must not alert.
+        if (observation.dlpi_adds >= observation.dlpi_subs) {
             const uint64_t expected_active = observation.dlpi_adds - observation.dlpi_subs;
-            const uint64_t observed_entries = static_cast<uint64_t>(observation.total_entries);
             if (expected_active > observed_entries) {
                 std::ostringstream detail;
                 detail << "Linker counters account for " << expected_active
@@ -174,11 +248,20 @@ ProbeResult analyze_solist_observation(const SoListObservation& observation) {
                     detail.str(),
                 });
             }
+        }
 
-            const SoInfoBlockAccounting block_accounting =
-                measure_soinfo_block_accounting(observation.link_map_addresses);
-            if (block_accounting.resolved &&
-                block_accounting.minimum_freed_blocks() > observation.dlpi_subs) {
+        const SoInfoBlockAccounting block_accounting = measure_soinfo_block_accounting(
+            observation.link_map_addresses, observation.allocator_vmas
+        );
+        if (block_accounting.resolved) {
+            accounting.allocator_evaluated = true;
+            accounting.unfilled_holes = block_accounting.unfilled_holes;
+            accounting.reclaimed_blocks = block_accounting.reclaimed_blocks;
+            accounting.state = SolistAccountingState::kEvaluated;
+            if (observation.dlpi_subs > observation.dlpi_adds) {
+                accounting.reason = "dlpi_subs_exceeds_dlpi_adds_failed_load_baseline";
+            }
+            if (block_accounting.minimum_freed_blocks() > observation.dlpi_subs) {
                 std::ostringstream detail;
                 detail << "Soinfo block allocator retains at least "
                        << block_accounting.minimum_freed_blocks()
@@ -194,6 +277,11 @@ ProbeResult analyze_solist_observation(const SoListObservation& observation) {
                     detail.str(),
                 });
             }
+        } else {
+            accounting.state = SolistAccountingState::kPartial;
+            accounting.reason = !observation.link_map_unavailable_reason.empty()
+                ? observation.link_map_unavailable_reason
+                : block_accounting.unresolved_reason;
         }
     }
 
@@ -201,7 +289,7 @@ ProbeResult analyze_solist_observation(const SoListObservation& observation) {
     if (result.hit_count > 0) {
         result.heuristic_families.insert(HeuristicFamily::kSolist);
     }
-    return result;
+    return output;
 }
 
 }  // namespace duckdetector::zygisk

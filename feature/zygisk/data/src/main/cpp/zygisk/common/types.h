@@ -89,6 +89,26 @@ namespace duckdetector::zygisk {
         std::string detail;
     };
 
+    enum class SolistAccountingState {
+        kNotEvaluated,
+        kEvaluated,
+        kPartial,
+        kUnavailable,
+    };
+
+    struct SolistAccountingObservation {
+        SolistAccountingState state = SolistAccountingState::kNotEvaluated;
+        bool counters_evaluated = false;
+        bool allocator_evaluated = false;
+        uint64_t dlpi_adds = 0;
+        uint64_t dlpi_subs = 0;
+        size_t observed_entries = 0;
+        size_t matched_blocks = 0;
+        uint64_t unfilled_holes = 0;
+        uint64_t reclaimed_blocks = 0;
+        std::string reason;
+    };
+
     struct Snapshot {
         bool available = false;
         bool heap_available = false;
@@ -105,6 +125,7 @@ namespace duckdetector::zygisk {
         int thread_hits = 0;
         int fd_hits = 0;
         AtexitObservation atexit_table;
+        SolistAccountingObservation solist_accounting;
         std::vector<Trace> traces;
     };
 

@@ -115,6 +115,39 @@ class ZygiskNativeBridgeTest {
     }
 
     @Test
+    fun `solist accounting preserves evaluated partial and unavailable states`() {
+        val partial = bridge.parse("""
+            AVAILABLE=1
+            SOLIST_ACCOUNTING_STATE=PARTIAL
+            SOLIST_COUNTERS_EVALUATED=1
+            SOLIST_ALLOCATOR_EVALUATED=0
+            SOLIST_DLPI_ADDS=12
+            SOLIST_DLPI_SUBS=0
+            SOLIST_OBSERVED_ENTRIES=12
+            SOLIST_MATCHED_BLOCKS=0
+            SOLIST_UNFILLED_HOLES=0
+            SOLIST_RECLAIMED_BLOCKS=0
+            SOLIST_ACCOUNTING_REASON=dt_debug_unavailable
+        """.trimIndent()).solistAccounting
+        assertEquals(ZygiskSolistAccountingState.PARTIAL, partial.state)
+        assertTrue(partial.countersEvaluated)
+        assertFalse(partial.allocatorEvaluated)
+        assertEquals(12L, partial.dlpiAdds)
+        assertEquals("dt_debug_unavailable", partial.reason)
+
+        val unavailable = bridge.parse("""
+            AVAILABLE=1
+            SOLIST_ACCOUNTING_STATE=UNAVAILABLE
+            SOLIST_COUNTERS_EVALUATED=0
+            SOLIST_ALLOCATOR_EVALUATED=0
+            SOLIST_ACCOUNTING_REASON=counters_unavailable
+        """.trimIndent()).solistAccounting
+        assertEquals(ZygiskSolistAccountingState.UNAVAILABLE, unavailable.state)
+        assertFalse(unavailable.countersEvaluated)
+        assertEquals("counters_unavailable", unavailable.reason)
+    }
+
+    @Test
     fun `parse decodes scalar keys and traces`() {
         val snapshot = bridge.parse(
             """

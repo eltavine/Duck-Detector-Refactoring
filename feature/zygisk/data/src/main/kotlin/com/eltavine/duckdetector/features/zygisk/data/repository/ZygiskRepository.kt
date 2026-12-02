@@ -25,6 +25,8 @@ import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapNativeB
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeBridge
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeTrace
+import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskSolistAccountingObservation
+import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskSolistAccountingState
 import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
@@ -242,16 +244,33 @@ class ZygiskRepository(
                 summary = when {
                     !snapshot.available -> "Unavailable"
                     heuristicFamilies > 0 -> "Drift"
+                    snapshot.solistAccounting.state == ZygiskSolistAccountingState.PARTIAL ||
+                        snapshot.solistAccounting.state == ZygiskSolistAccountingState.UNAVAILABLE -> "Partial coverage"
                     else -> "Clean"
                 },
                 outcome = when {
                     !snapshot.available -> ZygiskMethodOutcome.SUPPORT
                     heuristicFamilies > 0 -> ZygiskMethodOutcome.WARNING
+                    snapshot.solistAccounting.state == ZygiskSolistAccountingState.PARTIAL ||
+                        snapshot.solistAccounting.state == ZygiskSolistAccountingState.UNAVAILABLE -> ZygiskMethodOutcome.SUPPORT
                     else -> ZygiskMethodOutcome.CLEAN
                 },
-                detail = "Uses weaker corroboration probes for module unload drift, atexit routing, and jemalloc free-kept entropy.",
+                detail = buildSolistAccountingDetail(snapshot.solistAccounting),
             ),
         )
+    }
+
+    private fun buildSolistAccountingDetail(accounting: ZygiskSolistAccountingObservation): String {
+        val base = "Uses weaker corroboration probes for module unload drift, atexit routing, and jemalloc free-kept entropy."
+        if (accounting.state == ZygiskSolistAccountingState.NOT_EVALUATED) {
+            return base
+        }
+        val reasonSuffix = accounting.reason.takeIf { it.isNotBlank() }?.let { "; reason=$it" }.orEmpty()
+        return "$base Linker accounting=${accounting.state.name.lowercase()} " +
+            "(counters=${accounting.countersEvaluated}, allocator=${accounting.allocatorEvaluated}, " +
+            "adds=${accounting.dlpiAdds}, subs=${accounting.dlpiSubs}, entries=${accounting.observedEntries}, " +
+            "matchedBlocks=${accounting.matchedBlocks}, holes=${accounting.unfilledHoles}, " +
+            "reclaimed=${accounting.reclaimedBlocks}$reasonSuffix)."
     }
 
     private fun String.toSignalGroup(): ZygiskSignalGroup {

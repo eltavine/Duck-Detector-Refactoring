@@ -52,6 +52,7 @@ struct SoListScanState {
     std::vector<EnumeratedObject> enumerated_objects;
     bool debug_map_attempted = false;
     std::vector<DebugMapEntry> debug_map;
+    std::string debug_map_unavailable_reason;
 };
 
 std::string normalize_library_path(std::string path) {
@@ -129,6 +130,7 @@ void capture_debug_link_map(const dl_phdr_info& info, SoListScanState& state) {
             if (debug_info->r_version < 1 ||
                 static_cast<int>(debug_info->r_state) != 0 ||
                 debug_info->r_map == nullptr) {
+                state.debug_map_unavailable_reason = "r_debug_unusable";
                 return;
             }
             const link_map* prev = nullptr;
@@ -136,6 +138,7 @@ void capture_debug_link_map(const dl_phdr_info& info, SoListScanState& state) {
             for (size_t step = 0; cur != nullptr && step < kMaxDebugMapEntries; ++step) {
                 if (cur->l_prev != prev) {
                     state.debug_map.clear();
+                    state.debug_map_unavailable_reason = "r_map_prev_mismatch";
                     return;
                 }
                 state.debug_map.push_back({
@@ -149,6 +152,7 @@ void capture_debug_link_map(const dl_phdr_info& info, SoListScanState& state) {
             }
             if (cur != nullptr) {
                 state.debug_map.clear();
+                state.debug_map_unavailable_reason = "r_map_exceeded_limit";
             }
             return;
         }
@@ -157,7 +161,7 @@ void capture_debug_link_map(const dl_phdr_info& info, SoListScanState& state) {
 
 }  // namespace
 
-ProbeResult collect_solist_probe() {
+SoListProbeOutput collect_solist_probe() {
     SoListScanState state;
     dl_iterate_phdr(
         [](dl_phdr_info* info, size_t size, void* user_data) -> int {
@@ -196,9 +200,12 @@ ProbeResult collect_solist_probe() {
 
     const auto maps = read_proc_maps();
     std::set<std::string> mapped_shared_objects;
+    std::vector<AllocatorVma> allocator_vmas;
     for (const auto& entry : maps) {
         if (entry.path.find(".so") != std::string::npos && entry.executable()) {
             mapped_shared_objects.insert(normalize_library_path(entry.path));
+        } else if (entry.path == "[anon:linker_alloc]" && entry.end > entry.start) {
+            allocator_vmas.push_back({entry.start, entry.end});
         }
     }
 
@@ -211,8 +218,13 @@ ProbeResult collect_solist_probe() {
     observation.dlpi_adds = state.dlpi_adds;
     observation.dlpi_subs = state.dlpi_subs;
     observation.counters_inconsistent = state.counters_inconsistent;
+    observation.allocator_vmas = std::move(allocator_vmas);
 
-    if (!state.debug_map.empty()) {
+    if (!state.debug_map_attempted) {
+        observation.link_map_unavailable_reason = "dt_debug_unavailable";
+    } else if (!state.debug_map_unavailable_reason.empty()) {
+        observation.link_map_unavailable_reason = state.debug_map_unavailable_reason;
+    } else if (!state.debug_map.empty()) {
         observation.link_map_addresses.reserve(state.enumerated_objects.size());
         for (const auto& object : state.enumerated_objects) {
             for (auto& node : state.debug_map) {

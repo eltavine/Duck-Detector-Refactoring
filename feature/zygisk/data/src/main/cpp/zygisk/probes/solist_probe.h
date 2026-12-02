@@ -18,17 +18,25 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "zygisk/common/types.h"
 
 namespace duckdetector::zygisk {
 
+struct AllocatorVma {
+    uintptr_t start = 0;
+    uintptr_t end = 0;
+};
+
 struct SoInfoBlockAccounting {
     bool resolved = false;
     uintptr_t stride = 0;
+    size_t matched_blocks = 0;
     uint64_t unfilled_holes = 0;
     uint64_t reclaimed_blocks = 0;
+    std::string unresolved_reason;
 
     uint64_t minimum_freed_blocks() const {
         return unfilled_holes + reclaimed_blocks;
@@ -45,12 +53,21 @@ struct SoListObservation {
     uint64_t dlpi_subs = 0;
     bool counters_inconsistent = false;
     std::vector<uintptr_t> link_map_addresses;
+    std::vector<AllocatorVma> allocator_vmas;
+    std::string link_map_unavailable_reason;
 };
 
+struct SoListProbeOutput {
+    ProbeResult signals;
+    SolistAccountingObservation accounting;
+};
+
+const char* solist_accounting_state_name(SolistAccountingState state);
 SoInfoBlockAccounting measure_soinfo_block_accounting(
-    const std::vector<uintptr_t>& link_map_addresses
+    const std::vector<uintptr_t>& link_map_addresses,
+    const std::vector<AllocatorVma>& allocator_vmas = {}
 );
-ProbeResult analyze_solist_observation(const SoListObservation& observation);
-ProbeResult collect_solist_probe();
+SoListProbeOutput analyze_solist_observation(const SoListObservation& observation);
+SoListProbeOutput collect_solist_probe();
 
 }  // namespace duckdetector::zygisk
