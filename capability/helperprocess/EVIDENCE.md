@@ -38,3 +38,14 @@ The helper process capability runs probes in a separate helper process and in an
 - Visibility limits: seccomp refuses syscalls the app filter lacks, such as openat2 and pidfd_open on Android 11, so the syscall pack runs in a disposable child whose SIGSYS handler exits instead of leaving a tombstone, and a refusal marks the pack blocked for the rest of the helper process.
 - Result states: collected, blocked, unavailable.
 - Interpretation: consumers treat these as corroboration.
+
+### Native isolated mount snapshot
+
+- Observable signal: mount records, process UID, mount namespace inode and mount anchors from the native isolated service.
+- Producing subsystem: Android 17 zygote_next and kernel procfs.
+- Mechanism: the manifest native service loads the existing libmain.so and returns a typed decoded snapshot to Mount and Sui; no root identity is used.
+- References: frameworks/base/core/java/android/content/pm/ServiceInfo.java; kernel/common fs/proc_namespace.c (show_mountinfo); feature/mount/EVIDENCE.md.
+- Applicability: API 37 and later; other releases are unsupported.
+- Visibility limits: binding, UID, namespace and payload failures remain unavailable. A missing marker does not prove a device is unmodified.
+- Result states: ready, unsupported, unavailable.
+- Interpretation: feature consumers own artifact attribution and severity.

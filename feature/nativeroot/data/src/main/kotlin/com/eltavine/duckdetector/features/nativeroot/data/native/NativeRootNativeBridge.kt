@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import com.eltavine.duckdetector.core.scan.ScanExecutionGate
+import com.eltavine.duckdetector.core.platform.TimingWorkerGate
 
 class NativeRootNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -39,7 +40,15 @@ class NativeRootNativeBridge(
     )
 
     internal suspend fun collectSulistFinding(): NativeRootNativeFinding = ScanExecutionGate.exclusivePhase {
-        collectSulistFindingInternal()
+        TimingWorkerGate.Default.run(
+            onBusy = {
+                NativeRootNativeFinding(
+                    "SYSCALL", "INFO", SULIST_LABEL, "Unavailable",
+                    "Previous timing worker is still running",
+                )
+            },
+            block = ::collectSulistFindingInternal,
+        )
     }
 
     private fun collectSulistFindingInternal(): NativeRootNativeFinding = collector.collect(

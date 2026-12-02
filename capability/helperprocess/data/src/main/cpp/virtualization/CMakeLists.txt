@@ -12,3 +12,6 @@ if(ANDROID_ABI STREQUAL "arm64-v8a")
         asm/arm64/virtualization_traps.S
     )
 endif()
+
+# Shared native isolated mount snapshot for feature consumers.
+add_subdirectory(zygotenext)
