@@ -119,17 +119,6 @@ internal object LegacySystemServerProbe {
     }
 }
 
-/** NativeTest FindTransactions target identifiers and strict ratio thresholds. */
-internal enum class LegacyBinderTarget(val cutoff: Double) {
-    LSPOSED(1.4),
-    SUI(1.7),
-    SR(1.4),
-    PUMPCIN(1.4);
-
-    fun exceeds(ratio: Double): Boolean? =
-        if (ratio.isFinite() && ratio > 0.0) ratio > cutoff else null
-}
-
 internal object LegacyBinderTimingProbe {
     fun run(): LegacyBinderObservation = NativeTestBinderTransactionProbe.run()
 }

@@ -154,7 +154,7 @@
       "reason": "Skips its own stack frames by comparing frame class names with its own class name, which minification renames consistently in both."
     },
     {
-      "path": "feature/mount/data/src/test/kotlin/com/eltavine/duckdetector/features/mount/data/zygotenext/ZygoteNextProbeManagerTest.kt",
+      "path": "capability/helperprocess/data/src/test/kotlin/com/eltavine/duckdetector/capability/helperprocess/data/zygotenext/ZygoteNextProbeManagerTest.kt",
       "uses": [
         "operations"
       ],
@@ -325,6 +325,13 @@
         "operations"
       ],
       "reason": "Verifies old and modern Keystore1 reflective get signatures against test-only fake AIDL service classes."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/SuiNativePathRuntimeTest.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Sui native path metadata and negative-control integration test."
     }
   ]
 }

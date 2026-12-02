@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="rikka.sui" />
+    </queries>
+    <application>
+        <service android:name="com.eltavine.duckdetector.features.sui.data.repository.SuiIsolatedService"
+            android:exported="false" android:isolatedProcess="true" android:useAppZygote="false" />
+    </application>
+</manifest>

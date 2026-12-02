@@ -7,6 +7,3 @@ duckdetector_native_unit(duckdetector_mount
     detector_support.cpp
     native_bridge.cpp
 )
-
-# zygote_next loads libmain.so without ART; zygotenext/CMakeLists.txt builds it.
-add_subdirectory(zygotenext)

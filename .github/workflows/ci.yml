@@ -88,7 +88,7 @@ jobs:
           python3 core/native/src/test/python/test_installed_package_path.py
           python3 core/native/src/test/python/test_utf8_display.py
           python3 core/native/src/test/python/test_pipe_memory_reader.py
-          for suite in feature/*/data/src/test/python; do
+          for suite in feature/*/data/src/test/python capability/*/data/src/test/python; do
             # Device-driven scripts need their own runner; discover only host suites here.
             compgen -G "${suite}/test_*_host_native.py" > /dev/null || continue
             python3 -m unittest discover -s "$suite" -p 'test_*_host_native.py'
