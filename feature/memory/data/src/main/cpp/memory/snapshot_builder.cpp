@@ -20,6 +20,7 @@
 #include "memory/common/maps_reader.h"
 #include "memory/detectors/fd_detector.h"
 #include "memory/detectors/function_hook_detector.h"
+#include "memory/detectors/relro_stash_detector.h"
 #include "memory/detectors/linker_detector.h"
 #include "memory/detectors/legacy_runtime_detector.h"
 #include "memory/detectors/debug_link_map_detector.h"
@@ -47,6 +48,17 @@ namespace duckdetector::memory {
         snapshot.available = true;
         const auto smaps = read_self_smaps();
         snapshot.hooks = detect_function_hooks(maps);
+        const auto relro_stashes = detect_relro_vma_stashes(maps);
+        if (!relro_stashes.empty()) {
+            snapshot.hooks.checks_ran = true;
+            snapshot.hooks.got_plt_hook = true;
+            snapshot.hooks.modified_function_count += static_cast<int>(relro_stashes.size());
+            snapshot.hooks.findings.insert(
+                    snapshot.hooks.findings.end(),
+                    relro_stashes.begin(),
+                    relro_stashes.end()
+            );
+        }
         snapshot.maps = detect_maps_anomalies(maps, smaps, install_dir, sdk);
         const auto self_text = inspect_self_text(maps);
         snapshot.maps.findings.insert(snapshot.maps.findings.end(), self_text.begin(), self_text.end());
