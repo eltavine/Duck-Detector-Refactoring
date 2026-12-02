@@ -142,7 +142,7 @@ internal class HmaUidPermissionProbe(
 
     private companion object {
         const val INTERNET = "android.permission.INTERNET"
-        // API 37.2 is not in this project's compile SDK 37.0
+        // Full SDK version for Android 17 QPR2.
         const val ANDROID_17_QPR2_SDK_FULL = 3_700_002
     }
 }
