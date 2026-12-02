@@ -22,6 +22,7 @@ plugins {
 android {
     namespace = "com.eltavine.duckdetector.sample"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.eltavine.duckdetector.sample"
