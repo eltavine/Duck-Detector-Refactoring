@@ -20,10 +20,10 @@ package com.eltavine.duckdetector.features.tee.data.verification.strongbox
 import android.security.keystore.KeyInfo
 import android.security.keystore.StrongBoxUnavailableException
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
-import java.security.cert.X509Certificate
-import org.bouncycastle.asn1.x500.X500Name
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureAnalyzer
 import java.security.InvalidAlgorithmParameterException
 import java.security.ProviderException
+import java.security.cert.X509Certificate
 
 /**
  * Classifies a StrongBox key generation attempt by which layer refused it, from what it threw.
@@ -98,30 +98,51 @@ internal data class StrongBoxAttestationAssessment(
     val warning: String? = null,
 )
 
-internal fun assessStrongBoxIntermediateSubject(
+/**
+ * Checks constraints in the leaf-to-root chain returned by the dedicated StrongBox request.
+ *
+ * The final certificate is treated as the trust anchor, not as part of the certification path.
+ * RFC 5280 pathLenConstraint counts non-self-issued intermediate CA certificates: neither the
+ * target certificate (even an attestation key with cA=true) nor self-issued rollover certificates
+ * consume the budget. A Subject name is not a hardware identity or an issuance constraint.
+ */
+internal fun assessStrongBoxCertificateChain(
     chain: List<X509Certificate>,
 ): StrongBoxAttestationAssessment {
-    if (chain.isEmpty()) {
+    if (chain.size < 2) {
         return StrongBoxAttestationAssessment(
-            warning = "StrongBox attestation certificate chain was unavailable, so its intermediate subject could not be checked.",
+            warning = "StrongBox attestation certificate chain was unavailable or incomplete, so its issuance constraints could not be checked.",
         )
     }
 
-    val intermediateSubjects = chain.drop(1).dropLast(1).map {
-        it.subjectX500Principal.encoded
+    val failures = mutableListOf<String>()
+    var nonSelfIssuedCaBelow = 0
+    for (index in 1 until chain.lastIndex) {
+        val certificate = chain[index]
+        val pathLength = certificate.basicConstraints
+        if (pathLength < 0) {
+            failures += "StrongBox chain certificate ${index + 1} signed a certificate without CA BasicConstraints."
+        } else if (nonSelfIssuedCaBelow > pathLength) {
+            failures += "StrongBox chain certificate ${index + 1} allowed pathLenConstraint=$pathLength, but had $nonSelfIssuedCaBelow non-self-issued intermediate CA certificates below it."
+        }
+        val keyUsage = certificate.keyUsage
+        if (keyUsage != null && keyUsage.getOrNull(5) != true) {
+            failures += "StrongBox chain certificate ${index + 1} signed a certificate without keyCertSign permission."
+        }
+        if (pathLength >= 0 && certificate.subjectX500Principal != certificate.issuerX500Principal) {
+            nonSelfIssuedCaBelow++
+        }
     }
-    return if (hasStrongBoxIntermediateSubjectMarker(intermediateSubjects)) {
-        StrongBoxAttestationAssessment()
-    } else {
-        StrongBoxAttestationAssessment(
-            hardFailure = "StrongBox attestation chain had no intermediate certificate subject containing StrongBox.",
-        )
+
+    val structure = ChainStructureAnalyzer().inspect(chain)
+    if (
+        structure.provisioningIndex != null &&
+        (structure.trustedAttestationIndex == null || structure.provisioningConsistencyIssue)
+    ) {
+        failures += "StrongBox provisioning info was not adjacent to the root-nearest attestation certificate."
     }
+
+    return StrongBoxAttestationAssessment(
+        hardFailure = failures.takeIf { it.isNotEmpty() }?.joinToString(" "),
+    )
 }
-
-internal fun hasStrongBoxIntermediateSubjectMarker(subjects: List<ByteArray>): Boolean =
-    subjects.any { encodedSubject ->
-        runCatching {
-            X500Name.getInstance(encodedSubject).toString().contains("STRONGBOX", ignoreCase = true)
-        }.getOrDefault(false)
-    }

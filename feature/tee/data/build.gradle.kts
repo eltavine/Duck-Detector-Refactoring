@@ -40,4 +40,6 @@ dependencies {
     implementation(libs.cbor)
     implementation(libs.soter.core)
     testImplementation(project(":core:evidence"))
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }
