@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">เปิดใช้ ADB หรือพบกิจกรรมขณะทำงาน แต่ยังไม่ยืนยันความขัดแย้งขณะทำงานที่ชัดเจนและต่อเนื่อง</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">พบพฤติกรรมของแพลตฟอร์มไม่ตรงกัน</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">การตรวจสอบอินเทอร์เฟซแบบควบคุมพบความไม่สอดคล้องของ exception, broadcast callback, การมองเห็น UID หรือพฤติกรรม seccomp getpriority สัญญาณเหล่านี้ไม่ได้ระบุโมดูลซ่อนตัวใดโดยเฉพาะ</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">วิธีป้อนข้อมูลเริ่มต้นปัจจุบันยังลงทะเบียนกับระบบอยู่ แต่ PackageManager รายงานว่าไม่พบแพ็กเกจของวิธีป้อนข้อมูลนี้</string>
     <string name="detector_copy_signal_noun_property">คุณสมบัติ</string>
     <string name="detector_copy_signal_noun_native">เนทีฟ</string>
     <string name="detector_copy_signal_noun_mount">เมานต์</string>
@@ -1144,6 +1145,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">การมองเห็น UID ผ่าน getpriority</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">การรบกวน getpriority จาก Seccomp</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">การมองเห็น permission ของ UID (ทดลอง)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">การมองเห็นแพ็กเกจของวิธีป้อนข้อมูลเริ่มต้น</string>
     <string name="detector_copy_value_hma_consistent">สอดคล้องกันในขอบเขตที่ประเมิน</string>
     <string name="detector_copy_value_hma_mismatch">พบความไม่สอดคล้องของพฤติกรรม</string>
     <string name="detector_copy_value_hma_timeout">callback timeout ซ้ำ (ความเชื่อมั่นต่ำกว่า)</string>

@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB مفعّل أو لوحظ نشاط أثناء التشغيل؛ ولم يتم تأكيد تناقض دائم وواضح في وقت التشغيل.</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">لوحظ عدم تطابق في سلوك المنصة</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">لاحظت فحوص الواجهات المضبوطة عدم اتساق في الاستثناءات أو استدعاء البث أو ظهور UID أو سلوك seccomp getpriority. لا تحدد هذه الإشارات وحدة إخفاء بعينها.</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">طريقة الإدخال الافتراضية الحالية ما زالت مسجلة في النظام، لكن PackageManager يُبلغ بأن حزمتها مفقودة.</string>
     <string name="detector_copy_signal_noun_property">الخصائص</string>
     <string name="detector_copy_signal_noun_native">الأصلية</string>
     <string name="detector_copy_signal_noun_mount">التحميل</string>
@@ -1152,6 +1153,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">رؤية UID عبر getpriority</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">تداخل Seccomp مع getpriority</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">رؤية أذونات UID (تجريبي)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">إمكانية ظهور حزمة طريقة الإدخال الافتراضية</string>
     <string name="detector_copy_value_hma_consistent">متسق ضمن النطاق الذي تم تقييمه</string>
     <string name="detector_copy_value_hma_mismatch">تم رصد اختلاف في السلوك</string>
     <string name="detector_copy_value_hma_timeout">تكرار انتهاء مهلة رد الاتصال (ثقة أقل)</string>

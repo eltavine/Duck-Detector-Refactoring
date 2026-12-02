@@ -23,6 +23,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppFindi
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsReport
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsStage
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
@@ -120,6 +121,10 @@ class DangerousAppsCardModelMapper {
             DangerousAppsStage.READY -> when {
                 report.hiddenCount > 0 ->
                     "${report.hiddenCount} package(s) were visible to direct corroboration probes but absent from PackageManager inventory."
+
+                report.behaviorChecks.any {
+                    it.kind == HmaCheckKind.INPUT_METHOD_PACKAGE_VISIBILITY && it.state == HmaCheckState.INCONSISTENT
+                } -> "The current default input method remains registered with the system, but PackageManager reports its package as missing."
 
                 report.behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } ->
                     "Controlled interface checks observed inconsistent exception, broadcast callback, UID visibility or seccomp getpriority behavior. These signals do not identify a specific hiding module."

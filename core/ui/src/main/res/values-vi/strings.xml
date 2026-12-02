@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB đã bật hoặc phát hiện hoạt động lúc chạy; chưa xác nhận mâu thuẫn lúc chạy rõ ràng và kéo dài.</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">Phát hiện hành vi nền tảng không nhất quán</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">Các kiểm tra giao diện có kiểm soát phát hiện sự không nhất quán trong exception, callback broadcast, khả năng hiển thị UID hoặc hành vi seccomp getpriority. Những tín hiệu này không xác định một mô-đun ẩn cụ thể.</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">Phương thức nhập mặc định hiện tại vẫn được đăng ký với hệ thống, nhưng PackageManager báo rằng gói của phương thức này không tồn tại.</string>
     <string name="detector_copy_signal_noun_property">thuộc tính</string>
     <string name="detector_copy_signal_noun_native">native</string>
     <string name="detector_copy_signal_noun_mount">gắn kết</string>
@@ -1144,6 +1145,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">Khả năng hiển thị UID qua getpriority</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Nhiễu Seccomp đối với getpriority</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">Khả năng hiển thị quyền UID (thử nghiệm)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">Khả năng hiển thị gói của phương thức nhập mặc định</string>
     <string name="detector_copy_value_hma_consistent">Nhất quán trong phạm vi đã đánh giá</string>
     <string name="detector_copy_value_hma_mismatch">Đã ghi nhận sai lệch hành vi</string>
     <string name="detector_copy_value_hma_timeout">Callback liên tục hết thời gian (độ tin cậy thấp hơn)</string>

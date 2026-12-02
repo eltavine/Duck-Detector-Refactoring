@@ -52,6 +52,7 @@ class HmaBehaviorProbe(context: Context) {
             corroboratedPackages + exceptionResults.flatMap { it.packages }).take(MAX_CALLBACK_TARGETS)
         val uidCalls = HmaPackageManagerBinder()
         val results = exceptionResults + HmaBroadcastResultProbe(context, platform).run(callbackTargets) +
+            HmaInputMethodVisibilityProbe(context).run(visibility) +
             HmaUidVisibilityProbe(context, calls = uidCalls).run(visibility) +
             HmaUidPermissionProbe(context, uidCalls).run(visibility) + HmaSeccompUidProbe().run()
         return HmaUidEvidenceCorrelation.annotate(results).map { result ->
@@ -61,6 +62,7 @@ class HmaBehaviorProbe(context: Context) {
             }
             if (result.kind == HmaCheckKind.UID_TASK_VISIBILITY ||
                 result.kind == HmaCheckKind.SECCOMP_UID_FILTER ||
+                result.kind == HmaCheckKind.INPUT_METHOD_PACKAGE_VISIBILITY ||
                 result.kind == HmaCheckKind.UID_PERMISSION_VISIBILITY) result else result.copy(
                 state = if (ordered.size > evaluated && result.state == HmaCheckState.CONSISTENT)
                     HmaCheckState.PARTIAL else result.state,

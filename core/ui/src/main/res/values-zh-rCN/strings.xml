@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB 已启用或观察到运行时活动；未确认存在持续性的明确运行时矛盾。</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">观察到平台行为不一致</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">受控接口检查发现异常行为，包括异常处理、广播回调、UID 可见性或 seccomp getpriority 行为不一致。这些信号不能用于识别具体的隐藏模块。</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">当前默认输入法仍在系统中注册，但 PackageManager 报告其包不存在。</string>
     <string name="detector_copy_signal_noun_property">属性</string>
     <string name="detector_copy_signal_noun_native">原生</string>
     <string name="detector_copy_signal_noun_mount">挂载</string>
@@ -1142,6 +1143,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">getpriority UID 可见性</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Seccomp getpriority 干扰</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">UID 权限可见性（实验性）</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">默认输入法包可见性</string>
     <string name="detector_copy_value_hma_consistent">在已评估范围内一致</string>
     <string name="detector_copy_value_hma_mismatch">观察到行为不一致</string>
     <string name="detector_copy_value_hma_timeout">回调多次超时（置信度较低）</string>

@@ -159,6 +159,7 @@ internal val detectorCopySpecializedLabelResources = mapOf(
     "getpriority UID visibility" to R.string.detector_copy_label_hma_uid_task_visibility,
     "Seccomp getpriority interference" to R.string.detector_copy_label_hma_seccomp_uid_filter,
     "UID permission visibility (experimental)" to R.string.detector_copy_label_hma_uid_permission_visibility,
+    "Default input method package visibility" to R.string.detector_copy_label_hma_input_method_package_visibility,
     "Caller default network" to R.string.detector_copy_label_network_caller_default,
     "Process binding" to R.string.detector_copy_label_network_process_binding,
     "Visible networks" to R.string.detector_copy_label_network_visible,

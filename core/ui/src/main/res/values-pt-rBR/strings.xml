@@ -93,6 +93,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">O ADB está habilitado ou atividade de runtime foi observada; nenhuma contradição rígida e persistente de runtime foi confirmada.</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">Divergência de comportamento da plataforma observada</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">Verificações controladas de interface observaram comportamento inconsistente de exceção, callback de broadcast, visibilidade de UID ou getpriority do seccomp. Esses sinais não identificam um módulo de ocultação específico.</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">O método de entrada padrão atual continua registrado no sistema, mas o PackageManager informa que seu pacote está ausente.</string>
     <string name="detector_copy_signal_noun_property">propriedade</string>
     <string name="detector_copy_signal_noun_native">nativo</string>
     <string name="detector_copy_signal_noun_mount">montagem</string>
@@ -1134,6 +1135,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">Visibilidade de UID por getpriority</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Interferência de getpriority por Seccomp</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">Visibilidade de permissão de UID (experimental)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">Visibilidade do pacote do método de entrada padrão</string>
     <string name="detector_copy_value_hma_consistent">Consistente no escopo avaliado</string>
     <string name="detector_copy_value_hma_mismatch">Divergência de comportamento observada</string>
     <string name="detector_copy_value_hma_timeout">Timeout repetido de callback (menor confiança)</string>

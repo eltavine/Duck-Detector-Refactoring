@@ -93,6 +93,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB увімкнено або спостерігалася активність під час виконання; постійної явної суперечності середовища виконання не підтверджено.</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">Виявлено невідповідність поведінки платформи</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">Контрольовані перевірки інтерфейсів виявили неузгоджену поведінку винятків, callback широкомовлення, видимості UID або seccomp getpriority. Ці сигнали не визначають конкретний модуль приховування.</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">Поточний типовий метод введення залишається зареєстрованим у системі, але PackageManager повідомляє, що його пакет відсутній.</string>
     <string name="detector_copy_signal_noun_property">властивостей</string>
     <string name="detector_copy_signal_noun_native">нативних</string>
     <string name="detector_copy_signal_noun_mount">монтування</string>
@@ -1139,6 +1140,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">Видимість UID через getpriority</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Втручання Seccomp у getpriority</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">Видимість дозволів UID (експериментально)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">Видимість пакета типового методу введення</string>
     <string name="detector_copy_value_hma_consistent">Узгоджено в межах оціненої області</string>
     <string name="detector_copy_value_hma_mismatch">Виявлено невідповідність поведінки</string>
     <string name="detector_copy_value_hma_timeout">Повторні тайм-аути callback (нижча впевненість)</string>

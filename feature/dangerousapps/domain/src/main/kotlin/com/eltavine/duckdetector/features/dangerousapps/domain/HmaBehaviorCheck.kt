@@ -23,6 +23,7 @@ enum class HmaCheckKind(val label: String) {
     BROADCAST_RESULT_TO("Broadcast final result callback"),
     PACKAGE_INFO_EXCEPTION("getPackageInfo exception"),
     APPLICATION_INFO_EXCEPTION("getApplicationInfo exception"),
+    INPUT_METHOD_PACKAGE_VISIBILITY("Default input method package visibility"),
     UID_TASK_VISIBILITY("getpriority UID visibility"),
     SECCOMP_UID_FILTER("Seccomp getpriority interference"),
     UID_PERMISSION_VISIBILITY("UID permission visibility (experimental)"),

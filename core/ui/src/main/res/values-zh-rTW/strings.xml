@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB 已啟用或觀察到執行階段活動；未確認存在持續且明確的執行階段矛盾。</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">觀察到平台行為不一致</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">受控介面檢查發現例外處理、廣播回呼、UID 可見性或 seccomp getpriority 行為不一致。這些訊號無法識別特定的隱藏模組。</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">目前預設輸入法仍在系統中註冊，但 PackageManager 回報其套件不存在。</string>
     <string name="detector_copy_signal_noun_property">屬性</string>
     <string name="detector_copy_signal_noun_native">原生</string>
     <string name="detector_copy_signal_noun_mount">掛載</string>
@@ -1142,6 +1143,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">getpriority UID 可見性</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Seccomp getpriority 干擾</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">UID 權限可見性（實驗性）</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">預設輸入法套件可見性</string>
     <string name="detector_copy_value_hma_consistent">在已評估範圍內一致</string>
     <string name="detector_copy_value_hma_mismatch">觀察到行為不一致</string>
     <string name="detector_copy_value_hma_timeout">回呼多次逾時（信賴度較低）</string>
