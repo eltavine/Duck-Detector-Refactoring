@@ -168,7 +168,7 @@ class MemoryRepository(
                     !snapshot.hookChecksRan -> MemoryMethodOutcome.SUPPORT
                     else -> MemoryMethodOutcome.CLEAN
                 },
-                detail = "Checks whether critical libc and linker symbols still resolve into their expected native modules.",
+                detail = "Checks whether critical libc and linker symbols still resolve into their expected native modules and whether loaded PT_GNU_RELRO segments were replaced anonymously while stashing their displaced file-backed VMAs.",
             ),
             MemoryMethodResult(
                 method = MemoryMethod.ENTRY_PROLOGUE,
