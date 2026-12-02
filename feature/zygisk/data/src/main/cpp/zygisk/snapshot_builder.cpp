@@ -66,7 +66,8 @@ namespace duckdetector::zygisk {
         snapshot.heap_available = heap.supported;
         snapshot.tracer_pid = threads.numeric_value;
 
-        snapshot.solist_hits = solist.hit_count;
+        snapshot.solist_hits = solist.signals.hit_count;
+        snapshot.solist_accounting = solist.accounting;
         snapshot.vmap_hits = vmap.hit_count;
         snapshot.atexit_hits = atexit.signals.hit_count;
         snapshot.atexit_table = atexit.table;
@@ -77,7 +78,7 @@ namespace duckdetector::zygisk {
         snapshot.thread_hits = threads.hit_count;
         snapshot.fd_hits = fd.hit_count;
 
-        merge_probe(snapshot, solist);
+        merge_probe(snapshot, solist.signals);
         merge_probe(snapshot, environment);
         merge_probe(snapshot, vmap);
         merge_probe(snapshot, atexit.signals);
@@ -89,7 +90,7 @@ namespace duckdetector::zygisk {
         merge_probe(snapshot, fd);
         // Different procfs views of loader-path residue are one heuristic family.
         snapshot.heuristic_hits = count_heuristic_families({
-                &solist, &environment, &vmap, &atexit.signals, &smaps,
+                &solist.signals, &environment, &vmap, &atexit.signals, &smaps,
                 &namespace_probe, &linker_hook, &heap, &threads, &fd,
         });
 

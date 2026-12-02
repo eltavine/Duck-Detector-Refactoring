@@ -99,6 +99,41 @@ class ZygiskNativeBridge(
             "STRONG_HITS" -> copy(strongHitCount = value.toIntOrNull() ?: strongHitCount)
             "HEURISTIC_HITS" -> copy(heuristicHitCount = value.toIntOrNull() ?: heuristicHitCount)
             "SOLIST_HITS" -> copy(solistHitCount = value.toIntOrNull() ?: solistHitCount)
+            "SOLIST_ACCOUNTING_STATE" -> copy(solistAccounting = solistAccounting.copy(
+                state = when (value) {
+                    "EVALUATED" -> ZygiskSolistAccountingState.EVALUATED
+                    "PARTIAL" -> ZygiskSolistAccountingState.PARTIAL
+                    "UNAVAILABLE" -> ZygiskSolistAccountingState.UNAVAILABLE
+                    else -> ZygiskSolistAccountingState.NOT_EVALUATED
+                },
+            ))
+            "SOLIST_COUNTERS_EVALUATED" -> copy(solistAccounting = solistAccounting.copy(
+                countersEvaluated = value.asBool(),
+            ))
+            "SOLIST_ALLOCATOR_EVALUATED" -> copy(solistAccounting = solistAccounting.copy(
+                allocatorEvaluated = value.asBool(),
+            ))
+            "SOLIST_DLPI_ADDS" -> copy(solistAccounting = solistAccounting.copy(
+                dlpiAdds = value.toLongOrNull()?.takeIf { it >= 0L } ?: solistAccounting.dlpiAdds,
+            ))
+            "SOLIST_DLPI_SUBS" -> copy(solistAccounting = solistAccounting.copy(
+                dlpiSubs = value.toLongOrNull()?.takeIf { it >= 0L } ?: solistAccounting.dlpiSubs,
+            ))
+            "SOLIST_OBSERVED_ENTRIES" -> copy(solistAccounting = solistAccounting.copy(
+                observedEntries = value.toIntOrNull()?.takeIf { it >= 0 } ?: solistAccounting.observedEntries,
+            ))
+            "SOLIST_MATCHED_BLOCKS" -> copy(solistAccounting = solistAccounting.copy(
+                matchedBlocks = value.toIntOrNull()?.takeIf { it >= 0 } ?: solistAccounting.matchedBlocks,
+            ))
+            "SOLIST_UNFILLED_HOLES" -> copy(solistAccounting = solistAccounting.copy(
+                unfilledHoles = value.toLongOrNull()?.takeIf { it >= 0L } ?: solistAccounting.unfilledHoles,
+            ))
+            "SOLIST_RECLAIMED_BLOCKS" -> copy(solistAccounting = solistAccounting.copy(
+                reclaimedBlocks = value.toLongOrNull()?.takeIf { it >= 0L } ?: solistAccounting.reclaimedBlocks,
+            ))
+            "SOLIST_ACCOUNTING_REASON" -> copy(solistAccounting = solistAccounting.copy(
+                reason = value.decodeValue(),
+            ))
             "VMAP_HITS" -> copy(vmapHitCount = value.toIntOrNull() ?: vmapHitCount)
             "ATEXIT_HITS" -> copy(atexitHitCount = value.toIntOrNull() ?: atexitHitCount)
             "ATEXIT_TABLE_STATE" -> copy(atexitTable = atexitTable.copy(

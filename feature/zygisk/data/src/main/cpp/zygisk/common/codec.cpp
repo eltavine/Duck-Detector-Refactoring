@@ -17,6 +17,7 @@
 
 #include "zygisk/common/codec.h"
 #include "zygisk/probes/atexit/table.h"
+#include "zygisk/probes/solist_probe.h"
 
 #include <sstream>
 
@@ -70,6 +71,20 @@ namespace duckdetector::zygisk {
         output << "STRONG_HITS=" << snapshot.strong_hits << '\n';
         output << "HEURISTIC_HITS=" << snapshot.heuristic_hits << '\n';
         output << "SOLIST_HITS=" << snapshot.solist_hits << '\n';
+        output << "SOLIST_ACCOUNTING_STATE="
+               << solist_accounting_state_name(snapshot.solist_accounting.state) << '\n';
+        output << "SOLIST_COUNTERS_EVALUATED="
+               << (snapshot.solist_accounting.counters_evaluated ? '1' : '0') << '\n';
+        output << "SOLIST_ALLOCATOR_EVALUATED="
+               << (snapshot.solist_accounting.allocator_evaluated ? '1' : '0') << '\n';
+        output << "SOLIST_DLPI_ADDS=" << snapshot.solist_accounting.dlpi_adds << '\n';
+        output << "SOLIST_DLPI_SUBS=" << snapshot.solist_accounting.dlpi_subs << '\n';
+        output << "SOLIST_OBSERVED_ENTRIES=" << snapshot.solist_accounting.observed_entries << '\n';
+        output << "SOLIST_MATCHED_BLOCKS=" << snapshot.solist_accounting.matched_blocks << '\n';
+        output << "SOLIST_UNFILLED_HOLES=" << snapshot.solist_accounting.unfilled_holes << '\n';
+        output << "SOLIST_RECLAIMED_BLOCKS=" << snapshot.solist_accounting.reclaimed_blocks << '\n';
+        output << "SOLIST_ACCOUNTING_REASON="
+               << escape_value(snapshot.solist_accounting.reason) << '\n';
         output << "VMAP_HITS=" << snapshot.vmap_hits << '\n';
         output << "ATEXIT_HITS=" << snapshot.atexit_hits << '\n';
         output << "ATEXIT_TABLE_STATE=" << atexit::state_name(snapshot.atexit_table.state) << '\n';
