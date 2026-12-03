@@ -17,9 +17,11 @@ data class ZygiskAtexitObservation(
     val dumpable: Int = -1,
     val entries: Int = 0,
     val nullEntries: Int = 0,
+    val extractedEntries: Int = 0,
     val anchoredGaps: Int = 0,
     val anonymousCallbacks: Int = 0,
+    val metadataDrift: Boolean = false,
     val detail: String = "Exit-handler table was not evaluated.",
 ) {
-    val hasEvidence: Boolean get() = anchoredGaps > 0 || anonymousCallbacks > 0
+    val hasEvidence: Boolean get() = anchoredGaps > 0 || anonymousCallbacks > 0 || metadataDrift
 }

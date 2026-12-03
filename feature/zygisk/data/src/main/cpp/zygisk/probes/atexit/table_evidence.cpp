@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "zygisk/probes/atexit/table.h"
 
+#include <limits>
+
 namespace duckdetector::zygisk::atexit {
     namespace {
         std::string basename(const std::string &path) {
@@ -28,6 +30,26 @@ namespace duckdetector::zygisk::atexit {
             return starts_with(map.path, "/memfd:") || starts_with(map.path, "memfd:") ||
                    map.path == "[anon:]" || map.path == "/dev/zero (deleted)";
         }
+
+        bool covered_atexit_array(const std::vector<MapEntry> &maps, uintptr_t start, size_t bytes) {
+            if (bytes == 0 || bytes > std::numeric_limits<uintptr_t>::max() - start) return false;
+            const uintptr_t end = start + bytes;
+            bool matched_start = false;
+            uintptr_t cursor = start;
+            for (const auto &map : maps) {
+                if (map.end <= cursor) continue;
+                if (map.start > cursor) return false;
+                if (!matched_start && map.start != start) return false;
+                matched_start = true;
+                if (!map.readable() || map.writable() || map.executable() || !map.private_mapping() ||
+                    map.inode != 0 || (!map.path.empty() && map.path != "[anon:atexit handlers]")) {
+                    return false;
+                }
+                if (map.end >= end) return true;
+                cursor = map.end;
+            }
+            return false;
+        }
     }
 
     const char *state_name(const TableState state) {
@@ -42,6 +64,33 @@ namespace duckdetector::zygisk::atexit {
             case TableState::kPartial: return "PARTIAL";
         }
         return "NOT_COLLECTED";
+    }
+
+    bool verify_tampered_table_layout(const Table &table, const std::vector<MapEntry> &maps) {
+        const size_t size = table.entries.size();
+        if (size == 0 || size > table.capacity || table.extracted_entries > table.capacity ||
+            table.total_appends < size || table.page_size == 0 ||
+            (table.page_size & (table.page_size - 1)) != 0 ||
+            table.pointer == 0 || table.pointer % table.page_size != 0) {
+            return false;
+        }
+        if (table.capacity > (std::numeric_limits<size_t>::max() - (table.page_size - 1)) / sizeof(Entry)) {
+            return false;
+        }
+        const size_t raw_bytes = table.capacity * sizeof(Entry);
+        const size_t expected_bytes = (raw_bytes + table.page_size - 1) & ~(table.page_size - 1);
+        if (!covered_atexit_array(maps, table.pointer, expected_bytes)) {
+            return false;
+        }
+        size_t live_entries = 0;
+        for (const auto &entry : table.entries) {
+            if (entry.empty()) continue;
+            if (entry.function == 0) return false;
+            const auto *owner = find_map_for_address(maps, entry.function);
+            if (owner == nullptr || !owner->executable()) return false;
+            ++live_entries;
+        }
+        return live_entries > 0;
     }
 
     Evidence interpret_table(const std::vector<Entry> &entries, const std::vector<MapEntry> &maps) {
@@ -111,5 +160,24 @@ namespace duckdetector::zygisk::atexit {
             start = end;
         }
         return out;
+    }
+
+    bool apply_metadata_drift(const Table &table, const std::vector<MapEntry> &stable_maps, Evidence &evidence) {
+        if (table.extracted_entries == evidence.null_entries) return true;
+        if (!evidence.bounded || evidence.unresolved_callbacks > 0 ||
+            !verify_tampered_table_layout(table, stable_maps)) {
+            return false;
+        }
+        evidence.metadata_drift = true;
+        evidence.traces.push_back({
+            SignalGroup::kLinker, SignalSeverity::kWarning,
+            "Exit-handler metadata drift",
+            "Libc exit-handler metadata records extracted_count=" +
+            std::to_string(table.extracted_entries) + ", but the locked table has " +
+            std::to_string(evidence.null_entries) + " cleared slot(s) across " +
+            std::to_string(table.entries.size()) +
+            " entries. Unmodified Bionic updates extracted_count and cleared slots together under g_atexit_lock.",
+        });
+        return true;
     }
 }  // namespace duckdetector::zygisk::atexit

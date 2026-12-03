@@ -98,4 +98,52 @@ int main() {
     assert(interpret_table(perfetto_gap, maps).anchored_gaps == 1);
     assert(interpret_table({}, maps).traces.empty());
     assert(std::string(state_name(TableState::kPermissionDenied)) == "PERMISSION_DENIED");
+
+    auto drift_maps = maps;
+    drift_maps.push_back(map(0x20000, "[anon:atexit handlers]", "r--p"));
+
+    Table drift_table;
+    drift_table.state = TableState::kCollected;
+    drift_table.pointer = 0x20000;
+    drift_table.capacity = 4096 / sizeof(Entry);
+    drift_table.page_size = 4096;
+    drift_table.entries = clean;
+    drift_table.total_appends = clean.size();
+    drift_table.extracted_entries = 0;
+
+    auto clean_evidence = interpret_table(drift_table.entries, drift_maps);
+    assert(apply_metadata_drift(drift_table, drift_maps, clean_evidence));
+    assert(!clean_evidence.metadata_drift && clean_evidence.traces.empty());
+
+    // BreWheel/TreatWheel scrub: cleared tail slots removed via memmove, size_ and total_appends_
+    // rewound, but extracted_count_ left at the pre-scrub count (including extracted > size).
+    drift_table.extracted_entries = drift_table.entries.size() + 3;
+    assert(verify_tampered_table_layout(drift_table, drift_maps));
+    auto drift_evidence = interpret_table(drift_table.entries, drift_maps);
+    assert(apply_metadata_drift(drift_table, drift_maps, drift_evidence));
+    assert(drift_evidence.metadata_drift && drift_evidence.traces.size() == 1);
+    assert(drift_evidence.traces[0].label == "Exit-handler metadata drift");
+    assert(drift_evidence.traces[0].severity == SignalSeverity::kWarning);
+
+    // Fail-closed: writable or unrelated VMA at pointer must reject as kInvalid, not positive.
+    auto writable_maps = maps;
+    writable_maps.push_back(map(0x20000, "[anon:atexit handlers]", "rw-p"));
+    assert(!verify_tampered_table_layout(drift_table, writable_maps));
+
+    auto wrong_vma_maps = maps;
+    wrong_vma_maps.push_back(map(0x20000, "[anon:libc_malloc]", "r--p"));
+    assert(!verify_tampered_table_layout(drift_table, wrong_vma_maps));
+
+    // Fail-closed: missing application boundary or unresolved callback must reject metadata drift.
+    auto unbounded_table = drift_table;
+    unbounded_table.entries = no_boundary;
+    unbounded_table.total_appends = no_boundary.size();
+    auto unbounded_evidence = interpret_table(unbounded_table.entries, drift_maps);
+    assert(!apply_metadata_drift(unbounded_table, drift_maps, unbounded_evidence));
+    assert(!unbounded_evidence.metadata_drift);
+
+    auto unresolved_table = drift_table;
+    unresolved_table.entries = missing;
+    unresolved_table.total_appends = missing.size();
+    assert(!verify_tampered_table_layout(unresolved_table, drift_maps));
 }

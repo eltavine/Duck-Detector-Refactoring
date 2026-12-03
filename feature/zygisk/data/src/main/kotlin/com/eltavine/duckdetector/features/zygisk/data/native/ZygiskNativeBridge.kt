@@ -46,6 +46,8 @@ class ZygiskNativeBridge(
         NativePayloadContract.requireKeys(raw, "AVAILABLE")
 
         var snapshot = ZygiskNativeSnapshot()
+        var hasExtractedCount = false
+        var hasMetadataDriftKey = false
         val traces = mutableListOf<ZygiskNativeTrace>()
         raw.lineSequence()
             .map { it.trim() }
@@ -67,10 +69,20 @@ class ZygiskNativeBridge(
                     line.contains('=') -> {
                         val key = line.substringBefore('=')
                         val value = line.substringAfter('=')
+                        if (key == "ATEXIT_TABLE_EXTRACTED") hasExtractedCount = true
+                        if (key == "ATEXIT_TABLE_METADATA_DRIFT") hasMetadataDriftKey = true
                         snapshot = snapshot.applyEntry(key, value)
                     }
                 }
             }
+        if (!hasExtractedCount &&
+            (snapshot.atexitTable.state == ZygiskAtexitState.COLLECTED ||
+                snapshot.atexitTable.state == ZygiskAtexitState.PARTIAL)
+        ) {
+            snapshot = snapshot.copy(
+                atexitTable = snapshot.atexitTable.copy(extractedEntries = snapshot.atexitTable.nullEntries),
+            )
+        }
         val table = snapshot.atexitTable
         if (table.state == ZygiskAtexitState.COLLECTED || table.state == ZygiskAtexitState.PARTIAL) {
             NativePayloadContract.requireKeys(raw,
@@ -83,6 +95,11 @@ class ZygiskNativeBridge(
             require(table.nullEntries <= table.entries && table.anchoredGaps <= table.nullEntries / 3 &&
                 table.anonymousCallbacks <= table.entries - table.nullEntries) {
                 "Contradictory exit-handler counts in native payload."
+            }
+            if (hasMetadataDriftKey || hasExtractedCount) {
+                require(hasExtractedCount && table.metadataDrift == (table.extractedEntries != table.nullEntries)) {
+                    "Contradictory exit-handler metadata drift state in native payload."
+                }
             }
         }
         return snapshot.copy(traces = traces)
@@ -153,8 +170,10 @@ class ZygiskNativeBridge(
             ))
             "ATEXIT_TABLE_ENTRIES" -> copy(atexitTable = atexitTable.copy(entries = value.toCount()))
             "ATEXIT_TABLE_NULLS" -> copy(atexitTable = atexitTable.copy(nullEntries = value.toCount()))
+            "ATEXIT_TABLE_EXTRACTED" -> copy(atexitTable = atexitTable.copy(extractedEntries = value.toCount()))
             "ATEXIT_TABLE_GAPS" -> copy(atexitTable = atexitTable.copy(anchoredGaps = value.toCount()))
             "ATEXIT_TABLE_CALLBACKS" -> copy(atexitTable = atexitTable.copy(anonymousCallbacks = value.toCount()))
+            "ATEXIT_TABLE_METADATA_DRIFT" -> copy(atexitTable = atexitTable.copy(metadataDrift = value.asBool()))
             "ATEXIT_TABLE_DETAIL" -> copy(atexitTable = atexitTable.copy(detail = value.decodeValue()))
             "SMAPS_HITS" -> copy(smapsHitCount = value.toIntOrNull() ?: smapsHitCount)
             "NAMESPACE_HITS" -> copy(namespaceHitCount = value.toIntOrNull() ?: namespaceHitCount)

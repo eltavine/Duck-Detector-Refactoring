@@ -129,7 +129,7 @@ namespace duckdetector::zygisk::atexit {
         const uintptr_t pointer = values[0];
         const size_t size = values[1], extracted = values[2], capacity = values[3];
         const bool bounded = size <= kMaxEntries && capacity <= kMaxEntries;
-        const bool valid = readable && size <= capacity && extracted <= size &&
+        const bool valid = readable && size <= capacity && extracted <= capacity &&
                            appends >= size && (size == 0 || (pointer != 0 && pointer % alignof(Entry) == 0));
         bool table_read = false;
         if (valid && bounded && (size == 0 || covered(maps, pointer, size * sizeof(Entry)))) {
@@ -143,13 +143,26 @@ namespace duckdetector::zygisk::atexit {
         if (!bounded) return failure(TableState::kUnsupported, "Exit-handler table exceeds the bounded reader capacity.");
         if (!table_read) return failure(TableState::kUnavailable, "Exit-handler pages changed or could not be read.");
         entries.resize(size);
-        const auto nulls = std::count_if(entries.begin(), entries.end(), [](const Entry &e) { return e.empty(); });
-        if (static_cast<size_t>(nulls) != extracted) {
-            return failure(TableState::kInvalid, "Exit-handler null count disagrees with libc metadata.");
-        }
+        const long raw_page_size = sysconf(_SC_PAGESIZE);
         Table out;
         out.state = TableState::kCollected;
+        out.pointer = pointer;
+        out.extracted_entries = extracted;
+        out.capacity = capacity;
+        out.total_appends = appends;
+        out.page_size = raw_page_size > 0 ? static_cast<size_t>(raw_page_size) : 0;
         out.entries = std::move(entries);
+        const auto nulls = static_cast<size_t>(
+            std::count_if(out.entries.begin(), out.entries.end(), [](const Entry &e) { return e.empty(); }));
+        if (nulls != extracted) {
+            if (!verify_tampered_table_layout(out, maps)) {
+                return failure(TableState::kInvalid, "Exit-handler null count disagrees with libc metadata.");
+            }
+            out.detail = "Read " + std::to_string(size) + " exit handlers under libc's mutex from this process; " +
+                         std::to_string(nulls) + " cleared entries (libc extracted_count=" +
+                         std::to_string(extracted) + ").";
+            return out;
+        }
         out.detail = "Read " + std::to_string(size) + " exit handlers under libc's mutex from this process; " +
                      std::to_string(nulls) + " cleared entries. Normal finalization can also leave cleared entries.";
         return out;

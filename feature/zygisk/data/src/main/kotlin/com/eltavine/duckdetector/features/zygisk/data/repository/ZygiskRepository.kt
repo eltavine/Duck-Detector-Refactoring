@@ -235,7 +235,9 @@ class ZygiskRepository(
                     else -> ZygiskMethodOutcome.SUPPORT
                 },
                 detail = snapshot.atexitTable.detail + " Entries: ${snapshot.atexitTable.entries}; " +
-                    "cleared: ${snapshot.atexitTable.nullEntries}; runtime-adjacent gaps: ${snapshot.atexitTable.anchoredGaps}; " +
+                    "cleared: ${snapshot.atexitTable.nullEntries}; " +
+                    "metadata extracted: ${snapshot.atexitTable.extractedEntries}; " +
+                    "runtime-adjacent gaps: ${snapshot.atexitTable.anchoredGaps}; " +
                     "anonymous callbacks: ${snapshot.atexitTable.anonymousCallbacks}. " +
                     "These observations do not identify an injection framework or version.",
             ),

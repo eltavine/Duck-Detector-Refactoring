@@ -91,8 +91,10 @@ namespace duckdetector::zygisk {
         output << "ATEXIT_TABLE_DUMPABLE=" << snapshot.atexit_table.dumpable << '\n';
         output << "ATEXIT_TABLE_ENTRIES=" << snapshot.atexit_table.entries << '\n';
         output << "ATEXIT_TABLE_NULLS=" << snapshot.atexit_table.null_entries << '\n';
+        output << "ATEXIT_TABLE_EXTRACTED=" << snapshot.atexit_table.extracted_entries << '\n';
         output << "ATEXIT_TABLE_GAPS=" << snapshot.atexit_table.anchored_gaps << '\n';
         output << "ATEXIT_TABLE_CALLBACKS=" << snapshot.atexit_table.anonymous_callbacks << '\n';
+        output << "ATEXIT_TABLE_METADATA_DRIFT=" << (snapshot.atexit_table.metadata_drift ? '1' : '0') << '\n';
         output << "ATEXIT_TABLE_DETAIL=" << escape_value(snapshot.atexit_table.detail) << '\n';
         output << "SMAPS_HITS=" << snapshot.smaps_hits << '\n';
         output << "NAMESPACE_HITS=" << snapshot.namespace_hits << '\n';

@@ -86,10 +86,19 @@ namespace duckdetector::zygisk {
         output.table.entries = table.entries.size();
         if (table.state == AtexitTableState::kCollected) {
             // dlclose can unmap an owner after releasing the atexit lock. Changed owners are unknown.
-            const auto evidence = atexit::interpret_table(table.entries, unchanged_maps(maps, read_proc_maps()));
+            const auto stable_maps = unchanged_maps(maps, read_proc_maps());
+            auto evidence = atexit::interpret_table(table.entries, stable_maps);
+            if (!atexit::apply_metadata_drift(table, stable_maps, evidence)) {
+                output.table.state = AtexitTableState::kInvalid;
+                output.table.entries = 0;
+                output.table.detail = "Exit-handler null count disagrees with libc metadata.";
+                return output;
+            }
             output.table.null_entries = evidence.null_entries;
+            output.table.extracted_entries = table.extracted_entries;
             output.table.anchored_gaps = evidence.anchored_gaps;
             output.table.anonymous_callbacks = evidence.anonymous_callbacks;
+            output.table.metadata_drift = evidence.metadata_drift;
             if (!evidence.bounded || evidence.dense_clearing || evidence.unresolved_callbacks > 0) {
                 output.table.state = AtexitTableState::kPartial;
                 if (!evidence.bounded) output.table.detail += " No stable application-registration boundary was found.";
@@ -97,7 +106,8 @@ namespace duckdetector::zygisk {
                 if (evidence.unresolved_callbacks > 0) output.table.detail += " Some callback owners could not be resolved in stable executable mappings.";
             }
             result.traces.insert(result.traces.end(), evidence.traces.begin(), evidence.traces.end());
-            const size_t hits = evidence.anchored_gaps + evidence.anonymous_callbacks;
+            const size_t hits = evidence.anchored_gaps + evidence.anonymous_callbacks +
+                                (evidence.metadata_drift ? 1U : 0U);
             if (hits != 0) {
                 result.hit_count += static_cast<int>(hits);
                 result.heuristic_families.insert(HeuristicFamily::kAtexit);
