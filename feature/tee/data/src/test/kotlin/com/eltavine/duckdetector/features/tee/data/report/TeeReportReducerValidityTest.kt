@@ -120,7 +120,7 @@ class TeeReportReducerValidityTest {
     }
 
     @Test
-    fun `enforced rkp certificate expiry stays suspicious and warns trust rows`() {
+    fun `enforced rkp certificate expiry invalidates the chain`() {
         val report = reducer.reduce(
             baseArtifacts(
                 trust = CertificateTrustResult(
@@ -147,17 +147,18 @@ class TeeReportReducerValidityTest {
             ),
         )
 
-        assertEquals(TeeVerdict.SUSPICIOUS, report.verdict)
-        assertEquals(8, report.tamperScore)
-        assertEquals(TeeSignalLevel.WARN, report.localTrustChainLevel)
+        assertEquals(TeeVerdict.TAMPERED, report.verdict)
+        assertEquals(28, report.tamperScore)
+        assertEquals(TeeSignalLevel.FAIL, report.localTrustChainLevel)
         val trustItems = report.sections.single { it.title == "Trust" }.items
-        assertEquals(TeeSignalLevel.WARN, trustItems.single { it.title == "Trust root" }.level)
-        assertEquals(TeeSignalLevel.WARN, trustItems.single { it.title == "RKP" }.level)
+        assertEquals(TeeSignalLevel.FAIL, trustItems.single { it.title == "Trust root" }.level)
+        assertEquals(TeeSignalLevel.FAIL, trustItems.single { it.title == "RKP" }.level)
+        assertEquals(TeeSignalLevel.FAIL, trustItems.single { it.title == "Main certificate chain" }.level)
         assertEquals(TeeSignalLevel.WARN, trustItems.single { it.title == "Certificate validity" }.level)
     }
 
     @Test
-    fun `mixed enforced and exempt validity issues stay suspicious and surface both in trust row`() {
+    fun `an enforced validity failure rejects a chain while exempt expiry remains informational`() {
         val report = reducer.reduce(
             baseArtifacts(
                 trust = CertificateTrustResult(
@@ -186,8 +187,8 @@ class TeeReportReducerValidityTest {
             ),
         )
 
-        assertEquals(TeeVerdict.SUSPICIOUS, report.verdict)
-        assertEquals(8, report.tamperScore)
+        assertEquals(TeeVerdict.TAMPERED, report.verdict)
+        assertEquals(28, report.tamperScore)
         val validityRow = report.sections.single { it.title == "Trust" }.items
             .single { it.title == "Certificate validity" }
         assertEquals(TeeSignalLevel.WARN, validityRow.level)

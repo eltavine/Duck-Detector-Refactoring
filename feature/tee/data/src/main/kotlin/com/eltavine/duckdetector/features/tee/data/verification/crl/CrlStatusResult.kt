@@ -22,7 +22,10 @@ import com.eltavine.duckdetector.features.tee.domain.TeeNetworkState
 data class CrlStatusResult(
     val networkState: TeeNetworkState,
     val revokedCertificates: List<RevokedCertificate> = emptyList(),
-)
+) {
+    val hasHardRevocation: Boolean
+        get() = revokedCertificates.any { it.evidenceKind == RevokedCertificateEvidenceKind.STANDARD_REVOCATION }
+}
 
 data class RevokedCertificate(
     val serial: String,

@@ -23,6 +23,8 @@ import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import com.eltavine.duckdetector.capability.attestation.data.AndroidAttestationCollector
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainVerifier
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.isInsideSecureHardwareCompat
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.keyInfoSecurityLevelLabel
@@ -34,7 +36,8 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 internal class StrongBoxBehaviorProbeSuite(
-    private val collector: AndroidAttestationCollector = AndroidAttestationCollector(),
+    private val collector: AndroidAttestationCollector,
+    private val chainVerifier: SystemAttestationChainVerifier,
 ) {
     fun inspect(advertised: Boolean): StrongBoxBehaviorResult {
         if (!advertised) {
@@ -52,14 +55,15 @@ internal class StrongBoxBehaviorProbeSuite(
         val keyInfoResult = generateStrongBoxKeyInfo(keyStore)
         val available = keyInfoResult.keyInfoLevel == "StrongBox"
         val attestation = runCatching { collector.collect(useStrongBox = true) }.getOrNull()
+        val chainValidation = attestation?.let(chainVerifier::inspect) ?: SystemAttestationChainResult()
         val attestationTier = attestation?.tier ?: TeeTier.UNKNOWN
         val attestationAssessment = assessStrongBoxAttestation(available, attestationTier)
 
         attestationAssessment.hardFailure?.let(hardFailures::add)
         attestationAssessment.warning?.let(warnings::add)
-        val chainAssessment = assessStrongBoxCertificateChain(attestation?.rawCertificates.orEmpty())
-        chainAssessment.hardFailure?.let(hardFailures::add)
-        chainAssessment.warning?.let(warnings::add)
+        val subjectAssessment = assessStrongBoxIntermediateSubject(attestation?.rawCertificates.orEmpty())
+        subjectAssessment.hardFailure?.let(hardFailures::add)
+        subjectAssessment.warning?.let(warnings::add)
 
         val rsa4096Acceptance = testRsa4096Acceptance()
         if (rsa4096Acceptance == StrongBoxAcceptance.ACCEPTED) {
@@ -97,6 +101,8 @@ internal class StrongBoxBehaviorProbeSuite(
             p521Accepted = p521Acceptance == StrongBoxAcceptance.ACCEPTED,
             hardFailures = hardFailures,
             warnings = warnings,
+            chainValidation = chainValidation,
+            rawCertificates = attestation?.rawCertificates.orEmpty(),
             detail = buildString {
                 append("advertised=")
                 append(advertised)

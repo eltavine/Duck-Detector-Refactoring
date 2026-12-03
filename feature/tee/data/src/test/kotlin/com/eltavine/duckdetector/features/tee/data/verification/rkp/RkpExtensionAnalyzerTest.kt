@@ -1,7 +1,15 @@
 package com.eltavine.duckdetector.features.tee.data.verification.rkp
 
+import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.AttestationIssuerKind
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureResult
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureAnalyzer
+import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
+import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificate
+import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificateEvidenceKind
+import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
+import com.eltavine.duckdetector.features.tee.domain.TeeNetworkState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -16,6 +24,7 @@ import javax.security.auth.x500.X500Principal
 
 class RkpExtensionAnalyzerTest {
     private val analyzer = RkpExtensionAnalyzer()
+    private val crl = CrlStatusResult(TeeNetworkState(mode = TeeNetworkMode.INACTIVE, summary = "fixture"))
     private val structure = ChainStructureResult(
         chainLength = 3,
         attestationExtensionCount = 1,
@@ -23,10 +32,16 @@ class RkpExtensionAnalyzerTest {
         provisioningIndex = 1,
         detail = "fixture",
     )
+    private val validation = SystemAttestationChainResult(
+        trust = CertificateTrustResult(googleRootMatched = true, chainSignatureValid = true),
+        structure = structure,
+        verified = true,
+        issuerKind = AttestationIssuerKind.RKP,
+    )
 
     @Test
     fun `verified provisioning metadata is decoded and explicitly marked server signed`() {
-        val result = analyzer.analyze(chain(), structure, googleRootMatched = true, chainSignatureValid = true)
+        val result = analyzer.analyze(chain(), validation, crl)
         assertTrue(result.provisioned)
         assertTrue(result.serverSigned)
         assertEquals("Acme", result.provisioningManufacturer)
@@ -37,8 +52,11 @@ class RkpExtensionAnalyzerTest {
 
     @Test
     fun `root matching alone cannot authenticate substituted intermediate metadata`() {
-        val result = analyzer.analyze(chain(), structure, googleRootMatched = true, chainSignatureValid = false)
-        assertTrue(result.provisioned)
+        val result = analyzer.analyze(chain(), validation.copy(
+            trust = validation.trust.copy(chainSignatureValid = false),
+            verified = false,
+        ), crl)
+        assertFalse(result.provisioned)
         assertFalse(result.serverSigned)
         assertNull(result.provisioningManufacturer)
         assertNull(result.buildMetadata)
@@ -47,9 +65,9 @@ class RkpExtensionAnalyzerTest {
 
     @Test
     fun `untrusted root misplaced extension and missing attestation withhold metadata`() {
-        val untrusted = analyzer.analyze(chain(), structure, googleRootMatched = false, chainSignatureValid = true)
-        val misplaced = analyzer.analyze(chain(), structure.copy(trustedAttestationIndex = 1), true, true)
-        val noAttestation = analyzer.analyze(chain(), structure.copy(trustedAttestationIndex = null), true, true)
+        val untrusted = analyzer.analyze(chain(), validation.copy(trust = validation.trust.copy(googleRootMatched = false)), crl)
+        val misplaced = analyzer.analyze(chain(), validation.copy(structure = structure.copy(trustedAttestationIndex = 1)), crl)
+        val noAttestation = analyzer.analyze(chain(), validation.copy(structure = structure.copy(trustedAttestationIndex = null)), crl)
         for (result in listOf(untrusted, misplaced, noAttestation)) {
             assertFalse(result.serverSigned)
             assertNull(result.buildMetadata)
@@ -59,7 +77,7 @@ class RkpExtensionAnalyzerTest {
 
     @Test
     fun `malformed metadata leaves provisioning observed with an explicit decoding issue`() {
-        val result = analyzer.analyze(chain(derCbor("a1 05")), structure, true, true)
+        val result = analyzer.analyze(chain(derCbor("a1 05")), validation, crl)
         assertTrue(result.provisioned)
         assertTrue(result.serverSigned)
         assertNull(result.buildMetadata)
@@ -68,7 +86,7 @@ class RkpExtensionAnalyzerTest {
 
     @Test
     fun `no provisioning extension is a distinct absence`() {
-        val result = analyzer.analyze(emptyList(), ChainStructureResult(detail = "empty"), true, true)
+        val result = analyzer.analyze(emptyList(), SystemAttestationChainResult(structure = ChainStructureResult(detail = "empty")), crl)
         assertFalse(result.provisioned)
         assertNull(result.buildMetadata)
         assertNull(result.provisioningInfoIssue)
@@ -81,19 +99,57 @@ class RkpExtensionAnalyzerTest {
         val server = derCbor("a3 01 00 04 63 544545 05 a1 01 6c 4e4f545f415050524f564544")
         val chain = listOf(
             ProvisioningCertificate(forged, attestation = true),
-            ProvisioningCertificate(attestation = true),
             ProvisioningCertificate(server),
             ProvisioningCertificate(),
         )
         val structure = ChainStructureAnalyzer().inspect(chain)
-        assertEquals(1, structure.trustedAttestationIndex)
-        assertEquals(2, structure.provisioningIndex)
-        val result = analyzer.analyze(chain, structure, true, true)
-        assertEquals(2, result.attestationExtensionCount)
+        assertEquals(0, structure.trustedAttestationIndex)
+        assertEquals(1, structure.provisioningIndex)
+        val result = analyzer.analyze(chain, validation.copy(structure = structure), crl)
+        assertEquals(1, result.attestationExtensionCount)
         assertTrue(result.serverSigned)
         val metadata = requireNotNull(result.buildMetadata)
         assertTrue(metadata.contains("\"NOT_APPROVED\""))
         assertFalse(metadata.contains("\"APPROVED\""))
+    }
+
+    @Test
+    fun `invalid and unsupported issuance never authenticate provisioning metadata`() {
+        for (verified in listOf(false)) {
+            val result = analyzer.analyze(chain(), validation.copy(verified = verified), crl)
+            assertFalse(result.serverSigned)
+            assertNull(result.provisioningManufacturer)
+            assertNull(result.buildMetadata)
+            assertNotNull(result.provisioningInfoIssue)
+        }
+        val factory = analyzer.analyze(chain(), validation.copy(issuerKind = AttestationIssuerKind.FACTORY), crl)
+        assertFalse(factory.provisioned)
+        assertFalse(factory.serverSigned)
+        assertNull(factory.buildMetadata)
+    }
+
+    @Test
+    fun `authenticated RKP identity survives missing optional provisioning metadata`() {
+        val result = analyzer.analyze(emptyList(), validation.copy(structure = structure.copy(provisioningIndex = null)), crl)
+        assertTrue(result.provisioned)
+        assertFalse(result.serverSigned)
+        assertNotNull(result.provisioningInfoIssue)
+    }
+
+    @Test
+    fun `known revocation withholds metadata even when issuance authorization is valid`() {
+        for (kind in RevokedCertificateEvidenceKind.entries) {
+            val result = analyzer.analyze(chain(), validation, crl.copy(
+                revokedCertificates = listOf(RevokedCertificate("1", "fixture", kind)),
+            ))
+            assertTrue(result.provisioned)
+            assertFalse(result.serverSigned)
+            assertNull(result.provisioningManufacturer)
+            assertNull(result.validatedEntity)
+            assertNull(result.certsIssued)
+            assertNull(result.buildMetadata)
+            assertTrue(result.provisioningInfoIssue.orEmpty().contains("revocation"))
+        }
     }
 
     private fun chain(

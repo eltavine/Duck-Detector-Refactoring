@@ -51,14 +51,21 @@ class CrlStatusService(
         embeddedStatusProvider = AssetsCrlEmbeddedStatusProvider(context.applicationContext),
     )
 
-    suspend fun inspect(chain: List<X509Certificate>): CrlStatusResult {
-        if (chain.isEmpty()) {
-            return CrlStatusResult(
-                networkState = TeeNetworkState(
-                    mode = TeeNetworkMode.INACTIVE,
-                    summary = "No certificate chain available for revocation checks.",
-                ),
-            )
+    suspend fun inspect(chain: List<X509Certificate>): CrlStatusResult =
+        inspectChains(listOf(chain)).single()
+
+    suspend fun inspectChains(chains: List<List<X509Certificate>>): List<CrlStatusResult> {
+        val emptyResult = CrlStatusResult(
+            networkState = TeeNetworkState(
+                mode = TeeNetworkMode.INACTIVE,
+                summary = "No certificate chain available for revocation checks.",
+            ),
+        )
+        if (chains.all { it.isEmpty() }) return chains.map { emptyResult }
+
+        // One consent decision and snapshot per scan, with matches kept separate for each chain.
+        fun results(entries: Map<String, CrlEntry>, networkState: TeeNetworkState) = chains.map { chain ->
+            if (chain.isEmpty()) emptyResult else buildResult(chain, entries, networkState)
         }
 
         val prefs = consentStore.prefs.first()
@@ -66,19 +73,19 @@ class CrlStatusService(
 
         val embeddedResult = loadEmbeddedSnapshot()
         if (embeddedResult is CrlSnapshotResult.Failure) {
-            return CrlStatusResult(
+            val failureResult = CrlStatusResult(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.ERROR,
                     summary = embeddedResult.failure.summary,
                     detail = embeddedResult.failure.detail,
                 ),
             )
+            return chains.map { if (it.isEmpty()) emptyResult else failureResult }
         }
         val embeddedEntries = (embeddedResult as CrlSnapshotResult.Success).entries
 
         if (!prefs.consentAsked) {
-            return buildResult(
-                chain = chain,
+            return results(
                 entries = embeddedEntries,
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.CONSENT_REQUIRED,
@@ -90,8 +97,7 @@ class CrlStatusService(
         }
 
         if (!prefs.consentGranted) {
-            return buildResult(
-                chain = chain,
+            return results(
                 entries = embeddedEntries,
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.SKIPPED,
@@ -110,8 +116,7 @@ class CrlStatusService(
 
         val downloadResult = downloadSnapshot()
         return when (downloadResult) {
-            is CrlSnapshotResult.Success -> buildResult(
-                chain = chain,
+            is CrlSnapshotResult.Success -> results(
                 entries = mergeOnlineEntries(
                     embeddedEntries = embeddedEntries,
                     onlineEntries = downloadResult.entries,
@@ -128,8 +133,7 @@ class CrlStatusService(
 
             is CrlSnapshotResult.Failure -> {
                 val failure = downloadResult.failure.withPreflightDetail(preflightDetail)
-                buildResult(
-                    chain = chain,
+                results(
                     entries = embeddedEntries,
                     networkState = TeeNetworkState(
                         mode = TeeNetworkMode.ERROR,

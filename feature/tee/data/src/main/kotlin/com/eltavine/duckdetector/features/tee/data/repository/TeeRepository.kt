@@ -33,7 +33,7 @@ import com.eltavine.duckdetector.features.tee.data.report.TeeScanArtifacts
 import com.eltavine.duckdetector.features.tee.data.soter.SoterCapabilityProbe
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyProbe
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
-import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureAnalyzer
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainVerifier
 import com.eltavine.duckdetector.capability.attestation.data.GoogleAttestationRootStore
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusService
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoProbe
@@ -62,10 +62,10 @@ class TeeRepository(
     private val consentStore: TeeNetworkPrefsStore = TeeNetworkConsentStore.getInstance(appContext)
     private val bootConsistencyProbe = BootConsistencyProbe()
     private val trustAnalyzer = CertificateTrustAnalyzer(GoogleAttestationRootStore(appContext))
-    private val chainStructureAnalyzer = ChainStructureAnalyzer()
+    private val chainVerifier = SystemAttestationChainVerifier(trustAnalyzer)
     private val rkpAnalyzer = RkpExtensionAnalyzer()
     private val crlStatusService = CrlStatusService(appContext, consentStore)
-    private val deepCheckRunner = TeeDeepCheckRunner(appContext, collector, trustAnalyzer)
+    private val deepCheckRunner = TeeDeepCheckRunner(appContext, collector, trustAnalyzer, chainVerifier)
     private val timingSideChannelProbe = TimingSideChannelProbe()
     private val supplementaryAttestationInfoProbe = SupplementaryAttestationInfoProbe(appContext)
     private val vintfKeyMintVersionProbe = VintfKeyMintVersionProbe()
@@ -76,29 +76,16 @@ class TeeRepository(
     override suspend fun scan(): TeeReport = withContext(Dispatchers.IO) {
         runCatching {
             val snapshot = collector.collect(useStrongBox = false)
-            val trust = trustAnalyzer.inspect(snapshot.rawCertificates)
-            val chainStructure = chainStructureAnalyzer.inspect(snapshot.rawCertificates)
-            val rkp = rkpAnalyzer.analyze(
-                snapshot.rawCertificates,
-                chainStructure,
-                trust.googleRootMatched,
-                trust.chainSignatureValid,
-            )
-            val crl = crlStatusService.inspect(snapshot.rawCertificates)
+            val chainValidation = chainVerifier.inspect(snapshot)
+            val trust = chainValidation.trust
+            val chainStructure = chainValidation.structure
             val native =
                 nativeBridge.collectSnapshot(snapshot.rawCertificates.firstOrNull()?.encoded)
             val soter = runCatching { soterProbe.inspect() }.getOrElse {
                 TeeSoterState(coverageLimited = true, summary = "Soter probe unavailable: ${PlatformFailureName.of(it)}")
             }
             val bootConsistency = bootConsistencyProbe.inspect(snapshot)
-            val isolatedVbmeta = IsolatedVbmetaObservation.compare(
-                bootConsistency.runtimeVbmetaDigest,
-                IsolatedHelperProbeManager(appContext).readIsolatedVbmetaDigest(),
-                IsolatedVbmetaObservation.trustedReference(
-                    snapshot, trust, crl,
-                    HiddenSystemProperties.read("ro.product.first_api_level").getOrNull()?.toIntOrNull(),
-                ),
-            )
+            val isolatedDigest = IsolatedHelperProbeManager(appContext).readIsolatedVbmetaDigest()
             val supplementaryAttestationInfo = supplementaryAttestationInfoProbe.inspect(snapshot)
             val vintfKeyMintVersion = vintfKeyMintVersionProbe.inspect(snapshot)
             val deepChecksAllowed = snapshot.tier == TeeTier.TEE || snapshot.tier == TeeTier.STRONGBOX
@@ -154,6 +141,25 @@ class TeeRepository(
                 vintfKeyMintVersion = vintfKeyMintVersion,
                 timingSideChannel = timingSideChannel,
             )
+            val (mainCrl, strongBoxCrl) = crlStatusService.inspectChains(
+                listOf(snapshot.rawCertificates, deepChecks.strongBox.rawCertificates),
+            )
+            val rkp = rkpAnalyzer.analyze(snapshot.rawCertificates, chainValidation, mainCrl)
+            val crl = if (deepChecks.strongBox.requested) mainCrl.copy(
+                networkState = (if (snapshot.rawCertificates.isEmpty()) strongBoxCrl else mainCrl).networkState.copy(
+                    summary = "Main: ${mainCrl.networkState.summary} StrongBox: ${strongBoxCrl.networkState.summary}",
+                ),
+                revokedCertificates = (mainCrl.revokedCertificates + strongBoxCrl.revokedCertificates).distinct(),
+            ) else mainCrl
+            val isolatedVbmeta = IsolatedVbmetaObservation.compare(
+                bootConsistency.runtimeVbmetaDigest,
+                isolatedDigest,
+                IsolatedVbmetaObservation.trustedReference(
+                    snapshot, trust, mainCrl,
+                    HiddenSystemProperties.read("ro.product.first_api_level").getOrNull()?.toIntOrNull(),
+                    chainValidation.verified,
+                ),
+            )
 
             reducer.reduce(
                 TeeScanArtifacts(
@@ -162,6 +168,7 @@ class TeeRepository(
                     chainStructure = chainStructure,
                     rkp = rkp,
                     crl = crl,
+                    mainCrl = mainCrl,
                     pairConsistency = deepChecks.pairConsistency,
                     aesGcm = deepChecks.aesGcm,
                     lifecycle = deepChecks.lifecycle,
@@ -200,11 +207,12 @@ class TeeRepository(
                     pruning = deepChecks.pruning,
                     dualAlgorithm = deepChecks.dualAlgorithm,
                     idAttestation = deepChecks.idAttestation,
-                    strongBox = deepChecks.strongBox.copy(binderObservation = strongBoxBinder),
+                    strongBox = deepChecks.strongBox.copy(binderObservation = strongBoxBinder, crl = strongBoxCrl),
                     native = native,
                     soter = soter,
                     bootConsistency = bootConsistency,
                     isolatedVbmeta = isolatedVbmeta,
+                    chainValidation = chainValidation,
                 ),
             )
         }.getOrElse { throwable ->

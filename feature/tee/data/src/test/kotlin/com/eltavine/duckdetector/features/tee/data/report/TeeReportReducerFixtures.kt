@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.data.native.NativeTeeSnapshot
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureResult
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.DualAlgorithmChainResult
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
 import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificate
@@ -248,6 +249,12 @@ internal fun baseArtifacts(
         UpdateSubcomponentStaleResponsePersistenceResult(
             detail = "skipped",
         ),
+    chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(
+        trust = trust,
+        structure = chainStructure,
+        verified = trust.chainSignatureValid && !hasLocalTrustReviewSignals(trust),
+        detail = trust.enforcedValidityIssues.joinToString(" ") { it.summary }.ifEmpty { "Test chain validation." },
+    ),
 ): TeeScanArtifacts {
     return TeeScanArtifacts(
         snapshot = AttestationSnapshot(
@@ -356,5 +363,6 @@ internal fun baseArtifacts(
         native = native,
         soter = soter,
         bootConsistency = bootConsistency,
+        chainValidation = chainValidation,
     )
 }

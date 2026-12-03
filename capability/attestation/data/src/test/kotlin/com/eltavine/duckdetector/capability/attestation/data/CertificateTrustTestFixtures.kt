@@ -43,6 +43,9 @@ internal class StubX509Certificate(
     private val extensions: Map<String, ByteArray> = emptyMap(),
     private val validityError: Exception? = null,
     private val verifyError: Exception? = null,
+    private val basicConstraintsValue: Int = -1,
+    private val keyUsageValue: BooleanArray? = null,
+    private val constraintError: Exception? = null,
 ) : X509Certificate() {
 
     constructor(
@@ -52,6 +55,9 @@ internal class StubX509Certificate(
         extensions: Map<String, ByteArray> = emptyMap(),
         validityError: Exception? = null,
         verifyError: Exception? = null,
+        basicConstraintsValue: Int = -1,
+        keyUsageValue: BooleanArray? = null,
+        constraintError: Exception? = null,
     ) : this(
         subject = X500Principal(subject),
         issuer = X500Principal(issuer),
@@ -59,9 +65,14 @@ internal class StubX509Certificate(
         extensions = extensions,
         validityError = validityError,
         verifyError = verifyError,
+        basicConstraintsValue = basicConstraintsValue,
+        keyUsageValue = keyUsageValue,
+        constraintError = constraintError,
     )
 
     private val subjectPrincipal = subject
+    var verificationCalls: Int = 0
+        private set
     private val issuerPrincipal = issuer
     private val key = object : PublicKey {
         override fun getAlgorithm(): String = "RSA"
@@ -78,11 +89,12 @@ internal class StubX509Certificate(
     }
 
     override fun verify(key: PublicKey?) {
+        verificationCalls++
         verifyError?.let { throw it }
     }
 
     override fun verify(key: PublicKey?, sigProvider: String?) {
-        verifyError?.let { throw it }
+        verify(key)
     }
 
     override fun getExtensionValue(oid: String?): ByteArray? = extensions[oid]
@@ -103,8 +115,11 @@ internal class StubX509Certificate(
     override fun getSigAlgParams(): ByteArray? = null
     override fun getIssuerUniqueID(): BooleanArray? = null
     override fun getSubjectUniqueID(): BooleanArray? = null
-    override fun getKeyUsage(): BooleanArray? = null
-    override fun getBasicConstraints(): Int = -1
+    override fun getKeyUsage(): BooleanArray? = keyUsageValue
+    override fun getBasicConstraints(): Int {
+        constraintError?.let { throw it }
+        return basicConstraintsValue
+    }
     override fun getCriticalExtensionOIDs(): MutableSet<String>? = null
     override fun getNonCriticalExtensionOIDs(): MutableSet<String>? = null
     override fun hasUnsupportedCriticalExtension(): Boolean = false

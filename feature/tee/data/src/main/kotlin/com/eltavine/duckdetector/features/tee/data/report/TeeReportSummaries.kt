@@ -148,13 +148,18 @@ internal fun trustSummaryFor(artifacts: TeeScanArtifacts): String {
         append("Local trust path: ")
         append(trustRootLabel(normalizeTrustRoot(artifacts.trust.trustRoot)))
         append(", chain ")
-        append(if (artifacts.trust.chainSignatureValid) "verified" else "failed")
+        append(if (mainCertificatePathVerified(artifacts)) "verified" else "invalid")
+        if (artifacts.strongBox.requested) {
+            append(", StrongBox chain ")
+            append(if (artifacts.strongBox.chainValidation.verified &&
+                artifacts.strongBox.crl?.hasHardRevocation != true &&
+                !hasLocalTrustReviewSignals(artifacts.strongBox.chainValidation.trust)) "verified" else "invalid")
+        }
         if (artifacts.rkp.provisioned) {
             append(", ")
             append(
                 when {
-                    !artifacts.trust.chainSignatureValid -> "RKP observed on an invalid local chain"
-                    hasLocalTrustReviewSignals(artifacts) -> "RKP observed, local trust needs review"
+                    !mainCertificatePathVerified(artifacts) -> "RKP observed on an invalid local chain"
                     else -> "RKP observed"
                 }
             )

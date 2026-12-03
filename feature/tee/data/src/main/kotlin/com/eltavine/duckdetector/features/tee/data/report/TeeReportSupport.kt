@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificateEvidenceKind
@@ -65,9 +67,7 @@ internal fun normalizeTrustRoot(trustRoot: TeeTrustRoot): TeeTrustRoot = when (t
 }
 
 internal fun hasHardRevocation(artifacts: TeeScanArtifacts): Boolean {
-    return artifacts.crl.revokedCertificates.any {
-        it.evidenceKind == RevokedCertificateEvidenceKind.STANDARD_REVOCATION
-    }
+    return artifacts.crl.hasHardRevocation
 }
 
 internal fun hasLocalMassAbuseRevocation(artifacts: TeeScanArtifacts): Boolean {
@@ -77,9 +77,26 @@ internal fun hasLocalMassAbuseRevocation(artifacts: TeeScanArtifacts): Boolean {
     }
 }
 
-internal fun hasLocalTrustReviewSignals(artifacts: TeeScanArtifacts): Boolean {
-    return artifacts.trust.enforcedValidityIssues.isNotEmpty() || artifacts.trust.issuerMismatches.isNotEmpty()
+internal fun hasLocalTrustReviewSignals(trust: CertificateTrustResult): Boolean {
+    return trust.enforcedValidityIssues.isNotEmpty() || trust.issuerMismatches.isNotEmpty()
 }
+
+internal fun certificatePaths(artifacts: TeeScanArtifacts): List<Pair<String, SystemAttestationChainResult>> = buildList {
+    add("Main" to artifacts.chainValidation)
+    if (artifacts.strongBox.requested) add("StrongBox" to artifacts.strongBox.chainValidation)
+}
+
+internal fun mainCertificatePathVerified(artifacts: TeeScanArtifacts): Boolean =
+    artifacts.chainValidation.verified && artifacts.trust.chainSignatureValid &&
+        !hasLocalTrustReviewSignals(artifacts.trust) && !artifacts.mainCrl.hasHardRevocation
+
+internal fun certificatePathsVerified(artifacts: TeeScanArtifacts): Boolean =
+    mainCertificatePathVerified(artifacts) && !hasHardRevocation(artifacts) && certificatePaths(artifacts).all {
+        it.second.verified && !hasLocalTrustReviewSignals(it.second.trust)
+    }
+
+internal fun certificatePathValue(artifacts: TeeScanArtifacts): String =
+    if (certificatePathsVerified(artifacts)) "Verified" else "Invalid"
 
 internal fun TeeTier.displayName(): String = when (this) {
     TeeTier.UNKNOWN -> "Unknown"

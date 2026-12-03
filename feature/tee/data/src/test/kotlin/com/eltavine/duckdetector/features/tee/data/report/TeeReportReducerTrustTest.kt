@@ -56,10 +56,11 @@ class TeeReportReducerTrustTest {
             ),
         )
 
-        assertEquals(TeeVerdict.CONSISTENT, report.verdict)
+        assertEquals(TeeVerdict.TAMPERED, report.verdict)
         assertEquals(TeeTier.STRONGBOX, report.tier)
         assertEquals(0, report.supplementaryIndicatorCount)
-        assertEquals("Attestation, trust path, and revocation checks line up.", report.summary)
+        assertEquals(28, report.tamperScore)
+        assertTrue(report.summary.startsWith("StrongBox certificate path:"))
         assertTrue(report.sections.single { it.title == "Checks" }.items.any {
             it.title == "StrongBox" &&
                     it.body.contains("did not expose a tier") &&
@@ -343,5 +344,18 @@ class TeeReportReducerTrustTest {
                     it.body.contains("abnormal soter environment", ignoreCase = true) &&
                     it.level == TeeSignalLevel.WARN
         })
+    }
+
+    @Test
+    fun `unverifiable chains raise a policy failure`() {
+        val base = baseArtifacts()
+        for ((verified, verdict, score) in listOf(
+            Triple(true, TeeVerdict.CONSISTENT, 0),
+            Triple(false, TeeVerdict.TAMPERED, 28),
+        )) {
+            val report = reducer.reduce(base.copy(chainValidation = base.chainValidation.copy(verified = verified)))
+            assertEquals(verdict, report.verdict)
+            assertEquals(score, report.tamperScore)
+        }
     }
 }

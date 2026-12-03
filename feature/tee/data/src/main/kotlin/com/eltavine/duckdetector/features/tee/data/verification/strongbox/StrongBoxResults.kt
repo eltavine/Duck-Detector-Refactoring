@@ -19,8 +19,11 @@ package com.eltavine.duckdetector.features.tee.data.verification.strongbox
 
 import android.security.keystore.StrongBoxUnavailableException
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
+import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
 import java.security.KeyStore
 import java.security.ProviderException
+import java.security.cert.X509Certificate
 
 /** Why [observeConcurrentSigningHandles] stopped where it did. */
 enum class ConcurrentHandleStop {
@@ -148,6 +151,9 @@ data class StrongBoxBehaviorResult(
      */
     val concurrentHandles: ConcurrentSigningHandleObservation = ConcurrentSigningHandleObservation(),
     val binderObservation: StrongBoxBinderObservation? = null,
+    val chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(),
+    val rawCertificates: List<X509Certificate> = emptyList(),
+    val crl: CrlStatusResult? = null,
 ) {
     /**
      * Only [hardFailures] count. [warnings] are informational notes such as an unusually fast

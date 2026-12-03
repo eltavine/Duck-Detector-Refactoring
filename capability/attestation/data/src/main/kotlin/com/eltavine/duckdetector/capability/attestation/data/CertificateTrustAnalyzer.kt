@@ -85,6 +85,7 @@ public class CertificateTrustAnalyzer(
             validityIssues = validityIssues,
             legacyFactoryChain = legacyFactoryChain,
             rkpIndicatorsPresent = rkpIndicatorsPresent,
+            authorization = inspectCertificateAuthorities(chain),
         )
     }
 
@@ -129,12 +130,14 @@ public class CertificateTrustAnalyzer(
     }
 
     private fun verifyChainSignatures(chain: List<X509Certificate>): Boolean {
-        return runCatching {
-            chain.zipWithNext().forEach { (cert, issuer) ->
-                cert.verify(issuer.publicKey)
+        var verified = true
+        chain.forEachIndexed { index, certificate ->
+            // Check every link, including the anchor, even after an unavailable or invalid one.
+            if (runCatching { certificate.verify(chain.getOrElse(index + 1) { certificate }.publicKey) }.isFailure) {
+                verified = false
             }
-            chain.last().verify(chain.last().publicKey)
-        }.isSuccess
+        }
+        return verified
     }
 
     private fun hasRkpIndicators(chain: List<X509Certificate>): Boolean {
@@ -240,6 +243,7 @@ public data class CertificateTrustResult(
     val validityIssues: List<CertificateValidityIssue> = emptyList(),
     val legacyFactoryChain: Boolean = false,
     val rkpIndicatorsPresent: Boolean = false,
+    val authorization: CertificateAuthorizationResult = CertificateAuthorizationResult(),
 ) {
     public val enforcedValidityIssues: List<CertificateValidityIssue>
         get() = validityIssues.filter { it.policyStatus == CertificateValidityPolicyStatus.ENFORCED }
