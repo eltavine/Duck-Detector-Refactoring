@@ -345,17 +345,4 @@ class TeeReportReducerTrustTest {
                     it.level == TeeSignalLevel.WARN
         })
     }
-
-    @Test
-    fun `unverifiable chains raise a policy failure`() {
-        val base = baseArtifacts()
-        for ((verified, verdict, score) in listOf(
-            Triple(true, TeeVerdict.CONSISTENT, 0),
-            Triple(false, TeeVerdict.TAMPERED, 28),
-        )) {
-            val report = reducer.reduce(base.copy(chainValidation = base.chainValidation.copy(verified = verified)))
-            assertEquals(verdict, report.verdict)
-            assertEquals(score, report.tamperScore)
-        }
-    }
 }

@@ -1,6 +1,7 @@
 package com.eltavine.duckdetector.features.tee.data.verification.certificate
 
 import com.eltavine.duckdetector.capability.attestation.data.AttestationExtensionParser
+import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.data.AttestationRootMatcher
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpExtensionAnalyzer
@@ -67,6 +68,58 @@ class SystemAttestationChainVerifierTest {
                 assertTrue(rkp.provisioned)
             }
         }
+    }
+
+    @Test
+    fun `public factory samples cover every newly confirmed issuer through the production catalog`() {
+        // Public CC0 chains from GrapheneOS-Archive/AttestationSamples at
+        // 725b805c00c83fa2de7fea81a05bfed9dee8a0a8; one per independently observed issuer.
+        val fixtures = mapOf(
+            "factory-strongbox-pixel3.pem" to TeeTier.STRONGBOX,
+            "factory-strongbox-pixel4a.pem" to TeeTier.STRONGBOX,
+            "factory-strongbox-pixel6pro.pem" to TeeTier.STRONGBOX,
+            "factory-strongbox-sm-n970u.pem" to TeeTier.STRONGBOX,
+            "factory-jkm-lx3.pem" to TeeTier.TEE,
+        )
+        val catalog = requireNotNull(javaClass.getResourceAsStream("/attestation/issuer-profiles.json"))
+            .bufferedReader().use { org.json.JSONObject(it.readText()) }
+        val entries = catalog.getJSONArray("issuers")
+        val expected = buildSet {
+            for (index in 0 until entries.length()) {
+                val entry = entries.getJSONObject(index)
+                val sources = entry.getJSONObject("evidence")
+                if (sources.has("grapheneosStrongBox") ||
+                    entry.optJSONArray("roleEvidence")?.let { urls ->
+                        (0 until urls.length()).any { urls.getString(it).endsWith("/JKM-LX3") }
+                    } == true
+                ) {
+                    add(entry.getString("rootSpkiSha256") to entry.getString("issuerSpkiSha256"))
+                }
+            }
+        }
+        assertEquals(5, expected.size)
+        val observed = mutableSetOf<Pair<String, String>>()
+        for ((name, tier) in fixtures) {
+            val chain = loadChain(name)
+            assertEquals(name, 4, chain.size)
+            val historicalTime = Date(chain.maxOf { it.notBefore.time } + 1)
+            assertTrue(name, chain.all { historicalTime.before(it.notAfter) })
+            val trustAnalyzer = CertificateTrustAnalyzer(AttestationRootMatcher {
+                it.publicKey.encoded.sha256() == "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae"
+            }, nowProvider = { historicalTime })
+            val snapshot = AttestationExtensionParser().parse(chain, "sample".toByteArray())
+            assertEquals(name, tier, snapshot.tier)
+            assertTrue(name, snapshot.challengeVerified)
+            val result = SystemAttestationChainVerifier(trustAnalyzer).inspect(snapshot)
+            assertTrue("$name: ${result.detail}", result.verified)
+            assertEquals(name, AttestationIssuerKind.FACTORY, result.issuerKind)
+            assertFalse(name, result.unsupportedIssuer)
+            assertTrue(name, observed.add(requireNotNull(result.trust.rootFingerprint) to
+                requireNotNull(result.issuerSpkiSha256)))
+            val wrongChallenge = AttestationExtensionParser().parse(chain, byteArrayOf(0))
+            assertFalse(name, SystemAttestationChainVerifier(trustAnalyzer).inspect(wrongChallenge).verified)
+        }
+        assertEquals(expected, observed)
     }
 
     @Test
@@ -163,6 +216,18 @@ class SystemAttestationChainVerifierTest {
         assertTrue(result.trust.chainSignatureValid)
         assertEquals(false, result.verified)
         assertNull(result.issuerKind)
+        assertTrue(result.unsupportedIssuer)
+        assertEquals(fixture.chain[fixture.chain.lastIndex - 1].publicKey.encoded.sha256(), result.issuerSpkiSha256)
+        val mismatch = verifier.inspect(AttestationExtensionParser().parse(fixture.chain, byteArrayOf(99)))
+        assertFalse(mismatch.verified)
+        assertFalse(mismatch.unsupportedIssuer)
+        assertTrue(mismatch.issues.any { it.contains("challenge", ignoreCase = true) })
+        val invalid = SignedChain(issuerPathLength = 0)
+        val invalidResult = SystemAttestationChainVerifier(invalid.trustAnalyzer, profiles = emptyList())
+            .inspect(AttestationExtensionParser().parse(invalid.chain, NONCE))
+        assertFalse(invalidResult.verified)
+        assertFalse(invalidResult.unsupportedIssuer)
+        assertTrue(invalidResult.issues.isNotEmpty())
     }
 
     @Test

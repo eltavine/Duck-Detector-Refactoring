@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificateEvidenceKind
 
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSection
@@ -58,13 +59,37 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
         )
     )
     certificatePaths(artifacts).forEach { (label, result) ->
-        val revoked = (if (label == "Main") artifacts.mainCrl else artifacts.strongBox.crl)?.hasHardRevocation == true
+        val crl = if (label == "Main") artifacts.mainCrl else artifacts.strongBox.crl
+        val revoked = crl?.hasHardRevocation == true
         val verified = result.verified && !hasLocalTrustReviewSignals(result.trust) &&
             !revoked && (label != "Main" || mainCertificatePathVerified(artifacts))
         val detail = if (revoked) {
             "The certificate chain was rejected by known revocation data."
         } else result.detail
-        add(fact("$label certificate chain", detail, if (verified) TeeSignalLevel.PASS else TeeSignalLevel.FAIL))
+        val level = when {
+            verified -> TeeSignalLevel.PASS
+            result.unsupportedIssuer && !revoked && !hasLocalTrustReviewSignals(result.trust) -> TeeSignalLevel.WARN
+            else -> TeeSignalLevel.FAIL
+        }
+        // Display the same root/issuer pair and role on every collected path, including
+        // successful validation. The displayed role never changes the validation result.
+        val diagnostic = buildString {
+            append(detail)
+            append("\n\nRoot SPKI (SHA-256):\n")
+            append(result.trust.rootFingerprint ?: "Unavailable")
+            append("\nIssuer SPKI (SHA-256):\n")
+            append(result.issuerSpkiSha256 ?: "Unavailable")
+            append("\nIssuer profile: ")
+            append(result.issuerKind?.name ?: if (result.issuerSpkiSha256 != null) "Unconfirmed" else "Not evaluated")
+            append("\nChain length: ${result.trust.chainLength}")
+            append("\nCRL: ")
+            append(when {
+                crl == null -> "Unavailable"
+                revoked -> "${crl.revokedCertificates.count { it.evidenceKind == RevokedCertificateEvidenceKind.STANDARD_REVOCATION }} revoked"
+                else -> "No hard revocation match (${crl.networkState.mode.name})"
+            })
+        }
+        add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = diagnostic))
     }
     add(
         fact(

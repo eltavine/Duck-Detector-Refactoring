@@ -148,12 +148,20 @@ internal fun trustSummaryFor(artifacts: TeeScanArtifacts): String {
         append("Local trust path: ")
         append(trustRootLabel(normalizeTrustRoot(artifacts.trust.trustRoot)))
         append(", chain ")
-        append(if (mainCertificatePathVerified(artifacts)) "verified" else "invalid")
+        append(when {
+            mainCertificatePathVerified(artifacts) -> "verified"
+            artifacts.chainValidation.unsupportedIssuer && !artifacts.mainCrl.hasHardRevocation -> "unverified issuer"
+            else -> "invalid"
+        })
         if (artifacts.strongBox.requested) {
             append(", StrongBox chain ")
-            append(if (artifacts.strongBox.chainValidation.verified &&
-                artifacts.strongBox.crl?.hasHardRevocation != true &&
-                !hasLocalTrustReviewSignals(artifacts.strongBox.chainValidation.trust)) "verified" else "invalid")
+            append(when {
+                artifacts.strongBox.crl?.hasHardRevocation == true ||
+                    hasLocalTrustReviewSignals(artifacts.strongBox.chainValidation.trust) -> "invalid"
+                artifacts.strongBox.chainValidation.verified -> "verified"
+                artifacts.strongBox.chainValidation.unsupportedIssuer -> "unverified issuer"
+                else -> "invalid"
+            })
         }
         if (artifacts.rkp.provisioned) {
             append(", ")

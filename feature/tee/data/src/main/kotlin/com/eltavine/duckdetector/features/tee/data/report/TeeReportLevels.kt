@@ -84,6 +84,7 @@ internal fun deviceInfoLevel(snapshot: AttestationSnapshot): TeeSignalLevel {
 }
 
 internal fun trustLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
+    certificatePathNeedsIssuerReview(artifacts) -> TeeSignalLevel.WARN
     !certificatePathsVerified(artifacts) -> TeeSignalLevel.FAIL
     normalizeTrustRoot(artifacts.trust.trustRoot) == TeeTrustRoot.GOOGLE -> TeeSignalLevel.PASS
     normalizeTrustRoot(artifacts.trust.trustRoot) == TeeTrustRoot.AOSP -> TeeSignalLevel.WARN
@@ -187,6 +188,7 @@ internal fun supplementaryReviewLevel(indicators: List<TeeEvidenceItem>): TeeSig
 }
 
 internal fun localTrustChainLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
+    certificatePathNeedsIssuerReview(artifacts) -> TeeSignalLevel.WARN
     !certificatePathsVerified(artifacts) -> TeeSignalLevel.FAIL
     else -> TeeSignalLevel.PASS
 }
