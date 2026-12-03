@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.tee.data.report
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
+import com.eltavine.duckdetector.features.tee.data.verification.certificate.AttestationIssuerKind
 import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificate
 import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificateEvidenceKind
 import com.eltavine.duckdetector.features.tee.data.verification.strongbox.StrongBoxBehaviorResult
@@ -358,4 +359,63 @@ class TeeReportReducerTrustTest {
             assertEquals(score, report.tamperScore)
         }
     }
+
+    @Test
+    fun `unsupported issuer is review not authorization or tamper proof`() {
+        val base = baseArtifacts()
+        val root = "b".repeat(64)
+        val issuer = "a".repeat(64)
+        val unknown = base.chainValidation.copy(verified = false, unsupportedIssuer = true,
+            trust = base.chainValidation.trust.copy(rootFingerprint = root),
+            issuerSpkiSha256 = issuer, detail = "Issuer profile unavailable.")
+        for (artifacts in listOf(
+            base.copy(chainValidation = unknown),
+            base.copy(strongBox = base.strongBox.copy(requested = true, chainValidation = unknown)),
+        )) {
+            val report = reducer.reduce(artifacts)
+            assertEquals(TeeVerdict.SUSPICIOUS, report.verdict)
+            assertEquals(8, report.tamperScore)
+            assertEquals(TeeSignalLevel.WARN, report.localTrustChainLevel)
+            val trustItems = report.sections.single { it.title == "Trust" }.items
+            val label = if (artifacts.strongBox.requested) "StrongBox" else "Main"
+            val row = trustItems.single { it.title == "$label certificate chain" }
+            assertEquals(TeeSignalLevel.WARN, row.level)
+            assertTrue(row.body.contains("Issuer profile unavailable."))
+            assertTrue(row.body.contains("Root SPKI (SHA-256):\n$root"))
+            assertTrue(row.body.contains("Issuer SPKI (SHA-256):\n$issuer"))
+            assertTrue(row.body.contains("Issuer profile: Unconfirmed"))
+            assertEquals(row.body, row.hiddenCopyText)
+            assertTrue(trustItems.none { it.title.endsWith("issuer SPKI") })
+        }
+    }
+
+    @Test
+    fun `verified main and strongbox paths show their own issuer diagnostics without changing verdict`() {
+        val base = baseArtifacts()
+        val main = base.chainValidation.copy(
+            trust = base.chainValidation.trust.copy(rootFingerprint = "a".repeat(64)),
+            issuerSpkiSha256 = "b".repeat(64),
+            issuerKind = AttestationIssuerKind.RKP,
+        )
+        val strongBox = base.chainValidation.copy(
+            trust = base.chainValidation.trust.copy(rootFingerprint = "c".repeat(64)),
+            issuerSpkiSha256 = "d".repeat(64),
+            issuerKind = AttestationIssuerKind.FACTORY,
+        )
+        val artifacts = base.copy(chainValidation = main,
+            strongBox = base.strongBox.copy(requested = true, chainValidation = strongBox, crl = base.crl))
+        val report = reducer.reduce(artifacts)
+        assertEquals(TeeVerdict.CONSISTENT, report.verdict)
+        assertEquals(0, report.tamperScore)
+        val trustItems = report.sections.single { it.title == "Trust" }.items
+        for ((label, result) in listOf("Main" to main, "StrongBox" to strongBox)) {
+            val row = trustItems.single { it.title == "$label certificate chain" }
+            assertEquals(TeeSignalLevel.PASS, row.level)
+            assertTrue(row.body.contains("Root SPKI (SHA-256):\n${result.trust.rootFingerprint}"))
+            assertTrue(row.body.contains("Issuer SPKI (SHA-256):\n${result.issuerSpkiSha256}"))
+            assertTrue(row.body.contains("Issuer profile: ${result.issuerKind?.name}"))
+            assertEquals(row.body, row.hiddenCopyText)
+        }
+    }
+
 }

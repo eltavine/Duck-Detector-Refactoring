@@ -95,8 +95,19 @@ internal fun certificatePathsVerified(artifacts: TeeScanArtifacts): Boolean =
         it.second.verified && !hasLocalTrustReviewSignals(it.second.trust)
     }
 
-internal fun certificatePathValue(artifacts: TeeScanArtifacts): String =
-    if (certificatePathsVerified(artifacts)) "Verified" else "Invalid"
+internal fun certificatePathNeedsIssuerReview(artifacts: TeeScanArtifacts): Boolean =
+    !hasHardRevocation(artifacts) && artifacts.trust.chainSignatureValid &&
+        !hasLocalTrustReviewSignals(artifacts.trust) &&
+        certificatePaths(artifacts).any { it.second.unsupportedIssuer && !it.second.verified } &&
+        certificatePaths(artifacts).all { (_, result) ->
+            (result.verified || result.unsupportedIssuer) && !hasLocalTrustReviewSignals(result.trust)
+        }
+
+internal fun certificatePathValue(artifacts: TeeScanArtifacts): String = when {
+    certificatePathsVerified(artifacts) -> "Verified"
+    certificatePathNeedsIssuerReview(artifacts) -> "Unverified issuer"
+    else -> "Invalid"
+}
 
 internal fun TeeTier.displayName(): String = when (this) {
     TeeTier.UNKNOWN -> "Unknown"

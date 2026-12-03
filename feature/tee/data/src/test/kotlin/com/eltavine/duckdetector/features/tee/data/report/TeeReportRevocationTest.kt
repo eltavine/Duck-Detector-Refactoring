@@ -62,7 +62,11 @@ class TeeReportRevocationTest {
         assertEquals(28, report.tamperScore)
         val trust = report.sections.single { it.title == "Trust" }.items
         for (title in listOf("Main certificate chain", "StrongBox certificate chain")) {
-            assertEquals(TeeSignalLevel.FAIL, trust.single { it.title == title }.level)
+            val row = trust.single { it.title == title }
+            assertEquals(TeeSignalLevel.FAIL, row.level)
+            assertTrue(row.body.contains("rejected by known revocation data"))
+            assertTrue(row.body.contains("CRL: 1 revoked"))
+            assertEquals(row.body, row.hiddenCopyText)
         }
     }
 }
