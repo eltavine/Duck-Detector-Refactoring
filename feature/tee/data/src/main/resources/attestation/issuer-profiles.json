@@ -1,0 +1,3020 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "pr486": {
+      "revision": "d0e53f3bd627045aac9571425f37d1a44161e533"
+    },
+    "googleOfficial": {
+      "repository": "android/keyattestation",
+      "revision": "ecf7a1c042be7a5810802078729a87d195234ea1",
+      "pemFiles": 29
+    },
+    "grapheneos": {
+      "repository": "GrapheneOS-Archive/AttestationSamples",
+      "revision": "725b805c00c83fa2de7fea81a05bfed9dee8a0a8",
+      "chains": 92
+    },
+    "historicalKeybox": {
+      "repository": "sdars/google-keys",
+      "auditedForkRevision": "6af7510b04c4474ea762f813d48a9657a5c5eec6",
+      "uniqueChains": 1500
+    },
+    "additionalKeyboxObservations": {
+      "description": "Additional certificate-chain observations; issuance roles not established."
+    }
+  },
+  "issuers": [
+    {
+      "rootSpkiSha256": "11e4ad371d9ddc830d11af9841b6a7ba4fc469171dd4169e0cfe58a3271893bb",
+      "issuerSpkiSha256": "1c59262a49bd5fd1a4aca233424b176a50acbb6342bcbc3cf38271491c119dd7",
+      "kind": null,
+      "evidence": {
+        "googleOfficial": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "3ee44512a1af2beb39c889490c60ea3f82e43f5d5a5532f5ab9419f676cd07ec",
+      "issuerSpkiSha256": "26e378ef4bab0719ce6a8c3d23c9a27da4b6b60fd50af60ef001bd2b56936f03",
+      "kind": "RKP",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 2,
+          "signaturePass": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "3ee44512a1af2beb39c889490c60ea3f82e43f5d5a5532f5ab9419f676cd07ec",
+      "issuerSpkiSha256": "a09d44236bed43f43c79f1d5ee5463ccb6f178bc03adb287fa46a9dc9b46d114",
+      "kind": "RKP",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 3,
+          "signaturePass": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "3ee44512a1af2beb39c889490c60ea3f82e43f5d5a5532f5ab9419f676cd07ec",
+      "issuerSpkiSha256": "bddcd23337d7f2e2dd567ac9040aaafc0db097d4c597c2ad2b8a7691bd0ca4aa",
+      "kind": "RKP",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "71f725cbf79989558ab469791fb514d83afdd2b456c448df89fa7530703502a9",
+      "issuerSpkiSha256": "117827f49773ee2e580fcb0a845c8635b825624de283f362b2d0c3db39b6c9e5",
+      "kind": null,
+      "evidence": {
+        "googleOfficial": {
+          "negativeFixtures": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "d5100c7942ef2e8310dc30ef82729680cf48d690735c3f68179a33c7c370f286",
+      "issuerSpkiSha256": "f7d20ab04f01da6cbb6d1e3d9d00cd28495cb6f9a27ec85cf3e3e872d7c35878",
+      "kind": null,
+      "evidence": {
+        "googleOfficial": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "f2c4746f545946c100e72297f8f946344d7052f03a2f694221f9c893b0e6f711",
+      "issuerSpkiSha256": "9f09e6e690f8d0474b5b7096ea7da9e3d316d889649443c2d8bf5c831f0f6b69",
+      "kind": null,
+      "evidence": {
+        "googleOfficial": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "02a8b23882e69413ed2a152f3cb8ae293236d4edab29270f8c05453a22755add",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "0550d1be2534e3cc8d5f6dc6e9df0ed20813248aa4adde6bb89799e1636c9390",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "0597b81707bbde9f480fee8a774a3dac519f2ed8b0e4b32b51a8c8546d970fab",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 46,
+          "signaturePass": 46,
+          "crlHits": 46
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "05ae21f689572efc56e9635fd957b64fcdad289dd55bb80e759d5024da627c13",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 29,
+          "signaturePass": 29,
+          "crlHits": 29
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "06a7b4225372f53532453487ef5149d936a7993764acf64eb006982ac6454736",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "087425593fdb191242978cc69866d116e914efe9e80d3b6811ec3bc4b59bc762",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "0b00ad49ac69ab38a7597fb9e74b62ca5feb030c215e060b1b79a37d919a3663",
+      "kind": "RKP",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 3,
+          "signaturePass": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "0ca51785e3653e60a7e02adb2de006f8952c2ff7ab808a9af0afa06983a9fac3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "0f6dfcb5caae255bc91b5c646c5b0e6b31250ea154a3ceaac1625e9abc97295c",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/RMX1941"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1141a0f5c09b71d24574437eb2796d92d31e75b95bedd75027549d1d61cd081e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "11e7676132a73ea0fb76f46d512fb6522673c0072b6929953a39f91f715fada8",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 5,
+          "signaturePass": 5
+        },
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/DUB-LX3"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "131b4b000a4466c9906a4e90a214857685b1d1874f09fb74188f3eb89bc1dce5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "13a9b7766819ca6586a6158490feb8a3101aab79ac130c6964355133d0f853a5",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 5,
+          "signaturePass": 5
+        },
+        "historicalKeybox": {
+          "samples": 25,
+          "signaturePass": 25,
+          "crlHits": 25
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Aquaris%20X2%20Pro"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1418f989f414b0cb77f6efadf7dd317c1050fc8bca35438d2e6838b9c057d68e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 27,
+          "signaturePass": 27,
+          "crlHits": 27
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "143cce4759b190d1d02b44cb602d9a79afb5356265b2725f3424bc7a9e97b0de",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "14a92292371f35bd6477c9ca770730d48d3f7bf68d1b6283083ab9598f5e814b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "16847ec947d98fde39708a1cf28dd470b782b64b04bc34fffdcd5f04caad1756",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 11,
+          "signaturePass": 11,
+          "crlHits": 11
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1978cd7c0ec5d66d90f9feb995174e1c7d315d25df3268ee04cf6d440026bb9f",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "19b0e82ce88847669b3ace92380e8e85c947014c718a1b65aac885f2f14a3e73",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 8,
+          "signaturePass": 8
+        },
+        "historicalKeybox": {
+          "samples": 13,
+          "signaturePass": 13,
+          "crlHits": 13
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/BBF100-6"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "19ec25cfd5984d8601b92dced2c9f5bf1f4e2e339c506d8c47603cab211395d3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1c7bc9d92b3252dd9d43e0406df2517e22d5cba4979ebc3573699b6717990dfc",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1c8470fa69009506f37627abdd7beaf0267ba2135cb5cbdcfe3cd491b92f7066",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1ce4aaaefbe75fdf5c079348ab6b35c123c7ef0b11f7b325227d55a6b3ab3bab",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1e8806f4ec4c28d81cf135a34c385cd50e3063ec7da5a572f8db4103c98eac99",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/GM1913"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "1f9aec5659b576d39198ab6beea708d17b5eca73541936f32684f0331e8a7d5d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "20d17a171b41fc84faf2b674a7e1d9da7fba444680beaf7c67a5db05e11c046d",
+      "kind": null,
+      "evidence": {
+        "additionalKeyboxObservations": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "225e1c98ebeb16109ed0bf0a817ebc7c5ad06c67af624eae3326dd64668fd92f",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "22d2c0f976b6ebdcc7b235cfc68bce9959655a5f47e06ba7619ff4d315dfd8f5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "23313f247b34958db9aa7281b7f06b5d11ea36a5f1fed5a184f05853f725a724",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 10,
+          "signaturePass": 10,
+          "crlHits": 10
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "242c46d6927e8f2527fda3130ec46ed1a79c8dd7e0d4694c02c6b47e251e2579",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "24837bf382bbab646c82022d7ba5282d605cdf5926c7eff0e241dc79b0e52bd2",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2528b8823a5b0deb1c74010d865ed864f00fca105dbdc7453313b5537a7efd14",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "26e5cc2f8d8b944775b6691b8713261edb12a49edd9a71c81a2add05db24c8d5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "27993acaae2f269f90a501196fa187203cebb0a914e0211e91aae2a7c3ebc505",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "27a4fd03ea21b3260ac2f342b24601d1f708ee4a11572ab7b277ee91858603d0",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2902f3ec5e720f2c9166501674b673e3b2e471268685e549a0569f7b4cfe21b3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "29dc899d66ce26d5bfe53ed053d4d6561feafe9d7277dfce9357e1189e3f2866",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "29e8291d5380a822c0ac5154d687e1773b12836dd1ed286a61c37a9b4ebffe4f",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 3,
+          "signaturePass": 3
+        },
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%204%20XL"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2b1f2857a96167eb714dc2d4c8dd849b05ef9af584c088c6948d578c94956aad",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2c47ffae0ace6c61276e4f6db2258b32c03f0ad5c3fa091595638bda755bbf81",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 15,
+          "signaturePass": 15,
+          "crlHits": 15
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/SM-J337T"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2cb402e9a7b0ad8602f40a54af54661febd5ac798ac4c2917477b6d048203691",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2cf0247b27873c11031b6af57196688a20bb0b4550c2ebe2e90c986b696cd9d3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 12,
+          "signaturePass": 12,
+          "crlHits": 12
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "300c625a3862c81033843d23119e8e67610913941e6bba3aa795fb1357ec2748",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "301cdb3bfb52798591032536fa3e50d3e024fc43bdc142e279765f1d214deafe",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "30a650c6b57c0c96c67fc3fb52b4b981756645987677b321c0b899f8faccc68a",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%204a"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "337dcde0b1bb39ed9791bf0905380c22083377b37b0f2ca0795f572f19d22f3b",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "historicalKeybox": {
+          "samples": 18,
+          "signaturePass": 18,
+          "crlHits": 18
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "36237f1e6089516479165c8cb9feb3f9816f9943248a09376c18926c3ede092f",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "3650d5009e92fac58ca8326aedf8f9bea2e314f0bcb68e0932738fec75cba364",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "374ff2f7d99cd05a37a3b1b03322173121062a829fe20cd7bb545aaab7c80b26",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "37e4bf963e57c4ce7a8b3b75cb865d7067bd62d7fc7f4e042857cc27fa3f50a4",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "37eeae878294092c891946563de54b913a8401cf5ab52b953423e6638bc8e98b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 29,
+          "signaturePass": 29,
+          "crlHits": 29
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "3907bb96f6d55d207e98e1e309ac51a96f57f46410d28ad13e8b49f2f465ee81",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 4,
+          "signaturePass": 4
+        },
+        "historicalKeybox": {
+          "samples": 27,
+          "signaturePass": 27,
+          "crlHits": 27
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/CPH1909"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "39dbfdb86a9cb6829053309d5f8d611b415b65ea8f0850aa4a903072460a068c",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "3b560b06fa9883e45bc5c456de46a2813b025b98d42eb0ac05fd75cff72bcd19",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "3c0699951a5017bcedbe24a9e61aacf4101c948b79ad0b9220205adc477a86c3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "3ec33e615349938ff53db75aebf98895f4d28465ce8867195a15ccd5da10c1e9",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "3fe48b1315e320629973a056ea18663546fc58f3c1893269d01eaf440cc25a32",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "historicalKeybox": {
+          "samples": 46,
+          "signaturePass": 46,
+          "crlHits": 46
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/CPH1903"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "432517aa6cd9a45d47d15135f7334b59f1cdfd52db41a0c9d15327bc25f5116b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "434dfef5fef4a7aabf7294b056b73779c1f5f94d3cb7ecb1e93057bb61e3c068",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 14,
+          "signaturePass": 14,
+          "crlHits": 14
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4397c83cc179df2b343cda69b8a60014a884ada09b3aa2632373d62ec12824cd",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/SM-J720F"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "44ff621603d9dee468a4e58f9733ae9d4f09a6b1d5ed21177bbc0fd01d6dc282",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "45072f6127c9210f34ee4ac02f37fcfcd3066cb6d6ebe3721033415b9560cec1",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "45e836330c56bc57308d46d0855808959376ca7881d7166e8ee3967f1f874937",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "469c959431fb1b0db2622a1b05b9b42317d1af5c6703b1b0bdb7554ea8514d52",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "46e8e34e3081eb43e1a419eecdfd9f1e7635fc4692818092fdd5a448cbeb6afe",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "historicalKeybox": {
+          "samples": 28,
+          "signaturePass": 28,
+          "crlHits": 28
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "470112327079371f51e56a91eb0f42aebdf376051916c1a00b2236ef2394325d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4943b86f3c31aeba970337e73a42880019f1011c39869ee57f870b029f1ad724",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4a19acd3420747137cc62d7b25a554448428ece814486c33bcd1a3a45729bb4c",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4a3ada9f8b7dbda5c65abac5f563b0e509f5af7c946f7c7a3544597514f790f0",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4b15d7dbf90c8e818617676d292f22971029d263644839707028531db6c1c2fc",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/motorola%20one%20vision"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4c6dc94423c8066d262f168f29bc877907933fe707ca485a0e34567db9f11aa5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 29,
+          "signaturePass": 29,
+          "crlHits": 29
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4cc8a7ad09622293134a5d048f5097919b5714f52b4bc168e09fedab8e32d789",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4d5637ff8342fd789bfc87eebd3ec433e0944b1228b7411515365b873eb74623",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4f354d1f07941b7119571b05d0c0c14c17a6473783709a40cc24c888cd37120a",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/SM-G970F"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4fbe20b187adf3d5a9b7d5d823246d0b418ae7d17ddd98eb620f16a5bca804c4",
+      "kind": null,
+      "evidence": {
+        "additionalKeyboxObservations": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4fd6c0cdbc04060b6389e53b0bb47dd446d4de64eb80de2f4b8fe2ea24d904c6",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "4ff15e31c925d6cc17596f086bfbe8666ebc7c938d72cfa1eb8c2d3cb68bfe1d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "50ffc188b486a33fdbee2e640bdef750547c105e8f176857b682bfecb86367ac",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "52585998409662b64ccde8d327efce196dee55b3fdfcf080071946a38825b8b1",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "5281e41faabb3513dc9de6bfab7b8b4cb61bce9f31a698b2f371bbfa88416e5f",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 8,
+          "signaturePass": 8
+        },
+        "historicalKeybox": {
+          "samples": 17,
+          "signaturePass": 17,
+          "crlHits": 17
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/BBF100-1"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "52e0d22985ccfdc4505944902c526c418bb24009b0760df2b3477ec4ebe8bd9c",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "5531368c4c0cde4001a98ca3a3583c7d9aa3dd067da0d64279a3a15ef74f2f35",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "55ba6d34c4449b2f51ad256ee7e8c71fba8c2dd0f4ea9a874bf8b7db854a5fca",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%205a"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "573949fb4f752c451ccd20d2f2cacaedd050c4592f69f691f9647473ee828eff",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "574e381bed98ec6a84b9a6b8ecf8294b3ad1058730055a256c6c0f4ade416f81",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "58b1150823efbb5491e6102749b82e14cc5f433b8c565fde35a382c3a5ffcc4c",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "5a6c83327a6a11f8849d8af7b56d4b4a63d41b37dc2a66f8f916c99c176b2d81",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "5bfb6fb5f1acda8cce6c6f13d6c5b4741200bd5e91be029902371eca60dd65d4",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "5db61a707822743b22e312d5aee81529cb3e0d6c6636dc273c3464da04f1d136",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "602fbd0eaa4a048bd9260807b64f5a9eeaf46c3a22d7a8cdcea020d8e8c0e303",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "60dab20d1f94c69a8d66ddb02b4617b99b919759147204a93c85978f2dd31a55",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 28,
+          "signaturePass": 28,
+          "crlHits": 28
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "614ddf5ad04df495027e096ae420922bd5f3ef527b6c27a31eaf5b1f3e90659d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "614f4a7fb744599067a8356413eb9e2a15d82e72d91a7f93253436c43672818b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "61a20969c21a4e7a7192a2eccb6ee30595de7fd927ceba1a069ffa85f29fe204",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "630c11f36545e38c36f097c0bb888b9a5716ba3964266eea8793507e9ffc84f6",
+      "kind": "RKP",
+      "evidence": {
+        "googleOfficial": {
+          "samples": 4,
+          "signaturePass": 4
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/android/keyattestation/blob/d23d7f575fcb4831fa096116c8fcc2bd9e342e35/testdata/akita/sdk34/TEE_EC_NONE.pem"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "64d37bdb53f9e6317ef3b64063e5689f0c580fce9bed4feac2f095aba0e69294",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "historicalKeybox": {
+          "samples": 29,
+          "signaturePass": 29,
+          "crlHits": 29
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/SM-T835"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "6863b0b676300b9e3997ee4a0f4e1fff7b26b722f5a272e77794375c5319ebd5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "69b7219cd245675003144fade20f13e95a7b186c147ea5da3345289a5e56f46b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "6a430ddcaa3d0481bebe986ef449bfa6a73feba4fb679759343b27fbfb146d12",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "6c07f9cb7cccadf7fc53c0f5c5a7c6075eb4a0c728bb301ba11691064d1a4283",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%204"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "6d7d73f8acccbc2450a243c9419e36871a0bfc2a44810c61dd74f15bbec76f1a",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "6e33a1505d3f2cfcd83ca5372f9ac196590400130484b406bf07fcaa690c8d0b",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 3,
+          "signaturePass": 3
+        },
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%203a%20XL"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "70ba2bc0be87566d11ed7362b0ae7de7aaa7d88700815721de6614a24d641a5d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "71f5372acabc549f5d66604b040e7c6e394f135473aa1dbe5eade7a4afe22aca",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 13,
+          "signaturePass": 13,
+          "crlHits": 13
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "72d326bc0d2bc0c74f3c3d19866c708040102054a8a4468dd3d24c0327180326",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 3,
+          "signaturePass": 3
+        },
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/LM-Q720"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "73664f5e95106300a0822b5bf57e6512c82876e47c24e8c6d3560351f15eb214",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "74f437ce5c556b13d59509f7b39ec6b9c0874c1d5521d7ca70fe43814c5563c1",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "7648fc2f619ae0d20d9ff6f2794c06b7296daaa5ea049fb85964ade84adf400f",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 25,
+          "signaturePass": 25,
+          "crlHits": 25
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "76d69a517ec7ae04edbb4c5b7fd89c2280668ab041db083aa3ebd4d02f5c04ec",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "781d82ee4065dae68aeecbb6b773c7cb13f2a501af781027b173e912b9b63899",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "78295bfb647460531210aaad803a21ca9754f4e12e7145690891f670f51e2e51",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 17,
+          "signaturePass": 17,
+          "crlHits": 17
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "79005f0a8922a56da8da63117e1ed023837f290c26231f06b369c44e60aeb1a2",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "79a1a35d99f8e497d61e42b3543aa65affed2c894e67e278c21cf030cccbcb86",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "7dd4c0ed8f33fbe5014f6f1072604390c6610ef3d7dd987eeb098e39f9d28c7f",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "83bcf2d42bc9d99508a53b56a4bbe230679f295d92c5d9ad42562dfd034b3964",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "851d6cc1e3b561e95e155b0f76f2b2530467abdd8d4ee46a887d13dcea3c89ef",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "87049398b2cadb38142a952f9449db24bdef345724ee5a5043f853ebbe4cd212",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 13,
+          "signaturePass": 13,
+          "crlHits": 13
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "88456b7a1af43d4713ff84426295bd7e2d2c3e24fbf854d7d58f8faf945e9369",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8946d8785e8e8cfb8eeaae72ede08aa943b2349c1d26e1acb6490dab65659b64",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "89b1fa3dfe57ca9ec2a227e173003686b98aefbf36f9c957f5780380554a8fe3",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/LG-Q710AL"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "89b8827f427860487b25ed40ffb4ed78252f4fe75269d7d0aa806b93b8718845",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 11,
+          "signaturePass": 11,
+          "crlHits": 11
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8ac7a8e0963c22c0ac062302517748341c1676dccf24b374c0c2f8963934a868",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8acaea97112e8e136cf3289a605a5df89e8f3e47e29a9bf1fdd63a4be857c9ce",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8b46dcc365e1981b2ede46b0f1c95f1e64a34e37110f18869ba846367bc4c07f",
+      "kind": null,
+      "evidence": {
+        "additionalKeyboxObservations": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8b69908fed5606cbd6ddff98f59b2305355fd7c03010f3be2d2ffee9d6b4f004",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8ce63a5f934b2df71a058ed50abd110bbc389f3721a213e28d3fc10ad50530c6",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8e304f8dcde62c02358dafa0b84ff44e0d4b92fd27383c6190b9d2a3b8922b38",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%206%20Pro"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8fe68389589942b876ff45a7e70e4154a96a48e9eacfce52821fed831cfdb8c5",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "historicalKeybox": {
+          "samples": 28,
+          "signaturePass": 28,
+          "crlHits": 28
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Mi%20A2%20Lite"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "90d25f2c0ecb15cf4272695dd1a1593e3382bf39fd97ad2168d27be8a84ab4a1",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "94ecca7219a2cb6bd7563a5db94c79ed6622a49a1040998b0c9659c322e9d508",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 13,
+          "signaturePass": 13,
+          "crlHits": 13
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "950cb506bfc2eeb8b020655a3681de3a5c4ae9b562ff36215f916069a9aea90f",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9582e53767b5d455b1faa963da090c534cb81cca1af3eff08c1357290ecff902",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9677d5ea66e3f3bf1dd4314ee8234b57b2db81e2d1f3ac13dd29a72cff58a83d",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Nokia%206.1%20Plus"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9696b64db9f28fc4c3e799faa72ac4d9fb8cdd303f774a607a6e6fc517a6dcab",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "96fa3996acfd50e9927cf6172ef954f01a37a7ffd462bb24a4ecd300da841be7",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9a87c8128151d381878e00b594071546a95798113fc646413bb6297d75a30589",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9cc3c8661c28ceb24cd3031f0e942a73ea3c98857c397c2a7f8dadb68245c1d3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9cef484fc64af4880a927b7a4817f59a107fe96068f937e2904303e87b07842b",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 14,
+          "signaturePass": 14,
+          "crlHits": 14
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/SM-G9600"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9fbf91ac03c45f2e5f054d557990e217393b96a6be571a4e5e69156ed8cfbcb0",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a0af8cff8529dffc37060d00e9db2679612f4160b88fca4f6757a72aacd9df00",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a12be01be966c1a312268be088bbec3b5231eac59a1379b42dfc5b647efd998e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a1cfeb34482ea2f2c38faa8670cf75bb0527ddf973f8784437062f141ed241f9",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a2a57e4ac4d74a3ef1f0b34012bf2af846b7eb3c09dc3d4943e39c91acc6161a",
+      "kind": null,
+      "evidence": {
+        "googleOfficial": {
+          "negativeFixtures": 1
+        },
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a2ccc39d1fa81d59950426da3b72e93d1b3a7f87d0bc5a1e0181e6b67f9b5b82",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a4b1a20675248c169000012676b8259d4418f88c8e3ad6bec0a19a8a9309070e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a52f281277d722a8a7b911f5d981969cfdc15eab40772c7cfbee76815dcfe61b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a57d82e3085c60ac4435390ec54aa48e31289b96161baaec9d25a47f9ba4c6c4",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a76235d060f57366549dfa602e6db020c5c5ed2260e498fc7fed34e4e327aa2d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a78c343609e06857942377fa8b05164c65139dcf391a81588de7bb6a3bd3bd94",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 2,
+          "signaturePass": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a926df9760a430f2243dc4a6da8233cbc732fbf4c35a5a2cad994d77d5563b80",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "a9eb90be265bb48c8aefacda09539adbb8f0b572a7cd54e96ef307510d049c00",
+      "kind": null,
+      "evidence": {
+        "googleOfficial": {
+          "negativeFixtures": 1
+        },
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ab4bd7ef13e3f88e4a530b2fa0e94f37a9003f977cb88911a1d09981fc4d396b",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%204a%20%285G%29"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ab4f875d7ecc9f4273cbb7582d8a14d441560f90232d91ecc3f9709aa94944e6",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ac0ee78e727f6e5669d06cf8000a070ba26fe1bce479fcbbd841422ac1c428bb",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ac3a09fbbe6d2a5042cee4248e44dc14683d9a3d28c11257365320ead1ce8a35",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ad335a68eeadeaf08cde746ee83414b33b5b402a682047c4dd2ad1ce5bd63686",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ad82c20c4118be1ab8a2b1fa52ad86e9e7e1efd262fa0dd1cb7de6ac8ff8a26e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "aeb182dcf6e174d472c7e45bf56f67fd3f192c2c15ea2d9f788932c3f785569d",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 4,
+          "signaturePass": 4
+        },
+        "historicalKeybox": {
+          "samples": 29,
+          "signaturePass": 29,
+          "crlHits": 29
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Mi%20A2"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b07842fd2f3e07384c89246e536bee4fed090200656d52b5a784b468e743d59e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b2594c4fe0eccdc5e91f9f69fe6ecff22b651a4071ccb866928dddeb3af15119",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "googleOfficial": {
+          "samples": 2,
+          "signaturePass": 2
+        },
+        "grapheneos": {
+          "samples": 15,
+          "signaturePass": 15
+        },
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b2b7c955959b48d5671f062f1a51b568ecad806213abdab3ae05e6f082f92970",
+      "kind": null,
+      "evidence": {
+        "additionalKeyboxObservations": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b344c37193031e9757779673178dd6128afb0c85c9e7f2de05bb63be7a906426",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b55f4a787b2948d0d66330abed4f46211bcefebb4f07e51e86c2738488d5b61a",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%206"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b587b344bc1fbfe3b449db2ebd4595a1f310c7b001dd31815c281fcdde092f43",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b706828bbbe1a116a0ce188b93eeb9aec2f81382e798e6e8f1e1ce1965392015",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b75aaefb4dffe01ee06b69b043444782b38b2a90f3f04e9f0953835d896b927d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b7da66a369aed373bab431554d0878bcb8693d6e35f4b4ecfd001ddb8e6e4bf7",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b7f0ed703c9b14ab8968eb8f28bfc78d33ebdac78dc56bba09ee53f92c9a29bc",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b830dbe9b98f67a8c0c30a7c99e19cb8751f7315aaaeae96b880271ccf433c57",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b8931ff0558ee0a154db85f5234dda295a34e2c3e6011f1ad9f708714809adcd",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "b8fb0c3ad264603f1dfc9ef42343e80933174994f4c48f3853da9e9d3b3bf346",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bc72af9204b2b2f1e927e041f478eca677d5ed346dbddd15b72ceb78f27050e8",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bcce12eb4c21b606ce77973185efb04c54e54a84fdc8a32d73c25210c88d6d34",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bd59c90282cb8aff809a3367c6f61cc76791b83d9165be6bf2ffde41c9f48576",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bdb67a9057331cf3a28a68b88e624b4d28fbbc693a8a2c1a7715e987a50c5272",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bdc35c690a1f3a07eb905a56b13fd7d5305dc7d5f47c7b9106376a27287fbd7e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 9,
+          "signaturePass": 9,
+          "crlHits": 9
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bfce990de780235bfeaf944661f3beb96456d18bdd5b9c29710fb6d568f92aab",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "bfee6d08a5910293d0d7ecc2adfd5917f309b26c549ae74ff223c0b4fd247113",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "c193e04a29a5ca0b46ecd9b2a5f0ce4d6d668e5b1dc37e4090b8bfb9565f7854",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "c2ba45272d1486d1b2aaf558daa5bf8662315fc6a84e6f63b3d2863f2a13b7c5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 30,
+          "signaturePass": 30,
+          "crlHits": 30
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "c2f2132f501a5215968bf0b9f43a776e29b42be9a603dc34facbf1df89404823",
+      "kind": null,
+      "evidence": {
+        "additionalKeyboxObservations": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "c38d4bdbfdb7240cbb68b2c76d2830dbc6aae2755445e7421d8df17b0374feef",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "c82fa82670aa66d1062925a66421ec1a5b447cebc1d38f35f0522f0aab683c11",
+      "kind": "FACTORY",
+      "evidence": {
+        "googleOfficial": {
+          "samples": 1,
+          "signaturePass": 1
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/android/keyattestation/blob/ecf7a1c042be7a5810802078729a87d195234ea1/testdata/tokay/sdk37/TEE_MLDSA_FACTORY.pem"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ca62ddb379255f7170e47965b3be754ec975bb46164743f98ab191e94bc6fae4",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ca93e3d4ec04ff56a9c926ea5f207f973826f85ac1c3f223ca7d56b16b51703b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 10,
+          "signaturePass": 10,
+          "crlHits": 10
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "cb0f9f755d830f81204f9fcc67131c66fdc0521e45c05436f55ad25085f04ab2",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ce8d8a695a1433796298f267886866d42f09452d9232e901bbf31cc5bddade54",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%206a"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "cf831b44b33b33a296f645bdfc8c3427f26c85528b09f0f8dcda6b5da91605f2",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "cfe7e9a1b01d8d22591291e1dcd4b6f5c5a39f3e473a6b8c3458f8da3a21e317",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "cfffa0ab1ee30d09f9687d95f835ee06d9544369e2de4199b010f6399704919a",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d10dc5e9a0b4a668cfe05d621d774b3860f0bcd25c501ad8cfb801205420073b",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "historicalKeybox": {
+          "samples": 18,
+          "signaturePass": 18,
+          "crlHits": 18
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d1a95609a89aabd96783d01b48a27dca113d03f6349b1757aba8d873e9436213",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d27fc461af1cd5547ce4d1b2d4e766b7d8d9c9fa1aa1edcd0f9cd07d9c7e095a",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 15,
+          "signaturePass": 15,
+          "crlHits": 15
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d34d7c7dd00a3e3495678e02d8cd3e4cf6f678d1b72c570998a14e040592c4d3",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d5352f31d905d0e648cb2da21654eb4ff6aaea9545d8a27b63feff3078908ecb",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d58d5a4633f009a82edd7b9f4d7d9fabdc8259896a46007c23bd18e6933e944d",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d6691eadb8a01f81b4829cbdad1e09252569011187fb150823c7c76432d57cd1",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d7c837b8410926734cf32ba9dee8e9013245a87009c0b2efe27ba0edbc0df6b6",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d846fd19e9b44a00d17320f32d188d2f6b69a784092975e82f50fa7ab1a38b82",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d99582fe50389f711c6fa035db531dd43ec345d967b9f6e7d87f381f2f179446",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "dd2a6e2e7849ef6913e6408d5b577c641397a0e9ee7886d2434095c7d49e8742",
+      "kind": "FACTORY",
+      "evidence": {
+        "googleOfficial": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "grapheneos": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 1
+        },
+        "historicalKeybox": {
+          "samples": 28,
+          "signaturePass": 28,
+          "crlHits": 28
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/SM-J337A",
+        "https://github.com/android/keyattestation/blob/d23d7f575fcb4831fa096116c8fcc2bd9e342e35/testdata/blueline/sdk28/TEE_EC_NONE.pem"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "dee7467d8870f40c012233e171f099dc326f15c58ac88b34311ec84a92c19e1b",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "df820dd01aae7e64f20e68dd9bf6bd45f3423da4b73d4a2eb52bb8ab673e5a40",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "df8eec30551353a4ba6a0f9b73ff0c9e2358fb7c507ad3eef18d7b5fa4704e27",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "e251b2ddaa39159e3ac98b933293fdc4059ec8e7b11d59011bedff1b92f48ffc",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "e4bf5a2ea01efd7516444c1fdf20bc9b78264a42d42516f85abab16821b34f92",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "e4cb9a688d7ed75cabd96a7d0512822be88727f1b4b816f156014f332dc5786e",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "e83c74699c7ef4cff9a7b573120ffe3e7efa8065e0a2225e0a48255827665e49",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 3,
+          "signaturePass": 3,
+          "crlHits": 3
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "e8d59b5efadbbe617b19593440216b120a5c347d295c866acf89ff3a2cabc834",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "e95f14beba9cbdf4987b5d10f5463bc74e10003e025afebb97a8884a395f0499",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 2,
+          "signaturePass": 2
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/MI%209"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "eb1e2227563b143a594d71e227286042de44bd5c8181e4d1f2e81574e2fcaac5",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ebde9da7744334d3b86a9dd5d9b100c6320143e0a19b14cac6f58465c69e5486",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 6,
+          "signaturePass": 6,
+          "crlHits": 6
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ef0f085f438e735166cb19d9925595d918f10a4076d2a68b46582ff086331452",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "ef4e8d059249500ebd53dc0838657deca41293823b966cdc0601d09258ed43dc",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 8,
+          "signaturePass": 8,
+          "crlHits": 8
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "f088f89a267ef39277b30d501fd1410f54a2fb608fb9143102a8cd975361f577",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 4,
+          "signaturePass": 4,
+          "crlHits": 4
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "f1ce0074ea0033ea8bf05deb26b42f5a7fd5da5c116750046a962ebc3913051d",
+      "kind": null,
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 12,
+          "signaturePass": 12,
+          "crlHits": 12
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "f75f79231ce87f6fb06bde8a1ad007569c543e5674d02d26d982c8db66c443dd",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 7,
+          "signaturePass": 7,
+          "crlHits": 7
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "f9e059ff4d1331e14923abad93bc6001bb301def2e85019f82a53d98ce4799a6",
+      "kind": "FACTORY",
+      "evidence": {
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 5,
+          "signaturePass": 5,
+          "crlHits": 5
+        }
+      },
+      "roleEvidence": [
+        "https://github.com/GrapheneOS-Archive/AttestationSamples/tree/725b805c00c83fa2de7fea81a05bfed9dee8a0a8/Pixel%205"
+      ]
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "fa2fefad8cf599a6e4d6f27448eff50ffbfc8d965378e09ae9a0e37923dd1330",
+      "kind": "FACTORY",
+      "evidence": {
+        "pr486": {
+          "profiles": 1
+        },
+        "grapheneos": {
+          "samples": 1,
+          "signaturePass": 1
+        },
+        "historicalKeybox": {
+          "samples": 2,
+          "signaturePass": 2,
+          "crlHits": 2
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "fb07a122d70e79a49e0bed1bdfca6c38d4834887d1cbf8d2db80dc415ec14913",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "fdd505180400db98824aced65f57b6678f0d29dec64ae5c913188d8759a238bf",
+      "kind": null,
+      "evidence": {
+        "historicalKeybox": {
+          "samples": 1,
+          "signaturePass": 1,
+          "crlHits": 1
+        }
+      }
+    }
+  ]
+}
