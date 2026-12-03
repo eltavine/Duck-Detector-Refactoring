@@ -21,8 +21,8 @@ TAG = 'nightly-2026-10-18-aaaaaaaa'
 REPO = 'example/repository'
 
 
-def complete(draft):
-    return {'tag_name': TAG, 'draft': draft, 'immutable': not draft, 'prerelease': True, 'assets': [
+def complete(draft, release_id=101):
+    return {'id': release_id, 'tag_name': TAG, 'draft': draft, 'immutable': not draft, 'prerelease': True, 'assets': [
         {'name': name, 'state': 'uploaded', 'size': 1, 'browser_download_url': f'https://github.com/{REPO}/releases/download/{TAG}/{name}'} for name in ['build.apk', 'sdk.aar', 'update.json']]}
 
 
@@ -58,11 +58,39 @@ class ReleaseTest(unittest.TestCase):
                 return None
             if '/git/ref/' in args[1]:
                 return {'object': {'type': 'commit', 'sha': SHA}}
-            return complete(True)
+            if f'releases/tags/{TAG}' in args[1]:
+                return None
+            if '--paginate' in args:
+                return [[complete(True, release_id=466559719)]]
+            return None
         with patch.object(release, 'gh', side_effect=api):
             self.assertEqual((TAG, True), release.prepare(REPO, SHA, '2026-10-18T00:00:00Z'))
-        self.assertIn(('release', 'delete', TAG, '--yes', '--repo', REPO), calls)
-        self.assertFalse(any('--cleanup-tag' in call or 'force=true' in call for call in calls))
+        self.assertIn(('api', '-X', 'DELETE', f'repos/{REPO}/releases/466559719'), calls)
+        self.assertFalse(any('--cleanup-tag' in call or 'force=true' in call or '/git/refs/' in str(call) for call in calls))
+
+    def test_multiple_unpublished_drafts_are_deleted_by_id_without_deadlocking_retries(self):
+        calls = []
+        drafts = [complete(True, release_id=466559719), complete(True, release_id=466560014)]
+        def api(*args, **kwargs):
+            calls.append(args)
+            if '/git/ref/' in args[1]:
+                return {'object': {'type': 'commit', 'sha': SHA}}
+            if f'releases/tags/{TAG}' in args[1]:
+                return None
+            if '--paginate' in args:
+                return [drafts]
+            return None
+        with patch.object(release, 'gh', side_effect=api):
+            self.assertEqual((TAG, True), release.prepare(REPO, SHA, '2026-10-18T00:00:00Z'))
+        self.assertIn(('api', '-X', 'DELETE', f'repos/{REPO}/releases/466559719'), calls)
+        self.assertIn(('api', '-X', 'DELETE', f'repos/{REPO}/releases/466560014'), calls)
+
+    def test_mixed_public_and_draft_releases_still_fail_closed(self):
+        mixed = [complete(False, release_id=101), complete(True, release_id=102)]
+        with patch.object(release, 'verify_ref'), \
+                patch.object(release, 'gh', side_effect=[None, [mixed]]):
+            with self.assertRaisesRegex(ValueError, 'Multiple releases'):
+                release.prepare(REPO, SHA, '2026-10-18T00:00:00Z')
 
     def test_an_existing_tag_for_another_full_sha_fails_before_mutation(self):
         with patch.object(release, 'gh', return_value={'object': {'type': 'commit', 'sha': 'b' * 40}}) as api:
@@ -96,6 +124,40 @@ class ReleaseTest(unittest.TestCase):
                 release.publish(REPO, SHA, TAG)
         self.assertEqual(1, api.call_count)
 
+    def test_publish_by_release_id_patches_exact_draft_without_tag_lookup(self):
+        state = complete(True, release_id=777)
+        calls = []
+        def api(*args, **kwargs):
+            calls.append(args)
+            if args[:3] == ('api', '-X', 'PATCH'):
+                state['draft'] = False
+                state['immutable'] = True
+                return deepcopy(state)
+            if '--paginate' in args:
+                return [deepcopy(state['assets'])]
+            return deepcopy(state)
+        with patch.object(release, 'verify_ref'), patch.object(release, 'gh', side_effect=api):
+            release.publish(REPO, SHA, TAG, release_id=777)
+        self.assertIn(('api', '-X', 'PATCH', f'repos/{REPO}/releases/777',
+                       '-F', 'draft=false', '-F', 'prerelease=true', '-f', 'make_latest=false'), calls)
+        # Mismatched published release ID must fail closed.
+        state_mismatch = complete(True, release_id=777)
+        def api_mismatch(*args, **kwargs):
+            if args[:3] == ('api', '-X', 'PATCH'):
+                state_mismatch['draft'] = False
+                state_mismatch['immutable'] = True
+                return deepcopy(state_mismatch)
+            if '--paginate' in args:
+                return [deepcopy(state_mismatch['assets'])]
+            if f'releases/tags/{TAG}' in args[1]:
+                wrong = deepcopy(state_mismatch)
+                wrong['id'] = 888
+                return wrong
+            return deepcopy(state_mismatch)
+        with patch.object(release, 'verify_ref'), patch.object(release, 'gh', side_effect=api_mismatch):
+            with self.assertRaisesRegex(ValueError, 'ID differs'):
+                release.publish(REPO, SHA, TAG, release_id=777)
+
     def test_mutable_public_archive_cannot_be_reused(self):
         state = complete(False)
         state['immutable'] = False
@@ -119,6 +181,21 @@ class ReleaseTest(unittest.TestCase):
         with patch.object(release, 'gh', side_effect=[None, [[], [draft]]]) as api:
             self.assertEqual(draft, release.find_release(REPO, TAG))
         self.assertEqual(('api', '--paginate', '--slurp', f'repos/{REPO}/releases?per_page=100'), api.call_args.args)
+
+    def test_extract_uploaded_asset_ids_requires_exact_three_uploaded_assets(self):
+        apk, aar, manifest = Path('build.apk'), Path('sdk.aar'), Path('update.json')
+        uploaded = [
+            {'id': 30, 'name': 'update.json', 'state': 'uploaded'},
+            {'id': 10, 'name': 'build.apk', 'state': 'uploaded'},
+            {'id': 20, 'name': 'sdk.aar', 'state': 'uploaded'},
+        ]
+        self.assertEqual([10, 20, 30], release.extract_uploaded_asset_ids(uploaded, apk, aar, manifest))
+        with self.assertRaises(ValueError):
+            release.extract_uploaded_asset_ids(uploaded[:2], apk, aar, manifest)
+        bad_state = deepcopy(uploaded)
+        bad_state[0]['state'] = 'starter'
+        with self.assertRaises(ValueError):
+            release.extract_uploaded_asset_ids(bad_state, apk, aar, manifest)
 
     def test_draft_verification_binds_ids_and_bytes_while_browser_urls_change(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -162,8 +239,12 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 release.gh('api', 'missing', missing_ok=True)
 
-    def test_real_workflow_manifest_pins_both_artifacts_to_the_archive(self):
+    def test_real_workflow_uploads_all_nightly_assets_to_one_draft_and_pins_manifest(self):
         workflow = (Path(__file__).resolve().parents[1] / 'workflows/build.yml').read_text()
+        self.assertEqual(1, workflow.count('softprops/action-gh-release@'))
+        self.assertLess(workflow.index('Prepare Nightly update manifest'),
+                        workflow.index('softprops/action-gh-release@'))
+        self.assertIn('RELEASE_ID: ${{ steps.nightly_release.outputs.id }}', workflow)
         step = workflow.split('      - name: Prepare Nightly update manifest', 1)[1]
         source = textwrap.dedent(step.split("          python3 - <<'PY'\n", 1)[1].split('\n          PY', 1)[0])
         with tempfile.TemporaryDirectory() as folder:
@@ -175,18 +256,16 @@ class ReleaseTest(unittest.TestCase):
                 'commit', '--allow-empty', '-qm', 'Release fixture')
             sha = git('rev-parse', 'HEAD')
             tag = release.nightly_tag('2026-10-18T00:00:00Z', sha)
-            assets = []
             paths = []
+            digests = []
             for number, name in enumerate(['build.apk', 'sdk.aar'], 1):
                 path = directory / name
                 path.write_bytes(f'artifact {number}'.encode())
                 paths.append(path)
-                assets.append({'id': number, 'name': name, 'state': 'uploaded', 'size': path.stat().st_size,
-                               'digest': 'sha256:' + hashlib.sha256(path.read_bytes()).hexdigest(),
-                               'browser_download_url': f'https://github.com/{REPO}/releases/download/untagged-2a1517dcdbf3c6e04686/{name}'})
+                digests.append(hashlib.sha256(path.read_bytes()).hexdigest())
             env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parent), APK_PATH=str(paths[0]), AAR_PATH=str(paths[1]), GITHUB_REPOSITORY=REPO,
-                       GITHUB_OUTPUT=str(directory / 'outputs'), NIGHTLY_TAG=tag, RELEASE_ASSETS_JSON=json.dumps(assets),
-                       VERSION_NAME='2026.10.18-test', VERSION_CODE='500', NIGHTLY_MANIFEST_BRANCH='master',
+                       GITHUB_OUTPUT=str(directory / 'outputs'), NIGHTLY_TAG=tag,
+                       VERSION_NAME='2026.10.18-test', VERSION_CODE='500', NIGHTLY_MANIFEST_BRANCH='main',
                        BUILD_TIME_ISO='2026-10-18T00:00:00Z')
             result = run(['python3', '-c', source], cwd=directory, env=env, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
@@ -195,7 +274,8 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(sha, manifest['commit']['sha'])
             self.assertEqual(f'https://github.com/{REPO}/releases/download/{tag}/build.apk', manifest['apk']['downloadUrl'])
             self.assertEqual(f'https://github.com/{REPO}/releases/download/{tag}/sdk.aar', manifest['sdk']['downloadUrl'])
-            self.assertEqual(assets[1]['digest'][7:], manifest['sdk']['sha256'])
+            self.assertEqual(digests[0], manifest['apk']['sha256'])
+            self.assertEqual(digests[1], manifest['sdk']['sha256'])
 
 
 if __name__ == '__main__':
