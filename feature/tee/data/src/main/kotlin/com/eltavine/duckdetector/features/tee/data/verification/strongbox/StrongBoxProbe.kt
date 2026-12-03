@@ -102,6 +102,7 @@ internal class StrongBoxBehaviorProbeSuite(
             hardFailures = hardFailures,
             warnings = warnings,
             chainValidation = chainValidation,
+            rawCertificates = attestation?.rawCertificates.orEmpty(),
             detail = buildString {
                 append("advertised=")
                 append(advertised)

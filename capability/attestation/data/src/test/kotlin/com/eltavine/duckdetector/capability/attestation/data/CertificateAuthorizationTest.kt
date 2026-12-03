@@ -18,8 +18,8 @@ class CertificateAuthorizationTest {
     @Test fun `unlimited delegation and absent KU are allowed and anchor pathLen is ignored`() {
         val ak = StubX509Certificate("CN=AK", "CN=Issuer", basicConstraintsValue = Int.MAX_VALUE)
         val issuer = StubX509Certificate("CN=Issuer", "CN=Root", basicConstraintsValue = Int.MAX_VALUE)
-        assertEquals(CertificateValidationStatus.VERIFIED,
-            inspectCertificateAuthorities(listOf(leaf, ak, issuer, root)).status)
+        assertEquals(true,
+            inspectCertificateAuthorities(listOf(leaf, ak, issuer, root)).verified)
     }
 
     @Test fun `valid signatures do not authorize a pathLen zero parent to delegate another CA`() {
@@ -28,8 +28,7 @@ class CertificateAuthorizationTest {
         val result = CertificateTrustAnalyzer(AttestationRootMatcher { it === root })
             .inspect(listOf(leaf, delegated, parent, root))
         assertTrue(result.chainSignatureValid)
-        assertEquals(CertificateValidationStatus.VERIFIED, result.signatureStatus)
-        assertEquals(CertificateValidationStatus.INVALID, result.authorization.status)
+        assertEquals(false, result.authorization.verified)
         assertEquals(CertificateAuthorityIssueKind.PATH_LENGTH_EXCEEDED, result.authorization.issues.single().kind)
         assertEquals(2, result.authorization.issues.single().certificateIndex)
     }
@@ -37,19 +36,19 @@ class CertificateAuthorizationTest {
     @Test fun `self issued intermediate does not consume path length but still needs authorization`() {
         val rollover = StubX509Certificate("CN=AK", "CN=AK", basicConstraintsValue = 0)
         val parent = StubX509Certificate("CN=AK", "CN=Root", basicConstraintsValue = 0)
-        assertEquals(CertificateValidationStatus.VERIFIED,
-            inspectCertificateAuthorities(listOf(leaf, rollover, parent, root)).status)
+        assertEquals(true,
+            inspectCertificateAuthorities(listOf(leaf, rollover, parent, root)).verified)
         val forbidden = StubX509Certificate("CN=AK", "CN=AK", basicConstraintsValue = 0,
             keyUsageValue = BooleanArray(9))
-        assertEquals(CertificateValidationStatus.INVALID,
-            inspectCertificateAuthorities(listOf(leaf, forbidden, parent, root)).status)
+        assertEquals(false,
+            inspectCertificateAuthorities(listOf(leaf, forbidden, parent, root)).verified)
     }
 
     @Test fun `path length one permits exactly one non self issued intermediate`() {
         val ak = StubX509Certificate("CN=AK", "CN=Issuer", basicConstraintsValue = 0)
         val issuer = StubX509Certificate("CN=Issuer", "CN=Root", basicConstraintsValue = 1)
-        assertEquals(CertificateValidationStatus.VERIFIED,
-            inspectCertificateAuthorities(listOf(leaf, ak, issuer, root)).status)
+        assertEquals(true,
+            inspectCertificateAuthorities(listOf(leaf, ak, issuer, root)).verified)
     }
 
     @Test fun `target CA and anchor permissions do not consume intermediate authorization budget`() {
@@ -58,15 +57,15 @@ class CertificateAuthorizationTest {
         val ak = StubX509Certificate("CN=AK", "CN=Root", basicConstraintsValue = 0, keyUsageValue = usage)
         val anchor = StubX509Certificate("CN=Root", "CN=Root", basicConstraintsValue = -1,
             extensions = mapOf("2.5.29.19" to byteArrayOf(4, 2, 48, 0)), keyUsageValue = BooleanArray(9))
-        assertEquals(CertificateValidationStatus.VERIFIED,
-            inspectCertificateAuthorities(listOf(target, ak, anchor)).status)
+        assertEquals(true,
+            inspectCertificateAuthorities(listOf(target, ak, anchor)).verified)
     }
 
     @Test fun `explicit non CA and present KU without certSign are rejected`() {
         val notCa = StubX509Certificate("CN=AK", "CN=Root",
             extensions = mapOf("2.5.29.19" to byteArrayOf(4, 2, 48, 0)), keyUsageValue = booleanArrayOf(true))
         val result = inspectCertificateAuthorities(listOf(leaf, notCa, root))
-        assertEquals(CertificateValidationStatus.INVALID, result.status)
+        assertEquals(false, result.verified)
         assertEquals(setOf(CertificateAuthorityIssueKind.NOT_CA, CertificateAuthorityIssueKind.CERT_SIGN_FORBIDDEN),
             result.issues.map { it.kind }.toSet())
     }
@@ -76,25 +75,44 @@ class CertificateAuthorizationTest {
             StubX509Certificate("CN=AK", "CN=Root"),
             StubX509Certificate("CN=AK", "CN=Root", constraintError = CertificateParsingException("malformed")),
         )) {
-            assertEquals(CertificateValidationStatus.INCONCLUSIVE,
-                inspectCertificateAuthorities(listOf(leaf, ak, root)).status)
+            assertEquals(false,
+                inspectCertificateAuthorities(listOf(leaf, ak, root)).verified)
         }
-        assertEquals(CertificateValidationStatus.INCONCLUSIVE, inspectCertificateAuthorities(emptyList()).status)
+        assertEquals(false, inspectCertificateAuthorities(emptyList()).verified)
     }
 
-    @Test fun `unsupported signature verification is distinct from a rejected signature`() {
-        for ((failure, expected) in listOf(
-            NoSuchAlgorithmException("unavailable") to CertificateValidationStatus.INCONCLUSIVE,
-            NoSuchProviderException("unavailable") to CertificateValidationStatus.INCONCLUSIVE,
-            CertificateException("encoding unavailable") to CertificateValidationStatus.INCONCLUSIVE,
-            InvalidKeyException("incorrect key") to CertificateValidationStatus.INVALID,
-            SignatureException("bad signature") to CertificateValidationStatus.INVALID,
+    @Test fun `unavailable and rejected signatures are invalid`() {
+        for (failure in listOf(
+            NoSuchAlgorithmException("unavailable"),
+            NoSuchProviderException("unavailable"),
+            CertificateException("encoding unavailable"),
+            InvalidKeyException("incorrect key"),
+            SignatureException("bad signature"),
         )) {
             val ak = StubX509Certificate("CN=AK", "CN=Root", basicConstraintsValue = 0, verifyError = failure)
             val result = CertificateTrustAnalyzer(AttestationRootMatcher { it === root })
                 .inspect(listOf(leaf, ak, root))
-            assertEquals(expected, result.signatureStatus)
             assertFalse(result.chainSignatureValid)
+        }
+    }
+
+    @Test fun `an unavailable leaf never skips an invalid intermediate or the root signature`() {
+        val unavailable = StubX509Certificate("CN=Target", "CN=AK", verifyError = NoSuchAlgorithmException("unsupported"))
+        val invalid = StubX509Certificate("CN=AK", "CN=Root", basicConstraintsValue = 0,
+            verifyError = SignatureException("invalid intermediate"))
+        val result = CertificateTrustAnalyzer(AttestationRootMatcher { it === root })
+            .inspect(listOf(unavailable, invalid, root))
+        assertFalse(result.chainSignatureValid)
+        assertEquals(listOf(1, 1, 1), listOf(unavailable.verificationCalls, invalid.verificationCalls, root.verificationCalls))
+    }
+
+    @Test fun `missing or explicitly false CA constraints do not invent a path length violation`() {
+        val issuer = StubX509Certificate("CN=Issuer", "CN=Root", basicConstraintsValue = 0)
+        for (extensions in listOf(emptyMap(), mapOf("2.5.29.19" to byteArrayOf(4, 2, 48, 0)))) {
+            val ak = StubX509Certificate("CN=AK", "CN=Issuer", extensions = extensions)
+            val result = inspectCertificateAuthorities(listOf(leaf, ak, issuer, root))
+            assertFalse(result.verified)
+            assertTrue(result.issues.none { it.kind == CertificateAuthorityIssueKind.PATH_LENGTH_EXCEEDED })
         }
     }
 }

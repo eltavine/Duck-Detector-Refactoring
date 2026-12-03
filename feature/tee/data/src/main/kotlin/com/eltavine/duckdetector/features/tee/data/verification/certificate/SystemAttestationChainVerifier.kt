@@ -4,15 +4,14 @@ import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.CertificateAuthorityIssueKind
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
-import com.eltavine.duckdetector.core.evidence.FailureName
+import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import java.security.MessageDigest
 
-/** Issuance authorization only; certificate validity and revocation are evaluated independently. */
+/** Complete local chain validation; known revocations are additionally enforced by the report. */
 data class SystemAttestationChainResult(
     val trust: CertificateTrustResult = CertificateTrustResult(),
     val structure: ChainStructureResult = ChainStructureResult(detail = "Chain structure was unavailable."),
-    val status: CertificateValidationStatus = CertificateValidationStatus.INCONCLUSIVE,
+    val verified: Boolean = false,
     val issues: List<String> = emptyList(),
     val detail: String = "System attestation issuance roles were not evaluated.",
     val issuerKind: AttestationIssuerKind? = null,
@@ -33,14 +32,10 @@ internal class SystemAttestationChainVerifier(
             trust = trustAnalyzer.inspect(chain)
             structure = structureAnalyzer.inspect(chain)
             val issues = mutableListOf<String>()
-            if (trust.signatureStatus == CertificateValidationStatus.INVALID) issues += "Certificate signatures did not verify locally."
+            if (!trust.chainSignatureValid) issues += "Certificate signatures could not be verified locally."
             issues += trust.issuerMismatches
             if (issues.isNotEmpty()) return SystemAttestationChainResult(trust, structure,
-                CertificateValidationStatus.INVALID, issues, issues.joinToString(" "))
-            if (trust.signatureStatus == CertificateValidationStatus.INCONCLUSIVE) {
-                return SystemAttestationChainResult(trust, structure,
-                    detail = "Certificate signature verification was unavailable or incomplete.")
-            }
+                false, issues, issues.joinToString(" "))
             if (chain.size < 3 || !trust.googleRootMatched) return SystemAttestationChainResult(trust, structure,
                 detail = "No authenticated, supported Google issuance prefix was available.")
 
@@ -58,6 +53,7 @@ internal class SystemAttestationChainVerifier(
             if (chain.size != expectedLength) {
                 issues += "The authenticated ${profile.kind} issuance profile expected AK-to-target signing without extra intermediate CAs."
             }
+            issues += trust.enforcedValidityIssues.map { it.summary }
             // Android guidance trusts the root-side first .17; a fresh default request must bind it
             // to its target, not to a newly attested signer further up the chain.
             if (structure.trustedAttestationIndex != 0) {
@@ -78,32 +74,23 @@ internal class SystemAttestationChainVerifier(
                         issue.kind == CertificateAuthorityIssueKind.CERT_SIGN_FORBIDDEN)
             }
             issues += authorityIssues.map { it.summary }
-            val status = when {
-                issues.isNotEmpty() -> CertificateValidationStatus.INVALID
-                snapshot.errorMessage != null ||
-                    trust.authorization.status == CertificateValidationStatus.INCONCLUSIVE ||
-                    trust.authorization.unavailableReasons.isNotEmpty() -> CertificateValidationStatus.INCONCLUSIVE
-                else -> CertificateValidationStatus.VERIFIED
-            }
+            snapshot.errorMessage?.let { issues += "Target attestation could not be evaluated: $it" }
+            issues += trust.authorization.unavailableReasons
+            if (!trust.authorization.verified && trust.authorization.issues.isEmpty() &&
+                trust.authorization.unavailableReasons.isEmpty()) issues += trust.authorization.detail
             return SystemAttestationChainResult(
                 trust = trust,
                 structure = structure,
-                status = status,
+                verified = issues.isEmpty(),
                 issues = issues,
-                detail = when (status) {
-                    CertificateValidationStatus.INVALID -> issues.joinToString(" ")
-                    CertificateValidationStatus.INCONCLUSIVE -> snapshot.errorMessage?.let {
-                        "Target attestation could not be evaluated: $it"
-                    } ?: trust.authorization.detail
-                    CertificateValidationStatus.VERIFIED ->
+                detail = if (issues.isNotEmpty()) issues.joinToString(" ") else
                         "Authenticated ${profile.kind} issuance authorization was verified." +
-                            if (compatibleIssues.isNotEmpty()) " Historical factory AK constraint encoding was accepted for direct target signing." else ""
-                },
+                            if (compatibleIssues.isNotEmpty()) " Historical factory AK constraint encoding was accepted for direct target signing." else "",
                 issuerKind = issuerKind,
             )
         } catch (failure: Exception) {
             return SystemAttestationChainResult(trust, structure,
-                detail = "System attestation chain validation was unavailable: ${FailureName.of(failure)}.",
+                detail = "System attestation chain validation was unavailable: ${PlatformFailureName.of(failure)}.",
                 issuerKind = issuerKind)
         }
     }

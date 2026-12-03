@@ -58,11 +58,13 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
         )
     )
     certificatePaths(artifacts).forEach { (label, result) ->
-        add(fact("$label issuance authorization", result.detail, when (result.status) {
-            com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.VERIFIED -> TeeSignalLevel.PASS
-            com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.INVALID -> TeeSignalLevel.FAIL
-            com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.INCONCLUSIVE -> TeeSignalLevel.INFO
-        }))
+        val revoked = (if (label == "Main") artifacts.mainCrl else artifacts.strongBox.crl)?.hasHardRevocation == true
+        val verified = result.verified && !hasLocalTrustReviewSignals(result.trust) &&
+            !revoked && (label != "Main" || mainCertificatePathVerified(artifacts))
+        val detail = if (revoked) {
+            "The certificate chain was rejected by known revocation data."
+        } else result.detail
+        add(fact("$label certificate chain", detail, if (verified) TeeSignalLevel.PASS else TeeSignalLevel.FAIL))
     }
     add(
         fact(

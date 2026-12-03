@@ -18,7 +18,6 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssue
 import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssueKind
 import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityPolicyStatus
@@ -47,12 +46,12 @@ class TeeReportReducerBootTest {
         val snapshot = base.snapshot.copy(rootOfTrust = base.snapshot.rootOfTrust!!.copy(verifiedBootHashHex = hash))
         val trust = base.trust
         val crl = base.crl
-        assertEquals(hash, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, 34, CertificateValidationStatus.VERIFIED))
-        for (status in listOf(CertificateValidationStatus.INVALID, CertificateValidationStatus.INCONCLUSIVE)) {
-            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, 34, status))
+        assertEquals(hash, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, 34, true))
+        for (verified in listOf(false)) {
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, 34, verified))
         }
         for (api in listOf(null, 29, 33)) {
-            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, api, CertificateValidationStatus.VERIFIED))
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust, crl, api, true))
         }
         for (invalid in listOf(
             snapshot.copy(challengeVerified = false),
@@ -61,7 +60,7 @@ class TeeReportReducerBootTest {
             snapshot.copy(rootOfTrust = snapshot.rootOfTrust!!.copy(verifiedBootHashHex = "0".repeat(64))),
             snapshot.copy(rootOfTrust = snapshot.rootOfTrust!!.copy(verifiedBootHashHex = "ab".repeat(64))),
         )) {
-            assertEquals(null, IsolatedVbmetaObservation.trustedReference(invalid, trust, crl, 34, CertificateValidationStatus.VERIFIED))
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(invalid, trust, crl, 34, true))
         }
         val expired = CertificateValidityIssue(0, CertificateValidityIssueKind.EXPIRED,
             CertificateValidityPolicyStatus.ENFORCED, "Expired", "expired")
@@ -71,10 +70,10 @@ class TeeReportReducerBootTest {
             trust.copy(issuerMismatches = listOf("mismatch")),
             trust.copy(validityIssues = listOf(expired)),
         )) {
-            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, invalidTrust, crl, 34, CertificateValidationStatus.VERIFIED))
+            assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, invalidTrust, crl, 34, true))
         }
         assertEquals(null, IsolatedVbmetaObservation.trustedReference(snapshot, trust,
-            crl.copy(revokedCertificates = listOf(RevokedCertificate("01", "revoked"))), 34, CertificateValidationStatus.VERIFIED))
+            crl.copy(revokedCertificates = listOf(RevokedCertificate("01", "revoked"))), 34, true))
     }
 
     @Test

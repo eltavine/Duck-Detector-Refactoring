@@ -3,12 +3,6 @@ package com.eltavine.duckdetector.capability.attestation.data
 import com.eltavine.duckdetector.core.evidence.FailureName
 import java.security.cert.X509Certificate
 
-public enum class CertificateValidationStatus {
-    VERIFIED,
-    INVALID,
-    INCONCLUSIVE,
-}
-
 public enum class CertificateAuthorityIssueKind {
     NOT_CA,
     CERT_SIGN_FORBIDDEN,
@@ -23,7 +17,7 @@ public data class CertificateAuthorityIssue(
 
 /** Raw RFC 5280 diagnostics; Android system-request issuance policy is evaluated separately. */
 public data class CertificateAuthorizationResult(
-    val status: CertificateValidationStatus = CertificateValidationStatus.INCONCLUSIVE,
+    val verified: Boolean = false,
     val issues: List<CertificateAuthorityIssue> = emptyList(),
     val detail: String = "CA authorization was not evaluated.",
     val unavailableReasons: List<String> = emptyList(),
@@ -41,7 +35,6 @@ internal fun inspectCertificateAuthorities(chain: List<X509Certificate>): Certif
             val pathLength = issuer.basicConstraints
             if (pathLength < 0) {
                 if (issuer.getExtensionValue("2.5.29.19") == null) {
-                    // Older Android chains need profile-specific evidence before rejecting missing BC.
                     unavailable += "Certificate ${index + 1} had no BasicConstraints extension."
                 } else {
                     issues += CertificateAuthorityIssue(index, CertificateAuthorityIssueKind.NOT_CA,
@@ -58,17 +51,13 @@ internal fun inspectCertificateAuthorities(chain: List<X509Certificate>): Certif
                 issues += CertificateAuthorityIssue(index, CertificateAuthorityIssueKind.CERT_SIGN_FORBIDDEN,
                     "Certificate ${index + 1} key usage prohibited certificate signing.")
             }
-            if (issuer.subjectX500Principal != issuer.issuerX500Principal) nonSelfIssuedCaBelow++
+            if (pathLength >= 0 && issuer.subjectX500Principal != issuer.issuerX500Principal) nonSelfIssuedCaBelow++
         } catch (failure: Exception) {
             unavailable += "Certificate ${index + 1} CA constraints were unavailable: ${FailureName.of(failure)}."
         }
     }
     return CertificateAuthorizationResult(
-        status = when {
-            issues.isNotEmpty() -> CertificateValidationStatus.INVALID
-            unavailable.isNotEmpty() -> CertificateValidationStatus.INCONCLUSIVE
-            else -> CertificateValidationStatus.VERIFIED
-        },
+        verified = issues.isEmpty() && unavailable.isEmpty(),
         issues = issues,
         detail = (issues.map { it.summary } + unavailable).joinToString(" ")
             .ifEmpty { "Intermediate CA authorization constraints were satisfied." },

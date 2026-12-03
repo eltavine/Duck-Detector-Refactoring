@@ -17,12 +17,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.rkp
 
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.AttestationIssuerKind
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.features.tee.domain.TeeRkpState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureResult
+import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
 import java.security.cert.X509Certificate
 
 class RkpExtensionAnalyzer {
@@ -30,6 +30,7 @@ class RkpExtensionAnalyzer {
     fun analyze(
         chain: List<X509Certificate>,
         validation: SystemAttestationChainResult,
+        crl: CrlStatusResult,
     ): TeeRkpState {
         val structure = validation.structure
         val trust = validation.trust
@@ -67,13 +68,13 @@ class RkpExtensionAnalyzer {
             )
         }
         // A pinned root alone does not authenticate the intermediate carrying this extension.
-        if (trust.signatureStatus == CertificateValidationStatus.INVALID) {
+        if (!trust.chainSignatureValid) {
             return TeeRkpState(
                 attestationExtensionCount = extensionCount,
                 consistencyIssue = "Provisioning info was not authenticated because local chain signatures failed.",
             )
         }
-        if (validation.status != CertificateValidationStatus.VERIFIED || !trust.chainSignatureValid) {
+        if (!validation.verified) {
             return TeeRkpState(
                 provisioned = rkpIssuerAuthenticated,
                 attestationExtensionCount = extensionCount,
@@ -84,6 +85,13 @@ class RkpExtensionAnalyzer {
             return TeeRkpState(
                 attestationExtensionCount = extensionCount,
                 provisioningInfoIssue = "Provisioning information was present without an authenticated RKP issuance profile.",
+            )
+        }
+        if (crl.revokedCertificates.isNotEmpty()) {
+            return TeeRkpState(
+                provisioned = rkpIssuerAuthenticated,
+                attestationExtensionCount = extensionCount,
+                provisioningInfoIssue = "Provisioning information was not authenticated because this chain matched known revocation data.",
             )
         }
         val raw = chain[provisioningIndex].getExtensionValue(PROVISIONING_INFO_OID)

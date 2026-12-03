@@ -112,4 +112,5 @@ data class TeeScanArtifacts(
     val bootConsistency: BootConsistencyResult,
     val isolatedVbmeta: IsolatedVbmetaObservation = IsolatedVbmetaObservation(),
     val chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(),
+    val mainCrl: CrlStatusResult = crl,
 )

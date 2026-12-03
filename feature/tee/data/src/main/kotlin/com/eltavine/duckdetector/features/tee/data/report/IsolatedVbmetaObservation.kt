@@ -20,7 +20,6 @@ package com.eltavine.duckdetector.features.tee.data.report
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedVbmetaRead
 import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
 
@@ -39,10 +38,10 @@ data class IsolatedVbmetaObservation(
             trust: CertificateTrustResult,
             crl: CrlStatusResult,
             firstApiLevel: Int?,
-            chainValidationStatus: CertificateValidationStatus,
+            chainVerified: Boolean,
         ): String? {
             if (firstApiLevel == null || firstApiLevel < 34 ||
-                chainValidationStatus != CertificateValidationStatus.VERIFIED ||
+                !chainVerified ||
                 !trust.googleRootMatched || !trust.chainSignatureValid ||
                 trust.issuerMismatches.isNotEmpty() || trust.enforcedValidityIssues.isNotEmpty() ||
                 crl.revokedCertificates.isNotEmpty() || !snapshot.challengeVerified ||

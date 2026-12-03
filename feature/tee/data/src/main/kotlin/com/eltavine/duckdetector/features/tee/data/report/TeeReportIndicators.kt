@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeePatchState
@@ -37,7 +36,6 @@ internal fun determineVerdict(
         tier == TeeTier.SOFTWARE -> TeeVerdict.BROKEN
         tier == TeeTier.UNKNOWN && artifacts.snapshot.rawCertificates.isEmpty() -> TeeVerdict.BROKEN
         policySoftIndicators.isNotEmpty() -> TeeVerdict.SUSPICIOUS
-        certificatePathStatus(artifacts) == CertificateValidationStatus.INCONCLUSIVE -> TeeVerdict.INCONCLUSIVE
         tier == TeeTier.TEE || tier == TeeTier.STRONGBOX -> TeeVerdict.CONSISTENT
         else -> TeeVerdict.INCONCLUSIVE
     }
@@ -48,12 +46,12 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
         val challengeMismatch = artifacts.snapshot.errorMessage == null &&
             artifacts.snapshot.trustedAttestationIndex != null && !artifacts.snapshot.challengeVerified
         certificatePaths(artifacts).forEach { (label, result) ->
-            val alreadyReported = label == "Main" && (hasFailedChainSignatures(artifacts) || challengeMismatch)
-            if (result.status == CertificateValidationStatus.INVALID && !alreadyReported) {
-                add(fact("$label certificate path", result.detail, TeeSignalLevel.FAIL))
+            val alreadyReported = label == "Main" && (!artifacts.trust.chainSignatureValid || challengeMismatch)
+            if (!result.verified && !alreadyReported) {
+                add(fact("$label certificate path", "$label certificate path: ${result.detail}", TeeSignalLevel.FAIL))
             }
         }
-        if (hasFailedChainSignatures(artifacts)) {
+        if (!artifacts.trust.chainSignatureValid) {
             add(
                 fact(
                     "Chain signature",
@@ -131,20 +129,22 @@ internal fun collectPolicySoftIndicators(
             add(fact("Collector", message, TeeSignalLevel.WARN))
         }
         artifacts.trust.issuerMismatches.filter {
-            artifacts.chainValidation.status != CertificateValidationStatus.INVALID
+            artifacts.chainValidation.verified
         }.forEach { mismatch ->
             add(fact("Issuer path", mismatch, TeeSignalLevel.WARN))
         }
-        artifacts.trust.enforcedValidityIssues.forEach { issue ->
+        artifacts.trust.enforcedValidityIssues.filter { artifacts.chainValidation.verified }.forEach { issue ->
             add(fact("Certificate validity", issue.summary, TeeSignalLevel.WARN))
         }
         if (artifacts.strongBox.requested) {
-            artifacts.strongBox.chainValidation.trust.enforcedValidityIssues.forEach { issue ->
+            artifacts.strongBox.chainValidation.trust.enforcedValidityIssues.filter {
+                artifacts.strongBox.chainValidation.verified
+            }.forEach { issue ->
                 add(fact("StrongBox certificate validity", issue.summary, TeeSignalLevel.WARN))
             }
         }
         if (artifacts.chainStructure.provisioningConsistencyIssue &&
-            artifacts.chainValidation.status == CertificateValidationStatus.VERIFIED) {
+            artifacts.chainValidation.verified) {
             add(
                 fact(
                     "Provisioning layout",
@@ -163,7 +163,7 @@ internal fun collectPolicySoftIndicators(
             )
         }
         artifacts.rkp.consistencyIssue?.takeIf {
-            artifacts.chainValidation.status == CertificateValidationStatus.VERIFIED
+            artifacts.chainValidation.verified
         }?.let { issue ->
             add(fact("RKP consistency", issue, TeeSignalLevel.WARN))
         }

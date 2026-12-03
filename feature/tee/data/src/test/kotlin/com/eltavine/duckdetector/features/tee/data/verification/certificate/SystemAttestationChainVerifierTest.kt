@@ -3,8 +3,10 @@ package com.eltavine.duckdetector.features.tee.data.verification.certificate
 import com.eltavine.duckdetector.capability.attestation.data.AttestationExtensionParser
 import com.eltavine.duckdetector.capability.attestation.data.AttestationRootMatcher
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpExtensionAnalyzer
+import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
+import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
+import com.eltavine.duckdetector.features.tee.domain.TeeNetworkState
 import java.math.BigInteger
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -42,25 +44,25 @@ import org.junit.Test
 class SystemAttestationChainVerifierTest {
     @Test
     fun `official factory and both RKP roots satisfy issuance authorization`() {
-        // Public fixtures from android/keyattestation d23d7f5; validity and CRL are separate policies.
+        // Public fixtures from android/keyattestation d23d7f5, observed within their validity window.
         val roots = setOf(
             "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
             "3ee44512a1af2beb39c889490c60ea3f82e43f5d5a5532f5ab9419f676cd07ec",
         )
-        val verifier = SystemAttestationChainVerifier(CertificateTrustAnalyzer(AttestationRootMatcher {
-            it.publicKey.encoded.sha256() in roots
-        }))
         for (name in listOf("factory-strongbox.pem", "factory-sony.pem", "rkp-legacy-root.pem", "rkp-2026-root.pem")) {
             val chain = loadChain(name)
+            val verifier = SystemAttestationChainVerifier(CertificateTrustAnalyzer(AttestationRootMatcher {
+                it.publicKey.encoded.sha256() in roots
+            }, nowProvider = { Date(chain.maxOf { it.notBefore.time } + 1) }))
             val extension = ASN1OctetString.getInstance(chain.first().getExtensionValue(ATTESTATION_OID)).octets
             val nonce = ASN1OctetString.getInstance(ASN1Sequence.getInstance(extension).getObjectAt(4)).octets
             val result = verifier.inspect(AttestationExtensionParser().parse(chain, nonce))
-            assertEquals("$name: ${result.detail}", CertificateValidationStatus.VERIFIED, result.status)
+            assertEquals("$name: ${result.detail}", true, result.verified)
             assertTrue(result.trust.chainSignatureValid)
             assertTrue(result.trust.googleRootMatched)
             assertEquals(if (name.startsWith("rkp")) AttestationIssuerKind.RKP else AttestationIssuerKind.FACTORY, result.issuerKind)
             if (result.issuerKind == AttestationIssuerKind.RKP) {
-                val rkp = RkpExtensionAnalyzer().analyze(chain, result)
+                val rkp = RkpExtensionAnalyzer().analyze(chain, result, cleanCrl)
                 assertTrue("$name: ${rkp.provisioningInfoIssue}", rkp.serverSigned)
                 assertTrue(rkp.provisioned)
             }
@@ -78,10 +80,10 @@ class SystemAttestationChainVerifierTest {
                 ) + fixture.chain.drop(1)
                 val result = fixture.inspect(chain)
                 assertTrue(result.trust.chainSignatureValid)
-                assertEquals(CertificateValidationStatus.VERIFIED, result.trust.authorization.status)
+                assertEquals(true, result.trust.authorization.verified)
                 assertEquals(kind, result.issuerKind)
-                assertEquals(CertificateValidationStatus.INVALID, result.status)
-                assertFalse(RkpExtensionAnalyzer().analyze(chain, result).serverSigned)
+                assertEquals(false, result.verified)
+                assertFalse(RkpExtensionAnalyzer().analyze(chain, result, cleanCrl).serverSigned)
             }
         }
     }
@@ -93,41 +95,41 @@ class SystemAttestationChainVerifierTest {
         val result = fixture.inspect(chain)
         assertTrue(result.trust.chainSignatureValid)
         assertEquals(1, result.structure.trustedAttestationIndex)
-        assertEquals(CertificateValidationStatus.INVALID, result.status)
+        assertEquals(false, result.verified)
     }
 
     @Test
     fun `missing target attestation and mismatched challenge cannot become verified`() {
         val fixture = SignedChain()
         val noAttestation = listOf(certificate(fixture.target, fixture.ak)) + fixture.chain.drop(1)
-        assertEquals(CertificateValidationStatus.INVALID, fixture.inspect(noAttestation).status)
-        assertEquals(CertificateValidationStatus.INVALID, fixture.inspect(nonce = byteArrayOf(99)).status)
+        assertEquals(false, fixture.inspect(noAttestation).verified)
+        assertEquals(false, fixture.inspect(nonce = byteArrayOf(99)).verified)
     }
 
     @Test
     fun `factory compatibility authorizes direct target signing but never another intermediate`() {
-        val fixture = SignedChain(akCa = false, akUsage = KeyUsage.digitalSignature)
+        val fixture = SignedChain(akCa = false, akUsage = KeyUsage.digitalSignature, issuerPathLength = 0)
         val normal = fixture.inspect()
-        assertEquals(CertificateValidationStatus.INVALID, normal.trust.authorization.status)
-        assertEquals(CertificateValidationStatus.VERIFIED, normal.status)
+        assertEquals(false, normal.trust.authorization.verified)
+        assertEquals(true, normal.verified)
         val injected = SigningKey("CN=Injected CA")
         val attack = listOf(
             certificate(fixture.target, injected, attestation = true),
             certificate(injected, fixture.ak),
         ) + fixture.chain.drop(1)
-        assertEquals(CertificateValidationStatus.INVALID, fixture.inspect(attack).status)
-        assertEquals(CertificateValidationStatus.INVALID,
-            SignedChain(AttestationIssuerKind.RKP, akCa = false, akUsage = KeyUsage.digitalSignature).inspect().status)
+        assertEquals(false, fixture.inspect(attack).verified)
+        assertEquals(false,
+            SignedChain(AttestationIssuerKind.RKP, akCa = false, akUsage = KeyUsage.digitalSignature).inspect().verified)
     }
 
     @Test
-    fun `missing constraints remain inconclusive and explicit upstream path limits remain invalid`() {
-        assertEquals(CertificateValidationStatus.INCONCLUSIVE, SignedChain(akCa = null).inspect().status)
-        assertEquals(CertificateValidationStatus.INCONCLUSIVE,
-            SignedChain(akCa = false, akUsage = KeyUsage.digitalSignature, issuerCa = null).inspect().status)
+    fun `missing constraints and explicit upstream path violations remain invalid`() {
+        assertEquals(false, SignedChain(akCa = null).inspect().verified)
+        assertEquals(false,
+            SignedChain(akCa = false, akUsage = KeyUsage.digitalSignature, issuerCa = null).inspect().verified)
         val result = SignedChain(issuerPathLength = 0).inspect()
         assertTrue(result.trust.chainSignatureValid)
-        assertEquals(CertificateValidationStatus.INVALID, result.status)
+        assertEquals(false, result.verified)
     }
 
     @Test
@@ -136,8 +138,18 @@ class SystemAttestationChainVerifierTest {
         val verifier = SystemAttestationChainVerifier(fixture.trustAnalyzer, profiles = emptyList())
         val result = verifier.inspect(AttestationExtensionParser().parse(fixture.chain, NONCE))
         assertTrue(result.trust.chainSignatureValid)
-        assertEquals(CertificateValidationStatus.INCONCLUSIVE, result.status)
+        assertEquals(false, result.verified)
         assertNull(result.issuerKind)
+    }
+
+    @Test
+    fun `expired and not yet valid chains cannot become verified`() {
+        for (time in listOf(Date(-1), Date(4_102_444_800_001L))) {
+            val result = SignedChain(now = time).inspect()
+            assertTrue(result.trust.chainSignatureValid)
+            assertFalse(result.verified)
+            assertTrue(result.trust.enforcedValidityIssues.isNotEmpty())
+        }
     }
 }
 
@@ -148,6 +160,7 @@ internal fun loadChain(name: String): List<X509Certificate> =
 
 private const val ATTESTATION_OID = "1.3.6.1.4.1.11129.2.1.17"
 private val NONCE = ByteArray(32) { it.toByte() }
+private val cleanCrl = CrlStatusResult(TeeNetworkState(mode = TeeNetworkMode.INACTIVE, summary = "fixture"))
 
 private class SigningKey(val name: String) {
     val keys: KeyPair = KeyPairGenerator.getInstance("EC").apply {
@@ -161,6 +174,7 @@ private class SignedChain(
     akUsage: Int? = KeyUsage.keyCertSign,
     issuerPathLength: Int? = null,
     issuerCa: Boolean? = true,
+    now: Date = Date(),
 ) {
     private val root = SigningKey("CN=Root")
     val issuer = SigningKey("CN=Issuer")
@@ -178,7 +192,7 @@ private class SignedChain(
     // Synthetic trust anchors and issuer profiles are confined to this verifier instance.
     val trustAnalyzer = CertificateTrustAnalyzer(AttestationRootMatcher {
         it.publicKey.encoded.contentEquals(root.keys.public.encoded)
-    })
+    }, nowProvider = { now })
     private val verifier = SystemAttestationChainVerifier(trustAnalyzer, profiles = listOf(
         AttestationIssuerProfile(root.keys.public.encoded.sha256(), issuer.keys.public.encoded.sha256(), kind),
     ))

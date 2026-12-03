@@ -33,7 +33,7 @@ internal object AttestationIssuerProfiles {
     )
 
     // shortcut: issuance roles cover these evidenced prefixes; add authenticated profiles and
-    // normal-chain fixtures when another issuer is supported, otherwise keep INCONCLUSIVE.
+    // normal-chain fixtures when another issuer is supported; unrecognized chains are not verified.
     val known: List<AttestationIssuerProfile> = factoryIssuers.map {
         AttestationIssuerProfile("feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae", it, AttestationIssuerKind.FACTORY)
     } + rkpIssuers.map {

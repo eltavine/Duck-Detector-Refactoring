@@ -55,7 +55,6 @@ class TeeReportReducer(
         val normalizedTrustRoot = normalizeTrustRoot(artifacts.trust.trustRoot)
         val nativeProbesAvailable = artifacts.native.collection.isTrustworthy
         val keystoreCoverageLimited =
-                certificatePathStatus(artifacts) == com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus.INCONCLUSIVE ||
                 artifacts.isolatedVbmeta.state == IsolatedVbmetaState.UNAVAILABLE ||
                 artifacts.soter.coverageLimited ||
                 (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled) ||

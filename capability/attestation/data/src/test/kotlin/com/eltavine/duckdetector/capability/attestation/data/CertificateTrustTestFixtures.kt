@@ -71,6 +71,8 @@ internal class StubX509Certificate(
     )
 
     private val subjectPrincipal = subject
+    var verificationCalls: Int = 0
+        private set
     private val issuerPrincipal = issuer
     private val key = object : PublicKey {
         override fun getAlgorithm(): String = "RSA"
@@ -87,11 +89,12 @@ internal class StubX509Certificate(
     }
 
     override fun verify(key: PublicKey?) {
+        verificationCalls++
         verifyError?.let { throw it }
     }
 
     override fun verify(key: PublicKey?, sigProvider: String?) {
-        verifyError?.let { throw it }
+        verify(key)
     }
 
     override fun getExtensionValue(oid: String?): ByteArray? = extensions[oid]

@@ -18,7 +18,6 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.data.verification.crl.RevokedCertificate
@@ -57,10 +56,10 @@ class TeeReportReducerTrustTest {
             ),
         )
 
-        assertEquals(TeeVerdict.INCONCLUSIVE, report.verdict)
+        assertEquals(TeeVerdict.TAMPERED, report.verdict)
         assertEquals(TeeTier.STRONGBOX, report.tier)
         assertEquals(0, report.supplementaryIndicatorCount)
-        assertEquals(0, report.tamperScore)
+        assertEquals(28, report.tamperScore)
         assertTrue(report.summary.startsWith("StrongBox certificate path:"))
         assertTrue(report.sections.single { it.title == "Checks" }.items.any {
             it.title == "StrongBox" &&
@@ -228,7 +227,6 @@ class TeeReportReducerTrustTest {
                     chainLength = 3,
                     chainSignatureValid = false,
                     googleRootMatched = true,
-                    signatureStatus = CertificateValidationStatus.INVALID,
                 ),
                 rkp = TeeRkpState(
                     provisioned = true,
@@ -349,14 +347,13 @@ class TeeReportReducerTrustTest {
     }
 
     @Test
-    fun `only invalid issuance raises a policy failure`() {
+    fun `unverifiable chains raise a policy failure`() {
         val base = baseArtifacts()
-        for ((status, verdict, score) in listOf(
-            Triple(CertificateValidationStatus.VERIFIED, TeeVerdict.CONSISTENT, 0),
-            Triple(CertificateValidationStatus.INVALID, TeeVerdict.TAMPERED, 28),
-            Triple(CertificateValidationStatus.INCONCLUSIVE, TeeVerdict.INCONCLUSIVE, 0),
+        for ((verified, verdict, score) in listOf(
+            Triple(true, TeeVerdict.CONSISTENT, 0),
+            Triple(false, TeeVerdict.TAMPERED, 28),
         )) {
-            val report = reducer.reduce(base.copy(chainValidation = base.chainValidation.copy(status = status)))
+            val report = reducer.reduce(base.copy(chainValidation = base.chainValidation.copy(verified = verified)))
             assertEquals(verdict, report.verdict)
             assertEquals(score, report.tamperScore)
         }

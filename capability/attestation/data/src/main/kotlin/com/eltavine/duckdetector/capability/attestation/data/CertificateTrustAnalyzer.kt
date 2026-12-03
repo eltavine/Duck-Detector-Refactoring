@@ -19,8 +19,6 @@ package com.eltavine.duckdetector.capability.attestation.data
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.core.evidence.FailureName
-import java.security.InvalidKeyException
-import java.security.SignatureException
 import java.security.cert.CertificateExpiredException
 import java.security.cert.CertificateNotYetValidException
 import java.security.cert.X509Certificate
@@ -41,8 +39,7 @@ public class CertificateTrustAnalyzer(
             return CertificateTrustResult()
         }
         val root = chain.last()
-        val signatureStatus = verifyChainSignatures(chain)
-        val chainSignatureValid = signatureStatus == CertificateValidationStatus.VERIFIED
+        val chainSignatureValid = verifyChainSignatures(chain)
         val rootFingerprint = root.publicKey.encoded.sha256()
         val googleRootMatched = googleRoots.matches(root)
         val issuerMismatches = chain.zipWithNext().mapIndexedNotNull { index, (current, next) ->
@@ -89,7 +86,6 @@ public class CertificateTrustAnalyzer(
             legacyFactoryChain = legacyFactoryChain,
             rkpIndicatorsPresent = rkpIndicatorsPresent,
             authorization = inspectCertificateAuthorities(chain),
-            signatureStatus = signatureStatus,
         )
     }
 
@@ -133,18 +129,15 @@ public class CertificateTrustAnalyzer(
         )
     }
 
-    private fun verifyChainSignatures(chain: List<X509Certificate>): CertificateValidationStatus {
-        val failure = runCatching {
-            chain.zipWithNext().forEach { (cert, issuer) ->
-                cert.verify(issuer.publicKey)
+    private fun verifyChainSignatures(chain: List<X509Certificate>): Boolean {
+        var verified = true
+        chain.forEachIndexed { index, certificate ->
+            // Check every link, including the anchor, even after an unavailable or invalid one.
+            if (runCatching { certificate.verify(chain.getOrElse(index + 1) { certificate }.publicKey) }.isFailure) {
+                verified = false
             }
-            chain.last().verify(chain.last().publicKey)
-        }.exceptionOrNull()
-        return when (failure) {
-            null -> CertificateValidationStatus.VERIFIED
-            is InvalidKeyException, is SignatureException -> CertificateValidationStatus.INVALID
-            else -> CertificateValidationStatus.INCONCLUSIVE
         }
+        return verified
     }
 
     private fun hasRkpIndicators(chain: List<X509Certificate>): Boolean {
@@ -251,9 +244,6 @@ public data class CertificateTrustResult(
     val legacyFactoryChain: Boolean = false,
     val rkpIndicatorsPresent: Boolean = false,
     val authorization: CertificateAuthorizationResult = CertificateAuthorizationResult(),
-    val signatureStatus: CertificateValidationStatus = if (chainSignatureValid) {
-        CertificateValidationStatus.VERIFIED
-    } else CertificateValidationStatus.INCONCLUSIVE,
 ) {
     public val enforcedValidityIssues: List<CertificateValidityIssue>
         get() = validityIssues.filter { it.policyStatus == CertificateValidityPolicyStatus.ENFORCED }

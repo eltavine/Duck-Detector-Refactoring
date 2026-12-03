@@ -232,8 +232,8 @@ class TeeReportReducerCryptoTest {
             ),
         )
 
-        assertEquals(TeeVerdict.INCONCLUSIVE, report.verdict)
-        assertEquals(0, report.tamperScore)
+        assertEquals(TeeVerdict.TAMPERED, report.verdict)
+        assertEquals(28, report.tamperScore)
         assertEquals(0, report.supplementaryIndicatorCount)
         assertTrue(report.sections.single { it.title == "Checks" }.items.any {
             it.title == "StrongBox" &&

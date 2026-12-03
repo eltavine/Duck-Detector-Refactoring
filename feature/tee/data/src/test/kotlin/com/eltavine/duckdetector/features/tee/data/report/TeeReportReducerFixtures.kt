@@ -24,7 +24,6 @@ import com.eltavine.duckdetector.capability.attestation.data.AttestedDeviceInfo
 import com.eltavine.duckdetector.capability.attestation.data.AttestedKeyProperties
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.data.RootOfTrustSnapshot
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
@@ -253,7 +252,8 @@ internal fun baseArtifacts(
     chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(
         trust = trust,
         structure = chainStructure,
-        status = if (trust.chainSignatureValid) CertificateValidationStatus.VERIFIED else trust.signatureStatus,
+        verified = trust.chainSignatureValid && !hasLocalTrustReviewSignals(trust),
+        detail = trust.enforcedValidityIssues.joinToString(" ") { it.summary }.ifEmpty { "Test chain validation." },
     ),
 ): TeeScanArtifacts {
     return TeeScanArtifacts(

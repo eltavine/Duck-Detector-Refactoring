@@ -24,7 +24,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.eltavine.duckdetector.capability.attestation.data.AndroidAttestationCollector
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.data.GoogleAttestationRootStore
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainVerifier
@@ -89,12 +88,10 @@ class StrongBoxCertificateChainRuntimeTest {
                 val subject = assessStrongBoxIntermediateSubject(chain)
                 val validation = chainVerifier.inspect(snapshot)
                 val failures = listOfNotNull(subject.hardFailure,
-                    validation.detail.takeIf { validation.status == CertificateValidationStatus.INVALID })
+                    validation.detail.takeIf { !validation.verified })
                 val hardFailure = failures.takeIf { it.isNotEmpty() }?.joinToString(" ")
-                val warnings = listOfNotNull(subject.warning,
-                    validation.detail.takeIf { validation.status == CertificateValidationStatus.INCONCLUSIVE })
-                val warning = warnings.takeIf { it.isNotEmpty() }?.joinToString(" ")
-                log("scope=$scopeLabel run=$run chainValidation=${validation.status} hardFailure=$hardFailure warning=$warning")
+                val warning = subject.warning
+                log("scope=$scopeLabel run=$run chainVerified=${validation.verified} hardFailure=$hardFailure warning=$warning")
 
                 assertTrue("No complete StrongBox chain: scope=$scopeLabel run=$run error=$error",
                     chain.size >= 2)

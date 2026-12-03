@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
-import com.eltavine.duckdetector.capability.attestation.data.CertificateValidationStatus
 import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
@@ -85,20 +84,14 @@ internal fun deviceInfoLevel(snapshot: AttestationSnapshot): TeeSignalLevel {
 }
 
 internal fun trustLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
-    hasFailedChainSignatures(artifacts) -> TeeSignalLevel.FAIL
-    certificatePathStatus(artifacts) == CertificateValidationStatus.INVALID -> TeeSignalLevel.FAIL
-    certificatePaths(artifacts).any { hasLocalTrustReviewSignals(it.second.trust) } -> TeeSignalLevel.WARN
-    certificatePathStatus(artifacts) == CertificateValidationStatus.INCONCLUSIVE -> TeeSignalLevel.INFO
+    !certificatePathsVerified(artifacts) -> TeeSignalLevel.FAIL
     normalizeTrustRoot(artifacts.trust.trustRoot) == TeeTrustRoot.GOOGLE -> TeeSignalLevel.PASS
     normalizeTrustRoot(artifacts.trust.trustRoot) == TeeTrustRoot.AOSP -> TeeSignalLevel.WARN
     else -> TeeSignalLevel.INFO
 }
 
 internal fun rkpDisplayLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
-    artifacts.rkp.provisioned && hasFailedChainSignatures(artifacts) -> TeeSignalLevel.FAIL
-    artifacts.rkp.provisioned && artifacts.chainValidation.status == CertificateValidationStatus.INVALID -> TeeSignalLevel.FAIL
-    artifacts.rkp.provisioned && hasLocalTrustReviewSignals(artifacts.trust) -> TeeSignalLevel.WARN
-    artifacts.rkp.provisioned && artifacts.chainValidation.status == CertificateValidationStatus.INCONCLUSIVE -> TeeSignalLevel.INFO
+    artifacts.rkp.provisioned && !mainCertificatePathVerified(artifacts) -> TeeSignalLevel.FAIL
     artifacts.rkp.provisioned -> TeeSignalLevel.PASS
     artifacts.rkp.consistencyIssue != null -> TeeSignalLevel.WARN
     else -> TeeSignalLevel.INFO
@@ -194,10 +187,6 @@ internal fun supplementaryReviewLevel(indicators: List<TeeEvidenceItem>): TeeSig
 }
 
 internal fun localTrustChainLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when {
-    certificatePathStatus(artifacts) == CertificateValidationStatus.INVALID -> TeeSignalLevel.FAIL
-    artifacts.trust.chainLength == 0 -> TeeSignalLevel.INFO
-    hasFailedChainSignatures(artifacts) -> TeeSignalLevel.FAIL
-    certificatePaths(artifacts).any { hasLocalTrustReviewSignals(it.second.trust) } -> TeeSignalLevel.WARN
-    certificatePathStatus(artifacts) == CertificateValidationStatus.INCONCLUSIVE -> TeeSignalLevel.INFO
+    !certificatePathsVerified(artifacts) -> TeeSignalLevel.FAIL
     else -> TeeSignalLevel.PASS
 }
