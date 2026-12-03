@@ -529,26 +529,6 @@ jobs:
             echo "aar_name=$aar_name"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK and SDK AAR to a new Nightly draft
-        id: nightly_release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-        if: github.ref_name == github.event.repository.default_branch && steps.nightly.outputs.publish == 'true'
-        with:
-          tag_name: ${{ steps.nightly.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ steps.nightly.outputs.tag }}
-          body_path: nightly-release-note.md
-          draft: true
-          prerelease: true
-          make_latest: false
-          overwrite_files: false
-          fail_on_unmatched_files: true
-          files: |
-            ${{ steps.nightly_artifacts.outputs.apk_path }}
-            ${{ steps.nightly_artifacts.outputs.aar_path }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Prepare Nightly update manifest
         id: update_manifest
         if: github.ref_name == github.event.repository.default_branch && steps.nightly.outputs.publish == 'true'
@@ -560,7 +540,6 @@ jobs:
           NIGHTLY_MANIFEST_BRANCH: main
           BUILD_TIME_ISO: ${{ steps.build.outputs.build_time_iso }}
           NIGHTLY_TAG: ${{ steps.nightly.outputs.tag }}
-          RELEASE_ASSETS_JSON: ${{ steps.nightly_release.outputs.assets }}
           VERSION_CODE: ${{ steps.metadata.outputs.version_code }}
           VERSION_NAME: ${{ steps.metadata.outputs.version_name }}
         run: |
@@ -575,7 +554,7 @@ jobs:
           from pathlib import Path
           import sys
           sys.path.insert(0, ".github/scripts")
-          from nightly_release import canonical_asset_url
+          from nightly_release import canonical_asset_url, validate_manifest
 
           apk_path = Path(os.environ["APK_PATH"])
           if not apk_path.is_file() or apk_path.stat().st_size <= 0:
@@ -584,59 +563,18 @@ jobs:
           if not aar_path.is_file() or aar_path.stat().st_size <= 0:
               raise SystemExit(f"SDK AAR is missing or empty: {aar_path}")
 
-          try:
-              release_assets = json.loads(os.environ["RELEASE_ASSETS_JSON"])
-          except json.JSONDecodeError as exc:
-              raise SystemExit(f"Release action returned invalid asset JSON: {exc}") from exc
-          if not isinstance(release_assets, list) or len(release_assets) != 2 or any(
-              not isinstance(asset, dict) for asset in release_assets
-          ):
-              raise SystemExit(
-                  "Expected exactly two uploaded assets: one APK and one SDK AAR."
-              )
-
-          # GitHub may normalize an asset's download name (for example, spaces become dots).
-          # The release action retains the requested filename in its label in that case.
-          def matches_file(asset: dict, path: Path) -> bool:
-              return asset.get("name") == path.name or asset.get("label") == path.name
-
-          apk_assets = [asset for asset in release_assets if matches_file(asset, apk_path)]
-          aar_assets = [asset for asset in release_assets if matches_file(asset, aar_path)]
-          if len(apk_assets) != 1 or len(aar_assets) != 1:
-              raise SystemExit("Release action did not return the expected APK and SDK AAR assets.")
-          apk_asset = apk_assets[0]
-          aar_asset = aar_assets[0]
-          apk_asset_id = apk_asset.get("id")
-          apk_name = apk_asset.get("name", "")
-          if not isinstance(apk_asset_id, int) or apk_asset_id <= 0:
-              raise SystemExit(f"Release action returned an invalid APK asset id: {apk_asset_id!r}")
-          if apk_asset.get("state") != "uploaded":
-              raise SystemExit(f"APK release asset is not uploaded: {apk_asset.get('state')!r}")
-          if not isinstance(apk_name, str) or not apk_name.lower().endswith(".apk"):
-              raise SystemExit(f"Release action returned an invalid APK asset name: {apk_name!r}")
-          apk_url = canonical_asset_url(os.environ["GITHUB_REPOSITORY"], os.environ["NIGHTLY_TAG"], apk_name)
-
-          aar_asset_id = aar_asset.get("id")
-          aar_name = aar_asset.get("name", "")
-          if not isinstance(aar_asset_id, int) or aar_asset_id <= 0:
-              raise SystemExit(f"Release action returned an invalid SDK AAR asset id: {aar_asset_id!r}")
-          if aar_asset.get("state") != "uploaded":
-              raise SystemExit(f"SDK AAR release asset is not uploaded: {aar_asset.get('state')!r}")
-          if not isinstance(aar_name, str) or not aar_name.lower().endswith(".aar"):
-              raise SystemExit(f"Release action returned an invalid SDK AAR asset name: {aar_name!r}")
-          aar_url = canonical_asset_url(os.environ["GITHUB_REPOSITORY"], os.environ["NIGHTLY_TAG"], aar_name)
-          aar_size = aar_path.stat().st_size
-          if aar_asset.get("size") != aar_size:
-              raise SystemExit(
-                  f"Uploaded SDK AAR size mismatch: local={aar_size}, release={aar_asset.get('size')!r}"
-              )
-
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = os.environ["NIGHTLY_TAG"]
+          apk_name = apk_path.name
+          aar_name = aar_path.name
+          if not apk_name.lower().endswith(".apk"):
+              raise SystemExit(f"Invalid staged APK filename: {apk_name!r}")
+          if not aar_name.lower().endswith(".aar"):
+              raise SystemExit(f"Invalid staged SDK AAR filename: {aar_name!r}")
+          apk_url = canonical_asset_url(repo, tag, apk_name)
+          aar_url = canonical_asset_url(repo, tag, aar_name)
           apk_size = apk_path.stat().st_size
-          remote_size = apk_asset.get("size")
-          if remote_size != apk_size:
-              raise SystemExit(
-                  f"Uploaded APK size mismatch: local={apk_size}, release={remote_size!r}"
-              )
+          aar_size = aar_path.stat().st_size
 
           def git(*args: str) -> str:
               return subprocess.check_output(["git", *args], text=True).strip()
@@ -645,29 +583,21 @@ jobs:
               return datetime.fromtimestamp(int(epoch), tz=timezone.utc) \
                   .strftime("%Y-%m-%dT%H:%M:%SZ")
 
-          sha256 = hashlib.sha256()
-          with apk_path.open("rb") as apk_file:
-              for chunk in iter(lambda: apk_file.read(1024 * 1024), b""):
-                  sha256.update(chunk)
-          apk_sha256 = sha256.hexdigest()
-          remote_digest = apk_asset.get("digest")
-          if remote_digest and str(remote_digest).lower() != f"sha256:{apk_sha256}":
-              raise SystemExit(
-                  f"Uploaded APK digest mismatch: local=sha256:{apk_sha256}, release={remote_digest}"
-              )
+          def sha256_file(path: Path) -> str:
+              hasher = hashlib.sha256()
+              with path.open("rb") as fh:
+                  for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                      hasher.update(chunk)
+              return hasher.hexdigest()
 
-          aar_sha256 = hashlib.sha256(aar_path.read_bytes()).hexdigest()
-          aar_remote_digest = aar_asset.get("digest")
-          if aar_remote_digest and str(aar_remote_digest).lower() != f"sha256:{aar_sha256}":
-              raise SystemExit(
-                  f"Uploaded SDK AAR digest mismatch: local=sha256:{aar_sha256}, release={aar_remote_digest}"
-              )
+          apk_sha256 = sha256_file(apk_path)
+          aar_sha256 = sha256_file(aar_path)
 
           commit_sha = git("rev-parse", "HEAD")
           manifest = {
               "schemaVersion": 1,
               "channel": "nightly",
-              "releaseTag": os.environ["NIGHTLY_TAG"],
+              "releaseTag": tag,
               "branch": os.environ["NIGHTLY_MANIFEST_BRANCH"],
               "versionName": os.environ["VERSION_NAME"],
               "versionCode": int(os.environ["VERSION_CODE"]),
@@ -692,14 +622,13 @@ jobs:
                   "sha256": apk_sha256,
               },
           }
+          validate_manifest(manifest, repo, tag, commit_sha)
 
           Path("update.json").write_text(
               json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
-              output.write(f"apk_asset_id={apk_asset_id}\n")
-              output.write(f"aar_asset_id={aar_asset_id}\n")
               output.write(f"aar_public_url={aar_url}\n")
           PY
 
@@ -721,8 +650,8 @@ jobs:
             echo "apk_public_url=$(jq -r '.apk.downloadUrl' update.json)"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Upload Nightly update manifest to the draft
-        id: nightly_manifest_release
+      - name: Upload APK, SDK AAR, and update manifest to a single Nightly draft
+        id: nightly_release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         if: github.ref_name == github.event.repository.default_branch && steps.nightly.outputs.publish == 'true'
         with:
@@ -736,6 +665,8 @@ jobs:
           overwrite_files: false
           fail_on_unmatched_files: true
           files: |
+            ${{ steps.nightly_artifacts.outputs.apk_path }}
+            ${{ steps.nightly_artifacts.outputs.aar_path }}
             ${{ steps.update_manifest.outputs.manifest_path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -744,16 +675,13 @@ jobs:
         if: github.ref_name == github.event.repository.default_branch && steps.nightly.outputs.publish == 'true'
         shell: bash
         env:
-          AAR_ASSET_ID: ${{ steps.update_manifest.outputs.aar_asset_id }}
           AAR_PATH: ${{ steps.nightly_artifacts.outputs.aar_path }}
-          APK_ASSET_ID: ${{ steps.update_manifest.outputs.apk_asset_id }}
           APK_PATH: ${{ steps.nightly_artifacts.outputs.apk_path }}
-          APK_RELEASE_ID: ${{ steps.nightly_release.outputs.id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MANIFEST_ASSETS_JSON: ${{ steps.nightly_manifest_release.outputs.assets }}
           MANIFEST_PATH: ${{ steps.update_manifest.outputs.manifest_path }}
-          MANIFEST_RELEASE_ID: ${{ steps.nightly_manifest_release.outputs.id }}
           NIGHTLY_TAG: ${{ steps.nightly.outputs.tag }}
+          RELEASE_ASSETS_JSON: ${{ steps.nightly_release.outputs.assets }}
+          RELEASE_ID: ${{ steps.nightly_release.outputs.id }}
         run: python3 .github/scripts/nightly_release.py verify
 
       - name: Publish verified Nightly draft
@@ -762,6 +690,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NIGHTLY_TAG: ${{ steps.nightly.outputs.tag }}
+          RELEASE_ID: ${{ steps.nightly_release.outputs.id }}
         run: python3 .github/scripts/nightly_release.py publish
 
       - name: Advance the fixed Nightly update channel

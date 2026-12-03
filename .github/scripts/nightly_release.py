@@ -23,13 +23,17 @@ def gh(*args, missing_ok=False):
     return json.loads(result.stdout) if args[0] == 'api' and result.stdout.strip() else None
 
 
-def find_release(repo, tag):
+def find_releases(repo, tag):
     release = gh('api', f'repos/{repo}/releases/tags/{tag}', missing_ok=True)
     if release is not None:
-        return release
-    # The by-tag endpoint omits drafts. Draft retries must locate the existing release.
+        return [release]
+    # The by-tag endpoint omits drafts. Draft retries must locate any existing draft release(s).
     pages = gh('api', '--paginate', '--slurp', f'repos/{repo}/releases?per_page=100')
-    matches = [item for page in pages for item in page if item.get('tag_name') == tag]
+    return [item for page in pages for item in page if item.get('tag_name') == tag]
+
+
+def find_release(repo, tag):
+    matches = find_releases(repo, tag)
     if len(matches) > 1:
         raise ValueError('Multiple releases use the same archive tag')
     return matches[0] if matches else None
@@ -198,35 +202,77 @@ def verify_draft(repo, sha, tag, release_id, expected_ids, manifest_path, apk_pa
             check_file(downloaded, expected)
 
 
+def extract_uploaded_asset_ids(uploaded, apk_path, aar_path, manifest_path):
+    if not isinstance(uploaded, list) or len(uploaded) != 3 or any(not isinstance(item, dict) for item in uploaded):
+        raise ValueError('Expected exactly three uploaded assets: APK, SDK AAR and update.json')
+    by_name = {}
+    for asset in uploaded:
+        name = asset.get('name')
+        asset_id = asset.get('id')
+        if (not isinstance(name, str) or name in by_name
+                or type(asset_id) is not int or asset_id <= 0
+                or asset.get('state') != 'uploaded'):
+            raise ValueError('Unexpected draft asset upload result')
+        by_name[name] = asset_id
+    expected_names = [apk_path.name, aar_path.name, manifest_path.name]
+    if set(by_name) != set(expected_names):
+        raise ValueError('Uploaded draft assets differ from staged APK, SDK AAR and update.json')
+    return [by_name[name] for name in expected_names]
+
+
 def prepare(repo, sha, timestamp):
     tag = nightly_tag(timestamp, sha)
     require_channel(repo, allow_incomplete=True)
     verify_ref(repo, tag, sha)
-    release = find_release(repo, tag)
-    if release is not None:
+    matches = find_releases(repo, tag)
+    if matches:
+        if all(item.get('draft') is True for item in matches):
+            # Only unpublished attempts may be rebuilt. Delete each stale draft by ID so duplicate
+            # drafts from interrupted runs cannot deadlock retries; never delete the tag or a public release.
+            for draft in matches:
+                draft_id = draft.get('id')
+                if type(draft_id) is not int or draft_id <= 0:
+                    raise ValueError('Draft release ID is missing')
+                gh('api', '-X', 'DELETE', f'repos/{repo}/releases/{draft_id}')
+            return tag, True
+        if len(matches) > 1:
+            raise ValueError('Multiple releases use the same archive tag')
+        release = matches[0]
         if release.get('draft') is False:
             require_complete(release, tag)
             require_immutable(release)
             require_public_urls(release, repo, tag)
             return tag, False
-        if release.get('draft') is not True:
-            raise ValueError('Release did not report its draft state')
-        # Only unpublished attempts may be rebuilt. Never delete the tag or a public release.
-        gh('release', 'delete', tag, '--yes', '--repo', repo)
+        raise ValueError('Release did not report its draft state')
     return tag, True
 
 
-def publish(repo, sha, tag):
+def publish(repo, sha, tag, release_id=None):
     validate_tag(tag, sha)
     verify_ref(repo, tag, sha)
-    release = find_release(repo, tag)
-    if release is None:
-        raise ValueError('The archive draft is missing')
+    if release_id is not None:
+        if type(release_id) is not int or release_id <= 0:
+            raise ValueError('Draft release ID is invalid')
+        release = gh('api', f'repos/{repo}/releases/{release_id}')
+        pages = gh('api', '--paginate', '--slurp', f'repos/{repo}/releases/{release_id}/assets?per_page=100')
+        release['assets'] = [asset for page in pages for asset in page]
+        if release.get('id') != release_id:
+            raise ValueError('Draft release ID does not match')
+    else:
+        release = find_release(repo, tag)
+        if release is None:
+            raise ValueError('The archive draft is missing')
     require_complete(release, tag)
     if release.get('draft') is not True:
         raise ValueError('Only a verified draft may be published')
-    gh('release', 'edit', tag, '--draft=false', '--prerelease', '--latest=false', '--repo', repo)
+    if release_id is not None:
+        gh('api', '-X', 'PATCH', f'repos/{repo}/releases/{release_id}',
+           '-F', 'draft=false', '-F', 'prerelease=true', '-f', 'make_latest=false')
+    else:
+        gh('release', 'edit', tag, '--draft=false', '--prerelease', '--latest=false', '--repo', repo)
     published = gh('api', f'repos/{repo}/releases/tags/{tag}')
+    if release_id is not None and published.get('id') != release_id:
+        raise ValueError('Published archive release ID differs from the verified draft')
     require_complete(published, tag)
     require_immutable(published)
     require_public_urls(published, repo, tag)
@@ -239,16 +285,27 @@ def main():
     operation = parser.parse_args().operation
     repo, sha = os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_SHA']
     if operation == 'verify':
-        if os.environ['APK_RELEASE_ID'] != os.environ['MANIFEST_RELEASE_ID']:
-            raise ValueError('Binaries and manifest were uploaded to different releases')
-        uploaded = json.loads(os.environ['MANIFEST_ASSETS_JSON'])
-        if len(uploaded) != 1 or uploaded[0].get('name') != 'update.json':
-            raise ValueError('Unexpected manifest upload result')
-        verify_draft(repo, sha, os.environ['NIGHTLY_TAG'], int(os.environ['APK_RELEASE_ID']),
-                     [int(os.environ['APK_ASSET_ID']), int(os.environ['AAR_ASSET_ID']), uploaded[0]['id']],
-                     Path(os.environ['MANIFEST_PATH']), Path(os.environ['APK_PATH']), Path(os.environ['AAR_PATH']))
+        apk_path = Path(os.environ['APK_PATH'])
+        aar_path = Path(os.environ['AAR_PATH'])
+        manifest_path = Path(os.environ['MANIFEST_PATH'])
+        if 'RELEASE_ID' in os.environ and 'RELEASE_ASSETS_JSON' in os.environ:
+            release_id = int(os.environ['RELEASE_ID'])
+            uploaded = json.loads(os.environ['RELEASE_ASSETS_JSON'])
+            expected_ids = extract_uploaded_asset_ids(uploaded, apk_path, aar_path, manifest_path)
+        else:
+            if os.environ['APK_RELEASE_ID'] != os.environ['MANIFEST_RELEASE_ID']:
+                raise ValueError('Binaries and manifest were uploaded to different releases')
+            uploaded = json.loads(os.environ['MANIFEST_ASSETS_JSON'])
+            if len(uploaded) != 1 or uploaded[0].get('name') != 'update.json':
+                raise ValueError('Unexpected manifest upload result')
+            release_id = int(os.environ['APK_RELEASE_ID'])
+            expected_ids = [int(os.environ['APK_ASSET_ID']), int(os.environ['AAR_ASSET_ID']), uploaded[0]['id']]
+        verify_draft(repo, sha, os.environ['NIGHTLY_TAG'], release_id, expected_ids,
+                     manifest_path, apk_path, aar_path)
     elif operation == 'publish':
-        publish(repo, sha, os.environ['NIGHTLY_TAG'])
+        raw_release_id = os.environ.get('RELEASE_ID', '').strip()
+        release_id = int(raw_release_id) if raw_release_id else None
+        publish(repo, sha, os.environ['NIGHTLY_TAG'], release_id=release_id)
     else:
         tag, should_publish = prepare(repo, sha, os.environ['BUILD_TIME_ISO'])
         with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as output:
