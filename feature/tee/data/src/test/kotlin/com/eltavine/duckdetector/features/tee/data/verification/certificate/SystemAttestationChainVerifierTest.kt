@@ -70,6 +70,29 @@ class SystemAttestationChainVerifierTest {
     }
 
     @Test
+    fun `issuer catalog loads unique authenticated roles and retains unclassified observations`() {
+        val catalog = requireNotNull(javaClass.getResourceAsStream("/attestation/issuer-profiles.json"))
+            .bufferedReader().use { org.json.JSONObject(it.readText()) }
+        val entries = catalog.getJSONArray("issuers")
+        val profiles = AttestationIssuerProfiles.known
+        val active = profiles.associateBy { it.rootSpkiSha256 to it.issuerSpkiSha256 }
+        assertEquals(profiles.size, active.size)
+        assertTrue(profiles.size > 11)
+        var unclassified = 0
+        for (index in 0 until entries.length()) {
+            val entry = entries.getJSONObject(index)
+            val key = entry.getString("rootSpkiSha256") to entry.getString("issuerSpkiSha256")
+            if (entry.isNull("kind")) {
+                assertNull(active[key])
+                unclassified++
+            } else {
+                assertEquals(AttestationIssuerKind.valueOf(entry.getString("kind")), active[key]?.kind)
+            }
+        }
+        assertTrue(unclassified > 0)
+    }
+
+    @Test
     fun `a leaked AK cannot delegate another CA even with unlimited path length or forged provisioning`() {
         for (kind in AttestationIssuerKind.entries) {
             val fixture = SignedChain(kind)
