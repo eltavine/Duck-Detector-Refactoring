@@ -70,11 +70,42 @@ class MemoryCardRowIconTest {
 
         listOf(loading, ready).forEach { model ->
             assertEquals(
-                listOf(null, null, null, null, MemoryRowIcon.SIGNAL_HANDLER, null),
+                listOf(
+                    null,
+                    null,
+                    MemoryRowIcon.CODE_INTEGRITY,
+                    MemoryRowIcon.TRAMPOLINE_JUMP,
+                    null,
+                    null,
+                    MemoryRowIcon.SIGNAL_HANDLER,
+                    null,
+                ),
                 model.methodRows.map { it.icon },
             )
             assertEquals(MemoryMethod.entries.map { it.label }, model.methodRows.map { it.label })
         }
+    }
+
+    @Test
+    fun `integrity overview surfaces alert and four telemetry chips when external view diverges`() {
+        val model = mapper.map(
+            MemoryReport.loading().copy(
+                stage = MemoryStage.READY,
+                elfTextCheckedCount = 3,
+                externalViewAvailable = true,
+                externalViewModified = true,
+                elfTextModified = true,
+                crossSegmentJump = true,
+                crossSegmentJumpCount = 1,
+            ),
+        )
+
+        assertEquals(true, model.integrityOverview.visible)
+        assertEquals(4, model.integrityOverview.metrics.size)
+        assertEquals(
+            "External process view diverged from backing ELF",
+            model.integrityOverview.alert?.title,
+        )
     }
 
     private fun finding(section: MemoryFindingSection, label: String) = MemoryFinding(

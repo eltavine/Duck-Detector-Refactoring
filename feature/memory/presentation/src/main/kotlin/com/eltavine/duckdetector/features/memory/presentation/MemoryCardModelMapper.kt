@@ -63,14 +63,15 @@ class MemoryCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            integrityOverview = buildIntegrityOverview(report),
         )
     }
 
     private fun buildSubtitle(report: MemoryReport): String {
         return when (report.stage) {
-            MemoryStage.LOADING -> "function entry + maps/smaps + fd + signal + linker"
+            MemoryStage.LOADING -> "function entry + ELF .text CRC + ARM64 jump scan + maps/smaps + fd + signal + linker"
             MemoryStage.FAILED -> "local native probe failed"
-            MemoryStage.READY -> "6 native detector families · current-process memory only"
+            MemoryStage.READY -> "8 native detector families · current-process memory only"
         }
     }
 
@@ -344,6 +345,8 @@ class MemoryCardModelMapper {
 
     private fun MemoryMethod.rowIcon(): MemoryRowIcon? = when (this) {
         MemoryMethod.SIGNAL_HANDLERS -> MemoryRowIcon.SIGNAL_HANDLER
+        MemoryMethod.ELF_TEXT_CRC -> MemoryRowIcon.CODE_INTEGRITY
+        MemoryMethod.CROSS_SEGMENT_JUMPS -> MemoryRowIcon.TRAMPOLINE_JUMP
         else -> null
     }
 

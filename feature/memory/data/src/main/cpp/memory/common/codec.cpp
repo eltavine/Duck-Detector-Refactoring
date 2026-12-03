@@ -88,7 +88,15 @@ namespace duckdetector::memory {
         output << "PROLOGUE_MODIFIED=" << (snapshot.hooks.prologue_modified ? '1' : '0') << '\n';
         output << "TRAMPOLINE=" << (snapshot.hooks.trampoline ? '1' : '0') << '\n';
         output << "SUSPICIOUS_JUMP=" << (snapshot.hooks.suspicious_jump ? '1' : '0') << '\n';
+        output << "ELF_TEXT_MODIFIED=" << (snapshot.hooks.elf_text_modified ? '1' : '0') << '\n';
+        output << "EXTERNAL_VIEW_AVAILABLE="
+               << (snapshot.hooks.external_view_available ? '1' : '0') << '\n';
+        output << "EXTERNAL_VIEW_MODIFIED="
+               << (snapshot.hooks.external_view_modified ? '1' : '0') << '\n';
+        output << "CROSS_SEGMENT_JUMP=" << (snapshot.hooks.cross_segment_jump ? '1' : '0') << '\n';
         output << "MODIFIED_FUNCTION_COUNT=" << snapshot.hooks.modified_function_count << '\n';
+        output << "ELF_TEXT_CHECKED_COUNT=" << snapshot.hooks.elf_text_checked_count << '\n';
+        output << "CROSS_SEGMENT_JUMP_COUNT=" << snapshot.hooks.cross_segment_jump_count << '\n';
 
         output << "WRITABLE_EXEC=" << (snapshot.maps.writable_exec ? '1' : '0') << '\n';
         output << "ANONYMOUS_EXEC=" << (snapshot.maps.anonymous_exec ? '1' : '0') << '\n';

@@ -2,7 +2,10 @@ duckdetector_native_unit(duckdetector_memory
     common/codec.cpp
     common/maps_reader.cpp
     common/page_access.cpp
+    detectors/external_elf_integrity_detector.cpp
+    detectors/external_process_crc.cpp
     detectors/function_hook_detector.cpp
+    detectors/inline_jump_detector.cpp
     detectors/relro_stash_detector.cpp
     detectors/maps_anomaly_detector.cpp
     detectors/legacy_map_identity_detector.cpp

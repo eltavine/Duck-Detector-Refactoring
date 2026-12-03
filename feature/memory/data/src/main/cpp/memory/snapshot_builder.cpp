@@ -18,8 +18,10 @@
 #include "memory/snapshot_builder.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/detectors/external_elf_integrity_detector.h"
 #include "memory/detectors/fd_detector.h"
 #include "memory/detectors/function_hook_detector.h"
+#include "memory/detectors/inline_jump_detector.h"
 #include "memory/detectors/relro_stash_detector.h"
 #include "memory/detectors/linker_detector.h"
 #include "memory/detectors/legacy_runtime_detector.h"
@@ -48,6 +50,8 @@ namespace duckdetector::memory {
         snapshot.available = true;
         const auto smaps = read_self_smaps();
         snapshot.hooks = detect_function_hooks(maps);
+        detect_external_elf_integrity(maps, &snapshot.hooks);
+        detect_cross_segment_inline_jumps(maps, &snapshot.hooks);
         const auto relro_stashes = detect_relro_vma_stashes(maps);
         if (!relro_stashes.empty()) {
             snapshot.hooks.checks_ran = true;

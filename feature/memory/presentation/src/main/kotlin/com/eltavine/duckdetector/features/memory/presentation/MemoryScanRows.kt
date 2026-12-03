@@ -30,6 +30,8 @@ internal fun buildScanRows(report: MemoryReport): List<MemoryDetailRowModel> {
                 "Danger findings",
                 "Review findings",
                 "Modified functions",
+                "ELF .text segments",
+                "Cross-segment jumps",
                 "Native library"
             ),
             DetectorStatus.info(InfoKind.SUPPORT),
@@ -41,6 +43,8 @@ internal fun buildScanRows(report: MemoryReport): List<MemoryDetailRowModel> {
                 "Danger findings",
                 "Review findings",
                 "Modified functions",
+                "ELF .text segments",
+                "Cross-segment jumps",
                 "Native library"
             ),
             DetectorStatus.info(InfoKind.ERROR),
@@ -83,6 +87,35 @@ internal fun buildScanRows(report: MemoryReport): List<MemoryDetailRowModel> {
                 },
                 status = when {
                     report.modifiedFunctionCount > 0 -> DetectorStatus.warning()
+                    report.nativeAvailable -> DetectorStatus.allClear()
+                    else -> DetectorStatus.info(InfoKind.SUPPORT)
+                },
+            ),
+            MemoryDetailRowModel(
+                label = "ELF .text segments",
+                value = when {
+                    !report.nativeAvailable -> "N/A"
+                    report.elfTextCheckedCount == 0 -> "0"
+                    report.externalViewAvailable -> "${report.elfTextCheckedCount} (process_vm)"
+                    else -> "${report.elfTextCheckedCount} (in-proc)"
+                },
+                status = when {
+                    report.externalViewModified || report.elfTextModified -> DetectorStatus.danger()
+                    !report.nativeAvailable || report.elfTextCheckedCount == 0 ->
+                        DetectorStatus.info(InfoKind.SUPPORT)
+                    else -> DetectorStatus.allClear()
+                },
+            ),
+            MemoryDetailRowModel(
+                label = "Cross-segment jumps",
+                value = if (report.nativeAvailable || report.crossSegmentJumpCount > 0) {
+                    report.crossSegmentJumpCount.toString()
+                } else {
+                    "N/A"
+                },
+                status = when {
+                    report.crossSegmentJump || report.crossSegmentJumpCount > 0 ->
+                        DetectorStatus.danger()
                     report.nativeAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },

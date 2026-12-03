@@ -18,15 +18,13 @@
 package com.eltavine.duckdetector.features.memory.data.repository
 
 import com.eltavine.duckdetector.core.detector.DetectorScanner
-import com.eltavine.duckdetector.features.memory.data.native.MemoryFindingCoverage
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeBridge
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeFinding
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeSnapshot
+import com.eltavine.duckdetector.features.memory.data.probes.MemoryExecutableMapsAuditProbe
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
-import com.eltavine.duckdetector.features.memory.domain.MemoryMethod
-import com.eltavine.duckdetector.features.memory.domain.MemoryMethodOutcome
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodResult
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
 import com.eltavine.duckdetector.features.memory.domain.MemoryStage
@@ -37,6 +35,7 @@ class MemoryRepository(
     private val nativeBridge: MemoryNativeBridge = MemoryNativeBridge(),
     private val installDir: String = "",
     private val sdk: Int = 0,
+    private val mapsAuditProbe: MemoryExecutableMapsAuditProbe = MemoryExecutableMapsAuditProbe(),
 ) : DetectorScanner<MemoryReport> {
 
     override suspend fun scan(): MemoryReport = withContext(Dispatchers.IO) {
@@ -53,6 +52,7 @@ class MemoryRepository(
                 snapshot.collection.explain("Native memory snapshot was unavailable"),
             )
         }
+        val integrityAudit = mapsAuditProbe.run()
 
         val findings = snapshot.findings.mapIndexed { index, finding ->
             MemoryFinding(
@@ -100,162 +100,18 @@ class MemoryRepository(
             deletedLibrary = snapshot.deletedLibrary,
             hiddenModule = snapshot.hiddenModule,
             mapsOnlyModule = snapshot.mapsOnlyModule,
+            elfTextModified = snapshot.elfTextModified,
+            externalViewAvailable = snapshot.externalViewAvailable,
+            externalViewModified = snapshot.externalViewModified,
+            crossSegmentJump = snapshot.crossSegmentJump,
+            elfTextCheckedCount = snapshot.elfTextCheckedCount,
+            crossSegmentJumpCount = snapshot.crossSegmentJumpCount,
+            integrityAudit = integrityAudit,
         )
     }
 
-    internal fun buildMethods(snapshot: MemoryNativeSnapshot): List<MemoryMethodResult> {
-        val legacyMapsDetected = snapshot.findings.any {
-            it.label == "Framework JAR mapped inode differs" ||
-                it.label == "Executable system mapping inode differs" || it.label == "Executable other mapping inode differs" ||
-                it.label == "Own executable text differs" || it.label == "System executable text differs" ||
-                it.label == "ART ODEX inlining option observed" ||
-                it.label == "Legacy Zygisk argv marker" ||
-                it.label == "Multiple Android 10 anonymous zygote JIT mappings" ||
-                (it.label.startsWith("Multiple ART ") && it.label.endsWith(" cache backing inodes"))
-        }
-        val legacyMapsSupport = snapshot.findings.any {
-            if (it.coverage != MemoryFindingCoverage.UNSPECIFIED) {
-                return@any it.coverage == MemoryFindingCoverage.INCOMPLETE && it.section == "MAPS"
-            }
-            // Compatibility with old snapshots lacking structured coverage.
-            it.label == "Own executable text unavailable" || it.label == "System executable text unavailable" ||
-                it.label == "Legacy Zygisk stack unavailable" ||
-                it.label == "Framework JAR backing identity unavailable" ||
-                it.label == "Executable system mapping backing unavailable" || it.label == "Executable other mapping backing unavailable" ||
-                it.label == "Framework JAR mapped device differs" ||
-                it.label == "ART ODEX coverage limited" ||
-                it.label == "Executable mapping device differs" || it.label == "Executable mapping coverage limited" ||
-                it.label.contains("cache view identity differs")
-        }
-        val legacyRuntimeDetected = snapshot.findings.any {
-            it.label == "NativeTest NativeBridgeError positive" ||
-                it.label == "NativeTest NativeBridge VM pointer delta positive" ||
-                it.label == "NativeTest FindUnload abnormal soinfo address" ||
-                it.label == "NativeTest hardware breakpoint anomaly" ||
-                it.label == "Continuous own executable text modified" ||
-                it.label == "Continuous build text checksum differs" ||
-                it.label == "Continuous hardware breakpoint anomaly" ||
-                it.label == "Observed proc mem access" || it.label == "Continuous thread TracerPid"
-        }
-        val legacyRuntimeReview = snapshot.findings.any {
-            it.label == "Debugger link map mismatch" || it.label == "Child hardware debug registers configured"
-        }
-        val legacyRuntimeSupport = snapshot.findings.any {
-            if (it.coverage != MemoryFindingCoverage.UNSPECIFIED) {
-                return@any it.coverage == MemoryFindingCoverage.INCOMPLETE && it.section in setOf("LINKER", "RUNTIME")
-            }
-            it.label == "NativeBridge state unavailable" ||
-                it.label == "Debugger link map unavailable" || it.label == "Child hardware debug unavailable" ||
-                it.label == "Soinfo allocator unavailable" || it.label == "Soinfo allocator partial coverage" ||
-                it.label == "NativeTest FindUnload unavailable" ||
-                it.label == "VM options unavailable" || it.label == "Child hardware SETREGSET unavailable" ||
-                it.label == "Continuous AntiDebug unavailable" || it.label == "Continuous AntiDebug coverage incomplete" ||
-                it.label == "Continuous self-text unavailable" || it.label == "Continuous build text checksum unavailable" || it.label == "Continuous hardware breakpoint unavailable"
-        }
-        val legacyRuntimeObserved = snapshot.findings.any { it.label == "Android NativeBridge runtime state" ||
-            it.label == "Child hardware debug registers observed" || it.label == "VM options observation" ||
-            it.label == "Soinfo allocator order observed" || it.label == "Soinfo allocator order gaps" }
-        return listOf(
-            MemoryMethodResult(
-                method = MemoryMethod.GOT_PLT_RESOLUTION,
-                summary = when {
-                    snapshot.gotPltHook -> "Mismatch"
-                    !snapshot.hookChecksRan -> "Unavailable"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.gotPltHook -> MemoryMethodOutcome.DETECTED
-                    !snapshot.hookChecksRan -> MemoryMethodOutcome.SUPPORT
-                    else -> MemoryMethodOutcome.CLEAN
-                },
-                detail = "Checks whether critical libc and linker symbols still resolve into their expected native modules and whether loaded PT_GNU_RELRO segments were replaced anonymously while stashing their displaced file-backed VMAs.",
-            ),
-            MemoryMethodResult(
-                method = MemoryMethod.ENTRY_PROLOGUE,
-                summary = when {
-                    snapshot.inlineHook || snapshot.prologueModified -> "Hook-like"
-                    snapshot.trampoline -> "Jump entry"
-                    !snapshot.hookChecksRan -> "Unavailable"
-                    !snapshot.entryChecksSupported -> "Unsupported ABI"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.inlineHook || snapshot.prologueModified -> MemoryMethodOutcome.DETECTED
-                    snapshot.trampoline -> MemoryMethodOutcome.REVIEW
-                    !snapshot.hookChecksRan || !snapshot.entryChecksSupported -> MemoryMethodOutcome.SUPPORT
-                    else -> MemoryMethodOutcome.CLEAN
-                },
-                detail = "Looks for branch-heavy entry bytes and trampoline-style handoff patterns at sensitive function starts. The byte patterns are arm64 and x86_64 instructions, so other ABIs report this check as unsupported.",
-            ),
-            MemoryMethodResult(
-                method = MemoryMethod.MAPS_SMAPS,
-                summary = when {
-                    snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                            snapshot.systemCopyModified || legacyMapsDetected -> "Anomaly"
-                    snapshot.swappedExec || snapshot.systemCopyUnverified -> "Review"
-                    legacyMapsSupport -> "Observation / partial coverage"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                            snapshot.systemCopyModified || legacyMapsDetected -> MemoryMethodOutcome.DETECTED
-                    snapshot.swappedExec || snapshot.systemCopyUnverified -> MemoryMethodOutcome.REVIEW
-                    legacyMapsSupport -> MemoryMethodOutcome.SUPPORT
-                    else -> MemoryMethodOutcome.CLEAN
-                },
-                detail = "Scans non-ART executable mappings for writable or anonymous code, shared-dirty system code and swapped pages, and compares each privately copied page of system code with its file.",
-            ),
-            MemoryMethodResult(
-                method = MemoryMethod.FD_BACKED_CODE,
-                summary = when {
-                    snapshot.deletedSo || snapshot.suspiciousMemfd -> "Suspicious"
-                    snapshot.execAshmem || snapshot.devZeroExec -> "Review"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.deletedSo || snapshot.suspiciousMemfd -> MemoryMethodOutcome.DETECTED
-                    snapshot.execAshmem || snapshot.devZeroExec -> MemoryMethodOutcome.REVIEW
-                    else -> MemoryMethodOutcome.CLEAN
-                },
-                detail = "Cross-checks executable mappings and live file descriptors for deleted libraries, memfd loaders, ashmem, and /dev/zero execution.",
-            ),
-            MemoryMethodResult(
-                method = MemoryMethod.SIGNAL_HANDLERS,
-                summary = when {
-                    snapshot.fridaSignal || snapshot.anonymousSignal -> "Suspicious"
-                    snapshot.signalHandler -> "Review"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.fridaSignal || snapshot.anonymousSignal -> MemoryMethodOutcome.DETECTED
-                    snapshot.signalHandler -> MemoryMethodOutcome.REVIEW
-                    else -> MemoryMethodOutcome.CLEAN
-                },
-                detail = "Enumerates SIGTRAP/SIGBUS/SIGSEGV/SIGILL handlers and checks whether they point into anonymous or loader-suspicious memory.",
-            ),
-            MemoryMethodResult(
-                method = MemoryMethod.LOADER_VISIBILITY,
-                summary = when {
-                    snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> "Mismatch"
-                    snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase || legacyRuntimeReview -> "Review"
-                    legacyRuntimeSupport -> "Observation / partial coverage"
-                    legacyRuntimeObserved -> "Observation"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> MemoryMethodOutcome.DETECTED
-                    snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase || legacyRuntimeReview -> MemoryMethodOutcome.REVIEW
-                    legacyRuntimeSupport -> MemoryMethodOutcome.SUPPORT
-                    else -> MemoryMethodOutcome.CLEAN
-                },
-                detail = if (snapshot.vdsoChecksRan) {
-                    "Compares /proc/self/maps against dl_iterate_phdr and sanity-checks the current process [vdso] view."
-                } else {
-                    "Compares /proc/self/maps against dl_iterate_phdr. The kernel mapped no vDSO into this process, which is normal for 32-bit processes on kernels built without a compat vDSO, so there was no [vdso] view to check."
-                },
-            ),
-        )
-    }
+    internal fun buildMethods(snapshot: MemoryNativeSnapshot): List<MemoryMethodResult> =
+        buildMemoryMethods(snapshot)
 
     private fun String.toSection(): MemoryFindingSection {
         return when (uppercase()) {
@@ -292,7 +148,7 @@ class MemoryRepository(
         val filteredFindings = snapshot.findings.filterNot(::isBenignArtCodeCacheSwapFinding)
         val hasSwappedExecFinding = filteredFindings.any { finding ->
             finding.section.equals("MAPS", ignoreCase = true) &&
-                    finding.label == SWAPPED_EXEC_LABEL
+                finding.label == SWAPPED_EXEC_LABEL
         }
         return snapshot.copy(
             swappedExec = hasSwappedExecFinding,
@@ -301,10 +157,8 @@ class MemoryRepository(
     }
 
     internal fun isBenignArtCodeCacheSwapFinding(finding: MemoryNativeFinding): Boolean {
-        if (!finding.section.equals(
-                "MAPS",
-                ignoreCase = true
-            ) || finding.label != SWAPPED_EXEC_LABEL
+        if (!finding.section.equals("MAPS", ignoreCase = true) ||
+            finding.label != SWAPPED_EXEC_LABEL
         ) {
             return false
         }
@@ -314,11 +168,11 @@ class MemoryRepository(
 
     private fun String.shouldUseMonospace(): Boolean {
         return contains("0x") ||
-                contains("/data/") ||
-                contains("/proc/") ||
-                contains(".so") ||
-                contains("[vdso]") ||
-                contains("memfd:")
+            contains("/data/") ||
+            contains("/proc/") ||
+            contains(".so") ||
+            contains("[vdso]") ||
+            contains("memfd:")
     }
 
     private fun severityPriority(severity: MemoryFindingSeverity): Int {
