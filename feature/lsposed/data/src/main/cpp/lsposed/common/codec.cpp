@@ -45,10 +45,14 @@ namespace duckdetector::lsposed {
         output << "AVAILABLE=" << (snapshot.available ? '1' : '0') << '\n';
         output << "MAPS_AVAILABLE=" << (snapshot.maps_available ? '1' : '0') << '\n';
         output << "HEAP_AVAILABLE=" << (snapshot.heap_available ? '1' : '0') << '\n';
+        output << "ART_CLASSLOADER_AVAILABLE="
+               << (snapshot.art_classloader_available ? '1' : '0') << '\n';
         output << "MAPS_HITS=" << snapshot.maps_hit_count << '\n';
         output << "MAPS_SCANNED=" << snapshot.maps_scanned_lines << '\n';
         output << "HEAP_HITS=" << snapshot.heap_hit_count << '\n';
         output << "HEAP_SCANNED=" << snapshot.heap_scanned_regions << '\n';
+        output << "ART_CLASSLOADER_COUNT=" << snapshot.art_classloader_count << '\n';
+        output << "ART_CLASSLOADER_HITS=" << snapshot.art_classloader_hit_count << '\n';
         for (const NativeTrace &trace: snapshot.traces) {
             output << "TRACE="
                    << trace.group << '\t'

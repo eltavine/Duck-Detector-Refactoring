@@ -77,10 +77,17 @@ class LSPosedNativeBridge(
             "AVAILABLE" -> copy(available = value.asBool())
             "MAPS_AVAILABLE" -> copy(mapsAvailable = value.asBool())
             "HEAP_AVAILABLE" -> copy(heapAvailable = value.asBool())
+            "ART_CLASSLOADER_AVAILABLE" -> copy(artClassLoaderAvailable = value.asBool())
             "MAPS_HITS" -> copy(mapsHitCount = value.toIntOrNull() ?: mapsHitCount)
             "MAPS_SCANNED" -> copy(mapsScannedLines = value.toIntOrNull() ?: mapsScannedLines)
             "HEAP_HITS" -> copy(heapHitCount = value.toIntOrNull() ?: heapHitCount)
             "HEAP_SCANNED" -> copy(heapScannedRegions = value.toIntOrNull() ?: heapScannedRegions)
+            "ART_CLASSLOADER_COUNT" -> copy(
+                artClassLoaderCount = value.toIntOrNull() ?: artClassLoaderCount
+            )
+            "ART_CLASSLOADER_HITS" -> copy(
+                artClassLoaderHitCount = value.toIntOrNull() ?: artClassLoaderHitCount
+            )
             else -> this
         }
     }

@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.lsposed.data.repository
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnapshot
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderObservation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbeResult
+import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderCorrelation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbackProbeResult
@@ -31,6 +32,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 
@@ -51,6 +53,7 @@ internal fun LSPosedRepository.buildMethods(
     logcatResult: LSPosedLogcatProbeResult,
     dirtyPolicyResult: LSPosedDirtyPolicyProbeResult,
     nativeSnapshot: LSPosedNativeSnapshot,
+    loaderCorrelation: LSPosedClassLoaderCorrelation,
     signals: List<LSPosedSignal>,
 ): List<LSPosedMethodResult> {
     val signalSummaryReducedCoverage = !nativeSnapshot.available ||
@@ -196,10 +199,29 @@ internal fun LSPosedRepository.buildMethods(
             detail = "Samples readable Dalvik heap regions for LSPosed and Xposed keyword residuals.",
         ),
         LSPosedMethodResult(
+            method = LSPosedMethod.ART_CLASSLOADERS,
+            summary = when {
+                !nativeSnapshot.artClassLoaderAvailable -> "Unavailable"
+                signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } ->
+                    "${nativeSnapshot.artClassLoaderCount} (${loaderCorrelation.census.detachedArtCount} detached)"
+                else -> "${nativeSnapshot.artClassLoaderCount} clean"
+            },
+            outcome = when {
+                !nativeSnapshot.artClassLoaderAvailable -> LSPosedMethodOutcome.SUPPORT
+                signals.any {
+                    it.probe == LSPosedProbe.ART_CLASSLOADER &&
+                        it.severity == LSPosedSignalSeverity.DANGER
+                } -> LSPosedMethodOutcome.DETECTED
+                signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } -> LSPosedMethodOutcome.WARNING
+                else -> LSPosedMethodOutcome.CLEAN
+            },
+            detail = "Inspects ART ClassLinker::class_loaders_ via a fault-safe pipe reader and compares registered loaders against JVM-reachable thread/app ClassLoader chains.",
+        ),
+        LSPosedMethodResult(
             method = LSPosedMethod.NATIVE_LIBRARY,
             summary = if (nativeSnapshot.available) "Loaded" else "Unavailable",
             outcome = if (nativeSnapshot.available) LSPosedMethodOutcome.CLEAN else LSPosedMethodOutcome.SUPPORT,
-            detail = "JNI-backed maps and heap probes for LSPosed-specific runtime evidence.",
+            detail = "JNI-backed maps, heap, and ART ClassLoader probes for LSPosed-specific runtime evidence.",
         ),
         LSPosedMethodResult(
             method = LSPosedMethod.SIGNAL_SUMMARY,
