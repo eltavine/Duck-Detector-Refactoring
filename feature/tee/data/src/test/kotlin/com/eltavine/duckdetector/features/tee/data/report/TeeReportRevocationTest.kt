@@ -66,7 +66,7 @@ class TeeReportRevocationTest {
             assertEquals(TeeSignalLevel.FAIL, row.level)
             assertTrue(row.body.contains("rejected by known revocation data"))
             assertTrue(row.body.contains("CRL: 1 revoked"))
-            assertEquals(row.body, row.hiddenCopyText)
+            assertEquals("Certificate Path: ${title.removeSuffix(" certificate chain")}\n\n${row.body}", row.hiddenCopyText)
         }
     }
 }

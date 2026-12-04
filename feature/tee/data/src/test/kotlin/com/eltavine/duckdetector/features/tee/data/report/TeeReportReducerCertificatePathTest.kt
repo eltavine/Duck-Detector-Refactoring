@@ -65,7 +65,7 @@ class TeeReportReducerCertificatePathTest {
             assertTrue(row.body.contains("Root SPKI (SHA-256):\n$root"))
             assertTrue(row.body.contains("Issuer SPKI (SHA-256):\n$issuer"))
             assertTrue(row.body.contains("Issuer profile: Unconfirmed"))
-            assertEquals(row.body, row.hiddenCopyText)
+            assertEquals("Certificate Path: $label\n\n${row.body}", row.hiddenCopyText)
             assertTrue(trustItems.none { it.title.endsWith("issuer SPKI") })
         }
     }
@@ -95,7 +95,7 @@ class TeeReportReducerCertificatePathTest {
             assertTrue(row.body.contains("Root SPKI (SHA-256):\n${result.trust.rootFingerprint}"))
             assertTrue(row.body.contains("Issuer SPKI (SHA-256):\n${result.issuerSpkiSha256}"))
             assertTrue(row.body.contains("Issuer profile: ${result.issuerKind?.name}"))
-            assertEquals(row.body, row.hiddenCopyText)
+            assertEquals("Certificate Path: $label\n\n${row.body}", row.hiddenCopyText)
         }
     }
 }
