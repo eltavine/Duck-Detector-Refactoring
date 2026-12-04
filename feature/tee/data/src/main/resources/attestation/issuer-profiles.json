@@ -7220,6 +7220,26 @@
     },
     {
       "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d5db4f5821981ec2cc80c117d359c24f3563752d51247c2620e29599fdb11925",
+      "kind": "FACTORY",
+      "evidence": {
+        "reportedScanObservations": {
+          "samples": 1,
+          "reportedChainLength": 4
+        }
+      },
+      "roleEvidenceStatus": "MAINTAINER_AUTHORIZED",
+      "roleEvidenceReason": "Maintainer-authorized Factory profile for the reported four-certificate StrongBox chain. Full certificate material and issuance role have not been independently audited.",
+      "sourceRevision": {},
+      "crlSnapshotSha256": null,
+      "issuerCertificateMetadata": {
+        "status": "NOT_ESTABLISHED",
+        "observations": [],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
       "issuerSpkiSha256": "d6691eadb8a01f81b4829cbdad1e09252569011187fb150823c7c76432d57cd1",
       "kind": null,
       "evidence": {
