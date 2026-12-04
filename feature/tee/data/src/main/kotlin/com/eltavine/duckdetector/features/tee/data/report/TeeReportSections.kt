@@ -91,13 +91,13 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
                 revoked -> "${crl.revokedCertificates.count { it.evidenceKind == RevokedCertificateEvidenceKind.STANDARD_REVOCATION }} revoked"
                 else -> "No hard revocation match (${crl.networkState.mode.name})"
             })
+        }
+        val copyText = buildString {
+            append(diagnostic)
             if (certificateDetails.isNotEmpty()) append("\n\n$certificateDetails")
+            if (pem.isNotEmpty()) append("\n\nCertificate Chain PEM:\n$pem")
         }
-        val copyText = if (pem.isEmpty()) diagnostic else "$diagnostic\n\nCertificate Chain PEM:\n$pem"
         add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = copyText))
-        if (pem.isNotEmpty()) {
-            add(fact("$label Certificate Chain PEM", pem, TeeSignalLevel.INFO, hiddenCopyText = pem))
-        }
     }
     add(
         fact(
