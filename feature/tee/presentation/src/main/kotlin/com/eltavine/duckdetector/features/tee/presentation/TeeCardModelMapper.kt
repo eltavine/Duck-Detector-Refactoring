@@ -244,6 +244,7 @@ class TeeCardModelMapper {
     private fun TeeReport.trustStatus(): DetectorStatus = when {
         localTrustChainLevel == TeeSignalLevel.FAIL -> DetectorStatus.danger()
         localTrustChainLevel == TeeSignalLevel.WARN -> DetectorStatus.warning()
+        localTrustChainLevel == TeeSignalLevel.INFO -> DetectorStatus.info(InfoKind.SUPPORT)
         trustRoot == TeeTrustRoot.GOOGLE || trustRoot == TeeTrustRoot.GOOGLE_RKP -> DetectorStatus.allClear()
         trustRoot == TeeTrustRoot.AOSP -> DetectorStatus.warning()
         else -> DetectorStatus.info(InfoKind.SUPPORT)

@@ -47,7 +47,8 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
             artifacts.snapshot.trustedAttestationIndex != null && !artifacts.snapshot.challengeVerified
         certificatePaths(artifacts).forEach { (label, result) ->
             val alreadyReported = label == "Main" && (!artifacts.trust.chainSignatureValid || challengeMismatch)
-            if (!result.verified && !result.unsupportedIssuer && !alreadyReported) {
+            val unavailable = label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts)
+            if (!result.verified && !result.unsupportedIssuer && !alreadyReported && !unavailable) {
                 add(fact("$label certificate path", "$label certificate path: ${result.detail}", TeeSignalLevel.FAIL))
             }
         }
@@ -126,7 +127,7 @@ internal fun collectPolicySoftIndicators(
 ): List<TeeEvidenceItem> {
     return buildList {
         certificatePaths(artifacts).forEach { (label, result) ->
-            if (result.unsupportedIssuer && !result.verified) {
+            if (result.unsupportedIssuer && !result.verified && !result.observationOnly) {
                 add(fact("$label certificate path", "$label certificate path: ${result.detail}", TeeSignalLevel.WARN))
             }
         }

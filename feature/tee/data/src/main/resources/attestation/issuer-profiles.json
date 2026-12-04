@@ -33,10 +33,10 @@
       "chains": 15
     },
     "reportedScanObservations": {
-      "description": "Scan-reported SPKI pairs explicitly authorized by the maintainer as Factory issuance profiles; full certificate material has not been independently audited."
+      "description": "Scan-reported SPKI pairs and Factory-like chain observations; full certificate material and issuance roles have not been independently established. Observations do not confer authorization."
     },
     "reportedCertificateObservations": {
-      "description": "User-reported certificate observations; root-adjacent certificate signatures checked against existing public fixture roots. No independent issuance-role or revocation evidence."
+      "description": "User-reported certificate observations; root-adjacent signatures checked against existing trusted roots, with full-chain validation and embedded revocation snapshot results recorded where available. No independent issuance-role or live revocation evidence."
     }
   },
   "issuers": [
@@ -521,7 +521,7 @@
     {
       "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
       "issuerSpkiSha256": "096224ab3bfa02f0846f462b7ba641b61f439cb9f820f96dc9364483e4f84429",
-      "kind": "FACTORY",
+      "kind": null,
       "evidence": {
         "reportedScanObservations": {
           "samples": 1,
@@ -531,8 +531,8 @@
           "reportedCrlStatus": "SKIPPED"
         }
       },
-      "roleEvidenceStatus": "MAINTAINER_AUTHORIZED",
-      "roleEvidenceReason": "Maintainer-authorized Factory profile for the reported four-certificate main chain with no provisioning extension. Full certificate material and issuance role have not been independently audited.",
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like four-certificate chain. Full certificate material and independent issuance-role provenance are not established; observation only.",
       "sourceRevision": {},
       "crlSnapshotSha256": null,
       "issuerCertificateMetadata": {
@@ -1770,6 +1770,46 @@
     },
     {
       "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "2c56629750cbbb21b84588437bf803460a3ba34dbff51116570dc0bea894f155",
+      "kind": null,
+      "evidence": {
+        "reportedCertificateObservations": {
+          "samples": 1,
+          "issuerSignaturePass": 1,
+          "signaturePass": 1,
+          "chainLength": 4,
+          "attestationExtensionIndex": 0,
+          "provisioningExtensionPresent": false,
+          "crlHits": 0,
+          "reportedCrlStatus": "CONSENT_REQUIRED"
+        }
+      },
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like chain with recorded certificate validation evidence. Independent issuance-role provenance is not established; observation only.",
+      "sourceRevision": {},
+      "crlSnapshotSha256": "7d3381f8afe281ac2c30637c2fcf1f7ca352e03a1dc6686cca300792997d76c4",
+      "issuerCertificateMetadata": {
+        "status": "OBSERVED_REPORTED_SAMPLE",
+        "observations": [
+          {
+            "basicConstraints": "ca",
+            "keyUsage": [
+              "keyCertSign"
+            ],
+            "pathLengthConstraint": "unbounded",
+            "publicKeyAlgorithm": "EC",
+            "publicKeyCurve": "secp384r1",
+            "signatureAlgorithm": "1.2.840.113549.1.1.11",
+            "sourceSamples": {
+              "reportedCertificateObservations": 1
+            }
+          }
+        ],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
       "issuerSpkiSha256": "2cb402e9a7b0ad8602f40a54af54661febd5ac798ac4c2917477b6d048203691",
       "kind": null,
       "evidence": {
@@ -2971,7 +3011,7 @@
     {
       "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
       "issuerSpkiSha256": "4d7e4fecaf42462013ae4926b0ba73f79a88147216c1bd97624e955d7e1874ad",
-      "kind": "FACTORY",
+      "kind": null,
       "evidence": {
         "reportedScanObservations": {
           "samples": 1,
@@ -2980,8 +3020,8 @@
           "reportedHardRevocationMatch": false
         }
       },
-      "roleEvidenceStatus": "MAINTAINER_AUTHORIZED",
-      "roleEvidenceReason": "Maintainer-authorized Factory profile for the reported four-certificate main chain. Full certificate material and issuance role have not been independently audited; online revocation refresh was skipped.",
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like four-certificate chain. Full certificate material and independent issuance-role provenance are not established; observation only.",
       "sourceRevision": {},
       "crlSnapshotSha256": null,
       "issuerCertificateMetadata": {
@@ -4846,6 +4886,28 @@
     },
     {
       "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8e2931e6d756a38bf845e19ce2c5afe51d9fdf9e9ff5f24ed9dc9375388d4cbf",
+      "kind": null,
+      "evidence": {
+        "reportedScanObservations": {
+          "samples": 1,
+          "reportedChainLength": 4,
+          "reportedCrlStatus": "ACTIVE",
+          "reportedHardRevocationMatch": false
+        }
+      },
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like four-certificate chain. Full certificate material and independent issuance-role provenance are not established; observation only.",
+      "sourceRevision": {},
+      "crlSnapshotSha256": null,
+      "issuerCertificateMetadata": {
+        "status": "NOT_ESTABLISHED",
+        "observations": [],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
       "issuerSpkiSha256": "8e304f8dcde62c02358dafa0b84ff44e0d4b92fd27383c6190b9d2a3b8922b38",
       "kind": "FACTORY",
       "evidence": {
@@ -4990,6 +5052,46 @@
       "issuerCertificateMetadata": {
         "status": "NOT_ESTABLISHED",
         "observations": [],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "92f2013b854664e53fe8579d39f41e4050363bcf6b787a7820e4b16ee56833eb",
+      "kind": null,
+      "evidence": {
+        "reportedCertificateObservations": {
+          "samples": 1,
+          "issuerSignaturePass": 1,
+          "signaturePass": 1,
+          "chainLength": 4,
+          "attestationExtensionIndex": 0,
+          "provisioningExtensionPresent": false,
+          "crlHits": 0,
+          "reportedCrlStatus": "ACTIVE"
+        }
+      },
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like chain with recorded certificate validation evidence. Independent issuance-role provenance is not established; observation only.",
+      "sourceRevision": {},
+      "crlSnapshotSha256": "7d3381f8afe281ac2c30637c2fcf1f7ca352e03a1dc6686cca300792997d76c4",
+      "issuerCertificateMetadata": {
+        "status": "OBSERVED_REPORTED_SAMPLE",
+        "observations": [
+          {
+            "basicConstraints": "ca",
+            "keyUsage": [
+              "keyCertSign"
+            ],
+            "pathLengthConstraint": "unbounded",
+            "publicKeyAlgorithm": "EC",
+            "publicKeyCurve": "secp384r1",
+            "signatureAlgorithm": "1.2.840.113549.1.1.11",
+            "sourceSamples": {
+              "reportedCertificateObservations": 1
+            }
+          }
+        ],
         "publicSampleAudit": null
       }
     },
@@ -5302,6 +5404,44 @@
           "negativeFixtureSamples": 0,
           "crlMatchedChains": 0
         }
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "9d736548dbd032a75113fe78a0354e67449ba87ac2281f1e4b65114b6643d23d",
+      "kind": null,
+      "evidence": {
+        "reportedCertificateObservations": {
+          "samples": 1,
+          "issuerSignaturePass": 1,
+          "signaturePass": 1,
+          "chainLength": 4,
+          "attestationExtensionIndex": 0,
+          "provisioningExtensionPresent": false,
+          "crlHits": 0
+        }
+      },
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like chain with recorded certificate validation evidence. Independent issuance-role provenance is not established; observation only.",
+      "sourceRevision": {},
+      "crlSnapshotSha256": "7d3381f8afe281ac2c30637c2fcf1f7ca352e03a1dc6686cca300792997d76c4",
+      "issuerCertificateMetadata": {
+        "status": "OBSERVED_REPORTED_SAMPLE",
+        "observations": [
+          {
+            "basicConstraints": "ca",
+            "keyUsage": [
+              "keyCertSign"
+            ],
+            "pathLengthConstraint": "unbounded",
+            "publicKeyAlgorithm": "RSA",
+            "signatureAlgorithm": "1.2.840.113549.1.1.11",
+            "sourceSamples": {
+              "reportedCertificateObservations": 1
+            }
+          }
+        ],
+        "publicSampleAudit": null
       }
     },
     {
@@ -7220,6 +7360,49 @@
     },
     {
       "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "d5db4f5821981ec2cc80c117d359c24f3563752d51247c2620e29599fdb11925",
+      "kind": null,
+      "evidence": {
+        "reportedScanObservations": {
+          "samples": 1,
+          "reportedChainLength": 4
+        },
+        "reportedCertificateObservations": {
+          "samples": 1,
+          "issuerSignaturePass": 1,
+          "signaturePass": 1,
+          "chainLength": 4,
+          "attestationExtensionIndex": 0,
+          "provisioningExtensionPresent": false,
+          "crlHits": 0
+        }
+      },
+      "roleEvidenceStatus": "OBSERVATION_ONLY",
+      "roleEvidenceReason": "Reported Factory-like chain with recorded certificate validation evidence. Independent issuance-role provenance is not established; observation only.",
+      "sourceRevision": {},
+      "crlSnapshotSha256": "7d3381f8afe281ac2c30637c2fcf1f7ca352e03a1dc6686cca300792997d76c4",
+      "issuerCertificateMetadata": {
+        "status": "OBSERVED_REPORTED_SAMPLE",
+        "observations": [
+          {
+            "basicConstraints": "ca",
+            "keyUsage": [
+              "keyCertSign"
+            ],
+            "pathLengthConstraint": "unbounded",
+            "publicKeyAlgorithm": "EC",
+            "publicKeyCurve": "secp384r1",
+            "signatureAlgorithm": "1.2.840.113549.1.1.11",
+            "sourceSamples": {
+              "reportedCertificateObservations": 1
+            }
+          }
+        ],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
       "issuerSpkiSha256": "d6691eadb8a01f81b4829cbdad1e09252569011187fb150823c7c76432d57cd1",
       "kind": null,
       "evidence": {
@@ -8065,28 +8248,6 @@
         "googleKeysUpstream": "4c9560e7e9a49d0382231524774f28dfb4640535",
         "additionalKeyboxObservations": null
       },
-      "crlSnapshotSha256": null,
-      "issuerCertificateMetadata": {
-        "status": "NOT_ESTABLISHED",
-        "observations": [],
-        "publicSampleAudit": null
-      }
-    },
-    {
-      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
-      "issuerSpkiSha256": "8e2931e6d756a38bf845e19ce2c5afe51d9fdf9e9ff5f24ed9dc9375388d4cbf",
-      "kind": "FACTORY",
-      "evidence": {
-        "reportedScanObservations": {
-          "samples": 1,
-          "reportedChainLength": 4,
-          "reportedCrlStatus": "ACTIVE",
-          "reportedHardRevocationMatch": false
-        }
-      },
-      "roleEvidenceStatus": "MAINTAINER_AUTHORIZED",
-      "roleEvidenceReason": "Maintainer-authorized Factory profile for the reported four-certificate Samsung SM-S938B StrongBox chain. Full certificate material and issuance role have not been independently audited.",
-      "sourceRevision": {},
       "crlSnapshotSha256": null,
       "issuerCertificateMetadata": {
         "status": "NOT_ESTABLISHED",

@@ -70,8 +70,10 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             "The certificate chain was rejected by known revocation data."
         } else result.detail
         val level = when {
+            label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts) && !revoked -> TeeSignalLevel.INFO
             verified -> TeeSignalLevel.PASS
-            result.unsupportedIssuer && !revoked && !hasLocalTrustReviewSignals(result.trust) -> TeeSignalLevel.WARN
+            result.unsupportedIssuer && !revoked && !hasLocalTrustReviewSignals(result.trust) ->
+                if (result.observationOnly) TeeSignalLevel.INFO else TeeSignalLevel.WARN
             else -> TeeSignalLevel.FAIL
         }
         // Display the same root/issuer pair and role on every collected path, including
@@ -83,11 +85,16 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             append("\nIssuer SPKI (SHA-256):\n")
             append(result.issuerSpkiSha256 ?: "Unavailable")
             append("\nIssuer profile: ")
-            append(result.issuerKind?.name ?: if (result.issuerSpkiSha256 != null) "Unconfirmed" else "Not evaluated")
+            append(when {
+                result.issuerKind != null -> result.issuerKind.name
+                result.observationOnly -> "Observation only (unverified)"
+                result.issuerSpkiSha256 != null -> "Unconfirmed"
+                else -> "Not evaluated"
+            })
             append("\nChain length: ${result.trust.chainLength}")
             append("\nCRL: ")
             append(when {
-                crl == null -> "Unavailable"
+                crl == null || result.collectionUnavailable -> "Unavailable"
                 revoked -> "${crl.revokedCertificates.count { it.evidenceKind == RevokedCertificateEvidenceKind.STANDARD_REVOCATION }} revoked"
                 else -> "No hard revocation match (${crl.networkState.mode.name})"
             })
