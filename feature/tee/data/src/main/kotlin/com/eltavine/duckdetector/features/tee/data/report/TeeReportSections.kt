@@ -59,6 +59,9 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
         )
     )
     certificatePaths(artifacts).forEach { (label, result) ->
+        val certificates = if (label == "Main") artifacts.snapshot.rawCertificates else artifacts.strongBox.rawCertificates
+        val certificateDetails = certificateDetails(certificates)
+        val pem = certificateChainPem(certificates)
         val crl = if (label == "Main") artifacts.mainCrl else artifacts.strongBox.crl
         val revoked = crl?.hasHardRevocation == true
         val verified = result.verified && !hasLocalTrustReviewSignals(result.trust) &&
@@ -88,8 +91,13 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
                 revoked -> "${crl.revokedCertificates.count { it.evidenceKind == RevokedCertificateEvidenceKind.STANDARD_REVOCATION }} revoked"
                 else -> "No hard revocation match (${crl.networkState.mode.name})"
             })
+            if (certificateDetails.isNotEmpty()) append("\n\n$certificateDetails")
         }
-        add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = diagnostic))
+        val copyText = if (pem.isEmpty()) diagnostic else "$diagnostic\n\nCertificate Chain PEM:\n$pem"
+        add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = copyText))
+        if (pem.isNotEmpty()) {
+            add(fact("$label Certificate Chain PEM", pem, TeeSignalLevel.INFO, hiddenCopyText = pem))
+        }
     }
     add(
         fact(
