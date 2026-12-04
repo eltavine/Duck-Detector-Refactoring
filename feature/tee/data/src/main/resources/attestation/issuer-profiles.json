@@ -32,6 +32,9 @@
       "revision": "725b805c00c83fa2de7fea81a05bfed9dee8a0a8",
       "chains": 15
     },
+    "reportedScanObservations": {
+      "description": "Scan-reported SPKI pairs explicitly authorized by the maintainer as Factory issuance profiles; full certificate material has not been independently audited."
+    },
     "reportedCertificateObservations": {
       "description": "User-reported certificate observations; root-adjacent certificate signatures checked against existing public fixture roots. No independent issuance-role or revocation evidence."
     }
@@ -508,6 +511,29 @@
         "historicalKeybox": "6af7510b04c4474ea762f813d48a9657a5c5eec6",
         "googleKeysUpstream": "4c9560e7e9a49d0382231524774f28dfb4640535"
       },
+      "crlSnapshotSha256": null,
+      "issuerCertificateMetadata": {
+        "status": "NOT_ESTABLISHED",
+        "observations": [],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "096224ab3bfa02f0846f462b7ba641b61f439cb9f820f96dc9364483e4f84429",
+      "kind": "FACTORY",
+      "evidence": {
+        "reportedScanObservations": {
+          "samples": 1,
+          "reportedChainLength": 4,
+          "reportedAttestationExtensionIndex": 0,
+          "reportedProvisioningExtensionPresent": false,
+          "reportedCrlStatus": "SKIPPED"
+        }
+      },
+      "roleEvidenceStatus": "MAINTAINER_AUTHORIZED",
+      "roleEvidenceReason": "Maintainer-authorized Factory profile for the reported four-certificate main chain with no provisioning extension. Full certificate material and issuance role have not been independently audited.",
+      "sourceRevision": {},
       "crlSnapshotSha256": null,
       "issuerCertificateMetadata": {
         "status": "NOT_ESTABLISHED",
@@ -8017,6 +8043,28 @@
         "googleKeysUpstream": "4c9560e7e9a49d0382231524774f28dfb4640535",
         "additionalKeyboxObservations": null
       },
+      "crlSnapshotSha256": null,
+      "issuerCertificateMetadata": {
+        "status": "NOT_ESTABLISHED",
+        "observations": [],
+        "publicSampleAudit": null
+      }
+    },
+    {
+      "rootSpkiSha256": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+      "issuerSpkiSha256": "8e2931e6d756a38bf845e19ce2c5afe51d9fdf9e9ff5f24ed9dc9375388d4cbf",
+      "kind": "FACTORY",
+      "evidence": {
+        "reportedScanObservations": {
+          "samples": 1,
+          "reportedChainLength": 4,
+          "reportedCrlStatus": "ACTIVE",
+          "reportedHardRevocationMatch": false
+        }
+      },
+      "roleEvidenceStatus": "MAINTAINER_AUTHORIZED",
+      "roleEvidenceReason": "Maintainer-authorized Factory profile for the reported four-certificate Samsung SM-S938B StrongBox chain. Full certificate material and issuance role have not been independently audited.",
+      "sourceRevision": {},
       "crlSnapshotSha256": null,
       "issuerCertificateMetadata": {
         "status": "NOT_ESTABLISHED",

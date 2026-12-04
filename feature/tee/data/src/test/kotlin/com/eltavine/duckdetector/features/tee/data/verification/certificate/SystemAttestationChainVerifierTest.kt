@@ -143,6 +143,13 @@ class SystemAttestationChainVerifierTest {
             }
         }
         assertTrue(unclassified > 0)
+        val reportedStrongBox = "8e2931e6d756a38bf845e19ce2c5afe51d9fdf9e9ff5f24ed9dc9375388d4cbf"
+        val reportedMain = "096224ab3bfa02f0846f462b7ba641b61f439cb9f820f96dc9364483e4f84429"
+        val reportedRoot = "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae"
+        for (issuer in listOf(reportedMain, reportedStrongBox)) {
+            assertEquals(AttestationIssuerKind.FACTORY, active[reportedRoot to issuer]?.kind)
+            assertEquals(1, profiles.count { it.issuerSpkiSha256 == issuer })
+        }
     }
 
     @Test

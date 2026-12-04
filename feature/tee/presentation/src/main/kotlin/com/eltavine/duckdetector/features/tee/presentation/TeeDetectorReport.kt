@@ -53,6 +53,12 @@ fun TeeCardModel.toDetectorReport(): DetectorReport = DetectorReport(
                 },
             ),
         )
+        if (certificateDiagnostics.isNotEmpty()) {
+            add(ReportBlock.Verbatim(
+                "Certificate Path Diagnostics",
+                certificateDiagnostics.joinToString("\n\n").lines(),
+            ))
+        }
         if (exportText.isNotBlank()) {
             add(ReportBlock.Verbatim("TEE Detailed Export", exportText.trimEnd().lines().map { "    $it" }))
         }

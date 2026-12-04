@@ -48,6 +48,7 @@ class TeeCertificateDiagnosticsTest {
         val items = report.sections.single { it.title == "Trust" }.items
         for ((label, certificates) in listOf("Main" to main, "StrongBox" to strongBox)) {
             val row = items.single { it.title == "$label certificate chain" }
+            assertEquals(com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic.CERTIFICATE_PATH, row.topic)
             val copyText = checkNotNull(row.hiddenCopyText)
             assertTrue(copyText.startsWith("Certificate Path: $label\n\n${row.body}\n\n"))
             assertFalse(row.body.contains("Certificate Path:"))

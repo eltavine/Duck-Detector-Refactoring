@@ -96,6 +96,11 @@ class TeeCardModelMapper {
                 },
             ),
             exportText = report.exportText,
+            certificateDiagnostics = report.sections
+                .filter { it.kind == TeeEvidenceSectionKind.TRUST }
+                .flatMap { it.items }
+                .filter { it.topic == TeeEvidenceTopic.CERTIFICATE_PATH }
+                .mapNotNull { it.hiddenCopyText?.takeIf(String::isNotBlank) },
         )
     }
 

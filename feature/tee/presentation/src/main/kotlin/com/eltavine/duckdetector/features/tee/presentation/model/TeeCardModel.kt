@@ -120,4 +120,5 @@ data class TeeCardModel(
     val networkState: TeeNetworkStateModel,
     val exportText: String,
     val rkpBadgeLabel: String? = null,
+    val certificateDiagnostics: List<String> = emptyList(),
 ) : DetectorHeadline

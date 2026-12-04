@@ -33,6 +33,7 @@ data class TeeEvidenceItem(
 /** The subjects of the evidence items the card gives an icon of their own. */
 enum class TeeEvidenceTopic {
     TRUST_ROOT,
+    CERTIFICATE_PATH,
     RKP,
     CRL,
     VERIFIED_BOOT,

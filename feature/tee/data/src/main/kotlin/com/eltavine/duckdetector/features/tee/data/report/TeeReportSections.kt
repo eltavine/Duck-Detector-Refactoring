@@ -98,7 +98,8 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             if (certificateDetails.isNotEmpty()) append("\n\n$certificateDetails")
             if (pem.isNotEmpty()) append("\n\nCertificate Chain PEM:\n$pem")
         }
-        add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = copyText))
+        add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = copyText,
+            topic = TeeEvidenceTopic.CERTIFICATE_PATH))
     }
     add(
         fact(

@@ -90,6 +90,40 @@ class TeeCardModelMapperHeaderTest {
     }
 
     @Test
+    fun `dashboard export includes certificate copy payloads but not other hidden diagnostics`() {
+        val model = mapper.map(
+            report = TeeReport.loading().copy(
+                sections = listOf(
+                    TeeEvidenceSection(
+                        kind = TeeEvidenceSectionKind.TRUST,
+                        items = listOf("Main", "StrongBox").map { label ->
+                            TeeEvidenceItem(
+                                "$label certificate chain", "compact $label", TeeSignalLevel.PASS,
+                                hiddenCopyText = "Certificate Path: $label\n-----BEGIN CERTIFICATE-----\n$label\n-----END CERTIFICATE-----",
+                                topic = com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic.CERTIFICATE_PATH,
+                            )
+                        },
+                    ),
+                    TeeEvidenceSection(
+                        kind = TeeEvidenceSectionKind.CHECKS,
+                        items = listOf(TeeEvidenceItem("Keystore2", "compact", TeeSignalLevel.INFO,
+                            hiddenCopyText = "private-debug-payload")),
+                    ),
+                ),
+            ),
+            isExpanded = false,
+        )
+        val rows = model.factGroups.first().rows
+        assertEquals(listOf("compact Main", "compact StrongBox"), rows.map { it.value })
+        assertEquals(rows.map { it.hiddenCopyText }, model.certificateDiagnostics)
+        val block = model.toDetectorReport().blocks.filterIsInstance<com.eltavine.duckdetector.core.report.ReportBlock.Verbatim>()
+            .single { it.title == "Certificate Path Diagnostics" }
+        assertEquals(model.certificateDiagnostics.joinToString("\n\n"), block.lines.joinToString("\n"))
+        assertTrue(model.toDetectorReport().blocks.filterIsInstance<com.eltavine.duckdetector.core.report.ReportBlock.Verbatim>()
+            .none { it.lines.any { line -> line.contains("private-debug-payload") } })
+    }
+
+    @Test
     fun `skipped online refresh state no longer exposes enable action`() {
         val model = mapper.map(
             report = TeeReport(
