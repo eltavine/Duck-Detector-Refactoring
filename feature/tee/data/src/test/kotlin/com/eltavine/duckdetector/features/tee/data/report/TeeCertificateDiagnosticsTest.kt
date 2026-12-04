@@ -48,9 +48,14 @@ class TeeCertificateDiagnosticsTest {
         val items = report.sections.single { it.title == "Trust" }.items
         for ((label, certificates) in listOf("Main" to main, "StrongBox" to strongBox)) {
             val row = items.single { it.title == "$label certificate chain" }
-            assertTrue(row.body.contains(certificateDetails(certificates)))
-            assertTrue(checkNotNull(row.hiddenCopyText).contains(certificateChainPem(certificates)))
-            assertEquals(certificateChainPem(certificates), items.single { it.title == "$label Certificate Chain PEM" }.body)
+            val copyText = checkNotNull(row.hiddenCopyText)
+            assertFalse(row.body.contains("Subject DN:"))
+            assertFalse(row.body.contains("BEGIN CERTIFICATE"))
+            assertTrue(copyText.contains("Issuer profile:"))
+            assertTrue(copyText.contains("Root SPKI (SHA-256):"))
+            assertTrue(copyText.contains("Issuer SPKI (SHA-256):"))
+            assertTrue(copyText.contains(certificateDetails(certificates)))
+            assertTrue(copyText.contains("Certificate Chain PEM:\n${certificateChainPem(certificates)}"))
         }
         assertEquals(TeeReportReducer().reduce(base).tamperScore, report.tamperScore)
     }
