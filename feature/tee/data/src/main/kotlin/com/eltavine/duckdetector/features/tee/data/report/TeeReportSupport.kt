@@ -86,6 +86,10 @@ internal fun certificatePaths(artifacts: TeeScanArtifacts): List<Pair<String, Sy
     if (artifacts.strongBox.requested) add("StrongBox" to artifacts.strongBox.chainValidation)
 }
 
+internal fun strongBoxCertificatePathUnavailable(artifacts: TeeScanArtifacts): Boolean =
+    artifacts.strongBox.requested && artifacts.strongBox.rawCertificates.isEmpty() &&
+        artifacts.strongBox.chainValidation.collectionUnavailable
+
 internal fun mainCertificatePathVerified(artifacts: TeeScanArtifacts): Boolean =
     artifacts.chainValidation.verified && artifacts.trust.chainSignatureValid &&
         !hasLocalTrustReviewSignals(artifacts.trust) && !artifacts.mainCrl.hasHardRevocation
@@ -99,13 +103,26 @@ internal fun certificatePathNeedsIssuerReview(artifacts: TeeScanArtifacts): Bool
     !hasHardRevocation(artifacts) && artifacts.trust.chainSignatureValid &&
         !hasLocalTrustReviewSignals(artifacts.trust) &&
         certificatePaths(artifacts).any { it.second.unsupportedIssuer && !it.second.verified } &&
-        certificatePaths(artifacts).all { (_, result) ->
-            (result.verified || result.unsupportedIssuer) && !hasLocalTrustReviewSignals(result.trust)
+        certificatePaths(artifacts).all { (label, result) ->
+            ((label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts)) ||
+                result.verified || result.unsupportedIssuer) && !hasLocalTrustReviewSignals(result.trust)
         }
+
+internal fun certificatePathsObservationOnly(artifacts: TeeScanArtifacts): Boolean =
+    certificatePathNeedsIssuerReview(artifacts) && certificatePaths(artifacts).all { (label, result) ->
+        result.verified || result.observationOnly ||
+            (label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts))
+    }
+
+internal fun certificatePathsIncomplete(artifacts: TeeScanArtifacts): Boolean =
+    strongBoxCertificatePathUnavailable(artifacts) && mainCertificatePathVerified(artifacts) &&
+        !hasHardRevocation(artifacts)
 
 internal fun certificatePathValue(artifacts: TeeScanArtifacts): String = when {
     certificatePathsVerified(artifacts) -> "Verified"
+    certificatePathsObservationOnly(artifacts) -> "Observed issuer (unverified)"
     certificatePathNeedsIssuerReview(artifacts) -> "Unverified issuer"
+    certificatePathsIncomplete(artifacts) -> "StrongBox chain unavailable"
     else -> "Invalid"
 }
 

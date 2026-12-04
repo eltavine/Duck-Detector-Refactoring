@@ -150,6 +150,8 @@ internal fun trustSummaryFor(artifacts: TeeScanArtifacts): String {
         append(", chain ")
         append(when {
             mainCertificatePathVerified(artifacts) -> "verified"
+            artifacts.chainValidation.observationOnly && !artifacts.mainCrl.hasHardRevocation &&
+                !hasLocalTrustReviewSignals(artifacts.trust) -> "observed issuer (unverified)"
             artifacts.chainValidation.unsupportedIssuer && !artifacts.mainCrl.hasHardRevocation -> "unverified issuer"
             else -> "invalid"
         })
@@ -158,7 +160,9 @@ internal fun trustSummaryFor(artifacts: TeeScanArtifacts): String {
             append(when {
                 artifacts.strongBox.crl?.hasHardRevocation == true ||
                     hasLocalTrustReviewSignals(artifacts.strongBox.chainValidation.trust) -> "invalid"
+                strongBoxCertificatePathUnavailable(artifacts) -> "unavailable (not verified)"
                 artifacts.strongBox.chainValidation.verified -> "verified"
+                artifacts.strongBox.chainValidation.observationOnly -> "observed issuer (unverified)"
                 artifacts.strongBox.chainValidation.unsupportedIssuer -> "unverified issuer"
                 else -> "invalid"
             })

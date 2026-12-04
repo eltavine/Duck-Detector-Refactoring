@@ -17,6 +17,8 @@ data class SystemAttestationChainResult(
     val issuerKind: AttestationIssuerKind? = null,
     val issuerSpkiSha256: String? = null,
     val unsupportedIssuer: Boolean = false,
+    val observationOnly: Boolean = false,
+    val collectionUnavailable: Boolean = false,
 )
 
 /** For fresh system-signer requests only, never for a caller-selected ATTEST_KEY. */
@@ -24,9 +26,15 @@ internal class SystemAttestationChainVerifier(
     private val trustAnalyzer: CertificateTrustAnalyzer,
     private val structureAnalyzer: ChainStructureAnalyzer = ChainStructureAnalyzer(),
     private val profiles: List<AttestationIssuerProfile> = AttestationIssuerProfiles.known,
+    private val observations: Set<Pair<String, String>> = AttestationIssuerProfiles.observations,
 ) {
     fun inspect(snapshot: AttestationSnapshot): SystemAttestationChainResult {
         val chain = snapshot.rawCertificates
+        if (chain.isEmpty()) return SystemAttestationChainResult(
+            detail = "No certificate chain was collected; signature verification was not performed." +
+                (snapshot.errorMessage?.let { " Collection error: $it" } ?: ""),
+            collectionUnavailable = true,
+        )
         var trust = CertificateTrustResult()
         var structure = ChainStructureResult(detail = "Chain structure was unavailable.")
         var issuerKind: AttestationIssuerKind? = null
@@ -89,6 +97,7 @@ internal class SystemAttestationChainVerifier(
             if (!trust.authorization.verified && trust.authorization.issues.isEmpty() &&
                 trust.authorization.unavailableReasons.isEmpty()) issues += trust.authorization.detail
             val unsupportedIssuer = profile == null && issues.isEmpty()
+            val observationOnly = unsupportedIssuer && (trust.rootFingerprint to issuerHash) in observations
             return SystemAttestationChainResult(
                 trust = trust,
                 structure = structure,
@@ -96,6 +105,7 @@ internal class SystemAttestationChainVerifier(
                 issues = issues,
                 detail = when {
                     issues.isNotEmpty() -> issues.joinToString(" ")
+                    observationOnly -> "The authenticated issuer is recorded as observation only; issuance authorization remains unverified."
                     unsupportedIssuer -> "The authenticated issuer had no supported attestation issuance profile; issuance authorization remains unverified."
                     else -> "Authenticated ${profile?.kind} issuance authorization was verified." +
                         if (compatibleIssues.isNotEmpty()) " Historical factory AK constraint encoding was accepted for direct target signing." else ""
@@ -103,6 +113,7 @@ internal class SystemAttestationChainVerifier(
                 issuerKind = issuerKind,
                 issuerSpkiSha256 = issuerHash,
                 unsupportedIssuer = unsupportedIssuer,
+                observationOnly = observationOnly,
             )
         } catch (failure: Exception) {
             return SystemAttestationChainResult(trust, structure,

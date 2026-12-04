@@ -38,8 +38,13 @@ fun TeeCardModel.toDetectorReport(): DetectorReport = DetectorReport(
         add(
             ReportBlock.Verbatim(
                 title = "Environment & Network",
+                lines = listOf("    • Network Status    : ${networkState.summary}"),
+            ),
+        )
+        add(
+            ReportBlock.Verbatim(
+                title = "Main Certificate Summary",
                 lines = buildList {
-                    add("    • Network Status    : ${networkState.summary}")
                     add("    • Certificate Count : ${certificateSummary.count}")
                     certificateSummary.certificates.forEachIndexed { index, certificate ->
                         add("    • Certificate ${index + 1}       : ${certificate.slotLabel}")

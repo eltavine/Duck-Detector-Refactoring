@@ -54,8 +54,13 @@ internal class StrongBoxBehaviorProbeSuite(
         val keyStore = AndroidKeyStoreTools.loadKeyStore()
         val keyInfoResult = generateStrongBoxKeyInfo(keyStore)
         val available = keyInfoResult.keyInfoLevel == "StrongBox"
-        val attestation = runCatching { collector.collect(useStrongBox = true) }.getOrNull()
-        val chainValidation = attestation?.let(chainVerifier::inspect) ?: SystemAttestationChainResult()
+        val collection = runCatching { collector.collect(useStrongBox = true) }
+        val attestation = collection.getOrNull()
+        val chainValidation = attestation?.let(chainVerifier::inspect) ?: SystemAttestationChainResult(
+            detail = "No certificate chain was collected; signature verification was not performed." +
+                (collection.exceptionOrNull()?.let { " Collection error: ${PlatformFailureName.of(it)}" } ?: ""),
+            collectionUnavailable = true,
+        )
         val attestationTier = attestation?.tier ?: TeeTier.UNKNOWN
         val attestationAssessment = assessStrongBoxAttestation(available, attestationTier)
 
