@@ -545,6 +545,8 @@ Line two 16
 Line two 38
 
   Line three  
+
+  [Main Certificate Summary]
     • Certificate Count : 
     • Certificate 1       : Unicode ✓ détail 21
         Subject           :    
@@ -1458,6 +1460,8 @@ Line two 7
 
   [Environment & Network]
     • Network Status    :    
+
+  [Main Certificate Summary]
     • Certificate Count :   Padded value 32  
     • Certificate 1       : Value 33
         Subject           : Unicode ✓ détail 34
@@ -1489,6 +1493,11 @@ Line two 52
         Validity          :   Padded value 53   to Value 54
         Signature          : Unicode ✓ détail 55
         Public Key        : 
+
+  [Certificate Path Diagnostics]
+left | right 65
+
+   
 
   [TEE Detailed Export]
     key = value 63
@@ -2241,6 +2250,8 @@ Line two 9
 
   [Environment & Network]
     • Network Status    :    
+
+  [Main Certificate Summary]
     • Certificate Count : Unicode ✓ détail 13
 
 --------------------------------------------------------------------------------
@@ -3178,6 +3189,8 @@ Line two 29
 
   [Environment & Network]
     • Network Status    : left | right 63
+
+  [Main Certificate Summary]
     • Certificate Count : A long detail line that deliberately exceeds sixty characters in length 39
     • Certificate 1       :   Padded value 40  
         Subject           : Unicode ✓ détail 41
@@ -3196,6 +3209,11 @@ Line two 50
         Validity          :  to left | right 53
         Signature          : 
         Public Key        : key = value 55
+
+  [Certificate Path Diagnostics]
+   
+
+   
 
   [TEE Detailed Export]
     key = value 64
