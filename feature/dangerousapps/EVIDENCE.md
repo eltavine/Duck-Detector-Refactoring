@@ -167,6 +167,49 @@ getpriority notifications and reports queries a foreign filter answered first. N
 mechanisms are outside this check. Refused or incomplete native queries retain their explicit
 states; their absence cannot establish that no app is hidden.
 
+### Default input method package visibility
+
+- Observable signal: the current default input method package remains in the current user's
+  system input-method registry, but `PackageManager.getPackageInfo(packageName, 0)` reports
+  `NameNotFoundException` for that package.
+- Producing subsystem: SettingsProvider's selected input-method component, InputMethodManagerService's
+  installed input-method registry, and PackageManager's current-user package lookup.
+- Mechanism: read `Settings.Secure.DEFAULT_INPUT_METHOD`, parse it with
+  `ComponentName.unflattenFromString`, and confirm that its package is registered by
+  `InputMethodManager.getInputMethodList`. Query that package with ordinary flags zero. On a
+  missing-package result, re-read the selected component and registry before attributing a mismatch.
+  A component change or disappearing registration is inconclusive. The package lookup is performed
+  once; the repeated registration reads are attribution checks, not independent package evidence.
+- References: Android [DEFAULT_INPUT_METHOD](https://developer.android.com/reference/android/provider/Settings.Secure#DEFAULT_INPUT_METHOD),
+  [getInputMethodList](https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#getInputMethodList()),
+  and [getPackageInfo](https://developer.android.com/reference/android/content/pm/PackageManager#getPackageInfo(java.lang.String,int));
+  AOSP Android 10 and 15 [InputMethodManager](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/view/inputmethod/InputMethodManager.java),
+  Android 15 [InputMethodManagerService](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java)
+  (`getInputMethodList` and `canCallerAccessInputMethod`), and
+  [Settings](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/provider/Settings.java).
+- Applicability: the existing HMA API 29–37 gate applies. All reads use the same application context
+  and current user. The check concerns the selected default input method, including when its keyboard
+  is not showing. It does not enumerate every input method as a separate target.
+- Visibility limits: the existing inventory must establish full package visibility before package
+  absence is interpreted. Restricted and unknown visibility retain explicit unassessed states.
+  No additional permissions, hidden APIs, native code, cross-user access or settings changes are used.
+- Result states: consistent, inconsistent, permission limited, unavailable, unsupported and inconclusive.
+  Missing selection, missing registration, service errors and query errors are not clean results.
+  SecurityException is separate from NameNotFoundException. Cancellation propagates.
+- Interpretation: an attributed mismatch is an independent behavior-check row at Warning, with the
+  input-method package in its details. It neither adds a catalog package finding nor increments
+  `hiddenCount`. Existing catalog concealment evidence retains its Danger classification.
+- Runtime bounds: the consistent path makes three public API reads; a missing-package candidate
+  makes at most five. Calls run in the repository's IO scan with cancellation checks before and
+  after each call. There is no new executor, retry loop or background worker. These checks do not
+  impose a hard deadline on a blocked Binder call. Settings, IMMS and PM do not offer one atomic
+  snapshot, so the result describes the observed interface inconsistency.
+- Validation: JVM regressions exercise a visible package, an arbitrary non-catalog package mismatch,
+  selection changes, disappearing registration, unavailable sources, query failures, restricted
+  visibility and cancellation. Presentation cases preserve Warning and package evidence through
+  card rows and export, and preserve an existing hidden-catalog Danger. Build and full-application
+  device results are recorded separately when executed.
+
 ### Permission-exception consistency
 
 - Observable signal: repeated target-package calls return normally or throw NameNotFoundException,

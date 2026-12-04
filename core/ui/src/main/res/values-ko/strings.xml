@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB가 활성화되었거나 런타임 활동이 관찰되었습니다. 지속적이고 명확한 런타임 모순은 확인되지 않았습니다.</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">플랫폼 동작 불일치가 관찰됨</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">제어된 인터페이스 검사에서 예외, 브로드캐스트 콜백, UID 가시성 또는 seccomp getpriority 동작의 불일치가 관찰되었습니다. 이 신호만으로 특정 은닉 모듈을 식별할 수는 없습니다.</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">현재 기본 입력기는 시스템에 계속 등록되어 있지만 PackageManager는 해당 패키지가 없다고 보고합니다.</string>
     <string name="detector_copy_signal_noun_property">속성</string>
     <string name="detector_copy_signal_noun_native">네이티브</string>
     <string name="detector_copy_signal_noun_mount">마운트</string>
@@ -1144,6 +1145,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">getpriority UID 가시성</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Seccomp getpriority 간섭</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">UID 권한 가시성(실험적)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">기본 입력기 패키지 가시성</string>
     <string name="detector_copy_value_hma_consistent">평가 범위 내에서 일관됨</string>
     <string name="detector_copy_value_hma_mismatch">동작 불일치 관찰됨</string>
     <string name="detector_copy_value_hma_timeout">콜백 시간 초과 반복(낮은 신뢰도)</string>

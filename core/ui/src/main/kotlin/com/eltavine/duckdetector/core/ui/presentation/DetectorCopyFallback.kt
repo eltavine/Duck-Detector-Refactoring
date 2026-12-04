@@ -169,6 +169,8 @@ internal fun localizeDetectorCopyFallback(text: String): String = when (text) {
         stringResource(R.string.detector_copy_dangerousapps_verdict_no_known_risky_packages)
     "Controlled interface checks observed inconsistent exception, broadcast callback, UID visibility or seccomp getpriority behavior. These signals do not identify a specific hiding module." ->
         stringResource(R.string.detector_copy_dangerousapps_summary_behavior_mismatch)
+    "The current default input method remains registered with the system, but PackageManager reports its package as missing." ->
+        stringResource(R.string.detector_copy_dangerousapps_summary_input_method_visibility)
     "Network risk indicators observed" ->
         stringResource(R.string.detector_copy_network_verdict_observed)
     "Network risk indicators observed; context incomplete" ->

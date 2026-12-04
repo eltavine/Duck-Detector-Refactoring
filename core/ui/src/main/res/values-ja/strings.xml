@@ -102,6 +102,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB が有効、またはランタイムアクティビティが観測されました。継続的で明確なランタイム矛盾は確認されていません。</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">プラットフォーム動作の不一致を検出</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">制御されたインターフェース検査で、例外、ブロードキャストコールバック、UID の可視性、または seccomp getpriority の動作に不整合が見つかりました。これらの信号から特定の隠蔽モジュールを特定することはできません。</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">現在の既定の入力メソッドはシステムに登録されたままですが、PackageManager はそのパッケージが存在しないと報告しています。</string>
     <string name="detector_copy_signal_noun_property">プロパティ</string>
     <string name="detector_copy_signal_noun_native">ネイティブ</string>
     <string name="detector_copy_signal_noun_mount">マウント</string>
@@ -1144,6 +1145,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">getpriority による UID の可視性</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Seccomp による getpriority の干渉</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">UID 権限の可視性（実験的）</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">既定の入力メソッドのパッケージ可視性</string>
     <string name="detector_copy_value_hma_consistent">評価対象範囲内で一貫</string>
     <string name="detector_copy_value_hma_mismatch">動作の不一致を確認</string>
     <string name="detector_copy_value_hma_timeout">コールバックのタイムアウトが繰り返し発生（信頼度低）</string>

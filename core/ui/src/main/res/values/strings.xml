@@ -93,6 +93,7 @@ limitations under the License.
     <string name="detector_copy_adb_summary_enabled">ADB is enabled or runtime activity was observed; no persistent hard runtime contradiction was confirmed.</string>
     <string name="detector_copy_dangerousapps_verdict_behavior_mismatch">Platform behavior mismatch observed</string>
     <string name="detector_copy_dangerousapps_summary_behavior_mismatch">Controlled interface checks observed inconsistent exception, broadcast callback, UID visibility or seccomp getpriority behavior. These signals do not identify a specific hiding module.</string>
+    <string name="detector_copy_dangerousapps_summary_input_method_visibility">The current default input method remains registered with the system, but PackageManager reports its package as missing.</string>
     <string name="detector_copy_signal_noun_property">property</string>
     <string name="detector_copy_signal_noun_native">native</string>
     <string name="detector_copy_signal_noun_mount">mount</string>
@@ -1134,6 +1135,7 @@ limitations under the License.
     <string name="detector_copy_label_hma_uid_task_visibility">getpriority UID visibility</string>
     <string name="detector_copy_label_hma_seccomp_uid_filter">Seccomp getpriority interference</string>
     <string name="detector_copy_label_hma_uid_permission_visibility">UID permission visibility (experimental)</string>
+    <string name="detector_copy_label_hma_input_method_package_visibility">Default input method package visibility</string>
     <string name="detector_copy_value_hma_consistent">Consistent in evaluated scope</string>
     <string name="detector_copy_value_hma_mismatch">Behavior mismatch observed</string>
     <string name="detector_copy_value_hma_timeout">Repeated callback timeout (lower confidence)</string>
