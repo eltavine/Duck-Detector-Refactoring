@@ -18,11 +18,13 @@
 #ifndef DUCKDETECTOR_LSPOSED_SNAPSHOT_BUILDER_H
 #define DUCKDETECTOR_LSPOSED_SNAPSHOT_BUILDER_H
 
+#include <jni.h>
+
 #include "lsposed/common/types.h"
 
 namespace duckdetector::lsposed {
 
-Snapshot collect_snapshot();
+Snapshot collect_snapshot(JavaVM *jvm = nullptr);
 
 }  // namespace duckdetector::lsposed
 

@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.lsposed.data.probes
 
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderKind
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedDiscoveredClassLoader
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
@@ -25,16 +27,27 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 data class LSPosedClassLoaderProbeResult(
     val signals: List<LSPosedSignal>,
     val hitCount: Int,
+    val jvmReachableCount: Int = 0,
+    val discoveredLoaders: List<LSPosedDiscoveredClassLoader> = emptyList(),
 )
 
 class LSPosedClassLoaderProbe {
 
     fun run(): LSPosedClassLoaderProbeResult {
+        val threadLoaders = runCatching {
+            Thread.getAllStackTraces().keys.mapNotNull { thread ->
+                runCatching { thread.contextClassLoader }.getOrNull()
+            }
+        }.getOrElse { emptyList() }
+        val systemLoader = runCatching { ClassLoader.getSystemClassLoader() }.getOrNull()
+
         return evaluate(
-            startingLoaders = listOf(
-                javaClass.classLoader,
-                Thread.currentThread().contextClassLoader,
-            ),
+            startingLoaders = buildList {
+                add(javaClass.classLoader)
+                add(Thread.currentThread().contextClassLoader)
+                add(systemLoader)
+                addAll(threadLoaders)
+            },
         )
     }
 
@@ -44,6 +57,7 @@ class LSPosedClassLoaderProbe {
     ): LSPosedClassLoaderProbeResult {
         val signals = mutableListOf<LSPosedSignal>()
         val visitedLoaders = linkedSetOf<ClassLoader>()
+        val discovered = mutableListOf<LSPosedDiscoveredClassLoader>()
         val suspiciousLoaders = linkedMapOf<String, List<String>>()
         val longestChain = mutableListOf<String>()
 
@@ -53,14 +67,17 @@ class LSPosedClassLoaderProbe {
             val chain = mutableListOf<String>()
 
             while (current != null && depth < maxDepth) {
-                if (!visitedLoaders.add(current)) {
-                    break
-                }
-
                 val loaderName = current.javaClass.name
                 chain += loaderName
                 if (containsFrameworkToken(loaderName)) {
                     suspiciousLoaders.putIfAbsent(loaderName, chain.toList())
+                }
+                if (visitedLoaders.add(current)) {
+                    discovered += LSPosedDiscoveredClassLoader(
+                        kind = classifyLoader(loaderName),
+                        className = loaderName,
+                        chainSummary = "depth=$depth · parent=${current.parent?.let { "present" } ?: "root"}",
+                    )
                 }
 
                 current = current.parent
@@ -111,11 +128,28 @@ class LSPosedClassLoaderProbe {
         return LSPosedClassLoaderProbeResult(
             signals = signals,
             hitCount = signals.size,
+            jvmReachableCount = visitedLoaders.size,
+            discoveredLoaders = discovered.take(MAX_DISCOVERED_ENTRIES),
         )
+    }
+
+    private fun classifyLoader(loaderName: String): LSPosedClassLoaderKind {
+        if (containsFrameworkToken(loaderName)) {
+            return LSPosedClassLoaderKind.INJECTED_FRAMEWORK
+        }
+        val lowered = loaderName.lowercase()
+        return when {
+            lowered.contains("bootclassloader") -> LSPosedClassLoaderKind.BOOT_OR_SYSTEM
+            lowered.contains("inmemorydexclassloader") ||
+                lowered.contains("delegatelastclassloader") ||
+                lowered.contains("dexclassloader") -> LSPosedClassLoaderKind.IN_MEMORY_OR_CUSTOM
+            else -> LSPosedClassLoaderKind.APP_OR_CONTEXT
+        }
     }
 
     private companion object {
         private const val MAX_CHAIN_DEPTH = 10
         private const val DEEP_CHAIN_THRESHOLD = 5
+        private const val MAX_DISCOVERED_ENTRIES = 24
     }
 }

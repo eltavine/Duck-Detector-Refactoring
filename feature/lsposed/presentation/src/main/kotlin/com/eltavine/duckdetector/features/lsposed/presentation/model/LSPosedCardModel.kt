@@ -35,6 +35,7 @@ data class LSPosedCardModel(
     val impactItems: List<LSPosedImpactItemModel>,
     val methodRows: List<LSPosedDetailRowModel>,
     val scanRows: List<LSPosedDetailRowModel>,
+    val classLoaderOverview: LSPosedClassLoaderOverviewModel,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */
@@ -74,4 +75,34 @@ data class LSPosedDetailRowModel(
 data class LSPosedImpactItemModel(
     val text: String,
     val status: DetectorStatus,
+)
+
+enum class LSPosedClassLoaderMetricKind(val label: String) {
+    ART_CLASSLINKER("ART ClassLinker"),
+    JVM_REACHABLE("JVM reachable"),
+    DETACHED_IN_ART("Detached in ART"),
+}
+
+data class LSPosedClassLoaderMetricModel(
+    val kind: LSPosedClassLoaderMetricKind,
+    val value: String,
+    val status: DetectorStatus,
+) {
+    val label: String get() = kind.label
+}
+
+data class LSPosedClassLoaderInspectorRowModel(
+    val groupLabel: String,
+    val className: String,
+    val summary: String,
+)
+
+data class LSPosedClassLoaderOverviewModel(
+    val visible: Boolean,
+    val artRegisteredCount: Int,
+    val jvmReachableCount: Int,
+    val detachedArtCount: Int,
+    val showScopeVerificationHint: Boolean,
+    val metrics: List<LSPosedClassLoaderMetricModel>,
+    val loaderRows: List<LSPosedClassLoaderInspectorRowModel> = emptyList(),
 )

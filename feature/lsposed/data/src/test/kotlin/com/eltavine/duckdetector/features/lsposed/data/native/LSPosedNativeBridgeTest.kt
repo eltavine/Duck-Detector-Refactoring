@@ -62,4 +62,25 @@ class LSPosedNativeBridgeTest {
         assertTrue(snapshot.traces.isEmpty())
         assertEquals(0, snapshot.mapsHitCount)
     }
+
+    @Test
+    fun `parse decodes ART ClassLoader counts and traces`() {
+        val snapshot = bridge.parse(
+            """
+                AVAILABLE=1
+                MAPS_AVAILABLE=1
+                HEAP_AVAILABLE=1
+                ART_CLASSLOADER_AVAILABLE=1
+                ART_CLASSLOADER_COUNT=12
+                ART_CLASSLOADER_HITS=1
+                TRACE=ART	DANGER	ART ClassLinker excess ClassLoaders	Registered ClassLoaders: 12
+            """.trimIndent(),
+        )
+
+        assertTrue(snapshot.artClassLoaderAvailable)
+        assertEquals(12, snapshot.artClassLoaderCount)
+        assertEquals(1, snapshot.artClassLoaderHitCount)
+        assertEquals("ART", snapshot.traces.single().group)
+        assertEquals("DANGER", snapshot.traces.single().severity)
+    }
 }

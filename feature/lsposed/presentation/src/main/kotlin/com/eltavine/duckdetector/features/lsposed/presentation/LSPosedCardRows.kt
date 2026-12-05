@@ -162,7 +162,8 @@ private fun LSPosedProbe.rowIcon(): LSPosedRowIcon? = when (this) {
     LSPosedProbe.BINDER,
     LSPosedProbe.BRIDGE_FIELD -> LSPosedRowIcon.BRIDGE
     LSPosedProbe.PACKAGE -> LSPosedRowIcon.PACKAGE
-    LSPosedProbe.NATIVE_TRACE -> LSPosedRowIcon.MEMORY
+    LSPosedProbe.NATIVE_TRACE,
+    LSPosedProbe.ART_CLASSLOADER -> LSPosedRowIcon.MEMORY
     LSPosedProbe.DIRTY_POLICY -> LSPosedRowIcon.POLICY
     LSPosedProbe.CLASS,
     LSPosedProbe.STACK -> LSPosedRowIcon.HOOK
@@ -185,7 +186,8 @@ private fun LSPosedMethod.rowIcon(): LSPosedRowIcon? = when (this) {
     LSPosedMethod.XPOSED_BRIDGE_FIELDS,
     LSPosedMethod.BINDER_BRIDGE -> LSPosedRowIcon.BRIDGE
     LSPosedMethod.PACKAGE_CATALOG -> LSPosedRowIcon.PACKAGE
-    LSPosedMethod.NATIVE_HEAP -> LSPosedRowIcon.MEMORY
+    LSPosedMethod.NATIVE_HEAP,
+    LSPosedMethod.ART_CLASSLOADERS -> LSPosedRowIcon.MEMORY
     LSPosedMethod.DIRTY_SEPOLICY -> LSPosedRowIcon.POLICY
     LSPosedMethod.XPOSED_META_DATA,
     LSPosedMethod.STACK_TRACE -> LSPosedRowIcon.HOOK

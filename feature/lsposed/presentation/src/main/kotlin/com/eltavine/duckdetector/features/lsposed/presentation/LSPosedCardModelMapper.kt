@@ -40,6 +40,7 @@ class LSPosedCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            classLoaderOverview = buildClassLoaderOverview(report),
         )
     }
 }

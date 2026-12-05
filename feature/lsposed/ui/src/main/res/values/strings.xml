@@ -16,6 +16,7 @@ limitations under the License.
 
 <resources>
 
+    <string name="lsposed_section_classloader_census">ART and JVM ClassLoader census</string>
     <string name="lsposed_section_runtime_checks">Runtime checks</string>
     <string name="lsposed_section_binder_services">Binder and services</string>
     <string name="lsposed_section_packages_modules">Packages and modules</string>
@@ -24,4 +25,19 @@ limitations under the License.
     <string name="lsposed_section_impact">Impact</string>
     <string name="lsposed_section_detection_methods">Detection methods</string>
     <string name="lsposed_section_scan_summary">Scan summary</string>
+
+    <string name="lsposed_metric_art_classlinker">ART ClassLinker</string>
+    <string name="lsposed_metric_jvm_reachable">JVM reachable</string>
+    <string name="lsposed_metric_detached_art">Detached in ART</string>
+
+    <string name="lsposed_scope_hint_label">In-process scope tip</string>
+    <string name="lsposed_scope_hint_body">Enable Duck Detector in LSPosed module scope when testing to exercise in-process ART ClassLinker, bridge, and native hook probes.</string>
+
+    <string name="lsposed_census_open_action">Inspect ClassLoader census (%1$d)</string>
+    <string name="lsposed_census_title">ClassLoader census</string>
+    <string name="lsposed_census_summary">Compares ART ClassLinker registered loaders with JVM-reachable app and thread ClassLoader chains.</string>
+    <string name="lsposed_census_close">Close</string>
+    <string name="lsposed_census_overview">Overview</string>
+    <string name="lsposed_census_empty_title">No JVM ClassLoaders enumerated</string>
+    <string name="lsposed_census_empty_summary">Thread and context ClassLoader chains returned no entries.</string>
 </resources>
