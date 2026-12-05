@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "zygisk/probes/atexit/table.h"
+#include "zygisk/common/map_utils.h"
 
 #include <limits>
+#include <sstream>
 
 namespace duckdetector::zygisk::atexit {
     namespace {
@@ -21,14 +23,15 @@ namespace duckdetector::zygisk::atexit {
         }
 
         bool perfetto(const Entry &entry, const std::vector<MapEntry> &maps) {
-            const auto *fn = find_map_for_address(maps, entry.function);
+            const auto *fn = find_map_for_address(maps, normalize_code_pointer(entry.function));
             return fn != nullptr && fn->executable() && basename(fn->path) == "libart.so" &&
                    basename(dso_path(entry, maps)) == "libperfetto_hprof.so";
         }
 
-        bool anonymous_owner(const MapEntry &map) {
-            return starts_with(map.path, "/memfd:") || starts_with(map.path, "memfd:") ||
-                   map.path == "[anon:]" || map.path == "/dev/zero (deleted)";
+        std::string format_hex(const uintptr_t value) {
+            std::ostringstream out;
+            out << "0x" << std::hex << value;
+            return out.str();
         }
 
         bool covered_atexit_array(const std::vector<MapEntry> &maps, uintptr_t start, size_t bytes) {
@@ -50,6 +53,22 @@ namespace duckdetector::zygisk::atexit {
             }
             return false;
         }
+
+        bool verify_atexit_vma_layout(const Table &table, const std::vector<MapEntry> &maps) {
+            const size_t size = table.entries.size();
+            if (size == 0 || size > table.capacity || table.extracted_entries > table.capacity ||
+                table.total_appends < size || table.page_size < 4096 ||
+                (table.page_size & (table.page_size - 1)) != 0 ||
+                table.pointer == 0 || table.pointer % table.page_size != 0) {
+                return false;
+            }
+            if (table.capacity > (std::numeric_limits<size_t>::max() - (table.page_size - 1)) / sizeof(Entry)) {
+                return false;
+            }
+            const size_t raw_bytes = table.capacity * sizeof(Entry);
+            const size_t expected_bytes = (raw_bytes + table.page_size - 1) & ~(table.page_size - 1);
+            return covered_atexit_array(maps, table.pointer, expected_bytes);
+        }
     }
 
     const char *state_name(const TableState state) {
@@ -67,26 +86,14 @@ namespace duckdetector::zygisk::atexit {
     }
 
     bool verify_tampered_table_layout(const Table &table, const std::vector<MapEntry> &maps) {
-        const size_t size = table.entries.size();
-        if (size == 0 || size > table.capacity || table.extracted_entries > table.capacity ||
-            table.total_appends < size || table.page_size == 0 ||
-            (table.page_size & (table.page_size - 1)) != 0 ||
-            table.pointer == 0 || table.pointer % table.page_size != 0) {
-            return false;
-        }
-        if (table.capacity > (std::numeric_limits<size_t>::max() - (table.page_size - 1)) / sizeof(Entry)) {
-            return false;
-        }
-        const size_t raw_bytes = table.capacity * sizeof(Entry);
-        const size_t expected_bytes = (raw_bytes + table.page_size - 1) & ~(table.page_size - 1);
-        if (!covered_atexit_array(maps, table.pointer, expected_bytes)) {
+        if (!verify_atexit_vma_layout(table, maps)) {
             return false;
         }
         size_t live_entries = 0;
         for (const auto &entry : table.entries) {
             if (entry.empty()) continue;
             if (entry.function == 0) return false;
-            const auto *owner = find_map_for_address(maps, entry.function);
+            const auto *owner = find_map_for_address(maps, normalize_code_pointer(entry.function));
             if (owner == nullptr || !owner->executable()) return false;
             ++live_entries;
         }
@@ -109,6 +116,7 @@ namespace duckdetector::zygisk::atexit {
         }
         // An absent boundary cannot establish which registrations came from zygote.
         out.bounded = boundary < entries.size();
+        out.boundary = boundary;
         // A discovery-rule quality cutoff, not a Bionic invariant: extensive finalization removes
         // too much live ordering context. Decline interpretation and retain partial coverage.
         out.dense_clearing = !entries.empty() && out.null_entries * 5 >= entries.size() * 3;
@@ -116,14 +124,15 @@ namespace duckdetector::zygisk::atexit {
         for (size_t i = 0; i < boundary; ++i) {
             const auto &entry = entries[i];
             if (entry.empty()) continue;
-            const auto *owner = find_map_for_address(maps, entry.function);
+            const auto *owner = find_map_for_address(maps, normalize_code_pointer(entry.function));
             if (owner == nullptr || !owner->executable()) { ++out.unresolved_callbacks; continue; }
-            if (anonymous_owner(*owner)) {
+            if (is_anonymous_exec_owner(*owner)) {
                 ++out.anonymous_callbacks;
                 if (out.anonymous_callbacks <= 8) out.traces.push_back({
                     SignalGroup::kLinker, SignalSeverity::kWarning,
                     "Anonymous exit-handler callback",
-                    "Handler " + std::to_string(i) + " resolves into " + owner->path +
+                    "Handler " + std::to_string(i) + " resolves into " +
+                    (owner->path.empty() ? std::string("[unnamed anonymous mapping]") : owner->path) +
                     " before application registrations. This is heuristic residue, not a framework identity.",
                 });
             }
@@ -179,5 +188,58 @@ namespace duckdetector::zygisk::atexit {
             " entries. Unmodified Bionic updates extracted_count and cleared slots together under g_atexit_lock.",
         });
         return true;
+    }
+
+    void apply_unmapped_callbacks(
+            const Table &table,
+            const std::vector<MapEntry> &before_maps,
+            const std::vector<MapEntry> &after_maps,
+            const std::vector<MapEntry> &stable_maps,
+            Evidence &evidence
+    ) {
+        if (!evidence.bounded || evidence.dense_clearing || evidence.unresolved_callbacks == 0 ||
+            before_maps.empty() || after_maps.empty() ||
+            evidence.boundary > table.entries.size() ||
+            !verify_atexit_vma_layout(table, stable_maps)) {
+            return;
+        }
+        bool has_regular_resolved = false;
+        for (const auto &entry : table.entries) {
+            if (entry.empty() || entry.function == 0) continue;
+            const auto *owner = find_map_for_address(stable_maps, normalize_code_pointer(entry.function));
+            if (owner != nullptr && owner->executable() && !is_anonymous_exec_owner(*owner)) {
+                has_regular_resolved = true;
+                break;
+            }
+        }
+        if (!has_regular_resolved) return;
+
+        for (size_t i = 0; i < evidence.boundary; ++i) {
+            const auto &entry = table.entries[i];
+            if (entry.empty() || entry.function == 0) continue;
+            const uintptr_t code_addr = normalize_code_pointer(entry.function);
+            const auto *stable_owner = find_map_for_address(stable_maps, code_addr);
+            if (stable_owner != nullptr && stable_owner->executable()) continue;
+            // Only promote when the address is absent from BOTH pre- and post-read snapshots.
+            // A mapping present in either snapshot indicates concurrent dlopen/dlclose or
+            // non-executable overlap and stays unresolved (partial coverage).
+            const auto *before_owner = find_map_for_address(before_maps, code_addr);
+            const auto *after_owner = find_map_for_address(after_maps, code_addr);
+            if (before_owner != nullptr || after_owner != nullptr || code_addr < table.page_size) {
+                continue;
+            }
+            if (evidence.unresolved_callbacks > 0) --evidence.unresolved_callbacks;
+            ++evidence.unmapped_callbacks;
+            if (evidence.unmapped_callbacks <= 8) {
+                evidence.traces.push_back({
+                    SignalGroup::kLinker, SignalSeverity::kWarning,
+                    "Unmapped exit-handler callback",
+                    "Handler " + std::to_string(i) + " references " + format_hex(entry.function) +
+                    " before application registrations, absent from both pre- and post-read memory maps. "
+                    "A module unmapped without running __cxa_finalize or a leaked dso_handle can leave "
+                    "this residue; review alongside other evidence.",
+                });
+            }
+        }
     }
 }  // namespace duckdetector::zygisk::atexit
