@@ -81,7 +81,7 @@
         "nativeroot",
         "tee"
       ],
-      "reason": "Device-only integration fixture exercises actual host UID, memory mappings, native probes and Kotlin-internal Binder collectors; no production dependency is added. Exercises real Binder certificate and alias lifecycle collectors without running the complete TEE scan."
+      "reason": "Device-only integration fixture exercises actual host UID, memory mappings, native probes and Kotlin-internal Binder collectors; no production dependency is added. Exercises real Binder certificate and alias lifecycle collectors without running the complete TEE scan. Sui JNI path fixture verifies real native stat/lstat/open and negative control from the host app."
     },
     {
       "path": "app/src/androidTest/java/com/eltavine/duckdetector/PropertyAreaParityRuntimeTest.kt",
@@ -105,6 +105,13 @@
         "su"
       ],
       "reason": "Shows a consumer using one detector's typed object through the SDK."
+    },
+    {
+      "path": "app/src/androidTest/java/com/eltavine/duckdetector/SuiNativePathRuntimeTest.kt",
+      "detectors": [
+        "sui"
+      ],
+      "reason": "Sui native path metadata and negative-control integration test."
     }
   ]
 }

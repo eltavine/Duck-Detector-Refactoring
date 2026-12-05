@@ -34,6 +34,7 @@ import com.eltavine.duckdetector.features.playintegrityfix.detector.PlayIntegrit
 import com.eltavine.duckdetector.features.rootmanagers.detector.RootManagersDetector
 import com.eltavine.duckdetector.features.selinux.detector.SelinuxDetector
 import com.eltavine.duckdetector.features.su.detector.SuDetector
+import com.eltavine.duckdetector.features.sui.detector.SuiDetector
 import com.eltavine.duckdetector.features.systemproperties.detector.SystemPropertiesDetector
 import com.eltavine.duckdetector.features.tee.detector.TeeDetector
 import com.eltavine.duckdetector.features.virtualization.detector.VirtualizationDetector
@@ -66,6 +67,7 @@ public object DetectorCatalog {
         RootManagersDetector,
         SelinuxDetector,
         SuDetector,
+        SuiDetector,
         SystemPropertiesDetector,
         VirtualizationDetector,
         ZygiskDetector,

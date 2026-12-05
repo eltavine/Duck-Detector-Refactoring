@@ -28,10 +28,10 @@ import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeBridge
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeSnapshot
 import com.eltavine.duckdetector.features.mount.data.probes.ShellTmpConcealmentProbe
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextMountMarker
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProbeManager
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProbeResult
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProbeState
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextMountMarker
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeManager
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeResult
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeState
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
 import com.eltavine.duckdetector.features.mount.domain.MountImpact
