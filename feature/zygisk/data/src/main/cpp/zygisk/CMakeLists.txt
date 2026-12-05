@@ -3,6 +3,7 @@ duckdetector_native_unit(duckdetector_zygisk
     ptrace_io/coordinator.c
     ptrace_io/native_bridge.cpp
     common/codec.cpp
+    common/self_memory.cpp
     probes/fd_trap.cpp
     probes/environment_probe.cpp
     probes/solist_analysis.cpp
@@ -10,9 +11,12 @@ duckdetector_native_unit(duckdetector_zygisk
     probes/vmap_probe.cpp
     probes/atexit_probe.cpp
     probes/atexit/libc_objects.cpp
-    probes/atexit/self_memory.cpp
     probes/atexit/table_reader.cpp
     probes/atexit/table_evidence.cpp
+    probes/pthread_key_probe.cpp
+    probes/pthread_key/key_objects.cpp
+    probes/pthread_key/key_reader.cpp
+    probes/pthread_key/key_evidence.cpp
     probes/smaps_probe.cpp
     probes/namespace_probe.cpp
     probes/linker_hook_probe.cpp

@@ -67,6 +67,7 @@ enum class ZygiskMethod(val label: String) {
     THREADS_AND_FDS("Threads and FDs"),
     SOLIST_ATEXIT_HEAP("Solist, atexit, heap"),
     ATEXIT_HANDLERS("Exit-handler table"),
+    PTHREAD_KEY_DESTRUCTORS("Thread-key table"),
 }
 
 data class ZygiskMethodResult(
@@ -93,10 +94,17 @@ data class ZygiskReport(
     val references: List<String>,
     val errorMessage: String? = null,
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
+    val pthreadKeyTable: ZygiskPthreadKeyObservation = ZygiskPthreadKeyObservation(),
     val systemPtrace: SystemPtraceObservation = SystemPtraceObservation(),
 ) {
     val strongHitCount: Int
         get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount + if (fdTrapDetected) 1 else 0
+
+    val effectiveHeuristicHitCount: Int
+        get() = maxOf(
+            heuristicHitCount,
+            (if (atexitTable.hasEvidence) 1 else 0) + (if (pthreadKeyTable.hasEvidence) 1 else 0),
+        )
 
     val dangerSignalCount: Int
         get() = signals.count { it.severity == ZygiskSignalSeverity.DANGER } + systemPtrace.analysis.detectedCount
@@ -110,20 +118,21 @@ data class ZygiskReport(
     val supportOnly: Boolean
         get() = stage == ZygiskStage.READY &&
                 strongHitCount == 0 &&
-                heuristicHitCount == 0 &&
-                !atexitTable.hasEvidence &&
-                (!fdTrapAvailable || !nativeAvailable || tracerPid < 0 || atexitTable.state != ZygiskAtexitState.COLLECTED ||
+                effectiveHeuristicHitCount == 0 &&
+                (!fdTrapAvailable || !nativeAvailable || tracerPid < 0 ||
+                    atexitTable.state != ZygiskAtexitState.COLLECTED ||
+                    pthreadKeyTable.state != ZygiskPthreadKeyState.COLLECTED ||
                     (systemPtrace.requested && systemPtrace.analysis.reducedCoverage))
 
     val fullyClean: Boolean
         get() = stage == ZygiskStage.READY &&
                 strongHitCount == 0 &&
-                heuristicHitCount == 0 &&
-                !atexitTable.hasEvidence &&
+                effectiveHeuristicHitCount == 0 &&
                 fdTrapAvailable &&
                 nativeAvailable &&
                 tracerPid >= 0 &&
                 atexitTable.state == ZygiskAtexitState.COLLECTED &&
+                pthreadKeyTable.state == ZygiskPthreadKeyState.COLLECTED &&
                 (!systemPtrace.requested || !systemPtrace.analysis.reducedCoverage)
 
     companion object {

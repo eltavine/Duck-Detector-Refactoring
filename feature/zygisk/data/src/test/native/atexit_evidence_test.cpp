@@ -146,4 +146,57 @@ int main() {
     unresolved_table.entries = missing;
     unresolved_table.total_appends = missing.size();
     assert(!verify_tampered_table_layout(unresolved_table, drift_maps));
+
+    // Unnamed anonymous executable mapping (inode=0, empty path, e.g. anonymous mremap/mmap hiding).
+    auto unnamed_anon_maps = maps;
+    unnamed_anon_maps.push_back(map(0x13000, "", "r-xp"));
+    callbacks = {{0x13010, 0, 0x13020}, app()};
+    result = interpret_table(callbacks, unnamed_anon_maps);
+    assert(result.anonymous_callbacks == 1 && result.traces.size() == 1);
+    assert(result.traces[0].label == "Anonymous exit-handler callback");
+    assert(result.traces[0].detail.find("[unnamed anonymous mapping]") != std::string::npos);
+
+    // Stably unmapped pre-boundary callback (absent from both before and after maps) in verified VMA.
+    Table unmapped_table = drift_table;
+    unmapped_table.entries = missing;
+    unmapped_table.total_appends = missing.size();
+    unmapped_table.extracted_entries = 2;
+    auto unmapped_ev = interpret_table(unmapped_table.entries, drift_maps);
+    assert(unmapped_ev.unresolved_callbacks == 1 && unmapped_ev.unmapped_callbacks == 0);
+    apply_unmapped_callbacks(unmapped_table, drift_maps, drift_maps, drift_maps, unmapped_ev);
+    assert(unmapped_ev.unmapped_callbacks == 1 && unmapped_ev.unresolved_callbacks == 0);
+    assert(unmapped_ev.traces.size() == 1 && unmapped_ev.traces[0].label == "Unmapped exit-handler callback");
+    assert(unmapped_ev.traces[0].severity == SignalSeverity::kWarning);
+
+    // Concurrent dlclose between before_maps and after_maps must stay unresolved (partial), not positive.
+    auto before_with_temp = drift_maps;
+    before_with_temp.push_back(map(0xf000, "/system/lib64/libtemp.so", "r-xp"));
+    auto race_ev = interpret_table(unmapped_table.entries, drift_maps);
+    apply_unmapped_callbacks(unmapped_table, before_with_temp, drift_maps, drift_maps, race_ev);
+    assert(race_ev.unmapped_callbacks == 0 && race_ev.unresolved_callbacks == 1 && race_ev.traces.empty());
+
+    // Non-executable VA reuse or corrupt low pointer (< page_size) or bad VMA fails closed.
+    auto rw_reuse_maps = drift_maps;
+    rw_reuse_maps.push_back(map(0xf000, "[anon:libc_malloc]", "rw-p"));
+    auto reuse_ev = interpret_table(unmapped_table.entries, rw_reuse_maps);
+    apply_unmapped_callbacks(unmapped_table, rw_reuse_maps, rw_reuse_maps, rw_reuse_maps, reuse_ev);
+    assert(reuse_ev.unmapped_callbacks == 0 && reuse_ev.unresolved_callbacks == 1);
+
+    auto low_ptr_table = unmapped_table;
+    low_ptr_table.entries[16] = {0x120, 0, 0x130};
+    auto low_ev = interpret_table(low_ptr_table.entries, drift_maps);
+    apply_unmapped_callbacks(low_ptr_table, drift_maps, drift_maps, drift_maps, low_ev);
+    assert(low_ev.unmapped_callbacks == 0 && low_ev.unresolved_callbacks == 1);
+
+    auto bad_vma_ev = interpret_table(unmapped_table.entries, writable_maps);
+    apply_unmapped_callbacks(unmapped_table, writable_maps, writable_maps, writable_maps, bad_vma_ev);
+    assert(bad_vma_ev.unmapped_callbacks == 0 && bad_vma_ev.unresolved_callbacks == 1);
+
+    // Post-boundary unmapped callbacks are outside the zygote window and ignored.
+    Table post_app_table = drift_table;
+    post_app_table.entries = {art(), app(), {0xf010, 0, 0xf020}};
+    post_app_table.total_appends = post_app_table.entries.size();
+    auto post_app_ev = interpret_table(post_app_table.entries, drift_maps);
+    apply_unmapped_callbacks(post_app_table, drift_maps, drift_maps, drift_maps, post_app_ev);
+    assert(post_app_ev.unmapped_callbacks == 0 && post_app_ev.unresolved_callbacks == 0);
 }

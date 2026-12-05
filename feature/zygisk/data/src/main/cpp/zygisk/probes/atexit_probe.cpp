@@ -16,29 +16,13 @@
  */
 
 #include "zygisk/probes/atexit_probe.h"
+#include "zygisk/common/map_utils.h"
 #include "zygisk/probes/atexit/table.h"
 
 #include <dlfcn.h>
 #include <sys/prctl.h>
 
 namespace duckdetector::zygisk {
-
-    namespace {
-        std::vector<MapEntry> unchanged_maps(const std::vector<MapEntry> &before,
-                                             const std::vector<MapEntry> &after) {
-            std::vector<MapEntry> stable;
-            for (const auto &map : before) {
-                const auto match = std::find_if(after.begin(), after.end(), [&](const MapEntry &other) {
-                    return map.start == other.start && map.end == other.end && map.perms == other.perms &&
-                           map.offset == other.offset && map.inode == other.inode &&
-                           map.device_major == other.device_major && map.device_minor == other.device_minor &&
-                           map.path == other.path;
-                });
-                if (match != after.end()) stable.push_back(map);
-            }
-            return stable;
-        }
-    }
 
     AtexitProbeResult collect_atexit_probe() {
         AtexitProbeResult output;
@@ -86,7 +70,8 @@ namespace duckdetector::zygisk {
         output.table.entries = table.entries.size();
         if (table.state == AtexitTableState::kCollected) {
             // dlclose can unmap an owner after releasing the atexit lock. Changed owners are unknown.
-            const auto stable_maps = unchanged_maps(maps, read_proc_maps());
+            const auto after_maps = read_proc_maps();
+            const auto stable_maps = unchanged_maps(maps, after_maps);
             auto evidence = atexit::interpret_table(table.entries, stable_maps);
             if (!atexit::apply_metadata_drift(table, stable_maps, evidence)) {
                 output.table.state = AtexitTableState::kInvalid;
@@ -94,10 +79,12 @@ namespace duckdetector::zygisk {
                 output.table.detail = "Exit-handler null count disagrees with libc metadata.";
                 return output;
             }
+            atexit::apply_unmapped_callbacks(table, maps, after_maps, stable_maps, evidence);
             output.table.null_entries = evidence.null_entries;
             output.table.extracted_entries = table.extracted_entries;
             output.table.anchored_gaps = evidence.anchored_gaps;
             output.table.anonymous_callbacks = evidence.anonymous_callbacks;
+            output.table.unmapped_callbacks = evidence.unmapped_callbacks;
             output.table.metadata_drift = evidence.metadata_drift;
             if (!evidence.bounded || evidence.dense_clearing || evidence.unresolved_callbacks > 0) {
                 output.table.state = AtexitTableState::kPartial;
@@ -107,6 +94,7 @@ namespace duckdetector::zygisk {
             }
             result.traces.insert(result.traces.end(), evidence.traces.begin(), evidence.traces.end());
             const size_t hits = evidence.anchored_gaps + evidence.anonymous_callbacks +
+                                evidence.unmapped_callbacks +
                                 (evidence.metadata_drift ? 1U : 0U);
             if (hits != 0) {
                 result.hit_count += static_cast<int>(hits);
