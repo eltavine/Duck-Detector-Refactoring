@@ -86,8 +86,18 @@ class MemoryNativeBridge(
             "PROLOGUE_MODIFIED" -> copy(prologueModified = value.asBool())
             "TRAMPOLINE" -> copy(trampoline = value.asBool())
             "SUSPICIOUS_JUMP" -> copy(suspiciousJump = value.asBool())
+            "ELF_TEXT_MODIFIED" -> copy(elfTextModified = value.asBool())
+            "EXTERNAL_VIEW_AVAILABLE" -> copy(externalViewAvailable = value.asBool())
+            "EXTERNAL_VIEW_MODIFIED" -> copy(externalViewModified = value.asBool())
+            "CROSS_SEGMENT_JUMP" -> copy(crossSegmentJump = value.asBool())
             "MODIFIED_FUNCTION_COUNT" -> copy(
                 modifiedFunctionCount = value.toIntOrNull() ?: modifiedFunctionCount
+            )
+            "ELF_TEXT_CHECKED_COUNT" -> copy(
+                elfTextCheckedCount = value.toIntOrNull() ?: elfTextCheckedCount
+            )
+            "CROSS_SEGMENT_JUMP_COUNT" -> copy(
+                crossSegmentJumpCount = value.toIntOrNull() ?: crossSegmentJumpCount
             )
 
             "WRITABLE_EXEC" -> copy(writableExec = value.asBool())

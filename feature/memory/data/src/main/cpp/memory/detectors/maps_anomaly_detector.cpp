@@ -53,6 +53,20 @@ namespace duckdetector::memory {
     ) {
         MapsSignals signals;
 
+        bool has_flutter_runtime = false;
+        for (const MapEntry &entry: maps) {
+            if (entry.path.empty()) {
+                continue;
+            }
+            const std::string base = to_lower_ascii(basename_of(entry.path));
+            if (base == "libflutter.so" || base == "libapp.so") {
+                has_flutter_runtime = true;
+                break;
+            }
+        }
+
+        constexpr std::uintptr_t kSmallTrampolineLimitBytes = 256U * 1024U;
+
         for (const MapEntry &entry: maps) {
             if (!is_relevant_exec_entry(entry)) {
                 continue;
@@ -71,15 +85,43 @@ namespace duckdetector::memory {
             }
 
             if (is_anonymous_path(entry.path)) {
-                signals.anonymous_exec = true;
+                const std::uintptr_t seg_bytes =
+                        entry.end > entry.start ? (entry.end - entry.start) : 0U;
+                const size_t seg_kb = static_cast<size_t>((seg_bytes + 1023U) / 1024U);
+                const bool is_small_trampoline = seg_bytes < kSmallTrampolineLimitBytes;
+
                 std::ostringstream detail;
                 detail << "Executable anonymous mapping 0x" << std::hex << entry.start
-                       << "-0x" << entry.end << " "
+                       << "-0x" << entry.end << std::dec << " (" << seg_kb << " kB) "
                        << (entry.path.empty() ? "[anonymous]" : entry.path);
-                signals.findings.push_back(
-                        make_map_finding("SMAPS", "Anonymous executable code",
-                                         FindingSeverity::kHigh, detail.str())
-                );
+
+                if (is_small_trampoline && !has_flutter_runtime) {
+                    signals.anonymous_exec = true;
+                    detail << " [< 256 kB trampoline / hidden-module profile]";
+                    signals.findings.push_back(
+                            make_map_finding("SMAPS", "Small anonymous executable region",
+                                             FindingSeverity::kHigh, detail.str())
+                    );
+                } else {
+                    if (!has_flutter_runtime) {
+                        signals.anonymous_exec = true;
+                    }
+                    detail << (has_flutter_runtime
+                            ? " [Flutter/Dart VM runtime present; downgraded to review unless corroborated]"
+                            : " [>= 256 kB anonymous executable heap outside ART/Flutter]");
+                    signals.findings.push_back(
+                            make_map_finding(
+                                    "SMAPS",
+                                    has_flutter_runtime
+                                            ? "Anonymous executable code (Flutter runtime)"
+                                            : "Large anonymous executable heap",
+                                    has_flutter_runtime
+                                            ? FindingSeverity::kMedium
+                                            : FindingSeverity::kHigh,
+                                    detail.str()
+                            )
+                    );
+                }
             }
         }
 

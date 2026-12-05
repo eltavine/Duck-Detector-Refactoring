@@ -62,6 +62,8 @@ data class MemoryFinding(
 enum class MemoryMethod(val label: String) {
     GOT_PLT_RESOLUTION("GOT/PLT resolution"),
     ENTRY_PROLOGUE("Entry prologue"),
+    ELF_TEXT_CRC("ELF .text CRC"),
+    CROSS_SEGMENT_JUMPS("Cross-segment jumps"),
     MAPS_SMAPS("maps + smaps"),
     FD_BACKED_CODE("FD-backed code"),
     SIGNAL_HANDLERS("Signal handlers"),
@@ -108,6 +110,13 @@ data class MemoryReport(
     val deletedLibrary: Boolean,
     val hiddenModule: Boolean,
     val mapsOnlyModule: Boolean,
+    val elfTextModified: Boolean = false,
+    val externalViewAvailable: Boolean = false,
+    val externalViewModified: Boolean = false,
+    val crossSegmentJump: Boolean = false,
+    val elfTextCheckedCount: Int = 0,
+    val crossSegmentJumpCount: Int = 0,
+    val integrityAudit: MemoryIntegrityAudit = MemoryIntegrityAudit(),
     val errorMessage: String? = null,
 ) {
     val dangerFindingCount: Int
