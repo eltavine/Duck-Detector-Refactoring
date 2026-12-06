@@ -76,15 +76,18 @@ data class ArtRuntimeReport(
     val stage: ArtRuntimeStage,
     val probed: Boolean,
     val isAppDebuggable: Boolean = false,
+    val expectedMethodCount: Int = DEFAULT_EXPECTED_METHOD_COUNT,
     val auditedMethodCount: Int = 0,
+    val failedMethodCount: Int = 0,
     val nativeFlaggedMethodCount: Int = 0,
     val debuggerConnected: Boolean = false,
     val waitingForDebugger: Boolean = false,
     val statusReadable: Boolean = false,
-    val tracerPid: Int = 0,
+    val tracerPid: Int = -1,
     val seccompMode: Int = -1,
     val taskListReadable: Boolean = false,
     val totalTaskCount: Int = 0,
+    val unreadableTaskCount: Int = 0,
     val artDaemonThreadCount: Int = 0,
     val signals: List<ArtRuntimeSignal> = emptyList(),
     val methods: List<ArtRuntimeMethodResult> = emptyList(),
@@ -98,10 +101,24 @@ data class ArtRuntimeReport(
     val warningCount: Int
         get() = signals.count { it.severity == ArtRuntimeSeverity.WARNING }
 
+    val methodAuditComplete: Boolean
+        get() = expectedMethodCount > 0 &&
+            auditedMethodCount == expectedMethodCount &&
+            failedMethodCount == 0
+
+    val tracerAuditComplete: Boolean
+        get() = statusReadable && tracerPid >= 0
+
+    val taskAuditComplete: Boolean
+        get() = taskListReadable && totalTaskCount > 0 && unreadableTaskCount == 0
+
     val hasReducedCoverage: Boolean
-        get() = !probed || !statusReadable || !taskListReadable || auditedMethodCount == 0
+        get() = !probed || !methodAuditComplete || !tracerAuditComplete || !taskAuditComplete ||
+            methods.any { it.outcome == ArtRuntimeMethodOutcome.SUPPORT }
 
     companion object {
+        const val DEFAULT_EXPECTED_METHOD_COUNT = 5
+
         fun loading(): ArtRuntimeReport = ArtRuntimeReport(
             stage = ArtRuntimeStage.LOADING,
             probed = false,

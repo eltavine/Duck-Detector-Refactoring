@@ -54,19 +54,29 @@ class ArtDebuggerTracerProbe(
         waitingForDebugger: Boolean,
         isAppDebuggable: Boolean,
     ): ArtDebuggerTracerProbeResult {
-        var tracerPid = 0
+        var sawTracerPid = false
+        var tracerPidInvalid = false
+        var parsedTracerPid = -1
         var seccompMode = -1
 
         statusLines?.forEach { line ->
             when {
                 line.startsWith("TracerPid:") -> {
-                    tracerPid = line.substringAfter(':').trim().toIntOrNull() ?: 0
+                    val value = line.substringAfter(':').trim().toIntOrNull()
+                    if (sawTracerPid || value == null || value < 0) {
+                        tracerPidInvalid = true
+                    } else {
+                        sawTracerPid = true
+                        parsedTracerPid = value
+                    }
                 }
                 line.startsWith("Seccomp:") -> {
-                    seccompMode = line.substringAfter(':').trim().toIntOrNull() ?: -1
+                    val value = line.substringAfter(':').trim().toIntOrNull()
+                    seccompMode = if (value != null && value >= 0) value else -1
                 }
             }
         }
+        val tracerPid = if (sawTracerPid && !tracerPidInvalid) parsedTracerPid else -1
 
         val signals = mutableListOf<ArtRuntimeSignal>()
         if (tracerPid > 0) {

@@ -31,15 +31,27 @@ class ArtRuntimeReportStatusTest {
     }
 
     @Test
-    fun `clean fully probed report returns all clear`() {
+    fun `clean fully probed report returns all clear and partial probes stay informational`() {
         val clean = ArtRuntimeReport(
             stage = ArtRuntimeStage.READY,
             probed = true,
+            expectedMethodCount = 5,
             auditedMethodCount = 5,
             statusReadable = true,
+            tracerPid = 0,
             taskListReadable = true,
+            totalTaskCount = 8,
         )
         assertEquals(DetectionSeverity.ALL_CLEAR, clean.toDetectorStatus().severity)
+
+        listOf(
+            clean.copy(auditedMethodCount = 4, failedMethodCount = 1),
+            clean.copy(tracerPid = -1),
+            clean.copy(totalTaskCount = 0, unreadableTaskCount = 2),
+            clean.copy(unreadableTaskCount = 1),
+        ).forEach { partial ->
+            assertEquals(DetectionSeverity.INFO, partial.toDetectorStatus().severity)
+        }
     }
 
     @Test
@@ -49,7 +61,9 @@ class ArtRuntimeReportStatusTest {
             probed = true,
             auditedMethodCount = 5,
             statusReadable = true,
+            tracerPid = 0,
             taskListReadable = true,
+            totalTaskCount = 8,
             signals = listOf(
                 ArtRuntimeSignal(
                     id = "jdwp_debuggable",

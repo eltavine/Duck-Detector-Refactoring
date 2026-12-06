@@ -172,7 +172,10 @@
   },
   {
     "profileUrl": "https://github.com/HSSkyBoy",
-    "contributionKeys": ["cpp"],
+    "contributionKeys": [
+      "cpp",
+      "kotlin"
+    ],
     "contributions": 2,
     "name": "HSSkyBoy",
     "avatarAssetPath": "github_contributors/avatars/hsskyboy.jpg",

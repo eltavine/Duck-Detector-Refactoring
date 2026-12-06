@@ -75,4 +75,67 @@ class ArtRuntimeProbesTest {
         )
         assertTrue(glibPair.signals.single().severity == ArtRuntimeSeverity.WARNING)
     }
+
+    @Test
+    fun `debugger probe keeps empty, missing, and nonnumeric TracerPid distinct from zero`() {
+        listOf(
+            emptyList(),
+            listOf("Seccomp:\t2"),
+            listOf("TracerPid:\tabc", "Seccomp:\t2"),
+            listOf("TracerPid:\t-1", "Seccomp:\t2"),
+        ).forEach { lines ->
+            val result = debuggerProbe.evaluate(
+                statusLines = lines,
+                debuggerConnected = false,
+                waitingForDebugger = false,
+                isAppDebuggable = false,
+            )
+            assertTrue(result.statusReadable)
+            assertEquals(-1, result.tracerPid)
+        }
+    }
+
+    @Test
+    fun `partial method lookups, missing TracerPid, and unreadable comm files stay reduced coverage`() {
+        val tempRoot = kotlin.io.path.createTempDirectory("artruntime-proc-").toFile()
+        try {
+            val taskDir = java.io.File(tempRoot, "task").apply { mkdirs() }
+            java.io.File(taskDir, "100").apply { mkdirs() } // missing comm file
+            java.io.File(taskDir, "101").apply {
+                mkdirs()
+                java.io.File(this, "comm").writeText("   \n")
+            }
+
+            val statusFile = java.io.File(tempRoot, "status").apply {
+                writeText("Name:\tapp\nSeccomp:\t2\n")
+            }
+
+            val partialMethodProbe = ArtFrameworkMethodFlagProbe { _, name, _ ->
+                if (name == "loadClass") error("simulated OEM signature mismatch") else 0x0001
+            }
+
+            val repo = com.eltavine.duckdetector.features.artruntime.data.repository.ArtRuntimeRepository(
+                isAppDebuggable = false,
+                methodFlagProbe = partialMethodProbe,
+                debuggerTracerProbe = ArtDebuggerTracerProbe(statusFile),
+                threadAuditProbe = ArtRuntimeThreadAuditProbe(taskDir),
+            )
+
+            val report = repo.collect()
+            assertEquals(5, report.expectedMethodCount)
+            assertEquals(4, report.auditedMethodCount)
+            assertEquals(1, report.failedMethodCount)
+            assertEquals(-1, report.tracerPid)
+            assertEquals(0, report.totalTaskCount)
+            assertEquals(2, report.unreadableTaskCount)
+            assertTrue(report.hasReducedCoverage)
+            assertTrue(
+                report.methods.all {
+                    it.outcome == com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodOutcome.SUPPORT
+                },
+            )
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+    }
 }

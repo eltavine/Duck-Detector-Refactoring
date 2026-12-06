@@ -104,11 +104,13 @@ class ArtRuntimeCardModelMapper {
                     value = when {
                         report.nativeFlaggedMethodCount > 0 -> "${report.nativeFlaggedMethodCount} hooked"
                         report.auditedMethodCount == 0 -> "N/A"
+                        !report.methodAuditComplete ->
+                            "${report.auditedMethodCount}/${report.expectedMethodCount}"
                         else -> "Clean"
                     },
                     status = when {
                         report.nativeFlaggedMethodCount > 0 -> DetectorStatus.danger()
-                        report.auditedMethodCount == 0 -> DetectorStatus.info(InfoKind.SUPPORT)
+                        !report.methodAuditComplete -> DetectorStatus.info(InfoKind.SUPPORT)
                         else -> DetectorStatus.allClear()
                     },
                 ),
@@ -129,27 +131,33 @@ class ArtRuntimeCardModelMapper {
                 ArtRuntimeHeaderFactModel(
                     fact = ArtRuntimeHeaderFact.TRACER,
                     value = when {
-                        !report.statusReadable -> "N/A"
+                        !report.tracerAuditComplete -> "N/A"
                         report.tracerPid > 0 -> report.tracerPid.toString()
                         else -> "0"
                     },
                     status = when {
-                        !report.statusReadable -> DetectorStatus.info(InfoKind.SUPPORT)
+                        !report.tracerAuditComplete -> DetectorStatus.info(InfoKind.SUPPORT)
                         report.tracerPid > 0 -> DetectorStatus.danger()
                         else -> DetectorStatus.allClear()
                     },
                 ),
                 ArtRuntimeHeaderFactModel(
                     fact = ArtRuntimeHeaderFact.THREADS,
-                    value = if (report.taskListReadable) report.totalTaskCount.toString() else "N/A",
+                    value = when {
+                        !report.taskListReadable || report.totalTaskCount == 0 -> "N/A"
+                        report.signals.any { it.probe == ArtRuntimeProbeKind.TASK_THREADS } ->
+                            report.totalTaskCount.toString()
+                        !report.taskAuditComplete -> "${report.totalTaskCount} partial"
+                        else -> report.totalTaskCount.toString()
+                    },
                     status = when {
-                        !report.taskListReadable -> DetectorStatus.info(InfoKind.SUPPORT)
                         report.signals.any {
                             it.probe == ArtRuntimeProbeKind.TASK_THREADS &&
                                 it.severity == ArtRuntimeSeverity.DANGER
                         } -> DetectorStatus.danger()
                         report.signals.any { it.probe == ArtRuntimeProbeKind.TASK_THREADS } ->
                             DetectorStatus.warning()
+                        !report.taskAuditComplete -> DetectorStatus.info(InfoKind.SUPPORT)
                         else -> DetectorStatus.allClear()
                     },
                 ),
@@ -159,13 +167,14 @@ class ArtRuntimeCardModelMapper {
 
     private fun buildMetrics(report: ArtRuntimeReport): List<ArtRuntimeMetricModel> {
         if (report.stage != ArtRuntimeStage.READY) return emptyList()
+        val denom = report.expectedMethodCount.coerceAtLeast(report.auditedMethodCount)
         return listOf(
             ArtRuntimeMetricModel(
                 kind = ArtRuntimeMetricKind.AUDITED_METHODS,
-                value = "${report.auditedMethodCount - report.nativeFlaggedMethodCount}/${report.auditedMethodCount}",
+                value = "${report.auditedMethodCount - report.nativeFlaggedMethodCount}/$denom",
                 status = when {
                     report.nativeFlaggedMethodCount > 0 -> DetectorStatus.danger()
-                    report.auditedMethodCount == 0 -> DetectorStatus.info(InfoKind.SUPPORT)
+                    !report.methodAuditComplete -> DetectorStatus.info(InfoKind.SUPPORT)
                     else -> DetectorStatus.allClear()
                 },
             ),
@@ -185,8 +194,12 @@ class ArtRuntimeCardModelMapper {
             ),
             ArtRuntimeMetricModel(
                 kind = ArtRuntimeMetricKind.ART_DAEMONS,
-                value = if (report.taskListReadable) report.artDaemonThreadCount.toString() else "N/A",
-                status = if (report.taskListReadable) {
+                value = if (report.taskListReadable && report.totalTaskCount > 0) {
+                    report.artDaemonThreadCount.toString()
+                } else {
+                    "N/A"
+                },
+                status = if (report.taskAuditComplete) {
                     DetectorStatus.allClear()
                 } else {
                     DetectorStatus.info(InfoKind.SUPPORT)
@@ -271,8 +284,8 @@ class ArtRuntimeCardModelMapper {
             ),
             ArtRuntimeDetailRowModel(
                 label = "Audited Java methods",
-                value = report.auditedMethodCount.toString(),
-                status = if (report.auditedMethodCount > 0) {
+                value = "${report.auditedMethodCount}/${report.expectedMethodCount.coerceAtLeast(report.auditedMethodCount)}",
+                status = if (report.methodAuditComplete) {
                     DetectorStatus.allClear()
                 } else {
                     DetectorStatus.info(InfoKind.SUPPORT)
@@ -281,8 +294,13 @@ class ArtRuntimeCardModelMapper {
             ),
             ArtRuntimeDetailRowModel(
                 label = "Process task threads",
-                value = if (report.taskListReadable) report.totalTaskCount.toString() else "N/A",
-                status = if (report.taskListReadable) {
+                value = when {
+                    !report.taskListReadable || report.totalTaskCount == 0 -> "N/A"
+                    report.unreadableTaskCount > 0 ->
+                        "${report.totalTaskCount} (${report.unreadableTaskCount} unreadable)"
+                    else -> report.totalTaskCount.toString()
+                },
+                status = if (report.taskAuditComplete) {
                     DetectorStatus.allClear()
                 } else {
                     DetectorStatus.info(InfoKind.SUPPORT)

@@ -29,7 +29,9 @@ import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignal
 import java.lang.reflect.Modifier
 
 data class ArtMethodFlagProbeResult(
+    val expectedCount: Int,
     val auditedCount: Int,
+    val failedCount: Int = 0,
     val nativeFlaggedCount: Int,
     val signals: List<ArtRuntimeSignal>,
 )
@@ -40,23 +42,44 @@ internal data class AuditedMethodSample(
     val modifiers: Int,
 )
 
-class ArtFrameworkMethodFlagProbe {
+class ArtFrameworkMethodFlagProbe(
+    private val lookupModifiers: (Class<*>, String, Array<Class<*>>) -> Int = { owner, name, params ->
+        owner.getDeclaredMethod(name, *params).modifiers
+    },
+) {
 
     fun run(): ArtMethodFlagProbeResult {
-        val samples = TARGETS.mapNotNull { target ->
-            runCatching {
-                val method = target.owner.getDeclaredMethod(target.methodName, *target.paramTypes)
-                AuditedMethodSample(
-                    id = target.id,
-                    displayName = target.displayName,
-                    modifiers = method.modifiers,
-                )
-            }.getOrNull()
+        var failedCount = 0
+        val samples = buildList {
+            for (target in TARGETS) {
+                val modifiers = runCatching {
+                    lookupModifiers(target.owner, target.methodName, target.paramTypes)
+                }.getOrNull()
+                if (modifiers == null) {
+                    failedCount++
+                } else {
+                    add(
+                        AuditedMethodSample(
+                            id = target.id,
+                            displayName = target.displayName,
+                            modifiers = modifiers,
+                        ),
+                    )
+                }
+            }
         }
-        return evaluate(samples)
+        return evaluate(
+            samples = samples,
+            expectedCount = TARGETS.size,
+            failedCount = failedCount,
+        )
     }
 
-    internal fun evaluate(samples: List<AuditedMethodSample>): ArtMethodFlagProbeResult {
+    internal fun evaluate(
+        samples: List<AuditedMethodSample>,
+        expectedCount: Int = samples.size + 0,
+        failedCount: Int = 0,
+    ): ArtMethodFlagProbeResult {
         val signals = mutableListOf<ArtRuntimeSignal>()
         var nativeCount = 0
 
@@ -76,7 +99,9 @@ class ArtFrameworkMethodFlagProbe {
         }
 
         return ArtMethodFlagProbeResult(
+            expectedCount = maxOf(expectedCount, samples.size + failedCount),
             auditedCount = samples.size,
+            failedCount = failedCount,
             nativeFlaggedCount = nativeCount,
             signals = signals,
         )

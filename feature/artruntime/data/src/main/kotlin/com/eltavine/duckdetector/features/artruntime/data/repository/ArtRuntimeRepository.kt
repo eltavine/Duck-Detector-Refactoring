@@ -56,8 +56,9 @@ class ArtRuntimeRepository(
         val threadResult = threadAuditProbe.run()
 
         val probed = methodResult.auditedCount > 0 ||
-            debuggerResult.statusReadable ||
-            threadResult.taskListReadable
+            debuggerResult.tracerPid >= 0 ||
+            debuggerResult.seccompMode >= 0 ||
+            threadResult.totalTaskCount > 0
 
         val signals = buildList {
             addAll(methodResult.signals)
@@ -71,11 +72,16 @@ class ArtRuntimeRepository(
                 summary = when {
                     methodResult.nativeFlaggedCount > 0 -> "${methodResult.nativeFlaggedCount} native-flagged"
                     methodResult.auditedCount == 0 -> "Unavailable"
+                    methodResult.failedCount > 0 || methodResult.auditedCount < methodResult.expectedCount ->
+                        "${methodResult.auditedCount}/${methodResult.expectedCount} partial"
                     else -> "${methodResult.auditedCount} clean"
                 },
                 outcome = when {
                     methodResult.nativeFlaggedCount > 0 -> ArtRuntimeMethodOutcome.DETECTED
-                    methodResult.auditedCount == 0 -> ArtRuntimeMethodOutcome.SUPPORT
+                    methodResult.auditedCount == 0 ||
+                        methodResult.failedCount > 0 ||
+                        methodResult.auditedCount < methodResult.expectedCount ->
+                        ArtRuntimeMethodOutcome.SUPPORT
                     else -> ArtRuntimeMethodOutcome.CLEAN
                 },
                 detail = "Verifies that pure-Java AOSP lifecycle and ClassLoader methods do not carry kAccNative (Modifier.NATIVE) from ArtMethod flag hooks.",
@@ -85,14 +91,16 @@ class ArtRuntimeRepository(
                 summary = when {
                     debuggerResult.signals.any { it.severity == ArtRuntimeSeverity.DANGER } -> "Attached"
                     debuggerResult.signals.isNotEmpty() -> "Review"
-                    !debuggerResult.statusReadable -> "Partial"
+                    !debuggerResult.statusReadable -> "Unavailable"
+                    debuggerResult.tracerPid < 0 -> "Partial"
                     else -> "Clean"
                 },
                 outcome = when {
                     debuggerResult.signals.any { it.severity == ArtRuntimeSeverity.DANGER } ->
                         ArtRuntimeMethodOutcome.DETECTED
                     debuggerResult.signals.isNotEmpty() -> ArtRuntimeMethodOutcome.WARNING
-                    !debuggerResult.statusReadable -> ArtRuntimeMethodOutcome.SUPPORT
+                    !debuggerResult.statusReadable || debuggerResult.tracerPid < 0 ->
+                        ArtRuntimeMethodOutcome.SUPPORT
                     else -> ArtRuntimeMethodOutcome.CLEAN
                 },
                 detail = "Correlates Debug.isDebuggerConnected() and waitingForDebugger() with /proc/self/status TracerPid and Seccomp filter state.",
@@ -100,16 +108,21 @@ class ArtRuntimeRepository(
             ArtRuntimeMethodResult(
                 probe = ArtRuntimeProbeKind.TASK_THREADS,
                 summary = when {
-                    !threadResult.taskListReadable -> "Unavailable"
                     threadResult.signals.any { it.severity == ArtRuntimeSeverity.DANGER } -> "Agent hit"
                     threadResult.signals.isNotEmpty() -> "GLib pair"
+                    !threadResult.taskListReadable || threadResult.totalTaskCount == 0 -> "Unavailable"
+                    threadResult.unreadableTaskCount > 0 ->
+                        "${threadResult.totalTaskCount} read · ${threadResult.unreadableTaskCount} unreadable"
                     else -> "${threadResult.totalTaskCount} clean"
                 },
                 outcome = when {
-                    !threadResult.taskListReadable -> ArtRuntimeMethodOutcome.SUPPORT
                     threadResult.signals.any { it.severity == ArtRuntimeSeverity.DANGER } ->
                         ArtRuntimeMethodOutcome.DETECTED
                     threadResult.signals.isNotEmpty() -> ArtRuntimeMethodOutcome.WARNING
+                    !threadResult.taskListReadable ||
+                        threadResult.totalTaskCount == 0 ||
+                        threadResult.unreadableTaskCount > 0 ->
+                        ArtRuntimeMethodOutcome.SUPPORT
                     else -> ArtRuntimeMethodOutcome.CLEAN
                 },
                 detail = "Enumerates /proc/self/task/*/comm across ART-attached and native worker threads for instrumentation event loops.",
@@ -120,7 +133,9 @@ class ArtRuntimeRepository(
             stage = ArtRuntimeStage.READY,
             probed = probed,
             isAppDebuggable = isAppDebuggable,
+            expectedMethodCount = methodResult.expectedCount,
             auditedMethodCount = methodResult.auditedCount,
+            failedMethodCount = methodResult.failedCount,
             nativeFlaggedMethodCount = methodResult.nativeFlaggedCount,
             debuggerConnected = debuggerResult.debuggerConnected,
             waitingForDebugger = debuggerResult.waitingForDebugger,
@@ -129,6 +144,7 @@ class ArtRuntimeRepository(
             seccompMode = debuggerResult.seccompMode,
             taskListReadable = threadResult.taskListReadable,
             totalTaskCount = threadResult.totalTaskCount,
+            unreadableTaskCount = threadResult.unreadableTaskCount,
             artDaemonThreadCount = threadResult.artDaemonThreadCount,
             signals = signals,
             methods = methods,

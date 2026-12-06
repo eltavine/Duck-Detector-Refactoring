@@ -27,6 +27,7 @@ import java.io.File
 data class ArtRuntimeThreadAuditResult(
     val taskListReadable: Boolean,
     val totalTaskCount: Int,
+    val unreadableTaskCount: Int = 0,
     val artDaemonThreadCount: Int,
     val signals: List<ArtRuntimeSignal>,
     val entries: List<ArtRuntimeThreadEntry>,
@@ -41,20 +42,30 @@ class ArtRuntimeThreadAuditProbe(
             ?: return ArtRuntimeThreadAuditResult(
                 taskListReadable = false,
                 totalTaskCount = 0,
+                unreadableTaskCount = 0,
                 artDaemonThreadCount = 0,
                 signals = emptyList(),
                 entries = emptyList(),
             )
 
-        val comms = taskFolders.mapNotNull { tidDir ->
-            val tid = tidDir.name
-            val comm = runCatching { File(tidDir, "comm").readText().trim() }.getOrNull()
-            if (comm.isNullOrEmpty()) null else Pair(tid, comm)
+        var unreadableCount = 0
+        val comms = buildList {
+            for (tidDir in taskFolders) {
+                val comm = runCatching { File(tidDir, "comm").readText().trim() }.getOrNull()
+                if (comm.isNullOrEmpty()) {
+                    unreadableCount++
+                } else {
+                    add(Pair(tidDir.name, comm))
+                }
+            }
         }
-        return evaluate(comms)
+        return evaluate(comms, unreadableTaskCount = unreadableCount)
     }
 
-    internal fun evaluate(taskComms: List<Pair<String, String>>): ArtRuntimeThreadAuditResult {
+    internal fun evaluate(
+        taskComms: List<Pair<String, String>>,
+        unreadableTaskCount: Int = 0,
+    ): ArtRuntimeThreadAuditResult {
         val signals = mutableListOf<ArtRuntimeSignal>()
         val groupedNames = taskComms.groupBy({ it.second }, { it.first })
 
@@ -136,6 +147,7 @@ class ArtRuntimeThreadAuditProbe(
         return ArtRuntimeThreadAuditResult(
             taskListReadable = true,
             totalTaskCount = taskComms.size,
+            unreadableTaskCount = unreadableTaskCount,
             artDaemonThreadCount = artDaemonCount,
             signals = signals,
             entries = entries,

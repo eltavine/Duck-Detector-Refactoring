@@ -44,8 +44,10 @@ class ArtRuntimeCardModelMapperTest {
             ArtRuntimeReport(
                 stage = ArtRuntimeStage.READY,
                 probed = true,
+                expectedMethodCount = 5,
                 auditedMethodCount = 5,
                 statusReadable = true,
+                tracerPid = 0,
                 seccompMode = 2,
                 taskListReadable = true,
                 totalTaskCount = 18,
@@ -61,6 +63,42 @@ class ArtRuntimeCardModelMapperTest {
     }
 
     @Test
+    fun `partial method lookups, missing TracerPid, and unreadable comms render support instead of clean`() {
+        val model = mapper.map(
+            ArtRuntimeReport(
+                stage = ArtRuntimeStage.READY,
+                probed = true,
+                expectedMethodCount = 5,
+                auditedMethodCount = 4,
+                failedMethodCount = 1,
+                statusReadable = true,
+                tracerPid = -1,
+                seccompMode = 2,
+                taskListReadable = true,
+                totalTaskCount = 6,
+                unreadableTaskCount = 2,
+            ),
+        )
+
+        assertEquals(DetectionSeverity.INFO, model.status.severity)
+        assertEquals("Not evaluated", model.verdict)
+        assertEquals("4/5", model.metrics.first().value)
+        assertEquals(DetectionSeverity.INFO, model.metrics.first().status.severity)
+        assertEquals(
+            "N/A",
+            model.headerFacts.single {
+                it.fact == com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeHeaderFact.TRACER
+            }.value,
+        )
+        assertEquals(
+            "6 partial",
+            model.headerFacts.single {
+                it.fact == com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeHeaderFact.THREADS
+            }.value,
+        )
+    }
+
+    @Test
     fun `danger signal surfaces high-risk ART runtime verdict`() {
         val model = mapper.map(
             ArtRuntimeReport(
@@ -69,7 +107,9 @@ class ArtRuntimeCardModelMapperTest {
                 auditedMethodCount = 5,
                 nativeFlaggedMethodCount = 1,
                 statusReadable = true,
+                tracerPid = 0,
                 taskListReadable = true,
+                totalTaskCount = 10,
                 signals = listOf(
                     ArtRuntimeSignal(
                         id = "method_native_application_oncreate",
