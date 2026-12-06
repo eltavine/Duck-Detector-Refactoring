@@ -246,6 +246,21 @@ class LSPosedCardModelMapperTest {
         assertEquals(1, model.classLoaderOverview.detachedArtCount)
     }
 
+    @Test
+    fun `art classLoader unavailable keeps clean signal report at support`() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            packageVisibility = LSPosedPackageVisibility.FULL,
+            nativeArtClassLoaderAvailable = false,
+        )
+
+        val model = mapper.map(report)
+
+        assertEquals(DetectionSeverity.INFO, model.status.severity)
+        assertEquals("LSPosed scan has reduced coverage", model.verdict)
+        assertEquals("N/A", model.scanRows.single { it.label == "Native ART ClassLoaders" }.value)
+    }
+
     private fun signal(id: String, probe: LSPosedProbe, group: LSPosedSignalGroup) = LSPosedSignal(
         id = id,
         probe = probe,

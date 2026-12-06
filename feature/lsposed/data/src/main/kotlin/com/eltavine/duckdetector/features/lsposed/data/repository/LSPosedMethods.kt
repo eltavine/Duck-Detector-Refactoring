@@ -59,6 +59,7 @@ internal fun LSPosedRepository.buildMethods(
     val signalSummaryReducedCoverage = !nativeSnapshot.available ||
             !nativeSnapshot.mapsAvailable ||
             !nativeSnapshot.heapAvailable ||
+            !nativeSnapshot.artClassLoaderAvailable ||
             !zygotePermissionResult.available ||
             !runtimeArtifactResult.available ||
             !logcatResult.available ||
@@ -201,13 +202,13 @@ internal fun LSPosedRepository.buildMethods(
         LSPosedMethodResult(
             method = LSPosedMethod.ART_CLASSLOADERS,
             summary = when {
-                !nativeSnapshot.artClassLoaderAvailable -> "Unavailable"
+                !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> "Unavailable"
                 signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } ->
                     "${nativeSnapshot.artClassLoaderCount} (${loaderCorrelation.census.detachedArtCount} detached)"
                 else -> "${nativeSnapshot.artClassLoaderCount} clean"
             },
             outcome = when {
-                !nativeSnapshot.artClassLoaderAvailable -> LSPosedMethodOutcome.SUPPORT
+                !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> LSPosedMethodOutcome.SUPPORT
                 signals.any {
                     it.probe == LSPosedProbe.ART_CLASSLOADER &&
                         it.severity == LSPosedSignalSeverity.DANGER

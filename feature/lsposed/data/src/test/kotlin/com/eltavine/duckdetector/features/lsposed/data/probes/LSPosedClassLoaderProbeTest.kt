@@ -93,9 +93,8 @@ class LSPosedClassLoaderProbeTest {
     }
 
     @Test
-    fun `correlator upgrades large detached gap to danger even when native warning hit is set`() {
-        val loader = NeutralLoader(parent = NeutralLoader(null))
-        val probeResult = probe.evaluate(startingLoaders = listOf(loader))
+    fun `correlator keeps large uncorroborated detached gap at warning and escalates only with suspicious loader`() {
+        val cleanResult = probe.evaluate(startingLoaders = listOf(NeutralLoader(parent = NeutralLoader(null))))
         val snapshot = com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnapshot(
             available = true,
             artClassLoaderAvailable = true,
@@ -103,10 +102,15 @@ class LSPosedClassLoaderProbeTest {
             artClassLoaderHitCount = 1,
         )
 
-        val correlation = LSPosedClassLoaderCensusCorrelator.correlate(probeResult, snapshot)
+        val uncorroborated = LSPosedClassLoaderCensusCorrelator.correlate(cleanResult, snapshot)
+        assertEquals(10, uncorroborated.census.detachedArtCount)
+        assertEquals(LSPosedSignalSeverity.WARNING, uncorroborated.extraSignals.single().severity)
 
-        assertEquals(10, correlation.census.detachedArtCount)
-        assertEquals(1, correlation.extraSignals.size)
-        assertEquals(LSPosedSignalSeverity.DANGER, correlation.extraSignals.single().severity)
+        val suspiciousResult = probe.evaluate(
+            startingLoaders = listOf(LsposedRuntimeClassLoader(parent = NeutralLoader(null))),
+        )
+        val corroborated = LSPosedClassLoaderCensusCorrelator.correlate(suspiciousResult, snapshot)
+        assertEquals(10, corroborated.census.detachedArtCount)
+        assertEquals(LSPosedSignalSeverity.DANGER, corroborated.extraSignals.single().severity)
     }
 }

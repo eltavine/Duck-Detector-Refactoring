@@ -41,7 +41,6 @@ internal data class LSPosedClassLoaderCorrelation(
 internal object LSPosedClassLoaderCensusCorrelator {
 
     private const val DETACHED_REVIEW_THRESHOLD = 4
-    private const val DETACHED_DANGER_THRESHOLD = 8
 
     fun correlate(
         probeResult: LSPosedClassLoaderProbeResult,
@@ -69,7 +68,9 @@ internal object LSPosedClassLoaderCensusCorrelator {
             val hasSuspiciousLoaderToken = probeResult.signals.any {
                 it.severity == LSPosedSignalSeverity.DANGER
             }
-            val severity = if (detached >= DETACHED_DANGER_THRESHOLD || hasSuspiciousLoaderToken) {
+            // Off-chain plugin DEX caches can legitimately retain detached ClassLoaders on clean
+            // hosts; escalate to DANGER only when corroborated by a suspicious loader token.
+            val severity = if (hasSuspiciousLoaderToken) {
                 LSPosedSignalSeverity.DANGER
             } else {
                 LSPosedSignalSeverity.WARNING

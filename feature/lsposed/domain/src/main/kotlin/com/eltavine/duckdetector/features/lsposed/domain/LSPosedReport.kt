@@ -202,6 +202,7 @@ data class LSPosedReport(
                 nativeMapsHitCount = 0,
                 nativeHeapHitCount = 0,
                 nativeHeapScannedRegions = 0,
+                nativeArtClassLoaderAvailable = true,
             )
         }
 
@@ -211,6 +212,7 @@ data class LSPosedReport(
                 nativeAvailable = false,
                 nativeMapsAvailable = false,
                 nativeHeapAvailable = false,
+                nativeArtClassLoaderAvailable = false,
                 zygotePermissionAvailable = false,
                 dirtyPolicyAvailable = false,
                 errorMessage = message,

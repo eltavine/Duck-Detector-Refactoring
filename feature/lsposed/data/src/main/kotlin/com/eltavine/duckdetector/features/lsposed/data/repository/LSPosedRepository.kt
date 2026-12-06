@@ -171,7 +171,7 @@ class LSPosedRepository(
             nativeMapsHitCount = nativeSnapshot.mapsHitCount,
             nativeHeapHitCount = nativeSnapshot.heapHitCount,
             nativeHeapScannedRegions = nativeSnapshot.heapScannedRegions,
-            nativeArtClassLoaderAvailable = nativeSnapshot.artClassLoaderAvailable,
+            nativeArtClassLoaderAvailable = nativeSnapshot.available && nativeSnapshot.artClassLoaderAvailable,
             nativeArtClassLoaderCount = nativeSnapshot.artClassLoaderCount,
             nativeArtClassLoaderHitCount = totalArtHits,
             classLoaderCensus = loaderCorrelation.census,

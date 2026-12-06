@@ -38,6 +38,7 @@ fun LSPosedReport.hasReducedCoverage(): Boolean {
             !nativeAvailable ||
             !nativeMapsAvailable ||
             !nativeHeapAvailable ||
+            !nativeArtClassLoaderAvailable ||
             !zygotePermissionAvailable ||
             !runtimeArtifactAvailable ||
             !logcatAvailable ||

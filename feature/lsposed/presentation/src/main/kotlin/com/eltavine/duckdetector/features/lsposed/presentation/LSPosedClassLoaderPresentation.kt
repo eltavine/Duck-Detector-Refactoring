@@ -87,7 +87,7 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
         },
         status = when {
             !artAvailable || census.jvmReachableCount == 0 -> DetectorStatus.info(InfoKind.SUPPORT)
-            census.detachedArtCount >= 8 -> DetectorStatus.danger()
+            hasArtDanger -> DetectorStatus.danger()
             census.detachedArtCount >= 4 -> DetectorStatus.warning()
             else -> DetectorStatus.allClear()
         },
