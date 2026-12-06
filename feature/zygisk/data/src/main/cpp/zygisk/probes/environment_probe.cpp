@@ -17,6 +17,8 @@
 
 #include "zygisk/probes/environment_probe.h"
 
+#include <sys/stat.h>
+
 #include <cstdlib>
 #include <set>
 #include <sstream>
@@ -51,6 +53,18 @@ namespace duckdetector::zygisk {
         ProbeResult result;
         std::set<std::string> markers;
 
+        struct stat metadata{};
+        if (stat("/data/system/neozygisk", &metadata) == 0) {
+            result.traces.push_back({
+                    SignalGroup::kRuntime,
+                    SignalSeverity::kDanger,
+                    "NeoZygisk directory",
+                    "stat(/data/system/neozygisk) succeeded from the app process.",
+            });
+            result.hit_count++;
+            result.strong_hits++;
+        }
+
         append_tmp_path_marker(markers, std::getenv("TMP_PATH"));
 
         if (!markers.empty()) {
@@ -72,8 +86,8 @@ namespace duckdetector::zygisk {
                                             "NeoZygisk environment marker",
                                             detail.str(),
                                     });
-            result.hit_count = static_cast<int>(markers.size());
-            result.strong_hits = 1;
+            result.hit_count += static_cast<int>(markers.size());
+            result.strong_hits++;
         }
 
         return result;
