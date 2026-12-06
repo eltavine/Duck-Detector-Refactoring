@@ -50,4 +50,15 @@ namespace duckdetector::zygisk {
                (map.inode == 0 && map.path.empty());
     }
 
+    inline bool is_regular_file_backed_exec_owner(const MapEntry &map) {
+        // Calibration anchors must reside in an actual file-backed executable library (non-zero
+        // inode and absolute filesystem path), excluding named anonymous VMAs like
+        // [anon:dalvik-jit-code-cache], [vdso], memfd, deleted images, and restricted paths.
+        if (!map.executable() || map.inode == 0 || !starts_with(map.path, "/") ||
+            is_anonymous_exec_owner(map) || is_restricted_runtime_path(map.path)) {
+            return false;
+        }
+        return lowercase_copy(map.path).find("(deleted)") == std::string::npos;
+    }
+
 }  // namespace duckdetector::zygisk

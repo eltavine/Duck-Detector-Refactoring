@@ -13,6 +13,7 @@ namespace {
         out.start = start;
         out.end = start + 0x1000;
         out.perms = permissions;
+        out.inode = (!path.empty() && path.front() == '/') ? 100U : 0U;
         out.path = path;
         return out;
     }
@@ -199,4 +200,20 @@ int main() {
     auto post_app_ev = interpret_table(post_app_table.entries, drift_maps);
     apply_unmapped_callbacks(post_app_table, drift_maps, drift_maps, drift_maps, post_app_ev);
     assert(post_app_ev.unmapped_callbacks == 0 && post_app_ev.unresolved_callbacks == 0);
+
+    // JIT-only ([anon:dalvik-jit-code-cache], inode=0) live callbacks must NOT satisfy
+    // file-backed calibration for unmapped-callback promotion or metadata-drift verification.
+    Table jit_only_table = drift_table;
+    jit_only_table.entries = {{0xf010, 0, 0xf020}, {0xb010, 0, 0x9020}};
+    jit_only_table.total_appends = jit_only_table.entries.size();
+    jit_only_table.extracted_entries = 0;
+    auto jit_unmapped_ev = interpret_table(jit_only_table.entries, drift_maps);
+    apply_unmapped_callbacks(jit_only_table, drift_maps, drift_maps, drift_maps, jit_unmapped_ev);
+    assert(jit_unmapped_ev.unmapped_callbacks == 0 && jit_unmapped_ev.unresolved_callbacks == 1);
+
+    Table jit_drift_table = drift_table;
+    jit_drift_table.entries = {{0xb010, 0, 0xb020}, {0xb010, 0, 0x9020}};
+    jit_drift_table.total_appends = jit_drift_table.entries.size();
+    jit_drift_table.extracted_entries = 1;
+    assert(!verify_tampered_table_layout(jit_drift_table, drift_maps));
 }

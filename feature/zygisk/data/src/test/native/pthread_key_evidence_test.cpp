@@ -166,6 +166,16 @@ int main() {
         no_live[0] = {2, 0x700000100};
         assert(!interpret_key_table(no_live, no_live, 4096, base_maps, base_maps).layout_valid);
 
+        // Named anonymous JIT cache ([anon:dalvik-jit-code-cache], inode=0) is excluded from
+        // warnings, and must NOT satisfy file-backed calibration on its own.
+        KeyArray jit_only{};
+        jit_only[0] = {1, 0x40100};
+        jit_only[1] = {2, 0x700000100};
+        const auto jit_ev = interpret_key_table(jit_only, jit_only, 4096, base_maps, base_maps);
+        assert(!jit_ev.layout_valid);
+        assert(jit_ev.stale_unmapped_destructors == 0);
+        assert(jit_ev.traces.empty());
+
         // Invalid page size or empty maps fails closed.
         const auto good = baseline_slots();
         assert(!interpret_key_table(good, good, 0, base_maps, base_maps).layout_valid);

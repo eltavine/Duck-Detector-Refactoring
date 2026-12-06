@@ -179,7 +179,7 @@ namespace duckdetector::zygisk::pthread_key {
                 continue;
             }
 
-            if (active) {
+            if (active && is_regular_file_backed_exec_owner(*before_owner)) {
                 ++out.verified_live_destructors;
             }
         }

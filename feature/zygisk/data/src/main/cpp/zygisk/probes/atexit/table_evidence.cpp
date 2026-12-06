@@ -89,15 +89,17 @@ namespace duckdetector::zygisk::atexit {
         if (!verify_atexit_vma_layout(table, maps)) {
             return false;
         }
-        size_t live_entries = 0;
+        bool has_regular_file_backed = false;
         for (const auto &entry : table.entries) {
             if (entry.empty()) continue;
             if (entry.function == 0) return false;
             const auto *owner = find_map_for_address(maps, normalize_code_pointer(entry.function));
             if (owner == nullptr || !owner->executable()) return false;
-            ++live_entries;
+            if (is_regular_file_backed_exec_owner(*owner)) {
+                has_regular_file_backed = true;
+            }
         }
-        return live_entries > 0;
+        return has_regular_file_backed;
     }
 
     Evidence interpret_table(const std::vector<Entry> &entries, const std::vector<MapEntry> &maps) {
@@ -207,7 +209,7 @@ namespace duckdetector::zygisk::atexit {
         for (const auto &entry : table.entries) {
             if (entry.empty() || entry.function == 0) continue;
             const auto *owner = find_map_for_address(stable_maps, normalize_code_pointer(entry.function));
-            if (owner != nullptr && owner->executable() && !is_anonymous_exec_owner(*owner)) {
+            if (owner != nullptr && is_regular_file_backed_exec_owner(*owner)) {
                 has_regular_resolved = true;
                 break;
             }
