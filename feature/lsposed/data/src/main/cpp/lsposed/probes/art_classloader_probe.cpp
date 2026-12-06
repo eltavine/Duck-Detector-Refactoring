@@ -41,7 +41,7 @@ namespace duckdetector::lsposed {
         constexpr int kMaxWalkNodes = 200;
         constexpr int kMinPlausibleClassLoaders = 2;
         constexpr int kMaxPlausibleClassLoaders = 64;
-        constexpr int kWarningThreshold = 6;
+        constexpr int kWarningThreshold = 16;
         constexpr std::uintptr_t kWeakGlobalRefKind = 3U;
 
         std::atomic<int> g_cached_runtime_offset{-1};
@@ -316,14 +316,15 @@ namespace duckdetector::lsposed {
         result.available = true;
         result.classloader_count = found_count;
 
-        // Raw count alone stays WARNING because apps with WebView/GMS/dynamic plugins can exceed
-        // baseline while keeping every loader reachable; Kotlin correlation escalates large
-        // detached (ART - JVM) gaps or suspicious loader tokens to DANGER.
+        // Raw count alone stays WARNING with a high review threshold (> 16) because OEM ROMs
+        // (e.g. Xiaomi MIUI/HyperOS) and apps loading WebView/GMS/dynamic plugins legitimately
+        // register extra framework ClassLoaders; Kotlin correlation evaluates detached
+        // (ART - JVM) gaps and corroborating suspicious loader tokens separately.
         if (found_count > kWarningThreshold) {
             result.hit_count = 1;
             std::ostringstream detail;
             detail << "ART ClassLinker::class_loaders_ holds " << found_count
-                   << " registered ClassLoader(s) (baseline 2-5, review > " << kWarningThreshold
+                   << " registered ClassLoader(s) (review > " << kWarningThreshold
                    << "; Runtime+0x" << std::hex << found_runtime_offset
                    << ", list+0x" << found_list_offset << ")";
             result.traces.push_back(NativeTrace{
