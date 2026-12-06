@@ -37,10 +37,11 @@ internal data class ContributorRecord(
     val contributionKeys: List<String>,
 )
 
-/** The summary and contribution keys a contributor already has in the committed asset. */
+/** The summary, contribution keys, and custom display name a contributor already has in the committed asset. */
 internal data class ContributorMetadata(
     val summaryKey: String?,
     val contributionKeys: List<String>,
+    val name: String? = null,
 )
 
 /**
@@ -75,7 +76,7 @@ internal fun contributorRecords(
         val metadata = recorded[contributor.login]
         ContributorRecord(
             login = contributor.login,
-            name = contributor.name,
+            name = metadata?.name ?: contributor.name,
             profileUrl = contributor.profileUrl,
             avatarUrl = contributor.avatarUrl,
             avatarFileName = assetFileName,
@@ -112,11 +113,13 @@ internal fun readRecordedMetadata(file: File): Map<String, ContributorMetadata> 
             if (login.isBlank()) {
                 continue
             }
+            val customName = item.optString("name").trim().takeIf { it.isNotEmpty() && it != login }
             put(
                 login,
                 ContributorMetadata(
                     summaryKey = item.optString("summaryKey").trim().ifBlank { null },
                     contributionKeys = item.optJSONArray("contributionKeys").toStringList(),
+                    name = customName,
                 )
             )
         }

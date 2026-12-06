@@ -75,4 +75,31 @@ class ContributorRecordsTest {
         assertEquals(emptyMap<String, ContributorMetadata>(), readRecordedMetadata(directory.resolve("missing.json")))
         assertEquals(emptyMap<String, ContributorMetadata>(), readRecordedMetadata(invalid))
     }
+
+    @Test
+    fun `recorded custom display name and contribution key order survive GitHub refresh`() {
+        val directory = Files.createTempDirectory("contributors-custom").toFile()
+        val existing = directory.resolve("github_contributors.json").apply {
+            writeText(
+                """
+                [
+                  {
+                    "login": "HSSkyBoy",
+                    "name": "NkBe",
+                    "profileUrl": "https://github.com/HSSkyBoy",
+                    "summaryKey": "author_summary_hsskyboy",
+                    "contributionKeys": ["kotlin", "cpp"]
+                  }
+                ]
+                """.trimIndent(),
+            )
+        }
+        val recorded = readRecordedMetadata(existing)
+        val refreshed = contributorRecords(listOf(remote("HSSkyBoy", 12)), recorded)
+            .single { it.login == "HSSkyBoy" }
+
+        assertEquals("NkBe", refreshed.name)
+        assertEquals("https://github.com/HSSkyBoy", refreshed.profileUrl)
+        assertEquals(listOf("kotlin", "cpp"), refreshed.contributionKeys)
+    }
 }
