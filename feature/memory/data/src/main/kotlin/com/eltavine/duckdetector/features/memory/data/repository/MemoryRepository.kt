@@ -103,8 +103,11 @@ class MemoryRepository(
             elfTextModified = snapshot.elfTextModified,
             externalViewAvailable = snapshot.externalViewAvailable,
             externalViewModified = snapshot.externalViewModified,
+            jumpScanSupported = snapshot.jumpScanSupported,
+            jumpScanAvailable = snapshot.jumpScanAvailable,
             crossSegmentJump = snapshot.crossSegmentJump,
             elfTextCheckedCount = snapshot.elfTextCheckedCount,
+            elfTextUnverifiedCount = snapshot.elfTextUnverifiedCount,
             crossSegmentJumpCount = snapshot.crossSegmentJumpCount,
             integrityAudit = integrityAudit,
         )

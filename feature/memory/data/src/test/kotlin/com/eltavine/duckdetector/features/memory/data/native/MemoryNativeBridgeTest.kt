@@ -113,8 +113,11 @@ class MemoryNativeBridgeTest {
                 ELF_TEXT_MODIFIED=1
                 EXTERNAL_VIEW_AVAILABLE=1
                 EXTERNAL_VIEW_MODIFIED=1
+                JUMP_SCAN_SUPPORTED=1
+                JUMP_SCAN_AVAILABLE=1
                 CROSS_SEGMENT_JUMP=1
                 ELF_TEXT_CHECKED_COUNT=3
+                ELF_TEXT_UNVERIFIED_COUNT=1
                 CROSS_SEGMENT_JUMP_COUNT=2
             """.trimIndent(),
         )
@@ -122,8 +125,11 @@ class MemoryNativeBridgeTest {
         assertTrue(snapshot.elfTextModified)
         assertTrue(snapshot.externalViewAvailable)
         assertTrue(snapshot.externalViewModified)
+        assertTrue(snapshot.jumpScanSupported)
+        assertTrue(snapshot.jumpScanAvailable)
         assertTrue(snapshot.crossSegmentJump)
         assertEquals(3, snapshot.elfTextCheckedCount)
+        assertEquals(1, snapshot.elfTextUnverifiedCount)
         assertEquals(2, snapshot.crossSegmentJumpCount)
     }
 }

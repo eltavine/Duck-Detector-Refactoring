@@ -132,12 +132,15 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
                 snapshot.externalViewModified -> "External mismatch"
                 snapshot.elfTextModified -> "CRC mismatch"
                 snapshot.elfTextCheckedCount == 0 -> "Unavailable"
+                snapshot.elfTextUnverifiedCount > 0 ->
+                    "${snapshot.elfTextCheckedCount} checked · ${snapshot.elfTextUnverifiedCount} unverified"
                 snapshot.externalViewAvailable -> "${snapshot.elfTextCheckedCount} ext-verified"
                 else -> "${snapshot.elfTextCheckedCount} in-proc clean"
             },
             outcome = when {
                 snapshot.externalViewModified || snapshot.elfTextModified -> MemoryMethodOutcome.DETECTED
-                snapshot.elfTextCheckedCount == 0 -> MemoryMethodOutcome.SUPPORT
+                snapshot.elfTextCheckedCount == 0 || snapshot.elfTextUnverifiedCount > 0 ->
+                    MemoryMethodOutcome.SUPPORT
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Compares libc.so, libart.so, and linker executable PT_LOAD segments against verified backing ELF files via fault-safe pipe reads and child process_vm_readv external view.",
@@ -146,13 +149,16 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
             method = MemoryMethod.CROSS_SEGMENT_JUMPS,
             summary = when {
                 snapshot.crossSegmentJump -> "${snapshot.crossSegmentJumpCount} hit(s)"
+                !snapshot.jumpScanSupported -> "Unsupported ABI"
+                !snapshot.jumpScanAvailable -> "Unavailable"
                 else -> "Clean"
             },
             outcome = when {
                 snapshot.crossSegmentJump -> MemoryMethodOutcome.DETECTED
+                !snapshot.jumpScanSupported || !snapshot.jumpScanAvailable -> MemoryMethodOutcome.SUPPORT
                 else -> MemoryMethodOutcome.CLEAN
             },
-            detail = "Scans verified core system ELF executable sections for B/BL branches and named code segments for X16/X17 indirect branches targeting anonymous, memfd, or ashmem executable trampolines.",
+            detail = "Scans verified core system ELF executable sections for B/BL branches and named code segments for X16/X17 indirect branches targeting anonymous, memfd, or ashmem executable trampolines. Instruction decoding is arm64-only; other ABIs report this check as unsupported.",
         ),
         MemoryMethodResult(
             method = MemoryMethod.MAPS_SMAPS,

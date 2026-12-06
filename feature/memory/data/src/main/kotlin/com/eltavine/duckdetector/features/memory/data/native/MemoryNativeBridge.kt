@@ -89,12 +89,17 @@ class MemoryNativeBridge(
             "ELF_TEXT_MODIFIED" -> copy(elfTextModified = value.asBool())
             "EXTERNAL_VIEW_AVAILABLE" -> copy(externalViewAvailable = value.asBool())
             "EXTERNAL_VIEW_MODIFIED" -> copy(externalViewModified = value.asBool())
+            "JUMP_SCAN_SUPPORTED" -> copy(jumpScanSupported = value.asBool())
+            "JUMP_SCAN_AVAILABLE" -> copy(jumpScanAvailable = value.asBool())
             "CROSS_SEGMENT_JUMP" -> copy(crossSegmentJump = value.asBool())
             "MODIFIED_FUNCTION_COUNT" -> copy(
                 modifiedFunctionCount = value.toIntOrNull() ?: modifiedFunctionCount
             )
             "ELF_TEXT_CHECKED_COUNT" -> copy(
                 elfTextCheckedCount = value.toIntOrNull() ?: elfTextCheckedCount
+            )
+            "ELF_TEXT_UNVERIFIED_COUNT" -> copy(
+                elfTextUnverifiedCount = value.toIntOrNull() ?: elfTextUnverifiedCount
             )
             "CROSS_SEGMENT_JUMP_COUNT" -> copy(
                 crossSegmentJumpCount = value.toIntOrNull() ?: crossSegmentJumpCount

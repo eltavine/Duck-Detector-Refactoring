@@ -96,28 +96,35 @@ internal fun buildScanRows(report: MemoryReport): List<MemoryDetailRowModel> {
                 value = when {
                     !report.nativeAvailable -> "N/A"
                     report.elfTextCheckedCount == 0 -> "0"
+                    report.elfTextUnverifiedCount > 0 ->
+                        "${report.elfTextCheckedCount} (${report.elfTextUnverifiedCount} unverified)"
                     report.externalViewAvailable -> "${report.elfTextCheckedCount} (process_vm)"
                     else -> "${report.elfTextCheckedCount} (in-proc)"
                 },
                 status = when {
                     report.externalViewModified || report.elfTextModified -> DetectorStatus.danger()
-                    !report.nativeAvailable || report.elfTextCheckedCount == 0 ->
+                    !report.nativeAvailable || report.elfTextCheckedCount == 0 ||
+                        report.elfTextUnverifiedCount > 0 ->
                         DetectorStatus.info(InfoKind.SUPPORT)
                     else -> DetectorStatus.allClear()
                 },
             ),
             MemoryDetailRowModel(
                 label = "Cross-segment jumps",
-                value = if (report.nativeAvailable || report.crossSegmentJumpCount > 0) {
-                    report.crossSegmentJumpCount.toString()
-                } else {
-                    "N/A"
+                value = when {
+                    report.crossSegmentJump || report.crossSegmentJumpCount > 0 ->
+                        report.crossSegmentJumpCount.toString()
+                    !report.nativeAvailable -> "N/A"
+                    !report.jumpScanSupported -> "Unsupported ABI"
+                    !report.jumpScanAvailable -> "Unavailable"
+                    else -> report.crossSegmentJumpCount.toString()
                 },
                 status = when {
                     report.crossSegmentJump || report.crossSegmentJumpCount > 0 ->
                         DetectorStatus.danger()
-                    report.nativeAvailable -> DetectorStatus.allClear()
-                    else -> DetectorStatus.info(InfoKind.SUPPORT)
+                    !report.nativeAvailable || !report.jumpScanSupported || !report.jumpScanAvailable ->
+                        DetectorStatus.info(InfoKind.SUPPORT)
+                    else -> DetectorStatus.allClear()
                 },
             ),
             MemoryDetailRowModel(

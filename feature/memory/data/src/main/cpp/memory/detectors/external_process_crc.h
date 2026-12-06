@@ -24,7 +24,7 @@
 
 namespace duckdetector::memory {
 
-    constexpr size_t kMaxExternalTargets = 8U;
+    constexpr size_t kMaxExternalTargets = 32U;
 
     struct ExternalCrcSpec {
         std::uintptr_t mem_start = 0;

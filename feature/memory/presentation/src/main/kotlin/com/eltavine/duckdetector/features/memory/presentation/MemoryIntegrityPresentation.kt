@@ -45,11 +45,13 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
         value = when {
             report.externalViewModified || report.elfTextModified -> "Mismatch"
             report.elfTextCheckedCount == 0 -> "N/A"
+            report.elfTextUnverifiedCount > 0 -> "${report.elfTextCheckedCount} partial"
             else -> "${report.elfTextCheckedCount} clean"
         },
         status = when {
             report.externalViewModified || report.elfTextModified -> DetectorStatus.danger()
-            report.elfTextCheckedCount == 0 -> DetectorStatus.info(InfoKind.SUPPORT)
+            report.elfTextCheckedCount == 0 || report.elfTextUnverifiedCount > 0 ->
+                DetectorStatus.info(InfoKind.SUPPORT)
             else -> DetectorStatus.allClear()
         },
     )
@@ -58,27 +60,33 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
         kind = MemoryIntegrityMetricKind.EXTERNAL_PROCESS_VIEW,
         value = when {
             report.externalViewModified -> "Tampered"
-            report.externalViewAvailable -> "Verified"
-            else -> "In-process"
+            report.externalViewAvailable && report.elfTextUnverifiedCount == 0 -> "Verified"
+            report.elfTextCheckedCount > 0 -> "In-process"
+            else -> "N/A"
         },
         status = when {
             report.externalViewModified -> DetectorStatus.danger()
-            report.externalViewAvailable -> DetectorStatus.allClear()
+            report.externalViewAvailable && report.elfTextUnverifiedCount == 0 ->
+                DetectorStatus.allClear()
             else -> DetectorStatus.info(InfoKind.SUPPORT)
         },
     )
 
     val jumpMetric = MemoryIntegrityMetricModel(
         kind = MemoryIntegrityMetricKind.ARM64_JUMP_SCAN,
-        value = if (report.crossSegmentJump || report.crossSegmentJumpCount > 0) {
-            "${report.crossSegmentJumpCount} hit(s)"
-        } else {
-            "Clean"
+        value = when {
+            report.crossSegmentJump || report.crossSegmentJumpCount > 0 ->
+                "${report.crossSegmentJumpCount} hit(s)"
+            !report.jumpScanSupported -> "Unsupported"
+            !report.jumpScanAvailable -> "Unavailable"
+            else -> "Clean"
         },
-        status = if (report.crossSegmentJump || report.crossSegmentJumpCount > 0) {
-            DetectorStatus.danger()
-        } else {
-            DetectorStatus.allClear()
+        status = when {
+            report.crossSegmentJump || report.crossSegmentJumpCount > 0 ->
+                DetectorStatus.danger()
+            !report.jumpScanSupported || !report.jumpScanAvailable ->
+                DetectorStatus.info(InfoKind.SUPPORT)
+            else -> DetectorStatus.allClear()
         },
     )
 
@@ -136,7 +144,7 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
 
     return MemoryIntegrityOverviewModel(
         visible = report.nativeAvailable || audit.available,
-        checkedElfCount = maxOf(report.elfTextCheckedCount, audit.monitoredCoreElfCount),
+        checkedElfCount = report.elfTextCheckedCount,
         jumpHitCount = report.crossSegmentJumpCount,
         smallAnonSlabCount = audit.smallAnonExecSlabCount,
         jitCacheCount = audit.jitCodeCacheCount,

@@ -284,10 +284,17 @@ namespace duckdetector::memory {
         if (signals == nullptr) return;
 #if !defined(__aarch64__)
         (void) maps;
+        signals->jump_scan_supported = false;
+        signals->jump_scan_available = false;
         return;
 #else
+        signals->jump_scan_supported = true;
         common::PipeMemoryReader reader;
-        if (!reader.available()) return;
+        if (!reader.available()) {
+            signals->jump_scan_available = false;
+            return;
+        }
+        signals->jump_scan_available = true;
 
         std::vector<UntrustedExecRange> untrusted_ranges;
         for (const MapEntry &entry: maps) {

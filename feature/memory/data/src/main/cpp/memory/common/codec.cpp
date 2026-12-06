@@ -93,9 +93,14 @@ namespace duckdetector::memory {
                << (snapshot.hooks.external_view_available ? '1' : '0') << '\n';
         output << "EXTERNAL_VIEW_MODIFIED="
                << (snapshot.hooks.external_view_modified ? '1' : '0') << '\n';
+        output << "JUMP_SCAN_SUPPORTED="
+               << (snapshot.hooks.jump_scan_supported ? '1' : '0') << '\n';
+        output << "JUMP_SCAN_AVAILABLE="
+               << (snapshot.hooks.jump_scan_available ? '1' : '0') << '\n';
         output << "CROSS_SEGMENT_JUMP=" << (snapshot.hooks.cross_segment_jump ? '1' : '0') << '\n';
         output << "MODIFIED_FUNCTION_COUNT=" << snapshot.hooks.modified_function_count << '\n';
         output << "ELF_TEXT_CHECKED_COUNT=" << snapshot.hooks.elf_text_checked_count << '\n';
+        output << "ELF_TEXT_UNVERIFIED_COUNT=" << snapshot.hooks.elf_text_unverified_count << '\n';
         output << "CROSS_SEGMENT_JUMP_COUNT=" << snapshot.hooks.cross_segment_jump_count << '\n';
 
         output << "WRITABLE_EXEC=" << (snapshot.maps.writable_exec ? '1' : '0') << '\n';

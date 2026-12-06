@@ -113,8 +113,11 @@ data class MemoryReport(
     val elfTextModified: Boolean = false,
     val externalViewAvailable: Boolean = false,
     val externalViewModified: Boolean = false,
+    val jumpScanSupported: Boolean = true,
+    val jumpScanAvailable: Boolean = true,
     val crossSegmentJump: Boolean = false,
     val elfTextCheckedCount: Int = 0,
+    val elfTextUnverifiedCount: Int = 0,
     val crossSegmentJumpCount: Int = 0,
     val integrityAudit: MemoryIntegrityAudit = MemoryIntegrityAudit(),
     val errorMessage: String? = null,
@@ -176,6 +179,7 @@ data class MemoryReport(
             return loading().copy(
                 stage = MemoryStage.FAILED,
                 nativeAvailable = false,
+                jumpScanAvailable = false,
                 errorMessage = message,
             )
         }

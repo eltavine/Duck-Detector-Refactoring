@@ -60,18 +60,69 @@ class MemoryIntegrityMethodsTest {
         ).single { it.method == MemoryMethod.ELF_TEXT_CRC }
         assertEquals("External mismatch", extMismatch.summary)
         assertEquals(MemoryMethodOutcome.DETECTED, extMismatch.outcome)
+        val partial = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                elfTextCheckedCount = 2,
+                elfTextUnverifiedCount = 1,
+                externalViewAvailable = false,
+            ),
+        ).single { it.method == MemoryMethod.ELF_TEXT_CRC }
+        assertEquals("2 checked · 1 unverified", partial.summary)
+        assertEquals(MemoryMethodOutcome.SUPPORT, partial.outcome)
+
+        val noneChecked = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                elfTextCheckedCount = 0,
+                elfTextUnverifiedCount = 3,
+            ),
+        ).single { it.method == MemoryMethod.ELF_TEXT_CRC }
+        assertEquals("Unavailable", noneChecked.summary)
+        assertEquals(MemoryMethodOutcome.SUPPORT, noneChecked.outcome)
     }
 
     @Test
-    fun `cross segment jumps method reports detected hit count`() {
+    fun `cross segment jumps method distinguishes unsupported ABI, unavailable reader, clean, and detected`() {
+        val unsupported = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                jumpScanSupported = false,
+                jumpScanAvailable = false,
+            ),
+        ).single { it.method == MemoryMethod.CROSS_SEGMENT_JUMPS }
+        assertEquals("Unsupported ABI", unsupported.summary)
+        assertEquals(MemoryMethodOutcome.SUPPORT, unsupported.outcome)
+
+        val unavailable = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                jumpScanSupported = true,
+                jumpScanAvailable = false,
+            ),
+        ).single { it.method == MemoryMethod.CROSS_SEGMENT_JUMPS }
+        assertEquals("Unavailable", unavailable.summary)
+        assertEquals(MemoryMethodOutcome.SUPPORT, unavailable.outcome)
+
+        val clean = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                jumpScanSupported = true,
+                jumpScanAvailable = true,
+            ),
+        ).single { it.method == MemoryMethod.CROSS_SEGMENT_JUMPS }
+        assertEquals("Clean", clean.summary)
+        assertEquals(MemoryMethodOutcome.CLEAN, clean.outcome)
+
         val detected = repository.buildMethods(
             MemoryNativeSnapshot(
                 available = true,
+                jumpScanSupported = true,
+                jumpScanAvailable = true,
                 crossSegmentJump = true,
                 crossSegmentJumpCount = 2,
             ),
         ).single { it.method == MemoryMethod.CROSS_SEGMENT_JUMPS }
-
         assertEquals("2 hit(s)", detected.summary)
         assertEquals(MemoryMethodOutcome.DETECTED, detected.outcome)
     }

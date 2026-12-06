@@ -34,6 +34,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <set>
 #include <sstream>
 #include <string>
@@ -45,6 +46,7 @@ namespace duckdetector::memory {
         constexpr size_t kMaxElfFileBytes = 32U * 1024U * 1024U;
 
         struct SegmentTarget {
+            size_t segment_id = 0;
             std::string path;
             std::string label;
             std::uintptr_t mem_start = 0;
@@ -54,16 +56,12 @@ namespace duckdetector::memory {
             bool inproc_ok = false;
         };
 
-        size_t page_size_bytes() {
-            const long raw = ::sysconf(_SC_PAGESIZE);
-            return raw > 0 ? static_cast<size_t>(raw) : 4096U;
-        }
-
-        bool is_target_library(const MapEntry &entry) {
-            if (!entry.readable || !entry.executable || entry.writable || entry.inode == 0) {
+        bool is_target_library_mapping(const MapEntry &entry, const bool require_system_path) {
+            if (!entry.executable || entry.writable || entry.inode == 0) {
                 return false;
             }
-            if (!is_system_path(entry.path) || entry.path.find("(deleted)") != std::string::npos) {
+            if ((require_system_path && !is_system_path(entry.path)) ||
+                entry.path.find("(deleted)") != std::string::npos) {
                 return false;
             }
             const std::string base = basename_of(entry.path);
@@ -133,95 +131,141 @@ namespace duckdetector::memory {
 
     void detect_external_elf_integrity(
             const std::vector<MapEntry> &maps,
-            HookSignals *signals
+            HookSignals *signals,
+            const bool require_system_path
     ) {
         if (signals == nullptr) return;
-        const size_t pg = page_size_bytes();
         common::PipeMemoryReader pipe_reader;
         std::set<std::string> visited_paths;
         std::vector<SegmentTarget> targets;
+        std::vector<bool> seg_has_slice;
+        std::vector<bool> seg_incomplete;
+        int unverified_segments = 0;
 
         for (const MapEntry &entry: maps) {
-            if (!is_target_library(entry) || !visited_paths.insert(entry.path).second) {
+            if (!is_target_library_mapping(entry, require_system_path) ||
+                !visited_paths.insert(entry.path).second) {
+                continue;
+            }
+            if (!entry.readable) {
+                ++unverified_segments;
                 continue;
             }
             std::vector<std::uint8_t> elf;
             if (!read_verified_elf(entry, &elf) || elf.size() < sizeof(ElfW(Ehdr))) {
+                ++unverified_segments;
                 continue;
             }
             const auto *ehdr = reinterpret_cast<const ElfW(Ehdr) *>(elf.data());
             if (std::memcmp(ehdr->e_ident, ELFMAG, SELFMAG) != 0 ||
                 ehdr->e_phentsize != sizeof(ElfW(Phdr)) || ehdr->e_phnum == 0) {
+                ++unverified_segments;
                 continue;
             }
             const auto phoff = static_cast<size_t>(ehdr->e_phoff);
             const size_t phbytes = static_cast<size_t>(ehdr->e_phnum) * sizeof(ElfW(Phdr));
-            if (phoff > elf.size() || phbytes > elf.size() - phoff) continue;
+            if (phoff > elf.size() || phbytes > elf.size() - phoff) {
+                ++unverified_segments;
+                continue;
+            }
 
             const auto *phdrs = reinterpret_cast<const ElfW(Phdr) *>(elf.data() + phoff);
-            for (const MapEntry &seg: maps) {
-                if (seg.path != entry.path || !is_target_library(seg)) continue;
-                for (size_t i = 0; i < ehdr->e_phnum; ++i) {
-                    const ElfW(Phdr) &ph = phdrs[i];
-                    if (ph.p_type != PT_LOAD || (ph.p_flags & PF_X) == 0 ||
-                        (ph.p_flags & PF_W) != 0 || ph.p_filesz == 0) {
+            bool found_exec_phdr = false;
+            for (size_t i = 0; i < ehdr->e_phnum; ++i) {
+                const ElfW(Phdr) &ph = phdrs[i];
+                if (ph.p_type != PT_LOAD || (ph.p_flags & PF_X) == 0 ||
+                    (ph.p_flags & PF_W) != 0 || ph.p_filesz == 0) {
+                    continue;
+                }
+                found_exec_phdr = true;
+                const auto seg_file_start = static_cast<std::uint64_t>(ph.p_offset);
+                const auto seg_filesz = static_cast<std::uint64_t>(ph.p_filesz);
+                if (seg_file_start > elf.size() || seg_filesz > elf.size() - seg_file_start) {
+                    ++unverified_segments;
+                    continue;
+                }
+                const std::uint64_t seg_file_end = seg_file_start + seg_filesz;
+                const size_t seg_id = seg_has_slice.size();
+                seg_has_slice.push_back(false);
+                seg_incomplete.push_back(false);
+                std::uint64_t covered_bytes = 0;
+
+                for (const MapEntry &seg: maps) {
+                    if (seg.path != entry.path ||
+                        seg.dev_major != entry.dev_major ||
+                        seg.dev_minor != entry.dev_minor ||
+                        seg.inode != entry.inode ||
+                        !is_target_library_mapping(seg, require_system_path) ||
+                        seg.end <= seg.start) {
                         continue;
                     }
-                    const std::uint64_t ph_page =
-                            static_cast<std::uint64_t>(ph.p_offset) & ~(static_cast<std::uint64_t>(pg) - 1U);
-                    if (seg.offset != ph_page) continue;
-                    const auto lead = static_cast<size_t>(ph.p_offset - ph_page);
-                    if (seg.end <= seg.start + lead) continue;
-                    const std::uintptr_t mem_start = seg.start + lead;
-                    const size_t len = std::min(
-                            static_cast<size_t>(seg.end - mem_start),
-                            static_cast<size_t>(ph.p_filesz));
-                    if (len == 0 || ph.p_offset > elf.size() || len > elf.size() - ph.p_offset) {
+                    const auto vma_len = static_cast<std::uint64_t>(seg.end - seg.start);
+                    if (seg.offset > std::numeric_limits<std::uint64_t>::max() - vma_len) {
+                        seg_incomplete[seg_id] = true;
+                        continue;
+                    }
+                    const std::uint64_t vma_file_start = seg.offset;
+                    const std::uint64_t vma_file_end = seg.offset + vma_len;
+                    const std::uint64_t overlap_start = std::max(vma_file_start, seg_file_start);
+                    const std::uint64_t overlap_end = std::min(vma_file_end, seg_file_end);
+                    if (overlap_start >= overlap_end) continue;
+                    if (!seg.readable) {
+                        seg_incomplete[seg_id] = true;
                         continue;
                     }
 
+                    const auto vma_delta = static_cast<size_t>(overlap_start - vma_file_start);
+                    const auto len = static_cast<size_t>(overlap_end - overlap_start);
+                    const std::uintptr_t mem_start = seg.start + vma_delta;
+
                     SegmentTarget target{
+                            .segment_id = seg_id,
                             .path = seg.path,
                             .label = basename_of(seg.path),
                             .mem_start = mem_start,
                             .length = len,
-                            .disk_crc = update_crc32_bytes(0, elf.data() + ph.p_offset, len),
+                            .disk_crc = update_crc32_bytes(0, elf.data() + overlap_start, len),
                     };
                     if (pipe_reader.available()) {
                         target.inproc_ok = compute_pipe_crc(
                                 pipe_reader, mem_start, len, &target.inproc_crc);
                     }
+                    seg_has_slice[seg_id] = true;
+                    covered_bytes += static_cast<std::uint64_t>(len);
                     targets.push_back(std::move(target));
-                    break;
+                }
+                if (covered_bytes < seg_filesz) {
+                    seg_incomplete[seg_id] = true;
                 }
             }
-        }
-
-        signals->elf_text_checked_count = static_cast<int>(targets.size());
-        if (targets.empty()) return;
-
-        std::vector<ExternalCrcSpec> specs;
-        specs.reserve(targets.size());
-        for (const SegmentTarget &t: targets) {
-            specs.push_back(ExternalCrcSpec{t.mem_start, t.length});
+            if (!found_exec_phdr) {
+                ++unverified_segments;
+            }
         }
 
         ExternalCrcResponse ext{};
-        const bool ext_readable = verify_crc_from_child_process(specs, &ext) && ext.read_errno == 0;
-        if (ext_readable) {
-            for (std::uint32_t i = 0; i < ext.count && i < kMaxExternalTargets; ++i) {
-                if (ext.ok[i] != 0) {
-                    signals->external_view_available = true;
-                    break;
-                }
+        bool ext_readable = false;
+        if (!targets.empty()) {
+            std::vector<ExternalCrcSpec> specs;
+            specs.reserve(targets.size());
+            for (const SegmentTarget &t: targets) {
+                specs.push_back(ExternalCrcSpec{t.mem_start, t.length});
             }
+            ext_readable = verify_crc_from_child_process(specs, &ext) && ext.read_errno == 0;
         }
 
+        std::vector<bool> seg_all_ext_ok(seg_has_slice.size(), true);
         for (size_t i = 0; i < targets.size(); ++i) {
             const SegmentTarget &t = targets[i];
             const bool inproc_diff = t.inproc_ok && (t.inproc_crc != t.disk_crc);
-            const bool ext_ok = ext_readable && i < ext.count && ext.ok[i] != 0;
+            const bool ext_ok = ext_readable && i < ext.count && i < kMaxExternalTargets && ext.ok[i] != 0;
             const bool ext_diff = ext_ok && (ext.crcs[i] != t.disk_crc);
+            if (!t.inproc_ok && !ext_ok) {
+                seg_incomplete[t.segment_id] = true;
+            }
+            if (!ext_ok) {
+                seg_all_ext_ok[t.segment_id] = false;
+            }
 
             if (ext_diff) {
                 signals->external_view_modified = true;
@@ -257,6 +301,23 @@ namespace duckdetector::memory {
                 });
             }
         }
+
+        int checked_segments = 0;
+        int ext_verified_segments = 0;
+        for (size_t seg_id = 0; seg_id < seg_has_slice.size(); ++seg_id) {
+            if (seg_has_slice[seg_id] && !seg_incomplete[seg_id]) {
+                ++checked_segments;
+                if (seg_all_ext_ok[seg_id]) {
+                    ++ext_verified_segments;
+                }
+            } else {
+                ++unverified_segments;
+            }
+        }
+        signals->elf_text_checked_count = checked_segments;
+        signals->elf_text_unverified_count = unverified_segments;
+        signals->external_view_available =
+                checked_segments > 0 && ext_verified_segments == checked_segments;
     }
 
 }  // namespace duckdetector::memory

@@ -108,6 +108,34 @@ class MemoryCardRowIconTest {
         )
     }
 
+    @Test
+    fun `integrity overview and scan rows preserve unsupported ABI and unverified ELF coverage`() {
+        val model = mapper.map(
+            MemoryReport.loading().copy(
+                stage = MemoryStage.READY,
+                elfTextCheckedCount = 2,
+                elfTextUnverifiedCount = 1,
+                jumpScanSupported = false,
+                jumpScanAvailable = false,
+            ),
+        )
+
+        val elfChip = model.integrityOverview.metrics.single {
+            it.kind == com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricKind.ELF_TEXT_CRC
+        }
+        val jumpChip = model.integrityOverview.metrics.single {
+            it.kind == com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricKind.ARM64_JUMP_SCAN
+        }
+        assertEquals("2 partial", elfChip.value)
+        assertEquals(com.eltavine.duckdetector.core.evidence.DetectionSeverity.INFO, elfChip.status.severity)
+        assertEquals("Unsupported", jumpChip.value)
+        assertEquals(com.eltavine.duckdetector.core.evidence.DetectionSeverity.INFO, jumpChip.status.severity)
+        assertEquals(
+            "Unsupported ABI",
+            model.scanRows.single { it.label == "Cross-segment jumps" }.value,
+        )
+    }
+
     private fun finding(section: MemoryFindingSection, label: String) = MemoryFinding(
         id = label,
         section = section,
