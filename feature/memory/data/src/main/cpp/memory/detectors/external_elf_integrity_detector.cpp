@@ -131,7 +131,7 @@ namespace duckdetector::memory {
 
     void detect_external_elf_integrity(
             const std::vector<MapEntry> &maps,
-            HookSignals *signals,
+            CodeIntegritySignals *signals,
             const bool require_system_path
     ) {
         if (signals == nullptr) return;
@@ -270,7 +270,6 @@ namespace duckdetector::memory {
             if (ext_diff) {
                 signals->external_view_modified = true;
                 signals->elf_text_modified = true;
-                signals->inline_hook = true;
                 std::ostringstream detail;
                 detail << t.path << " executable PT_LOAD (" << t.length << " bytes @ 0x"
                        << std::hex << t.mem_start << std::dec << ") external process_vm_readv CRC "
@@ -279,7 +278,7 @@ namespace duckdetector::memory {
                     detail << " (in-process read matched disk)";
                 }
                 signals->findings.push_back(Finding{
-                        .section = "HOOK",
+                        .section = "INTEGRITY",
                         .category = "ELF_EXTERNAL_VIEW",
                         .label = "External process_vm_readv CRC mismatch (" + t.label + ")",
                         .detail = detail.str(),
@@ -287,13 +286,12 @@ namespace duckdetector::memory {
                 });
             } else if (inproc_diff) {
                 signals->elf_text_modified = true;
-                signals->inline_hook = true;
                 std::ostringstream detail;
                 detail << t.path << " executable PT_LOAD (" << t.length << " bytes @ 0x"
                        << std::hex << t.mem_start << std::dec << ") memory CRC "
                        << hex_crc(t.inproc_crc) << " != disk CRC " << hex_crc(t.disk_crc);
                 signals->findings.push_back(Finding{
-                        .section = "HOOK",
+                        .section = "INTEGRITY",
                         .category = "ELF_INTEGRITY",
                         .label = "Executable segment CRC mismatch (" + t.label + ")",
                         .detail = detail.str(),

@@ -38,7 +38,6 @@ data class MemoryIntegrityAudit(
     val smallAnonExecSlabCount: Int = 0,
     val jitCodeCacheCount: Int = 0,
     val memfdOrAshmemExecCount: Int = 0,
-    val aotEngineDetected: Boolean = false,
     val tracerPid: Int = 0,
     val entries: List<MemoryExecRegionEntry> = emptyList(),
 )

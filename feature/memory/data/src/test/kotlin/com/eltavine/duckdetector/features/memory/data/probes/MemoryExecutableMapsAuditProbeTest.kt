@@ -19,7 +19,6 @@ package com.eltavine.duckdetector.features.memory.data.probes
 
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionKind
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,7 +40,6 @@ class MemoryExecutableMapsAuditProbeTest {
         val audit = probe.evaluate(maps, status)
 
         assertTrue(audit.available)
-        assertFalse(audit.aotEngineDetected)
         assertEquals(2, audit.monitoredCoreElfCount)
         assertEquals(1, audit.smallAnonExecSlabCount)
         assertEquals(1, audit.jitCodeCacheCount)
@@ -52,15 +50,15 @@ class MemoryExecutableMapsAuditProbeTest {
     }
 
     @Test
-    fun `detects Flutter AOT runtime libraries when present`() {
+    fun `large unnamed anonymous executable mappings are not counted as ART JIT cache or small slabs`() {
         val maps = listOf(
-            "7e00000000-7e00800000 r-xp 00000000 fe:05 555 /data/app/example/lib/arm64/libflutter.so",
+            "7e00000000-7e00100000 r-xp 00000000 00:00 0",
             "7f00000000-7f00008000 r-xp 00000000 00:00 0",
         )
 
         val audit = probe.evaluate(maps)
 
-        assertTrue(audit.aotEngineDetected)
+        assertEquals(0, audit.jitCodeCacheCount)
         assertEquals(1, audit.smallAnonExecSlabCount)
     }
 }

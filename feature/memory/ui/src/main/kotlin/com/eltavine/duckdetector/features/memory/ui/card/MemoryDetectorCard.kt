@@ -234,7 +234,7 @@ private fun MemoryDetailSection(
 }
 
 @Composable
-private fun MemoryDetailRow(
+internal fun MemoryDetailRow(
     row: MemoryDetailRowModel,
 ) {
     val appearance = rememberStatusAppearance(row.status)

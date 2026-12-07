@@ -26,7 +26,7 @@ namespace duckdetector::memory {
 
     void detect_external_elf_integrity(
             const std::vector<MapEntry> &maps,
-            HookSignals *signals,
+            CodeIntegritySignals *signals,
             bool require_system_path = true
     );
 

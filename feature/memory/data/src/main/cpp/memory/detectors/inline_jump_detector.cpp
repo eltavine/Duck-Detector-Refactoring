@@ -280,7 +280,7 @@ namespace duckdetector::memory {
 #endif
 
     void detect_cross_segment_inline_jumps(
-            const std::vector<MapEntry> &maps, HookSignals *signals) {
+            const std::vector<MapEntry> &maps, CodeIntegritySignals *signals) {
         if (signals == nullptr) return;
 #if !defined(__aarch64__)
         (void) maps;
@@ -356,14 +356,12 @@ namespace duckdetector::memory {
                             if (hit != nullptr && seen_sites.insert(pc).second) {
                                 ++jump_hits;
                                 signals->cross_segment_jump = true;
-                                signals->inline_hook = true;
-                                signals->suspicious_jump = true;
                                 std::ostringstream detail;
                                 detail << source_name << "+0x" << std::hex << (pc - entry.start)
                                        << " (" << pattern << ") -> 0x" << target
                                        << " in " << hit->tag;
                                 signals->findings.push_back(Finding{
-                                        .section = "HOOK",
+                                        .section = "INTEGRITY",
                                         .category = "INLINE_JUMP",
                                         .label = "Cross-segment jump to untrusted exec memory",
                                         .detail = detail.str(),

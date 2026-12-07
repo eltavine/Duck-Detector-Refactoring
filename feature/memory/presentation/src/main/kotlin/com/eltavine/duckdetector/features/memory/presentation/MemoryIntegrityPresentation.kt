@@ -19,13 +19,18 @@ package com.eltavine.duckdetector.features.memory.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
+import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
+import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
 import com.eltavine.duckdetector.features.memory.domain.MemoryStage
+import com.eltavine.duckdetector.features.memory.presentation.model.MemoryDetailRowModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryExecRegionRowModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityAlertModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricKind
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityOverviewModel
+import com.eltavine.duckdetector.features.memory.presentation.model.MemoryRowIcon
 
 internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOverviewModel {
     if (report.stage != MemoryStage.READY) {
@@ -90,13 +95,12 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
         },
     )
 
-    val slabRisk = audit.smallAnonExecSlabCount > 0 && !audit.aotEngineDetected
+    val slabRisk = audit.smallAnonExecSlabCount > 0
     val slabMetric = MemoryIntegrityMetricModel(
         kind = MemoryIntegrityMetricKind.ANON_TRAMPOLINE_SLABS,
         value = when {
             !audit.available -> "N/A"
             audit.smallAnonExecSlabCount == 0 -> "0"
-            audit.aotEngineDetected -> "${audit.smallAnonExecSlabCount} (AOT)"
             else -> "${audit.smallAnonExecSlabCount} slab(s)"
         },
         status = when {
@@ -127,7 +131,7 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
 
         slabRisk -> MemoryIntegrityAlertModel(
             title = "Sub-256 KiB anonymous executable slab(s) mapped",
-            detail = "${audit.smallAnonExecSlabCount} small anonymous r-x region(s) exist without a Flutter/AOT runtime library; inspect executable mappings to confirm whether hook trampolines are allocated.",
+            detail = "${audit.smallAnonExecSlabCount} small anonymous r-x region(s) mapped outside ART JIT; inspect executable mappings to confirm whether hook trampolines are allocated.",
             status = DetectorStatus.warning(),
         )
 
@@ -142,6 +146,28 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
         )
     }
 
+    val findingRows = report.findings
+        .filter { it.section == MemoryFindingSection.INTEGRITY }
+        .map { finding ->
+            MemoryDetailRowModel(
+                label = finding.label,
+                value = finding.severity.label,
+                status = when (finding.severity) {
+                    MemoryFindingSeverity.CRITICAL,
+                    MemoryFindingSeverity.HIGH -> DetectorStatus.danger()
+
+                    MemoryFindingSeverity.MEDIUM -> DetectorStatus.warning()
+                    MemoryFindingSeverity.LOW -> DetectorStatus.info(InfoKind.SUPPORT)
+                },
+                detail = finding.detail,
+                detailMonospace = finding.detailMonospace,
+                icon = when (finding.integrityKind) {
+                    MemoryIntegrityKind.CROSS_SEGMENT_JUMP -> MemoryRowIcon.TRAMPOLINE_JUMP
+                    MemoryIntegrityKind.ELF_TEXT_CRC, null -> MemoryRowIcon.CODE_INTEGRITY
+                },
+            )
+        }
+
     return MemoryIntegrityOverviewModel(
         visible = report.nativeAvailable || audit.available,
         checkedElfCount = report.elfTextCheckedCount,
@@ -151,5 +177,6 @@ internal fun buildIntegrityOverview(report: MemoryReport): MemoryIntegrityOvervi
         metrics = listOf(elfMetric, externalMetric, jumpMetric, slabMetric),
         alert = alert,
         regionRows = regionRows,
+        findingRows = findingRows,
     )
 }

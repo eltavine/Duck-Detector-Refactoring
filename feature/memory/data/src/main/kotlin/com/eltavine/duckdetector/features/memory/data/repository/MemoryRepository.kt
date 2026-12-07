@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.memory.data.probes.MemoryExecutableMap
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
+import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodResult
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
 import com.eltavine.duckdetector.features.memory.domain.MemoryStage
@@ -55,14 +56,24 @@ class MemoryRepository(
         val integrityAudit = mapsAuditProbe.run()
 
         val findings = snapshot.findings.mapIndexed { index, finding ->
+            val section = finding.section.toSection()
+            val integrityKind = if (section == MemoryFindingSection.INTEGRITY) {
+                when (finding.category.uppercase()) {
+                    "INLINE_JUMP" -> MemoryIntegrityKind.CROSS_SEGMENT_JUMP
+                    else -> MemoryIntegrityKind.ELF_TEXT_CRC
+                }
+            } else {
+                null
+            }
             MemoryFinding(
                 id = "memory_$index",
-                section = finding.section.toSection(),
+                section = section,
                 category = finding.category,
                 label = finding.label.ifBlank { finding.category.prettyLabel() },
                 detail = finding.detail,
                 severity = finding.severity.toSeverity(),
                 detailMonospace = finding.detail.shouldUseMonospace(),
+                integrityKind = integrityKind,
             )
         }.sortedWith(
             compareBy<MemoryFinding> { severityPriority(it.severity) }
@@ -119,6 +130,7 @@ class MemoryRepository(
     private fun String.toSection(): MemoryFindingSection {
         return when (uppercase()) {
             "HOOK" -> MemoryFindingSection.HOOK
+            "INTEGRITY" -> MemoryFindingSection.INTEGRITY
             "MAPS" -> MemoryFindingSection.MAPS
             "FD" -> MemoryFindingSection.FD
             "SIGNAL" -> MemoryFindingSection.SIGNAL
@@ -190,11 +202,12 @@ class MemoryRepository(
     private fun sectionPriority(section: MemoryFindingSection): Int {
         return when (section) {
             MemoryFindingSection.HOOK -> 0
-            MemoryFindingSection.MAPS -> 1
-            MemoryFindingSection.FD -> 2
-            MemoryFindingSection.SIGNAL -> 3
-            MemoryFindingSection.VDSO -> 4
-            MemoryFindingSection.LINKER -> 5
+            MemoryFindingSection.INTEGRITY -> 1
+            MemoryFindingSection.MAPS -> 2
+            MemoryFindingSection.FD -> 3
+            MemoryFindingSection.SIGNAL -> 4
+            MemoryFindingSection.VDSO -> 5
+            MemoryFindingSection.LINKER -> 6
         }
     }
 

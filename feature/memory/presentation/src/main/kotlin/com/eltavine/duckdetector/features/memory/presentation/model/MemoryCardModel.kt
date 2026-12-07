@@ -110,4 +110,5 @@ data class MemoryIntegrityOverviewModel(
     val metrics: List<MemoryIntegrityMetricModel>,
     val alert: MemoryIntegrityAlertModel? = null,
     val regionRows: List<MemoryExecRegionRowModel> = emptyList(),
+    val findingRows: List<MemoryDetailRowModel> = emptyList(),
 )

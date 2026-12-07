@@ -25,11 +25,17 @@ enum class MemoryStage {
 
 enum class MemoryFindingSection {
     HOOK,
+    INTEGRITY,
     MAPS,
     FD,
     SIGNAL,
     VDSO,
     LINKER,
+}
+
+enum class MemoryIntegrityKind {
+    ELF_TEXT_CRC,
+    CROSS_SEGMENT_JUMP,
 }
 
 enum class MemoryFindingSeverity(
@@ -56,6 +62,7 @@ data class MemoryFinding(
     val detail: String,
     val severity: MemoryFindingSeverity,
     val detailMonospace: Boolean,
+    val integrityKind: MemoryIntegrityKind? = null,
 )
 
 /** The methods a memory scan reports, in report order; [label] is the key each method is listed under. */

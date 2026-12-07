@@ -26,7 +26,7 @@ namespace duckdetector::memory {
 
     void detect_cross_segment_inline_jumps(
             const std::vector<MapEntry> &maps,
-            HookSignals *signals
+            CodeIntegritySignals *signals
     );
 
 }  // namespace duckdetector::memory

@@ -50,8 +50,8 @@ namespace duckdetector::memory {
         snapshot.available = true;
         const auto smaps = read_self_smaps();
         snapshot.hooks = detect_function_hooks(maps);
-        detect_external_elf_integrity(maps, &snapshot.hooks);
-        detect_cross_segment_inline_jumps(maps, &snapshot.hooks);
+        detect_external_elf_integrity(maps, &snapshot.integrity);
+        detect_cross_segment_inline_jumps(maps, &snapshot.integrity);
         const auto relro_stashes = detect_relro_vma_stashes(maps);
         if (!relro_stashes.empty()) {
             snapshot.hooks.checks_ran = true;

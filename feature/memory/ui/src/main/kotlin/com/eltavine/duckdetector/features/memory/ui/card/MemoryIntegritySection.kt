@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.HighlightRow
 import com.eltavine.duckdetector.core.ui.components.MetricChip
@@ -48,7 +49,9 @@ internal fun MemoryIntegritySection(
         stateKey = "memory.integrity_overview",
         title = stringResource(R.string.memory_section_code_integrity),
         icon = Icons.Rounded.VerifiedUser,
-        severity = highestSectionSeverity(overview.metrics.map { it.status }),
+        severity = highestSectionSeverity(
+            overview.metrics.map { it.status } + overview.findingRows.map { it.status },
+        ),
         showDivider = showDivider,
     ) {
         Column(
@@ -78,6 +81,17 @@ internal fun MemoryIntegritySection(
                             status = metric.status,
                         ),
                     )
+                }
+            }
+
+            if (overview.findingRows.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    overview.findingRows.forEachIndexed { index, row ->
+                        MemoryDetailRow(row = row)
+                        if (index < overview.findingRows.lastIndex) {
+                            DetectorHairline()
+                        }
+                    }
                 }
             }
         }

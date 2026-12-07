@@ -25,10 +25,9 @@ import java.io.File
 /**
  * Kotlin-side audit of `/proc/self/maps` executable topology and `/proc/self/status` tracer state.
  *
- * Classifies core system ELF `.text` mappings (`libc.so`, `libart.so`, `linker`), distinguishes
- * sub-256 KiB anonymous `r-x` trampoline slabs from ART JIT code caches, notes AOT runtime engines
- * (`libflutter.so`, `libapp.so`), and inventories executable `memfd:` / `ashmem` mappings for the
- * Memory inspector UI.
+ * Classifies core system ELF `.text` mappings (`libc.so`, `libart.so`, `linker`), records
+ * sub-256 KiB anonymous `r-x` trampoline slabs separately from ART JIT code caches, and
+ * inventories executable `memfd:` / `ashmem` mappings for the Memory inspector UI.
  */
 class MemoryExecutableMapsAuditProbe(
     private val mapsFile: File = File("/proc/self/maps"),
@@ -46,13 +45,6 @@ class MemoryExecutableMapsAuditProbe(
         mapsLines: List<String>,
         statusLines: List<String> = emptyList(),
     ): MemoryIntegrityAudit {
-        var aotEngineDetected = false
-        mapsLines.forEach { line ->
-            if (line.contains("/libflutter.so") || line.contains("/libapp.so")) {
-                aotEngineDetected = true
-            }
-        }
-
         val entries = mutableListOf<MemoryExecRegionEntry>()
         val seenCorePaths = linkedSetOf<String>()
         var monitoredCoreElfCount = 0
@@ -116,15 +108,6 @@ class MemoryExecutableMapsAuditProbe(
                                 summary = rangeSummary,
                             )
                         }
-                    } else {
-                        jitCodeCacheCount++
-                        if (entries.count { it.kind == MemoryExecRegionKind.JIT_CODE_CACHE } < MAX_JIT_ENTRIES) {
-                            entries += MemoryExecRegionEntry(
-                                kind = MemoryExecRegionKind.JIT_CODE_CACHE,
-                                title = path.ifBlank { "[anonymous >=256 KiB]" },
-                                summary = rangeSummary,
-                            )
-                        }
                     }
                 }
             }
@@ -143,7 +126,6 @@ class MemoryExecutableMapsAuditProbe(
             smallAnonExecSlabCount = smallAnonExecSlabCount,
             jitCodeCacheCount = jitCodeCacheCount,
             memfdOrAshmemExecCount = memfdOrAshmemExecCount,
-            aotEngineDetected = aotEngineDetected,
             tracerPid = tracerPid,
             entries = entries,
         )

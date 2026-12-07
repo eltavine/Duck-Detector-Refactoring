@@ -82,7 +82,7 @@ int main() {
     // 1. Clean 2-page executable PT_LOAD segment -> checked=1, unverified=0, modified=false.
     assert(::mprotect(bytes, pg * 2U, PROT_READ | PROT_EXEC) == 0);
     {
-        HookSignals signals{};
+        CodeIntegritySignals signals{};
         const auto maps = load_fixture_maps();
         detect_external_elf_integrity(maps, &signals, /*require_system_path=*/false);
         assert(signals.elf_text_checked_count == 1);
@@ -106,14 +106,14 @@ int main() {
     assert(::mprotect(bytes + pg, pg, PROT_READ | PROT_EXEC) == 0);
     assert(::madvise(bytes + pg, pg, MADV_DONTDUMP) == 0);
     {
-        HookSignals signals{};
+        CodeIntegritySignals signals{};
         const auto maps = load_fixture_maps();
         detect_external_elf_integrity(maps, &signals, /*require_system_path=*/false);
         assert(signals.elf_text_checked_count == 1);
         assert(signals.elf_text_unverified_count == 0);
         assert(signals.elf_text_modified);
-        assert(signals.inline_hook);
         assert(!signals.findings.empty());
+        assert(signals.findings.front().section == "INTEGRITY");
     }
 
     // 3. Restore original byte and leave ONLY 1 free FD slot so read_verified_elf (1 FD) succeeds
@@ -136,7 +136,7 @@ int main() {
         };
         assert(::setrlimit(RLIMIT_NOFILE, &tight_lim) == 0);
 
-        HookSignals signals{};
+        CodeIntegritySignals signals{};
         detect_external_elf_integrity(maps, &signals, /*require_system_path=*/false);
         assert(::setrlimit(RLIMIT_NOFILE, &orig_lim) == 0);
 

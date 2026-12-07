@@ -126,4 +126,35 @@ class MemoryIntegrityMethodsTest {
         assertEquals("2 hit(s)", detected.summary)
         assertEquals(MemoryMethodOutcome.DETECTED, detected.outcome)
     }
+
+    @Test
+    fun `code integrity and jump scan hits leave GOT PLT and entry prologue clean`() {
+        val methods = repository.buildMethods(
+            MemoryNativeSnapshot(
+                available = true,
+                hookChecksRan = true,
+                entryChecksSupported = true,
+                elfTextCheckedCount = 3,
+                externalViewAvailable = true,
+                externalViewModified = true,
+                elfTextModified = true,
+                jumpScanSupported = true,
+                jumpScanAvailable = true,
+                crossSegmentJump = true,
+                crossSegmentJumpCount = 2,
+            ),
+        )
+
+        val gotPlt = methods.single { it.method == MemoryMethod.GOT_PLT_RESOLUTION }
+        val entry = methods.single { it.method == MemoryMethod.ENTRY_PROLOGUE }
+        val elfCrc = methods.single { it.method == MemoryMethod.ELF_TEXT_CRC }
+        val jumpScan = methods.single { it.method == MemoryMethod.CROSS_SEGMENT_JUMPS }
+
+        assertEquals(MemoryMethodOutcome.CLEAN, gotPlt.outcome)
+        assertEquals("Clean", gotPlt.summary)
+        assertEquals(MemoryMethodOutcome.CLEAN, entry.outcome)
+        assertEquals("Clean", entry.summary)
+        assertEquals(MemoryMethodOutcome.DETECTED, elfCrc.outcome)
+        assertEquals(MemoryMethodOutcome.DETECTED, jumpScan.outcome)
+    }
 }
