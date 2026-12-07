@@ -99,7 +99,7 @@ internal fun certificatePathsVerified(artifacts: TeeScanArtifacts): Boolean =
         it.second.verified && !hasLocalTrustReviewSignals(it.second.trust)
     }
 
-internal fun certificatePathNeedsIssuerReview(artifacts: TeeScanArtifacts): Boolean =
+internal fun certificatePathsHaveUnverifiedIssuer(artifacts: TeeScanArtifacts): Boolean =
     !hasHardRevocation(artifacts) && artifacts.trust.chainSignatureValid &&
         !hasLocalTrustReviewSignals(artifacts.trust) &&
         certificatePaths(artifacts).any { it.second.unsupportedIssuer && !it.second.verified } &&
@@ -109,7 +109,7 @@ internal fun certificatePathNeedsIssuerReview(artifacts: TeeScanArtifacts): Bool
         }
 
 internal fun certificatePathsObservationOnly(artifacts: TeeScanArtifacts): Boolean =
-    certificatePathNeedsIssuerReview(artifacts) && certificatePaths(artifacts).all { (label, result) ->
+    certificatePathsHaveUnverifiedIssuer(artifacts) && certificatePaths(artifacts).all { (label, result) ->
         result.verified || result.observationOnly ||
             (label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts))
     }
@@ -121,7 +121,7 @@ internal fun certificatePathsIncomplete(artifacts: TeeScanArtifacts): Boolean =
 internal fun certificatePathValue(artifacts: TeeScanArtifacts): String = when {
     certificatePathsVerified(artifacts) -> "Verified"
     certificatePathsObservationOnly(artifacts) -> "Observed issuer (unverified)"
-    certificatePathNeedsIssuerReview(artifacts) -> "Unverified issuer"
+    certificatePathsHaveUnverifiedIssuer(artifacts) -> "Unverified issuer"
     certificatePathsIncomplete(artifacts) -> "StrongBox chain unavailable"
     else -> "Invalid"
 }

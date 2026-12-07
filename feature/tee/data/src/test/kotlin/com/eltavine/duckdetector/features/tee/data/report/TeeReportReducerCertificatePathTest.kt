@@ -42,7 +42,7 @@ class TeeReportReducerCertificatePathTest {
     }
 
     @Test
-    fun `unsupported issuer is review not authorization or tamper proof`() {
+    fun `unsupported issuer is informational not authorization or tamper proof`() {
         val base = baseArtifacts()
         val root = "b".repeat(64)
         val issuer = "a".repeat(64)
@@ -54,13 +54,13 @@ class TeeReportReducerCertificatePathTest {
             base.copy(strongBox = base.strongBox.copy(requested = true, chainValidation = unknown)),
         )) {
             val report = reducer.reduce(artifacts)
-            assertEquals(TeeVerdict.SUSPICIOUS, report.verdict)
-            assertEquals(8, report.tamperScore)
-            assertEquals(TeeSignalLevel.WARN, report.localTrustChainLevel)
+            assertEquals(TeeVerdict.CONSISTENT, report.verdict)
+            assertEquals(0, report.tamperScore)
+            assertEquals(TeeSignalLevel.INFO, report.localTrustChainLevel)
             val trustItems = report.sections.single { it.title == "Trust" }.items
             val label = if (artifacts.strongBox.requested) "StrongBox" else "Main"
             val row = trustItems.single { it.title == "$label certificate chain" }
-            assertEquals(TeeSignalLevel.WARN, row.level)
+            assertEquals(TeeSignalLevel.INFO, row.level)
             assertTrue(row.body.contains("Issuer profile unavailable."))
             assertTrue(row.body.contains("Root SPKI (SHA-256):\n$root"))
             assertTrue(row.body.contains("Issuer SPKI (SHA-256):\n$issuer"))

@@ -126,11 +126,6 @@ internal fun collectPolicySoftIndicators(
     patchState: TeePatchState,
 ): List<TeeEvidenceItem> {
     return buildList {
-        certificatePaths(artifacts).forEach { (label, result) ->
-            if (result.unsupportedIssuer && !result.verified && !result.observationOnly) {
-                add(fact("$label certificate path", "$label certificate path: ${result.detail}", TeeSignalLevel.WARN))
-            }
-        }
         artifacts.snapshot.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
             add(fact("Collector", message, TeeSignalLevel.WARN))
         }

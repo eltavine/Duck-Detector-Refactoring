@@ -72,8 +72,7 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
         val level = when {
             label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts) && !revoked -> TeeSignalLevel.INFO
             verified -> TeeSignalLevel.PASS
-            result.unsupportedIssuer && !revoked && !hasLocalTrustReviewSignals(result.trust) ->
-                if (result.observationOnly) TeeSignalLevel.INFO else TeeSignalLevel.WARN
+            result.unsupportedIssuer && !revoked && !hasLocalTrustReviewSignals(result.trust) -> TeeSignalLevel.INFO
             else -> TeeSignalLevel.FAIL
         }
         // Display the same root/issuer pair and role on every collected path, including
