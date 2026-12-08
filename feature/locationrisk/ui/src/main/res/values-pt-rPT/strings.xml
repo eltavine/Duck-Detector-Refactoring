@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_cache_title">Diagnóstico de localização em cache</string>
+    <string name="location_cache_headline">Inspecionar metadados simulados em cache?</string>
+    <string name="location_cache_detail">Desativado por predefinição. Com a permissão de localização aproximada em primeiro plano, lê no máximo três posições de fornecedor em cache por verificação. Apenas marcadores de simulação e faixas de idade entram nos relatórios. As coordenadas podem existir transitoriamente em objetos do Android, mas nunca são lidas, armazenadas ou exportadas. Sem nova posição, rastreio em segundo plano ou pedido de rede. As verificações sintéticas locais funcionam sem esta opção.</string>
+    <string name="location_cache_allow">Ativar e pedir permissão</string>
+    <string name="location_cache_decline">Manter desativado</string>
+    <string name="location_cache_granted_headline">Diagnóstico em cache ativado</string>
+    <string name="location_cache_granted_detail">A permissão do sistema operativo e a disponibilidade do fornecedor ainda se aplicam. O acesso negado é relatado separadamente. Faça a gestão da permissão abaixo; desative esta opção nas definições a qualquer momento.</string>
+    <string name="location_cache_declined_status">Desativado</string>
+    <string name="location_cache_declined_headline">Diagnóstico em cache desativado</string>
+    <string name="location_cache_declined_detail">As verificações sintéticas locais continuam disponíveis. Pode ativar os metadados em cache mais tarde nas definições.</string>
+    <string name="location_cache_setting_summary">Marcadores de simulação em cache e faixas de idade opcionais; apenas permissão aproximada em primeiro plano. Sem coordenadas ou posições ativas.</string>
+</resources>
