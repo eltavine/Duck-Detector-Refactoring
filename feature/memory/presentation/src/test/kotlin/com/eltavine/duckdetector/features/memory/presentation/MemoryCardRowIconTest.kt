@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.memory.presentation
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
+import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethod
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodOutcome
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodResult
@@ -70,11 +71,129 @@ class MemoryCardRowIconTest {
 
         listOf(loading, ready).forEach { model ->
             assertEquals(
-                listOf(null, null, null, null, MemoryRowIcon.SIGNAL_HANDLER, null),
+                listOf(
+                    null,
+                    null,
+                    MemoryRowIcon.CODE_INTEGRITY,
+                    MemoryRowIcon.TRAMPOLINE_JUMP,
+                    null,
+                    null,
+                    MemoryRowIcon.SIGNAL_HANDLER,
+                    null,
+                ),
                 model.methodRows.map { it.icon },
             )
             assertEquals(MemoryMethod.entries.map { it.label }, model.methodRows.map { it.label })
         }
+    }
+
+    @Test
+    fun `integrity overview surfaces alert and four telemetry chips when external view diverges`() {
+        val model = mapper.map(
+            MemoryReport.loading().copy(
+                stage = MemoryStage.READY,
+                elfTextCheckedCount = 3,
+                externalViewAvailable = true,
+                externalViewModified = true,
+                elfTextModified = true,
+                crossSegmentJump = true,
+                crossSegmentJumpCount = 1,
+            ),
+        )
+
+        assertEquals(true, model.integrityOverview.visible)
+        assertEquals(4, model.integrityOverview.metrics.size)
+        assertEquals(
+            "External process view diverged from backing ELF",
+            model.integrityOverview.alert?.title,
+        )
+    }
+
+    @Test
+    fun `integrity overview and scan rows preserve unsupported ABI and unverified ELF coverage`() {
+        val model = mapper.map(
+            MemoryReport.loading().copy(
+                stage = MemoryStage.READY,
+                elfTextCheckedCount = 2,
+                elfTextUnverifiedCount = 1,
+                jumpScanSupported = false,
+                jumpScanAvailable = false,
+            ),
+        )
+
+        val elfChip = model.integrityOverview.metrics.single {
+            it.kind == com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricKind.ELF_TEXT_CRC
+        }
+        val jumpChip = model.integrityOverview.metrics.single {
+            it.kind == com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricKind.ARM64_JUMP_SCAN
+        }
+        assertEquals("2 partial", elfChip.value)
+        assertEquals(com.eltavine.duckdetector.core.evidence.DetectionSeverity.INFO, elfChip.status.severity)
+        assertEquals("Unsupported", jumpChip.value)
+        assertEquals(com.eltavine.duckdetector.core.evidence.DetectionSeverity.INFO, jumpChip.status.severity)
+        assertEquals(
+            "Unsupported ABI",
+            model.scanRows.single { it.label == "Cross-segment jumps" }.value,
+        )
+    }
+
+    @Test
+    fun `integrity findings route to integrity overview and danger verdict without affecting hook rows or count`() {
+        val report = MemoryReport.loading().copy(
+            stage = MemoryStage.READY,
+            elfTextCheckedCount = 3,
+            externalViewAvailable = true,
+            externalViewModified = true,
+            elfTextModified = true,
+            crossSegmentJump = true,
+            crossSegmentJumpCount = 1,
+            findings = listOf(
+                MemoryFinding(
+                    id = "ext",
+                    section = MemoryFindingSection.INTEGRITY,
+                    category = "ELF_EXTERNAL_VIEW",
+                    label = "External process_vm_readv CRC mismatch (libc.so)",
+                    detail = "/apex/com.android.runtime/lib64/bionic/libc.so mismatch",
+                    severity = MemoryFindingSeverity.CRITICAL,
+                    detailMonospace = true,
+                    integrityKind = MemoryIntegrityKind.ELF_TEXT_CRC,
+                ),
+                MemoryFinding(
+                    id = "jump",
+                    section = MemoryFindingSection.INTEGRITY,
+                    category = "INLINE_JUMP",
+                    label = "Cross-segment jump to untrusted exec memory",
+                    detail = "libc.so+0x1234 (ADRP+ADD+BR) -> 0x7000000000 in [anonymous]",
+                    severity = MemoryFindingSeverity.HIGH,
+                    detailMonospace = true,
+                    integrityKind = MemoryIntegrityKind.CROSS_SEGMENT_JUMP,
+                ),
+            ),
+        )
+
+        val model = mapper.map(report)
+
+        assertEquals(0, report.hookFindingCount)
+        assertEquals(2, report.dangerFindingCount)
+        assertEquals(
+            com.eltavine.duckdetector.core.evidence.DetectionSeverity.DANGER,
+            model.status.severity,
+        )
+        val criticalFact = model.headerFacts.single {
+            it.fact == com.eltavine.duckdetector.features.memory.presentation.model.MemoryHeaderFact.CRITICAL
+        }
+        val hooksFact = model.headerFacts.single {
+            it.fact == com.eltavine.duckdetector.features.memory.presentation.model.MemoryHeaderFact.HOOKS
+        }
+        assertEquals("2", criticalFact.value)
+        assertEquals(com.eltavine.duckdetector.core.evidence.DetectionSeverity.DANGER, criticalFact.status.severity)
+        assertEquals("Clean", hooksFact.value)
+        assertEquals("Clean", model.hookRows.single().value)
+        assertEquals(2, model.integrityOverview.findingRows.size)
+        assertEquals(
+            listOf(MemoryRowIcon.CODE_INTEGRITY, MemoryRowIcon.TRAMPOLINE_JUMP),
+            model.integrityOverview.findingRows.map { it.icon },
+        )
     }
 
     private fun finding(section: MemoryFindingSection, label: String) = MemoryFinding(

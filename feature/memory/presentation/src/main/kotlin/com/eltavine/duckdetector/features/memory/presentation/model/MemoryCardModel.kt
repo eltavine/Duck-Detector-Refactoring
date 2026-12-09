@@ -33,6 +33,7 @@ data class MemoryCardModel(
     val impactItems: List<MemoryImpactItemModel>,
     val methodRows: List<MemoryDetailRowModel>,
     val scanRows: List<MemoryDetailRowModel>,
+    val integrityOverview: MemoryIntegrityOverviewModel,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */
@@ -55,6 +56,8 @@ data class MemoryHeaderFactModel(
 enum class MemoryRowIcon {
     VDSO,
     SIGNAL_HANDLER,
+    CODE_INTEGRITY,
+    TRAMPOLINE_JUMP,
 }
 
 data class MemoryDetailRowModel(
@@ -69,4 +72,43 @@ data class MemoryDetailRowModel(
 data class MemoryImpactItemModel(
     val text: String,
     val status: DetectorStatus,
+)
+
+enum class MemoryIntegrityMetricKind(val label: String) {
+    ELF_TEXT_CRC("ELF .text CRC"),
+    EXTERNAL_PROCESS_VIEW("External view"),
+    ARM64_JUMP_SCAN("ARM64 jump scan"),
+    ANON_TRAMPOLINE_SLABS("Anon r-x <256 KiB"),
+}
+
+data class MemoryIntegrityMetricModel(
+    val kind: MemoryIntegrityMetricKind,
+    val value: String,
+    val status: DetectorStatus,
+) {
+    val label: String get() = kind.label
+}
+
+data class MemoryIntegrityAlertModel(
+    val title: String,
+    val detail: String,
+    val status: DetectorStatus,
+)
+
+data class MemoryExecRegionRowModel(
+    val groupLabel: String,
+    val title: String,
+    val summary: String,
+)
+
+data class MemoryIntegrityOverviewModel(
+    val visible: Boolean,
+    val checkedElfCount: Int,
+    val jumpHitCount: Int,
+    val smallAnonSlabCount: Int,
+    val jitCacheCount: Int,
+    val metrics: List<MemoryIntegrityMetricModel>,
+    val alert: MemoryIntegrityAlertModel? = null,
+    val regionRows: List<MemoryExecRegionRowModel> = emptyList(),
+    val findingRows: List<MemoryDetailRowModel> = emptyList(),
 )

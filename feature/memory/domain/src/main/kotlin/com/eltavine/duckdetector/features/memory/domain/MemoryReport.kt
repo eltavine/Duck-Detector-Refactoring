@@ -25,11 +25,17 @@ enum class MemoryStage {
 
 enum class MemoryFindingSection {
     HOOK,
+    INTEGRITY,
     MAPS,
     FD,
     SIGNAL,
     VDSO,
     LINKER,
+}
+
+enum class MemoryIntegrityKind {
+    ELF_TEXT_CRC,
+    CROSS_SEGMENT_JUMP,
 }
 
 enum class MemoryFindingSeverity(
@@ -56,12 +62,15 @@ data class MemoryFinding(
     val detail: String,
     val severity: MemoryFindingSeverity,
     val detailMonospace: Boolean,
+    val integrityKind: MemoryIntegrityKind? = null,
 )
 
 /** The methods a memory scan reports, in report order; [label] is the key each method is listed under. */
 enum class MemoryMethod(val label: String) {
     GOT_PLT_RESOLUTION("GOT/PLT resolution"),
     ENTRY_PROLOGUE("Entry prologue"),
+    ELF_TEXT_CRC("ELF .text CRC"),
+    CROSS_SEGMENT_JUMPS("Cross-segment jumps"),
     MAPS_SMAPS("maps + smaps"),
     FD_BACKED_CODE("FD-backed code"),
     SIGNAL_HANDLERS("Signal handlers"),
@@ -108,6 +117,16 @@ data class MemoryReport(
     val deletedLibrary: Boolean,
     val hiddenModule: Boolean,
     val mapsOnlyModule: Boolean,
+    val elfTextModified: Boolean = false,
+    val externalViewAvailable: Boolean = false,
+    val externalViewModified: Boolean = false,
+    val jumpScanSupported: Boolean = true,
+    val jumpScanAvailable: Boolean = true,
+    val crossSegmentJump: Boolean = false,
+    val elfTextCheckedCount: Int = 0,
+    val elfTextUnverifiedCount: Int = 0,
+    val crossSegmentJumpCount: Int = 0,
+    val integrityAudit: MemoryIntegrityAudit = MemoryIntegrityAudit(),
     val errorMessage: String? = null,
 ) {
     val dangerFindingCount: Int
@@ -167,6 +186,7 @@ data class MemoryReport(
             return loading().copy(
                 stage = MemoryStage.FAILED,
                 nativeAvailable = false,
+                jumpScanAvailable = false,
                 errorMessage = message,
             )
         }

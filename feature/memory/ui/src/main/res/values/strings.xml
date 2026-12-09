@@ -16,10 +16,28 @@ limitations under the License.
 
 <resources>
 
+    <string name="memory_section_code_integrity">Code integrity and trampoline telemetry</string>
     <string name="memory_section_function_hooks">Function hooks</string>
     <string name="memory_section_mappings_fd_code">Mappings and FD-backed code</string>
     <string name="memory_section_loader_visibility">Loader visibility</string>
     <string name="memory_section_impact">Impact</string>
     <string name="memory_section_detection_methods">Detection methods</string>
     <string name="memory_section_scan_summary">Scan summary</string>
+
+    <string name="memory_metric_elf_crc">ELF .text CRC</string>
+    <string name="memory_metric_external_view">External view</string>
+    <string name="memory_metric_arm64_jumps">ARM64 jump scan</string>
+    <string name="memory_metric_anon_slabs">Anon r-x &lt;256 KiB</string>
+
+    <string name="memory_inspector_open_action">Inspect executable memory (%1$d)</string>
+    <string name="memory_inspector_title">Executable memory inspector</string>
+    <string name="memory_inspector_summary">Core ELF .text verification, external process_vm_readv state, ARM64 trampoline branches, and executable VMA slices.</string>
+    <string name="memory_inspector_close">Close</string>
+    <string name="memory_inspector_overview">Overview</string>
+    <string name="memory_inspector_checked_elfs">Core ELFs</string>
+    <string name="memory_inspector_jump_hits">Jump hits</string>
+    <string name="memory_inspector_anon_slabs">Anon &lt;256K</string>
+    <string name="memory_inspector_jit_caches">JIT caches</string>
+    <string name="memory_inspector_empty_title">No executable region entries captured</string>
+    <string name="memory_inspector_empty_summary">Executable /proc/self/maps segments were unavailable in this environment.</string>
 </resources>

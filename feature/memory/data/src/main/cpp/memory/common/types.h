@@ -82,6 +82,19 @@ namespace duckdetector::memory {
         std::vector<Finding> findings;
     };
 
+    struct CodeIntegritySignals {
+        bool elf_text_modified = false;
+        bool external_view_available = false;
+        bool external_view_modified = false;
+        bool jump_scan_supported = false;
+        bool jump_scan_available = false;
+        bool cross_segment_jump = false;
+        int elf_text_checked_count = 0;
+        int elf_text_unverified_count = 0;
+        int cross_segment_jump_count = 0;
+        std::vector<Finding> findings;
+    };
+
     struct MapsSignals {
         bool writable_exec = false;
         bool anonymous_exec = false;
@@ -136,6 +149,7 @@ namespace duckdetector::memory {
     struct Snapshot {
         bool available = false;
         HookSignals hooks;
+        CodeIntegritySignals integrity;
         MapsSignals maps;
         SystemCopySignals copies;
         FdSignals fd;

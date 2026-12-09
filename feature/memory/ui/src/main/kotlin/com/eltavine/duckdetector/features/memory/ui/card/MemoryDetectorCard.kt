@@ -17,29 +17,34 @@
 
 package com.eltavine.duckdetector.features.memory.ui.card
 
-import com.eltavine.duckdetector.features.memory.ui.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.rounded.CrisisAlert
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.ui.components.DetectorActionButton
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -47,8 +52,9 @@ import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryCardModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryDetailRowModel
@@ -56,12 +62,22 @@ import com.eltavine.duckdetector.features.memory.presentation.model.MemoryHeader
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryHeaderFactModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryImpactItemModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryRowIcon
+import com.eltavine.duckdetector.features.memory.ui.MemoryIntegrityDialog
+import com.eltavine.duckdetector.features.memory.ui.R
 
 @Composable
 internal fun MemoryDetectorCard(
     model: MemoryCardModel,
     modifier: Modifier = Modifier,
 ) {
+    var showIntegrityDialog by rememberSaveable { mutableStateOf(false) }
+
+    MemoryIntegrityDialog(
+        show = showIntegrityDialog,
+        overview = model.integrityOverview,
+        onDismiss = { showIntegrityDialog = false },
+    )
+
     DetectorCardFrame(
         title = model.title,
         subtitle = model.subtitle,
@@ -73,56 +89,77 @@ internal fun MemoryDetectorCard(
         headerFacts = {
             MemoryCollapsedOverview(model = model)
         },
+        footerActions = {
+            if (model.integrityOverview.visible) {
+                DetectorActionButton(
+                    label = stringResource(
+                        R.string.memory_inspector_open_action,
+                        model.integrityOverview.regionRows.size,
+                    ),
+                    icon = Icons.Rounded.VerifiedUser,
+                    onClick = { showIntegrityDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
     ) {
         DetectorSectionGroup {
+            item(visible = model.integrityOverview.visible) {
+                MemoryIntegritySection(
+                    overview = model.integrityOverview,
+                    showDivider = model.hookRows.isNotEmpty() || model.mappingRows.isNotEmpty() ||
+                        model.loaderRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
+                        model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+                )
+            }
             item(visible = model.hookRows.isNotEmpty()) {
                 MemoryDetailSection(
-                title = stringResource(R.string.memory_section_function_hooks),
-                icon = Icons.Rounded.Memory,
-                rows = model.hookRows,
-                showDivider = model.mappingRows.isNotEmpty() || model.loaderRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+                    title = stringResource(R.string.memory_section_function_hooks),
+                    icon = Icons.Rounded.Memory,
+                    rows = model.hookRows,
+                    showDivider = model.mappingRows.isNotEmpty() || model.loaderRows.isNotEmpty() ||
+                        model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
                 )
             }
             item(visible = model.mappingRows.isNotEmpty()) {
                 MemoryDetailSection(
-                title = stringResource(R.string.memory_section_mappings_fd_code),
-                icon = Icons.Rounded.Map,
-                rows = model.mappingRows,
-                showDivider = model.loaderRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+                    title = stringResource(R.string.memory_section_mappings_fd_code),
+                    icon = Icons.Rounded.Map,
+                    rows = model.mappingRows,
+                    showDivider = model.loaderRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
+                        model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
                 )
             }
             item(visible = model.loaderRows.isNotEmpty()) {
                 MemoryDetailSection(
-                title = stringResource(R.string.memory_section_loader_visibility),
-                icon = Icons.Rounded.Visibility,
-                rows = model.loaderRows,
-                showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+                    title = stringResource(R.string.memory_section_loader_visibility),
+                    icon = Icons.Rounded.Visibility,
+                    rows = model.loaderRows,
+                    showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
                 )
             }
             item(visible = model.impactItems.isNotEmpty()) {
                 MemoryImpactSection(
-                title = stringResource(R.string.memory_section_impact),
-                icon = Icons.Rounded.CrisisAlert,
-                items = model.impactItems,
-                showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+                    title = stringResource(R.string.memory_section_impact),
+                    icon = Icons.Rounded.CrisisAlert,
+                    items = model.impactItems,
+                    showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
                 )
             }
             item(visible = model.methodRows.isNotEmpty()) {
                 MemoryDetailSection(
-                title = stringResource(R.string.memory_section_detection_methods),
-                icon = Icons.Rounded.Search,
-                rows = model.methodRows,
-                showDivider = model.scanRows.isNotEmpty(),
+                    title = stringResource(R.string.memory_section_detection_methods),
+                    icon = Icons.Rounded.Search,
+                    rows = model.methodRows,
+                    showDivider = model.scanRows.isNotEmpty(),
                 )
             }
             item(visible = model.scanRows.isNotEmpty()) {
                 MemoryDetailSection(
-                title = stringResource(R.string.memory_section_scan_summary),
-                icon = Icons.Rounded.Info,
-                rows = model.scanRows,
-                showDivider = false,
+                    title = stringResource(R.string.memory_section_scan_summary),
+                    icon = Icons.Rounded.Info,
+                    rows = model.scanRows,
+                    showDivider = false,
                 )
             }
         }
@@ -197,7 +234,7 @@ private fun MemoryDetailSection(
 }
 
 @Composable
-private fun MemoryDetailRow(
+internal fun MemoryDetailRow(
     row: MemoryDetailRowModel,
 ) {
     val appearance = rememberStatusAppearance(row.status)
@@ -210,6 +247,8 @@ private fun MemoryDetailRow(
         statusIcon = when (row.icon) {
             MemoryRowIcon.VDSO -> Icons.Rounded.Memory
             MemoryRowIcon.SIGNAL_HANDLER -> Icons.Rounded.Visibility
+            MemoryRowIcon.CODE_INTEGRITY -> Icons.Rounded.VerifiedUser
+            MemoryRowIcon.TRAMPOLINE_JUMP -> Icons.AutoMirrored.Rounded.CallSplit
             null -> appearance.icon
         },
     )
