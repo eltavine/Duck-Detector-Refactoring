@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderTiming
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBinderProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassProbe
+import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderCensusCorrelator
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbackProbe
@@ -96,6 +97,10 @@ class LSPosedRepository(
         val dirtyPolicyResult = dirtyPolicyProbe.run(selinuxSnapshot)
         val nativeSnapshot = nativeBridge.collectSnapshot()
         val nativeSignals = nativeSnapshot.traces.mapIndexed(::nativeSignal)
+        val loaderCorrelation = LSPosedClassLoaderCensusCorrelator.correlate(
+            probeResult = classLoaderResult,
+            nativeSnapshot = nativeSnapshot,
+        )
         val dirtyPolicySignals = dirtyPolicyResult.signals
 
         val signals = buildList {
@@ -113,7 +118,10 @@ class LSPosedRepository(
             addAll(logcatResult.signals)
             addAll(dirtyPolicySignals)
             addAll(nativeSignals)
+            addAll(loaderCorrelation.extraSignals)
         }
+
+        val totalArtHits = nativeSnapshot.artClassLoaderHitCount + loaderCorrelation.extraSignals.size
 
         return LSPosedReport(
             stage = LSPosedStage.READY,
@@ -147,6 +155,7 @@ class LSPosedRepository(
                 logcatResult = logcatResult,
                 dirtyPolicyResult = dirtyPolicyResult,
                 nativeSnapshot = nativeSnapshot,
+                loaderCorrelation = loaderCorrelation,
                 signals = signals,
             ),
             managerPackageCount = packageResult.managerPackageCount,
@@ -162,6 +171,10 @@ class LSPosedRepository(
             nativeMapsHitCount = nativeSnapshot.mapsHitCount,
             nativeHeapHitCount = nativeSnapshot.heapHitCount,
             nativeHeapScannedRegions = nativeSnapshot.heapScannedRegions,
+            nativeArtClassLoaderAvailable = nativeSnapshot.available && nativeSnapshot.artClassLoaderAvailable,
+            nativeArtClassLoaderCount = nativeSnapshot.artClassLoaderCount,
+            nativeArtClassLoaderHitCount = totalArtHits,
+            classLoaderCensus = loaderCorrelation.census,
         )
     }
 
@@ -171,9 +184,17 @@ class LSPosedRepository(
     ): LSPosedSignal {
         return LSPosedSignal(
             id = "native_${trace.group.lowercase()}_$index",
-            probe = LSPosedProbe.NATIVE_TRACE,
+            probe = if (trace.group == "ART") {
+                LSPosedProbe.ART_CLASSLOADER
+            } else {
+                LSPosedProbe.NATIVE_TRACE
+            },
             label = trace.label,
-            value = if (trace.group == "HEAP") "Residual" else "Mapped",
+            value = when (trace.group) {
+                "HEAP" -> "Residual"
+                "ART" -> "ART list"
+                else -> "Mapped"
+            },
             group = LSPosedSignalGroup.NATIVE,
             severity = when (trace.severity) {
                 "DANGER" -> LSPosedSignalSeverity.DANGER

@@ -30,10 +30,13 @@ data class LSPosedNativeSnapshot(
     val available: Boolean = false,
     val mapsAvailable: Boolean = false,
     val heapAvailable: Boolean = false,
+    val artClassLoaderAvailable: Boolean = false,
     val mapsHitCount: Int = 0,
     val mapsScannedLines: Int = 0,
     val heapHitCount: Int = 0,
     val heapScannedRegions: Int = 0,
+    val artClassLoaderCount: Int = 0,
+    val artClassLoaderHitCount: Int = 0,
     val traces: List<LSPosedNativeTrace> = emptyList(),
     /**
      * Why this snapshot is or is not usable. [available] alone cannot distinguish "the probe ran and

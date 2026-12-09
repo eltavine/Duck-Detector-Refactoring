@@ -65,6 +65,7 @@ enum class LSPosedProbe {
     LOGCAT,
     DIRTY_POLICY,
     NATIVE_TRACE,
+    ART_CLASSLOADER,
 }
 
 data class LSPosedSignal(
@@ -96,6 +97,7 @@ enum class LSPosedMethod(val label: String) {
     DIRTY_SEPOLICY("Dirty sepolicy"),
     NATIVE_MAPS("Native maps"),
     NATIVE_HEAP("Native heap"),
+    ART_CLASSLOADERS("ART ClassLoaders"),
     NATIVE_LIBRARY("Native library"),
     SIGNAL_SUMMARY("Signal summary"),
 }
@@ -135,6 +137,10 @@ data class LSPosedReport(
     val nativeMapsHitCount: Int,
     val nativeHeapHitCount: Int,
     val nativeHeapScannedRegions: Int,
+    val nativeArtClassLoaderAvailable: Boolean = false,
+    val nativeArtClassLoaderCount: Int = 0,
+    val nativeArtClassLoaderHitCount: Int = 0,
+    val classLoaderCensus: LSPosedClassLoaderCensus = LSPosedClassLoaderCensus(),
     /** A SELinux oracle that passed its own controls allowed untrusted_app to read lsposed_file. */
     val lsposedPolicyRuleExposed: Boolean = false,
     val errorMessage: String? = null,
@@ -196,6 +202,7 @@ data class LSPosedReport(
                 nativeMapsHitCount = 0,
                 nativeHeapHitCount = 0,
                 nativeHeapScannedRegions = 0,
+                nativeArtClassLoaderAvailable = true,
             )
         }
 
@@ -205,6 +212,7 @@ data class LSPosedReport(
                 nativeAvailable = false,
                 nativeMapsAvailable = false,
                 nativeHeapAvailable = false,
+                nativeArtClassLoaderAvailable = false,
                 zygotePermissionAvailable = false,
                 dirtyPolicyAvailable = false,
                 errorMessage = message,

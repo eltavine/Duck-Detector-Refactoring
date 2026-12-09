@@ -198,6 +198,24 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 },
             ),
             LSPosedDetailRowModel(
+                label = ScanRow.NATIVE_ART_CLASSLOADERS.label,
+                icon = ScanRow.NATIVE_ART_CLASSLOADERS.icon,
+                value = if (report.nativeArtClassLoaderAvailable) {
+                    report.nativeArtClassLoaderCount.toString()
+                } else {
+                    "N/A"
+                },
+                status = when {
+                    report.signals.any {
+                        it.probe == LSPosedProbe.ART_CLASSLOADER &&
+                            it.severity == LSPosedSignalSeverity.DANGER
+                    } -> DetectorStatus.danger()
+                    report.nativeArtClassLoaderHitCount > 0 -> DetectorStatus.warning()
+                    report.nativeArtClassLoaderAvailable -> DetectorStatus.allClear()
+                    else -> DetectorStatus.info(InfoKind.SUPPORT)
+                },
+            ),
+            LSPosedDetailRowModel(
                 label = ScanRow.PACKAGE_VISIBILITY.label,
                 icon = ScanRow.PACKAGE_VISIBILITY.icon,
                 value = visibilityLabel(report.packageVisibility),
@@ -231,6 +249,7 @@ private enum class ScanRow(val label: String, val icon: LSPosedRowIcon? = null) 
     MODULE_APPS("Module apps"),
     NATIVE_MAPS("Native maps"),
     NATIVE_HEAP("Native heap", LSPosedRowIcon.MEMORY),
+    NATIVE_ART_CLASSLOADERS("Native ART ClassLoaders", LSPosedRowIcon.MEMORY),
     PACKAGE_VISIBILITY("Package visibility", LSPosedRowIcon.PACKAGE),
     ;
 

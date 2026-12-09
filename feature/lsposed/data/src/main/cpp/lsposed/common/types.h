@@ -46,10 +46,13 @@ namespace duckdetector::lsposed {
         bool available = false;
         bool maps_available = false;
         bool heap_available = false;
+        bool art_classloader_available = false;
         int maps_hit_count = 0;
         int maps_scanned_lines = 0;
         int heap_hit_count = 0;
         int heap_scanned_regions = 0;
+        int art_classloader_count = 0;
+        int art_classloader_hit_count = 0;
         std::vector<NativeTrace> traces;
     };
 

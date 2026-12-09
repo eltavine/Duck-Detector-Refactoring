@@ -39,9 +39,13 @@ Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_
         JNIEnv *env,
         jobject
 ) {
+    JavaVM *jvm = nullptr;
+    if (env != nullptr) {
+        env->GetJavaVM(&jvm);
+    }
     return to_jstring(
             env,
-            duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_snapshot())
+            duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_snapshot(jvm))
     );
 }
 

@@ -214,11 +214,51 @@ class LSPosedCardModelMapperTest {
                 "Dirty policy availability" to LSPosedRowIcon.POLICY,
                 "Manager packages" to LSPosedRowIcon.PACKAGE,
                 "Native heap" to LSPosedRowIcon.MEMORY,
+                "Native ART ClassLoaders" to LSPosedRowIcon.MEMORY,
                 "Package visibility" to LSPosedRowIcon.PACKAGE,
             ),
             model.scanRows.filter { it.icon != null }.associate { it.label to it.icon },
         )
-        assertEquals(19, model.scanRows.size)
+        assertEquals(20, model.scanRows.size)
+    }
+
+    @Test
+    fun `classLoader overview exposes ART census metrics and scope verification hint when unhooked`() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            packageVisibility = LSPosedPackageVisibility.FULL,
+            nativeArtClassLoaderAvailable = true,
+            nativeArtClassLoaderCount = 4,
+            classLoaderCensus = com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus(
+                jvmReachableCount = 3,
+                artRegisteredCount = 4,
+                detachedArtCount = 1,
+                artAvailable = true,
+            ),
+        )
+
+        val model = mapper.map(report)
+
+        assertTrue(model.classLoaderOverview.visible)
+        assertTrue(model.classLoaderOverview.showScopeVerificationHint)
+        assertEquals(4, model.classLoaderOverview.artRegisteredCount)
+        assertEquals(3, model.classLoaderOverview.jvmReachableCount)
+        assertEquals(1, model.classLoaderOverview.detachedArtCount)
+    }
+
+    @Test
+    fun `art classLoader unavailable keeps clean signal report at support`() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            packageVisibility = LSPosedPackageVisibility.FULL,
+            nativeArtClassLoaderAvailable = false,
+        )
+
+        val model = mapper.map(report)
+
+        assertEquals(DetectionSeverity.INFO, model.status.severity)
+        assertEquals("LSPosed scan has reduced coverage", model.verdict)
+        assertEquals("N/A", model.scanRows.single { it.label == "Native ART ClassLoaders" }.value)
     }
 
     private fun signal(id: String, probe: LSPosedProbe, group: LSPosedSignalGroup) = LSPosedSignal(

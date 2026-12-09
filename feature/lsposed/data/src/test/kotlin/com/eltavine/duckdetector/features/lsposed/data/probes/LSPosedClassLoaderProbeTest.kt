@@ -68,5 +68,49 @@ class LSPosedClassLoaderProbeTest {
 
         assertTrue(result.signals.isEmpty())
         assertEquals(0, result.hitCount)
+        assertEquals(3, result.jvmReachableCount)
+        assertEquals(3, result.discoveredLoaders.size)
+    }
+
+    @Test
+    fun `correlator flags detached ART ClassLoaders when native count exceeds JVM reachable chain`() {
+        val loader = NeutralLoader(parent = NeutralLoader(null))
+        val probeResult = probe.evaluate(startingLoaders = listOf(loader))
+        val snapshot = com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnapshot(
+            available = true,
+            artClassLoaderAvailable = true,
+            artClassLoaderCount = 7,
+            artClassLoaderHitCount = 0,
+        )
+
+        val correlation = LSPosedClassLoaderCensusCorrelator.correlate(probeResult, snapshot)
+
+        assertEquals(2, correlation.census.jvmReachableCount)
+        assertEquals(7, correlation.census.artRegisteredCount)
+        assertEquals(5, correlation.census.detachedArtCount)
+        assertEquals(1, correlation.extraSignals.size)
+        assertEquals(LSPosedSignalSeverity.WARNING, correlation.extraSignals.single().severity)
+    }
+
+    @Test
+    fun `correlator keeps large uncorroborated detached gap at warning and escalates only with suspicious loader`() {
+        val cleanResult = probe.evaluate(startingLoaders = listOf(NeutralLoader(parent = NeutralLoader(null))))
+        val snapshot = com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnapshot(
+            available = true,
+            artClassLoaderAvailable = true,
+            artClassLoaderCount = 12,
+            artClassLoaderHitCount = 1,
+        )
+
+        val uncorroborated = LSPosedClassLoaderCensusCorrelator.correlate(cleanResult, snapshot)
+        assertEquals(10, uncorroborated.census.detachedArtCount)
+        assertEquals(LSPosedSignalSeverity.WARNING, uncorroborated.extraSignals.single().severity)
+
+        val suspiciousResult = probe.evaluate(
+            startingLoaders = listOf(LsposedRuntimeClassLoader(parent = NeutralLoader(null))),
+        )
+        val corroborated = LSPosedClassLoaderCensusCorrelator.correlate(suspiciousResult, snapshot)
+        assertEquals(10, corroborated.census.detachedArtCount)
+        assertEquals(LSPosedSignalSeverity.DANGER, corroborated.extraSignals.single().severity)
     }
 }

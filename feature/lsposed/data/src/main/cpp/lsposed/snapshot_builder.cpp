@@ -20,18 +20,19 @@
 #include <set>
 #include <string>
 
+#include "lsposed/probes/art_classloader_probe.h"
 #include "lsposed/probes/heap_probe.h"
 #include "lsposed/probes/maps_probe.h"
 
 namespace duckdetector::lsposed {
     namespace {
 
-        void append_probe(
+        void append_traces(
                 Snapshot &snapshot,
-                const ProbeResult &probe,
+                const std::vector<NativeTrace> &traces,
                 std::set<std::string> &dedupe
         ) {
-            for (const NativeTrace &trace: probe.traces) {
+            for (const NativeTrace &trace: traces) {
                 const std::string key = trace.group + "|" + trace.label + "|" + trace.detail;
                 if (!dedupe.insert(key).second) {
                     continue;
@@ -42,23 +43,28 @@ namespace duckdetector::lsposed {
 
     }  // namespace
 
-    Snapshot collect_snapshot() {
+    Snapshot collect_snapshot(JavaVM *jvm) {
         Snapshot snapshot;
         snapshot.available = true;
 
         const ProbeResult maps_probe = scan_runtime_maps();
         const ProbeResult heap_probe = scan_heap_residuals();
+        const ArtClassLoaderProbeResult art_probe = scan_art_classloaders(jvm);
 
         snapshot.maps_available = maps_probe.available;
         snapshot.heap_available = heap_probe.available;
+        snapshot.art_classloader_available = art_probe.available;
         snapshot.maps_hit_count = maps_probe.hit_count;
         snapshot.maps_scanned_lines = maps_probe.scanned_count;
         snapshot.heap_hit_count = heap_probe.hit_count;
         snapshot.heap_scanned_regions = heap_probe.scanned_count;
+        snapshot.art_classloader_count = art_probe.classloader_count;
+        snapshot.art_classloader_hit_count = art_probe.hit_count;
 
         std::set<std::string> dedupe;
-        append_probe(snapshot, maps_probe, dedupe);
-        append_probe(snapshot, heap_probe, dedupe);
+        append_traces(snapshot, maps_probe.traces, dedupe);
+        append_traces(snapshot, heap_probe.traces, dedupe);
+        append_traces(snapshot, art_probe.traces, dedupe);
         return snapshot;
     }
 
