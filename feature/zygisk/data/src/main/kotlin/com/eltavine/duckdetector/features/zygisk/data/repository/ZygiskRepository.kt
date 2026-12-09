@@ -346,6 +346,8 @@ class ZygiskRepository(
             "Linker hook",
             "NeoZygisk environment marker",
             "NeoZygisk directory",
+            "NyaZygisk directory",
+            "KazeZygisk directory",
         )
     }
 
