@@ -92,8 +92,8 @@
       ]
     },
     "zygotenext": {
-      "path": "mount/zygotenext",
-      "owner": ":feature:mount:data",
+      "path": "virtualization/zygotenext",
+      "owner": ":capability:helperprocess:data",
       "target": "main",
       "may_include": [
         "common"
@@ -167,6 +167,18 @@
       "path": "adbruntime",
       "owner": ":feature:adbruntime:data",
       "target": "duckdetector_adbruntime",
+      "may_include": []
+    },
+    "sui": {
+      "path": "sui",
+      "owner": ":feature:sui:data",
+      "target": "duckdetector_sui",
+      "may_include": []
+    },
+    "bindertiming": {
+      "path": "bindertiming",
+      "owner": ":capability:bindertiming:data",
+      "target": "duckdetector_bindertiming",
       "may_include": []
     }
   },

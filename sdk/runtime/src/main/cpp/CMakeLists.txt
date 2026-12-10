@@ -28,7 +28,9 @@ set(DUCKDETECTOR_NATIVE_UNITS
     memory           feature/memory/data
     playintegrityfix feature/playintegrityfix/data
     nativeroot       feature/nativeroot/data
+    bindertiming     capability/bindertiming/data
     lsposed          feature/lsposed/data
+    sui       feature/sui/data
     zygisk           feature/zygisk/data
     virtualization   capability/helperprocess/data
 )

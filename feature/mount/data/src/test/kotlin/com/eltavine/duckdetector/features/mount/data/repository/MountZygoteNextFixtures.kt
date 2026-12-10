@@ -20,11 +20,11 @@ package com.eltavine.duckdetector.features.mount.data.repository
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyMountPreloadResult
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeBridge
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeSnapshot
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextMountMarker
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProbeManager
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProbeResult
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProbeState
-import com.eltavine.duckdetector.features.mount.data.zygotenext.ZygoteNextProcessSnapshot
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextMountMarker
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeManager
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeResult
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeState
+import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProcessSnapshot
 
 internal fun repository(
     nativeSnapshot: MountNativeSnapshot,

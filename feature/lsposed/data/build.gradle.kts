@@ -25,6 +25,7 @@ android {
 
 dependencies {
     implementation(project(":core:evidence"))
+    implementation(project(":capability:bindertiming:data"))
     api(project(":capability:helperprocess:data"))
     implementation(project(":capability:packageinventory:data"))
     api(project(":capability:packageinventory:domain"))
@@ -35,5 +36,4 @@ dependencies {
     implementation(project(":core:scan"))
     api(project(":feature:lsposed:domain"))
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.androidx.annotation)
 }
