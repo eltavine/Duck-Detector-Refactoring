@@ -23,6 +23,10 @@
 namespace duckdetector::lsposed {
 
 Snapshot collect_snapshot();
+Snapshot collect_heap_snapshot();
+Snapshot collect_maps_snapshot();
+// First-write-wins capture before the Java LSPosed probes; no runtime overwrite.
+void capture_early_heap_snapshot();
 
 }  // namespace duckdetector::lsposed
 

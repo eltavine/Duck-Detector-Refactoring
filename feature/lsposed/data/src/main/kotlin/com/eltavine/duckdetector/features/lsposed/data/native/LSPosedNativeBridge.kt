@@ -31,6 +31,31 @@ class LSPosedNativeBridge(
         unavailable = { status -> LSPosedNativeSnapshot(collection = status) },
     )
 
+    fun collectHeapSnapshot(): LSPosedNativeSnapshot = collector.collect(
+        readPayload = ::nativeCollectHeapSnapshot,
+        parse = ::parse,
+        unavailable = { status -> LSPosedNativeSnapshot(collection = status) },
+    )
+
+    fun collectMapsSnapshot(): LSPosedNativeSnapshot = collector.collect(
+        readPayload = ::nativeCollectMapsSnapshot,
+        parse = ::parse,
+        unavailable = { status -> LSPosedNativeSnapshot(collection = status) },
+    )
+
+    internal fun mergeSnapshots(
+        heap: LSPosedNativeSnapshot,
+        maps: LSPosedNativeSnapshot,
+    ): LSPosedNativeSnapshot = heap.copy(
+        available = heap.available || maps.available,
+        runtimeHeapCaptured = heap.runtimeHeap.captured,
+        mapsAvailable = maps.mapsAvailable,
+        mapsHitCount = maps.mapsHitCount,
+        mapsScannedLines = maps.mapsScannedLines,
+        traces = maps.traces + heap.traces,
+        collection = if (heap.available || !maps.available) heap.collection else maps.collection,
+    )
+
     internal fun parse(raw: String): LSPosedNativeSnapshot {
         if (raw.isBlank()) {
             return LSPosedNativeSnapshot()
@@ -40,12 +65,28 @@ class LSPosedNativeBridge(
 
         var snapshot = LSPosedNativeSnapshot()
         val traces = mutableListOf<LSPosedNativeTrace>()
+        val heapEvidenceByIndex = mutableMapOf<Int, LSPosedNativeHeapEvidence>()
+        val earlyMatches = mutableListOf<LSPosedNativeHeapEvidence>()
 
         raw.lineSequence()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .forEach { line ->
                 when {
+                    line.startsWith("EARLY_HEAP_MATCH=") -> {
+                        parseHeapEvidence(line.removePrefix("EARLY_HEAP_MATCH=").split('\t'), 0)
+                            ?.let(earlyMatches::add)
+                    }
+
+                    line.startsWith("HEAP_MATCH=") -> {
+                        val parts = line.removePrefix("HEAP_MATCH=").split('\t')
+                        if (parts.size == 8) {
+                            val index = parts[0].toIntOrNull()
+                            if (index != null && index >= 0)
+                                parseHeapEvidence(parts, 1)?.let { heapEvidenceByIndex[index] = it }
+                        }
+                    }
+
                     line.startsWith("TRACE=") -> {
                         val parts = line.removePrefix("TRACE=").split('\t', limit = 4)
                         if (parts.size == 4) {
@@ -66,7 +107,31 @@ class LSPosedNativeBridge(
                 }
             }
 
-        return snapshot.copy(traces = traces)
+        return snapshot.copy(
+            earlyHeap = snapshot.earlyHeap.copy(
+                matches = if (snapshot.earlyHeap.captured) earlyMatches else emptyList(),
+            ),
+            traces = traces.mapIndexed { index, trace ->
+                if (trace.group == "HEAP")
+                    trace.copy(heapEvidence = heapEvidenceByIndex[index])
+                else trace
+            },
+        )
+    }
+
+    private fun parseHeapEvidence(parts: List<String>, start: Int): LSPosedNativeHeapEvidence? {
+        if (parts.size != start + 7) return null
+        val offset = parts[start + 5].toLongOrNull() ?: return null
+        if (offset < 0 || parts[start + 6] !in listOf("0", "1")) return null
+        return LSPosedNativeHeapEvidence(
+            keyword = parts[start].decodeValue(),
+            identifier = parts[start + 1].decodeValue().ifEmpty { null },
+            region = parts[start + 2].decodeValue(),
+            phase = parts[start + 3].decodeValue(),
+            sample = parts[start + 4].decodeValue(),
+            regionOffset = offset,
+            startupArgumentLike = parts[start + 6] == "1",
+        )
     }
 
     private fun LSPosedNativeSnapshot.applyEntry(
@@ -81,6 +146,21 @@ class LSPosedNativeBridge(
             "MAPS_SCANNED" -> copy(mapsScannedLines = value.toIntOrNull() ?: mapsScannedLines)
             "HEAP_HITS" -> copy(heapHitCount = value.toIntOrNull() ?: heapHitCount)
             "HEAP_SCANNED" -> copy(heapScannedRegions = value.toIntOrNull() ?: heapScannedRegions)
+            "HEAP_MAPPED_BYTES" -> copy(heapMappedBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: heapMappedBytes)
+            "HEAP_RESIDENT_BYTES" -> copy(heapResidentBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: heapResidentBytes)
+            "HEAP_READ_BYTES" -> copy(heapReadBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: heapReadBytes)
+            "HEAP_BUDGET_EXHAUSTED" -> copy(heapBudgetExhausted = value.asBool())
+            "HEAP_COVERAGE_COMPLETE" -> copy(heapCoverageComplete = value.asBool(), heapCoverageKnown = true)
+            "HEAP_PHASE" -> copy(heapPhase = value)
+            "EARLY_HEAP_CAPTURED" -> copy(earlyHeap = earlyHeap.copy(captured = value.asBool()))
+            "EARLY_HEAP_AVAILABLE" -> copy(earlyHeap = earlyHeap.copy(available = value.asBool()))
+            "EARLY_HEAP_HITS" -> copy(earlyHeap = earlyHeap.copy(hitCount = value.toIntOrNull() ?: earlyHeap.hitCount))
+            "EARLY_HEAP_SCANNED" -> copy(earlyHeap = earlyHeap.copy(scannedRegions = value.toIntOrNull() ?: earlyHeap.scannedRegions))
+            "EARLY_HEAP_MAPPED_BYTES" -> copy(earlyHeap = earlyHeap.copy(mappedBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: earlyHeap.mappedBytes))
+            "EARLY_HEAP_RESIDENT_BYTES" -> copy(earlyHeap = earlyHeap.copy(residentBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: earlyHeap.residentBytes))
+            "EARLY_HEAP_READ_BYTES" -> copy(earlyHeap = earlyHeap.copy(readBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: earlyHeap.readBytes))
+            "EARLY_HEAP_BUDGET_EXHAUSTED" -> copy(earlyHeap = earlyHeap.copy(budgetExhausted = value.asBool()))
+            "EARLY_HEAP_COVERAGE_COMPLETE" -> copy(earlyHeap = earlyHeap.copy(coverageComplete = value.asBool(), coverageKnown = true))
             else -> this
         }
     }
@@ -90,4 +170,6 @@ class LSPosedNativeBridge(
     private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)
 
     private external fun nativeCollectSnapshot(): String
+    private external fun nativeCollectHeapSnapshot(): String
+    private external fun nativeCollectMapsSnapshot(): String
 }

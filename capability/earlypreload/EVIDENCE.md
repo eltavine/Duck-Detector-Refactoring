@@ -4,6 +4,11 @@ Status: reviewed
 
 The early preload capability captures mount and virtualization evidence in the transparent NativeActivity before the activity it launches starts, and hands it to the Mount and Virtualization detectors. It supplies an earlier observation point; launch timing does not establish whether hiding has already happened.
 
+The entry also requests the LSPosed feature's one-time native Heap capture **after** the existing
+mount and virtualization probes. The LSPosed feature owns its cached data and runtime fallback;
+this preserves the mount TLS timing/order and avoids creating LSPosed Java detector strings before
+the heap sample. SDK hosts without the NativeActivity do not receive an early Heap sample.
+
 ## Signals
 
 ### Early mount view
