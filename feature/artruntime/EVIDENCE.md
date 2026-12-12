@@ -26,12 +26,12 @@ tracing or unmonitored Java hooks.
 
 - Observable signal: `android.os.Debug.isDebuggerConnected()`, `Debug.waitingForDebugger()`, and `/proc/self/status` `TracerPid` and `Seccomp` fields correlated against `ApplicationInfo.FLAG_DEBUGGABLE`.
 - Producing subsystem: ART JDWP / `Dbg::IsDebuggerActive()` (`art/runtime/dbg.cc`), `frameworks/base/core/java/android/os/Debug.java`, and Linux / Android Common Kernel `fs/proc/array.c` (`task_state`).
-- Mechanism: `Debug.isDebuggerConnected()` queries `VMDebug.isDebuggerConnected()` (`art/runtime/native/dalvik_system_VMDebug.cc`), while `/proc/self/status` reports the kernel `ptrace` parent PID (`TracerPid`) and seccomp-bpf mode (`Seccomp: 2` set by Zygote for untrusted apps). A non-zero `TracerPid` or active JDWP session on a non-debuggable build indicates live runtime attachment; an active debugger on a debuggable build is downgraded to warning because developer sessions legitimately attach JDWP.
+- Mechanism: `Debug.isDebuggerConnected()` queries `VMDebug.isDebuggerConnected()` (`art/runtime/native/dalvik_system_VMDebug.cc`), while `/proc/self/status` reports the kernel `ptrace` parent PID (`TracerPid`) and seccomp-bpf mode (`Seccomp: 2` set by Zygote for untrusted apps). A non-zero `TracerPid` or connected JDWP session indicates live runtime attachment regardless of `FLAG_DEBUGGABLE`. Waiting for a debugger is not proof of a connected session.
 - References: AOSP `frameworks/base/core/java/android/os/Debug.java`, `art/runtime/dbg.cc`, `art/runtime/native/dalvik_system_VMDebug.cc`, `frameworks/base/core/jni/com_android_internal_os_Zygote.cpp` (`set_seccomp_filter`), and `kernel/common` `fs/proc/array.c`.
 - Applicability: Android 10 (API 29) and later.
 - Visibility limits: `/proc/self/status` reflects the main thread group's `TracerPid`; transient `ptrace` attaches that detach before sampling are not observed here.
-- Result states: detected (danger when `TracerPid > 0` or when JDWP is attached on a non-debuggable app), review/warning when JDWP is attached to a debuggable build or `Seccomp` is unexpectedly disabled (`0`), clean when `TracerPid` parses as `0`, or partial/unavailable (`SUPPORT`) if `/proc/self/status` cannot be read or omits/corrupts `TracerPid`.
-- Interpretation: Distinguishes developer debugging on debuggable builds from unexpected `ptrace` or JDWP attachment on non-debuggable builds. Per `AGENTS.md` §14, `/proc/self/status` `TracerPid` is derived from the same kernel `ptrace` parent state already sampled by `feature/zygisk` (`thread_probe.cpp`) and `feature/memory` (`runtime_antidebug_monitor.cpp`); here it is collected solely to correlate ART JDWP (`Debug.isDebuggerConnected` / `waitingForDebugger`) and `Seccomp` state against `FLAG_DEBUGGABLE` inside the ART Runtime report, and must not be counted as an independent second `TracerPid` evidence mechanism across detectors.
+- Result states: detected (danger when `TracerPid > 0` or JDWP is connected, regardless of `FLAG_DEBUGGABLE`), review/warning when waiting for JDWP or when `Seccomp=0`, clean when no debugger is observed and TracerPid parses as zero, or partial/unavailable (SUPPORT) when TracerPid cannot be read or parsed.
+- Interpretation: Reports actual attachment regardless of debuggable build flags. ART Runtime and Zygisk share the platform JDWP state collector, while the ART Runtime status parser preserves unknown TracerPid/Seccomp values. Seccomp=0 is a policy-context WARNING, not proof of an ART hook or debugger. Per `AGENTS.md` §14, `/proc/self/status` `TracerPid` is derived from the same kernel `ptrace` parent state already sampled by `feature/zygisk` (`thread_probe.cpp`) and `feature/memory` (`runtime_antidebug_monitor.cpp`); here it is collected solely to correlate ART JDWP (`Debug.isDebuggerConnected` / `waitingForDebugger`) and `Seccomp` state against `FLAG_DEBUGGABLE` inside the ART Runtime report, and must not be counted as an independent second `TracerPid` evidence mechanism across detectors.
 
 ### Process task comm instrumentation thread census
 
@@ -43,14 +43,3 @@ tracing or unmonitored Java hooks.
 - Visibility limits: `/proc/self/task` is readable within the same process, though modified agents may rename worker threads via `prctl(PR_SET_NAME)`. Generic GLib thread names (`gmain`, `gdbus`) alone are treated as review rather than high-confidence danger because legitimate native libraries using GLib can create them.
 - Result states: detected (danger on specific instrumentation loop names), review/warning when both `gmain` and `gdbus` co-occur without an explicit Gum loop, clean when every enumerated task `comm` is read cleanly, or partial/unavailable (`SUPPORT`) if `/proc/self/task` cannot be enumerated or any `comm` read fails or returns empty.
 - Interpretation: Provides process-wide thread visibility across both ART-attached and native-only threads without claiming thread names alone cannot be spoofed.
-
-
-### Shared process debugging observations
-
-The ART Runtime and Zygisk Kotlin callers use the same ProcessDebuggerStateProbe
-for the Android Debug APIs. An attached JDWP debugger is reported regardless
-of FLAG_DEBUGGABLE; a process waiting for a debugger is not labeled attached.
-TracerPid and Seccomp values in the ART report share the strict ProcStatusParser,
-with malformed/unreadable values represented as unavailable. The Zygisk native
-TracerPid probe and Memory's continuous per-task anti-debug monitor remain
-independent in time and retain their original severities. Seccomp=0 remains a warning-level policy observation, not proof of an ART hook or debugger.
