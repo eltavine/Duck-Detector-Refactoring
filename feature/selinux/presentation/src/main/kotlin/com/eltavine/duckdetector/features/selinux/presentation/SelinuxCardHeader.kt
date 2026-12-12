@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyWeakness
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxSidtabVerdict
 import com.eltavine.duckdetector.features.selinux.domain.sidtabReading
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxReport
+import com.eltavine.duckdetector.features.selinux.domain.isRootSocketFinding
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStage
 import com.eltavine.duckdetector.features.selinux.domain.contextValidityResult
 import com.eltavine.duckdetector.features.selinux.domain.contextValiditySupportState
@@ -85,6 +86,10 @@ internal fun buildVerdict(report: SelinuxReport): String {
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } ->
                     "Enforcing with SELinuxFS /context NUL-tail anomaly"
                 policyloadSeqno?.isSecure == false -> "Enforcing with app_zygote seqno split"
+                report.methods.any { it.isRootSocketFinding() } ->
+                    "Enforcing with root-framework policy recognized through a socket"
+                report.methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ->
+                    "Enforcing with privileged contexts recognized through a socket"
                 procAttrCurrent?.isSecure == false -> "Enforcing with recognized privileged contexts"
                 report.methods.any { it.oracle == SelinuxOracle.ATTR_CURRENT_TIMING && it.isSecure == false } ->
                     "Enforcing with SELinux attr/current timing anomaly"
@@ -125,6 +130,10 @@ internal fun buildVerdict(report: SelinuxReport): String {
                     "SELinux mode unknown with SELinuxFS /access ignored-tail anomaly"
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } ->
                     "SELinux mode unknown with SELinuxFS /context NUL-tail anomaly"
+                report.methods.any { it.isRootSocketFinding() } ->
+                    "Root-framework socket contexts recognized; SELinux mode unknown"
+                report.methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ->
+                    "Privileged socket contexts recognized; SELinux mode unknown"
                 dirtySepolicyCompatibility != null -> "SELinux mode unknown with DirtySepolicy anomaly"
                 report.ksuContextTimingDetected() -> "SELinux mode unknown with KSU context timing anomaly"
                 appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED ->
@@ -142,6 +151,9 @@ internal fun buildSummary(report: SelinuxReport): String {
     val dirtyPolicyHit = firstTrustedPolicyRuleHit(report)
     val dirtySepolicyCompatibility = report.methods.firstOrNull {
         it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false
+    }
+    val socketContext = report.methods.firstOrNull {
+        it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false
     }
     // Coverage states stay in the method row; only a finding belongs in the summary.
     val sidtabDiscrepancy = sidtabReading(report)?.takeIf { it.verdict == SelinuxSidtabVerdict.DISCREPANCY_OBSERVED }
@@ -168,7 +180,11 @@ internal fun buildSummary(report: SelinuxReport): String {
                         "SELinux is enforcing and only minor policy drift surfaced."
 
                     SelinuxPolicyWeakness.NONE, null ->
-                        if (report.methods.any {
+                        if (socketContext != null) {
+                            if (socketContext.isRootSocketFinding())
+                                "SELinux is enforcing, but controlled Netlink socket relabels recognized root-framework policy."
+                            else "SELinux is enforcing, but controlled Netlink socket relabels recognized non-stock framework policy."
+                        } else if (report.methods.any {
                                 it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false
                             }) {
                             "SELinux is enforcing, but a SELinuxFS /access ignored-tail anomaly was observed."
@@ -183,6 +199,9 @@ internal fun buildSummary(report: SelinuxReport): String {
                         }
                 }
                 val extra = buildList {
+                    socketContext?.socketContextDetections?.takeIf { it.isNotEmpty() }?.let {
+                        add("Netlink socket context recognition: ${it.joinToString()}.")
+                    }
                     if (report.methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false }) {
                         add("The app_zygote carrier observed a same-FD early-return anomaly for a ksu/ksu_file candidate context, matching the behavior reproduced on the tested backslashxx fork.")
                     }
@@ -288,7 +307,9 @@ internal fun buildSummary(report: SelinuxReport): String {
                 "Mandatory access control is off, so SELinux no longer constrains process behavior."
 
             SelinuxMode.UNKNOWN ->
-                if (report.methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false }) {
+                if (socketContext != null) {
+                    "SELinux mode is unresolved, but controlled Netlink socket relabels recognized: ${socketContext.socketContextDetections.joinToString()}."
+                } else if (report.methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false }) {
                     "Local probes did not resolve a stable SELinux mode, but the app_zygote carrier observed a SELinuxFS /access ignored-tail anomaly."
                 } else if (report.methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false }) {
                     "Local probes did not resolve a stable SELinux mode, but the app_zygote carrier observed a SELinuxFS /context NUL-tail anomaly."
