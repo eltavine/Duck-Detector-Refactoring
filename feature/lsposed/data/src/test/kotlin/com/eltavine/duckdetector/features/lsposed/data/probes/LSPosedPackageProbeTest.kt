@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPac
 import com.eltavine.duckdetector.capability.packageinventory.domain.PackageInventoryFailure
 import com.eltavine.duckdetector.capability.packageinventory.domain.PackageInventoryFailureKind
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -71,5 +72,6 @@ class LSPosedPackageProbeTest {
         assertEquals(1, result.moduleAppCount)
         assertEquals(2, result.signals.size)
         assertEquals("LSPosed", result.signals.last().label)
+        assertEquals(2, result.signals.count { it.severity == LSPosedSignalSeverity.WARNING })
     }
 }

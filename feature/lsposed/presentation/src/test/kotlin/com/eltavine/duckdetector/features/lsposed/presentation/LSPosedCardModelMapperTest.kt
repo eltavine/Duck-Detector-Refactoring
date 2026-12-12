@@ -19,6 +19,11 @@ package com.eltavine.duckdetector.features.lsposed.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapEvidence
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapAssessment
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapClassification
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapEvidenceEvaluator
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
@@ -36,6 +41,79 @@ import org.junit.Test
 class LSPosedCardModelMapperTest {
 
     private val mapper = LSPosedCardModelMapper()
+
+    @Test
+    fun `package metadata and generic policy observations warn throughout LSPosed card`() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            managerPackageCount = 1,
+            moduleAppCount = 45,
+            packageVisibility = LSPosedPackageVisibility.FULL,
+            signals = listOf(
+                LSPosedSignal(
+                    id = "pkg_org_lsposed_manager",
+                    probe = LSPosedProbe.PACKAGE,
+                    label = "LSPosed Manager",
+                    value = "Installed",
+                    group = LSPosedSignalGroup.PACKAGES,
+                    severity = LSPosedSignalSeverity.WARNING,
+                    detail = "Package installed, activation unknown",
+                ),
+                LSPosedSignal(
+                    id = "module_example",
+                    probe = LSPosedProbe.PACKAGE,
+                    label = "Example module",
+                    value = "Module",
+                    group = LSPosedSignalGroup.PACKAGES,
+                    severity = LSPosedSignalSeverity.WARNING,
+                    detail = "Manifest metadata only",
+                ),
+                LSPosedSignal(
+                    id = "policy_magisk_binder_call",
+                    probe = LSPosedProbe.DIRTY_POLICY,
+                    label = "Magisk binder",
+                    value = "Allowed",
+                    group = LSPosedSignalGroup.POLICY,
+                    severity = LSPosedSignalSeverity.WARNING,
+                    detail = "System policy observation",
+                ),
+            ),
+        )
+        val model = mapper.map(report)
+        assertEquals(DetectionSeverity.WARNING, model.status.severity)
+        assertEquals(3, report.warningSignalCount)
+        assertEquals(0, report.dangerSignalCount)
+        assertEquals("Dirty SELinux policy signal(s)", model.verdict)
+        assertEquals(DetectionSeverity.WARNING, model.scanRows.single { it.label == "Manager packages" }.status.severity)
+        assertEquals(DetectionSeverity.WARNING, model.scanRows.single { it.label == "Module apps" }.status.severity)
+        assertEquals(DetectionSeverity.WARNING, model.scanRows.single { it.label == "Dirty policy hits" }.status.severity)
+        assertEquals(DetectionSeverity.WARNING, model.packageRows.first().status.severity)
+    }
+
+    @Test
+    fun `missing startup capture is not shown as clean`() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            packageVisibility = LSPosedPackageVisibility.FULL,
+            earlyHeap = LSPosedHeapSample(),
+        )
+        val model = mapper.map(report)
+        val early = model.scanRows.single { it.label == "Early heap" }
+        assertEquals("Not captured", early.value)
+        assertEquals(DetectionSeverity.INFO, early.status.severity)
+        assertEquals(DetectionSeverity.INFO, model.status.severity)
+        val capturedClean = mapper.map(report.copy(
+            earlyHeap = LSPosedHeapSample(
+                captured = true, available = true, scannedRegions = 3,
+                coverageKnown = true, coverageComplete = true,
+            ),
+            runtimeHeap = LSPosedHeapSample(
+                captured = true, available = true, scannedRegions = 3,
+                coverageKnown = true, coverageComplete = true,
+            ),
+        ))
+        assertEquals(DetectionSeverity.ALL_CLEAR, capturedClean.status.severity)
+    }
 
     @Test
     fun `zygote permission unavailable keeps clean signal report at support`() {
@@ -177,6 +255,41 @@ class LSPosedCardModelMapperTest {
     }
 
     @Test
+    fun `preexisting runtime and maps danger signals still surface as danger`() {
+        val checks = listOf(
+            Triple(LSPosedProbe.CLASS, LSPosedSignalGroup.RUNTIME, "Class hits"),
+            Triple(LSPosedProbe.BRIDGE_FIELD, LSPosedSignalGroup.RUNTIME, "Bridge field hits"),
+            Triple(LSPosedProbe.BINDER, LSPosedSignalGroup.BINDER, "Binder hits"),
+            Triple(LSPosedProbe.LOGCAT, LSPosedSignalGroup.RUNTIME, "Logcat hits"),
+            Triple(LSPosedProbe.NATIVE_TRACE, LSPosedSignalGroup.NATIVE, "Native maps"),
+        )
+        for ((probe, group, row) in checks) {
+            val report = LSPosedReport.loading().copy(
+                stage = LSPosedStage.READY,
+                packageVisibility = LSPosedPackageVisibility.FULL,
+                signals = listOf(LSPosedSignal(
+                    id = "preserved_${probe.name.lowercase()}",
+                    probe = probe,
+                    label = "Preserved danger",
+                    value = "Detected",
+                    group = group,
+                    severity = LSPosedSignalSeverity.DANGER,
+                    detail = "Previously dangerous evidence.",
+                )),
+                classHitCount = if (probe == LSPosedProbe.CLASS) 1 else 0,
+                bridgeFieldHitCount = if (probe == LSPosedProbe.BRIDGE_FIELD) 1 else 0,
+                binderHitCount = if (probe == LSPosedProbe.BINDER) 1 else 0,
+                logcatHitCount = if (probe == LSPosedProbe.LOGCAT) 1 else 0,
+                nativeMapsHitCount = if (probe == LSPosedProbe.NATIVE_TRACE) 1 else 0,
+            )
+            val model = mapper.map(report)
+            assertEquals(probe.name, DetectionSeverity.DANGER, model.status.severity)
+            assertEquals(row, DetectionSeverity.DANGER,
+                model.scanRows.single { it.label == row }.status.severity)
+        }
+    }
+
+    @Test
     fun `signal rows take their icon from their probe`() {
         val report = LSPosedReport.loading().copy(
             stage = LSPosedStage.READY,
@@ -214,11 +327,13 @@ class LSPosedCardModelMapperTest {
                 "Dirty policy availability" to LSPosedRowIcon.POLICY,
                 "Manager packages" to LSPosedRowIcon.PACKAGE,
                 "Native heap" to LSPosedRowIcon.MEMORY,
+                "Heap assessment" to LSPosedRowIcon.MEMORY,
+                "Early heap" to LSPosedRowIcon.MEMORY,
                 "Package visibility" to LSPosedRowIcon.PACKAGE,
             ),
             model.scanRows.filter { it.icon != null }.associate { it.label to it.icon },
         )
-        assertEquals(19, model.scanRows.size)
+        assertEquals(21, model.scanRows.size)
     }
 
     private fun signal(id: String, probe: LSPosedProbe, group: LSPosedSignalGroup) = LSPosedSignal(

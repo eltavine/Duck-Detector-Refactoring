@@ -20,6 +20,8 @@ package com.eltavine.duckdetector.features.lsposed.presentation
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapClassification
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
@@ -124,6 +126,10 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                                 it.severity == LSPosedSignalSeverity.DANGER
                     } -> DetectorStatus.danger()
 
+                    report.signals.any {
+                        it.probe == LSPosedProbe.LOGCAT &&
+                            it.severity == LSPosedSignalSeverity.WARNING
+                    } -> DetectorStatus.warning()
                     report.logcatHitCount > 0 -> DetectorStatus.warning()
                     report.logcatAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
@@ -146,6 +152,10 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                             it.severity == LSPosedSignalSeverity.DANGER
                     } -> DetectorStatus.danger()
 
+                    report.signals.any {
+                        it.group == LSPosedSignalGroup.POLICY &&
+                            it.severity == LSPosedSignalSeverity.WARNING
+                    } -> DetectorStatus.warning()
                     report.policySignalCount > 0 -> DetectorStatus.warning()
                     report.dirtyPolicyAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
@@ -163,12 +173,14 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 label = ScanRow.MANAGER_PACKAGES.label,
                 icon = ScanRow.MANAGER_PACKAGES.icon,
                 value = report.managerPackageCount.toString(),
-                status = if (report.managerPackageCount > 0) DetectorStatus.warning() else DetectorStatus.allClear(),
+                status = if (report.managerPackageCount > 0)
+                    DetectorStatus.warning() else DetectorStatus.allClear(),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.MODULE_APPS.label,
                 value = report.moduleAppCount.toString(),
-                status = if (report.moduleAppCount > 0) DetectorStatus.warning() else DetectorStatus.allClear(),
+                status = if (report.moduleAppCount > 0)
+                    DetectorStatus.warning() else DetectorStatus.allClear(),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.NATIVE_MAPS.label,
@@ -191,11 +203,51 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 } else {
                     "N/A"
                 },
+                status = report.heapStatus(),
+                detail = report.runtimeHeap.describeHeapSample("Runtime scan"),
+                detailMonospace = true,
+            ),
+            LSPosedDetailRowModel(
+                label = ScanRow.HEAP_ASSESSMENT.label,
+                icon = ScanRow.HEAP_ASSESSMENT.icon,
+                value = report.heapAssessment.classification.label,
+                status = report.heapAssessmentStatus(),
+                detail = buildString {
+                    append(report.heapAssessment.reasoning)
+                    appendLine()
+                    append("Evidence: ")
+                    append(report.heapAssessment.confidence.label)
+                    append("; shared signatures: ")
+                    append(report.heapAssessment.sharedSignatures.size)
+                    if (report.heapAssessment.supportingSignalIds.isNotEmpty()) {
+                        append("; independent signal IDs: ")
+                        append(report.heapAssessment.supportingSignalIds.joinToString())
+                    }
+                },
+            ),
+            LSPosedDetailRowModel(
+                label = ScanRow.EARLY_HEAP.label,
+                icon = ScanRow.EARLY_HEAP.icon,
+                value = when {
+                    !report.earlyHeap.captured -> "Not captured"
+                    report.earlyHeap.available || report.earlyHeap.hitCount > 0 ->
+                        "${report.earlyHeap.hitCount}/${report.earlyHeap.scannedRegions}"
+                    else -> "N/A"
+                },
                 status = when {
-                    report.nativeHeapHitCount > 0 -> DetectorStatus.danger()
-                    report.nativeHeapAvailable -> DetectorStatus.allClear()
+                    report.earlyHeap.captured && report.earlyHeap.hitCount > 0 ->
+                        when (report.heapAssessment.heapSeverity) {
+                            LSPosedSignalSeverity.DANGER -> DetectorStatus.danger()
+                            LSPosedSignalSeverity.WARNING -> DetectorStatus.warning()
+                            else -> DetectorStatus.info(InfoKind.SUPPORT)
+                        }
+                    report.earlyHeap.captured && report.earlyHeap.available &&
+                        report.earlyHeap.coverageKnown && report.earlyHeap.coverageComplete ->
+                        DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },
+                detail = report.earlyHeap.describeHeapSample("NativeActivity startup capture"),
+                detailMonospace = true,
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.PACKAGE_VISIBILITY.label,
@@ -208,6 +260,88 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 },
             ),
         )
+    }
+}
+
+private fun LSPosedReport.heapStatus(): DetectorStatus = when {
+    nativeHeapHitCount > 0 -> DetectorStatus.info(InfoKind.SUPPORT)
+    runtimeHeap.coverageKnown && runtimeHeap.coverageComplete &&
+        nativeHeapAvailable -> DetectorStatus.allClear()
+    else -> DetectorStatus.info(InfoKind.SUPPORT)
+}
+
+private fun LSPosedReport.heapAssessmentStatus(): DetectorStatus = when {
+    heapAssessment.heapSeverity == LSPosedSignalSeverity.DANGER -> DetectorStatus.danger()
+    heapAssessment.heapSeverity == LSPosedSignalSeverity.WARNING -> DetectorStatus.warning()
+    heapAssessment.classification == LSPosedHeapClassification.NO_EARLY_RESIDUE ->
+        DetectorStatus.allClear()
+    else -> DetectorStatus.info(InfoKind.SUPPORT)
+}
+
+private fun LSPosedHeapSample.describeHeapSample(label: String): String = buildString {
+    append(label)
+    if (phase.isNotEmpty()) {
+        append(" (")
+        append(phase)
+        append(")")
+    }
+    append(": ")
+    append(
+        when {
+            !captured -> "Not captured"
+            !available -> "Incomplete / unavailable"
+            else -> "Captured"
+        }
+    )
+    append("; regions=")
+    append(scannedRegions)
+    append("; hits=")
+    append(hitCount)
+    append(" region(s); recorded evidence=")
+    append(matches.size)
+    if (coverageKnown) {
+        append("; resident_read=")
+        append(readBytes)
+        append("/")
+        append(residentBytes)
+        append(" bytes")
+        append("; mapped=")
+        append(mappedBytes)
+        append(" bytes")
+        append("; resident_coverage=")
+        append(if (coverageComplete) "complete" else "limited")
+        append("; budget_exhausted=")
+        append(budgetExhausted)
+        append("; legacy-window fallback may read nonresident pages")
+    }
+    for ((index, match) in matches.withIndex()) {
+        appendLine()
+        append("Evidence #")
+        append(index + 1)
+        append(": ")
+        if (match.identifier != null) {
+            append("Complete candidate identifier: ")
+            append(match.identifier)
+        } else {
+            append("Keyword only: ")
+            append(match.keyword)
+            append(" (full package/class name not recovered)")
+        }
+        appendLine()
+        append("Matched keyword: ")
+        append(match.keyword)
+        appendLine()
+        append("Region: ")
+        append(match.region)
+        appendLine()
+        append("Phase: ")
+        append(match.phase)
+        append(" | sample=")
+        append(match.sample)
+        append(" | offset=")
+        append(match.regionOffset)
+        append(" | startup-argument-like=")
+        append(match.startupArgumentLike)
     }
 }
 
@@ -231,6 +365,8 @@ private enum class ScanRow(val label: String, val icon: LSPosedRowIcon? = null) 
     MODULE_APPS("Module apps"),
     NATIVE_MAPS("Native maps"),
     NATIVE_HEAP("Native heap", LSPosedRowIcon.MEMORY),
+    HEAP_ASSESSMENT("Heap assessment", LSPosedRowIcon.MEMORY),
+    EARLY_HEAP("Early heap", LSPosedRowIcon.MEMORY),
     PACKAGE_VISIBILITY("Package visibility", LSPosedRowIcon.PACKAGE),
     ;
 

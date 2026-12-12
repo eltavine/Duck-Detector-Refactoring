@@ -65,6 +65,14 @@ class LegacySystemServerProbeTest {
         val ready = com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport.loading().copy(
             stage = com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage.READY,
             nativeAvailable = true, nativeMapsAvailable = true, nativeHeapAvailable = true,
+            earlyHeap = com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample(
+                captured = true, available = true, scannedRegions = 3,
+                coverageKnown = true, coverageComplete = true,
+            ),
+            runtimeHeap = com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample(
+                captured = true, available = true, scannedRegions = 3,
+                coverageKnown = true, coverageComplete = true,
+            ),
             zygotePermissionAvailable = true, runtimeArtifactAvailable = true,
             logcatAvailable = true, dirtyPolicyAvailable = true,
             packageVisibility = com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility.FULL,
