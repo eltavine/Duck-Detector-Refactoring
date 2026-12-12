@@ -264,4 +264,111 @@ class ZygiskNativeBridgeTest {
             snapshot.traces[0].detail,
         )
     }
+
+    @Test
+    fun `atexit unmapped callbacks decode and reject count overflow`() {
+        val parsed = bridge.parse(
+            """
+                AVAILABLE=1
+                ATEXIT_TABLE_STATE=COLLECTED
+                ATEXIT_TABLE_ENTRIES=10
+                ATEXIT_TABLE_NULLS=2
+                ATEXIT_TABLE_EXTRACTED=2
+                ATEXIT_TABLE_GAPS=0
+                ATEXIT_TABLE_CALLBACKS=1
+                ATEXIT_TABLE_UNMAPPED_CALLBACKS=2
+                ATEXIT_TABLE_METADATA_DRIFT=0
+                ATEXIT_TABLE_DETAIL=Read 10 exit handlers
+            """.trimIndent(),
+        ).atexitTable
+        assertEquals(2, parsed.unmappedCallbacks)
+        assertTrue(parsed.hasEvidence)
+
+        val overflow = """
+            AVAILABLE=1
+            ATEXIT_TABLE_STATE=COLLECTED
+            ATEXIT_TABLE_ENTRIES=10
+            ATEXIT_TABLE_NULLS=6
+            ATEXIT_TABLE_EXTRACTED=6
+            ATEXIT_TABLE_GAPS=0
+            ATEXIT_TABLE_CALLBACKS=3
+            ATEXIT_TABLE_UNMAPPED_CALLBACKS=2
+            ATEXIT_TABLE_METADATA_DRIFT=0
+            ATEXIT_TABLE_DETAIL=Exceeds live entries
+        """.trimIndent()
+        assertThrows(IllegalArgumentException::class.java) { bridge.parse(overflow) }
+    }
+
+    @Test
+    fun `pthread key table preserves counts and rejects missing or contradictory payloads`() {
+        val observed = bridge.parse(
+            """
+                AVAILABLE=1
+                PTHREAD_KEY_HITS=2
+                PTHREAD_KEY_STATE=COLLECTED
+                PTHREAD_KEY_DUMPABLE=0
+                PTHREAD_KEY_ACTIVE=4
+                PTHREAD_KEY_DELETED=2
+                PTHREAD_KEY_STALE_UNMAPPED=1
+                PTHREAD_KEY_DANGLING_ACTIVE=0
+                PTHREAD_KEY_ANONYMOUS=1
+                PTHREAD_KEY_DETAIL=Read Bionic pthread_key table
+            """.trimIndent(),
+        )
+        assertEquals(2, observed.pthreadKeyHitCount)
+        assertEquals(com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState.COLLECTED, observed.pthreadKeyTable.state)
+        assertEquals(0, observed.pthreadKeyTable.dumpable)
+        assertEquals(4, observed.pthreadKeyTable.activeKeys)
+        assertEquals(2, observed.pthreadKeyTable.deletedKeys)
+        assertEquals(1, observed.pthreadKeyTable.staleUnmappedDestructors)
+        assertEquals(0, observed.pthreadKeyTable.danglingActiveDestructors)
+        assertEquals(1, observed.pthreadKeyTable.anonymousDestructors)
+        assertTrue(observed.pthreadKeyTable.hasEvidence)
+
+        listOf("UNSUPPORTED", "UNAVAILABLE", "PERMISSION_DENIED", "INVALID").forEach { state ->
+            val result = bridge.parse("AVAILABLE=1\nPTHREAD_KEY_STATE=$state")
+            assertEquals(state, result.pthreadKeyTable.state.name)
+            assertFalse(result.pthreadKeyTable.hasEvidence)
+        }
+
+        listOf(
+            // Missing required count fields for COLLECTED
+            "AVAILABLE=1\nPTHREAD_KEY_STATE=COLLECTED\nPTHREAD_KEY_ACTIVE=2",
+            // COLLECTED with zero verified active keys
+            """
+                AVAILABLE=1
+                PTHREAD_KEY_STATE=COLLECTED
+                PTHREAD_KEY_ACTIVE=0
+                PTHREAD_KEY_DELETED=1
+                PTHREAD_KEY_STALE_UNMAPPED=1
+                PTHREAD_KEY_DANGLING_ACTIVE=0
+                PTHREAD_KEY_ANONYMOUS=0
+                PTHREAD_KEY_DETAIL=No active keys
+            """.trimIndent(),
+            // Stale unmapped exceeds deleted count
+            """
+                AVAILABLE=1
+                PTHREAD_KEY_STATE=COLLECTED
+                PTHREAD_KEY_ACTIVE=3
+                PTHREAD_KEY_DELETED=1
+                PTHREAD_KEY_STALE_UNMAPPED=2
+                PTHREAD_KEY_DANGLING_ACTIVE=0
+                PTHREAD_KEY_ANONYMOUS=0
+                PTHREAD_KEY_DETAIL=Overflow stale
+            """.trimIndent(),
+            // Total slots exceeds Bionic 130-slot bound
+            """
+                AVAILABLE=1
+                PTHREAD_KEY_STATE=COLLECTED
+                PTHREAD_KEY_ACTIVE=100
+                PTHREAD_KEY_DELETED=31
+                PTHREAD_KEY_STALE_UNMAPPED=0
+                PTHREAD_KEY_DANGLING_ACTIVE=0
+                PTHREAD_KEY_ANONYMOUS=0
+                PTHREAD_KEY_DETAIL=Exceeds 130 slots
+            """.trimIndent(),
+        ).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) { bridge.parse(invalid) }
+        }
+    }
 }

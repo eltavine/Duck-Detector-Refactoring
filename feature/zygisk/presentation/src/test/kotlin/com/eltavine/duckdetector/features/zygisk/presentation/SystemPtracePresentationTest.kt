@@ -33,6 +33,9 @@ class SystemPtracePresentationTest {
     private fun report(init: Long = 5, zygote: Long = 10) = ZygiskReport.loading().copy(
         stage = ZygiskStage.READY, fdTrapAvailable = true, nativeAvailable = true,
         atexitTable = ZygiskAtexitObservation(state = ZygiskAtexitState.COLLECTED),
+        pthreadKeyTable = com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation(
+            state = com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState.COLLECTED,
+        ),
         systemPtrace = SystemPtraceObservation(
             requested = true, api = 36, collected = true, zygotePid = 250,
             readproc = IsolatedReadprocState.PRESENT,

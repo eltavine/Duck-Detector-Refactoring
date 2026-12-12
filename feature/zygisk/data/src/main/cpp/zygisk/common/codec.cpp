@@ -17,6 +17,7 @@
 
 #include "zygisk/common/codec.h"
 #include "zygisk/probes/atexit/table.h"
+#include "zygisk/probes/pthread_key/key_table.h"
 #include "zygisk/probes/solist_probe.h"
 
 #include <sstream>
@@ -94,8 +95,18 @@ namespace duckdetector::zygisk {
         output << "ATEXIT_TABLE_EXTRACTED=" << snapshot.atexit_table.extracted_entries << '\n';
         output << "ATEXIT_TABLE_GAPS=" << snapshot.atexit_table.anchored_gaps << '\n';
         output << "ATEXIT_TABLE_CALLBACKS=" << snapshot.atexit_table.anonymous_callbacks << '\n';
+        output << "ATEXIT_TABLE_UNMAPPED_CALLBACKS=" << snapshot.atexit_table.unmapped_callbacks << '\n';
         output << "ATEXIT_TABLE_METADATA_DRIFT=" << (snapshot.atexit_table.metadata_drift ? '1' : '0') << '\n';
         output << "ATEXIT_TABLE_DETAIL=" << escape_value(snapshot.atexit_table.detail) << '\n';
+        output << "PTHREAD_KEY_HITS=" << snapshot.pthread_key_hits << '\n';
+        output << "PTHREAD_KEY_STATE=" << pthread_key::state_name(snapshot.pthread_key_table.state) << '\n';
+        output << "PTHREAD_KEY_DUMPABLE=" << snapshot.pthread_key_table.dumpable << '\n';
+        output << "PTHREAD_KEY_ACTIVE=" << snapshot.pthread_key_table.active_keys << '\n';
+        output << "PTHREAD_KEY_DELETED=" << snapshot.pthread_key_table.deleted_keys << '\n';
+        output << "PTHREAD_KEY_STALE_UNMAPPED=" << snapshot.pthread_key_table.stale_unmapped_destructors << '\n';
+        output << "PTHREAD_KEY_DANGLING_ACTIVE=" << snapshot.pthread_key_table.dangling_active_destructors << '\n';
+        output << "PTHREAD_KEY_ANONYMOUS=" << snapshot.pthread_key_table.anonymous_destructors << '\n';
+        output << "PTHREAD_KEY_DETAIL=" << escape_value(snapshot.pthread_key_table.detail) << '\n';
         output << "SMAPS_HITS=" << snapshot.smaps_hits << '\n';
         output << "NAMESPACE_HITS=" << snapshot.namespace_hits << '\n';
         output << "LINKER_HOOK_HITS=" << snapshot.linker_hook_hits << '\n';

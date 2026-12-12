@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.zygisk.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation
 
 data class ZygiskNativeTrace(
     val group: String,
@@ -56,6 +57,7 @@ data class ZygiskNativeSnapshot(
     val solistHitCount: Int = 0,
     val vmapHitCount: Int = 0,
     val atexitHitCount: Int = 0,
+    val pthreadKeyHitCount: Int = 0,
     val smapsHitCount: Int = 0,
     val namespaceHitCount: Int = 0,
     val linkerHookHitCount: Int = 0,
@@ -69,5 +71,6 @@ data class ZygiskNativeSnapshot(
      */
     val collection: NativeCollectionStatus = NativeCollectionStatus.Collected,
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
+    val pthreadKeyTable: ZygiskPthreadKeyObservation = ZygiskPthreadKeyObservation(),
     val solistAccounting: ZygiskSolistAccountingObservation = ZygiskSolistAccountingObservation(),
 )
