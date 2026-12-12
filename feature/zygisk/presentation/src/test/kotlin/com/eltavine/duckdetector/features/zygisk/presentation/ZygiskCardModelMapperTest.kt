@@ -155,6 +155,7 @@ class ZygiskCardModelMapperTest {
                 "Threads and FDs" to null,
                 "Solist, atexit, heap" to ZygiskRowIcon.MEMORY,
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
+                "Thread-key table" to ZygiskRowIcon.LINKER,
             ),
             model.methodRows.map { it.label to it.icon },
         )
@@ -193,6 +194,9 @@ class ZygiskCardModelMapperTest {
             methods = emptyList(),
             references = ZygiskReport.defaultReferences(),
             atexitTable = ZygiskAtexitObservation(state = ZygiskAtexitState.COLLECTED),
+            pthreadKeyTable = com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation(
+                state = com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState.COLLECTED,
+            ),
         )
     }
 }

@@ -59,6 +59,7 @@ namespace duckdetector::zygisk {
         kMapStructure,
         kSolist,
         kAtexit,
+        kPthreadKey,
         kDirtySystemCode,
         kThreads,
         kHeapEntropy,
@@ -87,7 +88,24 @@ namespace duckdetector::zygisk {
         size_t extracted_entries = 0;
         size_t anchored_gaps = 0;
         size_t anonymous_callbacks = 0;
+        size_t unmapped_callbacks = 0;
         bool metadata_drift = false;
+        std::string detail;
+    };
+
+    enum class PthreadKeyTableState {
+        kNotCollected, kCollected, kUnsupported, kUnavailable, kPermissionDenied,
+        kInvalid, kPartial,
+    };
+
+    struct PthreadKeyObservation {
+        PthreadKeyTableState state = PthreadKeyTableState::kNotCollected;
+        int dumpable = -1;
+        size_t active_keys = 0;
+        size_t deleted_keys = 0;
+        size_t stale_unmapped_destructors = 0;
+        size_t dangling_active_destructors = 0;
+        size_t anonymous_destructors = 0;
         std::string detail;
     };
 
@@ -120,6 +138,7 @@ namespace duckdetector::zygisk {
         int solist_hits = 0;
         int vmap_hits = 0;
         int atexit_hits = 0;
+        int pthread_key_hits = 0;
         int smaps_hits = 0;
         int namespace_hits = 0;
         int linker_hook_hits = 0;
@@ -127,6 +146,7 @@ namespace duckdetector::zygisk {
         int thread_hits = 0;
         int fd_hits = 0;
         AtexitObservation atexit_table;
+        PthreadKeyObservation pthread_key_table;
         SolistAccountingObservation solist_accounting;
         std::vector<Trace> traces;
     };

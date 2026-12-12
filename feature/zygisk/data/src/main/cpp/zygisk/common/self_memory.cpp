@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include "zygisk/probes/atexit/self_memory.h"
+#include "zygisk/common/self_memory.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -7,7 +7,7 @@
 #include <limits>
 #include <unistd.h>
 
-namespace duckdetector::zygisk::atexit {
+namespace duckdetector::zygisk {
     SelfMemory::SelfMemory() {
         int fds[2] = {-1, -1};
 #if defined(__linux__)
@@ -60,4 +60,4 @@ namespace duckdetector::zygisk::atexit {
         }
         return true;
     }
-}
+}  // namespace duckdetector::zygisk

@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState
 
 class ZygiskNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -92,14 +93,44 @@ class ZygiskNativeBridge(
             require(table.state != ZygiskAtexitState.COLLECTED || table.entries > 0) {
                 "Evaluated exit-handler coverage requires a nonempty bounded table."
             }
-            require(table.nullEntries <= table.entries && table.anchoredGaps <= table.nullEntries / 3 &&
-                table.anonymousCallbacks <= table.entries - table.nullEntries) {
+            require(
+                table.nullEntries <= table.entries &&
+                    table.anchoredGaps <= table.nullEntries / 3 &&
+                    table.anonymousCallbacks.toLong() + table.unmappedCallbacks.toLong() <=
+                    (table.entries - table.nullEntries).toLong(),
+            ) {
                 "Contradictory exit-handler counts in native payload."
             }
             if (hasMetadataDriftKey || hasExtractedCount) {
                 require(hasExtractedCount && table.metadataDrift == (table.extractedEntries != table.nullEntries)) {
                     "Contradictory exit-handler metadata drift state in native payload."
                 }
+            }
+        }
+        val keyTable = snapshot.pthreadKeyTable
+        if (keyTable.state == ZygiskPthreadKeyState.COLLECTED ||
+            keyTable.state == ZygiskPthreadKeyState.PARTIAL
+        ) {
+            NativePayloadContract.requireKeys(
+                raw,
+                "PTHREAD_KEY_ACTIVE", "PTHREAD_KEY_DELETED",
+                "PTHREAD_KEY_STALE_UNMAPPED", "PTHREAD_KEY_DANGLING_ACTIVE",
+                "PTHREAD_KEY_ANONYMOUS", "PTHREAD_KEY_DETAIL",
+            )
+            require(keyTable.state != ZygiskPthreadKeyState.COLLECTED || keyTable.activeKeys > 0) {
+                "Evaluated pthread_key coverage requires at least one verified active key."
+            }
+            val totalKeys = keyTable.activeKeys.toLong() + keyTable.deletedKeys.toLong()
+            val totalAnomalies = keyTable.staleUnmappedDestructors.toLong() +
+                keyTable.danglingActiveDestructors.toLong() +
+                keyTable.anonymousDestructors.toLong()
+            require(
+                totalKeys <= MAX_BIONIC_PTHREAD_KEY_SLOTS.toLong() &&
+                    keyTable.staleUnmappedDestructors <= keyTable.deletedKeys &&
+                    keyTable.danglingActiveDestructors <= keyTable.activeKeys &&
+                    totalAnomalies <= totalKeys,
+            ) {
+                "Contradictory pthread_key counts in native payload."
             }
         }
         return snapshot.copy(traces = traces)
@@ -173,8 +204,36 @@ class ZygiskNativeBridge(
             "ATEXIT_TABLE_EXTRACTED" -> copy(atexitTable = atexitTable.copy(extractedEntries = value.toCount()))
             "ATEXIT_TABLE_GAPS" -> copy(atexitTable = atexitTable.copy(anchoredGaps = value.toCount()))
             "ATEXIT_TABLE_CALLBACKS" -> copy(atexitTable = atexitTable.copy(anonymousCallbacks = value.toCount()))
+            "ATEXIT_TABLE_UNMAPPED_CALLBACKS" -> copy(atexitTable = atexitTable.copy(unmappedCallbacks = value.toCount()))
             "ATEXIT_TABLE_METADATA_DRIFT" -> copy(atexitTable = atexitTable.copy(metadataDrift = value.asBool()))
             "ATEXIT_TABLE_DETAIL" -> copy(atexitTable = atexitTable.copy(detail = value.decodeValue()))
+            "PTHREAD_KEY_HITS" -> copy(pthreadKeyHitCount = value.toIntOrNull() ?: pthreadKeyHitCount)
+            "PTHREAD_KEY_STATE" -> copy(pthreadKeyTable = pthreadKeyTable.copy(
+                state = when (value) {
+                    "COLLECTED" -> ZygiskPthreadKeyState.COLLECTED
+                    "UNSUPPORTED" -> ZygiskPthreadKeyState.UNSUPPORTED
+                    "UNAVAILABLE" -> ZygiskPthreadKeyState.UNAVAILABLE
+                    "PERMISSION_DENIED" -> ZygiskPthreadKeyState.PERMISSION_DENIED
+                    "INVALID" -> ZygiskPthreadKeyState.INVALID
+                    "PARTIAL" -> ZygiskPthreadKeyState.PARTIAL
+                    else -> ZygiskPthreadKeyState.NOT_COLLECTED
+                },
+            ))
+            "PTHREAD_KEY_DUMPABLE" -> copy(pthreadKeyTable = pthreadKeyTable.copy(
+                dumpable = value.toIntOrNull()?.takeIf { it in 0..2 } ?: -1,
+            ))
+            "PTHREAD_KEY_ACTIVE" -> copy(pthreadKeyTable = pthreadKeyTable.copy(activeKeys = value.toCount()))
+            "PTHREAD_KEY_DELETED" -> copy(pthreadKeyTable = pthreadKeyTable.copy(deletedKeys = value.toCount()))
+            "PTHREAD_KEY_STALE_UNMAPPED" -> copy(pthreadKeyTable = pthreadKeyTable.copy(
+                staleUnmappedDestructors = value.toCount(),
+            ))
+            "PTHREAD_KEY_DANGLING_ACTIVE" -> copy(pthreadKeyTable = pthreadKeyTable.copy(
+                danglingActiveDestructors = value.toCount(),
+            ))
+            "PTHREAD_KEY_ANONYMOUS" -> copy(pthreadKeyTable = pthreadKeyTable.copy(
+                anonymousDestructors = value.toCount(),
+            ))
+            "PTHREAD_KEY_DETAIL" -> copy(pthreadKeyTable = pthreadKeyTable.copy(detail = value.decodeValue()))
             "SMAPS_HITS" -> copy(smapsHitCount = value.toIntOrNull() ?: smapsHitCount)
             "NAMESPACE_HITS" -> copy(namespaceHitCount = value.toIntOrNull() ?: namespaceHitCount)
             "LINKER_HOOK_HITS" -> copy(
@@ -191,10 +250,14 @@ class ZygiskNativeBridge(
     private fun String.asBool(): Boolean = NativePayloadCodec.decodeFlag(this)
 
     private fun String.toCount(): Int = requireNotNull(toIntOrNull()?.takeIf { it >= 0 }) {
-        "Invalid exit-handler count in native payload."
+        "Invalid native table count in payload."
     }
 
     private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)
 
     private external fun nativeCollectSnapshot(): String
+
+    private companion object {
+        const val MAX_BIONIC_PTHREAD_KEY_SLOTS = 130
+    }
 }

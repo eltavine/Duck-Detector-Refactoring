@@ -56,7 +56,7 @@ class ZygiskCardModelMapper {
         return when (report.stage) {
             ZygiskStage.LOADING -> "system ptrace I/O + cross-process fd trap + linker/maps/heap/runtime"
             ZygiskStage.FAILED -> "zygote injection scan failed"
-            ZygiskStage.READY -> "${report.strongHitCount} strong · ${report.heuristicHitCount} heuristic · ${report.dangerSignalCount + report.warningSignalCount} signal(s)"
+            ZygiskStage.READY -> "${report.strongHitCount} strong · ${report.effectiveHeuristicHitCount} heuristic · ${report.dangerSignalCount + report.warningSignalCount} signal(s)"
         }
     }
 
@@ -70,8 +70,8 @@ class ZygiskCardModelMapper {
                 report.fdTrapDetected -> "Cross-process FD trap is positive"
                 report.systemPtrace.analysis.detectedCount > 0 -> "System ptrace evidence detected"
                 report.nativeStrongHitCount > 0 -> "${report.nativeStrongHitCount} direct runtime signal(s)"
-                report.heuristicHitCount >= 2 -> "${report.heuristicHitCount} heuristic families converged"
-                report.heuristicHitCount == 1 -> "One heuristic family needs review"
+                report.effectiveHeuristicHitCount >= 2 -> "${report.effectiveHeuristicHitCount} heuristic families converged"
+                report.effectiveHeuristicHitCount == 1 -> "One heuristic family needs review"
                 report.fullyClean -> "No Zygisk runtime signal"
                 else -> "Zygisk result needs more support"
             }
@@ -187,7 +187,7 @@ class ZygiskCardModelMapper {
                     status = confidenceStatus(report),
                     detail = when {
                         report.strongHitCount > 0 -> "Runtime or cross-process evidence is present."
-                        report.heuristicHitCount > 0 -> "Only weaker corroboration probes fired."
+                        report.effectiveHeuristicHitCount > 0 -> "Only weaker corroboration probes fired."
                         report.fullyClean -> "The requested scan paths completed without positive evidence."
                         else -> "A major scan path was unavailable, so the result is not treated as clean."
                     },
@@ -200,13 +200,13 @@ class ZygiskCardModelMapper {
                 ),
                 ZygiskDetailRowModel(
                     label = "Heuristic signals",
-                    value = report.heuristicHitCount.toString(),
+                    value = report.effectiveHeuristicHitCount.toString(),
                     status = when {
-                        report.heuristicHitCount >= 2 -> DetectorStatus.danger()
-                        report.heuristicHitCount == 1 -> DetectorStatus.warning()
+                        report.effectiveHeuristicHitCount >= 2 -> DetectorStatus.danger()
+                        report.effectiveHeuristicHitCount == 1 -> DetectorStatus.warning()
                         else -> DetectorStatus.allClear()
                     },
-                    detail = "Heuristic probes cover solist drift, maps and smaps anomalies, atexit routing, stack residue, suspicious threads or fds, and heap entropy.",
+                    detail = "Heuristic probes cover solist drift, maps and smaps anomalies, atexit handlers, pthread_key destructors, suspicious threads or fds, and heap entropy.",
                 ),
             )
         }
@@ -295,7 +295,7 @@ class ZygiskCardModelMapper {
     ): String {
         return when {
             report.strongHitCount > 0 -> "High"
-            report.heuristicHitCount > 0 -> "Medium"
+            report.effectiveHeuristicHitCount > 0 -> "Medium"
             report.fullyClean -> "High"
             else -> "Partial"
         }
@@ -306,7 +306,7 @@ class ZygiskCardModelMapper {
     ): DetectorStatus {
         return when {
             report.strongHitCount > 0 -> DetectorStatus.danger()
-            report.heuristicHitCount > 0 -> DetectorStatus.warning()
+            report.effectiveHeuristicHitCount > 0 -> DetectorStatus.warning()
             report.fullyClean -> DetectorStatus.allClear()
             else -> DetectorStatus.info(InfoKind.SUPPORT)
         }

@@ -25,20 +25,14 @@ import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapNativeB
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeBridge
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeTrace
-import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskSolistAccountingObservation
-import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskSolistAccountingState
 import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
 import kotlinx.coroutines.Dispatchers
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
@@ -87,6 +81,7 @@ class ZygiskRepository(
             fdTrapDetected = fdTrap.detected,
             nativeAvailable = snapshot.available,
             atexitTable = snapshot.atexitTable,
+            pthreadKeyTable = snapshot.pthreadKeyTable,
             systemPtrace = systemPtrace,
             heapAvailable = snapshot.heapAvailable,
             nativeStrongHitCount = snapshot.strongHitCount,
@@ -98,7 +93,7 @@ class ZygiskRepository(
                     .thenBy { groupPriority(it.group) }
                     .thenBy { it.label },
             ),
-            methods = buildMethods(fdTrap, snapshot),
+            methods = buildZygiskMethods(fdTrap, snapshot),
             references = ZygiskReport.defaultReferences(),
         )
     }
@@ -133,146 +128,6 @@ class ZygiskRepository(
             )
         }
         return rows
-    }
-
-    private fun buildMethods(
-        fdTrap: ZygiskFdTrapDetectionResult,
-        snapshot: ZygiskNativeSnapshot,
-    ): List<ZygiskMethodResult> {
-        val heuristicFamilies = listOf(
-            snapshot.solistHitCount,
-            snapshot.vmapHitCount,
-            maxOf(snapshot.atexitHitCount, if (snapshot.atexitTable.hasEvidence) 1 else 0),
-            snapshot.smapsHitCount,
-            snapshot.heapHitCount,
-            snapshot.threadHitCount,
-            snapshot.fdHitCount,
-        ).count { it > 0 }
-
-        return listOf(
-            ZygiskMethodResult(
-                method = ZygiskMethod.CROSS_PROCESS_FD_TRAP,
-                summary = when {
-                    fdTrap.detected -> fdTrap.summary
-                    fdTrap.available -> "Clean"
-                    else -> "Unavailable"
-                },
-                outcome = when {
-                    fdTrap.detected -> ZygiskMethodOutcome.DETECTED
-                    fdTrap.available -> ZygiskMethodOutcome.CLEAN
-                    else -> ZygiskMethodOutcome.SUPPORT
-                },
-                detail = fdTrap.detail.ifBlank {
-                    "Creates a deleted-path trap descriptor in the app process and verifies it from a specialized child process."
-                },
-            ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.NATIVE_SNAPSHOT,
-                summary = when {
-                    !snapshot.available -> "Unavailable"
-                    snapshot.strongHitCount > 0 || snapshot.heuristicHitCount > 0 || snapshot.atexitTable.hasEvidence -> "Signals captured"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    !snapshot.available -> ZygiskMethodOutcome.SUPPORT
-                    snapshot.strongHitCount > 0 -> ZygiskMethodOutcome.DETECTED
-                    snapshot.heuristicHitCount > 0 || snapshot.atexitTable.hasEvidence -> ZygiskMethodOutcome.WARNING
-                    else -> ZygiskMethodOutcome.CLEAN
-                },
-                detail = "Collects linker, namespace, maps, smaps, thread, fd, and heap traces from the current app process.",
-            ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.LINKER_AND_NAMESPACE,
-                summary = when {
-                    snapshot.linkerHookHitCount > 0 || snapshot.namespaceHitCount > 0 -> "Bypassed"
-                    !snapshot.available -> "Unavailable"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    snapshot.linkerHookHitCount > 0 || snapshot.namespaceHitCount > 0 -> ZygiskMethodOutcome.DETECTED
-                    !snapshot.available -> ZygiskMethodOutcome.SUPPORT
-                    else -> ZygiskMethodOutcome.CLEAN
-                },
-                detail = "Checks whether linker entry points still belong to the expected loader and whether restricted-path libraries appear in the current process. The check that an entry point immediately branches out of the loader decodes arm64 instructions, so on other ABIs only the owning-image check runs.",
-            ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.MAPS_AND_SMAPS,
-                summary = when {
-                    !snapshot.available -> "Unavailable"
-                    snapshot.vmapHitCount + snapshot.smapsHitCount > 0 -> "Anomalies"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    !snapshot.available -> ZygiskMethodOutcome.SUPPORT
-                    snapshot.vmapHitCount + snapshot.smapsHitCount > 0 -> ZygiskMethodOutcome.WARNING
-                    else -> ZygiskMethodOutcome.CLEAN
-                },
-                detail = "Looks for suspicious executable mappings, deleted loaders, JIT drift, and dirty system library pages.",
-            ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.THREADS_AND_FDS,
-                summary = when {
-                    !snapshot.available -> "Unavailable"
-                    snapshot.tracerPid > 0 || snapshot.threadHitCount + snapshot.fdHitCount > 0 -> "Residue"
-                    snapshot.tracerPid < 0 -> "Partial coverage"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    !snapshot.available -> ZygiskMethodOutcome.SUPPORT
-                    snapshot.tracerPid > 0 -> ZygiskMethodOutcome.DETECTED
-                    snapshot.threadHitCount + snapshot.fdHitCount > 0 -> ZygiskMethodOutcome.WARNING
-                    snapshot.tracerPid < 0 -> ZygiskMethodOutcome.SUPPORT
-                    else -> ZygiskMethodOutcome.CLEAN
-                },
-                detail = "Correlates TracerPid, suspicious thread names, and open descriptor targets that frequently survive runtime tampering stacks.",
-            ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.ATEXIT_HANDLERS,
-                summary = if (snapshot.atexitTable.hasEvidence) "Residue observed" else snapshot.atexitTable.state.label,
-                outcome = when {
-                    snapshot.atexitTable.hasEvidence -> ZygiskMethodOutcome.WARNING
-                    snapshot.atexitTable.state == ZygiskAtexitState.COLLECTED -> ZygiskMethodOutcome.CLEAN
-                    else -> ZygiskMethodOutcome.SUPPORT
-                },
-                detail = snapshot.atexitTable.detail + " Entries: ${snapshot.atexitTable.entries}; " +
-                    "cleared: ${snapshot.atexitTable.nullEntries}; " +
-                    "metadata extracted: ${snapshot.atexitTable.extractedEntries}; " +
-                    "runtime-adjacent gaps: ${snapshot.atexitTable.anchoredGaps}; " +
-                    "anonymous callbacks: ${snapshot.atexitTable.anonymousCallbacks}. " +
-                    "These observations do not identify an injection framework or version.",
-            ),
-            ZygiskMethodResult(
-                method = ZygiskMethod.SOLIST_ATEXIT_HEAP,
-                summary = when {
-                    !snapshot.available -> "Unavailable"
-                    heuristicFamilies > 0 -> "Drift"
-                    snapshot.solistAccounting.state == ZygiskSolistAccountingState.PARTIAL ||
-                        snapshot.solistAccounting.state == ZygiskSolistAccountingState.UNAVAILABLE -> "Partial coverage"
-                    else -> "Clean"
-                },
-                outcome = when {
-                    !snapshot.available -> ZygiskMethodOutcome.SUPPORT
-                    heuristicFamilies > 0 -> ZygiskMethodOutcome.WARNING
-                    snapshot.solistAccounting.state == ZygiskSolistAccountingState.PARTIAL ||
-                        snapshot.solistAccounting.state == ZygiskSolistAccountingState.UNAVAILABLE -> ZygiskMethodOutcome.SUPPORT
-                    else -> ZygiskMethodOutcome.CLEAN
-                },
-                detail = buildSolistAccountingDetail(snapshot.solistAccounting),
-            ),
-        )
-    }
-
-    private fun buildSolistAccountingDetail(accounting: ZygiskSolistAccountingObservation): String {
-        val base = "Uses weaker corroboration probes for module unload drift, atexit routing, and jemalloc free-kept entropy."
-        if (accounting.state == ZygiskSolistAccountingState.NOT_EVALUATED) {
-            return base
-        }
-        val reasonSuffix = accounting.reason.takeIf { it.isNotBlank() }?.let { "; reason=$it" }.orEmpty()
-        return "$base Linker accounting=${accounting.state.name.lowercase()} " +
-            "(counters=${accounting.countersEvaluated}, allocator=${accounting.allocatorEvaluated}, " +
-            "adds=${accounting.dlpiAdds}, subs=${accounting.dlpiSubs}, entries=${accounting.observedEntries}, " +
-            "matchedBlocks=${accounting.matchedBlocks}, holes=${accounting.unfilledHoles}, " +
-            "reclaimed=${accounting.reclaimedBlocks}$reasonSuffix)."
     }
 
     private fun String.toSignalGroup(): ZygiskSignalGroup {

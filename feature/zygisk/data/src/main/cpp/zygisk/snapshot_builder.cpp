@@ -24,6 +24,7 @@
 #include "zygisk/probes/heap_entropy_probe.h"
 #include "zygisk/probes/linker_hook_probe.h"
 #include "zygisk/probes/namespace_probe.h"
+#include "zygisk/probes/pthread_key_probe.h"
 #include "zygisk/probes/smaps_probe.h"
 #include "zygisk/probes/solist_probe.h"
 #include "zygisk/probes/thread_probe.h"
@@ -56,6 +57,7 @@ namespace duckdetector::zygisk {
         const auto environment = collect_environment_probe();
         const auto vmap = collect_vmap_probe();
         const auto atexit = collect_atexit_probe();
+        const auto pthread_keys = collect_pthread_key_probe();
         const auto smaps = collect_smaps_probe();
         const auto namespace_probe = collect_namespace_probe();
         const auto linker_hook = collect_linker_hook_probe();
@@ -71,6 +73,8 @@ namespace duckdetector::zygisk {
         snapshot.vmap_hits = vmap.hit_count;
         snapshot.atexit_hits = atexit.signals.hit_count;
         snapshot.atexit_table = atexit.table;
+        snapshot.pthread_key_hits = pthread_keys.signals.hit_count;
+        snapshot.pthread_key_table = pthread_keys.table;
         snapshot.smaps_hits = smaps.hit_count;
         snapshot.namespace_hits = namespace_probe.hit_count;
         snapshot.linker_hook_hits = linker_hook.hit_count;
@@ -82,6 +86,7 @@ namespace duckdetector::zygisk {
         merge_probe(snapshot, environment);
         merge_probe(snapshot, vmap);
         merge_probe(snapshot, atexit.signals);
+        merge_probe(snapshot, pthread_keys.signals);
         merge_probe(snapshot, smaps);
         merge_probe(snapshot, namespace_probe);
         merge_probe(snapshot, linker_hook);
@@ -90,8 +95,8 @@ namespace duckdetector::zygisk {
         merge_probe(snapshot, fd);
         // Different procfs views of loader-path residue are one heuristic family.
         snapshot.heuristic_hits = count_heuristic_families({
-                &solist.signals, &environment, &vmap, &atexit.signals, &smaps,
-                &namespace_probe, &linker_hook, &heap, &threads, &fd,
+                &solist.signals, &environment, &vmap, &atexit.signals, &pthread_keys.signals,
+                &smaps, &namespace_probe, &linker_hook, &heap, &threads, &fd,
         });
 
         return snapshot;
