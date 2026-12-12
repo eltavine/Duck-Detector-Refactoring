@@ -15,9 +15,10 @@ internal object SocketContextProbe {
     private val cases = controls.keys + targets.keys
     private data class Trial(val setup: Int, val result: Int, val error: Int)
 
-    private fun result(status: String, details: String, hit: Boolean = false, denied: Boolean = false) =
+    private fun result(status: String, details: String, detections: List<String> = emptyList(), denied: Boolean = false) =
         SelinuxCheckResult(method = SelinuxOracle.SOCKET_CONTEXT.label, oracle = SelinuxOracle.SOCKET_CONTEXT,
-            status = status, isSecure = if (hit) false else null, permissionDenied = denied, details = details)
+            status = status, isSecure = if (detections.isNotEmpty()) false else null, permissionDenied = denied,
+            details = details, socketContextDetections = detections)
 
     fun interpret(raw: String?): SelinuxCheckResult {
         if (raw.isNullOrBlank()) return result("Unavailable", "No App Zygote socket-context observations.")
@@ -72,7 +73,7 @@ internal object SocketContextProbe {
             "NETLINK_SELINUX socket relabels recognized ${hits.joinToString()}. " +
                 "Three rounds matched EINVAL malformed/absent controls and an EACCES stock control before and after. " +
                 "This supports non-stock SELinux policy, not active root privilege. " +
-                "It is correlated with other context-validity probes. Updated KernelSU hiding can suppress it.\n$raw", hit = true)
+                "It is correlated with other context-validity probes. Updated KernelSU hiding can suppress it.\n$raw", detections = hits)
         else info("Tested contexts not recognized", "Controls passed; tested labels returned EINVAL. Hidden policy is not excluded.")
     }
 }

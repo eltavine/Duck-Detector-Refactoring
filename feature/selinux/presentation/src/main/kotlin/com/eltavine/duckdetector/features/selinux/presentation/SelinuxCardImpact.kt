@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyWeakness
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxProcAttrCurrentVerdict
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxReport
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxSidtabVerdict
+import com.eltavine.duckdetector.features.selinux.domain.isRootSocketFinding
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStage
 import com.eltavine.duckdetector.features.selinux.domain.avcLookupReading
 import com.eltavine.duckdetector.features.selinux.domain.contextValidityResult
@@ -153,13 +154,16 @@ internal fun buildImpactItems(report: SelinuxReport): List<SelinuxImpactItemMode
 
     report.methods.firstOrNull { it.oracle == SelinuxOracle.SOCKET_CONTEXT }?.let { socket ->
         items += SelinuxImpactItemModel(
-            if (socket.isSecure == false) {
+            if (socket.isRootSocketFinding()) {
+                "Controlled Netlink socket relabels recognized root-framework policy labels: " +
+                    "${socket.socketContextDetections.joinToString()}."
+            } else if (socket.isSecure == false) {
                 "Controlled Netlink socket relabels recognized privileged SELinux contexts. " +
                     "This supports modified policy, not active root privilege; it shares context-existence evidence with other oracles."
             } else {
                 "Socket context probe: ${socket.status}. This does not exclude hidden policy."
             },
-            if (socket.isSecure == false) DetectorStatus.warning() else DetectorStatus.info(InfoKind.SUPPORT),
+            methodStatus(socket),
         )
     }
     when (contextValidity?.contextValidity?.verdict) {

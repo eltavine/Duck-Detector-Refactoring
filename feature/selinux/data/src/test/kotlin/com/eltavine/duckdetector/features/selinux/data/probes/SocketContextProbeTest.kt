@@ -2,6 +2,7 @@
 package com.eltavine.duckdetector.features.selinux.data.probes
 
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.selinuxSocketContextTargets
+import com.eltavine.duckdetector.features.selinux.domain.isRootSocketFinding
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -25,6 +26,8 @@ class SocketContextProbeTest {
     @Test fun `repeated recognition with controls is evidence`() {
         val result = SocketContextProbe.interpret(raw())
         assertEquals(false, result.isSecure)
+        assertEquals(listOf("u:r:ksu:s0", "u:object_r:ksu_file:s0"), result.socketContextDetections)
+        assertTrue(result.isRootSocketFinding())
         assertTrue(result.details.orEmpty().contains("u:r:ksu:s0"))
         assertTrue(result.details.orEmpty().contains("not active root privilege"))
     }
@@ -36,7 +39,10 @@ class SocketContextProbeTest {
             }
             val result = SocketContextProbe.interpret(sample)
             assertEquals(false, result.isSecure)
-            assertTrue(result.details.orEmpty().contains(selinuxSocketContextTargets().getValue(name)))
+            val context = selinuxSocketContextTargets().getValue(name)
+            assertEquals(listOf(context), result.socketContextDetections)
+            assertEquals(name in setOf("magisk", "magisk_file", "kp"), result.isRootSocketFinding())
+            assertTrue(result.details.orEmpty().contains(context))
         }
     }
 
@@ -50,6 +56,8 @@ class SocketContextProbeTest {
         val result = SocketContextProbe.interpret(raw().replace("errno=22", "errno=13"))
         assertNull(result.isSecure)
         assertTrue(result.permissionDenied)
+        assertTrue(result.socketContextDetections.isEmpty())
+        assertFalse(result.isRootSocketFinding())
     }
 
     @Test fun `incomplete duplicate and changing samples cannot establish recognition`() {

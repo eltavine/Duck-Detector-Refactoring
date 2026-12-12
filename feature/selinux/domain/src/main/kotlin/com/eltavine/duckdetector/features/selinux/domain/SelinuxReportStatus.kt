@@ -53,6 +53,7 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
                 methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } -> DetectorStatus.danger()
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } -> DetectorStatus.danger()
                 ksuContextTimingDetected() -> DetectorStatus.danger()
+                methods.any { it.isRootSocketFinding() } -> DetectorStatus.danger()
                 methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } -> DetectorStatus.warning()
                 procAttrCurrent?.isSecure == false -> DetectorStatus.warning()
                 dirtyPolicyHit != null -> DetectorStatus.warning()
@@ -76,6 +77,7 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
 
             SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> DetectorStatus.danger()
             SelinuxMode.UNKNOWN -> if (unexpectedProcessContext || ksuContextTimingDetected() ||
+                methods.any { it.isRootSocketFinding() } ||
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } || methods.any {
                 it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger
             } || methods.any {
@@ -140,3 +142,13 @@ enum class AppZygoteCarrierSupportState {
     FAILED,
     UNTRUSTED,
 }
+
+/** Root-tool labels are stronger evidence than standalone instrumentation/container labels. */
+fun SelinuxCheckResult.isRootSocketFinding(): Boolean =
+    oracle == SelinuxOracle.SOCKET_CONTEXT && isSecure == false && socketContextDetections.any {
+        when (it) {
+            "u:r:ksu:s0", "u:object_r:ksu_file:s0", "u:r:magisk:s0",
+            "u:object_r:magisk_file:s0", "u:r:kp:s0" -> true
+            else -> false
+        }
+    }
