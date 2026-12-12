@@ -85,6 +85,8 @@ internal fun buildVerdict(report: SelinuxReport): String {
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } ->
                     "Enforcing with SELinuxFS /context NUL-tail anomaly"
                 policyloadSeqno?.isSecure == false -> "Enforcing with app_zygote seqno split"
+                report.methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ->
+                    "Enforcing with privileged contexts recognized through a socket"
                 procAttrCurrent?.isSecure == false -> "Enforcing with recognized privileged contexts"
                 report.methods.any { it.oracle == SelinuxOracle.ATTR_CURRENT_TIMING && it.isSecure == false } ->
                     "Enforcing with SELinux attr/current timing anomaly"
@@ -125,6 +127,8 @@ internal fun buildVerdict(report: SelinuxReport): String {
                     "SELinux mode unknown with SELinuxFS /access ignored-tail anomaly"
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } ->
                     "SELinux mode unknown with SELinuxFS /context NUL-tail anomaly"
+                report.methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ->
+                    "Privileged socket contexts recognized; SELinux mode unknown"
                 dirtySepolicyCompatibility != null -> "SELinux mode unknown with DirtySepolicy anomaly"
                 report.ksuContextTimingDetected() -> "SELinux mode unknown with KSU context timing anomaly"
                 appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED ->

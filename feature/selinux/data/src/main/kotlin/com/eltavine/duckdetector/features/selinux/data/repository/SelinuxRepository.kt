@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxContextVali
 import com.eltavine.duckdetector.features.selinux.data.probes.KsuTypesTimingProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.XxksuFdReuseProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.XxksuAccessTailProbe
+import com.eltavine.duckdetector.features.selinux.data.probes.SocketContextProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.XxksuContextNulProbe
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextValidityCarrierManager
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.isAppZygoteParentTimingKernelEnabled
@@ -86,6 +87,7 @@ class SelinuxRepository(
             methods += XxksuFdReuseProbe.interpret(null)
             methods += XxksuAccessTailProbe.interpret(null)
             methods += XxksuContextNulProbe.interpret(null)
+            methods += SocketContextProbe.interpret(null)
             methods += KsuTypesTimingProbe.interpret(null)
             methods += KsuTypesTimingProbe.interpret(null, SelinuxOracle.KSU_PROC_ATTR_TIMING)
             return SelinuxReport(
@@ -125,6 +127,7 @@ class SelinuxRepository(
         methods += XxksuFdReuseProbe.interpret(carrierSnapshot.xxksuFdReuseRaw.takeIf { carrierUsable })
         methods += XxksuAccessTailProbe.interpret(carrierSnapshot.xxksuAccessTailRaw.takeIf { carrierUsable })
         methods += XxksuContextNulProbe.interpret(carrierSnapshot.xxksuAccessTailRaw.takeIf { carrierUsable })
+        methods += SocketContextProbe.interpret(carrierSnapshot.socketContextRaw.takeIf { carrierUsable })
         methods += KsuTypesTimingProbe.interpret(carrierSnapshot.ksuTimingBatchDifferencesNs.takeIf { carrierUsable })
         methods += KsuTypesTimingProbe.interpret(
             carrierSnapshot.ksuProcAttrTimingBatchDifferencesNs.takeIf { carrierUsable },

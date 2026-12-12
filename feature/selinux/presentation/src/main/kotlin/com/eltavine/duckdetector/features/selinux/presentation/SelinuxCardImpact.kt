@@ -151,6 +151,17 @@ internal fun buildImpactItems(report: SelinuxReport): List<SelinuxImpactItemMode
         }
     }
 
+    report.methods.firstOrNull { it.oracle == SelinuxOracle.SOCKET_CONTEXT }?.let { socket ->
+        items += SelinuxImpactItemModel(
+            if (socket.isSecure == false) {
+                "Controlled Netlink socket relabels recognized privileged SELinux contexts. " +
+                    "This supports modified policy, not active root privilege; it shares context-existence evidence with other oracles."
+            } else {
+                "Socket context probe: ${socket.status}. This does not exclude hidden policy."
+            },
+            if (socket.isSecure == false) DetectorStatus.warning() else DetectorStatus.info(InfoKind.SUPPORT),
+        )
+    }
     when (contextValidity?.contextValidity?.verdict) {
         SelinuxContextValidityVerdict.KSU_PRESENT -> items += SelinuxImpactItemModel(
             "The app_zygote carrier validated both KSU-specific contexts in live policy.",

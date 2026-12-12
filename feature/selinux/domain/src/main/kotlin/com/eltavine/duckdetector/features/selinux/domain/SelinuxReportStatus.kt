@@ -53,6 +53,7 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
                 methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } -> DetectorStatus.danger()
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } -> DetectorStatus.danger()
                 ksuContextTimingDetected() -> DetectorStatus.danger()
+                methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } -> DetectorStatus.warning()
                 procAttrCurrent?.isSecure == false -> DetectorStatus.warning()
                 dirtyPolicyHit != null -> DetectorStatus.warning()
                 methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false } -> DetectorStatus.warning()
@@ -85,7 +86,8 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
                 it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false
             }) {
                 DetectorStatus.danger()
-            } else if (appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED ||
+            } else if (methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ||
+                appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED ||
                 methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false }) {
                 DetectorStatus.warning()
             } else {
