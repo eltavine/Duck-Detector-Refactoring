@@ -35,16 +35,13 @@ class MemoryExecutableMapsAuditProbeTest {
             "7c00000000-7c02000000 r-xp 00000000 00:00 0 [anon:dalvik-jit-code-cache]",
             "7d00000000-7d00010000 r-xp 00000000 00:05 999 /memfd:lsplant (deleted)",
         )
-        val status = listOf("Name:\tapp_process64", "TracerPid:\t4321")
-
-        val audit = probe.evaluate(maps, status)
+        val audit = probe.evaluate(maps)
 
         assertTrue(audit.available)
         assertEquals(2, audit.monitoredCoreElfCount)
         assertEquals(1, audit.smallAnonExecSlabCount)
         assertEquals(1, audit.jitCodeCacheCount)
         assertEquals(1, audit.memfdOrAshmemExecCount)
-        assertEquals(4321, audit.tracerPid)
         assertTrue(audit.entries.any { it.kind == MemoryExecRegionKind.TRAMPOLINE_SLAB })
         assertTrue(audit.entries.any { it.kind == MemoryExecRegionKind.FD_OR_MEMFD_EXEC })
     }

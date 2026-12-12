@@ -23,7 +23,7 @@ import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityAudit
 import java.io.File
 
 /**
- * Kotlin-side audit of `/proc/self/maps` executable topology and `/proc/self/status` tracer state.
+ * Kotlin-side audit of `/proc/self/maps` executable topology for integrity reporting.
  *
  * Classifies core system ELF `.text` mappings (`libc.so`, `libart.so`, `linker`), records
  * sub-256 KiB anonymous `r-x` trampoline slabs separately from ART JIT code caches, and
@@ -31,19 +31,16 @@ import java.io.File
  */
 class MemoryExecutableMapsAuditProbe(
     private val mapsFile: File = File("/proc/self/maps"),
-    private val statusFile: File = File("/proc/self/status"),
 ) {
 
     fun run(): MemoryIntegrityAudit {
         val mapsLines = runCatching { mapsFile.readLines() }.getOrNull()
             ?: return MemoryIntegrityAudit(available = false)
-        val statusLines = runCatching { statusFile.readLines() }.getOrElse { emptyList() }
-        return evaluate(mapsLines, statusLines)
+        return evaluate(mapsLines)
     }
 
     internal fun evaluate(
         mapsLines: List<String>,
-        statusLines: List<String> = emptyList(),
     ): MemoryIntegrityAudit {
         val entries = mutableListOf<MemoryExecRegionEntry>()
         val seenCorePaths = linkedSetOf<String>()
@@ -113,20 +110,12 @@ class MemoryExecutableMapsAuditProbe(
             }
         }
 
-        val tracerPid = statusLines
-            .firstOrNull { it.startsWith("TracerPid:") }
-            ?.substringAfter(':')
-            ?.trim()
-            ?.toIntOrNull()
-            ?: 0
-
         return MemoryIntegrityAudit(
             available = true,
             monitoredCoreElfCount = monitoredCoreElfCount,
             smallAnonExecSlabCount = smallAnonExecSlabCount,
             jitCodeCacheCount = jitCodeCacheCount,
             memfdOrAshmemExecCount = memfdOrAshmemExecCount,
-            tracerPid = tracerPid,
             entries = entries,
         )
     }

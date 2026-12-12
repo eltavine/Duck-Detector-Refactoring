@@ -16,10 +16,20 @@
 
 #include <string>
 #include <vector>
+#include "memory/common/crc32.h"
+#include "memory/detectors/external_process_crc.h"
 
 using namespace duckdetector::memory;
 
 int main() {
+    // Verify both callers use the same IEEE CRC32 primitive, including
+    // incremental updates and the build-time raw accumulator convention.
+    const std::uint8_t crc_fixture[] = {'1','2','3','4','5','6','7','8','9'};
+    const auto raw = crc32::update_raw(crc32::kInitial, crc_fixture, sizeof(crc_fixture));
+    assert(crc32::finalize(raw) == 0xcbf43926u);
+    const auto first = update_crc32_bytes(0, crc_fixture, 4);
+    const auto resumed = update_crc32_bytes(first, crc_fixture + 4, 5);
+    assert(resumed == 0xcbf43926u);
     const long raw_pg = ::sysconf(_SC_PAGESIZE);
     assert(raw_pg >= 4096);
     const auto pg = static_cast<size_t>(raw_pg);

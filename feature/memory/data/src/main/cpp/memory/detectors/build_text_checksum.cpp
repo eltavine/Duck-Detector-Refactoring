@@ -16,6 +16,7 @@
  */
 
 #include "memory/detectors/build_text_checksum.h"
+#include "memory/common/crc32.h"
 #include "common/pipe_memory_reader.h"
 
 #include <array>
@@ -40,22 +41,10 @@ static_assert(sizeof(BuildTextRecord) == 16 + kMaxRanges * 8);
 __attribute__((used, section(".duck_text_crc")))
 const volatile BuildTextRecord expected{0x44435243u, 0, 0, 0, {}};
 
-constexpr auto crc_table() {
-    std::array<uint32_t, 256> table{};
-    for (uint32_t i = 0; i < table.size(); ++i) {
-        uint32_t value = i;
-        for (int bit = 0; bit < 8; ++bit)
-            value = (value >> 1) ^ ((value & 1) ? 0xedb88320u : 0u);
-        table[i] = value;
-    }
-    return table;
-}
-constexpr auto kTable = crc_table();
-
 struct Observation {
     uintptr_t anchor;
     common::PipeMemoryReader reader;
-    uint32_t crc = 0xffffffffu;
+    uint32_t crc = crc32::kInitial;
     uint64_t bytes = 0;
     uint32_t segments = 0;
     bool complete = false;
@@ -91,8 +80,7 @@ int collect(dl_phdr_info* info, size_t, void* opaque) {
         for (uintptr_t position = 0; position < bytes;) {
             const auto size = std::min<uintptr_t>(buffer.size(), bytes - position);
             if (!result.reader.read(start + position, size, buffer.data())) return 1;
-            for (size_t j = 0; j < size; ++j)
-                result.crc = kTable[(result.crc ^ buffer[j]) & 0xff] ^ (result.crc >> 8);
+            result.crc = crc32::update_raw(result.crc, buffer.data(), size);
             position += size;
         }
         result.bytes += bytes;
@@ -111,7 +99,7 @@ SelfTextVerification verify_build_text_checksum() {
     dl_iterate_phdr(collect, &result);
     if (!result.complete) return SelfTextVerification::kUnavailable;
     return result.bytes == expected.bytes && result.segments == expected.segments &&
-        (result.crc ^ 0xffffffffu) == expected.crc
+        crc32::finalize(result.crc) == expected.crc
         ? SelfTextVerification::kMatched : SelfTextVerification::kModified;
 }
 }
