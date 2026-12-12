@@ -26,6 +26,7 @@ import android.system.ErrnoException
 import android.system.OsConstants
 import java.io.File
 import java.io.InputStream
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Additional read-only carriers suggested by the Sui leak review.
@@ -79,8 +80,21 @@ internal object ExtendedCollector {
     internal fun fdCoverage(total: Int, attempted: Int, read: Int, vanished: Int): Boolean =
         total == attempted && read > 0 && read + vanished == attempted
 
+    internal inline fun <T> withRecoverableFailure(onFailure: (Throwable) -> T, block: () -> T): T =
+        try {
+            block()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (failure: Exception) {
+            onFailure(failure)
+        } catch (failure: LinkageError) {
+            onFailure(failure)
+        }
+
     fun ownMaps(): Finding {
-        return try {
+        return withRecoverableFailure(onFailure = { failure ->
+            Finding("own_maps", Verdict.BLOCKED_AT_GATE, "${PlatformFailureName.of(failure)}: ${failure.message}")
+        }) {
             val input = readLimited(File("/proc/self/maps"))
             val lines = completeLines(input)
             val hits = lines.filter { mapsPath(it)?.let(::isSpecificRuntimePath) == true }
@@ -89,8 +103,6 @@ internal object ExtendedCollector {
                 if (truncated) Verdict.INCONCLUSIVE else Verdict.NOT_OBSERVED,
                 "pid=${Process.myPid()} mapsLines=${lines.size} hits=${hits.size} truncated=$truncated" +
                     hits.take(3).joinToString("") { " [${it.take(240)}]" })
-        } catch (t: Throwable) {
-            Finding("own_maps", Verdict.BLOCKED_AT_GATE, "${PlatformFailureName.of(t)}: ${t.message}")
         }
     }
 
@@ -113,10 +125,14 @@ internal object ExtendedCollector {
                 if (isSpecificRuntimePath(target)) hits.add("fd=${f.name} -> ${target.take(240)}")
             } catch (error: ErrnoException) {
                 if (error.errno == OsConstants.ENOENT || error.errno == OsConstants.EBADF) vanished++ else failed++
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (_: Exception) { failed++ }
             try {
                 File("/proc/self/fdinfo/${f.name}").inputStream().use { it.read() }
                 fdInfoRead++
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (_: Exception) { }
         }
         val complete = fdCoverage(numeric.size, attempted.size, linksRead, vanished)
@@ -129,32 +145,34 @@ internal object ExtendedCollector {
     }
 
     fun ownMounts(): Finding {
-        return try {
+        return withRecoverableFailure(onFailure = { failure ->
+            Finding("own_mounts", Verdict.BLOCKED_AT_GATE, "${PlatformFailureName.of(failure)}: ${failure.message}")
+        }) {
             val input = readLimited(File("/proc/self/mounts"))
             val lines = completeLines(input)
             val hits = lines.filter { SuiRules.mountsPaths(it).any(SuiRules::isSpecificPath) }
             Finding("own_mounts", if (hits.isNotEmpty()) Verdict.CONFIRMED else if (input.truncated) Verdict.INCONCLUSIVE else Verdict.NOT_OBSERVED,
                 "mountsLines=${lines.size} hits=${hits.size} truncated=${input.truncated}" +
                     hits.take(3).joinToString("") { " [${it.take(240)}]" })
-        } catch (t: Throwable) {
-            Finding("own_mounts", Verdict.BLOCKED_AT_GATE, "${PlatformFailureName.of(t)}: ${t.message}")
         }
     }
 
     fun ownSelinuxContext(): Finding {
-        return try {
+        return withRecoverableFailure(onFailure = { failure ->
+            Finding("own_selinux_context", Verdict.BLOCKED_AT_GATE, "${PlatformFailureName.of(failure)}")
+        }) {
             val context = readLimited(File("/proc/self/attr/current")).text
                 .substringBefore('\u0000').trim().take(150)
             // The SELinux domain is a guard/identity check, not a Sui signal.
             Finding("own_selinux_context", Verdict.NON_SPECIFIC,
                 "uid=${Process.myUid()} context=$context (environment only)")
-        } catch (t: Throwable) {
-            Finding("own_selinux_context", Verdict.BLOCKED_AT_GATE, "${PlatformFailureName.of(t)}")
         }
     }
 
     fun managerPackage(context: Context): Finding {
-        return try {
+        return withRecoverableFailure(onFailure = { failure ->
+            Finding("manager_package", Verdict.INCONCLUSIVE, "${PlatformFailureName.of(failure)}: ${failure.message}")
+        }) {
             val pm = context.packageManager
             val manager = try {
                 pm.getPackageInfo("rikka.sui", 0)
@@ -166,8 +184,6 @@ internal object ExtendedCollector {
                 if (manager == null) Verdict.NOT_OBSERVED else Verdict.NON_SPECIFIC,
                 "rikka.sui visible=${manager != null}; missingControlVisible=${control != null}; " +
                     "manager presence does not prove Sui framework installed")
-        } catch (t: Throwable) {
-            Finding("manager_package", Verdict.INCONCLUSIVE, "${PlatformFailureName.of(t)}: ${t.message}")
         }
     }
 

@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.sui.data.repository
 
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -80,6 +82,28 @@ class ExtendedCollectorTest {
         assertFalse(ExtendedCollector.fdCoverage(100, 100, 0, 100))
         assertFalse(ExtendedCollector.fdCoverage(600, 512, 512, 0))
         assertFalse(ExtendedCollector.fdCoverage(100, 100, 98, 1))
+    }
+
+    @Test fun recoverableFailuresRemainDiagnostic() {
+        val failures = listOf(IOException("read failed"), SecurityException("denied"), UnsatisfiedLinkError("missing"))
+        for (failure in failures) {
+            val result = ExtendedCollector.withRecoverableFailure(onFailure = { it }) { throw failure }
+            assertSame(failure, result)
+        }
+    }
+
+    @Test fun cancellationAndFatalErrorsPropagate() {
+        val failures = listOf(CancellationException("cancelled"), AssertionError("bug"), OutOfMemoryError("fixture"))
+        for (failure in failures) {
+            try {
+                ExtendedCollector.withRecoverableFailure(onFailure = { fail("Unexpected recovery") }) {
+                    throw failure
+                }
+                fail("Expected propagation")
+            } catch (actual: Throwable) {
+                assertSame(failure, actual)
+            }
+        }
     }
 
 }
