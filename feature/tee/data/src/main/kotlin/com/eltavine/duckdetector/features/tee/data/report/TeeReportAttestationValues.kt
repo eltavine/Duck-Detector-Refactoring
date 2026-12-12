@@ -304,9 +304,9 @@ internal fun postProcessingValue(artifacts: TeeScanArtifacts): String {
         Keystore2PostProcessingAnomalyKind.ROOT_OF_TRUST_DIVERGENCE ->
             "RootOfTrust differed between the RKP and ATTEST_KEY paths, which only certificate post-processing explains. ${result.detail}"
         Keystore2PostProcessingAnomalyKind.TIMING_DETECTED ->
-            "The RKP path cost significantly more than the ATTEST_KEY path, matching certificate post-processing. ${result.detail}"
+            "The RKP path cost significantly more than the ATTEST_KEY path. Timing alone cannot distinguish provisioning latency from certificate post-processing. ${result.detail}"
         Keystore2PostProcessingAnomalyKind.TIMING_SUSPECT ->
-            "The RKP path was slower than the ATTEST_KEY path, but not far enough above this device's own noise to call. ${result.detail}"
+            "The RKP path was slower than the ATTEST_KEY path. This timing observation is diagnostic only. ${result.detail}"
         Keystore2PostProcessingAnomalyKind.NONE ->
             "The RKP and ATTEST_KEY paths agreed, showing no sign of certificate post-processing. ${result.detail}"
         Keystore2PostProcessingAnomalyKind.RKP_UNAVAILABLE ->
