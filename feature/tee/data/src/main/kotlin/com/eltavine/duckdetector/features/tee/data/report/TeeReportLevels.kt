@@ -149,9 +149,10 @@ internal fun vintfKeyMintVersionLevel(artifacts: TeeScanArtifacts): TeeSignalLev
 internal fun postProcessingLevel(artifacts: TeeScanArtifacts): TeeSignalLevel = when (
     artifacts.postProcessing.anomalyKind
 ) {
-    Keystore2PostProcessingAnomalyKind.ROOT_OF_TRUST_DIVERGENCE,
-    Keystore2PostProcessingAnomalyKind.TIMING_DETECTED -> TeeSignalLevel.FAIL
-    Keystore2PostProcessingAnomalyKind.TIMING_SUSPECT -> TeeSignalLevel.WARN
+    Keystore2PostProcessingAnomalyKind.ROOT_OF_TRUST_DIVERGENCE -> TeeSignalLevel.FAIL
+    // RKP key acquisition has its own latency; timing alone cannot establish certificate modification.
+    Keystore2PostProcessingAnomalyKind.TIMING_DETECTED,
+    Keystore2PostProcessingAnomalyKind.TIMING_SUSPECT -> TeeSignalLevel.INFO
     Keystore2PostProcessingAnomalyKind.NONE -> TeeSignalLevel.PASS
     // 这三种都是"测不了"，不能当成通过 / These three all mean "could not test" and must not read as a pass
     Keystore2PostProcessingAnomalyKind.RKP_UNAVAILABLE,
