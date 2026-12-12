@@ -18,7 +18,7 @@
 package com.eltavine.duckdetector.features.zygisk.data.repository
 
 import android.content.Context
-import android.os.Debug
+import com.eltavine.duckdetector.core.platform.ProcessDebuggerStateProbe
 import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapDetectionResult
 import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapManager
 import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapNativeBridge
@@ -352,7 +352,8 @@ class ZygiskRepository(
     }
 
     private fun shouldSkipFdTrap(): Boolean {
-        if (Debug.isDebuggerConnected() || Debug.waitingForDebugger()) {
+        val debugger = ProcessDebuggerStateProbe.collect()
+        if (debugger.connected || debugger.waiting) {
             return true
         }
         return runCatching {

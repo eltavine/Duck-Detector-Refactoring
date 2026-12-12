@@ -17,7 +17,8 @@
 
 package com.eltavine.duckdetector.features.artruntime.data.probes
 
-import android.os.Debug
+import com.eltavine.duckdetector.core.platform.ProcessDebuggerStateProbe
+import com.eltavine.duckdetector.core.platform.ProcStatusParser
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignal
@@ -38,8 +39,9 @@ class ArtDebuggerTracerProbe(
 
     fun run(isAppDebuggable: Boolean): ArtDebuggerTracerProbeResult {
         val statusLines = runCatching { statusFile.readLines() }.getOrNull()
-        val debuggerConnected = runCatching { Debug.isDebuggerConnected() }.getOrDefault(false)
-        val waitingForDebugger = runCatching { Debug.waitingForDebugger() }.getOrDefault(false)
+        val debugger = ProcessDebuggerStateProbe.collect()
+        val debuggerConnected = debugger.connected
+        val waitingForDebugger = debugger.waiting
         return evaluate(
             statusLines = statusLines,
             debuggerConnected = debuggerConnected,
@@ -54,29 +56,9 @@ class ArtDebuggerTracerProbe(
         waitingForDebugger: Boolean,
         isAppDebuggable: Boolean,
     ): ArtDebuggerTracerProbeResult {
-        var sawTracerPid = false
-        var tracerPidInvalid = false
-        var parsedTracerPid = -1
-        var seccompMode = -1
-
-        statusLines?.forEach { line ->
-            when {
-                line.startsWith("TracerPid:") -> {
-                    val value = line.substringAfter(':').trim().toIntOrNull()
-                    if (sawTracerPid || value == null || value < 0) {
-                        tracerPidInvalid = true
-                    } else {
-                        sawTracerPid = true
-                        parsedTracerPid = value
-                    }
-                }
-                line.startsWith("Seccomp:") -> {
-                    val value = line.substringAfter(':').trim().toIntOrNull()
-                    seccompMode = if (value != null && value >= 0) value else -1
-                }
-            }
-        }
-        val tracerPid = if (sawTracerPid && !tracerPidInvalid) parsedTracerPid else -1
+        val process = ProcStatusParser.parse(statusLines)
+        val tracerPid = process.tracerPid
+        val seccompMode = process.seccompMode
 
         val signals = mutableListOf<ArtRuntimeSignal>()
         if (tracerPid > 0) {
@@ -92,11 +74,9 @@ class ArtDebuggerTracerProbe(
         }
 
         if (debuggerConnected || waitingForDebugger) {
-            val severity = if (isAppDebuggable) {
-                ArtRuntimeSeverity.WARNING
-            } else {
-                ArtRuntimeSeverity.DANGER
-            }
+            // A connected debugger is evidence even in debuggable builds.
+            // Waiting for a debugger is not evidence of an attached session.
+            val severity = if (debuggerConnected) ArtRuntimeSeverity.DANGER else ArtRuntimeSeverity.WARNING
             signals += ArtRuntimeSignal(
                 id = "vm_jdwp_debugger",
                 probe = ArtRuntimeProbeKind.DEBUGGER_TRACER,
@@ -118,7 +98,7 @@ class ArtDebuggerTracerProbe(
                 label = "App seccomp filter",
                 value = "Disabled",
                 severity = ArtRuntimeSeverity.WARNING,
-                detail = "/proc/self/status reports Seccomp=0; Zygote normally installs seccomp-bpf (Seccomp=2) for untrusted apps.",
+                detail = "/proc/self/status reports Seccomp=0; investigate the system policy. This is not proof of an ART hook.",
                 detailMonospace = true,
             )
         }

@@ -43,3 +43,14 @@ tracing or unmonitored Java hooks.
 - Visibility limits: `/proc/self/task` is readable within the same process, though modified agents may rename worker threads via `prctl(PR_SET_NAME)`. Generic GLib thread names (`gmain`, `gdbus`) alone are treated as review rather than high-confidence danger because legitimate native libraries using GLib can create them.
 - Result states: detected (danger on specific instrumentation loop names), review/warning when both `gmain` and `gdbus` co-occur without an explicit Gum loop, clean when every enumerated task `comm` is read cleanly, or partial/unavailable (`SUPPORT`) if `/proc/self/task` cannot be enumerated or any `comm` read fails or returns empty.
 - Interpretation: Provides process-wide thread visibility across both ART-attached and native-only threads without claiming thread names alone cannot be spoofed.
+
+
+### Shared process debugging observations
+
+The ART Runtime and Zygisk Kotlin callers use the same ProcessDebuggerStateProbe
+for the Android Debug APIs. An attached JDWP debugger is reported regardless
+of FLAG_DEBUGGABLE; a process waiting for a debugger is not labeled attached.
+TracerPid and Seccomp values in the ART report share the strict ProcStatusParser,
+with malformed/unreadable values represented as unavailable. The Zygisk native
+TracerPid probe and Memory's continuous per-task anti-debug monitor remain
+independent in time and retain their original severities. Seccomp=0 remains a warning-level policy observation, not proof of an ART hook or debugger.

@@ -26,6 +26,7 @@ android {
 dependencies {
     api(project(":core:detector"))
     implementation(project(":core:evidence"))
+    implementation(project(":core:platform"))
     api(project(":feature:artruntime:domain"))
     implementation(libs.kotlinx.coroutines.android)
 }

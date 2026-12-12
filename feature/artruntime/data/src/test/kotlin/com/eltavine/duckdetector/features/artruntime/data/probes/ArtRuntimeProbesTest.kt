@@ -43,14 +43,14 @@ class ArtRuntimeProbesTest {
     }
 
     @Test
-    fun `debugger probe downgrades JDWP to warning on debuggable build and flags non-zero TracerPid as danger`() {
+    fun `debugger probe retains JDWP danger on debuggable build and flags non-zero TracerPid as danger`() {
         val debugBuild = debuggerProbe.evaluate(
             statusLines = listOf("TracerPid:\t0", "Seccomp:\t2"),
             debuggerConnected = true,
             waitingForDebugger = false,
             isAppDebuggable = true,
         )
-        assertEquals(ArtRuntimeSeverity.WARNING, debugBuild.signals.single().severity)
+        assertEquals(ArtRuntimeSeverity.DANGER, debugBuild.signals.single().severity)
 
         val releasePtraced = debuggerProbe.evaluate(
             statusLines = listOf("TracerPid:\t9912", "Seccomp:\t2"),
@@ -60,6 +60,20 @@ class ArtRuntimeProbesTest {
         )
         assertEquals(9912, releasePtraced.tracerPid)
         assertEquals(ArtRuntimeSeverity.DANGER, releasePtraced.signals.single().severity)
+    }
+
+    @Test
+    fun waitingOnlyDoesNotMeanDebuggerAttachedAndSeccompRemainsDiagnostic() {
+        val result = debuggerProbe.evaluate(
+            statusLines = listOf("TracerPid:\t0", "Seccomp:\t0"),
+            debuggerConnected = false,
+            waitingForDebugger = true,
+            isAppDebuggable = true,
+        )
+        assertEquals(0, result.tracerPid)
+        assertEquals(0, result.seccompMode)
+        assertEquals(2, result.signals.size)
+        assertTrue(result.signals.all { it.severity == ArtRuntimeSeverity.WARNING })
     }
 
     @Test
