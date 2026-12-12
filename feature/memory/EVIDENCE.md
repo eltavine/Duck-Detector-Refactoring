@@ -109,3 +109,16 @@ NativeTest-publish checker.cpp SetupInotifyWatches enables dumpability in releas
 NativeTest checker.cpp CheckHardwareBreakpoint uses the ACK ARM64 low-bit ctrl encoding (0x24 for a disabled breakpoint, 0x2c for a disabled load watchpoint), six/four slots and a GETREGSET after the attempted SETREGSET. Duck retains bounded disposable children, keeps the two regset arms independent, and distinguishes unsupported/failed observations from clean; nonzero initial registers and ENOSPC remain positive even when later operations fail. The post-write register contents are not pre-existing evidence.
 
 NativeTest integrity.cpp CheckSelfText compares a build-injected CRC32 with memory. Duck independently seals all allocated executable ELF sections after linking (including .text and .plt, with recorded virtual ranges) before stripping, then samples their loaded bytes every second. This excludes non-code ELF metadata and the checksum record itself, unlike the original contiguous prefix, and retains the existing backing-file comparison every five seconds. The one-second hardware and TracerPid schedules remain bounded and unsupported ABIs are explicit. Watch registration covers up to 1024 paths including self, checks proc inode identity, handles IN_IGNORED and overflow with re-registration, and removes exited thread registrations without removing shared descriptors. Access events and positive integrity evidence are retained for the lifetime of the process.
+
+
+### Shared checksum primitive with independent verification baselines
+
+The build-sealed own-image checksum and the ELF-backing-file CRC both use reflected IEEE CRC32.
+They share the bounded streaming CRC implementation in memory/common/crc32.h. This
+does **not** merge their evidence: the build-time record is independently sealed
+before stripping and sampled by Continuous AntiDebug; the ELF verifier compares
+mapped libc/libart/linker PT_LOAD slices against a device/inode-verified file and
+retains the child process_vm_readv view. The existing exact byte comparison of
+system executable text is kept as a separate non-hash check, so a CRC collision
+does not weaken the older byte-for-byte detector. An unavailable sample must
+never be interpreted as a negative result from another observer.

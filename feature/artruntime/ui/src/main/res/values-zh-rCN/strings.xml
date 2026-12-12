@@ -1,0 +1,35 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="artruntime_section_telemetry">VM 与沙盒遥测</string>
+    <string name="artruntime_section_signals">运行时信号</string>
+    <string name="artruntime_section_methods">检测方法</string>
+    <string name="artruntime_section_scan_summary">扫描摘要</string>
+
+    <string name="artruntime_metric_audited_methods">Java 方法</string>
+    <string name="artruntime_metric_seccomp_mode">Seccomp</string>
+    <string name="artruntime_metric_art_daemons">ART 守护线程</string>
+
+    <string name="artruntime_inspector_open_action">查看运行时线程清册 (%1$d)</string>
+    <string name="artruntime_inspector_title">ART 运行时线程清册</string>
+    <string name="artruntime_inspector_summary">盘点当前 VM 的 /proc/self/task 原生与 ART 守护线程名称。</string>
+    <string name="artruntime_inspector_close">关闭</string>
+    <string name="artruntime_inspector_overview">概览</string>
+    <string name="artruntime_inspector_total_threads">总线程数</string>
+    <string name="artruntime_inspector_empty_title">未采集到进程线程条目</string>
+    <string name="artruntime_inspector_empty_summary">当前环境无法读取 /proc/self/task 线程列表。</string>
+</resources>
