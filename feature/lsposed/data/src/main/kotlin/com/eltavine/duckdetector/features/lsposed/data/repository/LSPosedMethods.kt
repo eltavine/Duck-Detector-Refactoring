@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedRuntimeArti
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedZygotePermissionProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedReadprocState
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapAssessment
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
@@ -51,11 +52,12 @@ internal fun LSPosedRepository.buildMethods(
     logcatResult: LSPosedLogcatProbeResult,
     dirtyPolicyResult: LSPosedDirtyPolicyProbeResult,
     nativeSnapshot: LSPosedNativeSnapshot,
+    heapAssessment: LSPosedHeapAssessment,
     signals: List<LSPosedSignal>,
 ): List<LSPosedMethodResult> {
     val signalSummaryReducedCoverage = !nativeSnapshot.available ||
             !nativeSnapshot.mapsAvailable ||
-            !nativeSnapshot.heapAvailable ||
+            !nativeSnapshot.hasCompleteEarlyHeapCoverage() ||
             !zygotePermissionResult.available ||
             !runtimeArtifactResult.available ||
             !logcatResult.available ||
@@ -184,16 +186,25 @@ internal fun LSPosedRepository.buildMethods(
         LSPosedMethodResult(
             method = LSPosedMethod.NATIVE_HEAP,
             summary = when {
-                nativeSnapshot.heapHitCount > 0 -> "${nativeSnapshot.heapHitCount} residual(s)"
-                nativeSnapshot.heapAvailable -> "Clean"
-                else -> "Unavailable"
+                nativeSnapshot.earlyHeap.hitCount > 0 ->
+                    "Early ${nativeSnapshot.earlyHeap.hitCount} / Runtime ${nativeSnapshot.heapHitCount}"
+                nativeSnapshot.heapHitCount > 0 ->
+                    (if (nativeSnapshot.hasCompleteEarlyHeapCoverage()) "Early clean; "
+                    else "Early limited; ") +
+                            "Runtime ${nativeSnapshot.heapHitCount} diagnostic hit(s)"
+                nativeSnapshot.hasCompleteEarlyHeapCoverage() -> "No early hits"
+                else -> "Early coverage limited"
             },
             outcome = when {
-                nativeSnapshot.heapHitCount > 0 -> LSPosedMethodOutcome.DETECTED
-                nativeSnapshot.heapAvailable -> LSPosedMethodOutcome.CLEAN
+                heapAssessment.heapSeverity == LSPosedSignalSeverity.DANGER -> LSPosedMethodOutcome.DETECTED
+                heapAssessment.heapSeverity == LSPosedSignalSeverity.WARNING -> LSPosedMethodOutcome.WARNING
+                nativeSnapshot.hasCompleteEarlyHeapCoverage() ->
+                    LSPosedMethodOutcome.CLEAN
                 else -> LSPosedMethodOutcome.SUPPORT
             },
-            detail = "Samples readable Dalvik heap regions for LSPosed and Xposed keyword residuals.",
+            detail = "Only Early Heap generates a detection signal; Runtime Heap " +
+                "(${nativeSnapshot.heapPhase}) is diagnostic-only and does not affect severity. " +
+                "${heapAssessment.classification.label}: ${heapAssessment.reasoning}",
         ),
         LSPosedMethodResult(
             method = LSPosedMethod.NATIVE_LIBRARY,
@@ -205,19 +216,25 @@ internal fun LSPosedRepository.buildMethods(
             method = LSPosedMethod.SIGNAL_SUMMARY,
             summary = when {
                 signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> "${signals.count { it.severity == LSPosedSignalSeverity.DANGER }} strong"
-                signals.isNotEmpty() -> "${signals.size} weak"
+                signals.any { it.severity == LSPosedSignalSeverity.WARNING } ->
+                    "${signals.count { it.severity == LSPosedSignalSeverity.WARNING }} weak"
                 signalSummaryReducedCoverage -> "Partial"
                 else -> "Clean"
             },
             outcome = when {
                 signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> LSPosedMethodOutcome.DETECTED
-                signals.isNotEmpty() -> LSPosedMethodOutcome.WARNING
+                signals.any { it.severity == LSPosedSignalSeverity.WARNING } -> LSPosedMethodOutcome.WARNING
                 signalSummaryReducedCoverage -> LSPosedMethodOutcome.SUPPORT
                 else -> LSPosedMethodOutcome.CLEAN
             },
             detail = "Direct runtime signals come from classes, stack traces, Binder bridges, and native traces; package-only signals are softer residue.",
         ),
     )
+}
+
+internal fun LSPosedNativeSnapshot.hasCompleteEarlyHeapCoverage(): Boolean {
+    return earlyHeap.captured && earlyHeap.available &&
+            earlyHeap.coverageKnown && earlyHeap.coverageComplete
 }
 
 internal fun zygotePermissionMethod(result: LSPosedZygotePermissionProbeResult) = LSPosedMethodResult(

@@ -45,6 +45,22 @@ Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_
     );
 }
 
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_nativeCollectHeapSnapshot(
+        JNIEnv *env, jobject) {
+    return to_jstring(
+            env, duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_heap_snapshot())
+    );
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_nativeCollectMapsSnapshot(
+        JNIEnv *env, jobject) {
+    return to_jstring(
+            env, duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_maps_snapshot())
+    );
+}
+
 
 // NativeTest-publish checker.cpp TestTransaction/InitTransactions and
 // checker/jni_helper.cpp: resolve the same JNI methods once; create a fresh

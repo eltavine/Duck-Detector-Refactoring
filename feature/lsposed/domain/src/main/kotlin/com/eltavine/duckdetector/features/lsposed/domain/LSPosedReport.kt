@@ -76,6 +76,33 @@ data class LSPosedSignal(
     val severity: LSPosedSignalSeverity,
     val detail: String,
     val detailMonospace: Boolean = false,
+    /** Typed raw heap evidence. Not an attribution or a separate positive signal. */
+    val heapEvidence: LSPosedHeapEvidence? = null,
+)
+
+data class LSPosedHeapEvidence(
+    val keyword: String,
+    val identifier: String?,
+    val region: String,
+    val phase: String,
+    val sample: String,
+    val regionOffset: Long,
+    val startupArgumentLike: Boolean,
+)
+
+data class LSPosedHeapSample(
+    val phase: String = "",
+    val captured: Boolean = false,
+    val available: Boolean = false,
+    val hitCount: Int = 0,
+    val scannedRegions: Int = 0,
+    val matches: List<LSPosedHeapEvidence> = emptyList(),
+    val mappedBytes: Long = 0,
+    val residentBytes: Long = 0,
+    val readBytes: Long = 0,
+    val budgetExhausted: Boolean = false,
+    val coverageComplete: Boolean = false,
+    val coverageKnown: Boolean = false,
 )
 
 /** The methods an LSPosed scan reports, in report order; [label] is the key each method is listed under. */
@@ -135,6 +162,10 @@ data class LSPosedReport(
     val nativeMapsHitCount: Int,
     val nativeHeapHitCount: Int,
     val nativeHeapScannedRegions: Int,
+    /** Early drives the Heap signal; fresh Runtime Heap remains diagnostic-only. */
+    val earlyHeap: LSPosedHeapSample = LSPosedHeapSample(),
+    val runtimeHeap: LSPosedHeapSample = LSPosedHeapSample(),
+    val heapAssessment: LSPosedHeapAssessment = LSPosedHeapAssessment(),
     /** A SELinux oracle that passed its own controls allowed untrusted_app to read lsposed_file. */
     val lsposedPolicyRuleExposed: Boolean = false,
     val errorMessage: String? = null,

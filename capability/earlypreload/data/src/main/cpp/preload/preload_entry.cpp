@@ -18,6 +18,7 @@
 #include "preload/early_detector.h"
 #include "preload/preload_extras.h"
 #include "preload/virtualization_early_detector.h"
+#include "lsposed/snapshot_builder.h"
 
 #include <android/log.h>
 #include <android/native_activity.h>
@@ -296,6 +297,7 @@ void native_activity_preload(JNIEnv *env, jobject activity) {
     if (!duckdetector::preload::virtualization::has_early_detection_run()) {
         duckdetector::preload::virtualization::run_early_detection();
     }
+    duckdetector::lsposed::capture_early_heap_snapshot();
     start_launch_activity_and_finish(env, activity);
 }
 
@@ -319,6 +321,7 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *savedState, size_
     if (!duckdetector::preload::virtualization::has_early_detection_run()) {
         duckdetector::preload::virtualization::run_early_detection();
     }
+    duckdetector::lsposed::capture_early_heap_snapshot();
 
     JavaVM *vm = activity->vm;
     JNIEnv *env = nullptr;

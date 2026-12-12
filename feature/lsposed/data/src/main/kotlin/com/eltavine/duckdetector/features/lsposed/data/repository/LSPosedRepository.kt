@@ -24,6 +24,8 @@ import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeBridge
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeTrace
+import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeHeapEvidence
+import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeHeapSample
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacySystemServerProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderTimingProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBinderProbe
@@ -39,6 +41,10 @@ import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedStackProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedZygotePermissionProbe
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextValidityCarrierManager
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapEvidence
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapAssessment
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapEvidenceEvaluator
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
@@ -80,6 +86,7 @@ class LSPosedRepository(
 
     private suspend fun scanInternal(): LSPosedReport {
         val scan = ScanEpoch.current(SystemClock::elapsedRealtimeNanos)
+        val heapSnapshot = nativeBridge.collectHeapSnapshot()
         val classResult = classProbe.run()
         val classLoaderResult = classLoaderProbe.run()
         val bridgeFieldResult = bridgeFieldProbe.run()
@@ -94,8 +101,30 @@ class LSPosedRepository(
         val logcatResult = logcatProbe.run()
         val selinuxSnapshot = dirtyPolicyCarrierManager.collectSnapshot(scan)
         val dirtyPolicyResult = dirtyPolicyProbe.run(selinuxSnapshot)
-        val nativeSnapshot = nativeBridge.collectSnapshot()
-        val nativeSignals = nativeSnapshot.traces.mapIndexed(::nativeSignal)
+        // Maps must retain their original late observation point: the Java
+        // probes can legitimately cause new mappings to appear.
+        val nativeSnapshot = nativeBridge.mergeSnapshots(heapSnapshot, nativeBridge.collectMapsSnapshot())
+        val independentSignals = buildList {
+            addAll(classResult.signals)
+            addAll(bridgeFieldResult.signals)
+            addAll(hookCallbackResult.signals)
+            addAll(binderResult.signals)
+            nativeSnapshot.traces.forEachIndexed { index, trace ->
+                if (trace.group == "MAPS") add(nativeSignal(index, trace))
+            }
+        }
+        val heapAssessment = LSPosedHeapEvidenceEvaluator.evaluate(
+            early = nativeSnapshot.earlyHeap.toDomain(),
+            runtime = nativeSnapshot.runtimeHeap.toDomain(),
+            independentSignals = independentSignals,
+        )
+        // Runtime Heap is retained in runtimeHeap for diagnostics, never as
+        // an LSPosed detection signal. Host Maps retain their original severity.
+        val nativeSignals = nativeSnapshot.traces.mapIndexedNotNull { index, trace ->
+            if (trace.group == "MAPS") nativeSignal(index, trace) else null
+        }
+        val earlyHeap = nativeSnapshot.earlyHeap.toDomain()
+        val earlySignal = buildEarlyHeapSignal(earlyHeap, heapAssessment)
         val dirtyPolicySignals = dirtyPolicyResult.signals
 
         val signals = buildList {
@@ -113,6 +142,7 @@ class LSPosedRepository(
             addAll(logcatResult.signals)
             addAll(dirtyPolicySignals)
             addAll(nativeSignals)
+            if (earlySignal != null) add(earlySignal)
         }
 
         return LSPosedReport(
@@ -147,6 +177,7 @@ class LSPosedRepository(
                 logcatResult = logcatResult,
                 dirtyPolicyResult = dirtyPolicyResult,
                 nativeSnapshot = nativeSnapshot,
+                heapAssessment = heapAssessment,
                 signals = signals,
             ),
             managerPackageCount = packageResult.managerPackageCount,
@@ -162,6 +193,9 @@ class LSPosedRepository(
             nativeMapsHitCount = nativeSnapshot.mapsHitCount,
             nativeHeapHitCount = nativeSnapshot.heapHitCount,
             nativeHeapScannedRegions = nativeSnapshot.heapScannedRegions,
+            earlyHeap = nativeSnapshot.earlyHeap.toDomain(),
+            runtimeHeap = nativeSnapshot.runtimeHeap.toDomain(),
+            heapAssessment = heapAssessment,
         )
     }
 
@@ -173,18 +207,97 @@ class LSPosedRepository(
             id = "native_${trace.group.lowercase()}_$index",
             probe = LSPosedProbe.NATIVE_TRACE,
             label = trace.label,
-            value = if (trace.group == "HEAP") "Residual" else "Mapped",
+            value = "Mapped",
             group = LSPosedSignalGroup.NATIVE,
-            severity = when (trace.severity) {
-                "DANGER" -> LSPosedSignalSeverity.DANGER
-                else -> LSPosedSignalSeverity.WARNING
-            },
-            detail = buildString {
-                append(trace.group)
-                appendLine()
-                append(trace.detail)
-            },
+            severity = if (trace.severity == "DANGER") LSPosedSignalSeverity.DANGER
+            else LSPosedSignalSeverity.WARNING,
+            detail = "${trace.group}\n${trace.detail}",
             detailMonospace = true,
         )
     }
+
+    private fun LSPosedNativeHeapEvidence.toDomain() = LSPosedHeapEvidence(
+        keyword = keyword,
+        identifier = identifier,
+        region = region,
+        phase = phase,
+        sample = sample,
+        regionOffset = regionOffset,
+        startupArgumentLike = startupArgumentLike,
+    )
+
+    private fun LSPosedNativeHeapSample.toDomain() = LSPosedHeapSample(
+        phase = phase,
+        captured = captured,
+        available = available,
+        hitCount = hitCount,
+        scannedRegions = scannedRegions,
+        matches = matches.map { it.toDomain() },
+        mappedBytes = mappedBytes,
+        residentBytes = residentBytes,
+        readBytes = readBytes,
+        budgetExhausted = budgetExhausted,
+        coverageComplete = coverageComplete,
+        coverageKnown = coverageKnown,
+    )
+}
+
+internal fun buildEarlyHeapSignal(
+    early: LSPosedHeapSample,
+    assessment: LSPosedHeapAssessment,
+): LSPosedSignal? {
+    if (!early.captured || early.hitCount == 0) return null
+    return LSPosedSignal(
+        id = "native_heap_early",
+        probe = LSPosedProbe.NATIVE_TRACE,
+        label = "Early heap residual",
+        value = early.matches.firstNotNullOfOrNull { it.identifier }
+            ?: early.matches.firstOrNull()?.keyword?.let { "$it (keyword only)" }
+            ?: "Residual",
+        group = LSPosedSignalGroup.NATIVE,
+        severity = assessment.heapSeverity ?: LSPosedSignalSeverity.WARNING,
+        detail = buildString {
+            append("EARLY HEAP: ")
+            append(early.hitCount)
+            append(" region(s) matched, ")
+            append(early.scannedRegions)
+            append(" sampled")
+            for (match in early.matches) {
+                appendLine()
+                append(match.describeMatch())
+            }
+            appendLine()
+            append("Assessment: ")
+            append(assessment.classification.label)
+            append(". ")
+            append(assessment.reasoning)
+        },
+        detailMonospace = true,
+        heapEvidence = early.matches.firstOrNull(),
+    )
+}
+
+private fun LSPosedHeapEvidence.describeMatch(): String = buildString {
+    if (identifier != null) {
+        append("完整候选标识: ")
+        append(identifier)
+    } else {
+        append("仅命中关键词: ")
+        append(keyword)
+        append("（没有提取出完整包名或类名）")
+    }
+    appendLine()
+    append("匹配关键词: ")
+    append(keyword)
+    appendLine()
+    append("内存区域: ")
+    append(region)
+    appendLine()
+    append("阶段: ")
+    append(phase)
+    append("; 采样: ")
+    append(sample)
+    append("; 区域偏移: ")
+    append(regionOffset)
+    if (startupArgumentLike) append("; 参数形式相似（来源未证实）")
 }

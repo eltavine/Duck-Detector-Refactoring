@@ -27,6 +27,7 @@ namespace duckdetector::memory {
         std::vector<Finding> findings;
         findings.reserve(
                 snapshot.hooks.findings.size() +
+                snapshot.integrity.findings.size() +
                 snapshot.maps.findings.size() +
                 snapshot.copies.findings.size() +
                 snapshot.fd.findings.size() +
@@ -36,6 +37,8 @@ namespace duckdetector::memory {
         );
         findings.insert(findings.end(), snapshot.hooks.findings.begin(),
                         snapshot.hooks.findings.end());
+        findings.insert(findings.end(), snapshot.integrity.findings.begin(),
+                        snapshot.integrity.findings.end());
         findings.insert(findings.end(), snapshot.maps.findings.begin(),
                         snapshot.maps.findings.end());
         findings.insert(findings.end(), snapshot.copies.findings.begin(),
@@ -88,7 +91,20 @@ namespace duckdetector::memory {
         output << "PROLOGUE_MODIFIED=" << (snapshot.hooks.prologue_modified ? '1' : '0') << '\n';
         output << "TRAMPOLINE=" << (snapshot.hooks.trampoline ? '1' : '0') << '\n';
         output << "SUSPICIOUS_JUMP=" << (snapshot.hooks.suspicious_jump ? '1' : '0') << '\n';
+        output << "ELF_TEXT_MODIFIED=" << (snapshot.integrity.elf_text_modified ? '1' : '0') << '\n';
+        output << "EXTERNAL_VIEW_AVAILABLE="
+               << (snapshot.integrity.external_view_available ? '1' : '0') << '\n';
+        output << "EXTERNAL_VIEW_MODIFIED="
+               << (snapshot.integrity.external_view_modified ? '1' : '0') << '\n';
+        output << "JUMP_SCAN_SUPPORTED="
+               << (snapshot.integrity.jump_scan_supported ? '1' : '0') << '\n';
+        output << "JUMP_SCAN_AVAILABLE="
+               << (snapshot.integrity.jump_scan_available ? '1' : '0') << '\n';
+        output << "CROSS_SEGMENT_JUMP=" << (snapshot.integrity.cross_segment_jump ? '1' : '0') << '\n';
         output << "MODIFIED_FUNCTION_COUNT=" << snapshot.hooks.modified_function_count << '\n';
+        output << "ELF_TEXT_CHECKED_COUNT=" << snapshot.integrity.elf_text_checked_count << '\n';
+        output << "ELF_TEXT_UNVERIFIED_COUNT=" << snapshot.integrity.elf_text_unverified_count << '\n';
+        output << "CROSS_SEGMENT_JUMP_COUNT=" << snapshot.integrity.cross_segment_jump_count << '\n';
 
         output << "WRITABLE_EXEC=" << (snapshot.maps.writable_exec ? '1' : '0') << '\n';
         output << "ANONYMOUS_EXEC=" << (snapshot.maps.anonymous_exec ? '1' : '0') << '\n';

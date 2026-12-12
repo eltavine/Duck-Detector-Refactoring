@@ -72,19 +72,19 @@ internal fun buildSummary(report: LSPosedReport): String {
 
         LSPosedStage.READY -> when {
             report.hasDangerSignals ->
-                "Binder bridge replies, loaded Xposed classes, XposedBridge fields, callback handlers, runtime artifacts, logcat leaks, zygote permission GID mismatches, dirty SELinux policy rules, stack trace signatures, or native LSPosed keywords point to active hook-framework presence rather than passive install residue."
+                "Binder bridge replies, loaded Xposed classes, XposedBridge fields, callback handlers, runtime artifacts, logcat leaks, zygote permission GID mismatches, dirty SELinux policy rules, stack trace signatures, or native LSPosed mappings indicate high-risk framework presence. Heap matches remain WARNING unless early evidence is independently corroborated."
 
             report.hasZygoteGroupWarning() ->
                 "The plain isolated helper is missing readproc (GID 3009). Review the Zygote permissions details and any other findings. This group difference does not establish LSPosed injection or ptrace."
 
             report.hasWarningSignals ->
-                "Installed managers, deep ClassLoader chains, environment residue, dirty SELinux policy drift, or pattern-only logcat traces were found, but the current process did not expose enough stronger runtime evidence to treat the framework as confirmed active here."
+                "Early Heap bytes, package and module metadata, Logcat traces, SELinux policy changes, and runtime anomalies require review. Runtime Heap is diagnostic-only and never raises the LSPosed verdict. A WARNING is not proof that this process is hooked."
 
             report.hasReducedCoverage() ->
                 "No LSPosed/Xposed signal surfaced from the available probes, but at least one runtime, package, logcat, or native evidence path was unavailable."
 
             else ->
-                "No Xposed class loading, ClassLoader, callback, Binder bridge, runtime artifact, logcat, stack, maps, or heap traces surfaced in the current app process."
+                "No Xposed class loading, ClassLoader, callback, Binder bridge, runtime artifact, logcat, stack, native maps, or Early Heap detection signal surfaced. Runtime Heap findings remain diagnostic-only."
         }
     }
 }

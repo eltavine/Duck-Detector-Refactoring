@@ -18,6 +18,8 @@
 #ifndef DUCKDETECTOR_LSPOSED_COMMON_TYPES_H
 #define DUCKDETECTOR_LSPOSED_COMMON_TYPES_H
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -28,11 +30,23 @@ namespace duckdetector::lsposed {
         kWarning,
     };
 
+    // Raw heap observation, not proof that a live framework owns these bytes.
+    struct HeapEvidence {
+        std::string keyword;
+        std::string identifier;
+        std::string region;
+        std::string phase = {};
+        std::string sample;
+        std::size_t region_offset = 0;
+        bool startup_argument_like = false;
+    };
+
     struct NativeTrace {
         std::string group;
         std::string label;
         std::string detail;
         Severity severity = Severity::kWarning;
+        std::optional<HeapEvidence> heap = std::nullopt;
     };
 
     struct ProbeResult {
@@ -40,6 +54,11 @@ namespace duckdetector::lsposed {
         int hit_count = 0;
         int scanned_count = 0;
         std::vector<NativeTrace> traces;
+        std::size_t heap_mapped_bytes = 0;
+        std::size_t heap_resident_bytes = 0;
+        std::size_t heap_read_bytes = 0;
+        bool heap_budget_exhausted = false;
+        bool heap_coverage_complete = false;
     };
 
     struct Snapshot {
@@ -50,6 +69,14 @@ namespace duckdetector::lsposed {
         int maps_scanned_lines = 0;
         int heap_hit_count = 0;
         int heap_scanned_regions = 0;
+        std::size_t heap_mapped_bytes = 0;
+        std::size_t heap_resident_bytes = 0;
+        std::size_t heap_read_bytes = 0;
+        bool heap_budget_exhausted = false;
+        bool heap_coverage_complete = false;
+        std::string heap_phase = "runtime-scan";
+        // Missing means the NativeActivity capture never ran; unavailable is distinct.
+        std::optional<ProbeResult> early_heap;
         std::vector<NativeTrace> traces;
     };
 

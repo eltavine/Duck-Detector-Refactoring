@@ -17,6 +17,8 @@
 
 #include "zygisk/probes/environment_probe.h"
 
+#include <sys/stat.h>
+
 #include <cstdlib>
 #include <set>
 #include <sstream>
@@ -25,10 +27,29 @@ namespace duckdetector::zygisk {
 
     namespace {
 
+        struct ObservableWorkDirectory {
+            const char *path;
+            const char *label;
+        };
+
+        // /data/system is 0775 system:system (world-searchable) on AOSP, so work directories
+        // placed directly under it remain stat()-observable from an unprivileged app process:
+        // - /data/system/neozygisk: JingMatrix/NeoZygisk
+        // - /data/system/nyazygisk: legacy NyaZygisk (<= v2.5, fixed in v2.6 via /data/system_de)
+        //   and SukiSU-Nova BuiltZygisk
+        // - /data/system/kazezygisk: KazeSU KazeZygisk
+        constexpr ObservableWorkDirectory kObservableWorkDirectories[] = {
+                {"/data/system/neozygisk", "NeoZygisk directory"},
+                {"/data/system/nyazygisk", "NyaZygisk directory"},
+                {"/data/system/kazezygisk", "KazeZygisk directory"},
+        };
+
         bool is_zygisk_tmp_path(const std::string &value) {
             const auto lower = lowercase_copy(value);
-            return lower.find("/data/adb") != std::string::npos &&
-                   lower.find("zygisk") != std::string::npos;
+            const bool in_known_root =
+                    lower.find("/data/adb") != std::string::npos ||
+                    lower.find("/data/system") != std::string::npos;
+            return in_known_root && lower.find("zygisk") != std::string::npos;
         }
 
         void append_tmp_path_marker(
@@ -51,6 +72,22 @@ namespace duckdetector::zygisk {
         ProbeResult result;
         std::set<std::string> markers;
 
+        for (const auto &entry: kObservableWorkDirectories) {
+            struct stat metadata{};
+            if (stat(entry.path, &metadata) == 0) {
+                std::ostringstream detail;
+                detail << "stat(" << entry.path << ") succeeded from the app process.";
+                result.traces.push_back({
+                        SignalGroup::kRuntime,
+                        SignalSeverity::kDanger,
+                        entry.label,
+                        detail.str(),
+                });
+                result.hit_count++;
+                result.strong_hits++;
+            }
+        }
+
         append_tmp_path_marker(markers, std::getenv("TMP_PATH"));
 
         if (!markers.empty()) {
@@ -72,8 +109,8 @@ namespace duckdetector::zygisk {
                                             "NeoZygisk environment marker",
                                             detail.str(),
                                     });
-            result.hit_count = static_cast<int>(markers.size());
-            result.strong_hits = 1;
+            result.hit_count += static_cast<int>(markers.size());
+            result.strong_hits++;
         }
 
         return result;

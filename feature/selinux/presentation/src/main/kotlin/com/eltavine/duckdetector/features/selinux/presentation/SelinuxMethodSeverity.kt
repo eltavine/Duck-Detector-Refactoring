@@ -66,6 +66,13 @@ internal fun methodStatus(result: SelinuxCheckResult): DetectorStatus {
             }
         }
     }
+    if (result.oracle == SelinuxOracle.SOCKET_CONTEXT) {
+        return when {
+            result.isRootSocketFinding() -> DetectorStatus.danger()
+            result.isSecure == false -> DetectorStatus.warning()
+            else -> DetectorStatus.info(InfoKind.SUPPORT)
+        }
+    }
     if (result.oracle == SelinuxOracle.PROC_ATTR_CURRENT_WRITE) {
         return when {
             result.isSecure == false -> DetectorStatus.warning()

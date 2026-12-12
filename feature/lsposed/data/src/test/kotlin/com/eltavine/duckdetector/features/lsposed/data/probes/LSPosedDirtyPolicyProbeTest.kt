@@ -62,7 +62,7 @@ class LSPosedDirtyPolicyProbeTest {
     }
 
     @Test
-    fun `supporting root policy rule stays review level for LSPosed card`() {
+    fun `non LSPosed root policy rule stays warning in LSPosed card`() {
         val result = probe.run(
             SelinuxContextValiditySnapshot(
                 dirtyPolicyAvailable = true,

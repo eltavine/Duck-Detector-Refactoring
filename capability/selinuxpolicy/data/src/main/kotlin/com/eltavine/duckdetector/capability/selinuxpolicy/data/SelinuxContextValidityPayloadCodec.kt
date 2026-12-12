@@ -85,6 +85,9 @@ internal object SelinuxContextValidityPayloadCodec {
             snapshot.xxksuAccessTailRaw?.let {
                 append("XXKSU_ACCESS_TAIL_RAW=").append(escapeValue(it)).append('\n')
             }
+            snapshot.socketContextRaw?.let {
+                append("SOCKET_CONTEXT_RAW=").append(escapeValue(it)).append('\n')
+            }
             snapshot.queryMethod.takeIf { it.isNotEmpty() }?.let {
                 append("QUERY_METHOD=").append(escapeValue(it)).append('\n')
             }

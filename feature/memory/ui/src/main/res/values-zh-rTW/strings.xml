@@ -15,10 +15,28 @@ limitations under the License.
 -->
 
 <resources>
+    <string name="memory_section_code_integrity">程式碼完整性與跳板遙測</string>
     <string name="memory_section_function_hooks">函數 Hook</string>
     <string name="memory_section_mappings_fd_code">內存映射和 FD 支持的代碼</string>
     <string name="memory_section_loader_visibility">載入器可見性</string>
     <string name="memory_section_impact">影響</string>
     <string name="memory_section_detection_methods">偵測方法</string>
     <string name="memory_section_scan_summary">掃描摘要</string>
+
+    <string name="memory_metric_elf_crc">ELF .text CRC</string>
+    <string name="memory_metric_external_view">外部進程視角</string>
+    <string name="memory_metric_arm64_jumps">ARM64 跳轉掃描</string>
+    <string name="memory_metric_anon_slabs">匿名 r-x &lt;256 KiB</string>
+
+    <string name="memory_inspector_open_action">檢視可執行記憶體結構 (%1$d)</string>
+    <string name="memory_inspector_title">可執行記憶體檢視器</string>
+    <string name="memory_inspector_summary">核心系統 ELF .text 校驗、外部 process_vm_readv 狀態、ARM64 跨區段跳板分支與可執行 VMA 清單。</string>
+    <string name="memory_inspector_close">關閉</string>
+    <string name="memory_inspector_overview">概覽</string>
+    <string name="memory_inspector_checked_elfs">核心 ELF</string>
+    <string name="memory_inspector_jump_hits">跳板命中</string>
+    <string name="memory_inspector_anon_slabs">小塊匿名 r-x</string>
+    <string name="memory_inspector_jit_caches">JIT 快取</string>
+    <string name="memory_inspector_empty_title">未擷取到可執行區段項目</string>
+    <string name="memory_inspector_empty_summary">目前環境無法讀取 /proc/self/maps 可執行區段。</string>
 </resources>

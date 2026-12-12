@@ -345,6 +345,9 @@ class ZygiskRepository(
             "Namespace bypass",
             "Linker hook",
             "NeoZygisk environment marker",
+            "NeoZygisk directory",
+            "NyaZygisk directory",
+            "KazeZygisk directory",
         )
     }
 
