@@ -10,6 +10,8 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,5 +84,19 @@ class ZygiskMethodBuilderTest {
         assertEquals(ZygiskMethodOutcome.WARNING, atexitMethod.outcome)
         assertEquals("Residue observed", atexitMethod.summary)
         assertTrue(atexitMethod.detail.contains("unmapped callbacks: 2"))
+    }
+    @Test
+    fun `SIMD locator alone stays clean and descriptor evidence is a warning`() {
+        val benign = ZygiskSimdStackObservation(
+            ZygiskSimdStackState.COLLECTED, 1, 0,
+        )
+        for ((observation, expected) in listOf(
+            benign to ZygiskMethodOutcome.CLEAN,
+            benign.copy(descriptors = 1) to ZygiskMethodOutcome.WARNING,
+            benign.copy(state = ZygiskSimdStackState.LOCATOR_NOT_OBSERVED, locators = 0) to ZygiskMethodOutcome.SUPPORT,
+        )) {
+            val methods = buildZygiskMethods(cleanFdTrap(), ZygiskNativeSnapshot(simdStack = observation))
+            assertEquals(expected, methods.single { it.method == ZygiskMethod.SIMD_STACK_RESIDUE }.outcome)
+        }
     }
 }

@@ -18,6 +18,7 @@
 #pragma once
 
 #include "common/installed_package_path.h"
+#include "zygisk/probes/simd_stack_probe.h"
 
 #include <algorithm>
 #include <cctype>
@@ -145,6 +146,7 @@ namespace duckdetector::zygisk {
         int heap_hits = 0;
         int thread_hits = 0;
         int fd_hits = 0;
+        SimdStackObservation simd_stack;
         AtexitObservation atexit_table;
         PthreadKeyObservation pthread_key_table;
         SolistAccountingObservation solist_accounting;

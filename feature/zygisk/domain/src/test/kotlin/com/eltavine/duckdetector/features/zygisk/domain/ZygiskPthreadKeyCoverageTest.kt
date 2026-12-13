@@ -20,6 +20,7 @@ class ZygiskPthreadKeyCoverageTest {
         signals = emptyList(),
         methods = emptyList(),
         references = emptyList(),
+        simdStack = ZygiskSimdStackObservation(ZygiskSimdStackState.COLLECTED, 1, 0),
         atexitTable = ZygiskAtexitObservation(state = ZygiskAtexitState.COLLECTED),
         pthreadKeyTable = ZygiskPthreadKeyObservation(state = state),
     )

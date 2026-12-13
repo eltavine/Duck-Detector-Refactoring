@@ -156,6 +156,7 @@ class ZygiskCardModelMapperTest {
                 "Solist, atexit, heap" to ZygiskRowIcon.MEMORY,
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
                 "Thread-key table" to ZygiskRowIcon.LINKER,
+                "Initial-stack SIMD residue" to ZygiskRowIcon.MEMORY,
             ),
             model.methodRows.map { it.label to it.icon },
         )
@@ -193,6 +194,9 @@ class ZygiskCardModelMapperTest {
             signals = signals,
             methods = emptyList(),
             references = ZygiskReport.defaultReferences(),
+            simdStack = com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackObservation(
+                com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackState.COLLECTED, 1, 0,
+            ),
             atexitTable = ZygiskAtexitObservation(state = ZygiskAtexitState.COLLECTED),
             pthreadKeyTable = com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation(
                 state = com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState.COLLECTED,

@@ -2,6 +2,8 @@ duckdetector_native_unit(duckdetector_zygisk
     ptrace_io/crash_run.c
     ptrace_io/coordinator.c
     ptrace_io/native_bridge.cpp
+    probes/simd_stack_probe.cpp
+    probes/simd_stack_matcher.cpp
     common/codec.cpp
     common/self_memory.cpp
     probes/fd_trap.cpp

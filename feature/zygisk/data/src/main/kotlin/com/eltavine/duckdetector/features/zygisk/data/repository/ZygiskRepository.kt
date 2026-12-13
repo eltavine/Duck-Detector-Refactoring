@@ -80,6 +80,7 @@ class ZygiskRepository(
             fdTrapAvailable = fdTrap.available,
             fdTrapDetected = fdTrap.detected,
             nativeAvailable = snapshot.available,
+            simdStack = snapshot.simdStack,
             atexitTable = snapshot.atexitTable,
             pthreadKeyTable = snapshot.pthreadKeyTable,
             systemPtrace = systemPtrace,
@@ -125,6 +126,19 @@ class ZygiskRepository(
                 detail = trace.detail,
                 direct = trace.isDirectRuntimeSignal(),
                 detailMonospace = trace.detail.shouldUseMonospace(),
+            )
+        }
+        if (snapshot.simdStack.hasEvidence) {
+            rows += ZygiskSignal(
+                id = "zygisk_simd_stack_residue",
+                label = "Saved SIMD descriptor residue",
+                value = "Review",
+                group = ZygiskSignalGroup.RUNTIME,
+                severity = ZygiskSignalSeverity.WARNING,
+                detail = "An early saved SIMD lane contains a JNI-like descriptor fragment. " +
+                    "Failed JNI signature trials can leave this residue; legitimate native code " +
+                    "can also produce it. This does not establish root or identify a framework.",
+                direct = false,
             )
         }
         return rows
