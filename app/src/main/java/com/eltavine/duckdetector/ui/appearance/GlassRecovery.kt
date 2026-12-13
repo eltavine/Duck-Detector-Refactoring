@@ -24,18 +24,19 @@ import android.system.OsConstants
 
 internal data class UiExit(val process: String, val timestamp: Long, val foregroundSegfault: Boolean)
 
-// Glasmio 0.1.6 uses RuntimeXfermode on API 36+. Some HWUI builds crash when a
-// uniform changes. Exit history cannot identify the renderer, so require a repeat.
+// Glasmio 0.1.6 uses RuntimeXfermode on API 36+. Some HWUI builds crash while
+// rendering. Exit history cannot identify the renderer, so keep this fallback
+// scoped to recent foreground native crashes on supported API levels.
 internal fun shouldRecoverGlass(
     exits: List<UiExit>,
     mainProcess: String,
     selectedAt: Long,
     now: Long,
 ): Boolean {
-    val recent = exits.asSequence().filter { it.process == mainProcess }.take(2).toList()
-    return recent.size == 2 && recent.all {
-        it.foregroundSegfault && it.timestamp > selectedAt && now - it.timestamp in 0..DAY_MS
-    }
+    val latestMainExit = exits.firstOrNull { it.process == mainProcess } ?: return false
+    return latestMainExit.foregroundSegfault &&
+        latestMainExit.timestamp > selectedAt &&
+        now - latestMainExit.timestamp in 0..DAY_MS
 }
 
 private const val DAY_MS = 24 * 60 * 60 * 1000L

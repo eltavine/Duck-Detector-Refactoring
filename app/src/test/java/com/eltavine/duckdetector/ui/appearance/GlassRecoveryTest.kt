@@ -27,17 +27,17 @@ class GlassRecoveryTest {
     private val worker = crash.copy(process = "app:worker")
 
     @Test
-    fun `only consecutive foreground segfaults in the main process trigger recovery`() {
-        assertTrue(shouldRecoverGlass(listOf(worker, crash, worker, earlier), "app", 0, now))
-        assertFalse(shouldRecoverGlass(listOf(worker, crash), "app", 0, now))
-        assertFalse(shouldRecoverGlass(listOf(crash, earlier.copy(foregroundSegfault = false), earlier), "app", 0, now))
+    fun `one recent foreground segfault in the main process triggers recovery`() {
+        assertTrue(shouldRecoverGlass(listOf(worker, crash), "app", 0, now))
+        assertFalse(shouldRecoverGlass(listOf(worker), "app", 0, now))
+        assertFalse(shouldRecoverGlass(listOf(crash.copy(foregroundSegfault = false), earlier), "app", 0, now))
         assertFalse(shouldRecoverGlass(emptyList(), "app", 0, now))
     }
 
     @Test
     fun `a manual retry or stale history starts a fresh window`() {
-        assertFalse(shouldRecoverGlass(listOf(crash, earlier), "app", earlier.timestamp, now))
-        assertFalse(shouldRecoverGlass(listOf(crash, earlier.copy(timestamp = 1)), "app", 0, now))
-        assertFalse(shouldRecoverGlass(listOf(crash, earlier), "app", 0, now - 1500))
+        assertFalse(shouldRecoverGlass(listOf(crash), "app", crash.timestamp, now))
+        assertFalse(shouldRecoverGlass(listOf(earlier.copy(timestamp = 1)), "app", 0, now))
+        assertFalse(shouldRecoverGlass(listOf(crash), "app", 0, now - 1500))
     }
 }
