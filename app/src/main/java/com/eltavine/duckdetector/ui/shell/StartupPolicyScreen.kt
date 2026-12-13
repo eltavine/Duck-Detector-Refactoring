@@ -216,13 +216,14 @@ internal fun StartupPolicyScreen(
         },
         material = {
             val scrollState = rememberScrollState()
-            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+            val isGlass = uiMode == DuckStyle.Glasmio
+            val scrollBehavior = if (isGlass) null else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             ExpressiveScaffold(
                 modifier = modifier
                     .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
                 topBar = {
-                    if (uiMode == DuckStyle.Glasmio) {
+                    if (isGlass) {
                         GlassPageTitle(stringResource(R.string.startup_review_label))
                     } else LargeFlexibleTopAppBar(
                         title = {

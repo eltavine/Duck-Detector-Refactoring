@@ -196,13 +196,14 @@ fun AgreementScreen(
             }
         },
         material = {
-            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+            val isGlass = LocalDuckStyle.current == DuckStyle.Glasmio
+            val scrollBehavior = if (isGlass) null else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             ExpressiveScaffold(
                 modifier = modifier
                     .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
                 topBar = {
-                    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+                    if (isGlass) {
                         GlassPageTitle(stringResource(R.string.user_agreement))
                     } else LargeFlexibleTopAppBar(
                         title = {
