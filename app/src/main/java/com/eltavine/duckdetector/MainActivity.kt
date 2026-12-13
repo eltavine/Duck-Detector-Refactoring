@@ -36,7 +36,7 @@ import com.eltavine.duckdetector.sdk.DuckDetector
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
 import com.eltavine.duckdetector.ui.appearance.UiAppearanceStore
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -64,9 +64,8 @@ class MainActivity : ComponentActivity() {
         setContentView(root)
         val appearanceStore = UiAppearanceStore.getInstance(applicationContext)
         composeView.setContent {
-            // Resolve the saved mode before rendering the app, otherwise a saved Material choice
-            // briefly flashes MIUIX on every cold start.
-            val uiMode by produceState<UiMode?>(initialValue = null, key1 = appearanceStore) {
+            // Resolve the saved style before rendering to avoid flashing the default on cold start.
+            val uiMode by produceState<DuckStyle?>(initialValue = null, key1 = appearanceStore) {
                 appearanceStore.mode.collect { value = it }
             }
             val scope = rememberCoroutineScope()

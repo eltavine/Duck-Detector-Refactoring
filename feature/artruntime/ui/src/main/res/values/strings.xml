@@ -1,0 +1,35 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="artruntime_section_telemetry">VM and sandbox telemetry</string>
+    <string name="artruntime_section_signals">Runtime signals</string>
+    <string name="artruntime_section_methods">Detection methods</string>
+    <string name="artruntime_section_scan_summary">Scan summary</string>
+
+    <string name="artruntime_metric_audited_methods">Java methods</string>
+    <string name="artruntime_metric_seccomp_mode">Seccomp</string>
+    <string name="artruntime_metric_art_daemons">ART daemons</string>
+
+    <string name="artruntime_inspector_open_action">Inspect runtime threads (%1$d)</string>
+    <string name="artruntime_inspector_title">ART runtime thread census</string>
+    <string name="artruntime_inspector_summary">Enumerates /proc/self/task worker and ART daemon thread names in the current VM.</string>
+    <string name="artruntime_inspector_close">Close</string>
+    <string name="artruntime_inspector_overview">Overview</string>
+    <string name="artruntime_inspector_total_threads">Total tasks</string>
+    <string name="artruntime_inspector_empty_title">No process thread entries captured</string>
+    <string name="artruntime_inspector_empty_summary">/proc/self/task thread names were unavailable in this environment.</string>
+</resources>

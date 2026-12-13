@@ -192,6 +192,11 @@
       "reason": "The startup virtualization preload runs the same collect_snapshot probe as the runtime virtualization bridge so both snapshots come from one implementation, then reads its mount keys and each finding's typed group and early signal. Both units link into libduckdetector.so."
     },
     {
+      "unit": "preload",
+      "header": "lsposed/snapshot_builder.h",
+      "reason": "The NativeActivity entry captures the LSPosed heap once before the Java feature probes allocate their own detector keywords; the feature owns the process-local cached result and runtime fallback. Both units link into libduckdetector.so."
+    },
+    {
       "unit": "selinuxpolicy",
       "header": "preload/mnt_strings_probe.h",
       "reason": "The SELinux App Zygote preload reuses the early-preload unit's bounded historical Bionic TLS mntent sampler for NativeTest mount-ID bit8. This is the sole shared declaration; other preload headers remain private. Both object units link into libduckdetector.so."

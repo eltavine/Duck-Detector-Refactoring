@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.settings.ui.licenses
 
+import com.eltavine.duckdetector.core.designsystem.components.GlassDetailSheet
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,6 +98,13 @@ internal fun LicenseDetailsDialog(
         return
     }
     if (!show) return
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        GlassDetailSheet(stringResource(R.string.licenses_screen_title), stringResource(R.string.licenses_dialog_close), onDismiss) {
+            LicenseDialogHeader(library = library, modifier = Modifier.fillMaxWidth())
+            LicenseContent(library)
+        }
+        return
+    }
     val scrollState = rememberScrollState()
 
     Dialog(
@@ -127,18 +138,7 @@ internal fun LicenseDetailsDialog(
                     .padding(horizontal = GroupInset, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                library.description?.takeIf { it.isNotBlank() }?.let { description ->
-                    WrapSafeText(
-                        text = description,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                        style = DuckTypography.Callout,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                LibraryProjectLink(library = library)
-                library.licenses.forEach { license ->
-                    LicenseTextGroup(license = license)
-                }
+                LicenseContent(library)
             }
             DetectorHairline(
                 modifier = Modifier.alpha(if (scrollState.canScrollForward) 1f else 0f),
@@ -158,6 +158,20 @@ internal fun LicenseDetailsDialog(
             }
         }
     }
+}
+
+@Composable
+private fun LicenseContent(library: Library) {
+    library.description?.takeIf { it.isNotBlank() }?.let { description ->
+        WrapSafeText(
+            text = description,
+            modifier = Modifier.padding(horizontal = 4.dp),
+            style = DuckTypography.Callout,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    LibraryProjectLink(library = library)
+    library.licenses.forEach { license -> LicenseTextGroup(license = license) }
 }
 
 @Composable

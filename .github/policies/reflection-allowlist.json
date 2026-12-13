@@ -83,6 +83,13 @@
       "reason": "Single owner of the android.os.SystemProperties read, which is hidden from the SDK; probes compare this Java path with native and getprop reads."
     },
     {
+      "path": "feature/artruntime/data/src/main/kotlin/com/eltavine/duckdetector/features/artruntime/data/probes/ArtFrameworkMethodFlagProbe.kt",
+      "uses": [
+        "operations"
+      ],
+      "reason": "Resolves public AOSP framework lifecycle methods to check whether an ART method-hooking framework flipped Modifier.NATIVE on pure-Java bytecode methods."
+    },
+    {
       "path": "feature/bootloader/data/src/test/kotlin/com/eltavine/duckdetector/features/bootloader/data/widevine/WidevineCredentialProbeTest.kt",
       "uses": [
         "operations"

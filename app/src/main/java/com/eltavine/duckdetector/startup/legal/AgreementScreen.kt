@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.startup.legal
 
+import com.eltavine.duckdetector.core.designsystem.components.GlassPageTitle
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -192,13 +196,16 @@ fun AgreementScreen(
             }
         },
         material = {
-            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+            val isGlass = LocalDuckStyle.current == DuckStyle.Glasmio
+            val scrollBehavior = if (isGlass) null else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             ExpressiveScaffold(
                 modifier = modifier
                     .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
                 topBar = {
-                    LargeFlexibleTopAppBar(
+                    if (isGlass) {
+                        GlassPageTitle(stringResource(R.string.user_agreement))
+                    } else LargeFlexibleTopAppBar(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 DashboardTopBarBrandIcon(history)

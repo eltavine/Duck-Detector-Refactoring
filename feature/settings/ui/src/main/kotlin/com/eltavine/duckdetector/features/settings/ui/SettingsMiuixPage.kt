@@ -43,17 +43,17 @@ import io.github.xiaotong6666.uihelper.adaptive.SettingsDropdownItem
 import io.github.xiaotong6666.uihelper.adaptive.SettingsToggleItem
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
 
 /** Native MIUIX page: the navigation shell provides the collapsing top bar and bottom bar. */
 @Composable
 internal fun SettingsMiuixPage(
     uiState: SettingsUiState,
-    uiMode: UiMode,
+    uiMode: DuckStyle,
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
-    onUiModeChange: (UiMode) -> Unit,
+    onUiModeChange: (DuckStyle) -> Unit,
     onOpenLicenses: () -> Unit,
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier,
@@ -79,16 +79,14 @@ internal fun SettingsMiuixPage(
         item(key = "appearance") {
             SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
                 SettingsGroup {
+                    val styles = DuckStyle.available()
                     SettingsDropdownItem(
                         title = stringResource(R.string.settings_ui_style_title),
                         description = stringResource(R.string.settings_ui_style_description),
-                        items = listOf(
-                            stringResource(R.string.settings_style_miuix),
-                            stringResource(R.string.settings_style_material),
-                        ),
-                        selectedIndex = if (uiMode == UiMode.Miuix) 0 else 1,
+                        items = styles.map { it.label },
+                        selectedIndex = styles.indexOf(uiMode),
                         icon = Icons.Rounded.DisplaySettings,
-                        onItemSelected = { onUiModeChange(if (it == 0) UiMode.Miuix else UiMode.Material) },
+                        onItemSelected = { onUiModeChange(styles[it]) },
                     )
                 }
             }

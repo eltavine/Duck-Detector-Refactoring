@@ -58,6 +58,8 @@ data class SelinuxCheckResult(
     val avcLookup: SelinuxAvcLookupReading? = null,
     /** The status mmap ABI conformance probe's reading; set only on that oracle's result. */
     val statusAbi: SelinuxStatusAbiReading? = null,
+    /** Contexts recognized by the completed, controlled Netlink socket probe. */
+    val socketContextDetections: List<String> = emptyList(),
 )
 
 /** What a policy analysis note says about the loaded policy. */

@@ -69,7 +69,7 @@ public data class SelinuxDirtySepolicyRawSnapshot(
     val compatibility: SelinuxDirtySepolicyCompatibilityResult = SelinuxDirtySepolicyCompatibilityResult(),
 )
 
-private val RAW_CONTEXT_TARGETS = listOf(
+internal val RAW_CONTEXT_TARGETS = listOf(
     "u:r:ksu:s0", "u:object_r:ksu_file:s0", "u:r:magisk:s0",
     "u:object_r:magisk_file:s0", "u:object_r:lsposed_file:s0", "u:r:droidspacesd:s0",
     "u:r:msd_app:s0", "u:r:msd_daemon:s0", "u:object_r:xposed_data:s0",

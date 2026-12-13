@@ -17,6 +17,15 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
+import com.eltavine.duckdetector.core.designsystem.components.GlassGroup
+import com.eltavine.duckdetector.core.designsystem.components.GlassRow
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.ListItemColors
@@ -42,6 +51,18 @@ internal fun SettingsSection(
     badge: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        Column(modifier) {
+            Text(
+                text = listOfNotNull(title, badge).joinToString("  "),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+            )
+            content()
+        }
+        return
+    }
     NativeSettingsSection(
         title = title,
         modifier = modifier,
@@ -56,7 +77,7 @@ internal fun SettingsSection(
 /** Rows that read as one block while uihelper owns each skin's native container semantics. */
 @Composable
 internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    NativeSettingsGroup(content = content)
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) GlassGroup(content) else NativeSettingsGroup(content = content)
 }
 
 @Composable
@@ -71,6 +92,10 @@ internal fun SettingsItem(
     supportingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        GlassRow(headline, modifier, onClick, enabled, leadingContent, supportingContent, trailingContent)
+        return
+    }
     NativeSettingsItem(
         headline = headline,
         modifier = modifier,

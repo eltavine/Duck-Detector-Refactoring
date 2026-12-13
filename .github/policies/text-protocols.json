@@ -27,6 +27,10 @@
       "reason": "Decodes the native payload's wire format, whose flags are spelt 1 or true."
     },
     {
+      "path": "core/platform/src/main/kotlin/com/eltavine/duckdetector/core/platform/ProcStatusObservation.kt",
+      "reason": "Parses kernel-defined /proc/self/status field keys (TracerPid and Seccomp) at a platform boundary, not UI or cross-detector display text."
+    },
+    {
       "path": "core/ui/src/main/kotlin/com/eltavine/duckdetector/core/ui/presentation/DetectorCopy.kt",
       "reason": "Preserves machine-facing diagnostic markers verbatim before localization; these evidence-boundary markers must not be translated."
     },

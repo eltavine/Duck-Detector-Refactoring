@@ -87,5 +87,5 @@ internal fun LSPosedClassLoaderSection(
 private fun metricLabel(kind: LSPosedClassLoaderMetricKind): String = when (kind) {
     LSPosedClassLoaderMetricKind.ART_CLASSLINKER -> stringResource(R.string.lsposed_metric_art_classlinker)
     LSPosedClassLoaderMetricKind.JVM_REACHABLE -> stringResource(R.string.lsposed_metric_jvm_reachable)
-    LSPosedClassLoaderMetricKind.DETACHED_IN_ART -> stringResource(R.string.lsposed_metric_detached_art)
+    LSPosedClassLoaderMetricKind.CENSUS_GAP -> stringResource(R.string.lsposed_metric_census_gap)
 }

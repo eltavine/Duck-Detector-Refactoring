@@ -35,7 +35,7 @@ data class LSPosedDiscoveredClassLoader(
 data class LSPosedClassLoaderCensus(
     val jvmReachableCount: Int = 0,
     val artRegisteredCount: Int = 0,
-    val detachedArtCount: Int = 0,
+    val censusGapCount: Int = 0,
     val artAvailable: Boolean = false,
     val entries: List<LSPosedDiscoveredClassLoader> = emptyList(),
 )

@@ -80,7 +80,7 @@ data class LSPosedImpactItemModel(
 enum class LSPosedClassLoaderMetricKind(val label: String) {
     ART_CLASSLINKER("ART ClassLinker"),
     JVM_REACHABLE("JVM reachable"),
-    DETACHED_IN_ART("Detached in ART"),
+    CENSUS_GAP("ART/JVM count gap"),
 }
 
 data class LSPosedClassLoaderMetricModel(
@@ -101,7 +101,7 @@ data class LSPosedClassLoaderOverviewModel(
     val visible: Boolean,
     val artRegisteredCount: Int,
     val jvmReachableCount: Int,
-    val detachedArtCount: Int,
+    val censusGapCount: Int,
     val showScopeVerificationHint: Boolean,
     val metrics: List<LSPosedClassLoaderMetricModel>,
     val loaderRows: List<LSPosedClassLoaderInspectorRowModel> = emptyList(),

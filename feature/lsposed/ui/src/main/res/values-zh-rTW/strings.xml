@@ -27,14 +27,14 @@ limitations under the License.
 
     <string name="lsposed_metric_art_classlinker">ART ClassLinker</string>
     <string name="lsposed_metric_jvm_reachable">JVM 可達</string>
-    <string name="lsposed_metric_detached_art">ART 游離載入器</string>
+    <string name="lsposed_metric_census_gap">ART/JVM 數量差</string>
 
     <string name="lsposed_scope_hint_label">作用域驗證建議</string>
     <string name="lsposed_scope_hint_body">測試時建議於 LSPosed 模組作用域中勾選 Duck Detector，以觸發行程內 ART ClassLinker、Bridge 與原生 Hook 探針。</string>
 
     <string name="lsposed_census_open_action">檢視 ClassLoader 清冊 (%1$d)</string>
     <string name="lsposed_census_title">ClassLoader 清冊</string>
-    <string name="lsposed_census_summary">比對 ART ClassLinker 內部註冊表與 JVM 執行緒 / 應用層可達之 ClassLoader 鏈。</string>
+    <string name="lsposed_census_summary">比對 ART ClassLinker 內部註冊表與 JVM 執行緒 / 應用層可達之 ClassLoader 鏈。 ClassLoader 數量差不代表已確認隱藏的載入器。</string>
     <string name="lsposed_census_close">關閉</string>
     <string name="lsposed_census_overview">概覽</string>
     <string name="lsposed_census_empty_title">未列舉到 JVM ClassLoader</string>

@@ -53,8 +53,9 @@ import com.eltavine.duckdetector.features.settings.ui.components.SettingsSwitchI
 import com.eltavine.duckdetector.features.settings.ui.components.UiStyleSettingItem
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsSegmentedGroup
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.components.GlassStylePicker
 
 @Composable
 fun SettingsScreen(
@@ -62,13 +63,13 @@ fun SettingsScreen(
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
-    onUiModeChange: (UiMode) -> Unit,
+    onUiModeChange: (DuckStyle) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier = Modifier,
 ) {
-    val uiMode = LocalUiMode.current
+    val uiMode = LocalDuckStyle.current
     AdaptiveContent(
         miuix = {
             SettingsMiuixPage(
@@ -102,16 +103,17 @@ fun SettingsScreen(
 @Composable
 private fun SettingsPage(
     uiState: SettingsUiState,
-    uiMode: UiMode,
+    uiMode: DuckStyle,
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
-    onUiModeChange: (UiMode) -> Unit,
+    onUiModeChange: (DuckStyle) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
 ) {
     val materialOverscrollEffect = rememberOverscrollEffect()
+    val glass = uiMode == DuckStyle.Glasmio
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -121,8 +123,9 @@ private fun SettingsPage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(scaffoldPadding)
+                .then(if (glass) Modifier else Modifier.padding(scaffoldPadding))
                 .verticalScroll(rememberScrollState(), overscrollEffect = materialOverscrollEffect)
+                .then(if (glass) Modifier.padding(scaffoldPadding) else Modifier)
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -133,19 +136,16 @@ private fun SettingsPage(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
-                    val styleItems = listOf(
-                        stringResource(R.string.settings_style_miuix),
-                        stringResource(R.string.settings_style_material),
-                    )
+                    val styles = DuckStyle.available()
                     SettingsGroup {
-                        UiStyleSettingItem(
+                        if (glass) {
+                            GlassStylePicker(onUiModeChange, Modifier.padding(12.dp))
+                        } else UiStyleSettingItem(
                             title = stringResource(R.string.settings_ui_style_title),
                             description = stringResource(R.string.settings_ui_style_description),
-                            items = styleItems,
-                            selectedIndex = if (uiMode == UiMode.Miuix) 0 else 1,
-                            onItemSelected = { index ->
-                                onUiModeChange(if (index == 0) UiMode.Miuix else UiMode.Material)
-                            },
+                            items = styles.map { it.label },
+                            selectedIndex = styles.indexOf(uiMode),
+                            onItemSelected = { onUiModeChange(styles[it]) },
                         )
                     }
                 }
@@ -153,7 +153,12 @@ private fun SettingsPage(
                 if (consentToggles.isNotEmpty()) {
                     val managePermissions = consentToggles.firstNotNullOfOrNull { it.onManagePermissions }
                     SettingsSection(title = stringResource(R.string.settings_section_detection)) {
-                        NativeSettingsSegmentedGroup {
+                        if (glass) {
+                            SettingsGroup {
+                                consentToggles.forEach { ConsentSettingItem(it) }
+                                managePermissions?.let { ConsentPermissionButton(onClick = it) }
+                            }
+                        } else NativeSettingsSegmentedGroup {
                             consentToggles.forEach { toggle ->
                                 item(key = toggle.setting.title) {
                                     ConsentSettingItem(toggle = toggle)

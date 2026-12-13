@@ -12,6 +12,7 @@ class ZygiskAtexitCoverageTest {
         heuristicHitCount = 0, tracerPid = 0, signals = emptyList(),
         methods = emptyList(), references = emptyList(),
         atexitTable = ZygiskAtexitObservation(state = state),
+        pthreadKeyTable = ZygiskPthreadKeyObservation(state = ZygiskPthreadKeyState.COLLECTED),
     )
 
     @Test fun onlyEvaluatedTableAllowsAnAllClear() {
@@ -33,6 +34,7 @@ class ZygiskAtexitCoverageTest {
         listOf(ZygiskAtexitState.COLLECTED, ZygiskAtexitState.PARTIAL).forEach { state ->
             listOf(
                 ZygiskAtexitObservation(state = state, entries = 10, anonymousCallbacks = 1),
+                ZygiskAtexitObservation(state = state, entries = 10, unmappedCallbacks = 1),
                 ZygiskAtexitObservation(state = state, entries = 10, extractedEntries = 3, metadataDrift = true),
             ).forEach { table ->
                 val observed = report(state).copy(atexitTable = table)

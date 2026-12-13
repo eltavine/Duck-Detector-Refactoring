@@ -178,7 +178,11 @@ public class SelinuxContextValidityPreload {
                 trace("selinux: xxksu SELinuxFS access ignored fourth field")
                 withFdReuse.copy(xxksuAccessTailRaw = SelinuxRawAccess.probeXxksuAccessTail())
             } else withFdReuse
-            SelinuxContextValidityPayloadCodec.encode(withAccessTail)
+            trace("selinux: controlled Netlink socket context recognition")
+            val withSocketContext = withAccessTail.copy(
+                socketContextRaw = SelinuxSocketContextProbe().collect(),
+            )
+            SelinuxContextValidityPayloadCodec.encode(withSocketContext)
         } catch (throwable: Throwable) {
             fallbackPayload(
                 throwable.message ?: "SELinux app zygote preload failed.",

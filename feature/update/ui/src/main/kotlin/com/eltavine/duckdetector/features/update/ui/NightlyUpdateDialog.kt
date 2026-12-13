@@ -22,6 +22,13 @@ import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Source
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontFamily
+import com.eltavine.duckdetector.core.designsystem.components.GlassAction
+import com.eltavine.duckdetector.core.designsystem.components.GlassDetailSheet
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.features.update.domain.AvailableNightlyUpdate
@@ -52,15 +59,13 @@ fun NightlyUpdateDialog(
         downloadState is UpdateDownloadState.Failed -> stringResource(R.string.update_download_retry)
         else -> stringResource(R.string.update_download)
     }
-    UpdatePromptDialog(
-        show = show,
-        title = stringResource(R.string.update_dialog_title),
-        summary = stringResource(
+    val title = stringResource(R.string.update_dialog_title)
+    val summary = stringResource(
             R.string.update_version_change,
             currentVersionName,
             update.manifest.versionName,
-        ),
-        metadata = listOf(
+        )
+    val metadata = listOf(
             UpdatePromptMetadata(
                 label = stringResource(R.string.update_branch_hash_label),
                 value = "${update.manifest.branch} · ${update.manifest.commit.sha.take(8)}",
@@ -77,19 +82,48 @@ fun NightlyUpdateDialog(
                 value = formatUpdateTime(update.manifest.builtAtUtc),
                 icon = Icons.Rounded.Schedule,
             ),
-        ),
-        changesTitle = stringResource(R.string.update_changelog_title),
-        changes = update.changelog.map { commit ->
+        )
+    val changesTitle = stringResource(R.string.update_changelog_title)
+    val changes = update.changelog.map { commit ->
             UpdatePromptChange(
                 title = commit.subject,
                 reference = commit.sha.take(8),
             )
-        },
-        moreChangesLabel = when (val count = update.remainingCommitCount) {
+        }
+    val moreChangesLabel = when (val count = update.remainingCommitCount) {
             null -> stringResource(R.string.update_remaining_commits_unknown)
             in 1..Int.MAX_VALUE -> pluralStringResource(R.plurals.update_remaining_commits, count, count)
             else -> null
-        },
+        }
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        if (show) GlassDetailSheet(
+            title = title,
+            closeLabel = stringResource(R.string.update_later),
+            onDismiss = onDismiss,
+            actions = {
+                GlassAction(confirmLabel, onConfirm, enabled = downloading == null)
+                GlassAction(stringResource(R.string.update_view_changes), onViewChanges, primary = false)
+            },
+        ) {
+            Text(summary, style = MaterialTheme.typography.titleLarge)
+            metadata.forEach { item ->
+                Text(item.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(item.value, fontFamily = if (item.monospace) FontFamily.Monospace else null)
+            }
+            Text(changesTitle, style = MaterialTheme.typography.titleMedium)
+            changes.forEach { change -> Text(listOfNotNull(change.reference, change.title).joinToString("  ")) }
+            moreChangesLabel?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+        return
+    }
+    UpdatePromptDialog(
+        show = show,
+        title = title,
+        summary = summary,
+        metadata = metadata,
+        changesTitle = changesTitle,
+        changes = changes,
+        moreChangesLabel = moreChangesLabel,
         viewAllLabel = stringResource(R.string.update_view_changes),
         onViewAll = onViewChanges,
         dismissLabel = stringResource(R.string.update_later),

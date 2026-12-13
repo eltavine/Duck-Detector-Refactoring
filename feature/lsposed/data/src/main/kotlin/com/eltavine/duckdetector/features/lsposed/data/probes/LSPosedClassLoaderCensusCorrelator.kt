@@ -36,11 +36,12 @@ internal data class LSPosedClassLoaderCorrelation(
  * Isolated Xposed/LSPosed module loaders and `LSPosedBridge` loaders are registered in ART's
  * `ClassLinker` without being attached to the target app's `PathClassLoader` or thread
  * `contextClassLoader` chains, creating a positive gap between ART-registered and JVM-reachable
- * loaders.
+ * loaders. These registries enumerate different sets, so a count gap does
+ * not establish the number or identities of hidden ClassLoaders.
  */
 internal object LSPosedClassLoaderCensusCorrelator {
 
-    private const val DETACHED_REVIEW_THRESHOLD = 4
+    private const val GAP_REVIEW_THRESHOLD = 4
 
     fun correlate(
         probeResult: LSPosedClassLoaderProbeResult,
@@ -48,7 +49,7 @@ internal object LSPosedClassLoaderCensusCorrelator {
     ): LSPosedClassLoaderCorrelation {
         val artAvailable = nativeSnapshot.available && nativeSnapshot.artClassLoaderAvailable
         val artCount = if (artAvailable) nativeSnapshot.artClassLoaderCount else 0
-        val detached = if (artAvailable && probeResult.jvmReachableCount > 0) {
+        val countGap = if (artAvailable && probeResult.jvmReachableCount > 0) {
             (artCount - probeResult.jvmReachableCount).coerceAtLeast(0)
         } else {
             0
@@ -57,18 +58,18 @@ internal object LSPosedClassLoaderCensusCorrelator {
         val census = LSPosedClassLoaderCensus(
             jvmReachableCount = probeResult.jvmReachableCount,
             artRegisteredCount = artCount,
-            detachedArtCount = detached,
+            censusGapCount = countGap,
             artAvailable = artAvailable,
             entries = probeResult.discoveredLoaders,
         )
 
         val extraSignals = if (artAvailable &&
-            detached >= DETACHED_REVIEW_THRESHOLD
+            countGap >= GAP_REVIEW_THRESHOLD
         ) {
             val hasSuspiciousLoaderToken = probeResult.signals.any {
                 it.severity == LSPosedSignalSeverity.DANGER
             }
-            // Off-chain plugin DEX caches can legitimately retain detached ClassLoaders on clean
+            // Off-chain plugin DEX caches can legitimately retain registered ClassLoaders on clean
             // hosts; escalate to DANGER only when corroborated by a suspicious loader token.
             val severity = if (hasSuspiciousLoaderToken) {
                 LSPosedSignalSeverity.DANGER
@@ -77,13 +78,13 @@ internal object LSPosedClassLoaderCensusCorrelator {
             }
             listOf(
                 LSPosedSignal(
-                    id = "art_detached_classloaders",
+                    id = "art_classloader_count_gap",
                     probe = LSPosedProbe.ART_CLASSLOADER,
-                    label = "Detached ART ClassLoaders",
-                    value = "$detached hidden",
+                    label = "ART/JVM ClassLoader count gap",
+                    value = "$countGap difference",
                     group = LSPosedSignalGroup.NATIVE,
                     severity = severity,
-                    detail = "ART ClassLinker registered $artCount ClassLoaders, while JVM thread/app chains reached ${probeResult.jvmReachableCount} ($detached detached).",
+                    detail = "ART ClassLinker registered $artCount ClassLoaders, while JVM thread/app chains reached ${probeResult.jvmReachableCount} ($countGap count difference; no loader identities inferred).",
                     detailMonospace = true,
                 ),
             )

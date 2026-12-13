@@ -87,7 +87,7 @@ class LSPosedClassLoaderProbeTest {
 
         assertEquals(2, correlation.census.jvmReachableCount)
         assertEquals(7, correlation.census.artRegisteredCount)
-        assertEquals(5, correlation.census.detachedArtCount)
+        assertEquals(5, correlation.census.censusGapCount)
         assertEquals(1, correlation.extraSignals.size)
         assertEquals(LSPosedSignalSeverity.WARNING, correlation.extraSignals.single().severity)
     }
@@ -103,14 +103,14 @@ class LSPosedClassLoaderProbeTest {
         )
 
         val uncorroborated = LSPosedClassLoaderCensusCorrelator.correlate(cleanResult, snapshot)
-        assertEquals(10, uncorroborated.census.detachedArtCount)
+        assertEquals(10, uncorroborated.census.censusGapCount)
         assertEquals(LSPosedSignalSeverity.WARNING, uncorroborated.extraSignals.single().severity)
 
         val suspiciousResult = probe.evaluate(
             startingLoaders = listOf(LsposedRuntimeClassLoader(parent = NeutralLoader(null))),
         )
         val corroborated = LSPosedClassLoaderCensusCorrelator.correlate(suspiciousResult, snapshot)
-        assertEquals(10, corroborated.census.detachedArtCount)
+        assertEquals(10, corroborated.census.censusGapCount)
         assertEquals(LSPosedSignalSeverity.DANGER, corroborated.extraSignals.single().severity)
     }
 }

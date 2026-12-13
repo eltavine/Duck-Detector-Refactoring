@@ -19,7 +19,7 @@ class AtexitEvidenceTest(unittest.TestCase):
             subprocess.run([
                 shutil.which("c++"), "-std=c++17", "-Wall", "-Wextra", "-Werror",
                 "-fsanitize=undefined", "-fno-sanitize-recover=undefined", "-I", str(cpp),
-                str(cpp / "zygisk/probes/atexit/self_memory.cpp"),
+                str(cpp / "zygisk/common/self_memory.cpp"),
                 str(OWNER / "src/test/native/atexit_self_memory_test.cpp"), "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True)

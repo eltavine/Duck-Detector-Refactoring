@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.startup.legal
 
+import com.eltavine.duckdetector.core.designsystem.components.GlassAction
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -241,6 +245,15 @@ private fun AgreeButton(
     buttonScale: Float,
     onAgree: () -> Unit,
 ) {
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        GlassAction(
+            label = stringResource(if (canProceed) R.string.i_agree_continue else R.string.complete_all_conditions),
+            onClick = { if (canProceed) onAgree() },
+            enabled = canProceed,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        return
+    }
     AdaptiveContent(
         miuix = {
             MiuixButton(

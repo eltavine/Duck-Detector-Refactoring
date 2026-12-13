@@ -39,11 +39,11 @@ import io.github.xiaotong6666.uihelper.mode.AdaptiveTheme
 import io.github.xiaotong6666.uihelper.mode.materialCompatibilityColorSchemeFromMiuix
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
-/** Distinct native MIUIX and dynamic Material Expressive skins over the same UI state. */
+/** Keep the same content subtree while switching styles so scans are not recreated. */
 @Composable
 public fun DuckDetectorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    uiMode: UiMode = UiMode.Miuix,
+    uiMode: DuckStyle = DuckStyle.resolve(null),
     content: @Composable () -> Unit,
 ) {
     val baseScheme = if (darkTheme) DarkMonochromeScheme else LightMonochromeScheme
@@ -60,7 +60,8 @@ public fun DuckDetectorTheme(
         }
     }
 
-    val appMaterialScheme = if (uiMode == UiMode.Material) {
+    val style = DuckStyle.resolve(uiMode.value)
+    val appMaterialScheme = if (style == DuckStyle.Material) {
         val seed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (darkTheme) {
                 dynamicDarkColorScheme(context).primary
@@ -77,29 +78,38 @@ public fun DuckDetectorTheme(
             specVersion = ColorSpec.SpecVersion.SPEC_2025,
         )
     } else null
-    AdaptiveTheme(uiMode = uiMode, darkTheme = darkTheme, materialColorScheme = appMaterialScheme) {
-        // Keep MIUIX's own colors. Material uses the M3E dynamic-color pipeline
-        // when available and uses the existing palette as the Android 10-11 fallback.
-        val colorScheme = if (uiMode == UiMode.Miuix) {
-            materialCompatibilityColorSchemeFromMiuix(baseScheme)
-        } else requireNotNull(appMaterialScheme)
-        val palette = remember(colorScheme, darkTheme, uiMode) {
-            if (uiMode == UiMode.Miuix) duckPalette(colorScheme, darkTheme)
-            else expressiveDuckPalette(colorScheme, darkTheme)
+    val compatibilityMode = if (style == DuckStyle.Miuix) UiMode.Miuix else UiMode.Material
+    AdaptiveTheme(uiMode = compatibilityMode, darkTheme = darkTheme, materialColorScheme = appMaterialScheme) {
+        val colorScheme = when (style) {
+            DuckStyle.Glasmio -> remember(darkTheme) { glassScheme(darkTheme) }
+            DuckStyle.Miuix -> materialCompatibilityColorSchemeFromMiuix(baseScheme)
+            DuckStyle.Material -> requireNotNull(appMaterialScheme)
+        }
+        val palette = remember(colorScheme, darkTheme, style) {
+            when (style) {
+                DuckStyle.Glasmio -> glassPalette(colorScheme, darkTheme)
+                DuckStyle.Miuix -> duckPalette(colorScheme, darkTheme)
+                DuckStyle.Material -> expressiveDuckPalette(colorScheme, darkTheme)
+            }
         }
 
-        // A single stable theme subtree is essential: switching between two separate theme
-        // branches disposes DuckDetectorApp and can restart scans / reset the selected tab.
-        // MIUIX owns its native components, colors and Folme motion; this Material layer is
-        // only for the remaining Compose Material components and cross-skin fallbacks.
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            typography = if (uiMode == UiMode.Material) ExpressiveTypography else Typography,
-            shapes = if (uiMode == UiMode.Material) ExpressiveShapes else Shapes,
-            motionScheme = if (uiMode == UiMode.Material) MotionScheme.expressive() else MotionScheme.standard(),
+            typography = when (style) {
+                DuckStyle.Glasmio -> remember { glassTypography() }
+                DuckStyle.Material -> ExpressiveTypography
+                DuckStyle.Miuix -> Typography
+            },
+            shapes = when (style) {
+                DuckStyle.Glasmio -> remember { glassShapes() }
+                DuckStyle.Material -> ExpressiveShapes
+                DuckStyle.Miuix -> Shapes
+            },
+            motionScheme = if (style == DuckStyle.Material) MotionScheme.expressive() else MotionScheme.standard(),
         ) {
             AdaptiveInteractionRuntime {
                 CompositionLocalProvider(
+                    LocalDuckStyle provides style,
                     LocalDuckPalette provides palette,
                     content = content,
                 )

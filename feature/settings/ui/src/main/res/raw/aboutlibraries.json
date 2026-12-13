@@ -2501,6 +2501,62 @@
       "funding": []
     },
     {
+      "uniqueId": "io.github.kyant0:capsule",
+      "name": "Capsule",
+      "artifactVersion": "2.1.3",
+      "website": "https://github.com/Kyant0/Capsule",
+      "developers": [{"name": "Kyant"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
+      "uniqueId": "io.github.kyant0:shapes-android",
+      "name": "Shapes",
+      "artifactVersion": "1.2.1",
+      "website": "https://github.com/Kyant0/Shapes",
+      "developers": [{"name": "Kyant"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
+      "uniqueId": "io.github.neoruaa.glasmio:glasmio-core",
+      "name": "Glasmio Core",
+      "artifactVersion": "0.1.6",
+      "website": "https://github.com/NEORUAA/Glasmio",
+      "developers": [{"name": "NEORUAA"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
+      "uniqueId": "io.github.neoruaa.glasmio:glasmio-glass",
+      "name": "Glasmio Glass",
+      "artifactVersion": "0.1.6",
+      "website": "https://github.com/NEORUAA/Glasmio",
+      "developers": [{"name": "NEORUAA"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
+      "uniqueId": "io.github.neoruaa.glasmio:glasmio-icons",
+      "name": "Glasmio Icons",
+      "artifactVersion": "0.1.6",
+      "website": "https://github.com/NEORUAA/Glasmio",
+      "developers": [{"name": "NEORUAA"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
+      "uniqueId": "io.github.neoruaa.glasmio:glasmio-ui",
+      "name": "Glasmio UI",
+      "artifactVersion": "0.1.6",
+      "website": "https://github.com/NEORUAA/Glasmio",
+      "developers": [{"name": "NEORUAA"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
+      "uniqueId": "io.github.nevodev:sfcompose",
+      "name": "SFCompose",
+      "artifactVersion": "0.1.2",
+      "website": "https://github.com/Nevodev/SFCompose",
+      "developers": [{"name": "Bill Heitbrink"}],
+      "licenses": ["Apache-2.0"]
+    },
+    {
       "uniqueId": "io.github.xiaotong6666:uihelper",
       "artifactVersion": "67",
       "name": "uihelper",
@@ -3642,6 +3698,14 @@
         "Apache-2.0"
       ],
       "funding": []
+    },
+    {
+      "uniqueId": "sh.calvin.reorderable:reorderable-android",
+      "name": "Reorderable",
+      "artifactVersion": "3.1.0",
+      "website": "https://github.com/Calvin-LL/Reorderable",
+      "developers": [{"name": "Calvin Liang"}],
+      "licenses": ["Apache-2.0"]
     },
     {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-blur-android",

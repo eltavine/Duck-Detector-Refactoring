@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.ui.shell
 
+import com.eltavine.duckdetector.core.designsystem.components.GlassAction
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -134,6 +138,12 @@ internal fun PolicyActions(
     }
 
     val actions = listOfNotNull(primary, secondary)
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        actions.forEach { action ->
+            GlassAction(action.label, action.onClick, Modifier.fillMaxWidth(), primary = action == primary)
+        }
+        return
+    }
     if (actions.size == 1) {
         val action = actions.single()
         Button(

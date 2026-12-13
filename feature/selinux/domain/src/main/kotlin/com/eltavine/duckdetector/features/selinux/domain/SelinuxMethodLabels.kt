@@ -25,6 +25,7 @@ enum class SelinuxOracle(val label: String) {
     XXKSU_ACCESS_TAIL("xxksu SELinuxFS ignored access tail"),
     XXKSU_CONTEXT_NUL("xxksu SELinuxFS ignored context NUL tail"),
     KSU_PROC_ATTR_TIMING("ksu_types timing with invalid types (setprocattr)"),
+    SOCKET_CONTEXT("App Zygote Netlink socket context recognition"),
     PROC_ATTR_CURRENT_WRITE("app_zygote attr/current write"),
     POLICYLOAD_SEQNO("App-zygote seqno oracle"),
     DIRTY_SEPOLICY_RAW("DirtySepolicy raw access protocol"),

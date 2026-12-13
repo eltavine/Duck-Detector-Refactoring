@@ -34,7 +34,7 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
             visible = false,
             artRegisteredCount = 0,
             jvmReachableCount = 0,
-            detachedArtCount = 0,
+            censusGapCount = 0,
             showScopeVerificationHint = false,
             metrics = emptyList(),
         )
@@ -78,17 +78,17 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
         },
     )
 
-    val detachedMetric = LSPosedClassLoaderMetricModel(
-        kind = LSPosedClassLoaderMetricKind.DETACHED_IN_ART,
+    val gapMetric = LSPosedClassLoaderMetricModel(
+        kind = LSPosedClassLoaderMetricKind.CENSUS_GAP,
         value = if (artAvailable && census.jvmReachableCount > 0) {
-            census.detachedArtCount.toString()
+            census.censusGapCount.toString()
         } else {
             "N/A"
         },
         status = when {
             !artAvailable || census.jvmReachableCount == 0 -> DetectorStatus.info(InfoKind.SUPPORT)
             hasArtDanger -> DetectorStatus.danger()
-            census.detachedArtCount >= 4 -> DetectorStatus.warning()
+            census.censusGapCount >= 4 -> DetectorStatus.warning()
             else -> DetectorStatus.allClear()
         },
     )
@@ -96,8 +96,7 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
     val inProcessHookObserved = report.classHitCount > 0 ||
         report.classLoaderHitCount > 0 ||
         report.bridgeFieldHitCount > 0 ||
-        report.stackHitCount > 0 ||
-        report.nativeArtClassLoaderHitCount > 0
+        report.stackHitCount > 0
 
     val loaderRows = census.entries.map { entry ->
         LSPosedClassLoaderInspectorRowModel(
@@ -111,9 +110,9 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
         visible = artAvailable || census.jvmReachableCount > 0,
         artRegisteredCount = artCount,
         jvmReachableCount = census.jvmReachableCount,
-        detachedArtCount = census.detachedArtCount,
+        censusGapCount = census.censusGapCount,
         showScopeVerificationHint = !inProcessHookObserved,
-        metrics = listOf(artMetric, jvmMetric, detachedMetric),
+        metrics = listOf(artMetric, jvmMetric, gapMetric),
         loaderRows = loaderRows,
     )
 }

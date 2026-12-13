@@ -120,16 +120,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
             )
         )
     }
-    // ATTEST_KEY 路径在 security_level.rs 里没有后处理调用点，所以这两类都是强本地证据：
-    // RootOfTrust 在两条分支间分叉，或 RKP 路径的单侧延迟显著超过本机噪声
-    // The ATTEST_KEY path has no post-processing call site in security_level.rs, so both of these are strong
-    // local evidence: RootOfTrust forking between the arms, or one-sided RKP-path latency well above this
-    // device's own noise.
+    // RootOfTrust divergence is independent of RKP provisioning latency, which is diagnostic only.
     if (
         artifacts.postProcessing.anomalyKind ==
-            Keystore2PostProcessingAnomalyKind.ROOT_OF_TRUST_DIVERGENCE ||
-        artifacts.postProcessing.anomalyKind ==
-            Keystore2PostProcessingAnomalyKind.TIMING_DETECTED
+            Keystore2PostProcessingAnomalyKind.ROOT_OF_TRUST_DIVERGENCE
     ) {
         add(
             fact(

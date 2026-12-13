@@ -30,9 +30,11 @@ namespace duckdetector::zygisk::atexit {
         bool bounded = false;
         bool dense_clearing = false;
         bool metadata_drift = false;
+        size_t boundary = 0;
         size_t null_entries = 0;
         size_t anchored_gaps = 0;
         size_t anonymous_callbacks = 0;
+        size_t unmapped_callbacks = 0;
         size_t unresolved_callbacks = 0;
         std::vector<Trace> traces;
     };
@@ -42,5 +44,12 @@ namespace duckdetector::zygisk::atexit {
     Table read_table(const std::vector<MapEntry> &maps);
     Evidence interpret_table(const std::vector<Entry> &entries, const std::vector<MapEntry> &maps);
     bool apply_metadata_drift(const Table &table, const std::vector<MapEntry> &stable_maps, Evidence &evidence);
+    void apply_unmapped_callbacks(
+            const Table &table,
+            const std::vector<MapEntry> &before_maps,
+            const std::vector<MapEntry> &after_maps,
+            const std::vector<MapEntry> &stable_maps,
+            Evidence &evidence
+    );
 
 }  // namespace duckdetector::zygisk::atexit

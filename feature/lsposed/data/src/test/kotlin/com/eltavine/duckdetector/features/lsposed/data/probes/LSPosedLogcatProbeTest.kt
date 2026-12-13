@@ -26,6 +26,26 @@ import org.junit.Test
 class LSPosedLogcatProbeTest {
 
     @Test
+    fun `zygisk tag prefix retains original danger severity`() {
+        val probe = LSPosedLogcatProbe()
+        val result = probe.evaluate(
+            mapOf(
+                "overview" to LSPosedLogcatCommandOutput(
+                    output = "V/zygisk-core64(25792): modules unloaded: 4/4",
+                ),
+                "tag:LSPosed" to LSPosedLogcatCommandOutput(),
+                "process" to LSPosedLogcatCommandOutput(),
+            ),
+        )
+        assertTrue(result.available)
+        assertEquals(1, result.hitCount)
+        assertEquals(1, result.dangerHitCount)
+        assertEquals(0, result.warningHitCount)
+        assertEquals(LSPosedSignalSeverity.DANGER, result.signals.single().severity)
+        assertEquals("logcat_prefix_zygisk_zygisk_core64", result.signals.single().id)
+    }
+
+    @Test
     fun `explicit tags and daemon process report danger`() {
         val probe = LSPosedLogcatProbe()
         val result = probe.evaluate(

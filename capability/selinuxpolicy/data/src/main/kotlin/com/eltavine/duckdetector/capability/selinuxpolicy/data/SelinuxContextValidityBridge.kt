@@ -144,6 +144,7 @@ public open class SelinuxContextValidityBridge(
                 copy(ksuProcAttrTimingBatchDifferencesNs = value.asTimingBatches())
             "XXKSU_FD_REUSE_RAW" -> copy(xxksuFdReuseRaw = value.decodeValue())
             "XXKSU_ACCESS_TAIL_RAW" -> copy(xxksuAccessTailRaw = value.decodeValue())
+            "SOCKET_CONTEXT_RAW" -> copy(socketContextRaw = value.decodeValue())
             "QUERY_METHOD" -> copy(queryMethod = value.decodeValue())
             "KSU_DOMAIN_VALID" -> copy(ksuDomainValid = value.asNullableBool())
             "KSU_FILE_VALID" -> copy(ksuFileValid = value.asNullableBool())

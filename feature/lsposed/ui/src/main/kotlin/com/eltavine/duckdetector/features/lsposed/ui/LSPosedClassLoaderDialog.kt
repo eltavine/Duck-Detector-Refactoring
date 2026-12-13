@@ -52,7 +52,7 @@ internal fun LSPosedClassLoaderDialog(
     val overviewTitle = stringResource(R.string.lsposed_census_overview)
     val artCountLabel = stringResource(R.string.lsposed_metric_art_classlinker)
     val jvmCountLabel = stringResource(R.string.lsposed_metric_jvm_reachable)
-    val detachedCountLabel = stringResource(R.string.lsposed_metric_detached_art)
+    val gapCountLabel = stringResource(R.string.lsposed_metric_census_gap)
     val emptyTitle = stringResource(R.string.lsposed_census_empty_title)
     val emptySummary = stringResource(R.string.lsposed_census_empty_summary)
 
@@ -79,7 +79,7 @@ internal fun LSPosedClassLoaderDialog(
                     metrics = listOf(
                         DetailMetric(value = overview.artRegisteredCount.toString(), label = artCountLabel),
                         DetailMetric(value = overview.jvmReachableCount.toString(), label = jvmCountLabel),
-                        DetailMetric(value = overview.detachedArtCount.toString(), label = detachedCountLabel),
+                        DetailMetric(value = overview.censusGapCount.toString(), label = gapCountLabel),
                     ),
                     modifier = Modifier
                         .fillMaxWidth()

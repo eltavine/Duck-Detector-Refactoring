@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.eltavine.duckdetector.ui
 
 import android.widget.Toast
@@ -106,21 +105,23 @@ import com.eltavine.duckdetector.notifications.ScanProgressNotifier
 import com.eltavine.duckdetector.ui.scan.DetectorScanViewModel
 import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
 import com.eltavine.duckdetector.ui.shell.AppDestination
-import io.github.xiaotong6666.uihelper.chrome.AdaptiveNavigationShell
+import com.eltavine.duckdetector.core.designsystem.components.DuckNavigationShell
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import androidx.activity.compose.BackHandler
 import io.github.xiaotong6666.uihelper.chrome.NavigationShellItem
 import io.github.xiaotong6666.uihelper.chrome.NavigationShellPagerGesturePolicy
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import kotlinx.coroutines.launch
 import io.github.xiaotong6666.uihelper.dialog.rememberRetainedDialogPayload
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
 
 @Composable
 internal fun AppReadyShell(
     history: ScanHistoryJournal,
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
-    onUiModeChange: (UiMode) -> Unit,
+    onUiModeChange: (DuckStyle) -> Unit,
     consentDecisions: Map<ConsentId, ConsentDecision>,
     notificationPermissionState: com.eltavine.duckdetector.notifications.ScanNotificationPermissionState,
 ) {
@@ -247,8 +248,7 @@ internal fun AppReadyShell(
         )
     }
 
-    // Keep one MIUIX navigation stack for both skins. The tab pager remains within Main,
-    // and cannot intercept the predictive-back gesture of the Licenses route on top of it.
+    // Keep tab handling inside Main so it cannot intercept back on the Licenses route.
     val navigator = rememberDuckRoutes()
     val openLicenses: () -> Unit = {
         navigator.pushUnique(DuckRoute.Licenses)
@@ -262,9 +262,10 @@ internal fun AppReadyShell(
             backStack = navigator.backStack,
             onBack = backFromLicenses,
             main = {
-                // One route owner and one tab pager for both skins. Page state, title and
-                // bottom-bar selection track the physically visible page during a gesture.
-                AdaptiveNavigationShell(
+                BackHandler(LocalDuckStyle.current == DuckStyle.Glasmio && destination == AppDestination.SETTINGS) {
+                    onSelectDestination(AppDestination.MAIN)
+                }
+                DuckNavigationShell(
                     items = listOf(
                         NavigationShellItem(
                             title = stringResource(R.string.navigation_home),
@@ -295,7 +296,7 @@ internal fun AppReadyShell(
                     onSelectedIndexChange = { index ->
                         onSelectDestination(if (index == 0) AppDestination.MAIN else AppDestination.SETTINGS)
                     },
-                ) { page, padding, _, pageModifier ->
+                ) { page, padding, pageModifier ->
                     when (page) {
                         0 -> DashboardScreen(
                             uiState = dashboardState,
@@ -387,7 +388,6 @@ internal fun AppReadyShell(
                 },
             )
         }
-
         if (offerGitHubAcceleration) {
             GitHubAccelerationDialog(
                 onEnable = { scope.launch { accelerationStore.setEnabled(true) } },

@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveDetailValueRow
@@ -41,6 +43,7 @@ public fun DetectorDetailRowBlock(
     verticalPadding: Dp = 8.dp,
 ) {
     val appearance = rememberStatusAppearance(status)
+    val glass = LocalDuckStyle.current == DuckStyle.Glasmio
     AdaptiveDetailValueRow(
         label = localizeDetectorCopy(label),
         value = localizeDetectorCopy(value),
@@ -53,8 +56,8 @@ public fun DetectorDetailRowBlock(
         detail = detail,
         detailMonospace = detailMonospace,
         materialVerticalPadding = verticalPadding,
-        materialLabelStyle = MaterialTheme.typography.labelMedium,
-        materialValueStyle = MaterialTheme.typography.bodyMedium,
+        materialLabelStyle = if (glass) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium,
+        materialValueStyle = if (glass) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
         materialDetailStyle = MaterialTheme.typography.bodySmall,
     )
 }

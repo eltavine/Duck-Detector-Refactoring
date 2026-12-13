@@ -38,9 +38,8 @@ namespace duckdetector::lsposed {
         constexpr std::uintptr_t kMaxValidAddress = 0xF0000000UL;
 #endif
         constexpr int kScanSlots = 160;
-        constexpr int kMaxWalkNodes = 200;
-        constexpr int kMinPlausibleClassLoaders = 2;
-        constexpr int kMaxPlausibleClassLoaders = 64;
+        // Bound work under concurrent ART mutation; this is not an ART count invariant.
+        constexpr int kMaxWalkNodes = 256;
         constexpr int kWarningThreshold = 16;
         constexpr std::uintptr_t kWeakGlobalRefKind = 3U;
 
@@ -171,8 +170,7 @@ namespace duckdetector::lsposed {
             if (!safe_read_ptr(reader, sentinel, &prev) ||
                 !safe_read_ptr(reader, sentinel + kPtrSize, &next) ||
                 !safe_read_ptr(reader, sentinel + 2U * kPtrSize, &stored_size)) return false;
-            if (stored_size < static_cast<std::uintptr_t>(kMinPlausibleClassLoaders) ||
-                stored_size > static_cast<std::uintptr_t>(kMaxPlausibleClassLoaders)) return false;
+            if (stored_size == 0 || stored_size > kMaxWalkNodes) return false;
             if (!is_plausible_pointer(prev) || !is_plausible_pointer(next) ||
                 prev == sentinel || next == sentinel) return false;
 
@@ -222,6 +220,20 @@ namespace duckdetector::lsposed {
                    populated_nodes >= 1U;
         }
 
+        // ClassLinker mutates this list under its private lock. The probe cannot take that lock,
+        // so require the same node order and valid payloads in two complete walks.
+        // Concurrent updates still make this an observation, not an atomic census.
+        bool inspect_stable_classloader_list(
+                common::PipeMemoryReader &reader, const std::uintptr_t sentinel,
+                std::vector<std::uintptr_t> *nodes) {
+            std::vector<std::uintptr_t> second;
+            return inspect_list_sentinel(reader, sentinel, nodes) &&
+                   validate_class_loader_nodes(reader, sentinel, *nodes) &&
+                   inspect_list_sentinel(reader, sentinel, &second) &&
+                   *nodes == second &&
+                   validate_class_loader_nodes(reader, sentinel, second);
+        }
+
         bool try_cached_offsets(
                 common::PipeMemoryReader &reader, const std::uintptr_t runtime_addr,
                 const LibArtRanges &ranges, int *out_count, int *out_runtime_offset,
@@ -238,8 +250,7 @@ namespace duckdetector::lsposed {
 
             const std::uintptr_t sentinel = candidate + static_cast<size_t>(list_off);
             std::vector<std::uintptr_t> nodes;
-            if (!inspect_list_sentinel(reader, sentinel, &nodes) ||
-                !validate_class_loader_nodes(reader, sentinel, nodes)) return false;
+            if (!inspect_stable_classloader_list(reader, sentinel, &nodes)) return false;
 
             *out_count = static_cast<int>(nodes.size());
             *out_runtime_offset = runtime_off;
@@ -293,8 +304,7 @@ namespace duckdetector::lsposed {
                 for (int l_slot = 0; l_slot < kScanSlots && match_count <= 1; ++l_slot) {
                     const size_t list_off = static_cast<size_t>(l_slot) * kPtrSize;
                     const std::uintptr_t sentinel = candidate + list_off;
-                    if (!inspect_list_sentinel(reader, sentinel, &nodes)) continue;
-                    if (!validate_class_loader_nodes(reader, sentinel, nodes)) continue;
+                    if (!inspect_stable_classloader_list(reader, sentinel, &nodes)) continue;
                     ++match_count;
                     if (match_count == 1) {
                         found_count = static_cast<int>(nodes.size());

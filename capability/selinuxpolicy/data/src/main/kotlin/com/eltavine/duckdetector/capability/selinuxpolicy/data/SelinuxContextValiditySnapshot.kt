@@ -128,6 +128,8 @@ public data class SelinuxContextValiditySnapshot(
     val xxksuFdReuseRaw: String? = null,
     /** Parser/scanner mismatch for an ignored fourth SELinuxFS /access field, not FD reuse. */
     val xxksuAccessTailRaw: String? = null,
+    /** Controlled NETLINK_SELINUX socket relabel refusals; independent of attr/current timing. */
+    val socketContextRaw: String? = null,
     val appZygoteMount: AppZygoteMountSnapshot = AppZygoteMountSnapshot(),
     /**
      * Why this snapshot is or is not usable. [available] alone cannot distinguish "the probe ran and
