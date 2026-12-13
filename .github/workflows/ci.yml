@@ -207,6 +207,15 @@ jobs:
             sleep $((attempt * 45))
           done
 
+      - name: Upload debug APK for PR testing
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DuckDetector-debug-PR-${{ github.event.number }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
       # buildHealth fails when a module declares a dependency its code does not use, uses one it
       # only reaches transitively, or exposes one through the wrong configuration. The reviewed
       # exceptions live in DuckDetectorDependencyAnalysisPlugin.
