@@ -81,6 +81,9 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCircularProgressIndicator
+import com.eltavine.duckdetector.core.designsystem.components.GlassActivityIndicator
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveScrollableOverscrollEffect
@@ -302,7 +305,10 @@ private fun DashboardLoadingOverlay(
                     // Native MIUIX indeterminate progress: grey track and moving accent arc.
                     AdaptiveCircularProgressIndicator(size = 48.dp)
                 },
-                material = { LoadingIndicator(modifier = Modifier.size(56.dp)) },
+                material = {
+                    if (LocalDuckStyle.current == DuckStyle.Glasmio) GlassActivityIndicator()
+                    else LoadingIndicator(modifier = Modifier.size(56.dp))
+                },
             )
             WrapSafeText(
                 text = stringResource(R.string.dashboard_loading_title),

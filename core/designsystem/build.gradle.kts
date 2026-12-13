@@ -29,6 +29,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.glasmio.ui)
     api(libs.uihelper)
     implementation(libs.miuix.ui)
     api(libs.androidx.material3)

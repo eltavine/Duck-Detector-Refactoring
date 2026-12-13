@@ -51,7 +51,8 @@ import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.components.GlassStylePicker
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
@@ -74,9 +75,10 @@ internal fun StartupPolicyCard(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun StartupUiStyleCard(
-    uiMode: UiMode,
-    onUiModeChange: (UiMode) -> Unit,
+    uiMode: DuckStyle,
+    onUiModeChange: (DuckStyle) -> Unit,
 ) {
+    val styles = DuckStyle.available()
     AdaptiveContent(
         miuix = {
             MiuixCard(
@@ -96,14 +98,9 @@ internal fun StartupUiStyleCard(
                     },
                 )
                 AdaptiveSingleChoiceButtonGroup(
-                    labels = listOf(
-                        stringResource(R.string.startup_ui_style_material),
-                        stringResource(R.string.startup_ui_style_miuix),
-                    ),
-                    selectedIndex = if (uiMode == UiMode.Material) 0 else 1,
-                    onSelectedIndexChange = { index ->
-                        onUiModeChange(if (index == 0) UiMode.Material else UiMode.Miuix)
-                    },
+                    labels = styles.map { it.label },
+                    selectedIndex = styles.indexOf(uiMode),
+                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
             }
@@ -150,16 +147,15 @@ internal fun StartupUiStyleCard(
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                AdaptiveSingleChoiceButtonGroup(
-                    labels = listOf(
-                        stringResource(R.string.startup_ui_style_material),
-                        stringResource(R.string.startup_ui_style_miuix),
-                    ),
-                    selectedIndex = if (uiMode == UiMode.Material) 0 else 1,
-                    onSelectedIndexChange = { index ->
-                        onUiModeChange(if (index == 0) UiMode.Material else UiMode.Miuix)
-                    },
-                )
+                if (uiMode == DuckStyle.Glasmio) {
+                    GlassStylePicker(onUiModeChange)
+                } else {
+                    AdaptiveSingleChoiceButtonGroup(
+                        labels = styles.map { it.label },
+                        selectedIndex = styles.indexOf(uiMode),
+                        onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                    )
+                }
             }
         },
     )

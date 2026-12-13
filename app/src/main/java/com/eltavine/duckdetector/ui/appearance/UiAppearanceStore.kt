@@ -22,7 +22,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -34,13 +34,13 @@ internal class UiAppearanceStore private constructor(context: Context) {
         produceFile = { context.preferencesDataStoreFile("duck_ui_appearance") },
     )
 
-    val mode: Flow<UiMode> = dataStore.data
+    val mode: Flow<DuckStyle> = dataStore.data
         .catch { error ->
             if (error is IOException) emit(emptyPreferences()) else throw error
         }
-        .map { preferences -> UiMode.fromValue(preferences[KEY_UI_MODE] ?: UiMode.Material.value) }
+        .map { preferences -> DuckStyle.resolve(preferences[KEY_UI_MODE]) }
 
-    suspend fun setMode(mode: UiMode) {
+    suspend fun setMode(mode: DuckStyle) {
         dataStore.edit { it[KEY_UI_MODE] = mode.value }
     }
 

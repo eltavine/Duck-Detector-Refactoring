@@ -85,8 +85,9 @@ import io.github.xiaotong6666.uihelper.adaptive.adaptiveTitleStyle
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.components.GlassPageTitle
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
@@ -113,11 +114,11 @@ internal fun StartupPolicyScreen(
     onDecideConsent: (DetectorConsentCard, granted: Boolean) -> Unit,
     onAcknowledgePackageVisibility: () -> Unit,
     showUiStyleSelection: Boolean,
-    onUiModeChange: (UiMode) -> Unit,
+    onUiModeChange: (DuckStyle) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val openPermissionSettings = rememberAppPermissionSettings()
-    val uiMode = LocalUiMode.current
+    val uiMode = LocalDuckStyle.current
     val cards = if (
         gateState == StartupGateState.LOADING ||
         notificationPrefs == null ||
@@ -221,7 +222,9 @@ internal fun StartupPolicyScreen(
                     .fillMaxSize()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 topBar = {
-                    LargeFlexibleTopAppBar(
+                    if (uiMode == DuckStyle.Glasmio) {
+                        GlassPageTitle(stringResource(R.string.startup_review_label))
+                    } else LargeFlexibleTopAppBar(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 DashboardTopBarBrandIcon(history)

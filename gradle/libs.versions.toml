@@ -1,4 +1,5 @@
 [versions]
+glasmio = "0.1.6"
 agp = "9.5.3"
 coreKtx = "1.19.1"
 json = "20260814"
@@ -28,6 +29,7 @@ dependencyAnalysis = "3.21.0"
 poko = "0.23.2"
 
 [libraries]
+glasmio-ui = { module = "io.github.neoruaa.glasmio:glasmio-ui", version.ref = "glasmio" }
 android-apksig = { module = "com.android.tools.build:apksig", version.ref = "agp" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

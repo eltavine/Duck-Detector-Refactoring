@@ -27,6 +27,9 @@ plugins {
 android {
     namespace = "com.eltavine.duckdetector"
 
+    // The design system supplies vector icons; do not ship the entire optional symbol catalog.
+    androidResources.ignoreAssetsPatterns.add("sfcompose")
+
     defaultConfig {
         applicationId = "com.eltavine.duckdetector"
     }

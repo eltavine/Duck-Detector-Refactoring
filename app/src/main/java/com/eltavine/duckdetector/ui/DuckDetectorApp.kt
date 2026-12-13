@@ -68,10 +68,10 @@ import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.launch
-import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
 
 @Composable
-fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
+fun DuckDetectorApp(onUiModeChange: (DuckStyle) -> Unit) {
     val blacklistMatch = remember { DeviceBlacklist.matchCurrentDevice() }
     if (blacklistMatch != null) {
         Surface {

@@ -17,6 +17,11 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
+import com.eltavine.duckdetector.core.designsystem.components.GlassAction
+import com.eltavine.duckdetector.core.designsystem.components.GlassDetailSheet
+import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -146,13 +151,9 @@ internal fun AuthorDetailsDialog(
         return
     }
     if (!show) return
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = AdaptiveShapeTokens.CornerExtraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        text = {
+    val profileContent: @Composable (Modifier) -> Unit = { modifier ->
             Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                modifier = modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -192,7 +193,23 @@ internal fun AuthorDetailsDialog(
                     }
                 }
             }
-        },
+    }
+    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+        GlassDetailSheet(
+            title = profile.name,
+            closeLabel = stringResource(R.string.author_details_close),
+            onDismiss = onDismiss,
+            actions = {
+                GlassAction(stringResource(R.string.author_view_github), { openExternalUri(context, profile.profileUrl) })
+            },
+        ) { profileContent(Modifier) }
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = AdaptiveShapeTokens.CornerExtraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        text = { profileContent(Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             FilledTonalButton(onClick = { openExternalUri(context, profile.profileUrl) }) {
                 DuckIcon(
