@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.eltavine.duckdetector.ui
 
 import android.widget.Toast
@@ -27,21 +28,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.outlined.Home as HomeOutline
-import androidx.compose.material.icons.outlined.Settings as SettingsOutline
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,7 +51,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,8 +76,6 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDash
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardOverview
 import com.eltavine.duckdetector.features.dashboard.presentation.model.dashboardCardOrder
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardScreen
-import com.eltavine.duckdetector.features.dashboard.ui.DashboardTelegramAction
-import com.eltavine.duckdetector.features.dashboard.ui.DashboardTopBarBrandIcon
 import com.eltavine.duckdetector.features.settings.presentation.model.SettingsUiState
 import com.eltavine.duckdetector.features.settings.ui.ConsentToggle
 import com.eltavine.duckdetector.features.settings.ui.SettingsScreen
@@ -108,8 +97,6 @@ import com.eltavine.duckdetector.ui.shell.AppDestination
 import com.eltavine.duckdetector.core.designsystem.components.DuckNavigationShell
 import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
 import androidx.activity.compose.BackHandler
-import io.github.xiaotong6666.uihelper.chrome.NavigationShellItem
-import io.github.xiaotong6666.uihelper.chrome.NavigationShellPagerGesturePolicy
 import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import kotlinx.coroutines.launch
@@ -266,32 +253,7 @@ internal fun AppReadyShell(
                     onSelectDestination(AppDestination.MAIN)
                 }
                 DuckNavigationShell(
-                    items = listOf(
-                        NavigationShellItem(
-                            title = stringResource(R.string.navigation_home),
-                            topBarTitle = "Duck Detector",
-                            compactTopBarTitle = "Duck Detector",
-                            icon = Icons.Outlined.HomeOutline,
-                            selectedIcon = Icons.Rounded.Home,
-                            leadingContent = { DashboardTopBarBrandIcon(scanHistory) },
-                            largeTitleLeadingContent = { DashboardTopBarBrandIcon(scanHistory) },
-                            materialTitleContent = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    DashboardTopBarBrandIcon(scanHistory)
-                                    Spacer(modifier = Modifier.size(10.dp))
-                                    Text("Duck Detector", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            },
-                            trailingContent = { DashboardTelegramAction() },
-                        ),
-                        NavigationShellItem(
-                            title = stringResource(R.string.navigation_settings),
-                            topBarTitle = stringResource(com.eltavine.duckdetector.features.settings.ui.R.string.settings_title),
-                            icon = Icons.Outlined.SettingsOutline,
-                            selectedIcon = Icons.Rounded.Settings,
-                            pagerGesturePolicy = NavigationShellPagerGesturePolicy.RegionAware,
-                        ),
-                    ),
+                    items = appNavigationItems(scanHistory),
                     selectedIndex = if (destination == AppDestination.MAIN) 0 else 1,
                     onSelectedIndexChange = { index ->
                         onSelectDestination(if (index == 0) AppDestination.MAIN else AppDestination.SETTINGS)
@@ -388,6 +350,7 @@ internal fun AppReadyShell(
                 },
             )
         }
+
         if (offerGitHubAcceleration) {
             GitHubAccelerationDialog(
                 onEnable = { scope.launch { accelerationStore.setEnabled(true) } },
