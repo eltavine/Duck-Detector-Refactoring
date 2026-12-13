@@ -29,6 +29,9 @@ dependencyAnalysis = "3.21.0"
 poko = "0.23.2"
 
 [libraries]
+glasmio-core = { module = "io.github.neoruaa.glasmio:glasmio-core", version.ref = "glasmio" }
+glasmio-glass = { module = "io.github.neoruaa.glasmio:glasmio-glass", version.ref = "glasmio" }
+glasmio-icons = { module = "io.github.neoruaa.glasmio:glasmio-icons", version.ref = "glasmio" }
 glasmio-ui = { module = "io.github.neoruaa.glasmio:glasmio-ui", version.ref = "glasmio" }
 android-apksig = { module = "com.android.tools.build:apksig", version.ref = "agp" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
