@@ -46,6 +46,7 @@ namespace duckdetector::zygisk {
 
     Snapshot collect_snapshot() {
         Snapshot snapshot;
+        snapshot.simd_stack = early_simd_stack_observation();
         const auto maps = read_proc_maps();
         if (maps.empty()) {
             return snapshot;

@@ -97,6 +97,8 @@ SELinux 检测还保留了 app-zygote 阶段的 SID 表查询与注册对照实�
 - **证据关联：** 仪表盘分别展示检测项与覆盖状态，不将单个启发式信号视为确定结论。
 
 Zygisk 现有的 Methods 区域新增 [init 和 zygote 的 ptrace I/O 检测](feature/zygisk/SYSTEM_PTRACE_IO.md)。读数通过校准且唯一匹配被追踪线程时，对应行和卡片报红；无法采集、读数不稳定或存在多解时保留为未知。检测在 Android 10+ 的普通隔离服务中运行，不读取 logcat；zygote 指当前应用的父进程，不同时覆盖两个 ABI 的 zygote。
+
+Zygisk 新增 ARM64 Android 13–15 的早期栈 SIMD 签名残留检查。命中仅表示启发式警告，不能证明 Root；缺少定位标记时保持不确定。详见[信号及限制](feature/zygisk/EVIDENCE.md#initial-stack-simd-signature-residue)。
 LSPosed 现有的 **Zygote permissions** 项同时检查普通隔离 helper 的 readproc 组（GID 3009）。确认缺失时报黄色警告；组信息检查失败仍显示为不可用，不算缺失。Zygisk 的 I/O 服务保留自身的 readproc 前置检查，不再重复显示组异常警告。
 
 Native Root 另有默认关闭的 [fsnotify SRCU 时序实验](feature/nativeroot/SRCU_TIMING.md)。用户明确启用后，它在支持的 Android 12–14 环境中临时修改私有动态权限，比较 inotify 实例关闭的延迟。重复延迟只作为竞争的辅助证据，不判定 KernelSU；阈值仍待真机校准，独立进程超时也无法恢复阻塞的内核。

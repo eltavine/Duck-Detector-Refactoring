@@ -34,6 +34,7 @@ class SystemPtraceObservationTest {
 
     private fun report(observation: SystemPtraceObservation) = ZygiskReport.loading().copy(
         stage = ZygiskStage.READY, fdTrapAvailable = true, nativeAvailable = true,
+        simdStack = ZygiskSimdStackObservation(ZygiskSimdStackState.COLLECTED, 1, 0),
         atexitTable = ZygiskAtexitObservation(state = ZygiskAtexitState.COLLECTED),
         pthreadKeyTable = ZygiskPthreadKeyObservation(state = ZygiskPthreadKeyState.COLLECTED),
         systemPtrace = observation,

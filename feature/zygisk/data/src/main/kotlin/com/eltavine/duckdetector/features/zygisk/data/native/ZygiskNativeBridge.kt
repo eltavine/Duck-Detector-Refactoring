@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.native.DuckDetectorNativeLibrary
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState
 
@@ -133,6 +134,16 @@ class ZygiskNativeBridge(
                 "Contradictory pthread_key counts in native payload."
             }
         }
+        if (snapshot.simdStack.state == ZygiskSimdStackState.COLLECTED) {
+            NativePayloadContract.requireKeys(raw, "SIMD_STACK_LOCATORS", "SIMD_STACK_DESCRIPTORS")
+            require(snapshot.simdStack.locators > 0 &&
+                snapshot.simdStack.descriptors in 0..snapshot.simdStack.locators
+            ) { "Contradictory SIMD save-area counts in native payload." }
+        } else {
+            require(snapshot.simdStack.locators == 0 && snapshot.simdStack.descriptors == 0) {
+                "Unevaluated SIMD save area cannot contain evidence counts."
+            }
+        }
         return snapshot.copy(traces = traces)
     }
 
@@ -141,6 +152,18 @@ class ZygiskNativeBridge(
         value: String,
     ): ZygiskNativeSnapshot {
         return when (key) {
+            "SIMD_STACK_STATE" -> copy(simdStack = simdStack.copy(
+                state = ZygiskSimdStackState.entries.firstOrNull { it.name == value }
+                    ?: ZygiskSimdStackState.NOT_COLLECTED,
+            ))
+            "SIMD_STACK_LOCATORS" -> copy(simdStack = simdStack.copy(
+                locators = value.toIntOrNull()?.takeIf { it in 0..12288 }
+                    ?: throw IllegalArgumentException("Invalid SIMD locator count"),
+            ))
+            "SIMD_STACK_DESCRIPTORS" -> copy(simdStack = simdStack.copy(
+                descriptors = value.toIntOrNull()?.takeIf { it in 0..12288 }
+                    ?: throw IllegalArgumentException("Invalid SIMD descriptor count"),
+            ))
             "AVAILABLE" -> copy(available = value.asBool())
             "HEAP_AVAILABLE" -> copy(heapAvailable = value.asBool())
             "TRACER_PID" -> copy(tracerPid = value.toIntOrNull()?.takeIf { it >= 0 } ?: -1)

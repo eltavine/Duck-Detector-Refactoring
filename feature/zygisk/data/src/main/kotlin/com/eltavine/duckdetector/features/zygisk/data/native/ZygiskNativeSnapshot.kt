@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.zygisk.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation
 
@@ -70,6 +71,7 @@ data class ZygiskNativeSnapshot(
      * found nothing" from "the probe never ran", so the reason is carried here.
      */
     val collection: NativeCollectionStatus = NativeCollectionStatus.Collected,
+    val simdStack: ZygiskSimdStackObservation = ZygiskSimdStackObservation(),
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
     val pthreadKeyTable: ZygiskPthreadKeyObservation = ZygiskPthreadKeyObservation(),
     val solistAccounting: ZygiskSolistAccountingObservation = ZygiskSolistAccountingObservation(),

@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapDetecti
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskSolistAccountingObservation
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskSolistAccountingState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
@@ -42,7 +43,7 @@ internal fun buildZygiskMethods(
         snapshot.fdHitCount,
     ).count { it > 0 }
 
-    val hasNativeHeuristic = snapshot.heuristicHitCount > 0 ||
+    val hasNativeHeuristic = snapshot.simdStack.hasEvidence || snapshot.heuristicHitCount > 0 ||
         snapshot.atexitTable.hasEvidence ||
         snapshot.pthreadKeyTable.hasEvidence
 
@@ -172,6 +173,20 @@ internal fun buildZygiskMethods(
                 else -> ZygiskMethodOutcome.CLEAN
             },
             detail = buildSolistAccountingDetail(snapshot.solistAccounting),
+        ),
+        ZygiskMethodResult(
+            method = ZygiskMethod.SIMD_STACK_RESIDUE,
+            summary = if (snapshot.simdStack.hasEvidence) "Descriptor residue observed"
+                else snapshot.simdStack.state.label,
+            outcome = when {
+                snapshot.simdStack.hasEvidence -> ZygiskMethodOutcome.WARNING
+                snapshot.simdStack.state == ZygiskSimdStackState.COLLECTED -> ZygiskMethodOutcome.CLEAN
+                else -> ZygiskMethodOutcome.SUPPORT
+            },
+            detail = "Checks early main-stack SIMD save areas on ARM64 Android 13–15. " +
+                "Locators: ${snapshot.simdStack.locators}; descriptor lanes: ${snapshot.simdStack.descriptors}. " +
+                "A locator alone is benign; no locator means inconclusive coverage. " +
+                "JNI signature residue is heuristic and can have legitimate causes.",
         ),
     )
 }

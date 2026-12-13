@@ -11,6 +11,7 @@ class ZygiskAtexitCoverageTest {
         nativeAvailable = true, heapAvailable = true, nativeStrongHitCount = 0,
         heuristicHitCount = 0, tracerPid = 0, signals = emptyList(),
         methods = emptyList(), references = emptyList(),
+        simdStack = ZygiskSimdStackObservation(ZygiskSimdStackState.COLLECTED, 1, 0),
         atexitTable = ZygiskAtexitObservation(state = state),
         pthreadKeyTable = ZygiskPthreadKeyObservation(state = ZygiskPthreadKeyState.COLLECTED),
     )
