@@ -65,6 +65,7 @@ enum class LSPosedProbe {
     LOGCAT,
     DIRTY_POLICY,
     NATIVE_TRACE,
+    ART_CLASSLOADER,
 }
 
 data class LSPosedSignal(
@@ -124,6 +125,7 @@ enum class LSPosedMethod(val label: String) {
     NATIVE_MAPS("Native maps"),
     NATIVE_HEAP("Native heap"),
     NATIVE_LIBRARY("Native library"),
+    ART_CLASSLOADERS("ART ClassLoaders"),
     SIGNAL_SUMMARY("Signal summary"),
 }
 
@@ -162,6 +164,10 @@ data class LSPosedReport(
     val nativeMapsHitCount: Int,
     val nativeHeapHitCount: Int,
     val nativeHeapScannedRegions: Int,
+    val nativeArtClassLoaderAvailable: Boolean = false,
+    val nativeArtClassLoaderCount: Int = 0,
+    val nativeArtClassLoaderHitCount: Int = 0,
+    val classLoaderCensus: LSPosedClassLoaderCensus = LSPosedClassLoaderCensus(),
     /** Early drives the Heap signal; fresh Runtime Heap remains diagnostic-only. */
     val earlyHeap: LSPosedHeapSample = LSPosedHeapSample(),
     val runtimeHeap: LSPosedHeapSample = LSPosedHeapSample(),
@@ -227,6 +233,7 @@ data class LSPosedReport(
                 nativeMapsHitCount = 0,
                 nativeHeapHitCount = 0,
                 nativeHeapScannedRegions = 0,
+                nativeArtClassLoaderAvailable = true,
             )
         }
 

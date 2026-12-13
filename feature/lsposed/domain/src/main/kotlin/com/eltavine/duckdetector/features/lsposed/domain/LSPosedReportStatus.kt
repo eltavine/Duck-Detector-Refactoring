@@ -37,6 +37,7 @@ fun LSPosedReport.hasReducedCoverage(): Boolean {
     return legacyServerCoverageLimited || legacyTimingCoverageLimited ||
             !nativeAvailable ||
             !nativeMapsAvailable ||
+            !nativeArtClassLoaderAvailable ||
             !earlyHeap.captured ||
             !earlyHeap.available ||
             !earlyHeap.coverageKnown || !earlyHeap.coverageComplete ||

@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeHeapS
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacySystemServerProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderTimingProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBinderProbe
+import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderCensusCorrelator
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbe
@@ -88,7 +89,6 @@ class LSPosedRepository(
         val scan = ScanEpoch.current(SystemClock::elapsedRealtimeNanos)
         val heapSnapshot = nativeBridge.collectHeapSnapshot()
         val classResult = classProbe.run()
-        val classLoaderResult = classLoaderProbe.run()
         val bridgeFieldResult = bridgeFieldProbe.run()
         val packageResult = packageProbe.run(appContext)
         val stackResult = stackProbe.run()
@@ -101,9 +101,17 @@ class LSPosedRepository(
         val logcatResult = logcatProbe.run()
         val selinuxSnapshot = dirtyPolicyCarrierManager.collectSnapshot(scan)
         val dirtyPolicyResult = dirtyPolicyProbe.run(selinuxSnapshot)
+        // Sample JVM loader roots next to ART census to reduce sampling skew.
+        val classLoaderResult = classLoaderProbe.run()
         // Maps must retain their original late observation point: the Java
         // probes can legitimately cause new mappings to appear.
-        val nativeSnapshot = nativeBridge.mergeSnapshots(heapSnapshot, nativeBridge.collectMapsSnapshot())
+        val nativeSnapshot = nativeBridge.mergeSnapshots(
+            heapSnapshot, nativeBridge.collectMapsSnapshot(), nativeBridge.collectArtSnapshot()
+        )
+        val loaderCorrelation = LSPosedClassLoaderCensusCorrelator.correlate(
+            probeResult = classLoaderResult,
+            nativeSnapshot = nativeSnapshot,
+        )
         val independentSignals = buildList {
             addAll(classResult.signals)
             addAll(bridgeFieldResult.signals)
@@ -143,8 +151,13 @@ class LSPosedRepository(
             addAll(dirtyPolicySignals)
             addAll(nativeSignals)
             if (earlySignal != null) add(earlySignal)
+            nativeSnapshot.traces.forEachIndexed { index, trace ->
+                if (trace.group == "ART") add(nativeSignal(index, trace))
+            }
+            addAll(loaderCorrelation.extraSignals)
         }
 
+        val totalArtHits = nativeSnapshot.artClassLoaderHitCount + loaderCorrelation.extraSignals.size
         return LSPosedReport(
             stage = LSPosedStage.READY,
             nativeAvailable = nativeSnapshot.available,
@@ -178,6 +191,7 @@ class LSPosedRepository(
                 dirtyPolicyResult = dirtyPolicyResult,
                 nativeSnapshot = nativeSnapshot,
                 heapAssessment = heapAssessment,
+                loaderCorrelation = loaderCorrelation,
                 signals = signals,
             ),
             managerPackageCount = packageResult.managerPackageCount,
@@ -196,6 +210,10 @@ class LSPosedRepository(
             earlyHeap = nativeSnapshot.earlyHeap.toDomain(),
             runtimeHeap = nativeSnapshot.runtimeHeap.toDomain(),
             heapAssessment = heapAssessment,
+            nativeArtClassLoaderAvailable = nativeSnapshot.available && nativeSnapshot.artClassLoaderAvailable,
+            nativeArtClassLoaderCount = nativeSnapshot.artClassLoaderCount,
+            nativeArtClassLoaderHitCount = totalArtHits,
+            classLoaderCensus = loaderCorrelation.census,
         )
     }
 
@@ -205,9 +223,9 @@ class LSPosedRepository(
     ): LSPosedSignal {
         return LSPosedSignal(
             id = "native_${trace.group.lowercase()}_$index",
-            probe = LSPosedProbe.NATIVE_TRACE,
+            probe = if (trace.group == "ART") LSPosedProbe.ART_CLASSLOADER else LSPosedProbe.NATIVE_TRACE,
             label = trace.label,
-            value = "Mapped",
+            value = if (trace.group == "ART") "ART registry" else "Mapped",
             group = LSPosedSignalGroup.NATIVE,
             severity = if (trace.severity == "DANGER") LSPosedSignalSeverity.DANGER
             else LSPosedSignalSeverity.WARNING,

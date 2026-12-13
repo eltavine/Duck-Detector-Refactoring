@@ -27,6 +27,43 @@ class LSPosedNativeBridgeTest {
     private val bridge = LSPosedNativeBridge()
 
     @Test
+    fun artSnapshotMergesWithoutLosingEarlyHeapOrMaps() {
+        val heap = bridge.parse("AVAILABLE=1\nHEAP_AVAILABLE=1\nEARLY_HEAP_CAPTURED=1")
+        val maps = bridge.parse("AVAILABLE=1\nMAPS_AVAILABLE=1\nMAPS_HITS=2")
+        val art = bridge.parse(
+            "AVAILABLE=1\nART_CLASSLOADER_AVAILABLE=1\nART_CLASSLOADER_COUNT=24\nART_CLASSLOADER_HITS=1"
+        )
+        val merged = bridge.mergeSnapshots(heap, maps, art)
+        assertTrue(merged.earlyHeap.captured)
+        assertTrue(merged.mapsAvailable)
+        assertEquals(2, merged.mapsHitCount)
+        assertTrue(merged.artClassLoaderAvailable)
+        assertEquals(24, merged.artClassLoaderCount)
+        assertEquals(1, merged.artClassLoaderHitCount)
+    }
+
+    @Test
+    fun artResultRemainsAvailableWhenOtherNativeCollectorsCannotRead() {
+        val art = bridge.parse("AVAILABLE=1\nART_CLASSLOADER_AVAILABLE=1\nART_CLASSLOADER_COUNT=3")
+        val merged = bridge.mergeSnapshots(LSPosedNativeSnapshot(), LSPosedNativeSnapshot(), art)
+        assertTrue(merged.available)
+        assertTrue(merged.artClassLoaderAvailable)
+        assertEquals(3, merged.artClassLoaderCount)
+        assertFalse(merged.heapAvailable)
+        assertFalse(merged.mapsAvailable)
+    }
+
+    @Test
+    fun unsupportedArtSnapshotDoesNotBecomeClean() {
+        val heap = bridge.parse("AVAILABLE=1\nEARLY_HEAP_CAPTURED=1")
+        val maps = bridge.parse("AVAILABLE=1\nMAPS_AVAILABLE=1")
+        val art = bridge.parse("AVAILABLE=1\nART_CLASSLOADER_AVAILABLE=0")
+        val merged = bridge.mergeSnapshots(heap, maps, art)
+        assertFalse(merged.artClassLoaderAvailable)
+        assertEquals(0, merged.artClassLoaderCount)
+    }
+
+    @Test
     fun `parse decodes snapshot entries and traces`() {
         val snapshot = bridge.parse(
             """

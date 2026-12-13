@@ -49,6 +49,9 @@ namespace duckdetector::lsposed {
         output << "MAPS_SCANNED=" << snapshot.maps_scanned_lines << '\n';
         output << "HEAP_HITS=" << snapshot.heap_hit_count << '\n';
         output << "HEAP_SCANNED=" << snapshot.heap_scanned_regions << '\n';
+        output << "ART_CLASSLOADER_AVAILABLE=" << (snapshot.art_classloader_available ? '1' : '0') << '\n';
+        output << "ART_CLASSLOADER_COUNT=" << snapshot.art_classloader_count << '\n';
+        output << "ART_CLASSLOADER_HITS=" << snapshot.art_classloader_hit_count << '\n';
         output << "HEAP_MAPPED_BYTES=" << snapshot.heap_mapped_bytes << '\n';
         output << "HEAP_RESIDENT_BYTES=" << snapshot.heap_resident_bytes << '\n';
         output << "HEAP_READ_BYTES=" << snapshot.heap_read_bytes << '\n';

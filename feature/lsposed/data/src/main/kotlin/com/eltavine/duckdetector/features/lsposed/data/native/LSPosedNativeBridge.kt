@@ -43,17 +43,32 @@ class LSPosedNativeBridge(
         unavailable = { status -> LSPosedNativeSnapshot(collection = status) },
     )
 
+    fun collectArtSnapshot(): LSPosedNativeSnapshot = collector.collect(
+        readPayload = ::nativeCollectArtSnapshot,
+        parse = ::parse,
+        unavailable = { status -> LSPosedNativeSnapshot(collection = status) },
+    )
+
     internal fun mergeSnapshots(
         heap: LSPosedNativeSnapshot,
         maps: LSPosedNativeSnapshot,
+        art: LSPosedNativeSnapshot = LSPosedNativeSnapshot(),
     ): LSPosedNativeSnapshot = heap.copy(
-        available = heap.available || maps.available,
+        available = heap.available || maps.available || art.available,
         runtimeHeapCaptured = heap.runtimeHeap.captured,
         mapsAvailable = maps.mapsAvailable,
         mapsHitCount = maps.mapsHitCount,
         mapsScannedLines = maps.mapsScannedLines,
-        traces = maps.traces + heap.traces,
-        collection = if (heap.available || !maps.available) heap.collection else maps.collection,
+        artClassLoaderAvailable = art.available && art.artClassLoaderAvailable,
+        artClassLoaderCount = art.artClassLoaderCount,
+        artClassLoaderHitCount = art.artClassLoaderHitCount,
+        traces = maps.traces + heap.traces + art.traces,
+        collection = when {
+            heap.available -> heap.collection
+            maps.available -> maps.collection
+            art.available -> art.collection
+            else -> heap.collection
+        },
     )
 
     internal fun parse(raw: String): LSPosedNativeSnapshot {
@@ -146,6 +161,9 @@ class LSPosedNativeBridge(
             "MAPS_SCANNED" -> copy(mapsScannedLines = value.toIntOrNull() ?: mapsScannedLines)
             "HEAP_HITS" -> copy(heapHitCount = value.toIntOrNull() ?: heapHitCount)
             "HEAP_SCANNED" -> copy(heapScannedRegions = value.toIntOrNull() ?: heapScannedRegions)
+            "ART_CLASSLOADER_AVAILABLE" -> copy(artClassLoaderAvailable = value.asBool())
+            "ART_CLASSLOADER_COUNT" -> copy(artClassLoaderCount = value.toIntOrNull()?.coerceAtLeast(0) ?: artClassLoaderCount)
+            "ART_CLASSLOADER_HITS" -> copy(artClassLoaderHitCount = value.toIntOrNull()?.coerceAtLeast(0) ?: artClassLoaderHitCount)
             "HEAP_MAPPED_BYTES" -> copy(heapMappedBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: heapMappedBytes)
             "HEAP_RESIDENT_BYTES" -> copy(heapResidentBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: heapResidentBytes)
             "HEAP_READ_BYTES" -> copy(heapReadBytes = value.toLongOrNull()?.coerceAtLeast(0) ?: heapReadBytes)
@@ -172,4 +190,5 @@ class LSPosedNativeBridge(
     private external fun nativeCollectSnapshot(): String
     private external fun nativeCollectHeapSnapshot(): String
     private external fun nativeCollectMapsSnapshot(): String
+    private external fun nativeCollectArtSnapshot(): String
 }

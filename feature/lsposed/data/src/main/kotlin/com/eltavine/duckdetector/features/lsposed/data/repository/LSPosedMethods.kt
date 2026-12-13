@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnaps
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderObservation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbeResult
+import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderCorrelation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbackProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedLogcatProbeResult
@@ -32,6 +33,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapAssessment
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 
@@ -53,11 +55,13 @@ internal fun LSPosedRepository.buildMethods(
     dirtyPolicyResult: LSPosedDirtyPolicyProbeResult,
     nativeSnapshot: LSPosedNativeSnapshot,
     heapAssessment: LSPosedHeapAssessment,
+    loaderCorrelation: LSPosedClassLoaderCorrelation,
     signals: List<LSPosedSignal>,
 ): List<LSPosedMethodResult> {
     val signalSummaryReducedCoverage = !nativeSnapshot.available ||
             !nativeSnapshot.mapsAvailable ||
             !nativeSnapshot.hasCompleteEarlyHeapCoverage() ||
+            !nativeSnapshot.artClassLoaderAvailable ||
             !zygotePermissionResult.available ||
             !runtimeArtifactResult.available ||
             !logcatResult.available ||
@@ -205,6 +209,26 @@ internal fun LSPosedRepository.buildMethods(
             detail = "Only Early Heap generates a detection signal; Runtime Heap " +
                 "(${nativeSnapshot.heapPhase}) is diagnostic-only and does not affect severity. " +
                 "${heapAssessment.classification.label}: ${heapAssessment.reasoning}",
+        ),
+        LSPosedMethodResult(
+            method = LSPosedMethod.ART_CLASSLOADERS,
+            summary = when {
+                !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> "Unavailable"
+                signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } ->
+                    "${nativeSnapshot.artClassLoaderCount} (${loaderCorrelation.census.censusGapCount} unmatched)"
+                else -> "${nativeSnapshot.artClassLoaderCount} observed"
+            },
+            outcome = when {
+                !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> LSPosedMethodOutcome.SUPPORT
+                signals.any {
+                    it.probe == LSPosedProbe.ART_CLASSLOADER &&
+                        it.severity == LSPosedSignalSeverity.DANGER
+                } -> LSPosedMethodOutcome.DETECTED
+                signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } -> LSPosedMethodOutcome.WARNING
+                else -> LSPosedMethodOutcome.CLEAN
+            },
+            detail = "Compares ART ClassLinker entries with JVM parent chains. " +
+                "Their count difference is heuristic and not a confirmed number of hidden loaders.",
         ),
         LSPosedMethodResult(
             method = LSPosedMethod.NATIVE_LIBRARY,

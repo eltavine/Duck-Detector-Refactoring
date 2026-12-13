@@ -69,6 +69,9 @@ namespace duckdetector::lsposed {
         int maps_scanned_lines = 0;
         int heap_hit_count = 0;
         int heap_scanned_regions = 0;
+        bool art_classloader_available = false;
+        int art_classloader_count = 0;
+        int art_classloader_hit_count = 0;
         std::size_t heap_mapped_bytes = 0;
         std::size_t heap_resident_bytes = 0;
         std::size_t heap_read_bytes = 0;

@@ -67,6 +67,17 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 - Result states: rule present, untrusted, detected, unavailable.
 - Interpretation: a trusted LSPosed rule is danger, an untrusted one at most warning; maps hits are danger.
 
+### ART ClassLinker registered ClassLoader list
+
+- Observable signal: bounded counts of ART ClassLinker registry entries and ClassLoader objects reachable by walking app/system/thread context-loader parent chains, including their positive count difference; not the identities or number of hidden loaders.
+- Producing subsystem: ART ClassLinker::class_loaders_ and JVM-visible ClassLoader instances.
+- Mechanism: ART registers loaders with associated ClassTable data using a weak-global reference. The JVM scan follows parent links from selected roots, a different and non-exhaustive set. A positive difference is therefore a heuristic census gap. The native probe checks list links, size and payload, then requires the same node sequence and valid payloads on a second walk; this reduces transient false snapshots but cannot replace ART's private classlinker_classes_lock_.
+- References: AOSP art/runtime/jni/java_vm_ext.h, runtime/runtime.h and runtime/class_linker.h/.cc (ClassLinker::RegisterClassLoader, classlinker_classes_lock_, GC cleanup); external/libcxx/include/list.
+- Applicability: Android 10–17 processes where ART's private layout matches the validated structure and a fault-safe pipe read is available.
+- Visibility limits: dynamic plugins, WebView and OEM injected classes can increase legitimate counts. The bounded walk supports 1–256 entries; above the read budget, ambiguous or unstable candidates report unavailable rather than a clean negative. The JVM and ART scans run near one another but are not an atomic snapshot.
+- Result states: clean (valid ART read, count at most 16, positive census gap below 4), warning (raw ART count above 16 or gap at least 4 without specific corroboration), danger (gap at least 4 plus independently suspicious JVM loader token), unavailable (SUPPORT).
+- Interpretation: a high count or gap contributes only a review-level heuristic without independent suspicious evidence. Do not display it as an exact count of hidden ClassLoaders. SUPPORT reduces aggregate LSPosed coverage but does not erase positive evidence from other probes.
+
 ### Packages and module metadata
 
 - Observable signal: installed framework and module manager packages, and xposedmodule metadata in installed apps.

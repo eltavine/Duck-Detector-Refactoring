@@ -208,6 +208,22 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 detailMonospace = true,
             ),
             LSPosedDetailRowModel(
+                label = ScanRow.NATIVE_ART_CLASSLOADERS.label,
+                icon = ScanRow.NATIVE_ART_CLASSLOADERS.icon,
+                value = if (report.nativeArtClassLoaderAvailable) {
+                    "${report.nativeArtClassLoaderCount} (${report.classLoaderCensus.censusGapCount} unmatched)"
+                } else "N/A",
+                status = when {
+                    !report.nativeArtClassLoaderAvailable -> DetectorStatus.info(InfoKind.SUPPORT)
+                    report.signals.any {
+                        it.probe == LSPosedProbe.ART_CLASSLOADER &&
+                            it.severity == LSPosedSignalSeverity.DANGER
+                    } -> DetectorStatus.danger()
+                    report.nativeArtClassLoaderHitCount > 0 -> DetectorStatus.warning()
+                    else -> DetectorStatus.allClear()
+                },
+            ),
+            LSPosedDetailRowModel(
                 label = ScanRow.HEAP_ASSESSMENT.label,
                 icon = ScanRow.HEAP_ASSESSMENT.icon,
                 value = report.heapAssessment.classification.label,
@@ -365,6 +381,7 @@ private enum class ScanRow(val label: String, val icon: LSPosedRowIcon? = null) 
     MODULE_APPS("Module apps"),
     NATIVE_MAPS("Native maps"),
     NATIVE_HEAP("Native heap", LSPosedRowIcon.MEMORY),
+    NATIVE_ART_CLASSLOADERS("ART ClassLoaders", LSPosedRowIcon.MEMORY),
     HEAP_ASSESSMENT("Heap assessment", LSPosedRowIcon.MEMORY),
     EARLY_HEAP("Early heap", LSPosedRowIcon.MEMORY),
     PACKAGE_VISIBILITY("Package visibility", LSPosedRowIcon.PACKAGE),

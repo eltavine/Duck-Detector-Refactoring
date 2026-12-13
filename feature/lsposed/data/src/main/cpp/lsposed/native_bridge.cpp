@@ -39,10 +39,8 @@ Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_
         JNIEnv *env,
         jobject
 ) {
-    return to_jstring(
-            env,
-            duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_snapshot())
-    );
+    return to_jstring(env,
+                      duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_snapshot()));
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -51,6 +49,15 @@ Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_
     return to_jstring(
             env, duckdetector::lsposed::encode_snapshot(duckdetector::lsposed::collect_heap_snapshot())
     );
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_eltavine_duckdetector_features_lsposed_data_native_LSPosedNativeBridge_nativeCollectArtSnapshot(
+        JNIEnv *env, jobject) {
+    JavaVM *jvm = nullptr;
+    if (env == nullptr || env->GetJavaVM(&jvm) != JNI_OK) return nullptr;
+    return to_jstring(env, duckdetector::lsposed::encode_snapshot(
+            duckdetector::lsposed::collect_art_classloader_snapshot(jvm)));
 }
 
 extern "C" JNIEXPORT jstring JNICALL

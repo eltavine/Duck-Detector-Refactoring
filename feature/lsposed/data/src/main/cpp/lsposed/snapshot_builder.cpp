@@ -23,6 +23,7 @@
 #include <string>
 #include <utility>
 
+#include "lsposed/probes/art_classloader_probe.h"
 #include "lsposed/probes/heap_probe.h"
 #include "lsposed/probes/maps_probe.h"
 
@@ -95,6 +96,17 @@ namespace duckdetector::lsposed {
         snapshot.maps_scanned_lines = maps_probe.scanned_count;
         std::set<std::string> dedupe;
         append_probe(snapshot, maps_probe, dedupe);
+        return snapshot;
+    }
+
+    Snapshot collect_art_classloader_snapshot(JavaVM *jvm) {
+        Snapshot snapshot;
+        snapshot.available = true;
+        const ArtClassLoaderProbeResult art = scan_art_classloaders(jvm);
+        snapshot.art_classloader_available = art.available;
+        snapshot.art_classloader_count = art.classloader_count;
+        snapshot.art_classloader_hit_count = art.hit_count;
+        snapshot.traces = art.traces;
         return snapshot;
     }
 

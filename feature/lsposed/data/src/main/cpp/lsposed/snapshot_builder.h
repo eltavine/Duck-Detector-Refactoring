@@ -18,6 +18,8 @@
 #ifndef DUCKDETECTOR_LSPOSED_SNAPSHOT_BUILDER_H
 #define DUCKDETECTOR_LSPOSED_SNAPSHOT_BUILDER_H
 
+#include <jni.h>
+
 #include "lsposed/common/types.h"
 
 namespace duckdetector::lsposed {
@@ -25,6 +27,7 @@ namespace duckdetector::lsposed {
 Snapshot collect_snapshot();
 Snapshot collect_heap_snapshot();
 Snapshot collect_maps_snapshot();
+Snapshot collect_art_classloader_snapshot(JavaVM *jvm);
 // First-write-wins capture before the Java LSPosed probes; no runtime overwrite.
 void capture_early_heap_snapshot();
 

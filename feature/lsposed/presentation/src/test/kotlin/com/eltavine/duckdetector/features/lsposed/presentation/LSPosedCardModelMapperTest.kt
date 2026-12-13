@@ -327,13 +327,47 @@ class LSPosedCardModelMapperTest {
                 "Dirty policy availability" to LSPosedRowIcon.POLICY,
                 "Manager packages" to LSPosedRowIcon.PACKAGE,
                 "Native heap" to LSPosedRowIcon.MEMORY,
+                "ART ClassLoaders" to LSPosedRowIcon.MEMORY,
                 "Heap assessment" to LSPosedRowIcon.MEMORY,
                 "Early heap" to LSPosedRowIcon.MEMORY,
                 "Package visibility" to LSPosedRowIcon.PACKAGE,
             ),
             model.scanRows.filter { it.icon != null }.associate { it.label to it.icon },
         )
-        assertEquals(21, model.scanRows.size)
+        assertEquals(22, model.scanRows.size)
+    }
+
+    @Test
+    fun artCensusGapIsHeuristicAndDoesNotClaimAConfirmedHook() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            nativeArtClassLoaderAvailable = true,
+            nativeArtClassLoaderCount = 12,
+            nativeArtClassLoaderHitCount = 1,
+            classLoaderCensus = com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus(
+                jvmReachableCount = 3,
+                artRegisteredCount = 12,
+                censusGapCount = 9,
+                artAvailable = true,
+            ),
+        )
+        val model = mapper.map(report)
+        assertEquals(9, model.classLoaderOverview.censusGapCount)
+        assertTrue(model.classLoaderOverview.showScopeVerificationHint)
+        assertEquals(DetectionSeverity.WARNING,
+            model.scanRows.single { it.label == "ART ClassLoaders" }.status.severity)
+    }
+
+    @Test
+    fun unavailableArtCensusKeepsItsOwnSupportState() {
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            nativeArtClassLoaderAvailable = false,
+        )
+        val model = mapper.map(report)
+        assertEquals("N/A", model.scanRows.single { it.label == "ART ClassLoaders" }.value)
+        assertEquals(DetectionSeverity.INFO,
+            model.scanRows.single { it.label == "ART ClassLoaders" }.status.severity)
     }
 
     private fun signal(id: String, probe: LSPosedProbe, group: LSPosedSignalGroup) = LSPosedSignal(
