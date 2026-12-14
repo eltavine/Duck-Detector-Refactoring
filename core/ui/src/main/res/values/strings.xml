@@ -832,10 +832,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">Scanning LSPosed/Xposed runtime and residue</string>
     <string name="detector_copy_card_lsposed_failed">LSPosed detection failed before evidence could be assembled.</string>
-    <string name="detector_copy_card_lsposed_direct">Binder bridge replies, loaded Xposed classes, XposedBridge fields, callback handlers, runtime artifacts, logcat leaks, zygote permission GID mismatches, dirty SELinux policy rules, stack trace signatures, or native LSPosed keywords point to active hook-framework presence rather than passive install residue.</string>
-    <string name="detector_copy_card_lsposed_manager_residue">Installed managers, deep ClassLoader chains, environment residue, dirty SELinux policy drift, or pattern-only logcat traces were found, but the current process did not expose enough stronger runtime evidence to treat the framework as confirmed active here.</string>
+    <string name="detector_copy_card_lsposed_direct">High-risk framework evidence was found. Heap matches remain WARNING unless early evidence is independently corroborated.</string>
+    <string name="detector_copy_card_lsposed_manager_residue">Early Heap bytes, package and module metadata, Logcat, SELinux changes and runtime anomalies require review. Runtime Heap is diagnostic only. WARNING does not prove a hook in this process.</string>
     <string name="detector_copy_card_lsposed_limited">No LSPosed/Xposed signal surfaced from the available probes, but at least one runtime, package, logcat, or native evidence path was unavailable.</string>
-    <string name="detector_copy_card_lsposed_clean">No Xposed class loading, ClassLoader, callback, Binder bridge, runtime artifact, logcat, stack, maps, or heap traces surfaced in the current app process.</string>
+    <string name="detector_copy_card_lsposed_clean">No Xposed runtime or Early Heap detection signal was found. Runtime Heap is diagnostic only.</string>
     <string name="detector_copy_card_nativeroot_scanning">Scanning kernel-root indicators</string>
     <string name="detector_copy_card_nativeroot_failed">Native Root scan failed before evidence could be assembled.</string>
     <string name="detector_copy_card_nativeroot_direct">Read-only ksu_driver hits, direct syscall hits, self-process IOC, root-manager paths, curated runtime residue paths, /data/local/tmp metadata drift, cgroup/process leakage, unexpected root processes, or isolated-process namespace drift indicate active native root infrastructure.</string>

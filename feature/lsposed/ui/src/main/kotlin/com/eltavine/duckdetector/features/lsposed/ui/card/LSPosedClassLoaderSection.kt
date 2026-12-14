@@ -19,26 +19,32 @@ package com.eltavine.duckdetector.features.lsposed.ui.card
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.ContextLine
+import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
-import com.eltavine.duckdetector.core.ui.components.MetricChip
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
+import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.model.ContextItemModel
-import com.eltavine.duckdetector.core.ui.model.MetricChipModel
+import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedClassLoaderMetricKind
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedClassLoaderOverviewModel
 import com.eltavine.duckdetector.features.lsposed.ui.R
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveHeadlineStyle
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LSPosedClassLoaderSection(
     overview: LSPosedClassLoaderOverviewModel,
@@ -55,19 +61,35 @@ internal fun LSPosedClassLoaderSection(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                overview.metrics.forEach { metric ->
-                    MetricChip(
-                        chip = MetricChipModel(
-                            label = metricLabel(metric.kind),
-                            value = metric.value,
-                            status = metric.status,
-                        ),
-                    )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                overview.metrics.forEachIndexed { index, metric ->
+                    if (index > 0) {
+                        DetectorHairline()
+                    }
+                    val appearance = rememberStatusAppearance(metric.status)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DuckIcon(
+                            imageVector = appearance.icon,
+                            contentDescription = null,
+                            tint = appearance.iconTint,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        WrapSafeText(
+                            text = metricLabel(metric.kind),
+                            modifier = Modifier.weight(1f),
+                            style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        WrapSafeText(
+                            text = metric.value,
+                            style = adaptiveHeadlineStyle(MaterialTheme.typography.titleMedium),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
 

@@ -16,7 +16,7 @@ limitations under the License.
 
 <resources>
 
-    <string name="lsposed_section_classloader_census">ART and JVM ClassLoader census</string>
+    <string name="lsposed_section_classloader_census">ClassLoader census</string>
     <string name="lsposed_section_runtime_checks">Runtime checks</string>
     <string name="lsposed_section_binder_services">Binder and services</string>
     <string name="lsposed_section_packages_modules">Packages and modules</string>

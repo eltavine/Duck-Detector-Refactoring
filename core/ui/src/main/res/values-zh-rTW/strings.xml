@@ -840,10 +840,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">正在掃描 LSPosed/Xposed 執行階段及殘留痕跡</string>
     <string name="detector_copy_card_lsposed_failed">LSPosed 偵測在收集證據前失敗。</string>
-    <string name="detector_copy_card_lsposed_direct">Binder bridge 回應、已載入的 Xposed 類別、XposedBridge 欄位、回呼處理器、執行階段痕跡、logcat 洩漏、zygote 權限 GID 不符、遭修改的 SELinux 政策規則、堆疊特徵或原生 LSPosed 關鍵字，都指向正在執行的 Hook 框架，而不只是安裝殘留。</string>
-    <string name="detector_copy_card_lsposed_manager_residue">發現了管理器應用程式、深層 ClassLoader 鏈、環境殘留、SELinux 政策偏差或僅符合模式的 logcat 痕跡，但目前程序沒有揭露足夠強的執行階段證據來確認框架正在此處執行。</string>
+    <string name="detector_copy_card_lsposed_direct">發現高風險框架證據。除非早期證據獲得獨立佐證，否則 Heap 命中仍為警告。</string>
+    <string name="detector_copy_card_lsposed_manager_residue">Early Heap、套件與模組中繼資料、Logcat、SELinux 變化及執行階段異常需複核。Runtime Heap 僅供診斷，警告不代表目前程序已被 Hook。</string>
     <string name="detector_copy_card_lsposed_limited">現有探針未發現 LSPosed/Xposed 訊號，但至少有一條執行階段、套件、logcat 或原生證據路徑無法使用。</string>
-    <string name="detector_copy_card_lsposed_clean">目前應用程式程序中未發現 Xposed 類別載入、ClassLoader、回呼、Binder bridge、執行階段產物、logcat、堆疊、maps 或 heap 痕跡。</string>
+    <string name="detector_copy_card_lsposed_clean">未發現 Xposed 執行階段或 Early Heap 偵測訊號。Runtime Heap 僅供診斷。</string>
     <string name="detector_copy_card_nativeroot_scanning">正在掃描核心層級 Root 指標</string>
     <string name="detector_copy_card_nativeroot_failed">Native Root 掃描在收集證據前失敗。</string>
     <string name="detector_copy_card_nativeroot_direct">唯讀 ksu_driver 命中、直接 syscall 命中、自身程序 IOC、Root 管理器路徑、已知執行階段殘留路徑、/data/local/tmp 中繼資料偏差、cgroup/程序洩漏、異常 Root 程序或隔離程序 namespace 偏差，都表示存在正在執行的原生 Root 基礎設施。</string>

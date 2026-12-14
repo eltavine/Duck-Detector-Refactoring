@@ -850,10 +850,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">جارٍ فحص وقت تشغيل LSPosed/Xposed وآثاره</string>
     <string name="detector_copy_card_lsposed_failed">فشل اكتشاف LSPosed قبل تجميع الأدلة.</string>
-    <string name="detector_copy_card_lsposed_direct">تشير ردود Binder bridge أو أصناف Xposed المحمّلة أو حقول XposedBridge أو معالجات callbacks أو آثار وقت التشغيل أو تسريبات logcat أو اختلافات GID لصلاحيات zygote أو قواعد SELinux المعدّلة أو بصمات stack trace أو كلمات LSPosed الأصلية إلى وجود إطار Hook نشط، لا مجرد بقايا تثبيت.</string>
-    <string name="detector_copy_card_lsposed_manager_residue">عُثر على مديري وحدات مثبتين أو سلاسل ClassLoader عميقة أو آثار بيئية أو اختلافات في سياسة SELinux أو أنماط logcat فقط، لكن العملية الحالية لم تكشف أدلة تشغيل أقوى كافية لتأكيد نشاط الإطار هنا.</string>
+    <string name="detector_copy_card_lsposed_direct">تم العثور على أدلة عالية الخطورة على إطار العمل. تبقى مطابقات Heap تحذيراً ما لم تؤكد الأدلة المبكرة بشكل مستقل.</string>
+    <string name="detector_copy_card_lsposed_manager_residue">تحتاج Early Heap وبيانات الحزم والوحدات وLogcat وتغييرات SELinux وشذوذ وقت التشغيل إلى مراجعة. Runtime Heap للتشخيص فقط. التحذير لا يثبت وجود Hook في العملية الحالية.</string>
     <string name="detector_copy_card_lsposed_limited">لم تظهر مؤشرات LSPosed/Xposed من الفحوص المتاحة، لكن مسارًا واحدًا على الأقل من مسارات وقت التشغيل أو الحزم أو logcat أو الأدلة الأصلية لم يكن متاحًا.</string>
-    <string name="detector_copy_card_lsposed_clean">لم تظهر في عملية التطبيق الحالية آثار تحميل أصناف Xposed أو ClassLoader أو callbacks أو Binder bridge أو وقت التشغيل أو logcat أو stack أو maps أو heap.</string>
+    <string name="detector_copy_card_lsposed_clean">لم تظهر إشارات كشف Xposed runtime أو Early Heap. يُستخدم Runtime Heap للتشخيص فقط.</string>
     <string name="detector_copy_card_nativeroot_scanning">جارٍ فحص مؤشرات Root على مستوى النواة</string>
     <string name="detector_copy_card_nativeroot_failed">فشل فحص Native Root قبل تجميع الأدلة.</string>
     <string name="detector_copy_card_nativeroot_direct">تشير نتائج ksu_driver للقراءة فقط أو استدعاءات النظام المباشرة أو مؤشرات IOC للعملية الحالية أو مسارات مديري Root أو آثار وقت التشغيل أو اختلاف بيانات /data/local/tmp أو تسرب cgroup/العمليات أو عمليات Root غير المتوقعة أو اختلاف namespace للعملية المعزولة إلى بنية Root أصلية نشطة.</string>

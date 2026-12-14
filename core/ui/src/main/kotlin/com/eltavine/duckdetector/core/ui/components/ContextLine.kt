@@ -17,18 +17,14 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
-import com.eltavine.duckdetector.core.designsystem.theme.AdaptiveShapeTokens
 import com.eltavine.duckdetector.core.ui.model.ContextItemModel
 
 @Composable
@@ -37,10 +33,7 @@ public fun ContextLine(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(color = DuckTheme.palette.groupedInset, shape = AdaptiveShapeTokens.CornerMedium)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         WrapSafeText(
@@ -52,8 +45,8 @@ public fun ContextLine(
         WrapSafeText(
             text = item.value,
             modifier = Modifier.fillMaxWidth(),
-            style = DuckTypography.Callout,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = DuckTypography.PanelSupporting,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

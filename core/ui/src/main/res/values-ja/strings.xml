@@ -842,10 +842,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">LSPosed/Xposed のランタイムと残留物を確認しています</string>
     <string name="detector_copy_card_lsposed_failed">証拠を収集する前に LSPosed の検出が失敗しました。</string>
-    <string name="detector_copy_card_lsposed_direct">Binder ブリッジの応答、ロード済み Xposed クラス、XposedBridge フィールド、コールバックハンドラー、ランタイム痕跡、logcat の漏えい、zygote 権限 GID の不一致、変更された SELinux ポリシールール、スタックトレースの特徴、ネイティブ LSPosed キーワードは、単なるインストール残留物ではなく、Hook framework が動作中であることを示します。</string>
-    <string name="detector_copy_card_lsposed_manager_residue">マネージャーアプリ、深い ClassLoader チェーン、環境の残留物、変更された SELinux ポリシーのずれ、パターンのみの logcat 痕跡が見つかりましたが、現在のプロセスからはフレームワークが動作中と断定できる強いランタイム証拠は得られませんでした。</string>
+    <string name="detector_copy_card_lsposed_direct">高リスクのフレームワークの証拠が見つかりました。Early Heap の証拠が独立に裏付けられない限り、Heap の一致は警告のままです。</string>
+    <string name="detector_copy_card_lsposed_manager_residue">Early Heap、パッケージとモジュールのメタデータ、Logcat、SELinux の変更、ランタイムの異常は確認が必要です。Runtime Heap は診断専用です。警告は現在のプロセスが Hook されている証明ではありません。</string>
     <string name="detector_copy_card_lsposed_limited">利用可能なプローブでは LSPosed/Xposed の兆候は確認されませんでしたが、ランタイム、パッケージ、logcat、ネイティブ証拠のいずれかの経路が利用できませんでした。</string>
-    <string name="detector_copy_card_lsposed_clean">現在のアプリプロセスから、Xposed クラスのロード、ClassLoader、コールバック、Binder ブリッジ、ランタイム、logcat、スタック、maps、heap の痕跡は確認されませんでした。</string>
+    <string name="detector_copy_card_lsposed_clean">Xposed ランタイムまたは Early Heap の検出シグナルは見つかりませんでした。Runtime Heap は診断専用です。</string>
     <string name="detector_copy_card_nativeroot_scanning">カーネルレベルの Root 指標を確認しています</string>
     <string name="detector_copy_card_nativeroot_failed">証拠を収集する前に Native Root のスキャンが失敗しました。</string>
     <string name="detector_copy_card_nativeroot_direct">読み取り専用 ksu_driver のヒット、直接 syscall のヒット、自己プロセス IOC、Root マネージャーのパス、既知のランタイム残留パス、/data/local/tmp のメタデータ差異、cgroup／プロセスの漏えい、予期しない Root プロセス、分離プロセスの namespace のずれは、ネイティブ Root 基盤が動作中であることを示します。</string>

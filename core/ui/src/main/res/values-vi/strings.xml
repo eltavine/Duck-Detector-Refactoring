@@ -842,10 +842,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">Đang quét runtime và dấu vết LSPosed/Xposed</string>
     <string name="detector_copy_card_lsposed_failed">Phát hiện LSPosed thất bại trước khi thu thập được bằng chứng.</string>
-    <string name="detector_copy_card_lsposed_direct">Phản hồi Binder bridge, lớp Xposed đã tải, trường XposedBridge, callback handler, dấu vết runtime, rò rỉ logcat, sai lệch GID quyền zygote, quy tắc SELinux bị sửa, chữ ký stack trace hoặc từ khóa LSPosed native cho thấy framework hook đang hoạt động chứ không chỉ còn dấu vết cài đặt.</string>
-    <string name="detector_copy_card_lsposed_manager_residue">Đã tìm thấy ứng dụng quản lý, chuỗi ClassLoader sâu, dấu vết môi trường, sai lệch chính sách SELinux hoặc logcat chỉ khớp mẫu, nhưng tiến trình hiện tại chưa cung cấp đủ bằng chứng runtime mạnh để xác nhận framework đang hoạt động.</string>
+    <string name="detector_copy_card_lsposed_direct">Đã tìm thấy bằng chứng framework có rủi ro cao. Kết quả khớp Heap vẫn là cảnh báo trừ khi bằng chứng sớm được xác nhận độc lập.</string>
+    <string name="detector_copy_card_lsposed_manager_residue">Early Heap, siêu dữ liệu gói và mô-đun, Logcat, thay đổi SELinux và bất thường runtime cần được xem xét. Runtime Heap chỉ dùng để chẩn đoán. Cảnh báo không chứng minh tiến trình hiện tại bị Hook.</string>
     <string name="detector_copy_card_lsposed_limited">Các phép dò hiện có không phát hiện tín hiệu LSPosed/Xposed, nhưng ít nhất một đường bằng chứng runtime, package, logcat hoặc native không khả dụng.</string>
-    <string name="detector_copy_card_lsposed_clean">Trong tiến trình ứng dụng hiện tại không phát hiện dấu vết tải lớp Xposed, ClassLoader, callback, Binder bridge, runtime artifact, logcat, stack, maps hoặc heap.</string>
+    <string name="detector_copy_card_lsposed_clean">Không tìm thấy tín hiệu phát hiện Xposed runtime hoặc Early Heap. Runtime Heap chỉ dùng để chẩn đoán.</string>
     <string name="detector_copy_card_nativeroot_scanning">Đang quét chỉ báo Root ở cấp kernel</string>
     <string name="detector_copy_card_nativeroot_failed">Quét Native Root thất bại trước khi thu thập được bằng chứng.</string>
     <string name="detector_copy_card_nativeroot_direct">Phát hiện ksu_driver chỉ đọc, syscall trực tiếp, IOC của tiến trình hiện tại, đường dẫn trình quản lý Root, đường dẫn dấu vết runtime đã biết, sai lệch metadata /data/local/tmp, rò rỉ cgroup/tiến trình, tiến trình Root bất thường hoặc sai lệch namespace của tiến trình cô lập cho thấy hạ tầng Root native đang hoạt động.</string>
