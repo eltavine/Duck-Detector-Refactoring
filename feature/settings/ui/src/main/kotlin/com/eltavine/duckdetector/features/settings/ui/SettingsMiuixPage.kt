@@ -60,6 +60,7 @@ internal fun SettingsMiuixPage(
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier,
 ) {
+    val spacing = UiContentSpacing.current
     val direction = LocalLayoutDirection.current
     LazyColumn(
         modifier = Modifier
@@ -70,12 +71,12 @@ internal fun SettingsMiuixPage(
             .adaptiveVerticalScrollFeedback()
             .then(pageModifier),
         overscrollEffect = null,
-        verticalArrangement = Arrangement.spacedBy(UiContentSpacing.SettingsItemGap),
+        verticalArrangement = Arrangement.spacedBy(spacing.settingsItemGap),
         contentPadding = PaddingValues(
-            start = scaffoldPadding.calculateStartPadding(direction) + UiContentSpacing.MiuixHorizontal,
-            top = scaffoldPadding.calculateTopPadding() + UiContentSpacing.PageTop,
-            end = scaffoldPadding.calculateEndPadding(direction) + UiContentSpacing.MiuixHorizontal,
-            bottom = scaffoldPadding.calculateBottomPadding() + UiContentSpacing.SettingsBottom,
+            start = scaffoldPadding.calculateStartPadding(direction) + spacing.miuixHorizontal,
+            top = scaffoldPadding.calculateTopPadding() + spacing.pageTop,
+            end = scaffoldPadding.calculateEndPadding(direction) + spacing.miuixHorizontal,
+            bottom = scaffoldPadding.calculateBottomPadding() + spacing.settingsBottom,
         ),
     ) {
         item(key = "appearance") {

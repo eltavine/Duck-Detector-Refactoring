@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.ui
 
 import io.github.xiaotong6666.uihelper.chrome.AdaptiveNavigationShell
+import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import android.widget.Toast
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -237,7 +238,10 @@ internal fun AppReadyShell(
         navigator.pop()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    AdaptiveBackdropHost(
+        reuseNavigationBackdrop = true,
+        navigationSourceActive = navigator.current() == DuckRoute.Main,
+    ) {
         DuckNavHost(
             backStack = navigator.backStack,
             onBack = backFromLicenses,

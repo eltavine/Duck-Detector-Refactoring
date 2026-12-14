@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">Учасники</string>
     <string name="author_wall_hint">Перетягуйте для переміщення · Змінюйте масштаб двома пальцями · Торкніться для подробиць</string>
     <string name="author_wordmark_hint">Збільшіть двома пальцями, щоб роздивитися літери з імен учасників</string>
+    <string name="author_details_title">Відомості про учасника</string>
     <string name="author_view_details">Переглянути подробиці</string>
     <string name="author_view_github">Переглянути на GitHub</string>
     <string name="author_details_close">Закрити</string>

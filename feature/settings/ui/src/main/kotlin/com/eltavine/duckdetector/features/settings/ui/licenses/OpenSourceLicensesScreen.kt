@@ -105,7 +105,14 @@ fun OpenSourceLicensesScreen(
                 }
             }
         }
-        selectedLibrary?.let { LicenseDetailsDialog(true, it, onDismiss = { selectedLibrary = null }) }
+        retainedLibrary.value?.let { library ->
+            LicenseDetailsDialog(
+                show = selectedLibrary != null,
+                library = library,
+                onDismiss = { selectedLibrary = null },
+                onDismissFinished = retainedLibrary.onDismissFinished,
+            )
+        }
         return
     }
     if (LocalUiMode.current == UiMode.Miuix) {
@@ -149,9 +156,9 @@ fun OpenSourceLicensesScreen(
                     overscrollEffect = null,
                     contentPadding = PaddingValues(
                         start = 12.dp,
-                        top = contentPadding.calculateTopPadding() + UiContentSpacing.PageTop,
+                        top = contentPadding.calculateTopPadding() + UiContentSpacing.current.pageTop,
                         end = 12.dp,
-                        bottom = contentPadding.calculateBottomPadding() + UiContentSpacing.DetailBottom,
+                        bottom = contentPadding.calculateBottomPadding() + UiContentSpacing.current.detailBottom,
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

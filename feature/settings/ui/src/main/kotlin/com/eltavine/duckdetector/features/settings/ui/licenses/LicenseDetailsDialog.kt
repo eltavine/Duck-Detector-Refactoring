@@ -95,14 +95,20 @@ internal fun LicenseDetailsDialog(
         )
         return
     }
-    if (!show) return
     if (LocalUiMode.current == UiMode.Glasmio) {
-        GlasmioDetailSheet(stringResource(R.string.licenses_screen_title), stringResource(R.string.licenses_dialog_close), onDismiss) {
+        GlasmioDetailSheet(
+            title = stringResource(R.string.licenses_screen_title),
+            closeLabel = stringResource(R.string.licenses_dialog_close),
+            onDismiss = onDismiss,
+            visible = show,
+            onDismissFinished = onDismissFinished,
+        ) {
             LicenseDialogHeader(library = library, modifier = Modifier.fillMaxWidth())
             LicenseContent(library)
         }
         return
     }
+    if (!show) return
     val scrollState = rememberScrollState()
 
     Dialog(

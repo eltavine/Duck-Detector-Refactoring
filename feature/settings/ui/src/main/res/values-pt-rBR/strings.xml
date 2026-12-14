@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">Colaboradores</string>
     <string name="author_wall_hint">Arraste para explorar · Pince para ampliar · Toque para detalhes</string>
     <string name="author_wordmark_hint">Pince para explorar letras dos nomes dos colaboradores</string>
+    <string name="author_details_title">Detalhes do colaborador</string>
     <string name="author_view_details">Ver detalhes</string>
     <string name="author_view_github">Ver no GitHub</string>
     <string name="author_details_close">Fechar</string>

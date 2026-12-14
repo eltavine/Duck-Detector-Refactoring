@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">المساهمون</string>
     <string name="author_wall_hint">اسحب للتنقل · استخدم إصبعين للتكبير والتصغير · انقر لعرض التفاصيل</string>
     <string name="author_wordmark_hint">باعد بين إصبعين للتكبير واستكشاف أحرف من أسماء المساهمين</string>
+    <string name="author_details_title">تفاصيل المساهم</string>
     <string name="author_view_details">عرض التفاصيل</string>
     <string name="author_view_github">عرض على GitHub</string>
     <string name="author_details_close">إغلاق</string>

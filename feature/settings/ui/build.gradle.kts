@@ -27,6 +27,7 @@ android {
 dependencies {
     api(libs.uihelper)
     implementation(libs.miuix.ui)
+    implementation(libs.glasmio.core)
     api(project(":core:ui"))
     implementation(project(":core:designsystem"))
     api(project(":feature:settings:presentation"))

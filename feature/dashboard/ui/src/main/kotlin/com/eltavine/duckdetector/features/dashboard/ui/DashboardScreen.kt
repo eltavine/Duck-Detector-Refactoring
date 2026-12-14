@@ -114,15 +114,16 @@ fun DashboardScreen(
     val nativeGlassTitle = hasAdaptiveGlasmioLargeTitle()
     val coroutineScope = rememberCoroutineScope()
     var expansionRequest by remember { mutableStateOf<DashboardExpansionRequest?>(null) }
+    val spacing = UiContentSpacing.current
     val hostedHorizontalInset = adaptiveValue(
-        material = UiContentSpacing.MaterialHorizontal,
-        miuix = UiContentSpacing.MiuixHorizontal,
+        material = spacing.materialHorizontal,
+        miuix = spacing.miuixHorizontal,
         glasmio = 0.dp,
     )
     val pageSpacing = adaptiveValue(
-        material = UiContentSpacing.DashboardItemGapMaterial,
-        miuix = UiContentSpacing.DashboardItemGapMiuix,
-        glasmio = 12.dp,
+        material = spacing.dashboardItemGapMaterial,
+        miuix = spacing.dashboardItemGapMiuix,
+        glasmio = spacing.dashboardItemGapGlasmio,
     )
     val showStandaloneMaterialChrome = adaptiveValue(
         material = scaffoldPadding == null,
@@ -204,13 +205,13 @@ fun DashboardScreen(
                 // MIUIX owns the top bar and navigation bar. Their insets must not be re-applied.
                 PaddingValues(
                     start = scaffoldPadding.calculateStartPadding(layoutDirection) + hostedHorizontalInset,
-                    top = scaffoldPadding.calculateTopPadding() + if (nativeGlassTitle) 0.dp else UiContentSpacing.PageTop,
+                    top = scaffoldPadding.calculateTopPadding() + if (nativeGlassTitle) 0.dp else spacing.pageTop,
                     end = scaffoldPadding.calculateEndPadding(layoutDirection) + hostedHorizontalInset,
-                    bottom = scaffoldPadding.calculateBottomPadding() + if (nativeGlassTitle) 0.dp else UiContentSpacing.DashboardBottom,
+                    bottom = scaffoldPadding.calculateBottomPadding() + if (nativeGlassTitle) 0.dp else spacing.dashboardBottom,
                 )
             } else {
                 WindowInsets.safeDrawing
-                    .add(WindowInsets(left = 16.dp, top = UiContentSpacing.PageTop, right = 16.dp, bottom = 96.dp))
+                    .add(WindowInsets(left = spacing.materialHorizontal, top = spacing.pageTop, right = spacing.materialHorizontal, bottom = spacing.dashboardStandaloneBottom))
                     .asPaddingValues()
             },
         ) {

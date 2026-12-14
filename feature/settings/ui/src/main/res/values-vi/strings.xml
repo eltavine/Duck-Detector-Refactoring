@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">Người đóng góp</string>
     <string name="author_wall_hint">Kéo để di chuyển · Chụm hai ngón tay để thu phóng · Chạm để xem chi tiết</string>
     <string name="author_wordmark_hint">Dùng hai ngón tay để phóng to và xem các ký tự từ tên người đóng góp</string>
+    <string name="author_details_title">Chi tiết người đóng góp</string>
     <string name="author_view_details">Xem chi tiết</string>
     <string name="author_view_github">Xem trên GitHub</string>
     <string name="author_details_close">Đóng</string>
