@@ -15,7 +15,7 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="lsposed_section_classloader_census">ART 與 JVM ClassLoader 清冊</string>
+    <string name="lsposed_section_classloader_census">ClassLoader 清單</string>
     <string name="lsposed_section_runtime_checks">執行時檢查</string>
     <string name="lsposed_section_binder_services">Binder 與服務</string>
     <string name="lsposed_section_packages_modules">套件與模組</string>

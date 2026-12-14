@@ -842,10 +842,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">กำลังตรวจสอบ runtime และร่องรอยของ LSPosed/Xposed</string>
     <string name="detector_copy_card_lsposed_failed">การตรวจจับ LSPosed ล้มเหลวก่อนรวบรวมหลักฐาน</string>
-    <string name="detector_copy_card_lsposed_direct">การตอบกลับ Binder bridge, Xposed class ที่โหลดแล้ว, XposedBridge field, callback handler, runtime artifact, logcat leak, GID สิทธิ์ของ zygote ที่ไม่ตรงกัน, กฎ SELinux ที่ถูกแก้ไข, ลายเซ็น stack trace หรือ keyword LSPosed แบบ native บ่งชี้ว่ามี hook framework ทำงานอยู่ ไม่ใช่เพียงเศษจากการติดตั้ง</string>
-    <string name="detector_copy_card_lsposed_manager_residue">พบแอปจัดการ, ClassLoader chain ที่ลึก, ร่องรอยสภาพแวดล้อม, ความคลาดเคลื่อนของนโยบาย SELinux หรือ logcat ที่ตรงเพียงรูปแบบ แต่ process ปัจจุบันไม่มีหลักฐาน runtime ที่หนักแน่นพอจะยืนยันว่า framework ทำงานอยู่</string>
+    <string name="detector_copy_card_lsposed_direct">พบหลักฐานเฟรมเวิร์กที่มีความเสี่ยงสูง การจับคู่ Heap ยังคงเป็นคำเตือนหากไม่มีหลักฐานอิสระยืนยันหลักฐานระยะแรก</string>
+    <string name="detector_copy_card_lsposed_manager_residue">Early Heap, เมทาดาทาของแพ็กเกจและโมดูล, Logcat, การเปลี่ยนแปลง SELinux และความผิดปกติของรันไทม์ต้องได้รับการตรวจสอบ Runtime Heap ใช้เพื่อวินิจฉัยเท่านั้น คำเตือนไม่ได้พิสูจน์ว่าโปรเซสปัจจุบันถูก Hook</string>
     <string name="detector_copy_card_lsposed_limited">ไม่พบสัญญาณ LSPosed/Xposed จาก probe ที่มี แต่มีเส้นทางหลักฐาน runtime, package, logcat หรือ native อย่างน้อยหนึ่งเส้นทางที่ใช้ไม่ได้</string>
-    <string name="detector_copy_card_lsposed_clean">ไม่พบร่องรอย Xposed class loading, ClassLoader, callback, Binder bridge, runtime artifact, logcat, stack, maps หรือ heap ใน process ของแอปปัจจุบัน</string>
+    <string name="detector_copy_card_lsposed_clean">ไม่พบสัญญาณตรวจจับ Xposed runtime หรือ Early Heap ส่วน Runtime Heap ใช้เพื่อวินิจฉัยเท่านั้น</string>
     <string name="detector_copy_card_nativeroot_scanning">กำลังตรวจสอบตัวบ่งชี้ Root ระดับ kernel</string>
     <string name="detector_copy_card_nativeroot_failed">การสแกน Native Root ล้มเหลวก่อนรวบรวมหลักฐาน</string>
     <string name="detector_copy_card_nativeroot_direct">การพบ ksu_driver แบบอ่านอย่างเดียว, syscall โดยตรง, IOC ของ process ตนเอง, path ของ Root manager, runtime residue path ที่กำหนดไว้, metadata ของ /data/local/tmp ที่เปลี่ยนไป, cgroup/process รั่วไหล, process Root ที่ไม่คาดคิด หรือ namespace ของ isolated process ที่คลาดเคลื่อน บ่งชี้โครงสร้าง Root native ที่กำลังทำงาน</string>

@@ -837,10 +837,10 @@ limitations under the License.
 
     <string name="detector_copy_card_lsposed_scanning">Перевіряємо середовище виконання та залишки LSPosed/Xposed</string>
     <string name="detector_copy_card_lsposed_failed">Виявлення LSPosed завершилося помилкою до збору доказів.</string>
-    <string name="detector_copy_card_lsposed_direct">Відповіді Binder bridge, завантажені класи Xposed, поля XposedBridge, обробники callback, артефакти часу виконання, витоки logcat, невідповідність GID дозволів zygote, змінені правила SELinux, сигнатури stack trace або нативні ключові слова LSPosed вказують на активний hook-фреймворк, а не лише залишки встановлення.</string>
-    <string name="detector_copy_card_lsposed_manager_residue">Виявлено менеджери, глибокі ланцюжки ClassLoader, залишки середовища, зміни політики SELinux або лише шаблонні сліди logcat, але поточний процес не надав достатньо сильних доказів активної роботи фреймворку.</string>
+    <string name="detector_copy_card_lsposed_direct">Виявлено ознаки фреймворку з високим ризиком. Збіги Heap залишаються попередженням, якщо ранні докази не підтверджено незалежно.</string>
+    <string name="detector_copy_card_lsposed_manager_residue">Early Heap, метадані пакетів і модулів, Logcat, зміни SELinux та аномалії часу виконання потребують перевірки. Runtime Heap лише для діагностики. Попередження не доводить наявність Hook у поточному процесі.</string>
     <string name="detector_copy_card_lsposed_limited">Доступні перевірки не виявили ознак LSPosed/Xposed, але принаймні один шлях отримання даних runtime, package, logcat або native був недоступний.</string>
-    <string name="detector_copy_card_lsposed_clean">У поточному процесі застосунку не виявлено слідів завантаження класів Xposed, ClassLoader, callback, Binder bridge, runtime-артефактів, logcat, stack, maps або heap.</string>
+    <string name="detector_copy_card_lsposed_clean">Не виявлено сигналів Xposed runtime або Early Heap. Runtime Heap призначено лише для діагностики.</string>
     <string name="detector_copy_card_nativeroot_scanning">Перевіряємо ознаки Root на рівні ядра</string>
     <string name="detector_copy_card_nativeroot_failed">Сканування Native Root завершилося помилкою до збору доказів.</string>
     <string name="detector_copy_card_nativeroot_direct">Знахідки read-only ksu_driver, прямі syscall, IOC власного процесу, шляхи менеджерів Root, відомі шляхи залишків runtime, зміни метаданих /data/local/tmp, витоки cgroup/процесів, неочікувані Root-процеси або розбіжності namespace ізольованого процесу вказують на активну нативну інфраструктуру Root.</string>
