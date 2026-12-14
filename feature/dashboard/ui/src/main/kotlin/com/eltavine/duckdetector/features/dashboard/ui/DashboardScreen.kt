@@ -108,7 +108,7 @@ fun DashboardScreen(
     scaffoldPadding: PaddingValues? = null,
     pageModifier: Modifier = Modifier,
 ) {
-    val materialOverscrollEffect = rememberOverscrollEffect()
+    val pageOverscrollEffect = rememberOverscrollEffect()
     val listState = rememberLazyListState()
     BindAdaptivePageScroll(listState)
     val nativeGlassTitle = hasAdaptiveGlasmioLargeTitle()
@@ -186,7 +186,7 @@ fun DashboardScreen(
             .background(DuckTheme.palette.groupedBackground)
             // Render at the entire page viewport, not at an inset card or scroll item.
             // The LazyColumn below supplies the scroll deltas to the same native effect.
-            .then(if (nativeGlassTitle) Modifier else Modifier.adaptiveViewportOverscroll(materialOverscrollEffect)),
+            .then(if (nativeGlassTitle) Modifier else Modifier.adaptiveViewportOverscroll(pageOverscrollEffect)),
     ) {
         LazyColumn(
             state = listState,
@@ -196,7 +196,9 @@ fun DashboardScreen(
                 // the top-bar nested-scroll observer so its rebound cannot collapse chrome.
                 .then(if (nativeGlassTitle && scaffoldPadding != null) Modifier.consumeWindowInsets(scaffoldPadding) else Modifier.adaptiveVerticalScrollFeedback())
                 .then(pageModifier),
-            overscrollEffect = if (nativeGlassTitle) null else adaptiveScrollableOverscrollEffect(materialOverscrollEffect),
+            // Inside GlasmioPageBody, the factory tracks child scroll/fling dispatch so
+            // its page-level fallback does not consume the same edge gesture.
+            overscrollEffect = adaptiveScrollableOverscrollEffect(pageOverscrollEffect),
             verticalArrangement = Arrangement.spacedBy(pageSpacing),
             contentPadding = if (scaffoldPadding != null) {
                 // MIUIX owns the top bar and navigation bar. Their insets must not be re-applied.
