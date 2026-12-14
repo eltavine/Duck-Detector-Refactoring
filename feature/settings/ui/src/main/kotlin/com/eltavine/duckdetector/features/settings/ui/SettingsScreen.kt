@@ -17,8 +17,6 @@
 
 package com.eltavine.duckdetector.features.settings.ui
 
-import io.github.xiaotong6666.uihelper.chrome.BindAdaptivePageScroll
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
 import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
 import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import androidx.compose.foundation.background
@@ -56,6 +54,8 @@ import com.eltavine.duckdetector.features.settings.ui.components.SettingsSection
 import com.eltavine.duckdetector.features.settings.ui.components.SettingsSwitchItem
 import com.eltavine.duckdetector.features.settings.ui.components.UiStyleSettingItem
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.chrome.GlasmioLazyPage
+import io.github.xiaotong6666.uihelper.common.boundedItem
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsSegmentedGroup
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -115,97 +115,88 @@ private fun SettingsPage(
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
 ) {
-    val materialOverscrollEffect = rememberOverscrollEffect()
     val glass = uiMode == UiMode.Glasmio
-    val scrollState = rememberScrollState()
-    BindAdaptivePageScroll(scrollState)
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DuckTheme.palette.groupedBackground)
-            .overscroll(materialOverscrollEffect),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (glass) Modifier else Modifier.padding(scaffoldPadding))
-                .verticalScroll(scrollState, overscrollEffect = materialOverscrollEffect)
-                .then(if (glass) Modifier.padding(scaffoldPadding) else Modifier)
-                .padding(horizontal = 16.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 720.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
-                    val styles = availableDuckStyles()
-                    SettingsGroup {
-                        if (glass) {
-                            AdaptiveSingleChoiceButtonGroup(
-                                labels = styles.map { it.duckStyleLabel },
-                                selectedIndex = styles.indexOf(uiMode),
-                                onSelectedIndexChange = { onUiModeChange(styles[it]) },
-                                modifier = Modifier.padding(12.dp),
-                            )
-                        } else UiStyleSettingItem(
-                            title = stringResource(R.string.settings_ui_style_title),
-                            description = stringResource(R.string.settings_ui_style_description),
-                            items = styles.map { it.duckStyleLabel },
-                            selectedIndex = styles.indexOf(uiMode),
-                            onItemSelected = { onUiModeChange(styles[it]) },
-                        )
-                    }
-                }
-
-                if (consentToggles.isNotEmpty()) {
-                    val managePermissions = consentToggles.firstNotNullOfOrNull { it.onManagePermissions }
-                    SettingsSection(title = stringResource(R.string.settings_section_detection)) {
-                        if (glass) {
-                            SettingsGroup {
-                                consentToggles.forEach { ConsentSettingItem(it) }
-                                managePermissions?.let { ConsentPermissionButton(onClick = it) }
-                            }
-                        } else NativeSettingsSegmentedGroup {
-                            consentToggles.forEach { toggle ->
-                                item(key = toggle.setting.title) {
-                                    ConsentSettingItem(toggle = toggle)
-                                }
-                            }
-                            managePermissions?.let {
-                                item(key = "manage-permissions") {
-                                    ConsentPermissionButton(onClick = it)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                SettingsSection(title = stringResource(R.string.settings_section_network)) {
-                    SettingsGroup {
-                        SettingsSwitchItem(
-                            headline = stringResource(R.string.github_acceleration_title),
-                            summary = stringResource(R.string.github_acceleration_summary),
-                            icon = Icons.Rounded.Speed,
-                            checked = uiState.gitHubAccelerationEnabled,
-                            onCheckedChange = onGitHubAccelerationChange,
-                        )
-                    }
-                }
-
-                ImportantSection()
-
-                AboutSection(
-                    uiState = uiState,
-                    onCheckForUpdates = onCheckForUpdates,
-                    onOpenLicenses = onOpenLicenses,
+    val appearance: @Composable () -> Unit = {
+        SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
+            val styles = availableDuckStyles()
+            SettingsGroup {
+                UiStyleSettingItem(
+                    title = stringResource(R.string.settings_ui_style_title),
+                    description = stringResource(R.string.settings_ui_style_description),
+                    items = styles.map { it.duckStyleLabel },
+                    selectedIndex = styles.indexOf(uiMode),
+                    onItemSelected = { onUiModeChange(styles[it]) },
                 )
-
-                ContributorsSection()
-                ContributorNameWordmark()
-                Spacer(modifier = Modifier.height(20.dp))
+            }
+        }
+    }
+    val detection: @Composable () -> Unit = {
+        val managePermissions = consentToggles.firstNotNullOfOrNull { it.onManagePermissions }
+        SettingsSection(title = stringResource(R.string.settings_section_detection)) {
+            NativeSettingsSegmentedGroup {
+                consentToggles.forEach { toggle ->
+                    item(key = toggle.setting.title) { ConsentSettingItem(toggle = toggle) }
+                }
+                managePermissions?.let {
+                    item(key = "manage-permissions") { ConsentPermissionButton(onClick = it) }
+                }
+            }
+        }
+    }
+    val network: @Composable () -> Unit = {
+        SettingsSection(title = stringResource(R.string.settings_section_network)) {
+            SettingsGroup {
+                SettingsSwitchItem(
+                    headline = stringResource(R.string.github_acceleration_title),
+                    summary = stringResource(R.string.github_acceleration_summary),
+                    icon = Icons.Rounded.Speed,
+                    checked = uiState.gitHubAccelerationEnabled,
+                    onCheckedChange = onGitHubAccelerationChange,
+                )
+            }
+        }
+    }
+    val about: @Composable () -> Unit = {
+        AboutSection(
+            uiState = uiState,
+            onCheckForUpdates = onCheckForUpdates,
+            onOpenLicenses = onOpenLicenses,
+        )
+    }
+    if (glass) {
+        GlasmioLazyPage(contentPadding = scaffoldPadding, modifier = modifier) {
+            boundedItem(key = "appearance", maxWidth = 720.dp) { appearance() }
+            if (consentToggles.isNotEmpty()) boundedItem(key = "detection", maxWidth = 720.dp) { detection() }
+            boundedItem(key = "network", maxWidth = 720.dp) { network() }
+            boundedItem(key = "important", maxWidth = 720.dp) { ImportantSection() }
+            boundedItem(key = "about", maxWidth = 720.dp) { about() }
+            boundedItem(key = "contributors", maxWidth = 720.dp) { ContributorsSection() }
+            boundedItem(key = "wordmark", maxWidth = 720.dp) { ContributorNameWordmark() }
+            item(key = "end") { Spacer(Modifier.height(20.dp)) }
+        }
+    } else {
+        val materialOverscrollEffect = rememberOverscrollEffect()
+        val scrollState = rememberScrollState()
+        Box(modifier.fillMaxSize().background(DuckTheme.palette.groupedBackground).overscroll(materialOverscrollEffect)) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(scaffoldPadding)
+                    .verticalScroll(scrollState, overscrollEffect = materialOverscrollEffect)
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(
+                    modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    appearance()
+                    if (consentToggles.isNotEmpty()) detection()
+                    network()
+                    ImportantSection()
+                    about()
+                    ContributorsSection()
+                    ContributorNameWordmark()
+                    Spacer(Modifier.height(20.dp))
+                }
             }
         }
     }

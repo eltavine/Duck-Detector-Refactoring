@@ -87,6 +87,12 @@ public fun DetectorSectionFrame(
                             contentColor = accent,
                         )
                     },
+                    glasmio = {
+                        AdaptiveSeverityTag(
+                            status = resolvedSeverity.representativeStatus(),
+                            label = label,
+                        )
+                    },
                     material = {
                         MaterialSeverityTag(
                             status = resolvedSeverity.representativeStatus(),

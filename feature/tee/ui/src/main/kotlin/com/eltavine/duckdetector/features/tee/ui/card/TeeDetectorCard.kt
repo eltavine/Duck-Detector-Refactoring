@@ -36,6 +36,10 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCardActionGroup
+import com.eltavine.duckdetector.features.tee.ui.R
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -103,25 +107,25 @@ internal fun TeeDetectorCard(
         footerActions = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 TeeNetworkBanner(model = model)
-                Row(
+                val labels = model.actions.map { action -> teeFooterLabel(action) }
+                AdaptiveCardActionGroup(
+                    labels = labels,
+                    weights = model.actions.map { action ->
+                        when (action.id) {
+                            TeeFooterActionId.DETAILS -> 0.8f
+                            TeeFooterActionId.CERTIFICATES -> 1.2f
+                            TeeFooterActionId.RESCAN -> 1f
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    model.actions.forEach { action ->
-                        TeeFooterButton(
-                            action = action,
-                            onClick = onFooterAction,
-                            modifier = Modifier.weight(
-                                when (action.id) {
-                                    TeeFooterActionId.DETAILS -> 0.8f
-                                    TeeFooterActionId.CERTIFICATES -> 1.2f
-                                    TeeFooterActionId.RESCAN -> 1f
-                                },
-                            ),
-                            singleLineLabel = true,
-                        )
-                    }
+                    labelStyle = DuckTypography.ActionLabel,
+                ) { index, buttonModifier ->
+                    TeeFooterButton(
+                        action = model.actions[index],
+                        label = labels[index],
+                        onClick = onFooterAction,
+                        modifier = buttonModifier,
+                    )
                 }
             }
         },
@@ -259,14 +263,21 @@ private fun TeeNetworkBanner(model: TeeCardModel) {
 }
 
 @Composable
+private fun teeFooterLabel(action: TeeFooterActionModel): String {
+    val label = localizeDetectorCopy(action.label)
+    return action.counter?.let { stringResource(R.string.tee_footer_action_count, label, it) } ?: label
+}
+
+@Composable
 private fun TeeFooterButton(
     action: TeeFooterActionModel,
+    label: String,
     onClick: (TeeFooterActionId) -> Unit,
     modifier: Modifier = Modifier,
     singleLineLabel: Boolean = false,
 ) {
     DetectorActionButton(
-        label = action.counter?.let { "${action.label} (${it})" } ?: action.label,
+        label = label,
         icon = when (action.id) {
             TeeFooterActionId.DETAILS -> Icons.Rounded.Details
             TeeFooterActionId.CERTIFICATES -> Icons.Rounded.VerifiedUser

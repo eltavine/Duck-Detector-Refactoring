@@ -47,6 +47,10 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveInfiniteProgressIndicato
 import io.github.xiaotong6666.uihelper.adaptive.SettingsNavigationItem
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.adaptive.GlasmioSettingsAccessory
+import io.github.xiaotong6666.uihelper.adaptive.glasmioSettingsAccentColor
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 private enum class UpdateTrailing { Recheck, Checking, Details }
 
@@ -151,7 +155,12 @@ private fun UpdateCheckRow(
                     transitionSpec = { crossfade() },
                     label = "updateGlyph",
                 ) { target ->
-                    DuckIcon(
+                    if (LocalUiMode.current == UiMode.Glasmio) {
+                        SettingsIconTile(
+                            icon = target.icon,
+                            tint = if (target.icon == Icons.Rounded.ErrorOutline) target.tint else glasmioSettingsAccentColor(),
+                        )
+                    } else DuckIcon(
                         imageVector = target.icon,
                         contentDescription = null,
                         tint = adaptiveValue(material = target.tint, miuix = aboutMiuixIconColor()),
@@ -181,11 +190,15 @@ private fun UpdateCheckRow(
                     UpdateTrailing.Checking -> {
                         AdaptiveInfiniteProgressIndicator(size = 22.dp, materialStrokeWidth = 2.5.dp)
                     }
-                    UpdateTrailing.Details -> DuckIcon(
+                    UpdateTrailing.Details -> if (LocalUiMode.current == UiMode.Glasmio) {
+                        GlasmioSettingsAccessory("chevron.forward")
+                    } else DuckIcon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
                     )
-                    UpdateTrailing.Recheck -> DuckIcon(
+                    UpdateTrailing.Recheck -> if (LocalUiMode.current == UiMode.Glasmio) {
+                        GlasmioSettingsAccessory("arrow.clockwise", accent = true)
+                    } else DuckIcon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,
                     )

@@ -53,6 +53,7 @@ internal fun VersionItem(
     val toggle = { onExpandedChange(!expanded) }
     SettingsItem(
         headline = stringResource(R.string.about_label_version),
+        index = 1,
         shapes = shapes,
         // SegmentedListItem takes no click label, so the row's click action is restated with one.
         modifier = Modifier.semantics {
@@ -99,6 +100,7 @@ internal fun BuildDetailItems(
         item {
             SettingsItem(
                 headline = stringResource(R.string.about_label_build_time),
+                index = firstIndex,
                 shapes = settingsItemShapes(index = firstIndex, count = count),
                 leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Schedule) },
                 supportingContent = {
@@ -109,6 +111,7 @@ internal fun BuildDetailItems(
         item {
             SettingsItem(
                 headline = stringResource(R.string.about_label_build_hash),
+                index = firstIndex + 1,
                 shapes = settingsItemShapes(index = firstIndex + 1, count = count),
                 leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Tag) },
                 supportingContent = {
@@ -122,6 +125,7 @@ internal fun BuildDetailItems(
         item {
             SettingsItem(
                 headline = stringResource(R.string.about_label_copy_build_info),
+                index = firstIndex + 2,
                 shapes = settingsItemShapes(index = firstIndex + 2, count = count),
                 onClick = {
                     copyPlainTextToClipboard(context, clipboardLabel, clipboardText, copyConfirmation)

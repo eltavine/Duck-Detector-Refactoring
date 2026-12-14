@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,9 @@ import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactPair
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactLine
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -79,6 +83,13 @@ public fun DetectorFactPair(
                 DetectorHairline()
                 DetectorFactLine(fact = secondary)
             }
+        },
+        glasmio = {
+            GlasmioFactPair(
+                modifier = modifier,
+                first = { GlassFact(primary) },
+                second = { GlassFact(secondary) },
+            )
         },
         material = {
             Column(
@@ -130,6 +141,17 @@ private fun DetectorFactLine(
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
+}
+
+@Composable
+private fun GlassFact(fact: DetectorFact) {
+    val appearance = fact.status?.let { rememberStatusAppearance(it) }
+    GlasmioFactLine(
+        label = localizeDetectorCopy(fact.label),
+        value = localizeDetectorCopy(fact.value),
+        icon = appearance?.icon,
+        iconTint = appearance?.iconTint ?: Color.Unspecified,
+    )
 }
 
 /** A one-pixel rule between rows of the same container, optionally inset from its start. */

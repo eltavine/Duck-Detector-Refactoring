@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,6 +45,8 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.R
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 /**
  * Monotonic signal used by dashboard navigation to request that the currently composed detector
@@ -84,6 +87,9 @@ public fun DetectorCardFrame(
     var lastHandledExpansionSignal by rememberSaveable(title) { mutableStateOf(0L) }
     val expansionSignal = LocalDetectorCardExpansionSignal.current
     val isExpanded = expanded ?: internalExpanded
+    val glassExpansion = if (LocalUiMode.current == UiMode.Glasmio) {
+        updateTransition(isExpanded, label = "glasmioDetectorExpansion")
+    } else null
     val toggleDescription = stringResource(
         if (isExpanded) R.string.card_collapse else R.string.card_expand,
     )
@@ -129,6 +135,7 @@ public fun DetectorCardFrame(
             leadingBadgeAppearance = leadingBadgeAppearance,
             leadingBadgeContentDescription = leadingBadgeContentDescription,
             isExpanded = isExpanded,
+            glassExpansion = glassExpansion,
             toggleDescription = toggleDescription,
             headerInteraction = headerInteraction,
             toggleExpanded = toggleExpanded,
@@ -139,6 +146,7 @@ public fun DetectorCardFrame(
             verdict = verdict,
             summary = summary,
             isExpanded = isExpanded,
+            glassExpansion = glassExpansion,
             headerFacts = headerFacts,
             collapsedOverview = collapsedOverview,
             footerActions = footerActions,
@@ -150,7 +158,7 @@ public fun DetectorCardFrame(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(0.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
-        onClick = if (isExpanded) null else toggleExpanded,
+        onClick = if (isExpanded || LocalUiMode.current == UiMode.Glasmio) null else toggleExpanded,
         materialShape = MaterialTheme.shapes.large,
         content = cardContent,
     )

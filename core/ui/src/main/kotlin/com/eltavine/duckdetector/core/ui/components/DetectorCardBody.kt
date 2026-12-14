@@ -12,6 +12,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,6 +35,10 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioExpandableCardBody
+import io.github.neoruaa.glasmio.core.IosTextStyle
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
@@ -47,6 +52,7 @@ internal fun DetectorCardBody(
     verdict: String,
     summary: String,
     isExpanded: Boolean,
+    glassExpansion: Transition<Boolean>?,
     headerFacts: @Composable ColumnScope.() -> Unit,
     collapsedOverview: @Composable ColumnScope.() -> Unit,
     footerActions: @Composable ColumnScope.() -> Unit,
@@ -136,6 +142,26 @@ internal fun DetectorCardBody(
                     )
                 }
             }
+        },
+        glasmio = {
+            GlasmioExpandableCardBody(
+                transition = requireNotNull(glassExpansion),
+                collapsedContent = collapsedOverview,
+                overviewContent = {
+                    if (verdict.isNotBlank()) {
+                        GlasmioContentText(localizeDetectorCopy(verdict), IosTextStyle.Body)
+                    }
+                    if (subtitle.isNotBlank()) {
+                        GlasmioContentText(localizeDetectorCopy(subtitle), IosTextStyle.Subheadline)
+                    }
+                    headerFacts()
+                    if (summary.isNotBlank()) {
+                        GlasmioContentText(localizeDetectorCopy(summary), IosTextStyle.Subheadline)
+                    }
+                },
+                detailContent = content,
+                footerContent = footerActions,
+            )
         },
         material = {
             // One state/size transition for the mutually exclusive Material overview and details.

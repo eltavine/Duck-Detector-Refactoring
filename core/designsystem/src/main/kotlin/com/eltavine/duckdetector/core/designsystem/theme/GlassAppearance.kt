@@ -2,12 +2,12 @@ package com.eltavine.duckdetector.core.designsystem.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import io.github.neoruaa.glasmio.core.GlasmioShapes
+import androidx.compose.ui.text.font.FontFamily
 import io.github.neoruaa.glasmio.core.glasmioColorScheme
 import io.github.neoruaa.glasmio.core.glasmioTypography
 
 internal fun glassScheme(dark: Boolean): ColorScheme {
-    val base = glasmioColorScheme(dark, if (dark) Color(0xFF409CFF) else Color(0xFF0066CC))
+    val base = glasmioColorScheme(dark)
     val inset = if (dark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7)
     val selection = if (dark) Color(0xFF102E4A) else Color(0xFFE5F1FF)
     return base.copy(
@@ -19,9 +19,7 @@ internal fun glassScheme(dark: Boolean): ColorScheme {
     )
 }
 
-internal fun glassTypography() = glasmioTypography()
-
-internal fun glassShapes() = GlasmioShapes().run { materialShapes().copy(medium = small, large = medium) }
+internal fun glassTypography() = glasmioTypography(FontFamily.Default)
 
 internal fun glassPalette(scheme: ColorScheme, dark: Boolean) = DuckPalette(
     groupedBackground = scheme.background,
@@ -30,6 +28,6 @@ internal fun glassPalette(scheme: ColorScheme, dark: Boolean) = DuckPalette(
     separator = scheme.outlineVariant,
     positive = if (dark) Color(0xFF30D158) else Color(0xFF178344),
     caution = if (dark) Color(0xFFFF9F0A) else Color(0xFFAE5700),
-    critical = if (dark) Color(0xFFFF6961) else Color(0xFFC72C25),
+    critical = scheme.error,
     neutral = scheme.onSurfaceVariant,
 )

@@ -47,6 +47,16 @@ internal fun OpenSourceLicensesItem(
                 onClick = onClick,
             )
         },
+        glasmio = {
+            SettingsItem(
+                headline = title,
+                shapes = shapes,
+                index = 1,
+                onClick = onClick,
+                leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Description) },
+                supportingContent = { WrapSafeText(text = description) },
+            )
+        },
         material = {
             SettingsItem(
                 headline = title,

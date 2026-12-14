@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.ui
 
+import com.eltavine.duckdetector.core.ui.openExternalUri
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.rounded.Send
+import io.github.xiaotong6666.uihelper.chrome.NavigationShellAction
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -40,7 +44,9 @@ import io.github.xiaotong6666.uihelper.chrome.NavigationShellItem
 import io.github.xiaotong6666.uihelper.chrome.NavigationShellPagerGesturePolicy
 
 @Composable
-internal fun appNavigationItems(scanHistory: ScanHistoryCounts): List<NavigationShellItem> = listOf(
+internal fun appNavigationItems(scanHistory: ScanHistoryCounts): List<NavigationShellItem> {
+    val context = LocalContext.current
+    return listOf(
     NavigationShellItem(
         title = stringResource(R.string.navigation_home),
         topBarTitle = "Duck Detector",
@@ -57,6 +63,7 @@ internal fun appNavigationItems(scanHistory: ScanHistoryCounts): List<Navigation
             }
         },
         trailingContent = { DashboardTelegramAction() },
+        action = NavigationShellAction(Icons.Rounded.Send, "Telegram") { openExternalUri(context, "https://t.me/duck_detector"); Unit },
     ),
     NavigationShellItem(
         title = stringResource(R.string.navigation_settings),
@@ -66,3 +73,4 @@ internal fun appNavigationItems(scanHistory: ScanHistoryCounts): List<Navigation
         pagerGesturePolicy = NavigationShellPagerGesturePolicy.RegionAware,
     ),
 )
+}

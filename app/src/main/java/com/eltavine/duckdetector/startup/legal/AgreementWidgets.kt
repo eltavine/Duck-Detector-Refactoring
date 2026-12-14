@@ -18,9 +18,6 @@
 package com.eltavine.duckdetector.startup.legal
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +25,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,7 +37,6 @@ import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.rounded.CheckCircle
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -68,6 +62,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveChecklistRow
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -75,11 +70,6 @@ import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val AnswerFieldShape = ContinuousCornerShape(10.dp)
-private val ConditionGlyphSize = 22.dp
-
-/** Where a condition's text starts, and so where the separator under it starts too. */
-internal val ConditionTextInset = 14.dp + ConditionGlyphSize + 12.dp
-
 /** The risk reminder above the terms; its key sentence is set in bold rather than in a color. */
 @Composable
 internal fun AgreementRiskBanner() {
@@ -163,79 +153,23 @@ internal fun AgreementRiskBanner() {
     )
 }
 
-/** One row of the consent checklist; a met condition trades its glyph for a check mark. */
+/** Agreement copy and completion state remain in the host; the checklist row is reusable. */
 @Composable
 internal fun ConditionRow(
     icon: ImageVector,
     text: String,
     isComplete: Boolean,
+    showTopSeparator: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val iconScale by animateFloatAsState(
-        targetValue = if (isComplete) 1f else 0.9f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "agreement_condition_icon_scale",
-    )
-
-    AdaptiveContent(
-        miuix = {
-            BasicComponent(
-                title = text,
-                startAction = {
-                    DuckIcon(
-                        imageVector = if (isComplete) Icons.Rounded.CheckCircle else icon,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 12.dp).size(ConditionGlyphSize),
-                        tint = if (isComplete) {
-                            MiuixTheme.colorScheme.onSurface
-                        } else {
-                            MiuixTheme.colorScheme.onSurfaceVariantActions
-                        },
-                    )
-                },
-                endActions = trailing?.let { content -> { content() } },
-            )
-        },
-        material = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                DuckIcon(
-                    imageVector = if (isComplete) Icons.Rounded.CheckCircle else icon,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(ConditionGlyphSize)
-                        .graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                        },
-                    tint = if (isComplete) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-                Text(
-                    text = text,
-                    modifier = Modifier.weight(1f),
-                    style = if (isComplete) DuckTypography.CalloutEmphasized else DuckTypography.Callout,
-                    color = if (isComplete) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-                trailing?.invoke()
-            }
-        },
+    AdaptiveChecklistRow(
+        icon = icon,
+        text = text,
+        isComplete = isComplete,
+        labelStyle = DuckTypography.Callout,
+        completedLabelStyle = DuckTypography.CalloutEmphasized,
+        showTopSeparator = showTopSeparator,
+        trailing = trailing,
     )
 }
 

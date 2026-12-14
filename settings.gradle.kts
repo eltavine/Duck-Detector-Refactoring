@@ -17,6 +17,7 @@
 
 pluginManagement {
     includeBuild("build-logic")
+    includeBuild("uihelper/gradle/sfcompose-plugin")
     repositories {
         google {
             content {

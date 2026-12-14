@@ -69,7 +69,6 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixHorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -123,7 +122,7 @@ internal fun AgreementConsentPanel(
                             },
                             isComplete = timerComplete,
                         )
-                        MiuixHorizontalDivider(modifier = Modifier.padding(start = ConditionTextInset))
+
                         ConditionRow(
                             icon = Icons.Outlined.VerticalAlignBottom,
                             text = if (isScrolledToBottom) {
@@ -132,12 +131,14 @@ internal fun AgreementConsentPanel(
                                 stringResource(R.string.scroll_to_bottom)
                             },
                             isComplete = isScrolledToBottom,
+                            showTopSeparator = true,
                         )
-                        MiuixHorizontalDivider(modifier = Modifier.padding(start = ConditionTextInset))
+
                         ConditionRow(
                             icon = Icons.Outlined.Calculate,
                             text = "$num1 ${if (isAddition) "+" else "-"} $num2 =",
                             isComplete = mathCorrect,
+                            showTopSeparator = true,
                         ) {
                             AgreementAnswerField(state = answerState, isCorrect = mathCorrect)
                         }
@@ -164,6 +165,8 @@ internal fun AgreementConsentPanel(
         },
         material = {
             val palette = DuckTheme.palette
+            val glass = LocalUiMode.current == UiMode.Glasmio
+
             Column(
                 modifier = modifier
                     .fillMaxWidth()
@@ -189,7 +192,8 @@ internal fun AgreementConsentPanel(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(color = palette.groupedInset, shape = MaterialTheme.shapes.large),
+                                .background(color = palette.groupedInset, shape = MaterialTheme.shapes.large)
+                                .padding(vertical = if (glass) 6.dp else 0.dp),
                         ) {
                             ConditionRow(
                                 icon = Icons.Rounded.Timer,
@@ -200,7 +204,7 @@ internal fun AgreementConsentPanel(
                                 },
                                 isComplete = timerComplete,
                             )
-                            DetectorHairline(startInset = ConditionTextInset)
+
                             ConditionRow(
                                 icon = Icons.Outlined.VerticalAlignBottom,
                                 text = if (isScrolledToBottom) {
@@ -209,12 +213,14 @@ internal fun AgreementConsentPanel(
                                     stringResource(R.string.scroll_to_bottom)
                                 },
                                 isComplete = isScrolledToBottom,
+                                showTopSeparator = true,
                             )
-                            DetectorHairline(startInset = ConditionTextInset)
+
                             ConditionRow(
                                 icon = Icons.Outlined.Calculate,
                                 text = "$num1 ${if (isAddition) "+" else "-"} $num2 =",
                                 isComplete = mathCorrect,
+                                showTopSeparator = true,
                             ) {
                                 AgreementAnswerField(state = answerState, isCorrect = mathCorrect)
                             }

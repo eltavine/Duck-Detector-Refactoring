@@ -17,14 +17,8 @@
 
 package com.eltavine.duckdetector.ui.shell
 
-import io.github.xiaotong6666.uihelper.chrome.GlasmioPageTopBar
-import io.github.xiaotong6666.uihelper.chrome.GlasmioPageScaffold
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,7 +27,6 @@ import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,54 +34,38 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.eltavine.duckdetector.ui.rememberAppPermissionSettings
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
-import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
-import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
-import com.eltavine.duckdetector.features.dashboard.ui.DashboardTopBarBrandIcon
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
+import com.eltavine.duckdetector.features.dashboard.ui.DashboardTopBarBrandIcon
 import com.eltavine.duckdetector.notifications.ScanNotificationPermissionState
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
 import com.eltavine.duckdetector.sdk.PackageVisibility
-import com.eltavine.duckdetector.startup.StartupHeroGlyph
+import com.eltavine.duckdetector.ui.rememberAppPermissionSettings
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
+import io.github.xiaotong6666.uihelper.chrome.GlasmioCollapsingLazyPage
+import io.github.xiaotong6666.uihelper.common.boundedItem
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -267,149 +244,34 @@ internal fun StartupPolicyScreen(
             }
         },
         glasmio = {
-            val scrollState = rememberScrollState()
-            GlasmioPageScaffold(
-                modifier = modifier
-                    .fillMaxSize(),
-                topBar = { GlasmioPageTopBar(stringResource(R.string.startup_review_label), largeTitle = true) },
-            ) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .widthIn(max = 560.dp)
-                            .fillMaxWidth()
-                            .padding(innerPadding)
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        StartupPolicyHero(
-                            gateState = gateState,
-                            resolvedCount = resolvedCount,
-                            totalCount = totalCount,
-                            progress = progress,
+            GlasmioCollapsingLazyPage(
+                title = stringResource(R.string.startup_review_label),
+                modifier = modifier.fillMaxSize(),
+                leadingContent = { DashboardTopBarBrandIcon(history) },
+            ) {
+                boundedItem(key = "startup-hero", maxWidth = 560.dp) {
+                    StartupPolicyHero(
+                        gateState = gateState,
+                        resolvedCount = resolvedCount,
+                        totalCount = totalCount,
+                        progress = progress,
+                    )
+                }
+                if (showUiStyleSelection) {
+                    boundedItem(key = "startup-ui-style", maxWidth = 560.dp) {
+                        StartupUiStyleCard(
+                            uiMode = uiMode,
+                            onUiModeChange = onUiModeChange,
                         )
-                        if (showUiStyleSelection) {
-                            StartupUiStyleCard(
-                                uiMode = uiMode,
-                                onUiModeChange = onUiModeChange,
-                            )
-                        }
-                        if (gateState == StartupGateState.LOADING) {
-                            LoadingPolicyCard()
-                        } else {
-                            cards.forEach { card -> StartupPolicyCard(card = card) }
-                        }
                     }
                 }
-            }
-        },
-    )
-}
-
-@Composable
-private fun StartupPolicyHero(
-    gateState: StartupGateState,
-    resolvedCount: Int,
-    totalCount: Int,
-    progress: Float,
-) {
-    val loading = gateState == StartupGateState.LOADING
-    AdaptiveContent(
-        miuix = {
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                insideMargin = PaddingValues(0.dp),
-            ) {
-                BasicComponent(
-                    title = stringResource(
-                        if (loading) R.string.startup_preparing_title else R.string.startup_before_scan_title,
-                    ),
-                    summary = stringResource(
-                        if (loading) R.string.startup_loading_detail else R.string.startup_intro_detail,
-                    ),
-                    startAction = {
-                        DuckIcon(
-                            imageVector = Icons.Rounded.VerifiedUser,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 12.dp).size(22.dp),
-                            tint = MiuixTheme.colorScheme.onSurface,
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics { heading() },
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ResolutionProgress(
-                        progress = progress,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    MiuixText(
-                        text = if (loading) {
-                            stringResource(R.string.startup_loading_state)
-                        } else {
-                            stringResource(R.string.startup_progress_resolved, resolvedCount, totalCount)
-                        },
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
+                if (gateState == StartupGateState.LOADING) {
+                    boundedItem(key = "startup-loading", maxWidth = 560.dp) { LoadingPolicyCard() }
+                } else {
+                    cards.forEachIndexed { index, card ->
+                        boundedItem(key = "startup-policy-$index", maxWidth = 560.dp) { StartupPolicyCard(card = card) }
+                    }
                 }
-            }
-        },
-        material = {
-            val colorScheme = MaterialTheme.colorScheme
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                StartupHeroGlyph(icon = Icons.Rounded.VerifiedUser)
-                WrapSafeText(
-                    text = stringResource(
-                        if (loading) R.string.startup_preparing_title else R.string.startup_before_scan_title,
-                    ),
-                    modifier = Modifier.semantics { heading() },
-                    style = DuckTypography.LargeTitle,
-                    color = colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                WrapSafeText(
-                    text = stringResource(
-                        if (loading) R.string.startup_loading_detail else R.string.startup_intro_detail,
-                    ),
-                    style = DuckTypography.Callout,
-                    color = colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                ResolutionProgress(
-                    progress = progress,
-                    modifier = Modifier
-                        .padding(top = 10.dp)
-                        .widthIn(max = 280.dp)
-                        .fillMaxWidth(),
-                )
-                WrapSafeText(
-                    text = if (loading) {
-                        stringResource(R.string.startup_loading_state)
-                    } else {
-                        stringResource(R.string.startup_progress_resolved, resolvedCount, totalCount)
-                    },
-                    style = DuckTypography.Footnote,
-                    color = colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
             }
         },
     )

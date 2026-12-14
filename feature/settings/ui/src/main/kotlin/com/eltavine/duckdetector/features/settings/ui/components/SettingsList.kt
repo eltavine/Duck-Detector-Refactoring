@@ -49,18 +49,6 @@ internal fun SettingsSection(
     badge: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (LocalUiMode.current == UiMode.Glasmio) {
-        Column(modifier) {
-            Text(
-                text = listOfNotNull(title, badge).joinToString("  "),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-            )
-            content()
-        }
-        return
-    }
     NativeSettingsSection(
         title = title,
         modifier = modifier,
@@ -89,11 +77,13 @@ internal fun SettingsItem(
     leadingContent: (@Composable () -> Unit)? = null,
     supportingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
+    index: Int = 0,
 ) {
     NativeSettingsItem(
         headline = headline,
         modifier = modifier,
         materialShapes = shapes,
+        index = index,
         onClick = onClick,
         enabled = enabled,
         materialColors = colors,
@@ -124,13 +114,14 @@ internal fun SettingsIconTile(
         icon = icon,
         materialTint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant,
         miuixTint = tint ?: MaterialTheme.colorScheme.primary,
+        glasmioTint = tint,
     )
 }
 
 /** About-section glyphs stay monochrome on MIUIX and retain the old Material neutral tint. */
 @Composable
 internal fun AboutLeadingIcon(icon: ImageVector) {
-    SettingsIconTile(icon = icon, tint = aboutMiuixIconColor())
+    SettingsIconTile(icon = icon, tint = if (LocalUiMode.current == UiMode.Glasmio) null else aboutMiuixIconColor())
 }
 
 @Composable

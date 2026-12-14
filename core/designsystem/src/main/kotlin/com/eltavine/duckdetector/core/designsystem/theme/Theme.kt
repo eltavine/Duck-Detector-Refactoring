@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.core.designsystem.theme
 
-import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -79,9 +78,16 @@ public fun DuckDetectorTheme(
             specVersion = ColorSpec.SpecVersion.SPEC_2025,
         )
     } else null
-    AdaptiveTheme(uiMode = style, darkTheme = darkTheme, materialColorScheme = appMaterialScheme) {
+    val appGlassScheme = if (style == UiMode.Glasmio) remember(darkTheme) { glassScheme(darkTheme) } else null
+    val appGlassTypography = if (style == UiMode.Glasmio) remember { glassTypography() } else null
+    AdaptiveTheme(
+        uiMode = style,
+        darkTheme = darkTheme,
+        materialColorScheme = appMaterialScheme ?: appGlassScheme,
+        glassTypography = appGlassTypography,
+    ) {
         val colorScheme = when (style) {
-            UiMode.Glasmio -> remember(darkTheme) { glassScheme(darkTheme) }
+            UiMode.Glasmio -> requireNotNull(appGlassScheme)
             UiMode.Miuix -> materialCompatibilityColorSchemeFromMiuix(baseScheme)
             UiMode.Material -> requireNotNull(appMaterialScheme)
         }
@@ -93,24 +99,29 @@ public fun DuckDetectorTheme(
             }
         }
 
+        if (style == UiMode.Glasmio) {
+            AdaptiveInteractionRuntime {
+                CompositionLocalProvider(LocalDuckPalette provides palette) { content() }
+            }
+            return@AdaptiveTheme
+        }
+
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             typography = when (style) {
-                UiMode.Glasmio -> remember { glassTypography() }
+                UiMode.Glasmio -> error("Glasmio theme is installed by AdaptiveTheme")
                 UiMode.Material -> ExpressiveTypography
                 UiMode.Miuix -> Typography
             },
             shapes = when (style) {
-                UiMode.Glasmio -> remember { glassShapes() }
+                UiMode.Glasmio -> error("Glasmio theme is installed by AdaptiveTheme")
                 UiMode.Material -> ExpressiveShapes
                 UiMode.Miuix -> Shapes
             },
             motionScheme = if (style == UiMode.Material) MotionScheme.expressive() else MotionScheme.standard(),
         ) {
             AdaptiveInteractionRuntime {
-                CompositionLocalProvider(
-                    LocalDuckPalette provides palette,
-                ) { AdaptiveBackdropHost(content) }
+                CompositionLocalProvider(LocalDuckPalette provides palette) { content() }
             }
         }
     }

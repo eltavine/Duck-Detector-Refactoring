@@ -27,6 +27,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.runtime.Composable
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,8 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioCardRow
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentGroup
 
 private val FindingInset = 16.dp
 private const val FINDING_DETAIL_MAX_LINES = 3
@@ -51,6 +54,23 @@ internal fun DashboardFindingsCard(
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
     AdaptiveContent(
+        glasmio = {
+            if (findings.isNotEmpty()) GlasmioContentGroup {
+                findings.forEachIndexed { index, finding ->
+                    GlasmioCardRow(
+                        eyebrow = localizeDetectorCopy(dashboardFindingTitle(finding)),
+                        title = localizeDetectorCopy(dashboardFindingHeadline(finding)),
+                        subtitle = localizeDetectorCopy(dashboardFindingDetail(finding)),
+                        onClick = finding.detectorId?.let { { onFindingClick(finding) } },
+                        showTopSeparator = index > 0,
+                        showDisclosure = finding.detectorId != null,
+                        trailing = {
+                            AdaptiveSeverityTag(status = finding.status, label = findingSeverityLabel(finding))
+                        },
+                    )
+                }
+            }
+        },
         material = {
             Column(
                 modifier = Modifier.fillMaxWidth(),

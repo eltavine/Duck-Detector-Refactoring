@@ -25,10 +25,10 @@ android {
 }
 
 dependencies {
-    implementation(libs.uihelper)
+    api(libs.uihelper)
     implementation(libs.miuix.ui)
     api(project(":core:ui"))
-    api(project(":core:designsystem"))
+    implementation(project(":core:designsystem"))
     api(project(":feature:settings:presentation"))
     implementation(libs.androidx.material.icons.extended)
     api(libs.androidx.material3)

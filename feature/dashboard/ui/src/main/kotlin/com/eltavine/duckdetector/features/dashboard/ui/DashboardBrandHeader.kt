@@ -46,6 +46,8 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveFilledIconButton
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveOnSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import androidx.compose.ui.graphics.Color
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 
@@ -61,7 +63,11 @@ internal fun BrandHeader(showTitle: Boolean = true, history: ScanHistoryCounts =
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MaterialAppIcon(history = history)
+            if (LocalUiMode.current == UiMode.Material) {
+                MaterialAppIcon(history = history)
+            } else {
+                WingHistoryDuck(counts = history, modifier = Modifier.size(30.dp))
+            }
             Spacer(modifier = Modifier.weight(1f))
             DashboardTelegramAction()
         }
@@ -104,14 +110,15 @@ private fun MaterialAppIcon(
     }
 }
 
-/** App-owned top bar mark: preserve Material's tile and use only the duck line art on MIUIX. */
+/** Material keeps the history border; MIUIX and Glasmio share the colored wing. */
 @Composable
 public fun DashboardTopBarBrandIcon(history: ScanHistoryCounts = ScanHistoryCounts()) {
     AdaptiveContent(
         miuix = {
-            MiuixHistoryDuck(counts = history, modifier = Modifier.size(30.dp))
+            WingHistoryDuck(counts = history, modifier = Modifier.size(30.dp))
         },
         material = { MaterialAppIcon(size = 40.dp, history = history) },
+        glasmio = { WingHistoryDuck(counts = history, modifier = Modifier.size(30.dp)) },
     )
 }
 

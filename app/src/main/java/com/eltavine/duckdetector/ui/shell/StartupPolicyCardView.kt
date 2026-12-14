@@ -53,6 +53,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
+import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsChoiceGroup
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
@@ -81,6 +82,23 @@ internal fun StartupUiStyleCard(
 ) {
     val styles = availableDuckStyles()
     AdaptiveContent(
+        glasmio = {
+            NativeSettingsChoiceGroup(
+                headline = stringResource(R.string.startup_ui_style_title),
+                summary = stringResource(R.string.startup_ui_style_detail),
+                labels = styles.map { it.duckStyleLabel },
+                selectedIndex = styles.indexOf(uiMode),
+                onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                leadingContent = {
+                    DuckIcon(
+                        imageVector = Icons.Rounded.DisplaySettings,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                },
+            )
+        },
         miuix = {
             MiuixCard(
                 modifier = Modifier.fillMaxWidth(),

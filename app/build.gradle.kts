@@ -22,13 +22,11 @@ import com.eltavine.duckdetector.buildlogic.generateDetectorCards
 plugins {
     id("duckdetector.android.application")
     id("duckdetector.android.apk-artifacts")
+    id("io.github.xiaotong6666.uihelper.glasmio-assets")
 }
 
 android {
     namespace = "com.eltavine.duckdetector"
-
-    // The design system supplies vector icons; do not ship the entire optional symbol catalog.
-    androidResources.ignoreAssetsPatterns.add("sfcompose")
 
     defaultConfig {
         applicationId = "com.eltavine.duckdetector"

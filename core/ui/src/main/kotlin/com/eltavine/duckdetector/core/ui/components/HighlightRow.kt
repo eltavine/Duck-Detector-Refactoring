@@ -18,6 +18,9 @@
 package com.eltavine.duckdetector.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioHighlightRow
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +37,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import com.eltavine.duckdetector.core.ui.model.HighlightItemModel
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 
@@ -43,6 +47,18 @@ public fun HighlightRow(
     modifier: Modifier = Modifier,
 ) {
     val appearance = rememberStatusAppearance(item.status)
+
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioHighlightRow(
+            title = localizeDetectorCopy(item.title),
+            detail = localizeDetectorCopy(item.detail),
+            icon = appearance.icon,
+            iconTint = appearance.iconTint,
+            modifier = modifier,
+            accessory = { CompactStatusBadge(item.status, Modifier.padding(top = 4.dp)) },
+        )
+        return
+    }
 
     Row(
         modifier = modifier

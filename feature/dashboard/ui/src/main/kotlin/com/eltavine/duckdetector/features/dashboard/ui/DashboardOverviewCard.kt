@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -64,8 +63,10 @@ import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveStatusHeroCard
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioCardRow
 import io.github.xiaotong6666.uihelper.adaptive.StatusHeroTone
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 
@@ -85,30 +86,13 @@ internal fun DashboardOverviewCard(
         DetectionSeverity.ALL_CLEAR -> StatusHeroTone.Success
         DetectionSeverity.INFO -> StatusHeroTone.Neutral
     }
+    val glass = LocalUiMode.current == UiMode.Glasmio
+    val title = dashboardOverviewHeadline(model)
+    val summary = dashboardOverviewSummary(model)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (LocalUiMode.current == UiMode.Glasmio) {
-            DuckPanel(onClick = onExportReport, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DuckIcon(appearance.icon, null, Modifier.size(30.dp), tint = appearance.iconTint)
-                        WrapSafeText(
-                            text = dashboardOverviewHeadline(model),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    WrapSafeText(
-                        text = dashboardOverviewSummary(model),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    ReportHeroMetadata(versionLabel, buildTimeLabel, MaterialTheme.colorScheme.onSurface)
-                }
-                ReportHeroAction(MaterialTheme.colorScheme.primary)
-            }
-        } else AdaptiveStatusHeroCard(
-            title = dashboardOverviewHeadline(model),
-            summary = dashboardOverviewSummary(model),
+        AdaptiveStatusHeroCard(
+            title = if (glass) localizeDetectorCopy(title) else title,
+            summary = if (glass) localizeDetectorCopy(summary) else summary,
             icon = when (tone) {
                 DetectionSeverity.DANGER -> Icons.Rounded.ErrorOutline
                 DetectionSeverity.WARNING -> Icons.Rounded.WarningAmber
@@ -128,6 +112,16 @@ internal fun DashboardOverviewCard(
             },
             actionContent = { contentColor ->
                 ReportHeroAction(contentColor = contentColor)
+            },
+            glasmioIcon = appearance.icon,
+            glasmioActionContent = {
+                GlasmioCardRow(
+                    title = stringResource(R.string.dashboard_export_report_hint),
+                    leading = {
+                        DuckIcon(Icons.Rounded.FileDownload, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                    },
+                    showDisclosure = true,
+                )
             },
         )
         DuckPanel(

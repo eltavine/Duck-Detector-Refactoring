@@ -66,4 +66,5 @@ limitations under the License.
     <string name="tee_certificate_field_signature_algorithm">簽章演算法</string>
     <string name="tee_certificate_field_active_window">有效時間範圍</string>
     <string name="tee_certificate_active_window_value">%1$s 至 %2$s</string>
+    <string name="tee_footer_action_count">%1$s（%2$s）</string>
 </resources>

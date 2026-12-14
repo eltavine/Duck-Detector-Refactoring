@@ -30,6 +30,7 @@ kotlin {
 
 dependencies {
     implementation(libs.uihelper)
+    implementation(libs.glasmio.core)
     implementation(libs.miuix.ui)
     implementation(project(":core:designsystem"))
     api(project(":core:detector"))

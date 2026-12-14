@@ -91,7 +91,7 @@ internal fun Modifier.materialScanHistoryBorder(counts: ScanHistoryCounts): Modi
 
 /** Keep the outline unchanged and color the existing wing stroke by history proportions. */
 @Composable
-internal fun MiuixHistoryDuck(counts: ScanHistoryCounts, modifier: Modifier = Modifier) {
+internal fun WingHistoryDuck(counts: ScanHistoryCounts, modifier: Modifier = Modifier) {
     val palette = DuckTheme.palette
     val contentColor = adaptiveOnSurfaceColor()
     val sections = counts.segments()
@@ -110,9 +110,10 @@ internal fun MiuixHistoryDuck(counts: ScanHistoryCounts, modifier: Modifier = Mo
             tint = contentColor,
             modifier = Modifier.fillMaxSize(),
         )
-        val danger = historyAccent(palette.critical, palette.neutral)
-        val warning = historyAccent(palette.caution, palette.neutral)
-        val clear = historyAccent(palette.positive, palette.neutral)
+        // The small wing needs opaque, saturated colors to survive screenshot compression.
+        val danger = palette.critical.copy(alpha = 1f)
+        val warning = palette.caution.copy(alpha = 1f)
+        val clear = palette.positive.copy(alpha = 1f)
         val empty = palette.neutral.copy(alpha = EMPTY_HISTORY_ALPHA)
         Canvas(modifier = Modifier.fillMaxSize()) {
             withTransform({

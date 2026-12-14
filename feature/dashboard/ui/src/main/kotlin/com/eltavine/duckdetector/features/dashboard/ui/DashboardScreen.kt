@@ -17,6 +17,9 @@
 
 package com.eltavine.duckdetector.features.dashboard.ui
 
+import androidx.compose.foundation.layout.consumeWindowInsets
+import io.github.xiaotong6666.uihelper.chrome.hasAdaptiveGlasmioLargeTitle
+import io.github.xiaotong6666.uihelper.chrome.AdaptiveGlasmioLargeTitle
 import io.github.xiaotong6666.uihelper.chrome.BindAdaptivePageScroll
 import android.os.Build
 import android.widget.Toast
@@ -108,19 +111,23 @@ fun DashboardScreen(
     val materialOverscrollEffect = rememberOverscrollEffect()
     val listState = rememberLazyListState()
     BindAdaptivePageScroll(listState)
+    val nativeGlassTitle = hasAdaptiveGlasmioLargeTitle()
     val coroutineScope = rememberCoroutineScope()
     var expansionRequest by remember { mutableStateOf<DashboardExpansionRequest?>(null) }
     val hostedHorizontalInset = adaptiveValue(
         material = UiContentSpacing.MaterialHorizontal,
         miuix = UiContentSpacing.MiuixHorizontal,
+        glasmio = 0.dp,
     )
     val pageSpacing = adaptiveValue(
         material = UiContentSpacing.DashboardItemGapMaterial,
         miuix = UiContentSpacing.DashboardItemGapMiuix,
+        glasmio = 12.dp,
     )
     val showStandaloneMaterialChrome = adaptiveValue(
         material = scaffoldPadding == null,
         miuix = false,
+        glasmio = scaffoldPadding == null,
     )
     val layoutDirection = LocalLayoutDirection.current
     val context = LocalContext.current
@@ -179,7 +186,7 @@ fun DashboardScreen(
             .background(DuckTheme.palette.groupedBackground)
             // Render at the entire page viewport, not at an inset card or scroll item.
             // The LazyColumn below supplies the scroll deltas to the same native effect.
-            .adaptiveViewportOverscroll(materialOverscrollEffect),
+            .then(if (nativeGlassTitle) Modifier else Modifier.adaptiveViewportOverscroll(materialOverscrollEffect)),
     ) {
         LazyColumn(
             state = listState,
@@ -187,17 +194,17 @@ fun DashboardScreen(
                 .fillMaxSize()
                 // uihelper preserves the native MIUIX ordering: elastic overscroll remains outside
                 // the top-bar nested-scroll observer so its rebound cannot collapse chrome.
-                .adaptiveVerticalScrollFeedback()
+                .then(if (nativeGlassTitle && scaffoldPadding != null) Modifier.consumeWindowInsets(scaffoldPadding) else Modifier.adaptiveVerticalScrollFeedback())
                 .then(pageModifier),
-            overscrollEffect = adaptiveScrollableOverscrollEffect(materialOverscrollEffect),
+            overscrollEffect = if (nativeGlassTitle) null else adaptiveScrollableOverscrollEffect(materialOverscrollEffect),
             verticalArrangement = Arrangement.spacedBy(pageSpacing),
             contentPadding = if (scaffoldPadding != null) {
                 // MIUIX owns the top bar and navigation bar. Their insets must not be re-applied.
                 PaddingValues(
                     start = scaffoldPadding.calculateStartPadding(layoutDirection) + hostedHorizontalInset,
-                    top = scaffoldPadding.calculateTopPadding() + UiContentSpacing.PageTop,
+                    top = scaffoldPadding.calculateTopPadding() + if (nativeGlassTitle) 0.dp else UiContentSpacing.PageTop,
                     end = scaffoldPadding.calculateEndPadding(layoutDirection) + hostedHorizontalInset,
-                    bottom = scaffoldPadding.calculateBottomPadding() + UiContentSpacing.DashboardBottom,
+                    bottom = scaffoldPadding.calculateBottomPadding() + if (nativeGlassTitle) 0.dp else UiContentSpacing.DashboardBottom,
                 )
             } else {
                 WindowInsets.safeDrawing
@@ -207,7 +214,9 @@ fun DashboardScreen(
         ) {
             // Hosted pages put brand actions in the real app bar. Keep the original
             // inline brand header only for standalone/dashboard preview hosts.
-            if (showStandaloneMaterialChrome) {
+            if (nativeGlassTitle) {
+                item(key = "glass-large-title") { AdaptiveGlasmioLargeTitle() }
+            } else if (showStandaloneMaterialChrome) {
                 item { BrandHeader(history = history) }
             }
             item {
@@ -220,7 +229,7 @@ fun DashboardScreen(
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
                         val detectorIndex = orderedDetectors.indexOfFirst { it.id == detectorId }
                         if (detectorIndex >= 0) {
-                            val detectorStartIndex = if (showStandaloneMaterialChrome) 2 else 1
+                            val detectorStartIndex = if (showStandaloneMaterialChrome || nativeGlassTitle) 2 else 1
                             coroutineScope.launch {
                                 listState.animateScrollToItem(detectorStartIndex + detectorIndex)
                                 expansionRequest = DashboardExpansionRequest(

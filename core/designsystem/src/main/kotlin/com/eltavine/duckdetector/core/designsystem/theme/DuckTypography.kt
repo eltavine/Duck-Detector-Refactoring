@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.sp
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.neoruaa.glasmio.core.GlasmioTheme
+import io.github.neoruaa.glasmio.core.IosTextStyle
+import io.github.neoruaa.glasmio.core.IosTextVariant
 
 /**
  * Text styles for grouped screens, stepped like Apple's text styles: a large title for the page,
@@ -37,15 +40,21 @@ public object DuckTypography {
     /** Native MIUIX page title, with the existing Google Sans title retained for Material. */
     public val PageTitle: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.title1 else MaterialTheme.typography.headlineLarge
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles[IosTextStyle.LargeTitle, IosTextVariant.Emphasized]
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.title1 else MaterialTheme.typography.headlineLarge
 
     public val StatusHeadline: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.title3 else MaterialTheme.typography.headlineSmall
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles[IosTextStyle.Title2, IosTextVariant.Emphasized]
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.title3 else MaterialTheme.typography.headlineSmall
 
     public val PanelTitle: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.headline
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Medium)
         } else {
             MaterialTheme.typography.titleMedium
@@ -53,7 +62,9 @@ public object DuckTypography {
 
     public val PanelBody: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.body
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.body1
         } else {
             MaterialTheme.typography.bodyMedium
@@ -61,19 +72,27 @@ public object DuckTypography {
 
     public val PanelSupporting: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.body2 else MaterialTheme.typography.bodyMedium
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.subheadline
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.body2 else MaterialTheme.typography.bodyMedium
 
     public val PanelCaption: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.footnote1 else MaterialTheme.typography.labelMedium
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.caption1
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.footnote1 else MaterialTheme.typography.labelMedium
 
     public val SectionTitle: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.headline1 else MaterialTheme.typography.titleMedium
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.body
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.headline1 else MaterialTheme.typography.titleMedium
 
     public val DetailLabel: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.footnote
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.footnote1
         } else {
             MaterialTheme.typography.bodySmall
@@ -81,7 +100,9 @@ public object DuckTypography {
 
     public val DetailValue: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.body
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.body1.copy(lineHeight = 22.sp)
         } else {
             MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
@@ -89,7 +110,9 @@ public object DuckTypography {
 
     public val ActionLabel: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.body
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.button
         } else {
             MaterialTheme.typography.labelLargeEmphasized
@@ -97,19 +120,27 @@ public object DuckTypography {
 
     public val FindingEyebrow: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.footnote1 else FootnoteEmphasized
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.footnote
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.footnote1 else FootnoteEmphasized
 
     public val LoadingTitle: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.title3 else PanelTitle
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.headline
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.title3 else PanelTitle
 
     public val LoadingSupporting: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.body2 else PanelSupporting
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.subheadline
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.body2 else PanelSupporting
 
     public val ReportAction: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.body
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium)
         } else {
             MaterialTheme.typography.labelLargeEmphasized
@@ -117,30 +148,84 @@ public object DuckTypography {
 
     public val ReportMeta: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.footnote1 else MaterialTheme.typography.bodySmall
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.footnote
+        } else if (LocalUiMode.current == UiMode.Miuix) MiuixTheme.textStyles.footnote1 else MaterialTheme.typography.bodySmall
 
     public val MetricNumeral: TextStyle
         @Composable @ReadOnlyComposable
-        get() = if (LocalUiMode.current == UiMode.Miuix) {
+        get() = if (LocalUiMode.current == UiMode.Glasmio) {
+            GlasmioTheme.textStyles.title1.copy(fontFeatureSettings = "tnum")
+        } else if (LocalUiMode.current == UiMode.Miuix) {
             MiuixTheme.textStyles.title2.copy(fontFeatureSettings = "tnum", fontWeight = FontWeight.Medium)
         } else {
             Numeral
         }
 
-    public val LargeTitle: TextStyle = heading(34.sp, 41.sp, FontWeight.Bold, (-0.4).sp)
-    public val Title1: TextStyle = heading(28.sp, 34.sp, FontWeight.Bold, (-0.3).sp)
-    public val Title2: TextStyle = heading(22.sp, 28.sp, FontWeight.Bold, (-0.2).sp)
-    public val Title3: TextStyle = heading(20.sp, 25.sp, FontWeight.SemiBold, (-0.1).sp)
-    public val Headline: TextStyle = heading(17.sp, 22.sp, FontWeight.SemiBold, (-0.1).sp)
-    public val Body: TextStyle = paragraph(16.sp, 22.sp, FontWeight.Normal, 0.sp)
-    public val Callout: TextStyle = paragraph(15.sp, 20.sp, FontWeight.Normal, 0.sp)
-    public val CalloutEmphasized: TextStyle = paragraph(15.sp, 20.sp, FontWeight.Medium, 0.sp)
-    public val Footnote: TextStyle = paragraph(13.sp, 18.sp, FontWeight.Normal, 0.05.sp)
-    public val FootnoteEmphasized: TextStyle = paragraph(13.sp, 18.sp, FontWeight.SemiBold, 0.05.sp)
-    public val Caption: TextStyle = paragraph(12.sp, 16.sp, FontWeight.Medium, 0.1.sp)
+    public val LargeTitle: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles[IosTextStyle.LargeTitle, IosTextVariant.Emphasized] else LegacyTypography.LargeTitle
+
+    public val Title1: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles[IosTextStyle.Title1, IosTextVariant.Emphasized] else LegacyTypography.Title1
+
+    public val Title2: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles[IosTextStyle.Title2, IosTextVariant.Emphasized] else LegacyTypography.Title2
+
+    public val Title3: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles[IosTextStyle.Title3, IosTextVariant.Emphasized] else LegacyTypography.Title3
+
+    public val Headline: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.headline else LegacyTypography.Headline
+
+    public val Body: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.body else LegacyTypography.Body
+
+    public val Callout: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.callout else LegacyTypography.Callout
+
+    public val CalloutEmphasized: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.callout.copy(fontWeight = FontWeight(590)) else LegacyTypography.CalloutEmphasized
+
+    public val Footnote: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.footnote else LegacyTypography.Footnote
+
+    public val FootnoteEmphasized: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles[IosTextStyle.Footnote, IosTextVariant.Emphasized] else LegacyTypography.FootnoteEmphasized
+
+    public val Caption: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.caption1 else LegacyTypography.Caption
+
+    public val Numeral: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = if (LocalUiMode.current == UiMode.Glasmio) GlasmioTheme.textStyles.title1.copy(fontFeatureSettings = "tnum") else LegacyTypography.Numeral
+}
+
+private object LegacyTypography {
+    val LargeTitle: TextStyle = heading(34.sp, 41.sp, FontWeight.Bold, (-0.4).sp)
+    val Title1: TextStyle = heading(28.sp, 34.sp, FontWeight.Bold, (-0.3).sp)
+    val Title2: TextStyle = heading(22.sp, 28.sp, FontWeight.Bold, (-0.2).sp)
+    val Title3: TextStyle = heading(20.sp, 25.sp, FontWeight.SemiBold, (-0.1).sp)
+    val Headline: TextStyle = heading(17.sp, 22.sp, FontWeight.SemiBold, (-0.1).sp)
+    val Body: TextStyle = paragraph(16.sp, 22.sp, FontWeight.Normal, 0.sp)
+    val Callout: TextStyle = paragraph(15.sp, 20.sp, FontWeight.Normal, 0.sp)
+    val CalloutEmphasized: TextStyle = paragraph(15.sp, 20.sp, FontWeight.Medium, 0.sp)
+    val Footnote: TextStyle = paragraph(13.sp, 18.sp, FontWeight.Normal, 0.05.sp)
+    val FootnoteEmphasized: TextStyle = paragraph(13.sp, 18.sp, FontWeight.SemiBold, 0.05.sp)
+    val Caption: TextStyle = paragraph(12.sp, 16.sp, FontWeight.Medium, 0.1.sp)
 
     /** Figures of equal width, so counts that change during a scan do not shift their neighbours. */
-    public val Numeral: TextStyle = heading(24.sp, 28.sp, FontWeight.SemiBold, 0.sp)
+    val Numeral: TextStyle = heading(24.sp, 28.sp, FontWeight.SemiBold, 0.sp)
         .copy(fontFeatureSettings = "tnum")
 }
 

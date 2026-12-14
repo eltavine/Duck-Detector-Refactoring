@@ -11,6 +11,7 @@ package com.eltavine.duckdetector.core.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -44,13 +45,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
-import io.github.xiaotong6666.uihelper.mode.UiMode
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioExpandableCardHeader
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
@@ -71,6 +72,7 @@ internal fun DetectorCardHeader(
     leadingBadgeAppearance: StatusAppearance,
     leadingBadgeContentDescription: String?,
     isExpanded: Boolean,
+    glassExpansion: Transition<Boolean>?,
     toggleDescription: String,
     headerInteraction: MutableInteractionSource,
     toggleExpanded: () -> Unit,
@@ -148,6 +150,22 @@ internal fun DetectorCardHeader(
                 )
             }
         },
+        glasmio = {
+            GlasmioExpandableCardHeader(
+                title = localizeDetectorCopy(title),
+                subtitle = verdict.takeIf { it.isNotBlank() }?.let { localizeDetectorCopy(it) },
+                transition = requireNotNull(glassExpansion),
+                expanded = isExpanded,
+                onToggle = toggleExpanded,
+                toggleDescription = toggleDescription,
+                icon = leadingIcon,
+                iconTint = appearance.iconTint,
+                badgeIcon = leadingBadgeIcon,
+                badgeTint = leadingBadgeAppearance.iconTint,
+                badgeContentDescription = leadingBadgeContentDescription,
+                accessory = { CompactStatusBadge(status) },
+            )
+        },
         material = {
             // Collapsed: the native Card owns the entire hit area and indication, including its
             // padding and collapsed overview. Expanded: only the flush-to-edge header can collapse.
@@ -170,7 +188,7 @@ internal fun DetectorCardHeader(
                         start = 16.dp,
                         end = 16.dp,
                         top = 16.dp,
-                        bottom = if (isExpanded || LocalUiMode.current == UiMode.Glasmio) 12.dp else 28.dp,
+                        bottom = if (isExpanded) 12.dp else 28.dp,
                     ),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
@@ -284,8 +302,7 @@ private fun CardGlyph(
         modifier = Modifier
             .size(44.dp)
             .adaptiveSurfaceBackground(
-                materialColor = if (LocalUiMode.current == UiMode.Glasmio) appearance.tintWash
-                else MaterialTheme.colorScheme.secondaryContainer,
+                materialColor = MaterialTheme.colorScheme.secondaryContainer,
                 materialShape = MaterialTheme.shapes.medium,
                 miuixColor = adaptiveInsetSurfaceColor(),
                 miuixCornerRadius = 14.dp,

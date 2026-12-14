@@ -40,6 +40,9 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.common.StatusTag
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioStatusSummary
+import io.github.neoruaa.glasmio.core.IosTextStyle
 import io.github.xiaotong6666.uihelper.adaptive.adaptivePrimaryColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveErrorColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
@@ -92,6 +95,15 @@ public fun StatusBadge(
                 }
             }
         },
+        glasmio = {
+            GlasmioStatusSummary(
+                label = appearance.label,
+                icon = appearance.icon,
+                tint = appearance.iconTint,
+                modifier = modifier,
+                supportingText = appearance.metaLabel,
+            )
+        },
         material = {
             val containerColor = appearance.tintWash
             val contentColor = appearance.iconTint
@@ -140,6 +152,14 @@ public fun CompactStatusBadge(
         miuix = {
             MiuixStatusLabel(status = status, label = appearance.label, modifier = modifier)
         },
+        glasmio = {
+            GlasmioContentText(
+                text = appearance.label,
+                role = IosTextStyle.Caption1,
+                modifier = modifier,
+                color = appearance.iconTint,
+            )
+        },
         material = {
             val containerColor = appearance.tintWash
             val contentColor = appearance.iconTint
@@ -174,6 +194,14 @@ public fun AdaptiveSeverityTag(
 ) {
     AdaptiveContent(
         miuix = { MiuixStatusLabel(status = status, label = label, modifier = modifier) },
+        glasmio = {
+            GlasmioContentText(
+                text = label,
+                role = IosTextStyle.Caption1,
+                modifier = modifier,
+                color = rememberStatusAppearance(status).iconTint,
+            )
+        },
         material = {
             MaterialSeverityTag(
                 status = status,
