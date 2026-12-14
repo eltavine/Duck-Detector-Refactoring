@@ -53,6 +53,15 @@ class DetectorRuntimeSmokeTest {
             assertTrue("Expected positive numeric report row $label, got ${row?.value}",
                 (row?.value?.toIntOrNull() ?: 0) > 0)
         }
+        if (InstrumentationRegistry.getArguments().getString("requireSuiBinderTiming") == "true") {
+            val timing = report.blocks.filterIsInstance<ReportBlock.Rows>()
+                .flatMap { it.rows }.single { it.label == "Sui original Binder timing" }
+            val detail = timing.detail.orEmpty()
+            assertTrue("Expected complete Sui JNI timing: $detail",
+                timing.value in setOf("Timing anomaly", "Not observed") &&
+                    detail.contains("20/20 complete rounds") && detail.contains("JNI batches") &&
+                    detail.contains("raw round ns (control/Sui)"))
+        }
         Log.i("DetectorRuntimeSmoke", "${detector.id}: ${report.verdict}")
         report.blocks.forEach { block ->
             block.toString().chunked(3000).forEach { Log.i("DetectorRuntimeSmoke", it) }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sui_section_binder">Binder services</string>
+    <string name="sui_section_timing">Binder timing</string>
+    <string name="sui_section_mounts">Mounts</string>
+    <string name="sui_section_files">File artifacts</string>
+    <string name="sui_section_process">Process traces</string>
+    <string name="sui_section_packages">Packages</string>
+    <string name="sui_section_environment">Environment</string>
+    <string name="sui_section_diagnostics">Diagnostics</string>
+    <string name="sui_section_coverage">Detection coverage</string>
+</resources>

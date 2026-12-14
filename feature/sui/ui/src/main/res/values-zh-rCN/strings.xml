@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sui_section_binder">Binder 服务</string>
+    <string name="sui_section_timing">Binder 时序</string>
+    <string name="sui_section_mounts">挂载</string>
+    <string name="sui_section_files">文件痕迹</string>
+    <string name="sui_section_process">进程痕迹</string>
+    <string name="sui_section_packages">应用包</string>
+    <string name="sui_section_environment">运行环境</string>
+    <string name="sui_section_diagnostics">诊断</string>
+    <string name="sui_section_coverage">检测覆盖情况</string>
+</resources>
