@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">Contributors</string>
     <string name="author_wall_hint">Drag to explore · Pinch to zoom · Tap for details</string>
     <string name="author_wordmark_hint">Pinch to explore letters from contributor names</string>
+    <string name="author_details_title">Contributor details</string>
     <string name="author_view_details">View details</string>
     <string name="author_view_github">View on GitHub</string>
     <string name="author_details_close">Close</string>

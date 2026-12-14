@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">ผู้ร่วมพัฒนา</string>
     <string name="author_wall_hint">ลากเพื่อเลื่อน · ใช้สองนิ้วเพื่อซูม · แตะเพื่อดูรายละเอียด</string>
     <string name="author_wordmark_hint">กางสองนิ้วเพื่อดูตัวอักษรจากชื่อผู้ร่วมพัฒนา</string>
+    <string name="author_details_title">รายละเอียดผู้มีส่วนร่วม</string>
     <string name="author_view_details">ดูรายละเอียด</string>
     <string name="author_view_github">ดูบน GitHub</string>
     <string name="author_details_close">ปิด</string>

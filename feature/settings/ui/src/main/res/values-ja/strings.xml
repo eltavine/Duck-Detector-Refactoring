@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">貢献者</string>
     <string name="author_wall_hint">ドラッグで移動 · ピンチで拡大・縮小 · タップで詳細</string>
     <string name="author_wordmark_hint">ピンチして拡大すると貢献者名の文字を確認できます</string>
+    <string name="author_details_title">貢献者の詳細</string>
     <string name="author_view_details">詳細を表示</string>
     <string name="author_view_github">GitHub で見る</string>
     <string name="author_details_close">閉じる</string>

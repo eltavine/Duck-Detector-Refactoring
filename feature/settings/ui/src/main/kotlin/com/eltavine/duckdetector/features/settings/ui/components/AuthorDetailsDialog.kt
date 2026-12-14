@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.AdaptiveShapeTokens
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
@@ -55,6 +56,8 @@ import com.eltavine.duckdetector.core.ui.openExternalUri
 import com.eltavine.duckdetector.features.settings.ui.R
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIconLabelChip
+import io.github.neoruaa.glasmio.core.IosTypography
+import io.github.neoruaa.glasmio.core.LocalGlassColors
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -148,7 +151,7 @@ internal fun AuthorDetailsDialog(
         }
         return
     }
-    if (!show) return
+    if (!show && LocalUiMode.current != UiMode.Glasmio) return
     val profileContent: @Composable (Modifier) -> Unit = { modifier ->
             Column(
                 modifier = modifier.fillMaxWidth(),
@@ -194,13 +197,19 @@ internal fun AuthorDetailsDialog(
     }
     if (LocalUiMode.current == UiMode.Glasmio) {
         GlasmioDetailSheet(
-            title = profile.name,
+            title = stringResource(R.string.author_details_title),
             closeLabel = stringResource(R.string.author_details_close),
             onDismiss = onDismiss,
+            visible = show,
+            onDismissFinished = onDismissFinished,
             actions = {
-                AdaptiveButton(onClick = { openExternalUri(context, profile.profileUrl) }, prominent = true) { WrapSafeText(stringResource(R.string.author_view_github)) }
+                AdaptiveButton(
+                    onClick = { openExternalUri(context, profile.profileUrl) },
+                    modifier = Modifier.fillMaxWidth(),
+                    prominent = true,
+                ) { WrapSafeText(stringResource(R.string.author_view_github)) }
             },
-        ) { profileContent(Modifier) }
+        ) { GlasmioAuthorProfile(profile) }
         return
     }
     AlertDialog(
@@ -227,6 +236,53 @@ internal fun AuthorDetailsDialog(
             }
         },
     )
+}
+
+@Composable
+private fun GlasmioAuthorProfile(profile: AuthorProfile) {
+    val colors = LocalGlassColors.current
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AuthorAvatar(profile = profile, modifier = Modifier.size(88.dp))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            WrapSafeText(
+                text = profile.name,
+                style = IosTypography.title2,
+                color = colors.content,
+                textAlign = TextAlign.Center,
+            )
+            if (profile.name != profile.login) {
+                WrapSafeText(
+                    text = "@${profile.login}",
+                    style = IosTypography.subheadline,
+                    color = colors.secondaryContent,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        WrapSafeText(
+            text = profile.contributionSummary,
+            modifier = Modifier.fillMaxWidth(),
+            style = IosTypography.subheadline,
+            color = colors.secondaryContent,
+            textAlign = TextAlign.Center,
+        )
+        if (profile.contributions.isNotEmpty()) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                profile.contributions.forEach { ContributionBadge(it) }
+            }
+        }
+    }
 }
 
 @Composable

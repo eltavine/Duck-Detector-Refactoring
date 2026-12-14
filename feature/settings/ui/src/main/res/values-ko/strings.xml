@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">기여자</string>
     <string name="author_wall_hint">드래그하여 이동 · 두 손가락으로 확대 및 축소 · 눌러서 상세 정보 보기</string>
     <string name="author_wordmark_hint">두 손가락으로 확대해 기여자 이름의 글자를 살펴보세요</string>
+    <string name="author_details_title">기여자 상세 정보</string>
     <string name="author_view_details">상세 정보 보기</string>
     <string name="author_view_github">GitHub에서 보기</string>
     <string name="author_details_close">닫기</string>

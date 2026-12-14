@@ -35,15 +35,12 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.settings.ui.R
 import io.github.xiaotong6666.uihelper.dialog.rememberRetainedDialogPayload
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun ContributorsSection(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val miuix = LocalUiMode.current == UiMode.Miuix
     val contributorSnapshots = remember(context) { loadContributorSnapshots(context).shuffled() }
     val authors = contributorSnapshots.map { snapshot ->
         AuthorProfile(
@@ -61,7 +58,6 @@ internal fun ContributorsSection(
     val selectedProfile = authors.firstOrNull { it.login == selectedLogin }
     val retainedProfile = rememberRetainedDialogPayload(
         value = selectedProfile,
-        retainDuringExit = miuix,
     )
 
     SettingsSection(

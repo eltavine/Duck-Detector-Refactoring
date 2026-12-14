@@ -26,6 +26,7 @@ limitations under the License.
     <string name="author_wall_title">貢獻者</string>
     <string name="author_wall_hint">拖動瀏覽 · 雙指縮放 · 點擊頭像查看詳細資料</string>
     <string name="author_wordmark_hint">雙指放大查看貢獻者姓名中的字元</string>
+    <string name="author_details_title">貢獻者詳細資料</string>
     <string name="author_view_details">查看詳細資料</string>
     <string name="author_view_github">在 GitHub 上查看</string>
     <string name="author_details_close">關閉</string>

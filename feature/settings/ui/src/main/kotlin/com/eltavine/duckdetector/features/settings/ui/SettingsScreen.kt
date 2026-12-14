@@ -37,6 +37,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.runtime.Composable
+import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -115,6 +116,7 @@ private fun SettingsPage(
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
 ) {
+    val spacing = UiContentSpacing.current
     val glass = uiMode == UiMode.Glasmio
     val appearance: @Composable () -> Unit = {
         SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
@@ -164,7 +166,7 @@ private fun SettingsPage(
         )
     }
     if (glass) {
-        GlasmioLazyPage(contentPadding = scaffoldPadding, modifier = modifier) {
+        GlasmioLazyPage(contentPadding = scaffoldPadding, modifier = modifier, sectionSpacing = spacing.settingsGlasmioSectionGap) {
             boundedItem(key = "appearance", maxWidth = 720.dp) { appearance() }
             if (consentToggles.isNotEmpty()) boundedItem(key = "detection", maxWidth = 720.dp) { detection() }
             boundedItem(key = "network", maxWidth = 720.dp) { network() }
@@ -172,7 +174,7 @@ private fun SettingsPage(
             boundedItem(key = "about", maxWidth = 720.dp) { about() }
             boundedItem(key = "contributors", maxWidth = 720.dp) { ContributorsSection() }
             boundedItem(key = "wordmark", maxWidth = 720.dp) { ContributorNameWordmark() }
-            item(key = "end") { Spacer(Modifier.height(20.dp)) }
+            item(key = "end") { Spacer(Modifier.height(spacing.settingsContentEnd)) }
         }
     } else {
         val materialOverscrollEffect = rememberOverscrollEffect()
@@ -181,12 +183,12 @@ private fun SettingsPage(
             Column(
                 modifier = Modifier.fillMaxSize().padding(scaffoldPadding)
                     .verticalScroll(scrollState, overscrollEffect = materialOverscrollEffect)
-                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                    .padding(horizontal = spacing.materialHorizontal, vertical = spacing.settingsMaterialVertical),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column(
                     modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(spacing.settingsMaterialSectionGap),
                 ) {
                     appearance()
                     if (consentToggles.isNotEmpty()) detection()
@@ -195,7 +197,7 @@ private fun SettingsPage(
                     about()
                     ContributorsSection()
                     ContributorNameWordmark()
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(spacing.settingsContentEnd))
                 }
             }
         }

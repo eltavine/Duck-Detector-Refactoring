@@ -17,11 +17,15 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
@@ -31,13 +35,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
 import com.eltavine.duckdetector.features.settings.ui.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSectionGroup
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun VersionItem(
@@ -96,45 +102,46 @@ internal fun BuildDetailItems(
     ).joinToString(separator = "\n")
     val copyConfirmation = stringResource(R.string.about_copy_toast)
 
-    AdaptiveSectionGroup {
-        item {
-            SettingsItem(
-                headline = stringResource(R.string.about_label_build_time),
-                index = firstIndex,
-                shapes = settingsItemShapes(index = firstIndex, count = count),
-                leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Schedule) },
-                supportingContent = {
-                    WrapSafeText(text = stringResource(R.string.about_value_build_time, buildTime))
-                },
-            )
-        }
-        item {
-            SettingsItem(
-                headline = stringResource(R.string.about_label_build_hash),
-                index = firstIndex + 1,
-                shapes = settingsItemShapes(index = firstIndex + 1, count = count),
-                leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Tag) },
-                supportingContent = {
-                    WrapSafeText(
-                        text = buildHash,
-                        style = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
-                    )
-                },
-            )
-        }
-        item {
-            SettingsItem(
-                headline = stringResource(R.string.about_label_copy_build_info),
-                index = firstIndex + 2,
-                shapes = settingsItemShapes(index = firstIndex + 2, count = count),
-                onClick = {
-                    copyPlainTextToClipboard(context, clipboardLabel, clipboardText, copyConfirmation)
-                },
-                leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.ContentCopy) },
-                supportingContent = {
-                    WrapSafeText(text = stringResource(R.string.about_copy_build_info_summary))
-                },
-            )
-        }
+    // These rows already belong to the surrounding native settings group.
+    // Preserve Material's segmented spacing without drawing a nested Glasmio surface.
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(
+            if (LocalUiMode.current == UiMode.Material) ListItemDefaults.SegmentedGap else 0.dp,
+        ),
+    ) {
+        SettingsItem(
+            headline = stringResource(R.string.about_label_build_time),
+            index = firstIndex,
+            shapes = settingsItemShapes(index = firstIndex, count = count),
+            leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Schedule) },
+            supportingContent = {
+                WrapSafeText(text = stringResource(R.string.about_value_build_time, buildTime))
+            },
+        )
+        SettingsItem(
+            headline = stringResource(R.string.about_label_build_hash),
+            index = firstIndex + 1,
+            shapes = settingsItemShapes(index = firstIndex + 1, count = count),
+            leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.Tag) },
+            supportingContent = {
+                WrapSafeText(
+                    text = buildHash,
+                    style = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
+                )
+            },
+        )
+        SettingsItem(
+            headline = stringResource(R.string.about_label_copy_build_info),
+            index = firstIndex + 2,
+            shapes = settingsItemShapes(index = firstIndex + 2, count = count),
+            onClick = {
+                copyPlainTextToClipboard(context, clipboardLabel, clipboardText, copyConfirmation)
+            },
+            leadingContent = { AboutLeadingIcon(icon = Icons.Rounded.ContentCopy) },
+            supportingContent = {
+                WrapSafeText(text = stringResource(R.string.about_copy_build_info_summary))
+            },
+        )
     }
 }
