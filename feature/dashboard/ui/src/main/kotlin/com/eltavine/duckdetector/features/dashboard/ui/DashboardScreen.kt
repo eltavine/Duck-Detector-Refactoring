@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.dashboard.ui
 
+import io.github.xiaotong6666.uihelper.chrome.BindAdaptivePageScroll
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,9 +82,9 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCircularProgressIndicator
-import com.eltavine.duckdetector.core.designsystem.components.GlassActivityIndicator
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveScrollableOverscrollEffect
@@ -106,6 +107,7 @@ fun DashboardScreen(
 ) {
     val materialOverscrollEffect = rememberOverscrollEffect()
     val listState = rememberLazyListState()
+    BindAdaptivePageScroll(listState)
     val coroutineScope = rememberCoroutineScope()
     var expansionRequest by remember { mutableStateOf<DashboardExpansionRequest?>(null) }
     val hostedHorizontalInset = adaptiveValue(
@@ -306,7 +308,7 @@ private fun DashboardLoadingOverlay(
                     AdaptiveCircularProgressIndicator(size = 48.dp)
                 },
                 material = {
-                    if (LocalDuckStyle.current == DuckStyle.Glasmio) GlassActivityIndicator()
+                    if (LocalUiMode.current == UiMode.Glasmio) GlasmioActivityIndicator()
                     else LoadingIndicator(modifier = Modifier.size(56.dp))
                 },
             )

@@ -16,6 +16,8 @@
 
 package com.eltavine.duckdetector.features.settings.ui
 
+import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
+import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -43,17 +45,17 @@ import io.github.xiaotong6666.uihelper.adaptive.SettingsDropdownItem
 import io.github.xiaotong6666.uihelper.adaptive.SettingsToggleItem
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 /** Native MIUIX page: the navigation shell provides the collapsing top bar and bottom bar. */
 @Composable
 internal fun SettingsMiuixPage(
     uiState: SettingsUiState,
-    uiMode: DuckStyle,
+    uiMode: UiMode,
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
-    onUiModeChange: (DuckStyle) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
     onOpenLicenses: () -> Unit,
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier,
@@ -79,11 +81,11 @@ internal fun SettingsMiuixPage(
         item(key = "appearance") {
             SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
                 SettingsGroup {
-                    val styles = DuckStyle.available()
+                    val styles = availableDuckStyles()
                     SettingsDropdownItem(
                         title = stringResource(R.string.settings_ui_style_title),
                         description = stringResource(R.string.settings_ui_style_description),
-                        items = styles.map { it.label },
+                        items = styles.map { it.duckStyleLabel },
                         selectedIndex = styles.indexOf(uiMode),
                         icon = Icons.Rounded.DisplaySettings,
                         onItemSelected = { onUiModeChange(styles[it]) },

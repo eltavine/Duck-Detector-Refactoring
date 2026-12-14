@@ -44,8 +44,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -170,7 +170,7 @@ internal fun DetectorCardHeader(
                         start = 16.dp,
                         end = 16.dp,
                         top = 16.dp,
-                        bottom = if (isExpanded || LocalDuckStyle.current == DuckStyle.Glasmio) 12.dp else 28.dp,
+                        bottom = if (isExpanded || LocalUiMode.current == UiMode.Glasmio) 12.dp else 28.dp,
                     ),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
@@ -284,7 +284,7 @@ private fun CardGlyph(
         modifier = Modifier
             .size(44.dp)
             .adaptiveSurfaceBackground(
-                materialColor = if (LocalDuckStyle.current == DuckStyle.Glasmio) appearance.tintWash
+                materialColor = if (LocalUiMode.current == UiMode.Glasmio) appearance.tintWash
                 else MaterialTheme.colorScheme.secondaryContainer,
                 materialShape = MaterialTheme.shapes.medium,
                 miuixColor = adaptiveInsetSurfaceColor(),

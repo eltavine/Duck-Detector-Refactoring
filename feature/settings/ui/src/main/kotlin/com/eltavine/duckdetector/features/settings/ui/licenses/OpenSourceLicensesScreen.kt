@@ -17,15 +17,16 @@
 
 package com.eltavine.duckdetector.features.settings.ui.licenses
 
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveFilledIconButton
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import io.github.xiaotong6666.uihelper.chrome.GlasmioPageTopBar
+import io.github.xiaotong6666.uihelper.chrome.GlasmioPageScaffold
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
-import com.eltavine.duckdetector.core.designsystem.components.GlassActivityIndicator
-import com.eltavine.duckdetector.core.designsystem.components.GlassBackBar
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,8 +53,6 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSummaryCard
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.chrome.DetailPageHost
 import io.github.xiaotong6666.uihelper.dialog.rememberRetainedDialogPayload
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.miuix.primitive.miuixDetailHorizontalInsets
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
 import com.mikepenz.aboutlibraries.entity.Library
@@ -82,10 +81,15 @@ fun OpenSourceLicensesScreen(
     var selectedLibrary by remember { mutableStateOf<Library?>(null) }
     val retainedLibrary = rememberRetainedDialogPayload(selectedLibrary)
 
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-        Column(modifier.fillMaxSize().background(DuckTheme.palette.groupedBackground).safeDrawingPadding()) {
-            GlassBackBar(stringResource(R.string.licenses_screen_title), stringResource(R.string.licenses_screen_back), onBack)
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioPageScaffold(modifier = modifier.fillMaxSize(), topBar = {
+            GlasmioPageTopBar(stringResource(R.string.licenses_screen_title), navigation = {
+                AdaptiveFilledIconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.licenses_screen_back))
+                }
+            })
+        }) { padding ->
+            LazyColumn(modifier = Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     Text(stringResource(R.string.licenses_screen_subtitle), style = MaterialTheme.typography.bodyMedium)
                     Text(
@@ -94,7 +98,7 @@ fun OpenSourceLicensesScreen(
                         modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }
-                if (libraries == null) item { GlassActivityIndicator() }
+                if (libraries == null) item { GlasmioActivityIndicator() }
                 items(sortedLibraries.size, key = { sortedLibraries[it].uniqueId }) { index ->
                     val library = sortedLibraries[index]
                     LicenseLibraryRow(library = library, onClick = { selectedLibrary = library })

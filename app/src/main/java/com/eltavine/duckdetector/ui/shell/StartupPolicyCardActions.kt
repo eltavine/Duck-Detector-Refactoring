@@ -17,9 +17,9 @@
 
 package com.eltavine.duckdetector.ui.shell
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassAction
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -138,9 +138,9 @@ internal fun PolicyActions(
     }
 
     val actions = listOfNotNull(primary, secondary)
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
         actions.forEach { action ->
-            GlassAction(action.label, action.onClick, Modifier.fillMaxWidth(), primary = action == primary)
+            AdaptiveButton(action.onClick, Modifier.fillMaxWidth(), prominent = action == primary) { Text(action.label) }
         }
         return
     }

@@ -17,10 +17,8 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassGroup
-import com.eltavine.duckdetector.core.designsystem.components.GlassRow
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -51,7 +49,7 @@ internal fun SettingsSection(
     badge: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
         Column(modifier) {
             Text(
                 text = listOfNotNull(title, badge).joinToString("  "),
@@ -77,7 +75,7 @@ internal fun SettingsSection(
 /** Rows that read as one block while uihelper owns each skin's native container semantics. */
 @Composable
 internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) GlassGroup(content) else NativeSettingsGroup(content = content)
+    NativeSettingsGroup(content = content)
 }
 
 @Composable
@@ -92,10 +90,6 @@ internal fun SettingsItem(
     supportingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-        GlassRow(headline, modifier, onClick, enabled, leadingContent, supportingContent, trailingContent)
-        return
-    }
     NativeSettingsItem(
         headline = headline,
         modifier = modifier,

@@ -17,7 +17,10 @@
 
 package com.eltavine.duckdetector.ui.shell
 
+import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
+import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import androidx.compose.animation.animateContentSize
+import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,12 +50,10 @@ import com.eltavine.duckdetector.core.designsystem.theme.ContinuousCornerShape
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
-import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.components.GlassStylePicker
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
@@ -75,10 +76,10 @@ internal fun StartupPolicyCard(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun StartupUiStyleCard(
-    uiMode: DuckStyle,
-    onUiModeChange: (DuckStyle) -> Unit,
+    uiMode: UiMode,
+    onUiModeChange: (UiMode) -> Unit,
 ) {
-    val styles = DuckStyle.available()
+    val styles = availableDuckStyles()
     AdaptiveContent(
         miuix = {
             MiuixCard(
@@ -98,7 +99,7 @@ internal fun StartupUiStyleCard(
                     },
                 )
                 AdaptiveSingleChoiceButtonGroup(
-                    labels = styles.map { it.label },
+                    labels = styles.map { it.duckStyleLabel },
                     selectedIndex = styles.indexOf(uiMode),
                     onSelectedIndexChange = { onUiModeChange(styles[it]) },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
@@ -106,14 +107,9 @@ internal fun StartupUiStyleCard(
             }
         },
         material = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        color = DuckTheme.palette.groupedSurface,
-                        shape = MaterialTheme.shapes.large,
-                    )
-                    .padding(18.dp),
+            DuckPanel(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(
@@ -147,15 +143,11 @@ internal fun StartupUiStyleCard(
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (uiMode == DuckStyle.Glasmio) {
-                    GlassStylePicker(onUiModeChange)
-                } else {
-                    AdaptiveSingleChoiceButtonGroup(
-                        labels = styles.map { it.label },
-                        selectedIndex = styles.indexOf(uiMode),
-                        onSelectedIndexChange = { onUiModeChange(styles[it]) },
-                    )
-                }
+                AdaptiveSingleChoiceButtonGroup(
+                    labels = styles.map { it.duckStyleLabel },
+                    selectedIndex = styles.indexOf(uiMode),
+                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                )
             }
         },
     )
@@ -202,15 +194,9 @@ private fun StartupPolicyCardMiuix(card: StartupPolicyCardUi) {
 
 @Composable
 private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = DuckTheme.palette.groupedSurface,
-                shape = MaterialTheme.shapes.large,
-            )
-            .animateContentSize(MotionTokens.smoothSpring())
-            .padding(18.dp),
+    DuckPanel(
+        modifier = Modifier.fillMaxWidth().animateContentSize(MotionTokens.smoothSpring()),
+        contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(

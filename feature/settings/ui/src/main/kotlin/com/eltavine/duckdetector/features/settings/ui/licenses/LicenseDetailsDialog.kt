@@ -17,9 +17,9 @@
 
 package com.eltavine.duckdetector.features.settings.ui.licenses
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassDetailSheet
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.dialog.GlasmioDetailSheet
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -62,8 +62,6 @@ import com.eltavine.duckdetector.core.ui.openExternalUri
 import com.eltavine.duckdetector.features.settings.ui.R
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.ui.compose.util.author
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -98,8 +96,8 @@ internal fun LicenseDetailsDialog(
         return
     }
     if (!show) return
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-        GlassDetailSheet(stringResource(R.string.licenses_screen_title), stringResource(R.string.licenses_dialog_close), onDismiss) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioDetailSheet(stringResource(R.string.licenses_screen_title), stringResource(R.string.licenses_dialog_close), onDismiss) {
             LicenseDialogHeader(library = library, modifier = Modifier.fillMaxWidth())
             LicenseContent(library)
         }

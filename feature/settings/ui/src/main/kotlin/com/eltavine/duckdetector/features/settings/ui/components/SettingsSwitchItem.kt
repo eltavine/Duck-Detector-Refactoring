@@ -17,9 +17,9 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassToggle
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsToggleItem
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -47,6 +47,10 @@ internal fun SettingsSwitchItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        NativeSettingsToggleItem(checked, headline, summary, icon, onCheckedChange, modifier)
+        return
+    }
     SettingsItem(
         headline = headline,
         shapes = NativeSettingsItemShapes(),
@@ -58,9 +62,7 @@ internal fun SettingsSwitchItem(
         leadingContent = { SettingsIconTile(icon = icon) },
         supportingContent = { WrapSafeText(text = summary) },
         trailingContent = {
-            if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-                GlassToggle(checked, onCheckedChange)
-            } else Switch(
+            Switch(
                 checked = checked,
                 onCheckedChange = null,
                 thumbContent = if (checked) {

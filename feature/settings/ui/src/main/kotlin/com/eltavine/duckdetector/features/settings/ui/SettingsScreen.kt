@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.settings.ui
 
+import io.github.xiaotong6666.uihelper.chrome.BindAdaptivePageScroll
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
+import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
+import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,9 +57,8 @@ import com.eltavine.duckdetector.features.settings.ui.components.SettingsSwitchI
 import com.eltavine.duckdetector.features.settings.ui.components.UiStyleSettingItem
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsSegmentedGroup
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.components.GlassStylePicker
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 fun SettingsScreen(
@@ -63,13 +66,13 @@ fun SettingsScreen(
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
-    onUiModeChange: (DuckStyle) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier = Modifier,
 ) {
-    val uiMode = LocalDuckStyle.current
+    val uiMode = LocalUiMode.current
     AdaptiveContent(
         miuix = {
             SettingsMiuixPage(
@@ -103,17 +106,19 @@ fun SettingsScreen(
 @Composable
 private fun SettingsPage(
     uiState: SettingsUiState,
-    uiMode: DuckStyle,
+    uiMode: UiMode,
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
-    onUiModeChange: (DuckStyle) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
 ) {
     val materialOverscrollEffect = rememberOverscrollEffect()
-    val glass = uiMode == DuckStyle.Glasmio
+    val glass = uiMode == UiMode.Glasmio
+    val scrollState = rememberScrollState()
+    BindAdaptivePageScroll(scrollState)
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -124,7 +129,7 @@ private fun SettingsPage(
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (glass) Modifier else Modifier.padding(scaffoldPadding))
-                .verticalScroll(rememberScrollState(), overscrollEffect = materialOverscrollEffect)
+                .verticalScroll(scrollState, overscrollEffect = materialOverscrollEffect)
                 .then(if (glass) Modifier.padding(scaffoldPadding) else Modifier)
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -136,14 +141,19 @@ private fun SettingsPage(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
-                    val styles = DuckStyle.available()
+                    val styles = availableDuckStyles()
                     SettingsGroup {
                         if (glass) {
-                            GlassStylePicker(onUiModeChange, Modifier.padding(12.dp))
+                            AdaptiveSingleChoiceButtonGroup(
+                                labels = styles.map { it.duckStyleLabel },
+                                selectedIndex = styles.indexOf(uiMode),
+                                onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                                modifier = Modifier.padding(12.dp),
+                            )
                         } else UiStyleSettingItem(
                             title = stringResource(R.string.settings_ui_style_title),
                             description = stringResource(R.string.settings_ui_style_description),
-                            items = styles.map { it.label },
+                            items = styles.map { it.duckStyleLabel },
                             selectedIndex = styles.indexOf(uiMode),
                             onItemSelected = { onUiModeChange(styles[it]) },
                         )

@@ -16,13 +16,14 @@
 
 package com.eltavine.duckdetector.ui.appearance
 
+import com.eltavine.duckdetector.core.designsystem.theme.resolveDuckStyle
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -34,13 +35,13 @@ internal class UiAppearanceStore private constructor(context: Context) {
         produceFile = { context.preferencesDataStoreFile("duck_ui_appearance") },
     )
 
-    val mode: Flow<DuckStyle> = dataStore.data
+    val mode: Flow<UiMode> = dataStore.data
         .catch { error ->
             if (error is IOException) emit(emptyPreferences()) else throw error
         }
-        .map { preferences -> DuckStyle.resolve(preferences[KEY_UI_MODE]) }
+        .map { preferences -> resolveDuckStyle(preferences[KEY_UI_MODE]) }
 
-    suspend fun setMode(mode: DuckStyle) {
+    suspend fun setMode(mode: UiMode) {
         dataStore.edit { it[KEY_UI_MODE] = mode.value }
     }
 

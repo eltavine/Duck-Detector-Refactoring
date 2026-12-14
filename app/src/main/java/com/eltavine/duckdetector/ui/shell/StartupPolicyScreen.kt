@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.ui.shell
 
+import io.github.xiaotong6666.uihelper.chrome.GlasmioPageTopBar
+import io.github.xiaotong6666.uihelper.chrome.GlasmioPageScaffold
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
@@ -75,19 +76,13 @@ import com.eltavine.duckdetector.notifications.ScanNotificationPermissionState
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
 import com.eltavine.duckdetector.sdk.PackageVisibility
 import com.eltavine.duckdetector.startup.StartupHeroGlyph
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCircularProgressIndicator
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveTitleStyle
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.components.GlassPageTitle
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
@@ -114,11 +109,11 @@ internal fun StartupPolicyScreen(
     onDecideConsent: (DetectorConsentCard, granted: Boolean) -> Unit,
     onAcknowledgePackageVisibility: () -> Unit,
     showUiStyleSelection: Boolean,
-    onUiModeChange: (DuckStyle) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val openPermissionSettings = rememberAppPermissionSettings()
-    val uiMode = LocalDuckStyle.current
+    val uiMode = LocalUiMode.current
     val cards = if (
         gateState == StartupGateState.LOADING ||
         notificationPrefs == null ||
@@ -216,16 +211,13 @@ internal fun StartupPolicyScreen(
         },
         material = {
             val scrollState = rememberScrollState()
-            val isGlass = uiMode == DuckStyle.Glasmio
-            val scrollBehavior = if (isGlass) null else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             ExpressiveScaffold(
                 modifier = modifier
                     .fillMaxSize()
-                    .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
                 topBar = {
-                    if (isGlass) {
-                        GlassPageTitle(stringResource(R.string.startup_review_label))
-                    } else LargeFlexibleTopAppBar(
+                    LargeFlexibleTopAppBar(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 DashboardTopBarBrandIcon(history)
@@ -238,6 +230,48 @@ internal fun StartupPolicyScreen(
                         windowInsets = materialTopBarEdgeToEdgeInsets(),
                     )
                 },
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .padding(innerPadding)
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        StartupPolicyHero(
+                            gateState = gateState,
+                            resolvedCount = resolvedCount,
+                            totalCount = totalCount,
+                            progress = progress,
+                        )
+                        if (showUiStyleSelection) {
+                            StartupUiStyleCard(
+                                uiMode = uiMode,
+                                onUiModeChange = onUiModeChange,
+                            )
+                        }
+                        if (gateState == StartupGateState.LOADING) {
+                            LoadingPolicyCard()
+                        } else {
+                            cards.forEach { card -> StartupPolicyCard(card = card) }
+                        }
+                    }
+                }
+            }
+        },
+        glasmio = {
+            val scrollState = rememberScrollState()
+            GlasmioPageScaffold(
+                modifier = modifier
+                    .fillMaxSize(),
+                topBar = { GlasmioPageTopBar(stringResource(R.string.startup_review_label), largeTitle = true) },
             ) { innerPadding ->
                 Column(
                     modifier = Modifier

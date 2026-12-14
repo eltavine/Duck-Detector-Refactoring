@@ -25,10 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontFamily
-import com.eltavine.duckdetector.core.designsystem.components.GlassAction
-import com.eltavine.duckdetector.core.designsystem.components.GlassDetailSheet
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.features.update.domain.AvailableNightlyUpdate
@@ -95,27 +91,6 @@ fun NightlyUpdateDialog(
             in 1..Int.MAX_VALUE -> pluralStringResource(R.plurals.update_remaining_commits, count, count)
             else -> null
         }
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-        if (show) GlassDetailSheet(
-            title = title,
-            closeLabel = stringResource(R.string.update_later),
-            onDismiss = onDismiss,
-            actions = {
-                GlassAction(confirmLabel, onConfirm, enabled = downloading == null)
-                GlassAction(stringResource(R.string.update_view_changes), onViewChanges, primary = false)
-            },
-        ) {
-            Text(summary, style = MaterialTheme.typography.titleLarge)
-            metadata.forEach { item ->
-                Text(item.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(item.value, fontFamily = if (item.monospace) FontFamily.Monospace else null)
-            }
-            Text(changesTitle, style = MaterialTheme.typography.titleMedium)
-            changes.forEach { change -> Text(listOfNotNull(change.reference, change.title).joinToString("  ")) }
-            moreChangesLabel?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        }
-        return
-    }
     UpdatePromptDialog(
         show = show,
         title = title,

@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.core.designsystem.theme
 
+import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -43,7 +44,7 @@ import io.github.xiaotong6666.uihelper.mode.UiMode
 @Composable
 public fun DuckDetectorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    uiMode: DuckStyle = DuckStyle.resolve(null),
+    uiMode: UiMode = resolveDuckStyle(null),
     content: @Composable () -> Unit,
 ) {
     val baseScheme = if (darkTheme) DarkMonochromeScheme else LightMonochromeScheme
@@ -60,8 +61,8 @@ public fun DuckDetectorTheme(
         }
     }
 
-    val style = DuckStyle.resolve(uiMode.value)
-    val appMaterialScheme = if (style == DuckStyle.Material) {
+    val style = resolveDuckStyle(uiMode.value)
+    val appMaterialScheme = if (style == UiMode.Material) {
         val seed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (darkTheme) {
                 dynamicDarkColorScheme(context).primary
@@ -78,41 +79,38 @@ public fun DuckDetectorTheme(
             specVersion = ColorSpec.SpecVersion.SPEC_2025,
         )
     } else null
-    val compatibilityMode = if (style == DuckStyle.Miuix) UiMode.Miuix else UiMode.Material
-    AdaptiveTheme(uiMode = compatibilityMode, darkTheme = darkTheme, materialColorScheme = appMaterialScheme) {
+    AdaptiveTheme(uiMode = style, darkTheme = darkTheme, materialColorScheme = appMaterialScheme) {
         val colorScheme = when (style) {
-            DuckStyle.Glasmio -> remember(darkTheme) { glassScheme(darkTheme) }
-            DuckStyle.Miuix -> materialCompatibilityColorSchemeFromMiuix(baseScheme)
-            DuckStyle.Material -> requireNotNull(appMaterialScheme)
+            UiMode.Glasmio -> remember(darkTheme) { glassScheme(darkTheme) }
+            UiMode.Miuix -> materialCompatibilityColorSchemeFromMiuix(baseScheme)
+            UiMode.Material -> requireNotNull(appMaterialScheme)
         }
         val palette = remember(colorScheme, darkTheme, style) {
             when (style) {
-                DuckStyle.Glasmio -> glassPalette(colorScheme, darkTheme)
-                DuckStyle.Miuix -> duckPalette(colorScheme, darkTheme)
-                DuckStyle.Material -> expressiveDuckPalette(colorScheme, darkTheme)
+                UiMode.Glasmio -> glassPalette(colorScheme, darkTheme)
+                UiMode.Miuix -> duckPalette(colorScheme, darkTheme)
+                UiMode.Material -> expressiveDuckPalette(colorScheme, darkTheme)
             }
         }
 
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             typography = when (style) {
-                DuckStyle.Glasmio -> remember { glassTypography() }
-                DuckStyle.Material -> ExpressiveTypography
-                DuckStyle.Miuix -> Typography
+                UiMode.Glasmio -> remember { glassTypography() }
+                UiMode.Material -> ExpressiveTypography
+                UiMode.Miuix -> Typography
             },
             shapes = when (style) {
-                DuckStyle.Glasmio -> remember { glassShapes() }
-                DuckStyle.Material -> ExpressiveShapes
-                DuckStyle.Miuix -> Shapes
+                UiMode.Glasmio -> remember { glassShapes() }
+                UiMode.Material -> ExpressiveShapes
+                UiMode.Miuix -> Shapes
             },
-            motionScheme = if (style == DuckStyle.Material) MotionScheme.expressive() else MotionScheme.standard(),
+            motionScheme = if (style == UiMode.Material) MotionScheme.expressive() else MotionScheme.standard(),
         ) {
             AdaptiveInteractionRuntime {
                 CompositionLocalProvider(
-                    LocalDuckStyle provides style,
                     LocalDuckPalette provides palette,
-                    content = content,
-                )
+                ) { AdaptiveBackdropHost(content) }
             }
         }
     }

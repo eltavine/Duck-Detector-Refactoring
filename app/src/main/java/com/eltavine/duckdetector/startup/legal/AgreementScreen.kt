@@ -17,9 +17,8 @@
 
 package com.eltavine.duckdetector.startup.legal
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassPageTitle
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.chrome.GlasmioPageTopBar
+import io.github.xiaotong6666.uihelper.chrome.GlasmioPageScaffold
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -77,7 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardTopBarBrandIcon
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
@@ -196,16 +194,13 @@ fun AgreementScreen(
             }
         },
         material = {
-            val isGlass = LocalDuckStyle.current == DuckStyle.Glasmio
-            val scrollBehavior = if (isGlass) null else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
             ExpressiveScaffold(
                 modifier = modifier
                     .fillMaxSize()
-                    .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
                 topBar = {
-                    if (isGlass) {
-                        GlassPageTitle(stringResource(R.string.user_agreement))
-                    } else LargeFlexibleTopAppBar(
+                    LargeFlexibleTopAppBar(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 DashboardTopBarBrandIcon(history)
@@ -218,6 +213,41 @@ fun AgreementScreen(
                         windowInsets = materialTopBarEdgeToEdgeInsets(),
                     )
                 },
+                bottomBar = {
+                    AgreementConsentPanel(
+                        countdown = countdown,
+                        timerComplete = timerComplete,
+                        num1 = num1,
+                        num2 = num2,
+                        isAddition = isAddition,
+                        answerState = answerState,
+                        mathCorrect = mathCorrect,
+                        isScrolledToBottom = isScrolledToBottom,
+                        canProceed = canProceed,
+                        buttonScale = buttonScale,
+                        onAgree = onAgree,
+                        onContentHeightChanged = {},
+                    )
+                },
+            ) { innerPadding ->
+                AgreementDocument(
+                    showContent = showContent,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
+                    contentPadding = innerPadding,
+                    horizontalPadding = 16.dp,
+                    topPadding = 16.dp,
+                    bottomPadding = 24.dp,
+                    spacing = 16.dp,
+                )
+            }
+        },
+        glasmio = {
+            GlasmioPageScaffold(
+                modifier = modifier
+                    .fillMaxSize(),
+                topBar = { GlasmioPageTopBar(stringResource(R.string.user_agreement), largeTitle = true) },
                 bottomBar = {
                     AgreementConsentPanel(
                         countdown = countdown,

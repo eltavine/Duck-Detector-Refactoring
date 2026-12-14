@@ -17,9 +17,9 @@
 
 package com.eltavine.duckdetector.startup.legal
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassAction
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -64,7 +64,6 @@ import com.eltavine.duckdetector.core.designsystem.components.DuckButtonDefaults
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
-import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
@@ -245,13 +244,13 @@ private fun AgreeButton(
     buttonScale: Float,
     onAgree: () -> Unit,
 ) {
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-        GlassAction(
-            label = stringResource(if (canProceed) R.string.i_agree_continue else R.string.complete_all_conditions),
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        AdaptiveButton(
+            prominent = true,
             onClick = { if (canProceed) onAgree() },
             enabled = canProceed,
             modifier = Modifier.fillMaxWidth(),
-        )
+        ) { Text(stringResource(if (canProceed) R.string.i_agree_continue else R.string.complete_all_conditions)) }
         return
     }
     AdaptiveContent(

@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.ui
 
+import io.github.xiaotong6666.uihelper.chrome.AdaptiveNavigationShell
 import android.widget.Toast
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -66,7 +67,6 @@ import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.navigation.DuckNavHost
 import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.openExternalUri
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
@@ -92,21 +92,16 @@ import com.eltavine.duckdetector.notifications.ScanProgressNotifier
 import com.eltavine.duckdetector.ui.scan.DetectorScanViewModel
 import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
 import com.eltavine.duckdetector.ui.shell.AppDestination
-import com.eltavine.duckdetector.core.designsystem.components.DuckNavigationShell
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
-import androidx.activity.compose.BackHandler
-import io.github.xiaotong6666.uihelper.adaptive.WrapSafeText
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import kotlinx.coroutines.launch
 import io.github.xiaotong6666.uihelper.dialog.rememberRetainedDialogPayload
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun AppReadyShell(
     history: ScanHistoryJournal,
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
-    onUiModeChange: (DuckStyle) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
     consentDecisions: Map<ConsentId, ConsentDecision>,
     notificationPermissionState: com.eltavine.duckdetector.notifications.ScanNotificationPermissionState,
 ) {
@@ -247,16 +242,13 @@ internal fun AppReadyShell(
             backStack = navigator.backStack,
             onBack = backFromLicenses,
             main = {
-                BackHandler(LocalDuckStyle.current == DuckStyle.Glasmio && destination == AppDestination.SETTINGS) {
-                    onSelectDestination(AppDestination.MAIN)
-                }
-                DuckNavigationShell(
+                AdaptiveNavigationShell(
                     items = appNavigationItems(scanHistory),
                     selectedIndex = if (destination == AppDestination.MAIN) 0 else 1,
                     onSelectedIndexChange = { index ->
                         onSelectDestination(if (index == 0) AppDestination.MAIN else AppDestination.SETTINGS)
                     },
-                ) { page, padding, pageModifier ->
+                ) { page, padding, _, pageModifier ->
                     when (page) {
                         0 -> DashboardScreen(
                             uiState = dashboardState,

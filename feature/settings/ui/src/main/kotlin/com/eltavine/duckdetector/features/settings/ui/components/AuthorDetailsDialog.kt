@@ -17,10 +17,10 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
-import com.eltavine.duckdetector.core.designsystem.components.GlassAction
-import com.eltavine.duckdetector.core.designsystem.components.GlassDetailSheet
-import com.eltavine.duckdetector.core.designsystem.theme.DuckStyle
-import com.eltavine.duckdetector.core.designsystem.theme.LocalDuckStyle
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
+import io.github.xiaotong6666.uihelper.dialog.GlasmioDetailSheet
+import io.github.xiaotong6666.uihelper.mode.UiMode
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -55,8 +55,6 @@ import com.eltavine.duckdetector.core.ui.openExternalUri
 import com.eltavine.duckdetector.features.settings.ui.R
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIconLabelChip
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -194,13 +192,13 @@ internal fun AuthorDetailsDialog(
                 }
             }
     }
-    if (LocalDuckStyle.current == DuckStyle.Glasmio) {
-        GlassDetailSheet(
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        GlasmioDetailSheet(
             title = profile.name,
             closeLabel = stringResource(R.string.author_details_close),
             onDismiss = onDismiss,
             actions = {
-                GlassAction(stringResource(R.string.author_view_github), { openExternalUri(context, profile.profileUrl) })
+                AdaptiveButton(onClick = { openExternalUri(context, profile.profileUrl) }, prominent = true) { WrapSafeText(stringResource(R.string.author_view_github)) }
             },
         ) { profileContent(Modifier) }
         return
