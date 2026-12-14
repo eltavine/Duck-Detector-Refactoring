@@ -19,15 +19,6 @@ package com.eltavine.duckdetector.features.lsposed.data.probes
 
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnapshot
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
-
-internal data class LSPosedClassLoaderCorrelation(
-    val census: LSPosedClassLoaderCensus,
-    val extraSignals: List<LSPosedSignal>,
-)
 
 /**
  * Correlates the JVM-reachable ClassLoader graph against ART's internal
@@ -41,12 +32,10 @@ internal data class LSPosedClassLoaderCorrelation(
  */
 internal object LSPosedClassLoaderCensusCorrelator {
 
-    private const val GAP_REVIEW_THRESHOLD = 4
-
     fun correlate(
         probeResult: LSPosedClassLoaderProbeResult,
         nativeSnapshot: LSPosedNativeSnapshot,
-    ): LSPosedClassLoaderCorrelation {
+    ): LSPosedClassLoaderCensus {
         val artAvailable = nativeSnapshot.available && nativeSnapshot.artClassLoaderAvailable
         val artCount = if (artAvailable) nativeSnapshot.artClassLoaderCount else 0
         val countGap = if (artAvailable && probeResult.jvmReachableCount > 0) {
@@ -55,46 +44,12 @@ internal object LSPosedClassLoaderCensusCorrelator {
             0
         }
 
-        val census = LSPosedClassLoaderCensus(
+        return LSPosedClassLoaderCensus(
             jvmReachableCount = probeResult.jvmReachableCount,
             artRegisteredCount = artCount,
             censusGapCount = countGap,
             artAvailable = artAvailable,
             entries = probeResult.discoveredLoaders,
-        )
-
-        val extraSignals = if (artAvailable &&
-            countGap >= GAP_REVIEW_THRESHOLD
-        ) {
-            val hasSuspiciousLoaderToken = probeResult.signals.any {
-                it.severity == LSPosedSignalSeverity.DANGER
-            }
-            // Off-chain plugin DEX caches can legitimately retain registered ClassLoaders on clean
-            // hosts; escalate to DANGER only when corroborated by a suspicious loader token.
-            val severity = if (hasSuspiciousLoaderToken) {
-                LSPosedSignalSeverity.DANGER
-            } else {
-                LSPosedSignalSeverity.WARNING
-            }
-            listOf(
-                LSPosedSignal(
-                    id = "art_classloader_count_gap",
-                    probe = LSPosedProbe.ART_CLASSLOADER,
-                    label = "ART/JVM ClassLoader count gap",
-                    value = "$countGap difference",
-                    group = LSPosedSignalGroup.NATIVE,
-                    severity = severity,
-                    detail = "ART ClassLinker registered $artCount ClassLoaders, while JVM thread/app chains reached ${probeResult.jvmReachableCount} ($countGap count difference; no loader identities inferred).",
-                    detailMonospace = true,
-                ),
-            )
-        } else {
-            emptyList()
-        }
-
-        return LSPosedClassLoaderCorrelation(
-            census = census,
-            extraSignals = extraSignals,
         )
     }
 }

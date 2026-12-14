@@ -108,7 +108,7 @@ class LSPosedRepository(
         val nativeSnapshot = nativeBridge.mergeSnapshots(
             heapSnapshot, nativeBridge.collectMapsSnapshot(), nativeBridge.collectArtSnapshot()
         )
-        val loaderCorrelation = LSPosedClassLoaderCensusCorrelator.correlate(
+        val loaderCensus = LSPosedClassLoaderCensusCorrelator.correlate(
             probeResult = classLoaderResult,
             nativeSnapshot = nativeSnapshot,
         )
@@ -154,10 +154,8 @@ class LSPosedRepository(
             nativeSnapshot.traces.forEachIndexed { index, trace ->
                 if (trace.group == "ART") add(nativeSignal(index, trace))
             }
-            addAll(loaderCorrelation.extraSignals)
         }
 
-        val totalArtHits = nativeSnapshot.artClassLoaderHitCount + loaderCorrelation.extraSignals.size
         return LSPosedReport(
             stage = LSPosedStage.READY,
             nativeAvailable = nativeSnapshot.available,
@@ -191,7 +189,7 @@ class LSPosedRepository(
                 dirtyPolicyResult = dirtyPolicyResult,
                 nativeSnapshot = nativeSnapshot,
                 heapAssessment = heapAssessment,
-                loaderCorrelation = loaderCorrelation,
+                loaderCensus = loaderCensus,
                 signals = signals,
             ),
             managerPackageCount = packageResult.managerPackageCount,
@@ -212,8 +210,8 @@ class LSPosedRepository(
             heapAssessment = heapAssessment,
             nativeArtClassLoaderAvailable = nativeSnapshot.available && nativeSnapshot.artClassLoaderAvailable,
             nativeArtClassLoaderCount = nativeSnapshot.artClassLoaderCount,
-            nativeArtClassLoaderHitCount = totalArtHits,
-            classLoaderCensus = loaderCorrelation.census,
+            nativeArtClassLoaderHitCount = nativeSnapshot.artClassLoaderHitCount,
+            classLoaderCensus = loaderCensus,
         )
     }
 

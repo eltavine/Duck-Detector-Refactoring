@@ -343,7 +343,7 @@ class LSPosedCardModelMapperTest {
             stage = LSPosedStage.READY,
             nativeArtClassLoaderAvailable = true,
             nativeArtClassLoaderCount = 12,
-            nativeArtClassLoaderHitCount = 1,
+            nativeArtClassLoaderHitCount = 0,
             classLoaderCensus = com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus(
                 jvmReachableCount = 3,
                 artRegisteredCount = 12,
@@ -354,7 +354,8 @@ class LSPosedCardModelMapperTest {
         val model = mapper.map(report)
         assertEquals(9, model.classLoaderOverview.censusGapCount)
         assertTrue(model.classLoaderOverview.showScopeVerificationHint)
-        assertEquals(DetectionSeverity.WARNING,
+        assertEquals(0, report.warningSignalCount)
+        assertEquals(DetectionSeverity.INFO,
             model.scanRows.single { it.label == "ART ClassLoaders" }.status.severity)
     }
 
