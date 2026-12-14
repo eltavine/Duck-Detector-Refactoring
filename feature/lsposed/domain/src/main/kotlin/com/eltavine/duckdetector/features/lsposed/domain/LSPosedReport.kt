@@ -39,6 +39,7 @@ enum class LSPosedSignalSeverity(
 }
 
 enum class LSPosedMethodOutcome {
+    INFO,
     CLEAN,
     WARNING,
     DETECTED,

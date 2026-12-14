@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.lsposed.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
@@ -196,6 +197,7 @@ private fun LSPosedMethod.rowIcon(): LSPosedRowIcon? = when (this) {
 
 private fun methodStatus(method: LSPosedMethodResult): DetectorStatus {
     return when (method.outcome) {
+        LSPosedMethodOutcome.INFO -> DetectorStatus(DetectionSeverity.INFO)
         LSPosedMethodOutcome.CLEAN -> DetectorStatus.allClear()
         LSPosedMethodOutcome.WARNING -> DetectorStatus.warning()
         LSPosedMethodOutcome.DETECTED -> DetectorStatus.danger()

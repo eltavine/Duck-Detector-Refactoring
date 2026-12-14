@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.lsposed.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
@@ -220,6 +221,8 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                             it.severity == LSPosedSignalSeverity.DANGER
                     } -> DetectorStatus.danger()
                     report.nativeArtClassLoaderHitCount > 0 -> DetectorStatus.warning()
+                    report.classLoaderCensus.censusGapCount > 0 ->
+                        DetectorStatus(DetectionSeverity.INFO)
                     else -> DetectorStatus.allClear()
                 },
             ),

@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.lsposed.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
@@ -87,8 +88,7 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
         },
         status = when {
             !artAvailable || census.jvmReachableCount == 0 -> DetectorStatus.info(InfoKind.SUPPORT)
-            hasArtDanger -> DetectorStatus.danger()
-            census.censusGapCount >= 4 -> DetectorStatus.warning()
+            census.censusGapCount > 0 -> DetectorStatus(DetectionSeverity.INFO)
             else -> DetectorStatus.allClear()
         },
     )

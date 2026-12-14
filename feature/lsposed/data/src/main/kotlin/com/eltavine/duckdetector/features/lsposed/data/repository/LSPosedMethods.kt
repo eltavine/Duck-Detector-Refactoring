@@ -21,7 +21,7 @@ import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnaps
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderObservation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbeResult
-import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderCorrelation
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbackProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedLogcatProbeResult
@@ -55,7 +55,7 @@ internal fun LSPosedRepository.buildMethods(
     dirtyPolicyResult: LSPosedDirtyPolicyProbeResult,
     nativeSnapshot: LSPosedNativeSnapshot,
     heapAssessment: LSPosedHeapAssessment,
-    loaderCorrelation: LSPosedClassLoaderCorrelation,
+    loaderCensus: LSPosedClassLoaderCensus,
     signals: List<LSPosedSignal>,
 ): List<LSPosedMethodResult> {
     val signalSummaryReducedCoverage = !nativeSnapshot.available ||
@@ -214,8 +214,8 @@ internal fun LSPosedRepository.buildMethods(
             method = LSPosedMethod.ART_CLASSLOADERS,
             summary = when {
                 !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> "Unavailable"
-                signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } ->
-                    "${nativeSnapshot.artClassLoaderCount} (${loaderCorrelation.census.censusGapCount} unmatched)"
+                loaderCensus.censusGapCount > 0 ->
+                    "${nativeSnapshot.artClassLoaderCount} (${loaderCensus.censusGapCount} count gap)"
                 else -> "${nativeSnapshot.artClassLoaderCount} observed"
             },
             outcome = when {
@@ -225,6 +225,7 @@ internal fun LSPosedRepository.buildMethods(
                         it.severity == LSPosedSignalSeverity.DANGER
                 } -> LSPosedMethodOutcome.DETECTED
                 signals.any { it.probe == LSPosedProbe.ART_CLASSLOADER } -> LSPosedMethodOutcome.WARNING
+                loaderCensus.censusGapCount > 0 -> LSPosedMethodOutcome.INFO
                 else -> LSPosedMethodOutcome.CLEAN
             },
             detail = "Compares ART ClassLinker entries with JVM parent chains. " +

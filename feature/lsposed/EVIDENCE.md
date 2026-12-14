@@ -75,8 +75,8 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 - References: AOSP art/runtime/jni/java_vm_ext.h, runtime/runtime.h and runtime/class_linker.h/.cc (ClassLinker::RegisterClassLoader, classlinker_classes_lock_, GC cleanup); external/libcxx/include/list.
 - Applicability: Android 10–17 processes where ART's private layout matches the validated structure and a fault-safe pipe read is available.
 - Visibility limits: dynamic plugins, WebView and OEM injected classes can increase legitimate counts. The bounded walk supports 1–256 entries; above the read budget, ambiguous or unstable candidates report unavailable rather than a clean negative. The JVM and ART scans run near one another but are not an atomic snapshot.
-- Result states: clean (valid ART read, count at most 16, positive census gap below 4), warning (raw ART count above 16 or gap at least 4 without specific corroboration), danger (gap at least 4 plus independently suspicious JVM loader token), unavailable (SUPPORT).
-- Interpretation: a high count or gap contributes only a review-level heuristic without independent suspicious evidence. Do not display it as an exact count of hidden ClassLoaders. SUPPORT reduces aggregate LSPosed coverage but does not erase positive evidence from other probes.
+- Result states: INFO for a positive ART/JVM count gap (diagnostic only), WARNING for a raw ART count above 16, unavailable (SUPPORT) when ART observation fails. Independently suspicious JVM loader tokens retain their own severity.
+- Interpretation: ART/JVM count gaps compare non-equivalent sets and do not contribute WARNING/DANGER signals, even when another probe reports a positive. Display the gap without claiming hidden ClassLoaders. A high raw ART count remains a separate review heuristic. SUPPORT reduces aggregate LSPosed coverage but does not erase positive evidence from other probes.
 
 ### Packages and module metadata
 
