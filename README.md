@@ -85,6 +85,8 @@ The SELinux area also retains an app-zygote SID-table query/registration experim
 
 `Play Integrity Fix` refers to local indicators associated with integrity-spoofing modifications; DuckDetector does not return an official Google Play Integrity API verdict. The TEE area evaluates Android KeyStore and attestation evidence, including certificate chains, security levels, revocation data, and selected KeyMint, StrongBox, and Soter behavior where supported. RKP build metadata is displayed as informational certificate metadata; its approval values do not determine CTS status, including on RKP V3.
 
+If an authenticated RKP certificate includes [Verified Boot state](./feature/tee/EVIDENCE.md#rkp-verified-boot) in provisioning key 8, TEE warns when the value differs from `green`. This state was recorded at provisioning and may differ from the current boot state.
+
 Zygisk also shows [init and zygote ptrace I/O checks](feature/zygisk/SYSTEM_PTRACE_IO.md) in its existing Methods section. A calibrated traced-thread fit turns the process row and card red; unavailable, unstable or ambiguous results remain informational. It uses a plain isolated service on Android 10+ without reading logcat and checks the zygote that parents the app, not both ABI zygotes.
 
 Zygisk also checks early ARM64 Android 13–15 stack save areas for JNI-like SIMD residue. A match is a warning, not proof of root; missing locators remain inconclusive. See the [signal and limitations](feature/zygisk/EVIDENCE.md#initial-stack-simd-signature-residue).

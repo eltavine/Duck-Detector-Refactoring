@@ -46,6 +46,8 @@ data class TeeRkpState(
     /** CBOR diagnostic notation for key 5; its approval fields have no documented CTS semantics. */
     val buildMetadata: String? = null,
     val provisioningInfoIssue: String? = null,
+    /** Verified Boot state at provisioning time (optional CBOR key 8) */
+    val provisioningVerifiedBootState: String? = null,
 )
 
 data class TeePatchState(

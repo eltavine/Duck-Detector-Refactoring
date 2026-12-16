@@ -168,6 +168,7 @@ internal fun collectPolicySoftIndicators(
         }?.let { issue ->
             add(fact("RKP consistency", issue, TeeSignalLevel.WARN))
         }
+        rkpVerifiedBootFact(artifacts.rkp)?.takeIf { it.level == TeeSignalLevel.WARN }?.let(::add)
         if (hasLocalMassAbuseRevocation(artifacts)) {
             add(
                 fact(

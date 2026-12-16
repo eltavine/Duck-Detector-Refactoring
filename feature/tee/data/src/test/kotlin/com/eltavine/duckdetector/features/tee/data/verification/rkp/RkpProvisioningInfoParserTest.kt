@@ -33,15 +33,30 @@ class RkpProvisioningInfoParserTest {
         assertEquals(1, result.certsIssued)
         assertEquals("TEE", result.validatedEntity)
         assertNull(result.buildMetadata)
+        assertNull(result.verifiedBootState)
         assertNull(result.issue)
     }
 
     @Test
     fun `indefinite map and future typed fields do not discard manufacturer`() {
-        val result = parseCbor("bf 08 c1 00 01 00 04 63 544545 03 64 41636d65 05 bf 01 81 f4 ff ff")
+        val result = parseCbor("bf 09 c1 00 01 00 04 63 544545 03 64 41636d65 05 bf 01 81 f4 ff ff")
         assertEquals("Acme", result.manufacturer)
         assertTrue(result.buildMetadata!!.contains("false"))
         assertNull(result.issue)
+    }
+
+    @Test
+    fun `only untagged text at key 8 supplies a boot state`() {
+        val green = parseCbor("a3 01 00 04 63 544545 08 65 677265656e")
+        assertEquals("green", green.verifiedBootState)
+        assertNull(green.issue)
+
+        for (value in listOf("00", "f6", "d9 03 e7 65 677265656e")) {
+            val result = parseCbor("a3 01 00 04 63 544545 08 $value")
+            assertNull(result.verifiedBootState)
+            assertEquals("TEE", result.validatedEntity)
+            assertTrue(result.issue.orEmpty().contains("key 8"))
+        }
     }
 
     @Test

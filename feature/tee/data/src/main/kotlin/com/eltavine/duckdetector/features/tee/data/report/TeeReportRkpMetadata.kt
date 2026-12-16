@@ -1,6 +1,20 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
+import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 import com.eltavine.duckdetector.features.tee.domain.TeeRkpState
+import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+
+internal fun rkpVerifiedBootFact(rkp: TeeRkpState): TeeEvidenceItem? {
+    if (!rkp.serverSigned) return null
+    val state = rkp.provisioningVerifiedBootState ?: return null
+    return fact(
+        "RKP verified boot",
+        "RKP provisioning recorded vb_state=\"$state\" (key 8). The current boot state may differ.",
+        if (state == "green") TeeSignalLevel.PASS else TeeSignalLevel.WARN,
+        topic = TeeEvidenceTopic.RKP,
+    )
+}
 
 internal fun rkpBuildMetadataValue(rkp: TeeRkpState): String = buildString {
     when {
