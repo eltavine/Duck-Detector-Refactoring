@@ -105,6 +105,7 @@ class RkpExtensionAnalyzer {
             },
             validatedEntity = info.validatedEntity,
             provisioningManufacturer = info.manufacturer,
+            provisioningVerifiedBootState = info.verifiedBootState,
             certsIssued = info.certsIssued,
             buildMetadata = info.buildMetadata,
             provisioningInfoIssue = info.issue,

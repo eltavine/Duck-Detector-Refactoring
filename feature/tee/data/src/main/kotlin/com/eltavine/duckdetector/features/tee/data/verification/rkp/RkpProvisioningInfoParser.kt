@@ -65,11 +65,13 @@ internal class RkpProvisioningInfoParser {
         val manufacturer = text(3)
         val entity = text(4)
         if (field(4) == null) issues += "Required provisioning key 4 was absent."
+        val verifiedBootState = text(8)
         return RkpProvisioningInfo(
             certsIssued = count,
             manufacturer = manufacturer,
             validatedEntity = entity,
             buildMetadata = metadata,
+            verifiedBootState = verifiedBootState,
             issue = issues.takeIf { it.isNotEmpty() }?.joinToString(" "),
         )
     }
@@ -95,5 +97,6 @@ internal data class RkpProvisioningInfo(
     val manufacturer: String? = null,
     val validatedEntity: String? = null,
     val buildMetadata: String? = null,
+    val verifiedBootState: String? = null,
     val issue: String? = null,
 )

@@ -127,6 +127,7 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
         certificateValidityFact(artifacts.strongBox.chainValidation.trust, "StrongBox certificate validity")?.let(::add)
     }
     add(fact("RKP", rkpValue(artifacts), rkpDisplayLevel(artifacts), topic = TeeEvidenceTopic.RKP))
+    rkpVerifiedBootFact(artifacts.rkp)?.let(::add)
     if (artifacts.rkp.provisioned) {
         add(fact(
             "RKP build metadata",

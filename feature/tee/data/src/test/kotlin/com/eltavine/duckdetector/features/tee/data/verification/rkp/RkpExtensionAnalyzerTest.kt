@@ -45,6 +45,7 @@ class RkpExtensionAnalyzerTest {
         assertTrue(result.provisioned)
         assertTrue(result.serverSigned)
         assertEquals("Acme", result.provisioningManufacturer)
+        assertEquals("orange", result.provisioningVerifiedBootState)
         assertEquals("TEE", result.validatedEntity)
         assertTrue(result.buildMetadata!!.contains("NOT_APPROVED"))
         assertNull(result.provisioningInfoIssue)
@@ -59,6 +60,7 @@ class RkpExtensionAnalyzerTest {
         assertFalse(result.provisioned)
         assertFalse(result.serverSigned)
         assertNull(result.provisioningManufacturer)
+        assertNull(result.provisioningVerifiedBootState)
         assertNull(result.buildMetadata)
         assertNotNull(result.consistencyIssue)
     }
@@ -70,6 +72,7 @@ class RkpExtensionAnalyzerTest {
         val noAttestation = analyzer.analyze(chain(), validation.copy(structure = structure.copy(trustedAttestationIndex = null)), crl)
         for (result in listOf(untrusted, misplaced, noAttestation)) {
             assertFalse(result.serverSigned)
+            assertNull(result.provisioningVerifiedBootState)
             assertNull(result.buildMetadata)
             assertNotNull(result.consistencyIssue)
         }
@@ -95,8 +98,8 @@ class RkpExtensionAnalyzerTest {
 
     @Test
     fun `leaf added extensions cannot override the provisioning certificate nearest the root`() {
-        val forged = derCbor("a3 01 00 04 63 544545 05 a1 01 68 415050524f564544")
-        val server = derCbor("a3 01 00 04 63 544545 05 a1 01 6c 4e4f545f415050524f564544")
+        val forged = derCbor("a4 01 00 04 63 544545 05 a1 01 68 415050524f564544 08 66 6f72616e6765")
+        val server = derCbor("a4 01 00 04 63 544545 05 a1 01 6c 4e4f545f415050524f564544 08 65 677265656e")
         val chain = listOf(
             ProvisioningCertificate(forged, attestation = true),
             ProvisioningCertificate(server),
@@ -108,6 +111,7 @@ class RkpExtensionAnalyzerTest {
         val result = analyzer.analyze(chain, validation.copy(structure = structure), crl)
         assertEquals(1, result.attestationExtensionCount)
         assertTrue(result.serverSigned)
+        assertEquals("green", result.provisioningVerifiedBootState)
         val metadata = requireNotNull(result.buildMetadata)
         assertTrue(metadata.contains("\"NOT_APPROVED\""))
         assertFalse(metadata.contains("\"APPROVED\""))
@@ -119,12 +123,14 @@ class RkpExtensionAnalyzerTest {
             val result = analyzer.analyze(chain(), validation.copy(verified = verified), crl)
             assertFalse(result.serverSigned)
             assertNull(result.provisioningManufacturer)
+            assertNull(result.provisioningVerifiedBootState)
             assertNull(result.buildMetadata)
             assertNotNull(result.provisioningInfoIssue)
         }
         val factory = analyzer.analyze(chain(), validation.copy(issuerKind = AttestationIssuerKind.FACTORY), crl)
         assertFalse(factory.provisioned)
         assertFalse(factory.serverSigned)
+        assertNull(factory.provisioningVerifiedBootState)
         assertNull(factory.buildMetadata)
     }
 
@@ -145,6 +151,7 @@ class RkpExtensionAnalyzerTest {
             assertTrue(result.provisioned)
             assertFalse(result.serverSigned)
             assertNull(result.provisioningManufacturer)
+            assertNull(result.provisioningVerifiedBootState)
             assertNull(result.validatedEntity)
             assertNull(result.certsIssued)
             assertNull(result.buildMetadata)
@@ -153,7 +160,9 @@ class RkpExtensionAnalyzerTest {
     }
 
     private fun chain(
-        extension: ByteArray = derCbor("a4 01 00 03 64 41636d65 04 63 544545 05 a1 01 6c 4e4f545f415050524f564544"),
+        extension: ByteArray = derCbor(
+            "a5 01 00 03 64 41636d65 04 63 544545 05 a1 01 6c 4e4f545f415050524f564544 08 66 6f72616e6765",
+        ),
     ): List<X509Certificate> {
         return listOf(ProvisioningCertificate(), ProvisioningCertificate(extension), ProvisioningCertificate())
     }

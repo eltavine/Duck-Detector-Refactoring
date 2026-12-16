@@ -2,12 +2,45 @@ package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.features.tee.domain.TeeRkpState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TeeReportReducerRkpMetadataTest {
     private val reducer = TeeReportReducer()
+
+    @Test
+    fun `missing and green provisioning boot states raise no review`() {
+        val base = TeeRkpState(provisioned = true, serverSigned = true)
+        val absent = reducer.reduce(baseArtifacts(rkp = base))
+        val green = reducer.reduce(baseArtifacts(rkp = base.copy(provisioningVerifiedBootState = "green")))
+
+        assertTrue(absent.sections.flatMap { it.items }.none { it.title == "RKP verified boot" })
+        val row = green.sections.flatMap { it.items }.single { it.title == "RKP verified boot" }
+        assertEquals(TeeSignalLevel.PASS, row.level)
+        assertEquals(TeeVerdict.CONSISTENT, absent.verdict)
+        assertEquals(absent.verdict, green.verdict)
+        assertEquals(0, green.tamperScore)
+    }
+
+    @Test
+    fun `a non-green provisioning state raises one review even when current boot is verified`() {
+        val base = TeeRkpState(provisioned = true, serverSigned = true)
+        for (state in listOf("yellow", "orange", "red", "unknown")) {
+            val report = reducer.reduce(baseArtifacts(rkp = base.copy(provisioningVerifiedBootState = state)))
+            val rows = report.sections.flatMap { it.items }
+            val row = rows.single { it.title == "RKP verified boot" }
+
+            assertEquals(TeeSignalLevel.WARN, row.level)
+            assertTrue(row.body.contains(state))
+            assertEquals(row.body, report.summary)
+            assertTrue(report.exportText.contains(row.body))
+            assertEquals(TeeVerdict.SUSPICIOUS, report.verdict)
+            assertEquals(8, report.tamperScore)
+            assertEquals(TeeSignalLevel.PASS, rows.single { it.title == "Verified boot" }.level)
+        }
+    }
 
     @Test
     fun `approval text does not affect verdict score or indicator counts`() {
@@ -73,7 +106,10 @@ class TeeReportReducerRkpMetadataTest {
             provisioned = true,
             serverSigned = false,
             buildMetadata = "untrusted-metadata",
+            provisioningVerifiedBootState = "orange",
         )))
+        assertTrue(report.sections.flatMap { it.items }.none { it.title == "RKP verified boot" })
+        assertEquals(TeeVerdict.CONSISTENT, report.verdict)
         val row = report.sections.flatMap { it.items }.single { it.title == "RKP build metadata" }
         assertTrue(row.body.contains("not authenticated"))
         assertTrue(!row.body.contains("untrusted-metadata"))
