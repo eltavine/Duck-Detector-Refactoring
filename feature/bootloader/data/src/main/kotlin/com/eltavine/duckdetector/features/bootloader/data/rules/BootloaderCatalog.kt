@@ -42,6 +42,7 @@ object BootloaderCatalog {
     const val VBMETA_SIZE = "ro.boot.vbmeta.size"
     const val VBMETA_DIGEST = "ro.boot.vbmeta.digest"
     const val AVB_VERSION = "ro.boot.avb_version"
+    const val BOOTLOADER = "ro.bootloader"
     const val VBMETA_INVALIDATE = "ro.boot.vbmeta.invalidate_on_error"
     const val PARTITION_SYSTEM_VERIFIED = "partition.system.verified"
     const val PARTITION_VENDOR_VERIFIED = "partition.vendor.verified"
@@ -109,6 +110,11 @@ object BootloaderCatalog {
             SystemPropertyCategory.VERIFIED_BOOT
         ),
         BootloaderPropertySpec(AVB_VERSION, "AVB version", SystemPropertyCategory.VERIFIED_BOOT),
+        BootloaderPropertySpec(
+            BOOTLOADER,
+            "Bootloader version",
+            SystemPropertyCategory.VERIFIED_BOOT
+        ),
         BootloaderPropertySpec(
             VBMETA_INVALIDATE,
             "VBMeta invalidate-on-error",
