@@ -17,11 +17,8 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.MaterialTheme
@@ -36,8 +33,7 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricSummaryCard
 import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
 import io.github.xiaotong6666.uihelper.adaptive.DetailTextRow
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveGroupedTextRows
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
 
 @Composable
 internal fun DangerousAppsTargetsDialog(
@@ -47,13 +43,11 @@ internal fun DangerousAppsTargetsDialog(
 ) {
     val categoryCount = targets.map { it.category }.distinct().size
     val groupedTargets = remember(targets) { targets.groupBy { it.category } }
-    // Leave the Material dialog's header and close action outside the scrolling content.
-    val maxListHeight = adaptiveValue(material = 500.dp, miuix = 440.dp)
     val targetLabel = stringResource(R.string.target_app_list_targets)
     val categoryLabel = stringResource(R.string.target_app_list_categories)
     val overviewLabel = stringResource(R.string.target_app_list_overview)
 
-    AdaptiveDetailsDialog(
+    AdaptiveLazyDetailsDialog(
         show = show,
         title = stringResource(R.string.target_app_list_title),
         summary = stringResource(R.string.target_app_list_summary),
@@ -62,40 +56,34 @@ internal fun DangerousAppsTargetsDialog(
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().heightIn(max = maxListHeight),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            item(key = "overview-title") {
-                AdaptiveDetailSectionTitle(text = overviewLabel, topPadding = 0.dp)
+        item(key = "overview-title") {
+            AdaptiveDetailSectionTitle(text = overviewLabel, topPadding = 0.dp)
+        }
+        item(key = "overview-card") {
+            AdaptiveMetricSummaryCard(
+                metrics = listOf(
+                    DetailMetric(value = targets.size.toString(), label = targetLabel),
+                    DetailMetric(value = categoryCount.toString(), label = categoryLabel),
+                ),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            )
+        }
+        groupedTargets.forEach { (category, categoryTargets) ->
+            item(key = "title:$category") {
+                AdaptiveDetailSectionTitle(text = category)
             }
-            item(key = "overview-card") {
-                AdaptiveMetricSummaryCard(
-                    metrics = listOf(
-                        DetailMetric(value = targets.size.toString(), label = targetLabel),
-                        DetailMetric(value = categoryCount.toString(), label = categoryLabel),
-                    ),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                )
-            }
-            groupedTargets.forEach { (category, categoryTargets) ->
-                item(key = "title:$category") {
-                    AdaptiveDetailSectionTitle(text = category)
-                }
-                adaptiveGroupedTextRows(
-                    keyPrefix = "group:$category",
-                    rows = categoryTargets.mapIndexed { index, target ->
-                        DetailTextRow(
-                            title = target.appName,
-                            summary = target.packageName,
-                            key = "${target.packageName}:$index",
-                        )
-                    },
-                    miuixBottomPadding = 8.dp,
-                    materialBottomPadding = 10.dp,
-                )
-            }
+            adaptiveGroupedTextRows(
+                keyPrefix = "group:$category",
+                rows = categoryTargets.mapIndexed { index, target ->
+                    DetailTextRow(
+                        title = target.appName,
+                        summary = target.packageName,
+                        key = "${target.packageName}:$index",
+                    )
+                },
+                miuixBottomPadding = 8.dp,
+                materialBottomPadding = 10.dp,
+            )
         }
     }
 }
-

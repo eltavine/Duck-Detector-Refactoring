@@ -17,11 +17,8 @@
 
 package com.eltavine.duckdetector.features.artruntime.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material3.MaterialTheme
@@ -36,8 +33,7 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricSummaryCard
 import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
 import io.github.xiaotong6666.uihelper.adaptive.DetailTextRow
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveGroupedTextRows
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
 
 @Composable
 internal fun ArtRuntimeInspectorDialog(
@@ -48,14 +44,13 @@ internal fun ArtRuntimeInspectorDialog(
     onDismiss: () -> Unit,
 ) {
     val grouped = remember(threadRows) { threadRows.groupBy { it.groupLabel } }
-    val maxListHeight = adaptiveValue(material = 500.dp, miuix = 440.dp)
     val overviewTitle = stringResource(R.string.artruntime_inspector_overview)
     val totalTasksLabel = stringResource(R.string.artruntime_inspector_total_threads)
     val daemonsLabel = stringResource(R.string.artruntime_metric_art_daemons)
     val emptyTitle = stringResource(R.string.artruntime_inspector_empty_title)
     val emptySummary = stringResource(R.string.artruntime_inspector_empty_summary)
 
-    AdaptiveDetailsDialog(
+    AdaptiveLazyDetailsDialog(
         show = show,
         title = stringResource(R.string.artruntime_inspector_title),
         summary = stringResource(R.string.artruntime_inspector_summary),
@@ -64,57 +59,50 @@ internal fun ArtRuntimeInspectorDialog(
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxListHeight),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            item(key = "overview-title") {
-                AdaptiveDetailSectionTitle(text = overviewTitle, topPadding = 0.dp)
-            }
-            item(key = "overview-card") {
-                AdaptiveMetricSummaryCard(
-                    metrics = listOf(
-                        DetailMetric(value = totalTaskCount.toString(), label = totalTasksLabel),
-                        DetailMetric(value = artDaemonCount.toString(), label = daemonsLabel),
+        item(key = "overview-title") {
+            AdaptiveDetailSectionTitle(text = overviewTitle, topPadding = 0.dp)
+        }
+        item(key = "overview-card") {
+            AdaptiveMetricSummaryCard(
+                metrics = listOf(
+                    DetailMetric(value = totalTaskCount.toString(), label = totalTasksLabel),
+                    DetailMetric(value = artDaemonCount.toString(), label = daemonsLabel),
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+            )
+        }
+        if (grouped.isEmpty()) {
+            adaptiveGroupedTextRows(
+                keyPrefix = "empty-threads",
+                rows = listOf(
+                    DetailTextRow(
+                        title = emptyTitle,
+                        summary = emptySummary,
+                        key = "empty",
                     ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                )
-            }
-            if (grouped.isEmpty()) {
+                ),
+                miuixBottomPadding = 8.dp,
+                materialBottomPadding = 10.dp,
+            )
+        } else {
+            grouped.forEach { (groupLabel, rows) ->
+                item(key = "title:$groupLabel") {
+                    AdaptiveDetailSectionTitle(text = groupLabel)
+                }
                 adaptiveGroupedTextRows(
-                    keyPrefix = "empty-threads",
-                    rows = listOf(
+                    keyPrefix = "group:$groupLabel",
+                    rows = rows.mapIndexed { index, row ->
                         DetailTextRow(
-                            title = emptyTitle,
-                            summary = emptySummary,
-                            key = "empty",
-                        ),
-                    ),
+                            title = row.threadName,
+                            summary = row.summary,
+                            key = "${row.threadName}:$index",
+                        )
+                    },
                     miuixBottomPadding = 8.dp,
                     materialBottomPadding = 10.dp,
                 )
-            } else {
-                grouped.forEach { (groupLabel, rows) ->
-                    item(key = "title:$groupLabel") {
-                        AdaptiveDetailSectionTitle(text = groupLabel)
-                    }
-                    adaptiveGroupedTextRows(
-                        keyPrefix = "group:$groupLabel",
-                        rows = rows.mapIndexed { index, row ->
-                            DetailTextRow(
-                                title = row.threadName,
-                                summary = row.summary,
-                                key = "${row.threadName}:$index",
-                            )
-                        },
-                        miuixBottomPadding = 8.dp,
-                        materialBottomPadding = 10.dp,
-                    )
-                }
             }
         }
     }
