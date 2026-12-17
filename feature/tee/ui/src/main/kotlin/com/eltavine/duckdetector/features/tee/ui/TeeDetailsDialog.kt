@@ -51,12 +51,16 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSurfaceTone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveTonalSurface
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricChip
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveText
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHeaderContentCard
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixInsetTextPanel
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixMetricItem
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixMetricSummaryCard
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixSectionTitle
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -218,7 +222,8 @@ private fun TeeDetailsMaterialBody(exportText: String) {
             }
             TeeDialogSurface(tone = TeeDialogTone.High, cornerRadius = 12.dp) {
                 SelectionContainer {
-                    WrapSafeText(
+                    // Selection must copy the original export, without injected zero-width breaks.
+                    AdaptiveText(
                         text = exportText,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -227,7 +232,6 @@ private fun TeeDetailsMaterialBody(exportText: String) {
                             fontFamily = FontFamily.Monospace,
                         ),
                         color = MaterialTheme.colorScheme.onSurface,
-                        localize = false,
                     )
                 }
             }
@@ -343,6 +347,32 @@ internal fun TeeDialogFrame(
     heroContent: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalUiMode.current == UiMode.Glasmio) {
+        AdaptiveLazyDetailsDialog(
+            show = show,
+            title = title,
+            summary = subtitle,
+            icon = icon,
+            closeLabel = stringResource(R.string.tee_dialog_close),
+            onDismiss = onDismiss,
+        ) {
+            if (heroContent != null) {
+                item(key = "snapshot") {
+                    Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) { heroContent() }
+                }
+            }
+            // Keep the report or certificate chain selectable as a single block. The sheet owns scrolling.
+            item(key = "body") {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    content = content,
+                )
+            }
+        }
+        return
+    }
+
     AdaptiveDetailsDialog(
         show = show,
         title = title,

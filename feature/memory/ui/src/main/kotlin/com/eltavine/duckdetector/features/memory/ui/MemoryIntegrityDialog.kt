@@ -17,11 +17,8 @@
 
 package com.eltavine.duckdetector.features.memory.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
@@ -36,8 +33,7 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricSummaryCard
 import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
 import io.github.xiaotong6666.uihelper.adaptive.DetailTextRow
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveGroupedTextRows
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
 
 @Composable
 internal fun MemoryIntegrityDialog(
@@ -48,7 +44,6 @@ internal fun MemoryIntegrityDialog(
     val groupedRegions = remember(overview.regionRows) {
         overview.regionRows.groupBy { it.groupLabel }
     }
-    val maxListHeight = adaptiveValue(material = 500.dp, miuix = 440.dp)
     val overviewTitle = stringResource(R.string.memory_inspector_overview)
     val elfCountLabel = stringResource(R.string.memory_inspector_checked_elfs)
     val jumpHitsLabel = stringResource(R.string.memory_inspector_jump_hits)
@@ -57,7 +52,7 @@ internal fun MemoryIntegrityDialog(
     val emptyTitle = stringResource(R.string.memory_inspector_empty_title)
     val emptySummary = stringResource(R.string.memory_inspector_empty_summary)
 
-    AdaptiveDetailsDialog(
+    AdaptiveLazyDetailsDialog(
         show = show,
         title = stringResource(R.string.memory_inspector_title),
         summary = stringResource(R.string.memory_inspector_summary),
@@ -66,59 +61,52 @@ internal fun MemoryIntegrityDialog(
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxListHeight),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            item(key = "overview-title") {
-                AdaptiveDetailSectionTitle(text = overviewTitle, topPadding = 0.dp)
-            }
-            item(key = "overview-card") {
-                AdaptiveMetricSummaryCard(
-                    metrics = listOf(
-                        DetailMetric(value = overview.checkedElfCount.toString(), label = elfCountLabel),
-                        DetailMetric(value = overview.jumpHitCount.toString(), label = jumpHitsLabel),
-                        DetailMetric(value = overview.smallAnonSlabCount.toString(), label = anonSlabsLabel),
-                        DetailMetric(value = overview.jitCacheCount.toString(), label = jitRegionsLabel),
+        item(key = "overview-title") {
+            AdaptiveDetailSectionTitle(text = overviewTitle, topPadding = 0.dp)
+        }
+        item(key = "overview-card") {
+            AdaptiveMetricSummaryCard(
+                metrics = listOf(
+                    DetailMetric(value = overview.checkedElfCount.toString(), label = elfCountLabel),
+                    DetailMetric(value = overview.jumpHitCount.toString(), label = jumpHitsLabel),
+                    DetailMetric(value = overview.smallAnonSlabCount.toString(), label = anonSlabsLabel),
+                    DetailMetric(value = overview.jitCacheCount.toString(), label = jitRegionsLabel),
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+            )
+        }
+        if (groupedRegions.isEmpty()) {
+            adaptiveGroupedTextRows(
+                keyPrefix = "empty-regions",
+                rows = listOf(
+                    DetailTextRow(
+                        title = emptyTitle,
+                        summary = emptySummary,
+                        key = "empty",
                     ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                )
-            }
-            if (groupedRegions.isEmpty()) {
+                ),
+                miuixBottomPadding = 8.dp,
+                materialBottomPadding = 10.dp,
+            )
+        } else {
+            groupedRegions.forEach { (groupLabel, rows) ->
+                item(key = "title:$groupLabel") {
+                    AdaptiveDetailSectionTitle(text = groupLabel)
+                }
                 adaptiveGroupedTextRows(
-                    keyPrefix = "empty-regions",
-                    rows = listOf(
+                    keyPrefix = "group:$groupLabel",
+                    rows = rows.mapIndexed { index, row ->
                         DetailTextRow(
-                            title = emptyTitle,
-                            summary = emptySummary,
-                            key = "empty",
-                        ),
-                    ),
+                            title = row.title,
+                            summary = row.summary,
+                            key = "${row.title}:$index",
+                        )
+                    },
                     miuixBottomPadding = 8.dp,
                     materialBottomPadding = 10.dp,
                 )
-            } else {
-                groupedRegions.forEach { (groupLabel, rows) ->
-                    item(key = "title:$groupLabel") {
-                        AdaptiveDetailSectionTitle(text = groupLabel)
-                    }
-                    adaptiveGroupedTextRows(
-                        keyPrefix = "group:$groupLabel",
-                        rows = rows.mapIndexed { index, row ->
-                            DetailTextRow(
-                                title = row.title,
-                                summary = row.summary,
-                                key = "${row.title}:$index",
-                            )
-                        },
-                        miuixBottomPadding = 8.dp,
-                        materialBottomPadding = 10.dp,
-                    )
-                }
             }
         }
     }
