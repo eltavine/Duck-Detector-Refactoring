@@ -52,6 +52,21 @@ namespace duckdetector::virtualization {
                    fs_type + "|" + source;
         }
 
+        bool is_bionic_property_area_mapping(const std::string &line) {
+            std::istringstream stream(line);
+            std::string addr, perms, offset, dev, inode;
+            if (!(stream >> addr >> perms >> offset >> dev >> inode)) {
+                return false;
+            }
+            std::string path;
+            std::getline(stream, path);
+            const std::size_t first = path.find_first_not_of(" \t");
+            if (first == std::string::npos) {
+                return false;
+            }
+            return path.compare(first, 20, "/dev/__properties__/") == 0;
+        }
+
     }  // namespace
 
     namespace snapshot_scan {
@@ -86,9 +101,10 @@ namespace duckdetector::virtualization {
                     }
                 }
 
-                if (line.find("goldfish") != std::string::npos ||
-                    line.find("ranchu") != std::string::npos ||
-                    line.find("qemu") != std::string::npos) {
+                if (!is_bionic_property_area_mapping(line) &&
+                    (line.find("goldfish") != std::string::npos ||
+                     line.find("ranchu") != std::string::npos ||
+                     line.find("qemu") != std::string::npos)) {
                     add_finding(
                             snapshot,
                             dedupe,

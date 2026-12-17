@@ -316,9 +316,9 @@ namespace duckdetector::virtualization {
         std::set<std::string> dedupe;
 
         scan_mount_namespace(snapshot);
+        scan_maps(snapshot, dedupe);
         scan_properties(snapshot, dedupe);
         scan_device_nodes(snapshot, dedupe);
-        scan_maps(snapshot, dedupe);
         scan_mountinfo(snapshot, dedupe);
         scan_fd_targets(snapshot, dedupe);
         scan_cmdline(snapshot, dedupe);
