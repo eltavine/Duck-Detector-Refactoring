@@ -81,5 +81,26 @@ class StackIntegrityGuardTest {
         assertFalse(foreignLoader == appLoader)
     }
 
+    @Test
+    fun `background worker thread stack outside app loader is caught by inspectAllThreadStacks`() {
+        val appLoader = requireNotNull(StackIntegrityGuardTest::class.java.classLoader)
+        val mainThread = Thread("main")
+        val workerThread = Thread("DuckAllPass-worker")
+        val threadStacks = mapOf(
+            mainThread to arrayOf(
+                StackTraceElement(StackIntegrityGuardTest::class.java.name, "test", "StackIntegrityGuardTest.kt", 10),
+            ),
+            workerThread to arrayOf(
+                StackTraceElement("java.util.concurrent.LinkedBlockingQueue", "take", "LinkedBlockingQueue.java", 435),
+                StackTraceElement("dev.duck.bypass.DuckBypassModule\$2", "run", "DuckBypassModule.java", 142),
+            ),
+        )
+
+        val result = StackIntegrityGuard.inspectAllThreadStacks(threadStacks, appLoader)
+
+        assertTrue(result.isTampered)
+        assertEquals(listOf("UNRESOLVABLE:dev.duck.bypass.DuckBypassModule\$2"), result.frames)
+    }
+
     private class ForeignHostClass
 }

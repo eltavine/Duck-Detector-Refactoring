@@ -96,36 +96,79 @@ namespace duckdetector::common {
             }
         }
 
-        const std::uint8_t *art_method_bytes(jmethodID method_id) {
-            if (method_id == nullptr) {
-                return nullptr;
+        const std::uint8_t *resolve_reflected_art_method_bytes(
+                JNIEnv *env, jobject reflected, jfieldID art_method_fid) {
+            if (reflected == nullptr) return nullptr;
+            if (art_method_fid != nullptr) {
+                const jlong addr = env->GetLongField(reflected, art_method_fid);
+                clear_exception(env);
+                if (addr != 0) {
+                    return reinterpret_cast<const std::uint8_t *>(static_cast<std::uintptr_t>(addr));
+                }
             }
-            return reinterpret_cast<const std::uint8_t *>(method_id);
+            jmethodID mid = env->FromReflectedMethod(reflected);
+            clear_exception(env);
+            return mid != nullptr ? reinterpret_cast<const std::uint8_t *>(mid) : nullptr;
+        }
+
+        const std::uint8_t *resolve_method_bytes(
+                JNIEnv *env, jclass clazz, jmethodID mid,
+                const bool is_static, jfieldID art_method_fid) {
+            if (mid == nullptr) return nullptr;
+            if (clazz != nullptr && art_method_fid != nullptr) {
+                jobject reflected = env->ToReflectedMethod(
+                        clazz, mid, is_static ? JNI_TRUE : JNI_FALSE);
+                clear_exception(env);
+                if (reflected != nullptr) {
+                    const std::uint8_t *resolved =
+                            resolve_reflected_art_method_bytes(env, reflected, art_method_fid);
+                    env->DeleteLocalRef(reflected);
+                    if (resolved != nullptr) return resolved;
+                }
+            }
+            return reinterpret_cast<const std::uint8_t *>(mid);
         }
 
         void audit_managed_class_methods(
-                JNIEnv *env,
-                jclass clazz,
-                const ArtMethodLayout &layout,
-                const AddressClassifier &classifier,
+                JNIEnv *env, jclass clazz, jfieldID art_method_fid,
+                const ArtMethodLayout &layout, const AddressClassifier &classifier,
                 const std::vector<std::pair<const char *, const char *>> &methods,
-                std::uint32_t &high_flags,
-                int &weak_score
-        ) {
-            if (clazz == nullptr) {
-                return;
-            }
+                std::uint32_t &high_flags, int &weak_score) {
+            if (clazz == nullptr) return;
             for (const auto &[name, sig]: methods) {
                 jmethodID mid = env->GetMethodID(clazz, name, sig);
                 clear_exception(env);
-                if (mid == nullptr) {
-                    continue;
-                }
+                if (mid == nullptr) continue;
                 const auto res = verify_managed_method(
-                        layout, art_method_bytes(mid), 0U, false, classifier);
+                        layout, resolve_method_bytes(env, clazz, mid, false, art_method_fid),
+                        0U, false, classifier);
                 high_flags |= res.high_confidence_flags;
                 weak_score += res.weak_signal_score;
             }
+        }
+
+        void audit_managed_class_constructors(
+                JNIEnv *env, jclass clazz, jmethodID get_declared_ctors, jfieldID art_method_fid,
+                const ArtMethodLayout &layout, const AddressClassifier &classifier,
+                std::uint32_t &high_flags, int &weak_score) {
+            if (clazz == nullptr || get_declared_ctors == nullptr) return;
+            auto ctors_arr = static_cast<jobjectArray>(
+                    env->CallObjectMethod(clazz, get_declared_ctors));
+            clear_exception(env);
+            if (ctors_arr == nullptr) return;
+            const jsize count = env->GetArrayLength(ctors_arr);
+            for (jsize i = 0; i < count; ++i) {
+                jobject ctor = env->GetObjectArrayElement(ctors_arr, i);
+                if (ctor != nullptr) {
+                    const std::uint8_t *bytes =
+                            resolve_reflected_art_method_bytes(env, ctor, art_method_fid);
+                    const auto res = verify_managed_method(layout, bytes, 0U, false, classifier);
+                    high_flags |= res.high_confidence_flags;
+                    weak_score += res.weak_signal_score;
+                    env->DeleteLocalRef(ctor);
+                }
+            }
+            env->DeleteLocalRef(ctors_arr);
         }
 
     }  // namespace
@@ -150,6 +193,14 @@ namespace duckdetector::common {
         if (env == nullptr) {
             return kIntegrityFlagUnsupported;
         }
+        jfieldID art_method_fid = nullptr;
+        if (jclass exec_cls = env->FindClass("java/lang/reflect/Executable")) {
+            art_method_fid = env->GetFieldID(exec_cls, "artMethod", "J");
+            clear_exception(env);
+            env->DeleteLocalRef(exec_cls);
+        }
+        clear_exception(env);
+
         jclass anchor_cls = env->FindClass("com/eltavine/duckdetector/core/native/ArtMethodAnchor");
         clear_exception(env);
         if (anchor_cls == nullptr) {
@@ -177,6 +228,9 @@ namespace duckdetector::common {
         jmethodID get_declared = cls_class != nullptr
                 ? env->GetMethodID(cls_class, "getDeclaredMethods", "()[Ljava/lang/reflect/Method;")
                 : nullptr;
+        jmethodID get_declared_ctors = cls_class != nullptr
+                ? env->GetMethodID(cls_class, "getDeclaredConstructors", "()[Ljava/lang/reflect/Constructor;")
+                : nullptr;
         clear_exception(env);
         std::vector<std::uintptr_t> anchor_addrs;
         if (get_declared != nullptr) {
@@ -187,10 +241,9 @@ namespace duckdetector::common {
                 for (jsize i = 0; i < count; ++i) {
                     jobject m = env->GetObjectArrayElement(methods_arr, i);
                     if (m != nullptr) {
-                        jmethodID mid = env->FromReflectedMethod(m);
-                        clear_exception(env);
-                        if (mid != nullptr) {
-                            anchor_addrs.push_back(reinterpret_cast<std::uintptr_t>(mid));
+                        const auto *bytes = resolve_reflected_art_method_bytes(env, m, art_method_fid);
+                        if (bytes != nullptr) {
+                            anchor_addrs.push_back(reinterpret_cast<std::uintptr_t>(bytes));
                         }
                         env->DeleteLocalRef(m);
                     }
@@ -201,7 +254,6 @@ namespace duckdetector::common {
         if (cls_class != nullptr) {
             env->DeleteLocalRef(cls_class);
         }
-        env->DeleteLocalRef(anchor_cls);
 
         const std::size_t stride = infer_art_method_stride(anchor_addrs);
         const auto regions = read_self_maps();
@@ -210,9 +262,14 @@ namespace duckdetector::common {
                 &Java_com_eltavine_duckdetector_core_native_ArtMethodAnchor_anchorNativeA);
         const auto fn_b = reinterpret_cast<std::uintptr_t>(
                 &Java_com_eltavine_duckdetector_core_native_ArtMethodAnchor_anchorNativeB);
+        const std::uint8_t *bytes_norm_a = resolve_method_bytes(env, anchor_cls, m_norm_a, true, art_method_fid);
+        const std::uint8_t *bytes_norm_b = resolve_method_bytes(env, anchor_cls, m_norm_b, true, art_method_fid);
+        const std::uint8_t *bytes_nat_a = resolve_method_bytes(env, anchor_cls, m_nat_a, true, art_method_fid);
+        const std::uint8_t *bytes_nat_b = resolve_method_bytes(env, anchor_cls, m_nat_b, true, art_method_fid);
+        env->DeleteLocalRef(anchor_cls);
+
         const ArtMethodLayout layout = infer_art_method_layout_from_memory(
-                art_method_bytes(m_norm_a), art_method_bytes(m_norm_b),
-                art_method_bytes(m_nat_a), art_method_bytes(m_nat_b),
+                bytes_norm_a, bytes_norm_b, bytes_nat_a, bytes_nat_b,
                 stride, fn_a, fn_b, classifier);
         if (!layout.is_supported()) {
             return kIntegrityFlagUnsupported;
@@ -222,9 +279,9 @@ namespace duckdetector::common {
         int weak_score = 0;
 
         // Track A: verify own critical external JNI entry points.
-        high_flags |= verify_native_jni_method(layout, art_method_bytes(m_nat_a), fn_a, classifier)
+        high_flags |= verify_native_jni_method(layout, bytes_nat_a, fn_a, classifier)
                               .high_confidence_flags;
-        high_flags |= verify_native_jni_method(layout, art_method_bytes(m_nat_b), fn_b, classifier)
+        high_flags |= verify_native_jni_method(layout, bytes_nat_b, fn_b, classifier)
                               .high_confidence_flags;
         if (jclass bridge_cls = env->FindClass(
                     "com/eltavine/duckdetector/core/native/NativeArtMethodIntegrityBridge")) {
@@ -232,20 +289,24 @@ namespace duckdetector::common {
                     bridge_cls, "nativeAuditSelfArtMethods", "([Ljava/lang/Class;)I");
             clear_exception(env);
             if (audit_mid != nullptr) {
+                const auto *audit_bytes = resolve_method_bytes(
+                        env, bridge_cls, audit_mid, true, art_method_fid);
                 high_flags |= verify_native_jni_method(
-                        layout, art_method_bytes(audit_mid), 0U, classifier).high_confidence_flags;
+                        layout, audit_bytes, 0U, classifier).high_confidence_flags;
             }
             env->DeleteLocalRef(bridge_cls);
         }
         clear_exception(env);
 
-        // Track B: verify DetectorStatus, ClassLoader.loadClass, and *CardModel methods.
+        // Track B: verify DetectorStatus, ClassLoader.loadClass, and *CardModel methods & ctors.
         if (jclass status_cls = env->FindClass(
                     "com/eltavine/duckdetector/core/evidence/DetectorStatus")) {
+            audit_managed_class_constructors(
+                    env, status_cls, get_declared_ctors, art_method_fid,
+                    layout, classifier, high_flags, weak_score);
             audit_managed_class_methods(
-                    env, status_cls, layout, classifier,
+                    env, status_cls, art_method_fid, layout, classifier,
                     {
-                            {"<init>", "(Lcom/eltavine/duckdetector/core/evidence/DetectionSeverity;Lcom/eltavine/duckdetector/core/evidence/InfoKind;)V"},
                             {"getSeverity", "()Lcom/eltavine/duckdetector/core/evidence/DetectionSeverity;"},
                             {"getInfoKind", "()Lcom/eltavine/duckdetector/core/evidence/InfoKind;"},
                     },
@@ -256,7 +317,7 @@ namespace duckdetector::common {
 
         if (jclass loader_cls = env->FindClass("java/lang/ClassLoader")) {
             audit_managed_class_methods(
-                    env, loader_cls, layout, classifier,
+                    env, loader_cls, art_method_fid, layout, classifier,
                     {
                             {"loadClass", "(Ljava/lang/String;)Ljava/lang/Class;"},
                             {"loadClass", "(Ljava/lang/String;Z)Ljava/lang/Class;"},
@@ -272,8 +333,11 @@ namespace duckdetector::common {
                 auto card_cls = static_cast<jclass>(
                         env->GetObjectArrayElement(extra_card_model_classes, i));
                 if (card_cls != nullptr) {
+                    audit_managed_class_constructors(
+                            env, card_cls, get_declared_ctors, art_method_fid,
+                            layout, classifier, high_flags, weak_score);
                     audit_managed_class_methods(
-                            env, card_cls, layout, classifier,
+                            env, card_cls, art_method_fid, layout, classifier,
                             {
                                     {"getStatus", "()Lcom/eltavine/duckdetector/core/evidence/DetectorStatus;"},
                                     {"getVerdict", "()Ljava/lang/String;"},

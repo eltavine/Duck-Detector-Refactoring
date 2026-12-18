@@ -24,6 +24,7 @@ import androidx.lifecycle.viewModelScope
 import com.eltavine.duckdetector.core.detector.Detector
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
+import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.ScanSessionRunner
@@ -62,6 +63,9 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             StackAuditResult(isTampered = false, frames = emptyList())
         }
     },
+    private val auditArtMethods: (Array<Class<*>>) -> Int = { classes ->
+        NativeArtMethodIntegrityBridge.auditSelfArtMethods(classes)
+    },
 ) : ViewModel() {
 
     private var nextEpoch: ScanEpoch? = initialScan
@@ -73,6 +77,9 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
 
     private val _stackAudit = MutableStateFlow(StackAuditResult(isTampered = false, frames = emptyList()))
     val stackAudit: StateFlow<StackAuditResult> = _stackAudit.asStateFlow()
+
+    private val _artAuditFlags = MutableStateFlow(NativeArtMethodIntegrityBridge.FLAG_NONE)
+    val artAuditFlags: StateFlow<Int> = _artAuditFlags.asStateFlow()
 
     val summary: StateFlow<DetectorSummary> = state
         .map { it.summary() }
@@ -94,8 +101,10 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             },
             collect = { withContext(epoch) { scanner.scan() } },
             publish = { report ->
+                val cardModel = detector.describe(report)
+                _artAuditFlags.value = auditArtMethods(arrayOf(cardModel.javaClass))
                 _stackAudit.value = inspectStack()
-                _state.update { it.copy(ready = true, cardModel = detector.describe(report)) }
+                _state.update { it.copy(ready = true, cardModel = cardModel) }
             },
         )
     }

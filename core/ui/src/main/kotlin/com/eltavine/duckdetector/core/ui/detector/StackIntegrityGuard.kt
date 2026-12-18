@@ -39,11 +39,25 @@ internal object StackIntegrityGuard {
         "androidx.",
         "com.android.",
         "dalvik.",
+        "libcore.",
+        "jdk.",
         "sun.",
+        "com.sun.",
     )
 
     fun inspectCurrentStack(appClassLoader: ClassLoader): StackAuditResult =
-        inspectStackFrames(Throwable().stackTrace, appClassLoader)
+        inspectAllThreadStacks(Thread.getAllStackTraces(), appClassLoader)
+
+    internal fun inspectAllThreadStacks(
+        threadStacks: Map<Thread, Array<StackTraceElement>>,
+        appClassLoader: ClassLoader,
+    ): StackAuditResult {
+        val findings = linkedSetOf<String>()
+        for ((_, stackTrace) in threadStacks) {
+            findings += inspectStackFrames(stackTrace, appClassLoader).frames
+        }
+        return StackAuditResult(isTampered = findings.isNotEmpty(), frames = findings.toList())
+    }
 
     internal fun inspectStackFrames(
         stackTrace: Array<StackTraceElement>,
