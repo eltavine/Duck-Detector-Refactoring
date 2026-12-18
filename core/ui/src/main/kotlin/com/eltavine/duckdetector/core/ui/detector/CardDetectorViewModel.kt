@@ -17,12 +17,12 @@
 
 package com.eltavine.duckdetector.core.ui.detector
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.eltavine.duckdetector.core.detector.Detector
 import com.eltavine.duckdetector.core.detector.DetectorScanner
-import android.os.SystemClock
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.scan.DetectorSummary
@@ -54,6 +54,14 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     private val scanner: DetectorScanner<R>,
     initialScan: ScanEpoch,
     private val clockNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
+    private val inspectStack: () -> StackAuditResult = {
+        val loader = detector.javaClass.classLoader ?: CardDetectorViewModel::class.java.classLoader
+        if (loader != null) {
+            StackIntegrityGuard.inspectCurrentStack(loader)
+        } else {
+            StackAuditResult(isTampered = false, frames = emptyList())
+        }
+    },
 ) : ViewModel() {
 
     private var nextEpoch: ScanEpoch? = initialScan
@@ -62,6 +70,9 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         CardDetectorState(ready = false, cardModel = detector.describe(detector.loadingReport())),
     )
     val state: StateFlow<CardDetectorState<M>> = _state.asStateFlow()
+
+    private val _stackAudit = MutableStateFlow(StackAuditResult(isTampered = false, frames = emptyList()))
+    val stackAudit: StateFlow<StackAuditResult> = _stackAudit.asStateFlow()
 
     val summary: StateFlow<DetectorSummary> = state
         .map { it.summary() }
@@ -83,6 +94,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             },
             collect = { withContext(epoch) { scanner.scan() } },
             publish = { report ->
+                _stackAudit.value = inspectStack()
                 _state.update { it.copy(ready = true, cardModel = detector.describe(report)) }
             },
         )

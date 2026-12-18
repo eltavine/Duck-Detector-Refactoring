@@ -101,6 +101,26 @@ class CardDetectorViewModelTest {
         firstScanner.finish(3)
     }
 
+    @Test
+    fun `publishes stack audit result when scan finishes`() = runTest(dispatcher) {
+        val scanner = GatedScanner()
+        val expectedAudit = StackAuditResult(
+            isTampered = true,
+            frames = listOf("UNRESOLVABLE:dev.duck.bypass.HookFrame"),
+        )
+        val viewModel = CardDetectorViewModel(
+            detector = ProbeDetector,
+            scanner = scanner,
+            initialScan = ScanEpoch.begin(10_000_001L),
+            clockNanos = { 20_000_001L },
+            inspectStack = { expectedAudit },
+        )
+
+        assertEquals(StackAuditResult(isTampered = false, frames = emptyList()), viewModel.stackAudit.value)
+        scanner.finish(4)
+        assertEquals(expectedAudit, viewModel.stackAudit.value)
+    }
+
     private fun summary(verdict: String, ready: Boolean) = DetectorSummary(
         id = DetectorId("probe"),
         title = "Probe",

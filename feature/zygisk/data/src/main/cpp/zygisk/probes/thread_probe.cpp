@@ -40,6 +40,19 @@ namespace duckdetector::zygisk {
 
     }  // namespace
 
+    bool is_suspicious_thread_name(const std::string &name) {
+        if (name.empty()) {
+            return false;
+        }
+        const auto lower = lowercase_copy(name);
+        return lower.find("zygisk") != std::string::npos ||
+               lower.find("magisk") != std::string::npos ||
+               lower.find("riru") != std::string::npos ||
+               lower.find("xposed") != std::string::npos ||
+               lower.find("duckallpass-work") != std::string::npos ||
+               lower.find("duckallpass") != std::string::npos;
+    }
+
     ProbeResult collect_thread_probe() {
         ProbeResult result;
         result.numeric_value = parse_tracer_pid();
@@ -68,14 +81,7 @@ namespace duckdetector::zygisk {
             }
             const std::string path = std::string("/proc/self/task/") + entry->d_name + "/comm";
             const auto name = trim_copy(read_text_file(path));
-            if (name.empty()) {
-                continue;
-            }
-            const auto lower = lowercase_copy(name);
-            if (lower.find("zygisk") != std::string::npos ||
-                lower.find("magisk") != std::string::npos ||
-                lower.find("riru") != std::string::npos ||
-                lower.find("xposed") != std::string::npos) {
+            if (is_suspicious_thread_name(name)) {
                 suspicious_names.push_back(name);
             }
         }
