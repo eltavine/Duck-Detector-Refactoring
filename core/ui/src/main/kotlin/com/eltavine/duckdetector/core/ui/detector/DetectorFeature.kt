@@ -40,9 +40,12 @@ public interface DetectorFeature {
     /** How the application asks for each of the detector's consents; most detectors have none. */
     public val consentCards: List<ConsentCard> get() = emptyList()
 
-    /** Binds the detector's state holder to the current composition's owner and returns its session. */
+    /**
+     * Binds the detector's state holder to the current composition's owner. Standard cards call
+     * [auditCard] with the model class before publishing each completed scan.
+     */
     @Composable
-    public fun rememberSession(initialScan: ScanEpoch): DetectorSession
+    public fun rememberSession(initialScan: ScanEpoch, auditCard: (Class<*>) -> Int): DetectorSession
 }
 
 @Stable

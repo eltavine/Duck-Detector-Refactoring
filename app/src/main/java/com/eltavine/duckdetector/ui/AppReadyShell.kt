@@ -65,6 +65,7 @@ import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
+import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge
 import com.eltavine.duckdetector.core.navigation.DuckNavHost
 import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
@@ -131,7 +132,11 @@ internal fun AppReadyShell(
     // in which detector scans begin.
     val initialScan = remember { ScanEpoch.begin(SystemClock.elapsedRealtimeNanos()) }
     val detectorSessions = DetectorFeatures.all.map { feature ->
-        key(feature.id) { feature.rememberSession(initialScan) }
+        key(feature.id) {
+            feature.rememberSession(initialScan) { modelClass ->
+                NativeArtMethodIntegrityBridge.auditSelfArtMethods(arrayOf(modelClass))
+            }
+        }
     }
     val deviceProfile = DetectorFeatures.deviceProfile.rememberSession()
     // The scan coordinator, the dashboard and the export list detectors by id.

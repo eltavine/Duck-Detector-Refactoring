@@ -43,6 +43,7 @@ import org.junit.Test
 class CardDetectorViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
+    private val noFindings: (Class<*>) -> Int = { 0 }
 
     @Before
     fun setUp() {
@@ -57,7 +58,7 @@ class CardDetectorViewModelTest {
     @Test
     fun `shows the loading card until the first scan finishes`() = runTest(dispatcher) {
         val scanner = GatedScanner()
-        val viewModel = CardDetectorViewModel(ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), { 20_000_001L })
+        val viewModel = CardDetectorViewModel(ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), noFindings)
 
         assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
         assertEquals(summary(verdict = "report 0", ready = false), viewModel.summary.value)
@@ -71,7 +72,9 @@ class CardDetectorViewModelTest {
     @Test
     fun `a rescan shows the loading card again and then publishes the new report`() = runTest(dispatcher) {
         val scanner = GatedScanner()
-        val viewModel = CardDetectorViewModel(ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), { 20_000_001L })
+        val viewModel = CardDetectorViewModel(
+            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), noFindings, clockNanos = { 20_000_001L },
+        )
         scanner.finish(1)
 
         viewModel.rescan()
@@ -87,8 +90,8 @@ class CardDetectorViewModelTest {
         val batch = ScanEpoch.begin(12_345_678L)
         val firstScanner = GatedScanner()
         val secondScanner = GatedScanner()
-        val first = CardDetectorViewModel(ProbeDetector, firstScanner, batch, { 20_000_001L })
-        val second = CardDetectorViewModel(ProbeDetector, secondScanner, batch)
+        val first = CardDetectorViewModel(ProbeDetector, firstScanner, batch, noFindings, clockNanos = { 20_000_001L })
+        val second = CardDetectorViewModel(ProbeDetector, secondScanner, batch, noFindings)
 
         assertEquals(batch.id, firstScanner.epochs.single().id)
         assertEquals(batch.id, secondScanner.epochs.single().id)
@@ -102,23 +105,41 @@ class CardDetectorViewModelTest {
     }
 
     @Test
+    fun `factory forwards the card audit and preserves its flags on publication`() = runTest(dispatcher) {
+        val scanner = GatedScanner()
+        val auditedClasses = mutableListOf<Class<*>>()
+        val factory = CardDetectorViewModel.factory(
+            detector = ProbeDetector,
+            initialScan = ScanEpoch.begin(10_000_001L),
+            auditCard = { modelClass ->
+                auditedClasses += modelClass
+                0x01
+            },
+            createScanner = { scanner },
+        )
+        val viewModel = factory.create(CardDetectorViewModel::class.java)
+
+        assertEquals(0, auditedClasses.size)
+        scanner.finish(4)
+        assertEquals(listOf(Card::class.java), auditedClasses)
+        assertEquals(0x01, viewModel.artAuditFlags.value)
+    }
+
+    @Test
     fun `publishes stack and ArtMethod audit results when scan finishes`() = runTest(dispatcher) {
         val scanner = GatedScanner()
         val expectedAudit = StackAuditResult(
             isTampered = true,
             frames = listOf("UNRESOLVABLE:dev.duck.bypass.HookFrame"),
         )
-        val auditedClasses = mutableListOf<Class<*>>()
+        var flags = 0x04
         val viewModel = CardDetectorViewModel(
             detector = ProbeDetector,
             scanner = scanner,
             initialScan = ScanEpoch.begin(10_000_001L),
+            auditCard = { flags },
             clockNanos = { 20_000_001L },
             inspectStack = { expectedAudit },
-            auditArtMethods = { classes ->
-                auditedClasses += classes
-                0x04
-            },
         )
 
         assertEquals(StackAuditResult(isTampered = false, frames = emptyList()), viewModel.stackAudit.value)
@@ -126,7 +147,11 @@ class CardDetectorViewModelTest {
         scanner.finish(4)
         assertEquals(expectedAudit, viewModel.stackAudit.value)
         assertEquals(0x04, viewModel.artAuditFlags.value)
-        assertEquals(listOf(Card::class.java), auditedClasses)
+
+        flags = 0
+        viewModel.rescan()
+        scanner.finish(5)
+        assertEquals(0, viewModel.artAuditFlags.value)
     }
 
     private fun summary(verdict: String, ready: Boolean) = DetectorSummary(

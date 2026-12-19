@@ -24,7 +24,6 @@ import androidx.lifecycle.viewModelScope
 import com.eltavine.duckdetector.core.detector.Detector
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
-import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.ScanSessionRunner
@@ -54,6 +53,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     private val detector: Detector<R, M>,
     private val scanner: DetectorScanner<R>,
     initialScan: ScanEpoch,
+    private val auditCard: (Class<*>) -> Int,
     private val clockNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
     private val inspectStack: () -> StackAuditResult = {
         val loader = detector.javaClass.classLoader ?: CardDetectorViewModel::class.java.classLoader
@@ -62,9 +62,6 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         } else {
             StackAuditResult(isTampered = false, frames = emptyList())
         }
-    },
-    private val auditArtMethods: (Array<Class<*>>) -> Int = { classes ->
-        NativeArtMethodIntegrityBridge.auditSelfArtMethods(classes)
     },
 ) : ViewModel() {
 
@@ -78,7 +75,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     private val _stackAudit = MutableStateFlow(StackAuditResult(isTampered = false, frames = emptyList()))
     val stackAudit: StateFlow<StackAuditResult> = _stackAudit.asStateFlow()
 
-    private val _artAuditFlags = MutableStateFlow(NativeArtMethodIntegrityBridge.FLAG_NONE)
+    private val _artAuditFlags = MutableStateFlow(0)
     val artAuditFlags: StateFlow<Int> = _artAuditFlags.asStateFlow()
 
     val summary: StateFlow<DetectorSummary> = state
@@ -102,7 +99,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             collect = { withContext(epoch) { scanner.scan() } },
             publish = { report ->
                 val cardModel = detector.describe(report)
-                _artAuditFlags.value = auditArtMethods(arrayOf(cardModel.javaClass))
+                _artAuditFlags.value = auditCard(cardModel.javaClass)
                 _stackAudit.value = inspectStack()
                 _state.update { it.copy(ready = true, cardModel = cardModel) }
             },
@@ -115,11 +112,12 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         fun <R : Any, M : DetectorHeadline> factory(
             detector: Detector<R, M>,
             initialScan: ScanEpoch,
+            auditCard: (Class<*>) -> Int,
             createScanner: () -> DetectorScanner<R>,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                CardDetectorViewModel(detector, createScanner(), initialScan) as T
+                CardDetectorViewModel(detector, createScanner(), initialScan, auditCard) as T
         }
     }
 }

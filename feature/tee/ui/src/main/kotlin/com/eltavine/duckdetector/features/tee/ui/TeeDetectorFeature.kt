@@ -75,7 +75,7 @@ internal object TeeDetectorFeature : DetectorFeature {
     )
 
     @Composable
-    override fun rememberSession(initialScan: ScanEpoch): DetectorSession {
+    override fun rememberSession(initialScan: ScanEpoch, auditCard: (Class<*>) -> Int): DetectorSession {
         val context = LocalContext.current
         val viewModel: TeeViewModel = viewModel(
             factory = remember(context) {

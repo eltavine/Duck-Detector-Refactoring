@@ -57,28 +57,20 @@ class StackIntegrityGuardTest {
 
     @Test
     fun `frame loaded by foreign ClassLoader outside parent chain triggers FOREIGN_LOADER`() {
-        val foreignLoader = object : ClassLoader(null) {}
+        val foreignClass = ForeignHostClass::class.java
+        val foreignLoader = requireNotNull(foreignClass.classLoader)
+        // Delegate to the test loader without making it a parent of the simulated app loader.
         val appLoader = object : ClassLoader(null) {
-            override fun loadClass(name: String, resolve: Boolean): Class<*> {
-                if (name == "com.example.ForeignLoadedMarker") {
-                    return ForeignHostClass::class.java
-                }
-                return super.loadClass(name, resolve)
-            }
+            override fun findClass(name: String): Class<*> = foreignLoader.loadClass(name)
         }
-        // ForeignHostClass is loaded by the test/system ClassLoader, which is NOT in appLoader's
-        // parent chain (appLoader has null bootstrap parent).
         val frames = arrayOf(
-            StackTraceElement("com.example.ForeignLoadedMarker", "hook", "Foreign.kt", 7),
+            StackTraceElement(foreignClass.name, "hook", "Foreign.kt", 7),
         )
 
         val result = StackIntegrityGuard.inspectStackFrames(frames, appLoader)
 
         assertTrue(result.isTampered)
-        assertEquals(1, result.frames.size)
-        assertTrue(result.frames.single().startsWith("FOREIGN_LOADER:"))
-        assertTrue(result.frames.single().endsWith(":com.example.ForeignLoadedMarker"))
-        assertFalse(foreignLoader == appLoader)
+        assertEquals(listOf("FOREIGN_LOADER:${foreignLoader.javaClass.name}:${foreignClass.name}"), result.frames)
     }
 
     @Test
