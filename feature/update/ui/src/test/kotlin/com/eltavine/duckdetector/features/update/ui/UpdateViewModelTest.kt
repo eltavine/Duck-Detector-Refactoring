@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.update.domain.NightlyUpdateChecker
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
 import com.eltavine.duckdetector.features.update.domain.UpdateApkInstaller
 import com.eltavine.duckdetector.features.update.domain.UpdateCheckResult
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
@@ -235,11 +236,13 @@ class UpdateViewModelTest {
     }
 
     @Test
-    fun `a failed download surfaces a retryable state`() = runTest(dispatcher) {
+    fun `a failed download surfaces a retryable state with its reason`() = runTest(dispatcher) {
         val available = availableUpdate()
         val viewModel = viewModel(
             checker = NightlyUpdateChecker { _, _ -> UpdateCheckResult.Available(available) },
-            downloader = UpdateApkDownloader { _, _, _ -> UpdateDownloadResult.Failed },
+            downloader = UpdateApkDownloader { _, _, _ ->
+                UpdateDownloadResult.Failed(UpdateDownloadFailure.DIGEST_MISMATCH)
+            },
         )
         viewModel.checkAutomatically()
         advanceUntilIdle()
@@ -247,7 +250,10 @@ class UpdateViewModelTest {
         viewModel.downloadUpdate()
         advanceUntilIdle()
 
-        assertEquals(UpdateDownloadState.Failed(testManifest), viewModel.uiState.value.download)
+        assertEquals(
+            UpdateDownloadState.Failed(testManifest, UpdateDownloadFailure.DIGEST_MISMATCH),
+            viewModel.uiState.value.download,
+        )
         assertTrue(viewModel.uiState.value.isDialogVisible)
     }
 
