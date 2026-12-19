@@ -89,6 +89,7 @@ import com.eltavine.duckdetector.features.update.presentation.shouldOfferGitHubA
 import com.eltavine.duckdetector.features.update.ui.GitHubAccelerationDialog
 import com.eltavine.duckdetector.features.update.ui.NightlyUpdateDialog
 import com.eltavine.duckdetector.features.update.ui.UpdateViewModel
+import com.eltavine.duckdetector.features.update.ui.updateDownloadFailureMessage
 import com.eltavine.duckdetector.notifications.ScanProgressNotificationSnapshot
 import com.eltavine.duckdetector.notifications.ScanProgressNotifier
 import com.eltavine.duckdetector.ui.scan.DetectorScanViewModel
@@ -110,7 +111,6 @@ internal fun AppReadyShell(
     val context = LocalContext.current
     val appContext = context.applicationContext
     val updateOpenFailedMessage = stringResource(R.string.update_open_failed)
-    val updateDownloadFailedMessage = stringResource(R.string.update_download_failed)
     val updateInstallPermissionMessage = stringResource(R.string.update_install_permission_required)
     val updateApkUnavailableMessage = stringResource(R.string.update_apk_unavailable)
     val updateInstallFailedMessage = stringResource(R.string.update_install_failed)
@@ -139,6 +139,7 @@ internal fun AppReadyShell(
     // The scan coordinator, the dashboard and the export list detectors by id.
     val detectors = remember(detectorSessions) { detectorSessions.sortedBy { it.id.value } }
     val updateUiState by updateViewModel.uiState.collectAsStateWithLifecycle()
+    val updateDownloadFailure = updateDownloadFailureMessage(updateUiState.download)
     val visibleUpdate = updateUiState.availableUpdate.takeIf { updateUiState.isDialogVisible }
     val updateDialogPayload = rememberRetainedDialogPayload(visibleUpdate)
 
@@ -149,8 +150,8 @@ internal fun AppReadyShell(
         }
     }
     LaunchedEffect(updateUiState.download) {
-        if (updateUiState.download is UpdateDownloadState.Failed) {
-            Toast.makeText(context, updateDownloadFailedMessage, Toast.LENGTH_SHORT).show()
+        if (updateDownloadFailure != null) {
+            Toast.makeText(context, updateDownloadFailure, Toast.LENGTH_SHORT).show()
         }
     }
     val scanViewModel: DetectorScanViewModel = viewModel(
