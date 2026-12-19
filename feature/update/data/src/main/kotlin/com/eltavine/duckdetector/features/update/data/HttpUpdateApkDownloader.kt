@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.update.data
 import com.eltavine.duckdetector.features.update.domain.MAX_UPDATE_APK_BYTES
 import com.eltavine.duckdetector.features.update.domain.NightlyUpdateApk
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import java.io.File
@@ -57,29 +58,46 @@ internal class HttpUpdateApkDownloader(
     ): UpdateDownloadResult = withContext(ioDispatcher) {
         var partial: File? = null
         try {
-            require(apk.sizeBytes in 1..MAX_UPDATE_APK_BYTES)
-            require(Regex("[0-9a-fA-F]{64}").matches(apk.sha256))
-            coroutineContext.ensureActive()
-            if (trustedApk(apk) != apk) {
-                return@withContext UpdateDownloadResult.Failed
+            if (apk.sizeBytes !in 1..MAX_UPDATE_APK_BYTES || !SHA256_PATTERN.matches(apk.sha256)) {
+                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE)
             }
             coroutineContext.ensureActive()
-            check(downloadDirectory.isDirectory || downloadDirectory.mkdirs())
-            val pending = File.createTempFile("update-", ".part", downloadDirectory)
+            val trusted = try {
+                trustedApk(apk)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE)
+            }
+            if (trusted != apk) {
+                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE)
+            }
+            coroutineContext.ensureActive()
+            if (!downloadDirectory.isDirectory && !downloadDirectory.mkdirs()) {
+                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
+            }
+            val pending = try {
+                File.createTempFile("update-", ".part", downloadDirectory)
+            } catch (_: IOException) {
+                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
+            }
             partial = pending
             streamToFile(downloadUrl, pending, apk, onProgress)
             coroutineContext.ensureActive()
             // Content addressing prevents different releases with the same asset name colliding.
             val target = File(downloadDirectory, "${apk.sha256.lowercase()}.apk")
             if (!pending.renameTo(target)) {
-                return@withContext UpdateDownloadResult.Failed
+                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
             }
             onProgress(UpdateDownloadProgress(apk.sizeBytes, apk.sizeBytes))
             UpdateDownloadResult.Ready(target.absolutePath)
         } catch (cancellation: CancellationException) {
             throw cancellation
+        } catch (failure: UpdateDownloadFailureException) {
+            UpdateDownloadResult.Failed(failure.reason)
         } catch (_: Exception) {
-            UpdateDownloadResult.Failed
+            // An unexpected platform failure must never be reported as a verified file.
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK)
         } finally {
             partial?.delete()
         }
@@ -102,18 +120,23 @@ internal class HttpUpdateApkDownloader(
         )
         try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IOException("APK download failed with HTTP ${connection.responseCode}")
+                throw UpdateDownloadFailureException(UpdateDownloadFailure.NETWORK)
             }
             val length = connection.contentLengthLong
             if (length >= 0L && length != apk.sizeBytes) {
-                throw IOException("APK Content-Length differs from the manifest.")
+                throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
             }
             val digest = MessageDigest.getInstance("SHA-256")
             var bytesRead = 0L
             var lastProgressTime = nanoTime()
             onProgress(UpdateDownloadProgress(0L, apk.sizeBytes))
             connection.inputStream.use { input ->
-                file.outputStream().use { output ->
+                val output = try {
+                    file.outputStream()
+                } catch (_: IOException) {
+                    throw UpdateDownloadFailureException(UpdateDownloadFailure.STORAGE)
+                }
+                output.use { sink ->
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                     while (true) {
                         coroutineContext.ensureActive()
@@ -121,9 +144,13 @@ internal class HttpUpdateApkDownloader(
                         if (count < 0) break
                         // Check before writing, even for chunked bodies and dishonest headers.
                         if (count.toLong() > apk.sizeBytes - bytesRead) {
-                            throw IOException("APK exceeds the manifest size.")
+                            throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
                         }
-                        output.write(buffer, 0, count)
+                        try {
+                            sink.write(buffer, 0, count)
+                        } catch (_: IOException) {
+                            throw UpdateDownloadFailureException(UpdateDownloadFailure.STORAGE)
+                        }
                         digest.update(buffer, 0, count)
                         bytesRead += count
                         val now = nanoTime()
@@ -135,15 +162,24 @@ internal class HttpUpdateApkDownloader(
                 }
             }
             val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
-            if (bytesRead != apk.sizeBytes || !actualHash.equals(apk.sha256, ignoreCase = true)) {
-                throw IOException("APK size or SHA-256 verification failed.")
+            if (bytesRead != apk.sizeBytes) {
+                throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
+            }
+            if (!actualHash.equals(apk.sha256, ignoreCase = true)) {
+                throw UpdateDownloadFailureException(UpdateDownloadFailure.DIGEST_MISMATCH)
             }
         } finally {
             connection.disconnect()
         }
     }
 
+    /** Carries the specific check that rejected a download back to the caller. */
+    private class UpdateDownloadFailureException(
+        val reason: UpdateDownloadFailure,
+    ) : IOException(reason.name)
+
     private companion object {
+        private val SHA256_PATTERN = Regex("[0-9a-fA-F]{64}")
         private const val CONNECT_TIMEOUT_MILLIS = 10_000
         private const val READ_TIMEOUT_MILLIS = 30_000
         private const val PROGRESS_INTERVAL_NANOS = 250_000_000L
