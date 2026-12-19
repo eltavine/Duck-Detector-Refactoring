@@ -140,6 +140,8 @@ rescan request -> publish loading state -> wait for the previous scan of the sam
 
 `ScanSessionRunner` serializes the scans of one detector and suppresses stale results. `ScanCoordinator` observes every published `DetectorSummary` and owns dashboard-wide progress, session identity and timing through a `ScanClock` port.
 
+The app supplies the [card integrity audit](card-integrity.md) to standard sessions. Each session exports observations from the same snapshot as its card. Headless SDK results and detector severity remain independent of this app-level diagnostic.
+
 ## Native units
 
 Native code is split into units. Each unit lives in the module that owns it, as `<module>/src/main/cpp/<unit>/`, with a `CMakeLists.txt` listing its sources, so a detector's C++ sits next to its Kotlin JNI bridge. The `DUCKDETECTOR_NATIVE_UNITS` registry in `sdk/runtime/src/main/cpp/CMakeLists.txt` names every unit with its owner, in link order, and links each `duckdetector_<unit>` object library into `libduckdetector.so`. `mount/zygotenext` is the exception: it builds the standalone `libmain.so` that `zygote_next` loads without ART.

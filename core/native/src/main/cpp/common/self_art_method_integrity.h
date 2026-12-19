@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <iosfwd>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,13 +32,14 @@
 
 namespace duckdetector::common {
 
-    // Standard ART / JVM access_flags constants (Android 11-16).
+    // ART libdexfile/dex/modifiers.h. Runtime flags overlap across releases.
     inline constexpr std::uint32_t kAccPublic = 0x0001U;
     inline constexpr std::uint32_t kAccPrivate = 0x0002U;
     inline constexpr std::uint32_t kAccProtected = 0x0004U;
     inline constexpr std::uint32_t kAccStatic = 0x0008U;
     inline constexpr std::uint32_t kAccFinal = 0x0010U;
     inline constexpr std::uint32_t kAccNative = 0x0100U;
+    inline constexpr std::uint32_t kAccIntrinsic = 0x80000000U;
     inline constexpr std::uint32_t kAccCompileDontBother = 0x02000000U;
     inline constexpr std::uint32_t kAccStandardMask = 0x0000FFFFU;
 
@@ -53,6 +55,8 @@ namespace duckdetector::common {
     inline constexpr std::uint32_t kIntegrityFlagHookLibraryTarget = 1U << 4;
     inline constexpr std::uint32_t kIntegrityFlagSuspiciousExecMapping = 1U << 5;
     inline constexpr std::uint32_t kIntegrityFlagWeakSignalCombo = 1U << 6;
+    inline constexpr std::uint32_t kIntegrityFlagPartial = 1U << 7;
+    inline constexpr std::uint32_t kIntegrityFlagUnavailable = 1U << 8;
 
     enum class LayoutStatus {
         kSupported,
@@ -72,36 +76,48 @@ namespace duckdetector::common {
         std::size_t entry_point_offset = 0U;
 
         [[nodiscard]] bool is_supported() const {
-            return status == LayoutStatus::kSupported;
+            return status == LayoutStatus::kSupported &&
+                   stride >= kMinArtMethodStride && stride <= kMaxArtMethodStride &&
+                   stride % sizeof(void *) == 0 && data_offset == stride - 2 * sizeof(void *) &&
+                   entry_point_offset == stride - sizeof(void *) &&
+                   declaring_class_offset == 0 && access_flags_offset >= sizeof(std::uint32_t) &&
+                   access_flags_offset % sizeof(std::uint32_t) == 0 &&
+                   access_flags_offset <= data_offset - sizeof(std::uint32_t);
         }
     };
+
+    struct ArtCodeMapping {
+        std::uintptr_t start;
+        std::uintptr_t end;
+        std::string path;
+    };
+
+    // Empty means no usable snapshot, including read failures and ambiguous address ranges.
+    std::vector<ArtCodeMapping> read_art_code_mappings(std::istream &maps);
 
     struct CodeAddressInfo {
         bool valid_exec = false;
         bool in_self_so = false;
-        bool in_libart = false;
         bool in_valid_jit_cache = false;
         bool is_unnamed_exec = false;
         bool is_memfd = false;
         bool is_generic_jni_trampoline = false;
         bool in_known_hook_library = false;
-        std::string mapping_name;
-        std::string symbol_name;
     };
 
     using AddressClassifier = std::function<CodeAddressInfo(std::uintptr_t)>;
 
     struct MethodCheckResult {
-        std::uint32_t high_confidence_flags = kIntegrityFlagNone;
+        std::uint32_t observations = kIntegrityFlagNone;
         int weak_signal_score = 0;
+        bool partial = false;
 
-        [[nodiscard]] bool is_high_confidence_tampered() const {
-            return high_confidence_flags != kIntegrityFlagNone;
+        [[nodiscard]] bool has_observations() const {
+            return observations != kIntegrityFlagNone;
         }
     };
 
-    // Safely infers sizeof(ArtMethod) from pairwise positive pointer differences.
-    // Returns 0 (UNSUPPORTED) if the stride is out of [24, 64] or not pointer-aligned.
+    // Accept only four distinct, aligned, evenly spaced anchor addresses in any order.
     std::size_t infer_art_method_stride(const std::vector<std::uintptr_t> &method_addresses);
 
     // Infers data_, access_flags_, and entry_point_from_quick_compiled_code_ offsets
@@ -134,8 +150,7 @@ namespace duckdetector::common {
             const AddressClassifier &classifier
     );
 
-    // Track B: verifies a critical Kotlin or Framework non-native method for high-confidence
-    // hook anomalies and weighted weak signals.
+    // Track B: collect observations for a method expected to be managed.
     MethodCheckResult verify_managed_method(
             const ArtMethodLayout &layout,
             const std::uint8_t *art_method_bytes,
@@ -144,8 +159,8 @@ namespace duckdetector::common {
             const AddressClassifier &classifier
     );
 
-    // Combines high-confidence flags and weighted weak signals into a final audit bitmask.
-    std::uint32_t finalize_audit_flags(std::uint32_t high_confidence_flags, int total_weak_score);
+    // Compiler state can contextualize an observation but cannot produce one by itself.
+    std::uint32_t finalize_audit_flags(std::uint32_t observations, int total_weak_score);
 
 #if defined(__ANDROID__) || defined(DUCKDETECTOR_ENABLE_JNI)
     // Runs the full Track A + Track B ArtMethod integrity audit in the live ART process.

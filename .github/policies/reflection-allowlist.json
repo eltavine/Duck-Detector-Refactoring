@@ -341,15 +341,14 @@
       "reason": "Sui native path metadata and negative-control integration test."
     },
     {
-      "path": "core/ui/src/main/kotlin/com/eltavine/duckdetector/core/ui/detector/StackIntegrityGuard.kt",
+      "path": "app/src/main/java/com/eltavine/duckdetector/integrity/StackIntegrityGuard.kt",
       "uses": [
-        "operations",
-        "class_identity"
+        "operations"
       ],
-      "reason": "Resolves active call-stack frame classes against the application ClassLoader parent chain to detect injected foreign or isolated ClassLoaders without hardcoded framework strings."
+      "reason": "Resolves unique sampled frame names without initialization and compares loader identity with the app loader chain."
     },
     {
-      "path": "core/ui/src/test/kotlin/com/eltavine/duckdetector/core/ui/detector/StackIntegrityGuardTest.kt",
+      "path": "app/src/test/java/com/eltavine/duckdetector/integrity/StackIntegrityGuardTest.kt",
       "uses": [
         "operations",
         "class_identity"

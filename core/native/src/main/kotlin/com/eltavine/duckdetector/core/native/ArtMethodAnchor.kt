@@ -18,9 +18,8 @@
 package com.eltavine.duckdetector.core.native
 
 /**
- * Dedicated anchor class whose four consecutively declared methods allow native code to infer
- * `sizeof(ArtMethod)`, `access_flags_`, `data_`, and `entry_point_from_quick_compiled_code_`
- * dynamically across Android 11–16 and ART APEX updates without hardcoded offsets.
+ * Native calibration requires four equally spaced methods with matching modifiers
+ * except for the native bit. Release builds keep their exact names and signatures.
  */
 internal object ArtMethodAnchor {
     @JvmStatic
@@ -49,17 +48,20 @@ public object NativeArtMethodIntegrityBridge {
     public const val FLAG_HOOK_LIBRARY_TARGET: Int = 1 shl 4
     public const val FLAG_SUSPICIOUS_EXEC_MAPPING: Int = 1 shl 5
     public const val FLAG_WEAK_SIGNAL_COMBO: Int = 1 shl 6
+    public const val FLAG_PARTIAL: Int = 1 shl 7
+    public const val FLAG_UNAVAILABLE: Int = 1 shl 8
 
     @JvmStatic
     public fun auditSelfArtMethods(
         extraCardModelClasses: Array<Class<*>> = emptyArray(),
         library: NativeLibraryHandle = DuckDetectorNativeLibrary,
     ): Int {
-        if (!library.isLoaded) {
-            return FLAG_UNSUPPORTED
+        if (!library.isLoaded) return FLAG_UNAVAILABLE
+        return try {
+            nativeAuditSelfArtMethods(extraCardModelClasses)
+        } catch (_: LinkageError) {
+            FLAG_UNAVAILABLE
         }
-        return runCatching { nativeAuditSelfArtMethods(extraCardModelClasses) }
-            .getOrDefault(FLAG_UNSUPPORTED)
     }
 
     @JvmStatic

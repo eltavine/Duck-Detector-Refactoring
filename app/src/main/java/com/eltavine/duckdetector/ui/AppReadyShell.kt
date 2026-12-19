@@ -65,7 +65,7 @@ import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
-import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge
+import com.eltavine.duckdetector.integrity.CardIntegrityAudit
 import com.eltavine.duckdetector.core.navigation.DuckNavHost
 import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
@@ -131,12 +131,9 @@ internal fun AppReadyShell(
     // Every detector session starts scanning when it is created, so the catalog order is the order
     // in which detector scans begin.
     val initialScan = remember { ScanEpoch.begin(SystemClock.elapsedRealtimeNanos()) }
+    val audit = remember { CardIntegrityAudit() }
     val detectorSessions = DetectorFeatures.all.map { feature ->
-        key(feature.id) {
-            feature.rememberSession(initialScan) { modelClass ->
-                NativeArtMethodIntegrityBridge.auditSelfArtMethods(arrayOf(modelClass))
-            }
-        }
+        key(feature.id) { feature.rememberSession(initialScan, audit) }
     }
     val deviceProfile = DetectorFeatures.deviceProfile.rememberSession()
     // The scan coordinator, the dashboard and the export list detectors by id.

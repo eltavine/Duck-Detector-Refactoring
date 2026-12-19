@@ -29,7 +29,7 @@ class NativeArtMethodIntegrityBridgeTest {
     }
 
     @Test
-    fun `audit downgrades safely to FLAG_UNSUPPORTED when native library is not loaded`() {
+    fun `audit downgrades safely to FLAG_UNAVAILABLE when native library is not loaded`() {
         val unloaded = object : NativeLibraryHandle {
             override val isLoaded: Boolean = false
             override val loadFailureDetail: String = "unavailable on host JVM"
@@ -37,6 +37,6 @@ class NativeArtMethodIntegrityBridgeTest {
 
         val flags = NativeArtMethodIntegrityBridge.auditSelfArtMethods(library = unloaded)
 
-        assertEquals(NativeArtMethodIntegrityBridge.FLAG_UNSUPPORTED, flags)
+        assertEquals(NativeArtMethodIntegrityBridge.FLAG_UNAVAILABLE, flags)
     }
 }

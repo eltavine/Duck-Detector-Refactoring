@@ -26,6 +26,8 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
+import com.eltavine.duckdetector.core.report.ReportBlock
+import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +45,8 @@ import org.junit.Test
 class CardDetectorViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
-    private val noFindings: (Class<*>) -> Int = { 0 }
+    private val observation = ReportBlock.Rows("Integrity", listOf(ReportRow("ART", "Unavailable")))
+    private val noFindings = CardAudit { observation }
 
     @Before
     fun setUp() {
@@ -65,7 +68,7 @@ class CardDetectorViewModelTest {
 
         scanner.finish(7)
 
-        assertEquals(CardDetectorState(ready = true, cardModel = Card(7)), viewModel.state.value)
+        assertEquals(CardDetectorState(ready = true, cardModel = Card(7), audit = observation), viewModel.state.value)
         assertEquals(summary(verdict = "report 7", ready = true), viewModel.summary.value)
     }
 
@@ -81,7 +84,7 @@ class CardDetectorViewModelTest {
         assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
 
         scanner.finish(2)
-        assertEquals(CardDetectorState(ready = true, cardModel = Card(2)), viewModel.state.value)
+        assertEquals(CardDetectorState(ready = true, cardModel = Card(2), audit = observation), viewModel.state.value)
         assertEquals(2, scanner.scans)
     }
 
@@ -105,7 +108,7 @@ class CardDetectorViewModelTest {
     }
 
     @Test
-    fun `factory forwards the card audit and preserves its flags on publication`() = runTest(dispatcher) {
+    fun `factory forwards the card audit and preserves its result on publication`() = runTest(dispatcher) {
         val scanner = GatedScanner()
         val auditedClasses = mutableListOf<Class<*>>()
         val factory = CardDetectorViewModel.factory(
@@ -113,7 +116,7 @@ class CardDetectorViewModelTest {
             initialScan = ScanEpoch.begin(10_000_001L),
             auditCard = { modelClass ->
                 auditedClasses += modelClass
-                0x01
+                observation
             },
             createScanner = { scanner },
         )
@@ -122,36 +125,50 @@ class CardDetectorViewModelTest {
         assertEquals(0, auditedClasses.size)
         scanner.finish(4)
         assertEquals(listOf(Card::class.java), auditedClasses)
-        assertEquals(0x01, viewModel.artAuditFlags.value)
+        assertEquals(observation, viewModel.state.value.audit)
     }
 
     @Test
-    fun `publishes stack and ArtMethod audit results when scan finishes`() = runTest(dispatcher) {
+    fun `export appends the current audit without changing the detector verdict`() = runTest(dispatcher) {
         val scanner = GatedScanner()
-        val expectedAudit = StackAuditResult(
-            isTampered = true,
-            frames = listOf("UNRESOLVABLE:dev.duck.bypass.HookFrame"),
-        )
-        var flags = 0x04
         val viewModel = CardDetectorViewModel(
-            detector = ProbeDetector,
-            scanner = scanner,
-            initialScan = ScanEpoch.begin(10_000_001L),
-            auditCard = { flags },
-            clockNanos = { 20_000_001L },
-            inspectStack = { expectedAudit },
+            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), noFindings, clockNanos = { 20_000_001L },
         )
-
-        assertEquals(StackAuditResult(isTampered = false, frames = emptyList()), viewModel.stackAudit.value)
-        assertEquals(0, viewModel.artAuditFlags.value)
         scanner.finish(4)
-        assertEquals(expectedAudit, viewModel.stackAudit.value)
-        assertEquals(0x04, viewModel.artAuditFlags.value)
-
-        flags = 0
+        val report = viewModel.report()
+        assertEquals("report 4", report.verdict)
+        assertEquals(Card(4).status.severity, report.severity)
+        assertEquals(listOf("Evidence", "Integrity"), report.blocks.map { it.title })
+        assertEquals(observation, report.blocks.last())
         viewModel.rescan()
+        assertEquals(listOf("Evidence"), viewModel.report().blocks.map { it.title })
         scanner.finish(5)
-        assertEquals(0, viewModel.artAuditFlags.value)
+        assertEquals("report 5", viewModel.report().verdict)
+    }
+
+    @Test
+    fun `a rescan during an audit cannot publish the obsolete observation`() = runTest(dispatcher) {
+        val scanner = GatedScanner()
+        val waiting = CompletableDeferred<Unit>()
+        var calls = 0
+        val viewModel = CardDetectorViewModel(
+            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L),
+            auditCard = {
+                if (++calls == 1) {
+                    waiting.await()
+                    ReportBlock.Rows("Obsolete", emptyList())
+                } else {
+                    observation
+                }
+            },
+            clockNanos = { 20_000_001L },
+        )
+        scanner.finish(1)
+        viewModel.rescan()
+        waiting.complete(Unit)
+        assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
+        scanner.finish(2)
+        assertEquals(CardDetectorState(true, Card(2), observation), viewModel.state.value)
     }
 
     private fun summary(verdict: String, ready: Boolean) = DetectorSummary(
@@ -179,7 +196,10 @@ class CardDetectorViewModelTest {
 
         override fun describe(report: Int): Card = Card(report)
 
-        override fun export(model: Card): DetectorReport = error("not exported here")
+        override fun export(model: Card): DetectorReport = DetectorReport(
+            model.title, model.verdict, model.status.severity, emptyList(),
+            listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
+        )
     }
 
     /** A scanner whose scans finish only when the test says so. */

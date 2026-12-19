@@ -46,7 +46,7 @@ public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
     override val id: DetectorId = detector.id
 
     @Composable
-    override fun rememberSession(initialScan: ScanEpoch, auditCard: (Class<*>) -> Int): DetectorSession {
+    override fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession {
         val context = LocalContext.current
         // Every card session shares this view model class, so the detector id keeps them apart.
         val viewModel: CardDetectorViewModel<R, M> = viewModel(
@@ -57,20 +57,18 @@ public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
                 }
             },
         )
-        return remember(viewModel) { CardDetectorSession(detector, viewModel, card) }
+        return remember(viewModel) { CardDetectorSession(id, viewModel, card) }
     }
 }
 
 private class CardDetectorSession<R : Any, M : DetectorHeadline>(
-    private val detector: Detector<R, M>,
+    override val id: DetectorId,
     private val viewModel: CardDetectorViewModel<R, M>,
     private val card: @Composable (M) -> Unit,
 ) : DetectorSession {
-    override val id: DetectorId = detector.id
-
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
 
-    override fun report(): DetectorReport = detector.export(viewModel.state.value.cardModel)
+    override fun report(): DetectorReport = viewModel.report()
 
     override fun rescan() {
         viewModel.rescan()

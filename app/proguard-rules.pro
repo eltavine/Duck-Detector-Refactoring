@@ -30,3 +30,33 @@
 
 # Native preload launches MainActivity by explicit component name before Compose starts.
 -keepnames class com.eltavine.duckdetector.MainActivity
+
+# self_art_method_integrity_jni.cpp resolves these classes and signatures by name.
+-keep class com.eltavine.duckdetector.core.native.ArtMethodAnchor {
+    public static int anchorNormalA();
+    public static int anchorNormalB();
+    public static native int anchorNativeA();
+    public static native int anchorNativeB();
+}
+-keep class com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge {
+    private static native int nativeAuditSelfArtMethods(java.lang.Class[]);
+}
+-keep,includedescriptorclasses class com.eltavine.duckdetector.core.evidence.DetectorStatus {
+    public com.eltavine.duckdetector.core.evidence.DetectionSeverity getSeverity();
+    public com.eltavine.duckdetector.core.evidence.InfoKind getInfoKind();
+}
+-keepclassmembers class com.eltavine.duckdetector.core.evidence.DetectorStatus {
+    <init>(...);
+}
+
+# Card classes arrive as Class objects. Only their audited members require stable names.
+-keepclassmembers class * implements com.eltavine.duckdetector.core.report.DetectorHeadline {
+    <init>(...);
+    public com.eltavine.duckdetector.core.evidence.DetectorStatus getStatus();
+    public java.lang.String getVerdict();
+    public java.lang.String getSummary();
+    public java.lang.String getFindingDetail();
+}
+-keepclassmembers interface com.eltavine.duckdetector.core.report.DetectorHeadline {
+    public java.lang.String getFindingDetail();
+}

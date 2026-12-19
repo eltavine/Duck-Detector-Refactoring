@@ -23,8 +23,15 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.DeviceReport
+import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import kotlinx.coroutines.flow.StateFlow
+
+/** An app-owned diagnostic attached to the exported card, independent of its verdict. */
+public fun interface CardAudit {
+    /** Called from the main dispatcher. Offload blocking work and report failures as rows. */
+    public suspend fun inspect(modelClass: Class<*>): ReportBlock.Rows
+}
 
 /**
  * A detector as the application composes it.
@@ -45,7 +52,7 @@ public interface DetectorFeature {
      * [auditCard] with the model class before publishing each completed scan.
      */
     @Composable
-    public fun rememberSession(initialScan: ScanEpoch, auditCard: (Class<*>) -> Int): DetectorSession
+    public fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession
 }
 
 @Stable
