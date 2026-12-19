@@ -204,6 +204,8 @@ namespace duckdetector::selinux::detail {
                 {"kernel -> adb_data_file read", "u:r:kernel:s0", "u:object_r:adb_data_file:s0", "file", "read"},
                 {"system_server -> apk_data_file execute", "u:r:system_server:s0", "u:object_r:apk_data_file:s0", "file", "execute"},
                 {"dex2oat -> dex2oat_exec execute_no_trans", "u:r:dex2oat:s0", "u:object_r:dex2oat_exec:s0", "file", "execute_no_trans"},
+                {"zygote -> unshare_lock_file lock", kZygoteContext, "u:object_r:unshare_lock_file:s0", "file", "lock"},
+                {"zygote -> zygisk_file write", kZygoteContext, "u:object_r:zygisk_file:s0", "sock_file", "write"},
                 {"zygote -> system_lib_file execmod", "u:r:zygote:s0", "u:object_r:system_lib_file:s0", "file", "execmod"},
         };
         for (const auto &rule: extra_rules) {

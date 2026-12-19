@@ -18,6 +18,10 @@
 package com.eltavine.duckdetector.features.zygisk.data.repository
 
 import android.content.Context
+import android.os.SystemClock
+import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextValidityCarrierManager
+import com.eltavine.duckdetector.core.detector.DetectorScanner
+import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.platform.ProcessDebuggerStateProbe
 import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapDetectionResult
 import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapManager
@@ -27,15 +31,15 @@ import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapsho
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeTrace
 import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
-import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
-import kotlinx.coroutines.Dispatchers
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class ZygiskRepository(
@@ -46,6 +50,7 @@ class ZygiskRepository(
 ) : DetectorScanner<ZygiskReport> {
 
     private val appContext = context.applicationContext
+    private val policyCarrier = SelinuxContextValidityCarrierManager(appContext)
 
     override suspend fun scan(): ZygiskReport = withContext(Dispatchers.IO) {
         runCatching {
@@ -62,6 +67,9 @@ class ZygiskRepository(
                 fdTrap = fdTrap,
                 snapshot = snapshot,
                 systemPtrace = systemPtraceProbe.collect(),
+                provider = providerObservation(snapshot.zygiskBridge) {
+                    policyCarrier.collectSnapshot(ScanEpoch.current(SystemClock::elapsedRealtimeNanos))
+                },
             )
         }.getOrElse { throwable ->
             if (throwable is CancellationException) throw throwable
@@ -73,8 +81,9 @@ class ZygiskRepository(
         fdTrap: ZygiskFdTrapDetectionResult,
         snapshot: ZygiskNativeSnapshot,
         systemPtrace: SystemPtraceObservation,
+        provider: ZygiskProviderObservation,
     ): ZygiskReport {
-        val signals = buildSignals(fdTrap, snapshot)
+        val signals = buildSignals(fdTrap, snapshot) + listOfNotNull(provider.signal())
         return ZygiskReport(
             stage = ZygiskStage.READY,
             fdTrapAvailable = fdTrap.available,
@@ -84,6 +93,7 @@ class ZygiskRepository(
             atexitTable = snapshot.atexitTable,
             pthreadKeyTable = snapshot.pthreadKeyTable,
             systemPtrace = systemPtrace,
+            provider = provider,
             heapAvailable = snapshot.heapAvailable,
             nativeStrongHitCount = snapshot.strongHitCount,
             heuristicHitCount = snapshot.heuristicHitCount,
@@ -94,7 +104,7 @@ class ZygiskRepository(
                     .thenBy { groupPriority(it.group) }
                     .thenBy { it.label },
             ),
-            methods = buildZygiskMethods(fdTrap, snapshot),
+            methods = buildZygiskMethods(fdTrap, snapshot) + provider.method(),
             references = ZygiskReport.defaultReferences(),
         )
     }

@@ -34,7 +34,7 @@ fun LSPosedReport.toDetectorStatus(): DetectorStatus {
 }
 
 fun LSPosedReport.hasReducedCoverage(): Boolean {
-    return legacyServerCoverageLimited || legacyTimingCoverageLimited ||
+    return startupIo?.coverageLimited == true || legacyServerCoverageLimited || legacyTimingCoverageLimited ||
             !nativeAvailable ||
             !nativeMapsAvailable ||
             !nativeArtClassLoaderAvailable ||

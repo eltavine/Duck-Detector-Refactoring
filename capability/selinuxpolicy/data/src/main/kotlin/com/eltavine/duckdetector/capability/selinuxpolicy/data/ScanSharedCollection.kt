@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Gives every detector that reads the carrier during one scan the same collection.
  *
- * Concurrent SELinux and LSPosed detectors share the identity of the dashboard/SDK scan that
+ * Concurrent SELinux, LSPosed and Zygisk detectors share the identity of the dashboard/SDK scan that
  * spawned them. Wall-clock ordering alone cannot distinguish late requests in the same scan from
  * a subsequent scan, so only the exact epoch ID reuses a result.
  */

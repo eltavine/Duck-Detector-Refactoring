@@ -42,6 +42,16 @@ class LSPosedCardModelMapperTest {
 
     private val mapper = LSPosedCardModelMapper()
 
+    @Test fun `startup comparison alone does not claim injection or package residue`() {
+        val model = mapper.map(LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            signals = listOf(signal("startup", LSPosedProbe.STARTUP_IO, LSPosedSignalGroup.RUNTIME)),
+        ))
+        assertEquals(DetectionSeverity.WARNING, model.status.severity)
+        assertEquals("Cold-start I/O needs review", model.verdict)
+        assertTrue(model.impactItems.first().text.contains("ordinary and isolated"))
+    }
+
     @Test
     fun `package metadata and generic policy observations warn throughout LSPosed card`() {
         val report = LSPosedReport.loading().copy(

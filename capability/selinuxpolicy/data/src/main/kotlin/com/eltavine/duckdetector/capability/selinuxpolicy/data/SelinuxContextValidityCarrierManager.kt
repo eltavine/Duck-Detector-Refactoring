@@ -46,7 +46,7 @@ public open class SelinuxContextValidityCarrierManager(
         context?.applicationContext?.let(::SharedPreferencesSelinuxAppZygoteGenerationStore)
     }
     /**
-     * One dashboard/SDK scan shares a single epoch across SELinux and LSPosed detectors.
+     * One dashboard/SDK scan shares a single epoch across SELinux, LSPosed and Zygisk detectors.
      */
     public open suspend fun collectSnapshot(scan: ScanEpoch): SelinuxContextValiditySnapshot {
         val appContext = context?.applicationContext ?: return carrierFailureSnapshot(

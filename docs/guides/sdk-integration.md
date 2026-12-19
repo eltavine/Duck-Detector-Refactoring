@@ -5,6 +5,13 @@ The SDK is Duck Detector without its UI: every detector, the native libraries an
 Zygisk's [system ptrace I/O probe](../../feature/zygisk/SYSTEM_PTRACE_IO.md) merges its own non-exported SystemPtraceService into the host manifest. Preserve its isolated process and disabled app-zygote setting. It checks init and the host's parent zygote without reading logcat; unavailable coverage stays informational. No additional host permission or card registration is required.
 LSPosed's existing Zygote permissions method checks readproc in the shared IsolatedHelperProbeService. Keep that helper isolated with app zygote disabled as declared in its merged manifest. This adds no host permission or service registration; confirmed missing readproc is a warning, while unavailable group data reduces coverage.
 
+The optional [LSPosed cold-start comparison](../../feature/lsposed/EVIDENCE.md#cold-start-io-comparison)
+adds two non-exported services. Reserve `:duck_startup_normal` and `:duck_startup_isolated` for these
+short-lived processes. They terminate after unbinding. On Android 15 ARM64 with kernel 6.6 and
+the default Application, a non-dumpable helper enables dumpability only while opening its own
+`/proc/self/io` and restores it before reading. Host processes need no profiling flag or new permission.
+Hosts with a custom Application skip the comparison.
+
 ## Build the AAR
 
 ```bash
@@ -105,7 +112,7 @@ class HostZygotePreload : ZygotePreload {
 }
 ```
 
-The preload runs each detector's app zygote work, such as Native Root's throne-hunt watch, and then captures the SELinux context validity evidence, before any isolated process forks from the app zygote. Without it, the SELinux and LSPosed carriers report their app zygote evidence as unavailable, and Native Root's throne-hunt carrier reports its collection as failed.
+The preload runs each detector's app zygote work, such as Native Root's throne-hunt watch, and then captures the SELinux context validity evidence, before any isolated process forks from the app zygote. Without it, the SELinux, LSPosed and Zygisk detectors report their app zygote evidence as unavailable, and Native Root's throne-hunt carrier reports its collection as failed.
 
 Each step of the preload is logged at info level under the `DuckZygotePreload` tag. If the app zygote is killed during the preload, it leaves no crash report, and the last line under that tag names the step it had reached.
 

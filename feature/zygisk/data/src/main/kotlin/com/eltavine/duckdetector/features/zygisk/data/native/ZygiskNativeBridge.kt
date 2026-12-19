@@ -48,6 +48,7 @@ class ZygiskNativeBridge(
         NativePayloadContract.requireKeys(raw, "AVAILABLE")
 
         var snapshot = ZygiskNativeSnapshot()
+        var bridgeFields = 0
         var hasExtractedCount = false
         var hasMetadataDriftKey = false
         val traces = mutableListOf<ZygiskNativeTrace>()
@@ -71,6 +72,7 @@ class ZygiskNativeBridge(
                     line.contains('=') -> {
                         val key = line.substringBefore('=')
                         val value = line.substringAfter('=')
+                        if (key == "ZYGISK_BRIDGE") bridgeFields++
                         if (key == "ATEXIT_TABLE_EXTRACTED") hasExtractedCount = true
                         if (key == "ATEXIT_TABLE_METADATA_DRIFT") hasMetadataDriftKey = true
                         snapshot = snapshot.applyEntry(key, value)
@@ -144,7 +146,10 @@ class ZygiskNativeBridge(
                 "Unevaluated SIMD save area cannot contain evidence counts."
             }
         }
-        return snapshot.copy(traces = traces)
+        return snapshot.copy(
+            traces = traces,
+            zygiskBridge = snapshot.zygiskBridge.takeIf { bridgeFields == 1 },
+        )
     }
 
     private fun ZygiskNativeSnapshot.applyEntry(
@@ -166,6 +171,11 @@ class ZygiskNativeBridge(
             ))
             "AVAILABLE" -> copy(available = value.asBool())
             "HEAP_AVAILABLE" -> copy(heapAvailable = value.asBool())
+            "ZYGISK_BRIDGE" -> copy(zygiskBridge = when (value) {
+                "1" -> true
+                "0" -> false
+                else -> null
+            })
             "TRACER_PID" -> copy(tracerPid = value.toIntOrNull()?.takeIf { it >= 0 } ?: -1)
             "STRONG_HITS" -> copy(strongHitCount = value.toIntOrNull() ?: strongHitCount)
             "HEURISTIC_HITS" -> copy(heuristicHitCount = value.toIntOrNull() ?: heuristicHitCount)

@@ -19,7 +19,6 @@ package com.eltavine.duckdetector.features.tee.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -28,39 +27,29 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Details
 import androidx.compose.material.icons.rounded.VerifiedUser
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSurfaceTone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveTonalSurface
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricChip
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveText
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHeaderContentCard
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixInsetTextPanel
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixMetricItem
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixMetricSummaryCard
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixSectionTitle
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -309,98 +298,3 @@ private fun TeeDetailsReportCardMiuix(exportText: String) {
         },
     )
 }
-
-internal enum class TeeDialogTone { Low, High, Highest }
-
-/** Match the original Material surfaces in Material mode; use MIUIX squircle cards in MIUIX mode. */
-@Composable
-internal fun TeeDialogSurface(
-    tone: TeeDialogTone,
-    modifier: Modifier = Modifier,
-    cornerRadius: Dp = 16.dp,
-    content: @Composable () -> Unit,
-) {
-    AdaptiveTonalSurface(
-        tone = when (tone) {
-            TeeDialogTone.Low -> AdaptiveSurfaceTone.Low
-            TeeDialogTone.High -> AdaptiveSurfaceTone.High
-            TeeDialogTone.Highest -> AdaptiveSurfaceTone.Highest
-        },
-        modifier = modifier,
-        materialShape = when {
-            cornerRadius == 16.dp -> ShapeTokens.CornerExtraLarge
-            tone == TeeDialogTone.Highest -> ShapeTokens.CornerLarge
-            else -> ShapeTokens.CornerLargeIncreased
-        },
-        miuixCornerRadius = cornerRadius,
-        content = content,
-    )
-}
-
-@Composable
-internal fun TeeDialogFrame(
-    show: Boolean,
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    onDismiss: () -> Unit,
-    heroContent: @Composable (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    if (LocalUiMode.current == UiMode.Glasmio) {
-        AdaptiveLazyDetailsDialog(
-            show = show,
-            title = title,
-            summary = subtitle,
-            icon = icon,
-            closeLabel = stringResource(R.string.tee_dialog_close),
-            onDismiss = onDismiss,
-        ) {
-            if (heroContent != null) {
-                item(key = "snapshot") {
-                    Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) { heroContent() }
-                }
-            }
-            // Keep the report or certificate chain selectable as a single block. The sheet owns scrolling.
-            item(key = "body") {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    content = content,
-                )
-            }
-        }
-        return
-    }
-
-    AdaptiveDetailsDialog(
-        show = show,
-        title = title,
-        summary = subtitle,
-        icon = icon,
-        closeLabel = stringResource(R.string.tee_dialog_close),
-        onDismiss = onDismiss,
-    ) {
-        heroContent?.invoke()
-        AdaptiveContent(
-            material = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = true)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                    content = content,
-                )
-            },
-            miuix = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    content = content,
-                )
-            },
-        )
-    }
-}
-

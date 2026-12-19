@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.zygisk.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
@@ -157,6 +158,7 @@ class ZygiskCardModelMapperTest {
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
                 "Thread-key table" to ZygiskRowIcon.LINKER,
                 "Initial-stack SIMD residue" to ZygiskRowIcon.MEMORY,
+                "Zygisk provider configuration" to null,
             ),
             model.methodRows.map { it.label to it.icon },
         )
@@ -172,6 +174,20 @@ class ZygiskCardModelMapperTest {
             ),
             model.signalRows.map { it.label to it.icon },
         )
+    }
+
+    @Test
+    fun `configuration adds a review floor without promoting another weak signal`() {
+        val provider = ZygiskProviderObservation(requested = true, bridgePrefix = true)
+        for (count in 0..1) {
+            val result = report(heuristicHitCount = count).copy(provider = provider)
+            assertEquals(1, result.effectiveHeuristicHitCount)
+            assertEquals(DetectorStatus.warning(), mapper.map(result).status)
+        }
+        val missing = report().copy(provider = ZygiskProviderObservation(requested = true))
+        val card = mapper.map(missing)
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), card.status)
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), card.stateRows.single { it.label == "Heuristic signals" }.status)
     }
 
     private fun report(

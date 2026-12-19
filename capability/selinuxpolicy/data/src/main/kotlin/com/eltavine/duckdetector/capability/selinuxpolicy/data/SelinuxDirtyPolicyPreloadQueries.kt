@@ -368,4 +368,6 @@ private val EXTRA_DIRTY_POLICY_RULES = listOf(
     ExtraDirtyPolicyRule("system_server -> apk_data_file execute", "u:r:system_server:s0", "u:object_r:apk_data_file:s0", "file", "execute"),
     ExtraDirtyPolicyRule("dex2oat -> dex2oat_exec execute_no_trans", "u:r:dex2oat:s0", "u:object_r:dex2oat_exec:s0", "file", "execute_no_trans"),
     ExtraDirtyPolicyRule("zygote -> system_lib_file execmod", "u:r:zygote:s0", "u:object_r:system_lib_file:s0", "file", "execmod"),
-)
+) + ZygoteAccessRule.entries.map { rule ->
+    ExtraDirtyPolicyRule(rule.key, ZYGOTE_CONTEXT, rule.target, rule.clazz, rule.permission)
+}

@@ -53,7 +53,7 @@ Arrows point from a module to the modules it may depend on. Feature units never 
 | `earlypreload` | Mount and virtualization evidence captured by the transparent `NativeActivity` before the activity it launches | mount, virtualization |
 | `helperprocess` | Isolated and helper process services, remote snapshots, dex path, UID identity and supplementary groups | lsposed, mount, nativeroot, virtualization |
 | `packageinventory` | Installed package inventory and visibility checks | customrom, dangerousapps, lsposed, nativeroot, virtualization |
-| `selinuxpolicy` | SELinux context validity carriers, proc attr and policyload seqno probes, dirty policy preload queries, bounded SID-table registration, controlled context-write and AVC lookup-count observations | lsposed, selinux |
+| `selinuxpolicy` | SELinux context validity carriers, proc attr and policyload seqno probes, dirty policy preload queries, bounded SID-table registration, controlled context-write and AVC lookup-count observations | lsposed, selinux, zygisk |
 | `systemproperties` | Multi-source system property reads, selected Build field reads, native property snapshots, independent mapped context-table and trie value reads, and the native parser of bionic's property areas | adbruntime, bootloader, systemproperties, tee; customrom's native unit uses the property area parser |
 
 The selinuxpolicy context-write probe owns a dedicated JNI entry, IO adapter and fixed child
@@ -79,6 +79,11 @@ LSPosed reads supplementary groups through a small call to the existing isolated
 without running its native snapshot. The existing Zygote permissions method combines this
 observation with the app's permission GIDs. Zygisk's I/O service separately checks its own
 readproc precondition; the two feature modules do not depend on each other.
+
+The Zygisk provider checks reuse the scan epoch's SELinux carrier alongside LSPosed and SELinux.
+Only Zygisk interprets the two optional policy rules and bridge property as provider evidence.
+LSPosed owns the paired ordinary and isolated startup services and their comparison.
+Neither service uses the app zygote or the system ptrace experiment.
 
 ## Build logic
 

@@ -97,8 +97,11 @@ class ZygiskCardModelMapper {
                     "Multiple heuristic families surfaced in the current process. Review the individual findings and benign causes; these observations do not establish Zygisk injection."
                 }
 
-                DetectorStatus.warning() ->
+                DetectorStatus.warning() -> if (report.provider.hasEvidence) {
+                    "Zygisk-related configuration was observed. A bridge setting or policy rule can remain without injection into this process."
+                } else {
                     "Only heuristic residue surfaced, so this result should be read together with Memory and Mount before treating it as a confirmed Zygisk runtime."
+                }
 
                 DetectorStatus.allClear() ->
                     "The FD trap stayed clean and the native runtime snapshot did not expose TMP_PATH, linker, maps, heap, thread, or descriptor traces associated with Zygisk-style injection."
@@ -204,9 +207,10 @@ class ZygiskCardModelMapper {
                     status = when {
                         report.effectiveHeuristicHitCount >= 2 -> DetectorStatus.danger()
                         report.effectiveHeuristicHitCount == 1 -> DetectorStatus.warning()
+                        report.provider.limited -> DetectorStatus.info(InfoKind.SUPPORT)
                         else -> DetectorStatus.allClear()
                     },
-                    detail = "Heuristic probes cover solist drift, maps and smaps anomalies, atexit handlers, pthread_key destructors, suspicious threads or fds, and heap entropy.",
+                    detail = "Heuristic probes cover provider configuration, solist drift, maps and smaps anomalies, atexit handlers, pthread_key destructors, suspicious threads or fds, and heap entropy.",
                 ),
             )
         }
