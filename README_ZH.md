@@ -103,6 +103,8 @@ Zygisk 现有的 Methods 区域新增 [init 和 zygote 的 ptrace I/O 检测](fe
 Zygisk 新增 ARM64 Android 13–15 的早期栈 SIMD 签名残留检查。命中仅表示启发式警告，不能证明 Root；缺少定位标记时保持不确定。详见[信号及限制](feature/zygisk/EVIDENCE.md#initial-stack-simd-signature-residue)。
 LSPosed 现有的 **Zygote permissions** 项同时检查普通隔离 helper 的 readproc 组（GID 3009）。确认缺失时报黄色警告；组信息检查失败仍显示为不可用，不算缺失。Zygisk 的 I/O 服务保留自身的 readproc 前置检查，不再重复显示组异常警告。
 
+Zygisk 增加[提供方配置检查](feature/zygisk/EVIDENCE.md#provider-configuration)，展示 Magisk 内置桥接、Zygisk Next 和 ReZygisk / NeoZygisk 共享的策略线索。LSPosed 在使用默认 Application 的 Android 15 ARM64、6.6 内核环境下对照[两组普通与隔离进程的冷启动 I/O](feature/lsposed/EVIDENCE.md#cold-start-io-comparison)。两项均只提示复核，无法单独证明注入。
+
 Native Root 另有默认关闭的 [fsnotify SRCU 时序实验](feature/nativeroot/SRCU_TIMING.md)。用户明确启用后，它在支持的 Android 12–14 环境中临时修改私有动态权限，比较 inotify 实例关闭的延迟。重复延迟只作为竞争的辅助证据，不判定 KernelSU；阈值仍待真机校准，独立进程超时也无法恢复阻塞的内核。
 
 在 arm64 进程中，Native Root 还会通过私有目录中元数据一致的两个独立文件和独立线程采集实验性的 [init.rc 钩子时序差分](feature/nativeroot/INIT_RC_TIMING.md)。结果保留原始样本与失败原因，只作为辅助证据，不能据此确认或排除 KernelSU；真机校准尚未完成。

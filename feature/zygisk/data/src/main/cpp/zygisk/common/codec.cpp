@@ -72,6 +72,9 @@ namespace duckdetector::zygisk {
         output << "SIMD_STACK_DESCRIPTORS=" << snapshot.simd_stack.descriptors << '\n';
         output << "HEAP_AVAILABLE=" << (snapshot.heap_available ? '1' : '0') << '\n';
         output << "TRACER_PID=" << snapshot.tracer_pid << '\n';
+        if (snapshot.zygisk_bridge.has_value()) {
+            output << "ZYGISK_BRIDGE=" << (*snapshot.zygisk_bridge ? '1' : '0') << '\n';
+        }
         output << "STRONG_HITS=" << snapshot.strong_hits << '\n';
         output << "HEURISTIC_HITS=" << snapshot.heuristic_hits << '\n';
         output << "SOLIST_HITS=" << snapshot.solist_hits << '\n';

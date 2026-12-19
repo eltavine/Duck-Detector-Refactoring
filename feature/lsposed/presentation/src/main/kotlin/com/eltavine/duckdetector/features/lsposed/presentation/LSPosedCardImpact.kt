@@ -56,6 +56,8 @@ internal fun buildImpactItems(report: LSPosedReport): List<LSPosedImpactItemMode
                 LSPosedImpactItemModel(
                     text = if (report.hasZygoteGroupWarning()) {
                         "The isolated helper's groups differ from the reviewed AOSP path. Review zygote or process setup changes; missing readproc alone does not prove a hook framework is active."
+                    } else if (report.hasStartupIoWarning()) {
+                        "Inspect both ordinary and isolated counters. They cover all threads and cannot identify a particular IPC exchange."
                     } else {
                         "Manager packages, Xposed module meta-data, or dirty SELinux policy drift show framework or root-policy residue, but they do not prove the current process is hooked right now."
                     },

@@ -35,3 +35,22 @@ internal fun SelinuxContextValiditySnapshot.comparableDirtyPolicyRules(): Map<St
         if (name != "dex2oat -> dex2oat_exec execute_no_trans") put(name, allowed)
     }
 }
+
+/** Only expose raw decisions from the same policy generation as the control query. */
+public fun SelinuxDirtySepolicyRawSnapshot.hasConsistentAccessEpoch(): Boolean =
+    avdSeqno != null && observations.isNotEmpty() && observations.all { sample ->
+        sample.outcome == "INVALID_CONTEXT_EINVAL" ||
+            sample.response?.let(SelinuxRawAccess::parse)?.let {
+                it.seqno == avdSeqno && (it.flags and 1u) == 0u
+            } == true
+    }
+
+/** The same identifiers are used for the preload plan, raw transactions and both access APIs. */
+public enum class ZygoteAccessRule(type: String, internal val clazz: String, internal val permission: String) {
+    UNSHARE_LOCK("unshare_lock_file", "file", "lock"),
+    ZYGISK_SOCKET("zygisk_file", "sock_file", "write");
+
+    internal val target: String = "u:object_r:$type:s0"
+    public val key: String = "zygote -> $type $permission"
+    public val query: String = "u:r:zygote:s0 -> $target:$clazz $permission"
+}

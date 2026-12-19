@@ -241,3 +241,14 @@ transaction error preservation, Kotlin framing and preload round trips, legacy-r
 consumer interpretation and warning presentation. Injection is not validation of fork safety or
 of an Android kernel. Real stock, unsynchronized-hiding, synchronized-hiding and df03912 device
 measurements remain required; no sensitivity or false-positive rate has been measured.
+
+### Zygote file access
+
+- Observable signal: paired access responses for `u:r:zygote:s0` targeting `u:object_r:unshare_lock_file:s0` (file lock) and `u:object_r:zygisk_file:s0` (socket file write).
+- Producing subsystem: the existing app-zygote preload queries libselinux, android.os.SELinux and the SELinuxFS access node against the live policy.
+- Mechanism: the optional rule plan retains stable API pairs. Raw replay resolves class and permission numbers through SELinuxFS. The carrier transports the query, result, permission decision, generation and controls to the same scan epoch.
+- References: [Android 15 app_zygote policy](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/app_zygote.te), [libselinux access checks](https://android.googlesource.com/platform/external/selinux/+/android-15.0.0_r1/libselinux/src/checkAccess.c), [ACK sel_write_access](https://android.googlesource.com/kernel/common/+/dd9c02ccfe27/security/selinux/selinuxfs.c#866) and [security_compute_av_user](https://android.googlesource.com/kernel/common/+/dd9c02ccfe27/security/selinux/ss/services.c#1155).
+- Applicability: requires a verified app-zygote preload with access to the query interfaces. Tested on Android 15 ARM64 with kernel 6.6.30.
+- Visibility limits: EINVAL on the write can indicate an unknown context. Receipt of an allow does not show which component installed the policy or whether the permission was exercised.
+- Result states: stable allows and denials, invalid context, conflicting repeated answers, inaccessible or incomplete raw collection. Optional API edges do not participate in legacy control stability.
+- Interpretation: these rules stay outside the SELinux alert list. The [Zygisk detector](../../feature/zygisk/EVIDENCE.md#provider-configuration) evaluates the configuration evidence.

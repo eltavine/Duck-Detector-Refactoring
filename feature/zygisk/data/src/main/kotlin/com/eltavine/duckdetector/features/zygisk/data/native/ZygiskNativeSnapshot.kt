@@ -75,4 +75,5 @@ data class ZygiskNativeSnapshot(
     val atexitTable: ZygiskAtexitObservation = ZygiskAtexitObservation(),
     val pthreadKeyTable: ZygiskPthreadKeyObservation = ZygiskPthreadKeyObservation(),
     val solistAccounting: ZygiskSolistAccountingObservation = ZygiskSolistAccountingObservation(),
+    val zygiskBridge: Boolean? = null,
 )

@@ -30,6 +30,9 @@
 #include "zygisk/probes/thread_probe.h"
 #include "zygisk/probes/vmap_probe.h"
 
+#include <string_view>
+#include <sys/system_properties.h>
+
 namespace duckdetector::zygisk {
 
     namespace {
@@ -47,6 +50,15 @@ namespace duckdetector::zygisk {
     Snapshot collect_snapshot() {
         Snapshot snapshot;
         snapshot.simd_stack = early_simd_stack_observation();
+        // Magisk 31.1 ZygiskState::set_prop prefixes the previous bridge, if any.
+        // Never treat a missing property as evidence that the bridge is disabled.
+        if (const auto *bridge = __system_property_find("ro.dalvik.vm.native.bridge")) {
+            __system_property_read_callback(bridge, [](void *out, const char *, const char *value, uint32_t) {
+                if (*value) {
+                    *static_cast<std::optional<bool> *>(out) = std::string_view(value).starts_with("libzygisk.so");
+                }
+            }, &snapshot.zygisk_bridge);
+        }
         const auto maps = read_proc_maps();
         if (maps.empty()) {
             return snapshot;

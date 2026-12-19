@@ -54,6 +54,7 @@ internal fun buildVerdict(report: LSPosedReport): String {
             report.hasDangerSignals -> "${report.dangerSignalCount} high-risk LSPosed signal(s)"
             report.hasPolicySignals() -> "Dirty SELinux policy signal(s)"
             report.hasZygoteGroupWarning() -> "Zygote permissions need review"
+            report.hasStartupIoWarning() -> "Cold-start I/O needs review"
             report.hasWarningSignals -> "${report.warningSignalCount} LSPosed residue signal(s)"
             report.hasReducedCoverage() -> "LSPosed scan has reduced coverage"
             else -> "No LSPosed/Xposed runtime signal"
@@ -76,6 +77,10 @@ internal fun buildSummary(report: LSPosedReport): String {
 
             report.hasZygoteGroupWarning() ->
                 "The plain isolated helper is missing readproc (GID 3009). Review the Zygote permissions details and any other findings. This group difference does not establish LSPosed injection or ptrace."
+
+            report.hasStartupIoWarning() ->
+                "The ordinary process made more write calls than the isolated process in both cold starts. " +
+                    "This pattern also occurs with other startup work and cannot identify LSPosed on its own."
 
             report.hasWarningSignals ->
                 "Early Heap bytes, package and module metadata, Logcat traces, SELinux policy changes, and runtime anomalies require review. Runtime Heap is diagnostic-only and never raises the LSPosed verdict. A WARNING is not proof that this process is hooked."
@@ -161,6 +166,8 @@ private fun countLabel(count: Int, reducedCoverage: Boolean = false): String {
 private fun LSPosedReport.hasPolicySignals(): Boolean {
     return policySignalCount > 0
 }
+
+internal fun LSPosedReport.hasStartupIoWarning(): Boolean = signals.any { it.probe == LSPosedProbe.STARTUP_IO }
 
 internal fun LSPosedReport.hasZygoteGroupWarning(): Boolean = signals.any {
     it.probe == LSPosedProbe.ZYGOTE_PERMISSION && it.severity == LSPosedSignalSeverity.WARNING

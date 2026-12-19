@@ -114,7 +114,7 @@ private fun LSPosedReport.sectionUnavailable(group: LSPosedSignalGroup): Boolean
     return when (group) {
         LSPosedSignalGroup.NATIVE -> !nativeAvailable || !nativeMapsAvailable || !nativeHeapAvailable
         LSPosedSignalGroup.PACKAGES -> packageVisibility != LSPosedPackageVisibility.FULL
-        LSPosedSignalGroup.RUNTIME -> !runtimeArtifactAvailable || !logcatAvailable
+        LSPosedSignalGroup.RUNTIME -> !runtimeArtifactAvailable || !logcatAvailable || startupIo?.coverageLimited == true
         LSPosedSignalGroup.POLICY -> !dirtyPolicyAvailable
         LSPosedSignalGroup.BINDER -> false
     }
@@ -172,6 +172,7 @@ private fun LSPosedProbe.rowIcon(): LSPosedRowIcon? = when (this) {
     LSPosedProbe.HOOK_CALLBACK,
     LSPosedProbe.ZYGOTE_PERMISSION,
     LSPosedProbe.RUNTIME_ARTIFACT,
+    LSPosedProbe.STARTUP_IO,
     LSPosedProbe.LOGCAT -> null
 }
 

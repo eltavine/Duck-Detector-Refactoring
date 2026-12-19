@@ -89,3 +89,31 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 - Result states: found, clean, restricted.
 - Interpretation: packages alone are softer residue than runtime signals.
 - Optional legacy Binder timing and server observations retain their individual support rows and positive evidence, but an unimplemented optional protocol alone does not reduce the core detector's coverage verdict.
+
+### Cold-start I/O comparison
+
+- Observable signal: ordinary minus isolated `syscr` and `syscw` from two fresh pairs of non-exported services. The comparison was proposed by [@longze777](https://github.com/longze777).
+- Producing subsystem: Zygote specialization, framework and app startup work, and Android Common Kernel task I/O accounting. The process entry aggregates thread-group activity. The counts have no caller, destination or IPC identity.
+- Mechanism: both services sample at the beginning of `Service.onCreate`, before the result request. This is later than the minimal APK's first library load. The ordinary service uses a private process. The isolated service uses the system zygote. Check process name, isolation, UID relationship, start request time, PID and parent. Unbind and wait for Binder death before the next pair. The collection budget is six seconds.
+- References: [Android service attributes](https://developer.android.com/guide/topics/manifest/service-element), [Android 15 ActiveServices](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/services/core/java/com/android/server/am/ActiveServices.java#881), [ActivityThread](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/java/android/app/ActivityThread.java#7206), [Zygote](https://android.googlesource.com/platform/frameworks/base/+/android-15.0.0_r1/core/jni/com_android_internal_os_Zygote.cpp#2053), [ACK procfs](https://android.googlesource.com/kernel/common/+/dd9c02ccfe27/fs/proc/base.c), [read/write accounting](https://android.googlesource.com/kernel/common/+/dd9c02ccfe27/fs/read_write.c) and [prctl](https://android.googlesource.com/kernel/common/+/dd9c02ccfe27/kernel/sys.c).
+- Applicability: Android 15 ARM64 processes on kernel 6.6 with the default Application. Unsupported environments skip this optional experiment and show its own support row.
+- Visibility limits: on the tested build `task_dump_owner` assigns the 0400 entry to root for non-dumpable processes. The dedicated helpers temporarily set dumpability to 1 only around opening their own file when the original value was 0. They restore it before reading and exit if restoration fails. This briefly changes access for otherwise eligible observers of that helper. No host-wide profiling flag or main-process change is required. Missing kernel accounting, permission failures, process reuse, timeouts and invalid counters limit coverage.
+- Result states: both write deltas in 11–18 give one review signal. Two deltas in 2–8 give an informational non-match. Mixed pairs and values outside those bands are inconclusive. Partial collection and errors are unavailable. Read deltas are diagnostic.
+- Interpretation: an empirical association with the tested LSPosed build, with no attribution to a specific handshake. OEM services, instrumentation, other hooks and asymmetric startup work can mimic or erase the gap. It never corroborates early heap matches, identifies a Zygisk provider or establishes injection. There is no measured physical-device error rate.
+
+#### Android 15 AVD comparison
+
+Google APIs ARM64 r9, build `AE3A.240806.043/12960925`, kernel `6.6.30-android15-8-gdd9c02ccfe27`, enforcing SELinux. Each AVD ran a single provider. The standalone configurations disabled Magisk's built-in Zygisk. Toggle LSPosed 2.2.3 (7982), reboot, and verify system-server connection, safe mode off and zero installed Xposed modules for each enabled run. Use the same non-debuggable APK and compare the two startup counters in the LSPosed method details. Run Zygisk and LSPosed in the same scan epoch.
+
+The calibration run used nine cold pairs per condition. Each cell gives the median write delta and observed range. The last column describes only the new Zygisk configuration method.
+
+| Configuration | LSPosed disabled or absent | LSPosed enabled | Configuration evidence |
+| --- | --- | --- | --- |
+| Original image | 5 (3–8) | — | None |
+| Magisk 31.1 only | 6 (4–6) | — | None |
+| Magisk 31.1 built-in | 5 (3–6) | 14 (13–15) | Bridge prefix |
+| Zygisk Next 1.5.3 (880) | 5 (5–6) | 14 (13–16) | File lock |
+| ReZygisk 1.0.0 (515) | 5 (4–6) | 13 (12–15) | Socket write |
+| NeoZygisk 2.4 (289) | 5 (4–6) | 13 (11–14) | Socket write |
+
+The bands include a small margin around these measurements and the earlier minimal APK observations. They are experimental and need independent validation across ROMs and hardware.

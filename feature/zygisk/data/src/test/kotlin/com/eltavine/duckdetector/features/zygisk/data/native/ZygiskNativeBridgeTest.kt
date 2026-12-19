@@ -28,6 +28,15 @@ class ZygiskNativeBridgeTest {
 
     private val bridge = ZygiskNativeBridge()
 
+    @Test
+    fun `bridge prefix distinguishes a missing or malformed field from a negative`() {
+        assertEquals(null, bridge.parse("AVAILABLE=1").zygiskBridge)
+        assertEquals(null, bridge.parse("AVAILABLE=1\nZYGISK_BRIDGE=0\nZYGISK_BRIDGE=1").zygiskBridge)
+        assertEquals(null, bridge.parse("AVAILABLE=1\nZYGISK_BRIDGE=2").zygiskBridge)
+        assertEquals(false, bridge.parse("AVAILABLE=1\nZYGISK_BRIDGE=0").zygiskBridge)
+        assertEquals(true, bridge.parse("AVAILABLE=1\nZYGISK_BRIDGE=1").zygiskBridge)
+    }
+
     private fun evaluatedPayload(entries: Int = 10, cleared: Int = 0, gaps: Int = 0, callbacks: Int = 0) = """
         AVAILABLE=1
         ATEXIT_TABLE_STATE=COLLECTED

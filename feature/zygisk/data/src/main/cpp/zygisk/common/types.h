@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string>
@@ -134,6 +135,7 @@ namespace duckdetector::zygisk {
         bool available = false;
         bool heap_available = false;
         int tracer_pid = 0;
+        std::optional<bool> zygisk_bridge;
         int strong_hits = 0;
         int heuristic_hits = 0;
         int solist_hits = 0;

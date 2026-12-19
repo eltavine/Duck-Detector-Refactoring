@@ -34,6 +34,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStartupIo
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 
@@ -53,6 +54,7 @@ internal fun LSPosedRepository.buildMethods(
     runtimeArtifactResult: LSPosedRuntimeArtifactProbeResult,
     logcatResult: LSPosedLogcatProbeResult,
     dirtyPolicyResult: LSPosedDirtyPolicyProbeResult,
+    startupIo: LSPosedStartupIo,
     nativeSnapshot: LSPosedNativeSnapshot,
     heapAssessment: LSPosedHeapAssessment,
     loaderCensus: LSPosedClassLoaderCensus,
@@ -65,7 +67,7 @@ internal fun LSPosedRepository.buildMethods(
             !zygotePermissionResult.available ||
             !runtimeArtifactResult.available ||
             !logcatResult.available ||
-            serverObservation.coverageLimited || timingObservation.coverageLimited ||
+            startupIo.coverageLimited || serverObservation.coverageLimited || timingObservation.coverageLimited ||
             packageVisibility != LSPosedPackageVisibility.FULL
     return listOf(
         LSPosedMethodResult(
@@ -173,6 +175,7 @@ internal fun LSPosedRepository.buildMethods(
             outcome = dirtyPolicyResult.outcome,
             detail = dirtyPolicyResult.detail,
         ),
+        startupIo.method(),
         LSPosedMethodResult(
             method = LSPosedMethod.NATIVE_MAPS,
             summary = when {
@@ -252,7 +255,7 @@ internal fun LSPosedRepository.buildMethods(
                 signalSummaryReducedCoverage -> LSPosedMethodOutcome.SUPPORT
                 else -> LSPosedMethodOutcome.CLEAN
             },
-            detail = "Direct runtime signals come from classes, stack traces, Binder bridges, and native traces; package-only signals are softer residue.",
+            detail = "Runtime classes, stacks, Binder replies and native mappings are distinct from indirect package and cold-start observations.",
         ),
     )
 }

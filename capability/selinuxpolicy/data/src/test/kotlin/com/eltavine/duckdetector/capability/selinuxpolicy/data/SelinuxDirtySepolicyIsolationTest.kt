@@ -5,7 +5,21 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class SelinuxDirtySepolicyIsolationTest {
+class SelinuxDirtySepolicyIsolationTest : SelinuxDirtySepolicyRawFixture() {
+    @Test fun `zygote rules preserve repeated raw observations without new SELinux alerts`() {
+        val result = inspect(check = { source, target, clazz, permission ->
+            val query = "$source -> $target:$clazz $permission"
+            if (ZygoteAccessRule.entries.any { it.query == query }) response(true)
+            else lookup(source, target, clazz, permission)
+        })
+        assertTrue(result.hasConsistentAccessEpoch())
+        for (rule in ZygoteAccessRule.entries) {
+            assertEquals(2, result.observations.count { it.query == rule.query && it.outcome == "ALLOWED" })
+            assertTrue(rule.key in result.allowedRules)
+            assertFalse(rule.key in result.warningRules)
+        }
+    }
+
     @Test fun `unstable new optional rule cannot revoke a trusted legacy KSU finding`() {
         var extraCalls = 0
         val original = SelinuxContextValiditySnapshot(
