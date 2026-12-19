@@ -56,11 +56,14 @@ fun NightlyUpdateDialog(
         else -> stringResource(R.string.update_download)
     }
     val title = stringResource(R.string.update_dialog_title)
-    val summary = stringResource(
+    val versionSummary = stringResource(
             R.string.update_version_change,
             currentVersionName,
             update.manifest.versionName,
         )
+    // A failed attempt keeps the version line and adds the check that rejected the download.
+    val failureMessage = updateDownloadFailureMessage(downloadState)
+    val summary = if (failureMessage == null) versionSummary else "$versionSummary\n\n$failureMessage"
     val metadata = listOf(
             UpdatePromptMetadata(
                 label = stringResource(R.string.update_branch_hash_label),
