@@ -17,9 +17,13 @@
 
 #pragma once
 
+#include <string>
+
 #include "zygisk/common/types.h"
 
 namespace duckdetector::zygisk {
+
+    bool is_suspicious_thread_name(const std::string &name);
 
     ProbeResult collect_thread_probe();
 

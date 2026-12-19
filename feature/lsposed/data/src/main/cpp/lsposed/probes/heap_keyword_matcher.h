@@ -47,6 +47,9 @@ namespace duckdetector::lsposed {
             "lspatch",
             "lsposed-bridge",
             "lsphooker_",
+            "dev.duck.bypass",
+            "duckbypassmodule",
+            "baselineraw",
     };
 
     inline constexpr std::size_t kMaxIdentifiersPerRegion = 6;
@@ -91,7 +94,7 @@ namespace duckdetector::lsposed {
                 break;
             }
         }
-        // Only retain a bounded LSPosed-family identifier. Never export
+        // Only retain a bounded LSPosed-family or bypass identifier. Never export
         // adjacent arbitrary heap bytes, which may contain app data.
         const auto identifier_char = [](const char c) {
             return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
@@ -109,7 +112,8 @@ namespace duckdetector::lsposed {
                 (end == lower_chunk.size() || !identifier_char(lower_chunk[end]));
         if (complete_identifier && identifier.size() <= 96 &&
             (identifier.starts_with("org.lsposed.") ||
-             identifier.starts_with("de.robv.android.xposed.")))
+             identifier.starts_with("de.robv.android.xposed.") ||
+             identifier.starts_with("dev.duck.bypass.")))
             match->related_identifier = identifier;
         return match;
     }
@@ -122,7 +126,7 @@ namespace duckdetector::lsposed {
             return (ch >= 'a' && ch <= 'z') ||
                    (ch >= '0' && ch <= '9') || ch == '_' || ch == '.';
         };
-        for (const char *prefix: {"org.lsposed.", "de.robv.android.xposed."}) {
+        for (const char *prefix: {"org.lsposed.", "de.robv.android.xposed.", "dev.duck.bypass."}) {
             const std::size_t prefix_len = std::strlen(prefix);
             std::size_t from = 0;
             // Bound work for a chunk full of repeated identifiers.

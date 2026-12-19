@@ -1,0 +1,67 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.core.native
+
+/**
+ * Dedicated anchor class whose four consecutively declared methods allow native code to infer
+ * `sizeof(ArtMethod)`, `access_flags_`, `data_`, and `entry_point_from_quick_compiled_code_`
+ * dynamically across Android 11–16 and ART APEX updates without hardcoded offsets.
+ */
+internal object ArtMethodAnchor {
+    @JvmStatic
+    fun anchorNormalA(): Int = 1
+
+    @JvmStatic
+    fun anchorNormalB(): Int = 2
+
+    @JvmStatic
+    external fun anchorNativeA(): Int
+
+    @JvmStatic
+    external fun anchorNativeB(): Int
+}
+
+/**
+ * JNI bridge for running the native Track A (owned external JNI pointers) and Track B
+ * (critical Kotlin/Framework ArtMethod integrity) audit.
+ */
+public object NativeArtMethodIntegrityBridge {
+    public const val FLAG_NONE: Int = 0
+    public const val FLAG_UNSUPPORTED: Int = 1 shl 0
+    public const val FLAG_NATIVE_JNI_REDIRECT: Int = 1 shl 1
+    public const val FLAG_UNEXPECTED_NATIVE: Int = 1 shl 2
+    public const val FLAG_GENERIC_JNI_TRAMPOLINE: Int = 1 shl 3
+    public const val FLAG_HOOK_LIBRARY_TARGET: Int = 1 shl 4
+    public const val FLAG_SUSPICIOUS_EXEC_MAPPING: Int = 1 shl 5
+    public const val FLAG_WEAK_SIGNAL_COMBO: Int = 1 shl 6
+
+    @JvmStatic
+    public fun auditSelfArtMethods(
+        extraCardModelClasses: Array<Class<*>> = emptyArray(),
+        library: NativeLibraryHandle = DuckDetectorNativeLibrary,
+    ): Int {
+        if (!library.isLoaded) {
+            return FLAG_UNSUPPORTED
+        }
+        return runCatching { nativeAuditSelfArtMethods(extraCardModelClasses) }
+            .getOrDefault(FLAG_UNSUPPORTED)
+    }
+
+    @JvmStatic
+    private external fun nativeAuditSelfArtMethods(extraCardModelClasses: Array<Class<*>>): Int
+}

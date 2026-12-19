@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     api(project(":core:detector"))
     api(project(":core:evidence"))
+    implementation(project(":core:native"))
     api(project(":core:report"))
     api(project(":core:scan"))
     implementation(libs.androidx.annotation)
