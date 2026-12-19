@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.update.domain.NightlyUpdateChecker
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
 import com.eltavine.duckdetector.features.update.domain.UpdateApkInstaller
 import com.eltavine.duckdetector.features.update.domain.UpdateCheckResult
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
@@ -113,7 +114,10 @@ class UpdateViewModelDownloadLifecycleTest {
         advanceUntilIdle()
         vm.downloadUpdate()
         advanceUntilIdle()
-        assertEquals(UpdateDownloadState.Failed(testManifest), vm.uiState.value.download)
+        assertEquals(
+            UpdateDownloadState.Failed(testManifest, UpdateDownloadFailure.NETWORK),
+            vm.uiState.value.download,
+        )
         vm.downloadUpdate()
         advanceUntilIdle()
         assertEquals(UpdateDownloadState.Idle, vm.uiState.value.download)
