@@ -6,12 +6,13 @@ import org.junit.Test
 
 class DuckStyleTest {
     @Test
-    fun glassIsDefaultOnlyWhereSupported() {
+    fun fluentIsDefaultAndGlasmioOnlyWhereSupported() {
         for (sdk in listOf(29, 30, 31, 32, 33, 36)) {
-            val expected = if (sdk < 31) UiMode.Material else UiMode.Glasmio
-            for (value in listOf(null, "unknown", "glasmio")) {
-                assertEquals(expected, resolveDuckStyle(value, sdk))
+            for (value in listOf(null, "unknown", "fluent")) {
+                assertEquals(UiMode.Fluent, resolveDuckStyle(value, sdk))
             }
+            val expectedGlasmio = if (sdk < 31) UiMode.Fluent else UiMode.Glasmio
+            assertEquals(expectedGlasmio, resolveDuckStyle("glasmio", sdk))
             assertEquals(sdk >= 31, UiMode.Glasmio in availableDuckStyles(sdk))
         }
     }
@@ -21,6 +22,7 @@ class DuckStyleTest {
         for (sdk in listOf(29, 31, 36)) {
             assertEquals(UiMode.Miuix, resolveDuckStyle("miuix", sdk))
             assertEquals(UiMode.Material, resolveDuckStyle("material", sdk))
+            assertEquals(UiMode.Fluent, resolveDuckStyle("fluent", sdk))
             availableDuckStyles(sdk).forEach { assertEquals(it, resolveDuckStyle(it.value, sdk)) }
         }
     }

@@ -55,6 +55,17 @@ public object DuckTheme {
         get() = LocalDuckPalette.current
 }
 
+internal fun fluentPalette(scheme: ColorScheme, dark: Boolean): DuckPalette = DuckPalette(
+    groupedBackground = scheme.background,
+    groupedSurface = scheme.surfaceContainer,
+    groupedInset = scheme.surfaceContainerHigh,
+    separator = scheme.outlineVariant,
+    positive = if (dark) Color(0xFF6CCB5F) else Color(0xFF0F7B0F),
+    caution = if (dark) Color(0xFFFCE100) else Color(0xFF9D5D00),
+    critical = scheme.error,
+    neutral = scheme.onSurfaceVariant,
+)
+
 // In light appearance the containers are the brightest surface on a tinted page; in dark
 // appearance the page is the darkest surface and the containers step up from it.
 internal fun duckPalette(scheme: ColorScheme, dark: Boolean): DuckPalette = if (dark) {

@@ -320,8 +320,11 @@ private fun DashboardLoadingOverlay(
                     AdaptiveCircularProgressIndicator(size = 48.dp)
                 },
                 material = {
-                    if (LocalUiMode.current == UiMode.Glasmio) GlasmioActivityIndicator()
-                    else LoadingIndicator(modifier = Modifier.size(56.dp))
+                    when (LocalUiMode.current) {
+                        UiMode.Glasmio -> GlasmioActivityIndicator()
+                        UiMode.Fluent -> AdaptiveCircularProgressIndicator(size = 48.dp)
+                        else -> LoadingIndicator(modifier = Modifier.size(56.dp))
+                    }
                 },
             )
             WrapSafeText(
