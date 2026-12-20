@@ -33,5 +33,10 @@ limitations under the License.
     <string name="update_download_progress">Baixando %1$d%%</string>
     <string name="update_download_retry">Tentar novamente</string>
     <string name="update_download_failed">Não foi possível baixar ou verificar a atualização</string>
+    <string name="update_download_failed_manifest">Não foi possível verificar os dados da versão.</string>
+    <string name="update_download_failed_size">O tamanho do APK difere do tamanho publicado.</string>
+    <string name="update_download_failed_checksum">Falha na verificação SHA-256 do APK.</string>
+    <string name="update_download_failed_network">Não foi possível baixar o APK pela rede.</string>
+    <string name="update_download_failed_storage">Não foi possível salvar o APK neste dispositivo.</string>
     <string name="update_install">Instalar</string>
 </resources>

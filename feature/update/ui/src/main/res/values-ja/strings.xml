@@ -33,6 +33,11 @@ limitations under the License.
     <string name="update_download_progress">ダウンロード中 %1$d%%</string>
     <string name="update_download_retry">再試行</string>
     <string name="update_download_failed">更新をダウンロードまたは検証できませんでした</string>
+    <string name="update_download_failed_manifest">リリース情報を確認できませんでした</string>
+    <string name="update_download_failed_size">APK のサイズが公開された値と一致しません</string>
+    <string name="update_download_failed_checksum">APK の SHA-256 検証に失敗しました</string>
+    <string name="update_download_failed_network">ネットワーク経由で APK をダウンロードできませんでした</string>
+    <string name="update_download_failed_storage">この端末に APK を保存できませんでした</string>
     <string name="update_install">インストール</string>
     <string name="github_acceleration_dialog_title">GitHub アクセラレーションを有効にしますか？</string>
     <string name="github_acceleration_dialog_message">お使いのネットワークから GitHub に接続しにくい場合があります。Duck Detector はサードパーティの高速化サービス gh-proxy.com を介して Nightly 更新を確認・ダウンロードできます。この設定は後から変更できます。</string>

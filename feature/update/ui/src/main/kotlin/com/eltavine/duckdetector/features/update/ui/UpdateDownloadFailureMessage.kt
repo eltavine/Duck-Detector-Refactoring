@@ -23,13 +23,7 @@ import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.presentation.UpdateDownloadState
 
-/**
- * The reason a Nightly download stopped, in the user's language, or null when it has not failed.
- *
- * The message names the check that rejected the file, because a checksum mismatch and a dropped
- * connection need different next steps: one means the bytes were damaged in transit, the other
- * means the transfer never finished.
- */
+/** The dialog and toast share the same localized reason for a failed download. */
 @Composable
 fun updateDownloadFailureMessage(state: UpdateDownloadState): String? {
     val failed = state as? UpdateDownloadState.Failed ?: return null

@@ -33,6 +33,11 @@ limitations under the License.
     <string name="update_download_progress">กำลังดาวน์โหลด %1$d%%</string>
     <string name="update_download_retry">ลองอีกครั้ง</string>
     <string name="update_download_failed">ไม่สามารถดาวน์โหลดหรือตรวจสอบการอัปเดตได้</string>
+    <string name="update_download_failed_manifest">ยืนยันข้อมูลเวอร์ชันไม่ได้</string>
+    <string name="update_download_failed_size">ขนาด APK ไม่ตรงกับที่ระบุไว้ในข้อมูลเวอร์ชัน</string>
+    <string name="update_download_failed_checksum">APK ไม่ผ่านการตรวจสอบ SHA-256</string>
+    <string name="update_download_failed_network">ดาวน์โหลด APK ผ่านเครือข่ายไม่ได้</string>
+    <string name="update_download_failed_storage">บันทึก APK ลงในอุปกรณ์นี้ไม่ได้</string>
     <string name="update_install">ติดตั้ง</string>
     <string name="github_acceleration_dialog_title">เปิดใช้การเร่ง GitHub หรือไม่</string>
     <string name="github_acceleration_dialog_message">เครือข่ายของคุณอาจเข้าถึง GitHub ได้ยาก Duck Detector สามารถตรวจสอบและดาวน์โหลดอัปเดต Nightly ผ่านบริการเร่งความเร็วของบุคคลที่สาม gh-proxy.com คุณสามารถเปลี่ยนได้ภายหลังในการตั้งค่า</string>

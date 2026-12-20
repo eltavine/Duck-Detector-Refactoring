@@ -22,9 +22,6 @@ import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Source
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.features.update.domain.AvailableNightlyUpdate
@@ -57,13 +54,12 @@ fun NightlyUpdateDialog(
     }
     val title = stringResource(R.string.update_dialog_title)
     val versionSummary = stringResource(
-            R.string.update_version_change,
-            currentVersionName,
-            update.manifest.versionName,
-        )
-    // A failed attempt keeps the version line and adds the check that rejected the download.
+        R.string.update_version_change,
+        currentVersionName,
+        update.manifest.versionName,
+    )
     val failureMessage = updateDownloadFailureMessage(downloadState)
-    val summary = if (failureMessage == null) versionSummary else "$versionSummary\n\n$failureMessage"
+    val summary = if (failureMessage == null) versionSummary else "$versionSummary\n$failureMessage"
     val metadata = listOf(
             UpdatePromptMetadata(
                 label = stringResource(R.string.update_branch_hash_label),

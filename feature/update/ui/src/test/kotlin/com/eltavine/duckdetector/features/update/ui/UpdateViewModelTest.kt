@@ -259,6 +259,19 @@ class UpdateViewModelTest {
     }
 
     @Test
+    fun `download failures map to their own message and only unknown uses the fallback`() {
+        val messages = mapOf(
+            UpdateDownloadFailure.MANIFEST_UNAVAILABLE to R.string.update_download_failed_manifest,
+            UpdateDownloadFailure.SIZE_MISMATCH to R.string.update_download_failed_size,
+            UpdateDownloadFailure.DIGEST_MISMATCH to R.string.update_download_failed_checksum,
+            UpdateDownloadFailure.NETWORK to R.string.update_download_failed_network,
+            UpdateDownloadFailure.STORAGE to R.string.update_download_failed_storage,
+            UpdateDownloadFailure.UNKNOWN to R.string.update_download_failed,
+        )
+        assertEquals(messages, UpdateDownloadFailure.entries.associateWith { it.messageRes() })
+    }
+
+    @Test
     fun `installing without a downloaded apk does nothing`() = runTest(dispatcher) {
         val available = availableUpdate()
         val viewModel = viewModel(
