@@ -43,3 +43,12 @@ internal fun startupInstances(): List<String> =
     instanceLengths.map { "x".repeat(it.random()) }.shuffled()
 
 internal fun String.isStartupInstance(): Boolean = instanceLengths.any { length in it } && all { it == 'x' }
+
+internal const val ORDINARY_SUFFIX = ":duck_startup_normal"
+internal const val ISOLATED_SUFFIX = ":duck_startup_isolated"
+
+internal fun expectedNameBytes(packageName: String, serviceClass: String, instance: String?): Int {
+    val name = if (instance == null) packageName + ORDINARY_SUFFIX
+        else "$packageName$ISOLATED_SUFFIX:$serviceClass:$instance"
+    return name.toByteArray(Charsets.UTF_8).size
+}

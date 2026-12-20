@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.zygisk.data.repository
 
+import com.eltavine.duckdetector.features.zygisk.domain.ProviderContext
 import com.eltavine.duckdetector.features.zygisk.domain.StartupIoState
 import com.eltavine.duckdetector.features.zygisk.domain.StartupReading
 import com.eltavine.duckdetector.features.zygisk.domain.WriteComparison
@@ -29,6 +30,7 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupIo
 import com.eltavine.duckdetector.features.zygisk.domain.candidate
+import java.util.Locale
 
 internal fun ZygiskStartupIo.method(configuration: ZygiskProviderObservation): ZygiskMethodResult {
     val candidate = candidate(configuration)
@@ -71,8 +73,10 @@ internal fun ZygiskStartupIo.method(configuration: ZygiskProviderObservation): Z
                 "or stay flat below every isolated control.")
         }
         if (hasEvidence) {
-            appendLine(if (candidate == null) "No unique compatible configuration."
-                else "Provider hint combines the live pattern with bridge or policy evidence.")
+            appendLine(
+                if (candidate == null) configuration.context.missingHintReason()
+                else "Provider hint combines the live pattern with bridge or policy evidence.",
+            )
             append("Startup code can mimic this pattern. Ranks describe separation. They do not prove injection or identity.")
         }
     }.trimEnd()
@@ -91,7 +95,8 @@ internal fun ZygiskMethodResult.startupSignal(): ZygiskSignal? =
         value = summary,
         group = ZygiskSignalGroup.CROSS_PROCESS,
         severity = ZygiskSignalSeverity.WARNING,
-        detail = detail,
+        detail = "Both roles exceeded the control boundaries on all three starts. " +
+            "See the startup method for raw counters and attribution limits.",
         direct = false,
     )
 
@@ -99,4 +104,14 @@ private fun StartupReading.row() = "$reads / $writes / ${writtenBytes ?: "?"} / 
 
 private fun WriteComparison.row() =
     "writes $range, residuals $residuals, " +
-        "opposite MAD $oppositeMad, boundary $boundary, rank $rank ($wins wins, $ties ties in $comparisons)"
+        "opposite MAD $oppositeMad, boundary $boundary, rank ${String.format(Locale.ROOT, "%.3f", rank)} " +
+        "($wins wins, $ties ties in $comparisons), within matched controls = $withinControls"
+
+private fun ProviderContext.missingHintReason(): String = when (this) {
+    ProviderContext.NOT_REQUESTED -> "Provider configuration was not requested."
+    ProviderContext.INCOMPLETE -> "Bridge or policy coverage was incomplete."
+    ProviderContext.CONFLICT -> "Policy decisions disagreed."
+    ProviderContext.MULTIPLE -> "Multiple provider configurations matched."
+    ProviderContext.NONE -> "No provider configuration matched."
+    else -> "The configuration is inconsistent with the observed startup pattern."
+}

@@ -95,12 +95,14 @@ private fun ZygiskProviderObservation.details() = buildString {
 internal fun ZygiskProviderObservation.method() = ZygiskMethodResult(
     method = ZygiskMethod.PROVIDER_CONFIGURATION,
     summary = when {
+        !requested -> "Not requested"
+        hasEvidence && limited -> "${indicators()} · limited attribution"
         hasEvidence -> indicators()
         limited -> "Limited coverage"
         else -> "No match"
     },
     outcome = when {
-        hasEvidence || limited -> ZygiskMethodOutcome.SUPPORT
+        !requested || hasEvidence || limited -> ZygiskMethodOutcome.SUPPORT
         else -> ZygiskMethodOutcome.CLEAN
     },
     detail = details(),

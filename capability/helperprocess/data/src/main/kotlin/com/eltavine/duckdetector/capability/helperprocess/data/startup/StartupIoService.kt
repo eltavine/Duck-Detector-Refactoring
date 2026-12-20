@@ -32,8 +32,8 @@ import android.os.Process
 import android.os.RemoteException
 import android.system.Os
 
-public class OrdinaryStartupService : StartupIoService(false, ":duck_startup_normal")
-public class IsolatedStartupService : StartupIoService(true, ":duck_startup_isolated")
+public class OrdinaryStartupService : StartupIoService(false, ORDINARY_SUFFIX)
+public class IsolatedStartupService : StartupIoService(true, ISOLATED_SUFFIX)
 
 public abstract class StartupIoService(
     private val isolated: Boolean,

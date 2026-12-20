@@ -77,7 +77,7 @@ The Zygisk detector asks whether code injected through zygote (Zygisk, Zygisk Ne
 - Applicability: collection requires Android 15 ARM64, a 6.6 kernel and the default Application. Only non-debuggable hosts matching Google APIs ARM64 r9, `google/sdk_gphone64_arm64/emu64a:15/AE3A.240806.043/12960925:userdebug/dev-keys` and `6.6.30-android15-8-gdd9c02ccfe27-ab11987101-4k` use the measured panel. This is a single emulator image.
 - Visibility limits: provider code can run on both sides. Other startup code, instrumentation or OEM changes may also write the process name or make short writes. Failed writes can change syscw without contributing bytes. Missing accounting, unstable startup work, process reuse, binding failure and name changes can obscure a response. The timing point is Service.onCreate, after specialization and application startup.
 - Result states: name-dependent writes, short-write pattern, no match, inconclusive, uncalibrated, unavailable and unsupported. An unavailable or inconclusive comparison cannot clear the card. Unsupported means the optional method did not run. Other probes retain their own grading.
-- Interpretation: either matching pattern contributes at most one indirect warning, even when configuration or other weak residue is present. Configuration alone contributes no warning. A compatible bridge or policy can suggest a provider only after a runtime match. Conflicting or incomplete controls withhold the hint. The counters cannot identify a daemon, prove injection or distinguish all providers on their own.
+- Interpretation: either matching pattern contributes at most one indirect warning, even when configuration or other weak residue is present. Configuration alone contributes no warning. A compatible bridge or policy can suggest a provider only after a runtime match. Conflicting or incomplete controls withhold the hint. The method distinguishes missing configuration, unavailable checks, conflicting decisions, multiple matches and a pattern incompatible with the observed configuration. The counters cannot identify a daemon, prove injection or distinguish all providers on their own.
 
 #### How the comparison works
 
@@ -85,7 +85,7 @@ For each role, compare all three write counts with all 60 counts for that role i
 
 For each role, compute the other role’s median absolute deviation (MAD) of the three live write counts. The boundary is the historical maximum plus that MAD. Every count must strictly exceed its own boundary. For example, the isolated maximum of 17 gives a boundary of 17 for ordinary writes [26, 26, 27] and 19 for [26, 28, 30]. An isolated minimum of 19 clears only the first. The displayed rank is `(wins + ties / 2) / 180`. These comparisons reuse observations, so the score does not estimate significance or a false-positive rate.
 
-Require three distinct isolated lengths and constant ordinary length and residual. Two successive residual changes equal to the corresponding name-length changes support a name response. A constant isolated residual below the lowest isolated reference supports a short-write pattern. Ordinary residuals can shift between full scans even without a provider, so only their within-batch stability is required for a warning. For a non-match, both roles must have stable residuals represented in the panel and all counts within the observed ranges. Mixed observations stay inconclusive.
+Require three distinct isolated lengths and constant ordinary length and residual. Two successive residual changes equal to the corresponding name-length changes support a name response. A constant isolated residual below the lowest isolated reference supports a short-write pattern. Ordinary residuals can shift between full scans even without a provider, so only their within-batch stability is required for a warning. For a non-match, both roles must have stable residuals represented in the panel and all counts within the observed range for that role and residual. A residual from one ordinary startup mode cannot borrow the count range of another. Mixed observations stay inconclusive.
 
 #### Provider comparison on Android 15
 
@@ -102,7 +102,20 @@ Magisk and ReZygisk include a process name in the cited requests. NeoZygisk’s 
 
 On the same enforcing image, use separate AVD copies for stock, Magisk with Zygisk disabled, and each of the four builds above. Disable built-in Zygisk for standalone providers. With each provider, reboot between LSPosed 2.2.3 (7982) off and on. Verify the enabled service has a system-server connection, safe mode off and zero installed Xposed modules. Run four non-debuggable scans per condition, alternating which repository runs first in the same scan epoch. Compare the counters in both reports and verify unchanged host dumpability.
 
-The 40 new scans reused no calibration pairs. All 24 scans with the three name-responsive providers and all eight NeoZygisk scans requested startup review. Each had a compatible provider hint. The eight stock and Magisk-only scans showed no match. Across 120 cold pairs the ordinary boundary varied between 23 and 24, the isolated boundary between 17 and 18. LSPosed requested review for the 16 enabled scans and returned no match for the other 24. Independent recomputation from the same raw observations reproduced both methods. These counts describe the two startup methods only. No physical device was measured.
+The first validation APK ran 40 scans without reusing calibration pairs. All 24 scans with the three name-responsive providers and all eight NeoZygisk scans requested startup review. Each had a compatible provider hint. The eight stock and Magisk-only scans showed no match. Across 120 cold pairs the ordinary boundary varied between 23 and 24, the isolated boundary between 17 and 18. LSPosed requested review for the 16 enabled scans and returned no match for the other 24. Independent recomputation from the same raw observations reproduced both methods. These counts describe the two startup methods only. No physical device was measured.
+
+A second validation APK repeated all ten conditions on new AVD copies with the same calibration. In each condition the repositories ran once in each order and twice concurrently. All 40 scans shared their pairs correctly. Independent recomputation from all 120 new pairs reproduced both startup results.
+
+| Environment | Zygisk startup reviews | Inconclusive | No match |
+| --- | --- | --- | --- |
+| Stock | 0 | 0 | 4 |
+| Magisk only | 0 | 2 | 2 |
+| Magisk built-in | 8 | 0 | 0 |
+| Zygisk Next | 8 | 0 | 0 |
+| ReZygisk | 7 | 1 | 0 |
+| NeoZygisk | 8 | 0 | 0 |
+
+Each of the 31 reviews had a compatible hint. In one ReZygisk scan with LSPosed off, both name steps matched, but the ordinary minimum equalled the boundary of 24. In two Magisk-only scans one role exceeded the observed range while the other remained within it. These cases stayed inconclusive. LSPosed again requested review on all 16 enabled scans and returned no match on the other 24. None of the validation pairs entered the calibration panel.
 
 ### Provider configuration
 

@@ -122,7 +122,7 @@ class ZygiskProviderProbeTest {
     @Test fun `policy failure retains bridge indication and cancellation propagates`() {
         val result = runBlocking { providerObservation(true) { error("unavailable") } }
         assertTrue(result.limited)
-        assertEquals("Magisk-style bridge", result.method().summary)
+        assertEquals("Magisk-style bridge · limited attribution", result.method().summary)
         assertThrows(CancellationException::class.java) {
             runBlocking { providerObservation(true) { throw CancellationException() } }
         }

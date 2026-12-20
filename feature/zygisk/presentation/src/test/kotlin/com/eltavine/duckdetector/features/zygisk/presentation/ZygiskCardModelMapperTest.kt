@@ -231,11 +231,37 @@ class ZygiskCardModelMapperTest {
         assertEquals(DetectorStatus.danger(), mapper.map(report(fdTrapDetected = true).copy(startupIo = startup)).status)
     }
 
+    @Test fun `residual configuration with measured controls stays informational in the export`() {
+        val controls = listOf(13L, 14L, 14L, 15L).map { WriteControl(it, 100 + 8 * it) }
+        val result = report().copy(
+            provider = ZygiskProviderObservation(
+                true, true,
+                com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState.INVALID_CONTEXT,
+                com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState.INVALID_CONTEXT,
+            ),
+            startupIo = ZygiskStartupIo(
+                listOf(85, 106, 134).map { length ->
+                    StartupPair(StartupReading(11, 14, 212, 30), StartupReading(11, 14, 212, length))
+                },
+                reference = StartupReference("example", controls, controls),
+            ),
+        )
+        val card = mapper.map(result)
+        val detail = "Provider settings were present, but paired startup writes matched the controls."
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), card.status)
+        assertEquals(detail, card.summary)
+        assertEquals(detail, card.stateRows.single { it.label == "Confidence" }.detail)
+        val guidance = card.toDetectorReport().blocks.filterIsInstance<ReportBlock.Bullets>().single()
+        assertEquals(detail, guidance.items.first())
+    }
+
     @Test fun `incomplete paired data with no other hits reduces coverage`() {
         val result = report().copy(startupIo = ZygiskStartupIo(emptyList(), "timeout"))
         assertEquals(true, result.supportOnly)
         assertEquals(false, result.fullyClean)
         assertEquals(DetectorStatus.info(InfoKind.SUPPORT), mapper.map(result).status)
+        assertEquals("Limited coverage", mapper.map(result).signalRows.single().value)
+        assertEquals("The startup comparison could not collect three valid pairs.", mapper.map(result).summary)
     }
 
     private fun report(

@@ -106,12 +106,7 @@ class ZygiskCardModelMapper {
                 DetectorStatus.allClear() ->
                     "The FD trap stayed clean and the native runtime snapshot did not expose TMP_PATH, linker, maps, heap, thread, or descriptor traces associated with Zygisk-style injection."
 
-                else -> if (report.provider.hasEvidence) {
-                    "Bridge or policy settings were observed without a matching startup response. " +
-                        "Residual configuration can persist after a provider stops running."
-                } else {
-                    "One or more scan paths were unavailable or inconclusive. Review coverage in Methods."
-                }
+                else -> report.coverageDetail()
             }
         }
     }
@@ -196,7 +191,7 @@ class ZygiskCardModelMapper {
                         report.strongHitCount > 0 -> "Runtime or cross-process evidence is present."
                         report.effectiveHeuristicHitCount > 0 -> "Only weaker corroboration probes fired."
                         report.fullyClean -> "The requested scan paths completed without positive evidence."
-                        else -> "A major scan path was unavailable, so the result is not treated as clean."
+                        else -> report.coverageDetail()
                     },
                 ),
                 ZygiskDetailRowModel(

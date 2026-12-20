@@ -41,6 +41,16 @@ class StartupIoBatchesTest {
         }
     }
 
+    @Test fun `expected name uses bound class and instance bytes only on the isolated side`() {
+        val packageName = "example"
+        val ordinary = "example:duck_startup_normal"
+        val isolated = "example:duck_startup_isolated:example.Service:xxxxx"
+        assertEquals(ordinary.length, expectedNameBytes(packageName, "example.Service", null))
+        assertEquals(isolated.length, expectedNameBytes(packageName, "example.Service", "xxxxx"))
+        assertEquals(isolated.length + 1, expectedNameBytes(packageName, "example.Servicé", "xxxxx"))
+        assertEquals(isolated.length - 14, expectedNameBytes(packageName, "a", "xxxxx"))
+    }
+
     @Test fun `concurrent consumers share one sample including failure and other epochs wait`() = runBlocking {
         val batches = StartupIoBatches()
         val scan = ScanEpoch.begin(1L)

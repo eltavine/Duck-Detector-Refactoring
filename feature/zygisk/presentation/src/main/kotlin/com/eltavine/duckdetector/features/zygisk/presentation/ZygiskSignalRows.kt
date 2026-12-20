@@ -45,6 +45,7 @@ internal fun buildSignalRows(
                         value = when {
                             report.fullyClean -> "Clean"
                             report.provider.hasEvidence -> "Configuration only"
+                            report.startupIo?.limited == true -> "Limited coverage"
                             else -> "Unavailable"
                         },
                         status = if (report.fullyClean) {
@@ -57,7 +58,7 @@ internal fun buildSignalRows(
                         } else if (report.provider.hasEvidence) {
                             "See provider configuration in Methods. No startup I/O pattern was confirmed."
                         } else {
-                            "No positive signal surfaced. At least one scan path was unavailable or inconclusive."
+                            report.coverageDetail()
                         },
                     ),
                 )

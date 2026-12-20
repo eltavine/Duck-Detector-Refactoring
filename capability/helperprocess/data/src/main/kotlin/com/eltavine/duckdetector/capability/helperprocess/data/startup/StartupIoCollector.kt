@@ -75,6 +75,8 @@ public class StartupIoCollector(private val context: Context) {
         val isolated = instance != null
         val type = if (isolated) IsolatedStartupService::class.java else OrdinaryStartupService::class.java
         val intent = Intent(context, type)
+        val component = checkNotNull(intent.component)
+        val expectedBytes = expectedNameBytes(component.packageName, component.className, instance)
         val connected = CompletableDeferred<IBinder>()
         val sample = CompletableDeferred<StartupIoCounters>()
         val role = if (isolated) "Isolated" else "Ordinary"
@@ -85,7 +87,7 @@ public class StartupIoCollector(private val context: Context) {
         }
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, service: IBinder) {
-                if (name != intent.component) failed("Unexpected component") else connected.complete(service)
+                if (name != component) failed("Unexpected component") else connected.complete(service)
             }
             override fun onNullBinding(name: ComponentName) = failed("Null binding")
             override fun onBindingDied(name: ComponentName) = failed("Binding died")
@@ -95,7 +97,9 @@ public class StartupIoCollector(private val context: Context) {
         val parent = Os.getppid()
         val receiver = Messenger(Handler(Looper.getMainLooper()) { message ->
             try {
-                sample.complete(message.readSample(instance, started, parent))
+                val reading = message.readSample(instance, started, parent)
+                check(reading.nameBytes == expectedBytes) { "Mismatched process name length" }
+                sample.complete(reading)
             } catch (error: RuntimeException) {
                 failed(error.message ?: "Invalid startup response")
             }
@@ -135,7 +139,13 @@ public class StartupIoCollector(private val context: Context) {
 
     private fun Message.readSample(instance: String?, started: Long, parent: Int): StartupIoCounters {
         val isolated = instance != null
-        check(sendingUid >= 0 && (sendingUid != Process.myUid()) == isolated) { "Unexpected UID" }
+        // Handler.MessengerImpl sets sendingUid from Binder. A different app UID
+        // alone would not establish that an isolated process returned the sample.
+        val expectedSender = if (isolated) {
+            Build.VERSION.SDK_INT >= 35 && sendingUid >= 0 && sendingUid != Process.myUid() &&
+                Process.isIsolatedUid(sendingUid)
+        } else sendingUid == Process.myUid()
+        check(expectedSender) { "Unexpected UID" }
         data.getString("error")?.let { error(it) }
         check(data.getString("instance") == instance) { "Mismatched isolated instance" }
         check(data.getLong("start") in started..SystemClock.elapsedRealtime()) { "Reused process" }

@@ -63,6 +63,7 @@ data class WriteComparison(
     val ties: Int,
     val comparisons: Int,
     val minimum: Long,
+    val withinControls: Boolean,
 ) {
     val boundary: Long get() = range.last + oppositeMad
     val elevated: Boolean get() = wins == comparisons && minimum > boundary
@@ -112,14 +113,11 @@ class ZygiskStartupIo(
                 return StartupIoState.SHORT_WRITES
             }
         }
-        return if (flat && ordinary.within(normal) && isolated.within(sandbox)) {
+        return if (flat && normal.withinControls && sandbox.withinControls) {
             StartupIoState.NO_MATCH
         } else StartupIoState.INCONCLUSIVE
     }
 }
-
-private fun List<StartupReading>.within(control: WriteComparison): Boolean =
-    all { it.writes in control.range && requireNotNull(it.residual) in control.residuals }
 
 private fun List<WriteControl>.compare(
     current: List<StartupReading>,
@@ -134,13 +132,21 @@ private fun List<WriteControl>.compare(
     // to widen the baseline, since its level can contain the very same signal.
     val median = opposite.map { it.writes }.sorted()[1]
     val mad = opposite.map { abs(it.writes - median) }.sorted()[1]
+    // The ordinary role has distinct startup modes. Combining one mode's
+    // residual with another mode's count range would invent a normal pair.
+    val ranges = groupBy { it.residual }.mapValues { (_, group) ->
+        group.minOf { it.writes }..group.maxOf { it.writes }
+    }
     return WriteComparison(
         range = baseline.first()..baseline.last(),
-        residuals = map { it.residual }.distinct().sorted(),
+        residuals = ranges.keys.sorted(),
         oppositeMad = mad,
         wins = current.sumOf { reading -> baseline.count { it < reading.writes } },
         ties = current.sumOf { reading -> baseline.count { it == reading.writes } },
         comparisons = size * current.size,
         minimum = current.minOf { it.writes },
+        withinControls = current.all { reading ->
+            ranges[reading.residual]?.contains(reading.writes) == true
+        },
     )
 }

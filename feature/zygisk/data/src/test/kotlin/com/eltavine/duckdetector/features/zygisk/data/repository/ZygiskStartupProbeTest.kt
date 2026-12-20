@@ -61,6 +61,24 @@ class ZygiskStartupProbeTest {
         assertEquals("Name-dependent writes", result.method(ZygiskProviderObservation()).summary)
     }
 
+    @Test fun `attribution failures explain why only the live behavior was reported`() {
+        val result = batch.toZygiskStartupIo(image, false)
+        val unrequested = ZygiskProviderObservation()
+        assertEquals(ZygiskMethodOutcome.SUPPORT, unrequested.method().outcome)
+        for ((context, reason) in listOf(
+            unrequested to "not requested",
+            socket.copy(bridgePrefix = null) to "incomplete",
+            socket.copy(unshareLock = ProviderRuleState.CONFLICT) to "disagreed",
+            socket.copy(bridgePrefix = true) to "Multiple provider",
+            socket.copy(zygiskSocket = ProviderRuleState.DENIED) to "No provider configuration",
+        )) {
+            val method = result.method(context)
+            assertEquals(ZygiskMethodOutcome.WARNING, method.outcome)
+            assertEquals("Name-dependent writes", method.summary)
+            assertTrue(method.detail.contains(reason))
+        }
+    }
+
     @Test fun `repeated ordinary scans can change byte level without affecting the isolated response`() {
         val neo = batch.copy(pairs = batch.pairs.map {
             StartupIoPair(
@@ -70,6 +88,8 @@ class ZygiskStartupProbeTest {
         }).toZygiskStartupIo(image, false)
         assertEquals(StartupIoState.SHORT_WRITES, neo.state)
         assertTrue(neo.method(socket).summary.contains("NeoZygisk hint"))
+        val bridge = socket.copy(bridgePrefix = true, zygiskSocket = ProviderRuleState.DENIED)
+        assertTrue(neo.method(bridge).detail.contains("inconsistent"))
     }
 
     @Test fun `unmatched build kernel and debuggable host keep raw values without scoring`() {
@@ -101,6 +121,10 @@ class ZygiskStartupProbeTest {
             Triple(20L, 1752L, StartupIoState.NO_MATCH),
             Triple(23L, 2595L, StartupIoState.NO_MATCH),
             Triple(22L, 2300L, StartupIoState.INCONCLUSIVE),
+            // Both coordinates occur separately, but this residual only
+            // occurred at 22–23 writes in the unmodified panel.
+            Triple(20L, 2571L, StartupIoState.INCONCLUSIVE),
+            Triple(23L, 1776L, StartupIoState.INCONCLUSIVE),
         )) {
             val sample = batch.copy(pairs = batch.pairs.map {
                 it.copy(
@@ -111,6 +135,39 @@ class ZygiskStartupProbeTest {
             assertEquals(expected, sample.state)
             assertNull(sample.method(socket).startupSignal())
         }
+    }
+
+    @Test fun `one role just outside the held out controls remains inconclusive without a warning`() {
+        val ordinary = listOf(23L, 24L, 24L) to listOf(16L, 16L, 15L)
+        val isolated = listOf(22L, 23L, 22L) to listOf(16L, 18L, 15L)
+        for ((normal, sandbox) in listOf(ordinary, isolated)) {
+            val live = batch.copy(pairs = batch.pairs.mapIndexed { i, pair ->
+                StartupIoPair(
+                    pair.ordinary.copy(syscw = normal[i], wchar = 2411L + 8 * normal[i]),
+                    pair.isolated.copy(syscw = sandbox[i], wchar = 1199L + 8 * sandbox[i]),
+                )
+            }).toZygiskStartupIo(image, false)
+            assertEquals(StartupIoState.INCONCLUSIVE, live.state)
+            assertEquals(ZygiskMethodOutcome.SUPPORT, live.method(socket).outcome)
+            assertNull(live.method(socket).startupSignal())
+        }
+    }
+
+    @Test fun `a perfect name response and full rank separation still require clearing the live boundary`() {
+        val sample = batch.copy(pairs = batch.pairs.mapIndexed { i, pair ->
+            val normal = listOf(24L, 25L, 25L)[i]
+            val isolated = listOf(21L, 20L, 19L)[i]
+            pair.copy(
+                ordinary = pair.ordinary.copy(syscw = normal, wchar = 1618L + 8 * normal),
+                isolated = pair.isolated.copy(syscw = isolated, wchar = 1180L + 8 * isolated + pair.isolated.nameBytes),
+            )
+        }).toZygiskStartupIo(image, false)
+        val comparison = requireNotNull(sample.ordinaryComparison)
+        assertEquals(1.0, comparison.rank, 0.0)
+        assertEquals(24L, comparison.boundary)
+        assertEquals(comparison.minimum, comparison.boundary)
+        assertEquals(StartupIoState.INCONCLUSIVE, sample.state)
+        assertNull(sample.method(socket).startupSignal())
     }
 
     @Test fun `errors and missing bytes retain the observation without claiming a clean method`() {
