@@ -22,12 +22,45 @@ import android.os.Debug
 public data class ProcessDebuggerState(
     public val connected: Boolean,
     public val waiting: Boolean,
-)
+    public val connectedAvailable: Boolean = true,
+    public val waitingAvailable: Boolean = true,
+    public val connectedError: String? = null,
+    public val waitingError: String? = null,
+) {
+    public val fullyAvailable: Boolean
+        get() = connectedAvailable && waitingAvailable
+}
 
 /** Shared observation only; detector-specific handling stays in the caller. */
 public object ProcessDebuggerStateProbe {
-    public fun collect(): ProcessDebuggerState = ProcessDebuggerState(
-        connected = runCatching { Debug.isDebuggerConnected() }.getOrDefault(false),
-        waiting = runCatching { Debug.waitingForDebugger() }.getOrDefault(false),
-    )
+    public fun collect(): ProcessDebuggerState {
+        var connected = false
+        var connectedAvailable = true
+        var connectedError: String? = null
+        try {
+            connected = Debug.isDebuggerConnected()
+        } catch (failure: Exception) {
+            connectedAvailable = false
+            connectedError = failure.message ?: "unavailable"
+        }
+
+        var waiting = false
+        var waitingAvailable = true
+        var waitingError: String? = null
+        try {
+            waiting = Debug.waitingForDebugger()
+        } catch (failure: Exception) {
+            waitingAvailable = false
+            waitingError = failure.message ?: "unavailable"
+        }
+
+        return ProcessDebuggerState(
+            connected = connected,
+            waiting = waiting,
+            connectedAvailable = connectedAvailable,
+            waitingAvailable = waitingAvailable,
+            connectedError = connectedError,
+            waitingError = waitingError,
+        )
+    }
 }

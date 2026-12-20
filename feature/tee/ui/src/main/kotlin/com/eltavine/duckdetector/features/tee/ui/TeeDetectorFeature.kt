@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import com.eltavine.duckdetector.core.ui.detector.ConsentCard
 import com.eltavine.duckdetector.core.ui.detector.ConsentPrompt
@@ -76,11 +77,21 @@ internal object TeeDetectorFeature : DetectorFeature {
     )
 
     @Composable
-    override fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession {
+    override fun rememberSession(
+        initialScan: ScanEpoch,
+        auditCard: CardAudit,
+        sealPort: VerdictSealPort,
+    ): DetectorSession {
         val context = LocalContext.current
         val viewModel: TeeViewModel = viewModel(
-            factory = remember(context) {
-                TeeViewModel.factory { TeeDetector.createScanner(context.applicationContext) }
+            factory = remember(context, initialScan, auditCard, sealPort) {
+                TeeViewModel.factory(
+                    initialScan = initialScan,
+                    auditCard = auditCard,
+                    sealPort = sealPort,
+                ) {
+                    TeeDetector.createScanner(context.applicationContext)
+                }
             },
         )
         return remember(viewModel) { TeeDetectorSession(viewModel) }
@@ -94,7 +105,7 @@ private class TeeDetectorSession(
 
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
 
-    override fun report(): DetectorReport = TeeDetector.export(viewModel.uiState.value.cardModel)
+    override fun report(): DetectorReport = viewModel.exportReport()
 
     override fun rescan() {
         viewModel.rescan()

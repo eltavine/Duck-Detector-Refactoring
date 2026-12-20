@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.core.native
 
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
+
 /**
  * Native calibration requires four equally spaced methods with matching modifiers
  * except for the native bit. Release builds keep their exact names and signatures.
@@ -50,6 +52,9 @@ public object NativeArtMethodIntegrityBridge {
     public const val FLAG_WEAK_SIGNAL_COMBO: Int = 1 shl 6
     public const val FLAG_PARTIAL: Int = 1 shl 7
     public const val FLAG_UNAVAILABLE: Int = 1 shl 8
+    public const val FLAG_DECLARING_CLASS_MISMATCH: Int = 1 shl 9
+    public const val FLAG_CALIBRATION_TAMPERED: Int = 1 shl 10
+    public const val FLAG_WRITABLE_EXEC_MAPPING: Int = 1 shl 11
 
     @JvmStatic
     public fun auditSelfArtMethods(
@@ -57,8 +62,17 @@ public object NativeArtMethodIntegrityBridge {
         library: NativeLibraryHandle = DuckDetectorNativeLibrary,
     ): Int {
         if (!library.isLoaded) return FLAG_UNAVAILABLE
+        val defaults = arrayOf<Class<*>>(
+            DetectorStatus::class.java,
+            NativeArtMethodIntegrityBridge::class.java,
+            NativeWitnessBridge::class.java,
+        )
+        val targets = buildList(defaults.size + extraCardModelClasses.size) {
+            for (cls in defaults) if (cls !in this) add(cls)
+            for (cls in extraCardModelClasses) if (cls !in this) add(cls)
+        }.toTypedArray()
         return try {
-            nativeAuditSelfArtMethods(extraCardModelClasses)
+            nativeAuditSelfArtMethods(targets)
         } catch (_: LinkageError) {
             FLAG_UNAVAILABLE
         }

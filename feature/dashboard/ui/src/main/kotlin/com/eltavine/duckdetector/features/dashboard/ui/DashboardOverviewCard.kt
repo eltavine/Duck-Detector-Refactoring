@@ -37,8 +37,12 @@ import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.GppBad
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.TipsAndUpdates
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -51,17 +55,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
+import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
-import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
+import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
+import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
@@ -75,32 +80,57 @@ internal fun DashboardOverviewCard(
     model: DashboardOverviewModel,
     onExportReport: () -> Unit,
 ) {
-    val appearance = rememberStatusAppearance(model.status)
+    val palette = DuckTheme.palette
     val buildInfo = LocalAppBuildInfo.current
     val versionLabel = stringResource(R.string.dashboard_version_label, buildInfo.versionName, buildInfo.versionCode)
     val buildTimeLabel = stringResource(R.string.dashboard_build_time_utc, formatBuildTimeUtc(buildInfo.buildTimeUtc))
-    val tone = model.status.severity
-    val heroTone = when (tone) {
-        DetectionSeverity.DANGER -> StatusHeroTone.Danger
-        DetectionSeverity.WARNING -> StatusHeroTone.Warning
-        DetectionSeverity.ALL_CLEAR -> StatusHeroTone.Success
-        DetectionSeverity.INFO -> StatusHeroTone.Neutral
+    // Drive tone, icon, and accent directly from OverviewVerdict rather than model.status so
+    // DetectorStatus.<init> interception cannot recolor a DANGER/WARNING hero green.
+    val heroTone = when (model.verdict) {
+        OverviewVerdict.DANGER -> StatusHeroTone.Danger
+        OverviewVerdict.WARNING -> StatusHeroTone.Warning
+        OverviewVerdict.OK -> StatusHeroTone.Success
+        OverviewVerdict.INFO,
+        OverviewVerdict.READY,
+        OverviewVerdict.PENDING -> StatusHeroTone.Neutral
+    }
+    val heroIcon = when (model.verdict) {
+        OverviewVerdict.DANGER -> Icons.Rounded.ErrorOutline
+        OverviewVerdict.WARNING -> Icons.Rounded.WarningAmber
+        OverviewVerdict.OK -> Icons.Rounded.CheckCircleOutline
+        OverviewVerdict.INFO,
+        OverviewVerdict.READY,
+        OverviewVerdict.PENDING -> Icons.Rounded.Info
+    }
+    val glasmioIcon = when (model.verdict) {
+        OverviewVerdict.DANGER -> Icons.Rounded.GppBad
+        OverviewVerdict.WARNING -> Icons.Rounded.Warning
+        OverviewVerdict.OK -> Icons.Rounded.Verified
+        OverviewVerdict.INFO -> Icons.Rounded.ErrorOutline
+        OverviewVerdict.READY,
+        OverviewVerdict.PENDING -> Icons.Rounded.TipsAndUpdates
+    }
+    val accentColor = when (model.verdict) {
+        OverviewVerdict.DANGER -> palette.critical
+        OverviewVerdict.WARNING -> palette.caution
+        OverviewVerdict.OK -> palette.positive
+        OverviewVerdict.INFO -> palette.critical
+        OverviewVerdict.READY,
+        OverviewVerdict.PENDING -> palette.neutral
     }
     val glass = LocalUiMode.current == UiMode.Glasmio
     val title = dashboardOverviewHeadline(model)
     val summary = dashboardOverviewSummary(model)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (model.integrity.hasTamperEvidence) {
+            DashboardIntegrityBanner(report = model.integrity)
+        }
         AdaptiveStatusHeroCard(
             title = if (glass) localizeDetectorCopy(title) else title,
             summary = if (glass) localizeDetectorCopy(summary) else summary,
-            icon = when (tone) {
-                DetectionSeverity.DANGER -> Icons.Rounded.ErrorOutline
-                DetectionSeverity.WARNING -> Icons.Rounded.WarningAmber
-                DetectionSeverity.ALL_CLEAR -> Icons.Rounded.CheckCircleOutline
-                DetectionSeverity.INFO -> Icons.Rounded.Info
-            },
+            icon = heroIcon,
             tone = heroTone,
-            accentColor = appearance.iconTint,
+            accentColor = accentColor,
             miuixMetaContentEndPadding = 16.dp,
             onClick = onExportReport,
             metaContent = { contentColor ->
@@ -113,7 +143,7 @@ internal fun DashboardOverviewCard(
             actionContent = { contentColor ->
                 ReportHeroAction(contentColor = contentColor)
             },
-            glasmioIcon = appearance.icon,
+            glasmioIcon = glasmioIcon,
             glasmioActionContent = {
                 GlasmioCardRow(
                     title = stringResource(R.string.dashboard_export_report_hint),
@@ -261,7 +291,13 @@ private fun OverviewMetric(
     metric: DashboardOverviewMetricModel,
     modifier: Modifier = Modifier,
 ) {
-    val appearance = rememberStatusAppearance(metric.status)
+    val palette = DuckTheme.palette
+    val dotColor = when (metric.metric) {
+        DashboardOverviewMetric.DANGER -> if (metric.isHighlighted) palette.critical else palette.positive
+        DashboardOverviewMetric.WARNING -> if (metric.isHighlighted) palette.caution else palette.positive
+        DashboardOverviewMetric.READY -> if (metric.isHighlighted) palette.positive else palette.neutral
+        DashboardOverviewMetric.PENDING -> if (metric.isHighlighted) palette.neutral else palette.positive
+    }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -279,7 +315,7 @@ private fun OverviewMetric(
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(color = appearance.iconTint, shape = CircleShape),
+                    .background(color = dotColor, shape = CircleShape),
             )
             WrapSafeText(
                 text = dashboardMetricLabel(metric.metric),

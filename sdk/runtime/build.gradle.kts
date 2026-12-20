@@ -46,6 +46,7 @@ android {
         buildConfig = true
     }
     defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
         buildConfigField("int", "PRELOAD_VERSION_CODE", preloadVersionCode.get().toString())
         buildConfigField("String", "PRELOAD_BUILD_REVISION", "\"${preloadBuildRevision.get()}\"")
     }

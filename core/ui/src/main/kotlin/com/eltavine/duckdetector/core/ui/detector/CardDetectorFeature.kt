@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -46,13 +47,17 @@ public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
     override val id: DetectorId = detector.id
 
     @Composable
-    override fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession {
+    override fun rememberSession(
+        initialScan: ScanEpoch,
+        auditCard: CardAudit,
+        sealPort: VerdictSealPort,
+    ): DetectorSession {
         val context = LocalContext.current
         // Every card session shares this view model class, so the detector id keeps them apart.
         val viewModel: CardDetectorViewModel<R, M> = viewModel(
             key = detector.id.value,
-            factory = remember(context, initialScan, auditCard) {
-                CardDetectorViewModel.factory(detector, initialScan, auditCard) {
+            factory = remember(context, initialScan, auditCard, sealPort) {
+                CardDetectorViewModel.factory(detector, initialScan, auditCard, sealPort) {
                     detector.createScanner(context.applicationContext)
                 }
             },

@@ -31,6 +31,7 @@ data class ArtDebuggerTracerProbeResult(
     val tracerPid: Int,
     val seccompMode: Int,
     val signals: List<ArtRuntimeSignal>,
+    val debuggerStateAvailable: Boolean = true,
 )
 
 class ArtDebuggerTracerProbe(
@@ -47,6 +48,7 @@ class ArtDebuggerTracerProbe(
             debuggerConnected = debuggerConnected,
             waitingForDebugger = waitingForDebugger,
             isAppDebuggable = isAppDebuggable,
+            debuggerStateAvailable = debugger.fullyAvailable,
         )
     }
 
@@ -55,6 +57,7 @@ class ArtDebuggerTracerProbe(
         debuggerConnected: Boolean,
         waitingForDebugger: Boolean,
         isAppDebuggable: Boolean,
+        debuggerStateAvailable: Boolean = true,
     ): ArtDebuggerTracerProbeResult {
         val process = ProcStatusParser.parse(statusLines)
         val tracerPid = process.tracerPid
@@ -110,6 +113,7 @@ class ArtDebuggerTracerProbe(
             tracerPid = tracerPid,
             seccompMode = seccompMode,
             signals = signals,
+            debuggerStateAvailable = debuggerStateAvailable,
         )
     }
 }

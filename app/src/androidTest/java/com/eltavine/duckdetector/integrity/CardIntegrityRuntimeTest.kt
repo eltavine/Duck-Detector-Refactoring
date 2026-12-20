@@ -32,6 +32,8 @@ import org.junit.runner.RunWith
 /** On a stock image, exercise JNI resolution without running any detector or requesting consent. */
 @RunWith(AndroidJUnit4::class)
 class CardIntegrityRuntimeTest {
+    private interface EmptyMarker
+
     @Test
     fun verifyCardCoverageAndLookupRecovery() {
         val baseline = Art.auditSelfArtMethods()
@@ -39,8 +41,8 @@ class CardIntegrityRuntimeTest {
         assumeTrue("This runtime does not expose a supported layout", baseline != Art.FLAG_UNSUPPORTED)
         assertEquals("Unexpected baseline flags", Art.FLAG_NONE, baseline)
 
-        // A non-card lacks every getter. Subsequent JNI requests must still work with CheckJNI.
-        val partial = Art.auditSelfArtMethods(arrayOf(String::class.java))
+        // An empty marker interface declares zero constructors and methods, exercising partial recovery.
+        val partial = Art.auditSelfArtMethods(arrayOf(EmptyMarker::class.java))
         assertTrue(partial and Art.FLAG_PARTIAL != 0)
         val models = DuckDetector.detectors.map { loadingModel(it) }
         assertTrue(models.isNotEmpty())

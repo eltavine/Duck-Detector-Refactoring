@@ -31,7 +31,9 @@
 # Native preload launches MainActivity by explicit component name before Compose starts.
 -keepnames class com.eltavine.duckdetector.MainActivity
 
-# self_art_method_integrity_jni.cpp resolves these classes and signatures by name.
+# self_art_method_integrity_jni.cpp and witness_jni.cpp resolve only these anchors and JNI bridges
+# by name. Card models and DetectorStatus stay fully obfuscated because native auditing enumerates
+# declared constructors and methods directly through Executable.artMethod.
 -keep class com.eltavine.duckdetector.core.native.ArtMethodAnchor {
     public static int anchorNormalA();
     public static int anchorNormalB();
@@ -41,22 +43,12 @@
 -keep class com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge {
     private static native int nativeAuditSelfArtMethods(java.lang.Class[]);
 }
--keep,includedescriptorclasses class com.eltavine.duckdetector.core.evidence.DetectorStatus {
-    public com.eltavine.duckdetector.core.evidence.DetectionSeverity getSeverity();
-    public com.eltavine.duckdetector.core.evidence.InfoKind getInfoKind();
-}
--keepclassmembers class com.eltavine.duckdetector.core.evidence.DetectorStatus {
-    <init>(...);
-}
-
-# Card classes arrive as Class objects. Only their audited members require stable names.
--keepclassmembers class * implements com.eltavine.duckdetector.core.report.DetectorHeadline {
-    <init>(...);
-    public com.eltavine.duckdetector.core.evidence.DetectorStatus getStatus();
-    public java.lang.String getVerdict();
-    public java.lang.String getSummary();
-    public java.lang.String getFindingDetail();
-}
--keepclassmembers interface com.eltavine.duckdetector.core.report.DetectorHeadline {
-    public java.lang.String getFindingDetail();
+-keep class com.eltavine.duckdetector.core.native.NativeWitnessBridge {
+    private static native void nativeBeginEpoch(long);
+    private static native long nativeSessionId();
+    private static native byte[] nativeSignClaim(byte[]);
+    private static native int nativeVerifyClaim(byte[], byte[]);
+    private static native int nativeReconcileClaim(java.lang.String, long, int);
+    private static native byte[] nativeRenderSealPixels(long, int, int, int, int);
+    private static native java.lang.String nativeSealExportEnvelope(byte[], long, int, int);
 }

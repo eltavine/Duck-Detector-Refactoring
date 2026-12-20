@@ -39,4 +39,11 @@ class NativeArtMethodIntegrityBridgeTest {
 
         assertEquals(NativeArtMethodIntegrityBridge.FLAG_UNAVAILABLE, flags)
     }
+
+    @Test
+    fun `new integrity flags occupy distinct contract bit positions`() {
+        assertEquals(1 shl 9, NativeArtMethodIntegrityBridge.FLAG_DECLARING_CLASS_MISMATCH)
+        assertEquals(1 shl 10, NativeArtMethodIntegrityBridge.FLAG_CALIBRATION_TAMPERED)
+        assertEquals(1 shl 11, NativeArtMethodIntegrityBridge.FLAG_WRITABLE_EXEC_MAPPING)
+    }
 }

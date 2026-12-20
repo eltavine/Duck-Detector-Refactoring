@@ -18,6 +18,7 @@
 #include "preload/early_detector.h"
 #include "preload/preload_extras.h"
 #include "preload/virtualization_early_detector.h"
+#include "common/witness_ledger.h"
 #include "lsposed/snapshot_builder.h"
 
 #include <android/log.h>
@@ -262,6 +263,33 @@ namespace {
         env->DeleteLocalRef(activityClass);
     }
 
+    void latch_early_preload_witness() {
+        if (const auto *mount = duckdetector::preload::get_stored_result(); mount != nullptr) {
+            const bool mount_danger = mount->futileHideDetected || mount->mntStringsDetected ||
+                                      mount->liveMountDetected ||
+                                      mount->mntStringsStatus == "historical_partition_absent";
+            if (mount_danger) {
+                duckdetector::common::witness_latch_preload(
+                        "mount", duckdetector::common::kWitnessSeverityDanger);
+            }
+        }
+        if (const auto *virt = duckdetector::preload::virtualization::get_stored_result();
+                virt != nullptr) {
+            const bool virt_danger = virt->qemuPropertyDetected ||
+                                     virt->emulatorHardwareDetected ||
+                                     virt->deviceNodeDetected ||
+                                     virt->avfRuntimeDetected ||
+                                     virt->authfsRuntimeDetected;
+            if (virt_danger) {
+                duckdetector::common::witness_latch_preload(
+                        "virtualization", duckdetector::common::kWitnessSeverityDanger);
+            } else if (virt->nativeBridgeDetected) {
+                duckdetector::common::witness_latch_preload(
+                        "virtualization", duckdetector::common::kWitnessSeverityWarning);
+            }
+        }
+    }
+
     void on_destroy(ANativeActivity *activity) {
         (void) activity;
     }
@@ -298,6 +326,7 @@ void native_activity_preload(JNIEnv *env, jobject activity) {
         duckdetector::preload::virtualization::run_early_detection();
     }
     duckdetector::lsposed::capture_early_heap_snapshot();
+    latch_early_preload_witness();
     start_launch_activity_and_finish(env, activity);
 }
 
@@ -322,6 +351,7 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *savedState, size_
         duckdetector::preload::virtualization::run_early_detection();
     }
     duckdetector::lsposed::capture_early_heap_snapshot();
+    latch_early_preload_witness();
 
     JavaVM *vm = activity->vm;
     JNIEnv *env = nullptr;

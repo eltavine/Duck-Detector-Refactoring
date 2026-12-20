@@ -18,12 +18,15 @@
 package com.eltavine.duckdetector.notifications
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
+import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScanProgressNotificationFormatterTest {
@@ -128,12 +131,78 @@ class ScanProgressNotificationFormatterTest {
         assertEquals("Warning", model.shortCriticalText)
     }
 
+    @Test
+    fun `integrity mismatch overrides plain OK notification even when DetectorStatus is allClear`() {
+        val mismatch = ConsistencyReport(
+            outcome = IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR,
+            flaggedDetectorKeys = listOf("d1"),
+            artAuditFlaggedCount = 0,
+            stackMismatchCount = 0,
+            nativeDowngradeCount = 1,
+            unavailableCount = 0,
+            verifiedCount = 14,
+        )
+        val model = formatter.format(
+            ScanProgressNotificationSnapshot(
+                totalDetectorCount = 15,
+                readyDetectorCount = 15,
+                dashboardOverview = overview(
+                    title = "Scan time 2.0s",
+                    headline = "OK",
+                    summary = "Use the detector cards below to inspect local evidence in detail.",
+                    verdict = OverviewVerdict.OK,
+                    completedScan = true,
+                    integrity = mismatch,
+                ),
+                scanning = false,
+            ),
+            scanningTitle = { ready, total -> "Scanning $ready/$total" },
+        )
+
+        assertEquals("OK \u00b7 Integrity review", model.title)
+        assertTrue(model.text.contains("Integrity review: inconsistent state observed."))
+        assertEquals("Review", model.shortCriticalText)
+    }
+
+    @Test
+    fun `audit review appends proportional note while scanning and after completion`() {
+        val auditReview = ConsistencyReport(
+            outcome = IntegrityCheckOutcome.AUDIT_REVIEW,
+            flaggedDetectorKeys = listOf("d1"),
+            artAuditFlaggedCount = 1,
+            stackMismatchCount = 0,
+            nativeDowngradeCount = 0,
+            unavailableCount = 0,
+            verifiedCount = 14,
+        )
+        val scanningModel = formatter.format(
+            ScanProgressNotificationSnapshot(
+                totalDetectorCount = 15,
+                readyDetectorCount = 5,
+                dashboardOverview = overview(
+                    title = "Security overview",
+                    headline = "OK",
+                    summary = "Collecting evidence.",
+                    verdict = OverviewVerdict.PENDING,
+                    completedScan = false,
+                    integrity = auditReview,
+                ),
+                scanning = true,
+            ),
+            scanningTitle = { ready, total -> "Scanning $ready/$total" },
+        )
+        assertTrue(scanningModel.text.startsWith("Pending \u00b7 Collecting evidence."))
+        assertTrue(scanningModel.text.contains("runtime audit observations require review."))
+        assertEquals("5/15", scanningModel.shortCriticalText)
+    }
+
     private fun overview(
         title: String,
         headline: String,
         summary: String,
         verdict: OverviewVerdict,
         completedScan: Boolean,
+        integrity: ConsistencyReport = ConsistencyReport.notEvaluated(),
     ) = DashboardOverviewModel(
         title = title,
         headline = headline,
@@ -148,5 +217,6 @@ class ScanProgressNotificationFormatterTest {
                 status = DetectorStatus.allClear(),
             ),
         ),
+        integrity = integrity,
     )
 }

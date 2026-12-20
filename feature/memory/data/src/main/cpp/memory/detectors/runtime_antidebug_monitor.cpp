@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "common/witness_ledger.h"
 #include "memory/detectors/runtime_antidebug_monitor.h"
 #include "memory/common/maps_reader.h"
 #include "memory/detectors/self_text_detector.h"
@@ -196,14 +197,21 @@ private:
     void sample_executable_text() {
         SelfTextVerification status{};
         (void)inspect_self_text(read_self_maps(), &status);
+        if (status == SelfTextVerification::kModified) {
+            common::witness_record("memory", common::kWitnessSeverityDanger);
+            common::witness_record_self_text_status(true);
+        }
         const int value = status == SelfTextVerification::kModified ? 2 :
                           status == SelfTextVerification::kMatched ? 1 : -1;
         if (text_status.load(std::memory_order_relaxed) != 2)
             text_status.store(value, std::memory_order_relaxed);
     }
-
     void sample_build_checksum() {
         const auto result = verify_build_text_checksum();
+        if (result == SelfTextVerification::kModified) {
+            common::witness_record("memory", common::kWitnessSeverityDanger);
+            common::witness_record_self_text_status(true);
+        }
         const int value = result == SelfTextVerification::kModified ? 2 :
                           result == SelfTextVerification::kMatched ? 1 : -1;
         if (checksum_state.load(std::memory_order_relaxed) != 2)

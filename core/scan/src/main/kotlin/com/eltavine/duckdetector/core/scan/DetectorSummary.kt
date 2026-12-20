@@ -20,6 +20,8 @@ package com.eltavine.duckdetector.core.scan
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
+import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
+import com.eltavine.duckdetector.core.scan.integrity.VerdictClaim
 
 /**
  * What one detector publishes about its current scan.
@@ -36,6 +38,12 @@ public data class DetectorSummary(
     val ready: Boolean,
     /** Optional shorter text for the overview's findings; the detector card keeps its full detail. */
     val findingDetail: String? = null,
+    /** Optional primitive-encoded claim bound to this scan's epoch and canonical report digest. */
+    val claim: VerdictClaim? = null,
+    /** Integrity evaluation outcome independent of [status]. */
+    val integrityOutcome: IntegrityCheckOutcome = IntegrityCheckOutcome.NOT_EVALUATED,
+    val auditFlagged: Boolean = false,
+    val stackMismatch: Boolean = false,
 )
 
 /** The summary a detector publishes for a card stating this headline; [ready] once a scan has finished. */

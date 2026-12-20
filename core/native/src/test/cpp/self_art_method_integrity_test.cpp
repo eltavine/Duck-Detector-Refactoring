@@ -37,6 +37,8 @@ namespace {
     constexpr std::uintptr_t kUnnamedExec = 0x75001000ULL;
     constexpr std::uintptr_t kJitMemfd = 0x76001000ULL;
     constexpr std::uintptr_t kNonExec = 0x77001000ULL;
+    constexpr std::uintptr_t kRwxSpoofedJit = 0x78001000ULL;
+    constexpr std::uintptr_t kLibArtLazyStub = 0x79001000ULL;
 
     AddressClassifier make_test_classifier() {
         return [](const std::uintptr_t addr) -> CodeAddressInfo {
@@ -74,6 +76,12 @@ namespace {
                     return classify_mapping_and_symbol("/memfd:jit-cache (deleted)", "", true, false);
                 case kNonExec:
                     return classify_mapping_and_symbol("/memfd:metadata", "", false, false);
+                case kRwxSpoofedJit:
+                    return classify_mapping_and_symbol(
+                            "/memfd:jit-cache (deleted)", "", true, false, true);
+                case kLibArtLazyStub:
+                    return classify_mapping_and_symbol(
+                            "/apex/com.android.art/lib64/libart.so", "", true, false, false);
                 default:
                     return classify_mapping_and_symbol("", "", false, false);
             }
@@ -104,8 +112,12 @@ namespace {
                                 "2000-3000 r-xs 1000 0a:ff 12   " + path + "\n"
                                 "4000-5000 --xp 0000 00:00 0 \n");
         const auto ranges = read_art_code_mappings(maps);
-        assert(ranges.size() == 2 && ranges[0].path == path);
-        assert(ranges[1].start == 0x4000 && ranges[1].end == 0x5000 && ranges[1].path.empty());
+        assert(ranges.size() == 2 && ranges[0].path == path && !ranges[0].writable);
+        assert(ranges[1].start == 0x4000 && ranges[1].end == 0x5000 &&
+               ranges[1].path.empty() && !ranges[1].writable);
+        std::istringstream rwx_maps("5000-6000 rwxp 0000 00:00 0 /memfd:jit-cache (deleted)\n");
+        const auto rwx_ranges = read_art_code_mappings(rwx_maps);
+        assert(rwx_ranges.size() == 1 && rwx_ranges[0].writable);
         for (auto invalid : {"malformed\n", "2000-3000 r-xp 0000 00:00 0 ",
                              "2000-3000 ??xp 0000 00:00 0 \n",
                              "1fff-3000 r-xp 0000 00:00 0 \n",
@@ -127,6 +139,13 @@ namespace {
         assert(!classify_mapping_and_symbol("/data/libpine.so.bak", "", true, false).in_known_hook_library);
         assert(!classify_mapping_and_symbol("/data/libpine.so/app.odex", "", true, false).in_known_hook_library);
         assert(classify_mapping_and_symbol("/lib/libpine.so (deleted)", "", true, false).in_known_hook_library);
+        const auto spoofed_rwx = classify_mapping_and_symbol(
+                "/memfd:jit-cache (deleted)", "", true, false, true);
+        assert(spoofed_rwx.is_writable_exec && !spoofed_rwx.in_valid_jit_cache);
+        assert(classify_mapping_and_symbol(
+                "/apex/com.android.art/lib64/libart.so", "", true, false, false).in_libart);
+        assert(!classify_mapping_and_symbol(
+                "/apex/com.android.art/lib64/libart.so", "", true, false, true).in_libart);
     }
 
     void test_layout_inference_and_tracks() {
@@ -284,6 +303,66 @@ namespace {
                 layout, reinterpret_cast<const std::uint8_t *>(&anon_exec),
                 0U, false, classifier);
         assert((anon_res.observations & kIntegrityFlagSuspiciousExecMapping) != 0U);
+
+        // Declaring class mismatch flags YAHFA-style swapped ArtMethod entries.
+        FakeArtMethod swapped = norm_a;
+        swapped.declaring_class = 0xDEADBEEFU;
+        const auto dc_res = verify_managed_method(
+                layout, reinterpret_cast<const std::uint8_t *>(&swapped),
+                norm_a.declaring_class, true, classifier);
+        assert((dc_res.observations & kIntegrityFlagDeclaringClassMismatch) != 0U);
+
+        // Spoofed rwx /memfd:jit-cache is flagged as writable-exec.
+        FakeArtMethod rwx_managed = norm_a;
+        rwx_managed.entry_point = kRwxSpoofedJit;
+        const auto rwx_res = verify_managed_method(
+                layout, reinterpret_cast<const std::uint8_t *>(&rwx_managed),
+                norm_a.declaring_class, true, classifier);
+        assert((rwx_res.observations & kIntegrityFlagWritableExecMapping) != 0U);
+
+        // Track A: cleared kAccNative, hooked quick entry, and lazy libart stub allowance.
+        FakeArtMethod stripped_native = nat_a;
+        stripped_native.access_flags &= ~kAccNative;
+        assert((verify_native_jni_method(layout, reinterpret_cast<const std::uint8_t *>(&stripped_native),
+                kSelfSoFnA, classifier).observations & kIntegrityFlagNativeJniRedirect) != 0U);
+        FakeArtMethod hooked_native_entry = nat_a;
+        hooked_native_entry.entry_point = kRwxSpoofedJit;
+        assert((verify_native_jni_method(layout, reinterpret_cast<const std::uint8_t *>(&hooked_native_entry),
+                kSelfSoFnA, classifier).observations & kIntegrityFlagWritableExecMapping) != 0U);
+        FakeArtMethod lazy_native = nat_a;
+        lazy_native.data = kLibArtLazyStub;
+        assert((verify_native_jni_method(layout, reinterpret_cast<const std::uint8_t *>(&lazy_native),
+                kSelfSoFnA, classifier, false).observations & kIntegrityFlagNativeJniRedirect) != 0U);
+        assert(!verify_native_jni_method(layout, reinterpret_cast<const std::uint8_t *>(&lazy_native),
+                kSelfSoFnA, classifier, true).has_observations());
+
+        // Framework native method (e.g. Field.set): clean inside libart, flagged on rwx.
+        FakeArtMethod fw_native = nat_a;
+        fw_native.data = kLibArtLazyStub;
+        fw_native.entry_point = kGenericJniTrampoline;
+        assert(!verify_framework_native_method(
+                layout, reinterpret_cast<const std::uint8_t *>(&fw_native), classifier).has_observations());
+        fw_native.data = kLsplantHook;
+        assert((verify_framework_native_method(
+                layout, reinterpret_cast<const std::uint8_t *>(&fw_native), classifier).observations &
+                kIntegrityFlagHookLibraryTarget) != 0U);
+
+        // Anchor calibration tamper surfaces flags instead of downgrading to unsupported.
+        FakeArtMethod tampered_anchor = norm_b;
+        tampered_anchor.entry_point = kRwxSpoofedJit;
+        tampered_anchor.declaring_class = 0x55667788U;
+        const auto tampered_layout = infer_art_method_layout_from_memory(
+                reinterpret_cast<const std::uint8_t *>(&norm_a),
+                reinterpret_cast<const std::uint8_t *>(&tampered_anchor),
+                reinterpret_cast<const std::uint8_t *>(&nat_a),
+                reinterpret_cast<const std::uint8_t *>(&nat_b),
+                sizeof(FakeArtMethod), kSelfSoFnA, kSelfSoFnB, classifier);
+        assert(tampered_layout.is_supported());
+        assert((tampered_layout.calibration_observations & kIntegrityFlagCalibrationTampered) != 0U);
+        assert((tampered_layout.calibration_observations & kIntegrityFlagWritableExecMapping) != 0U);
+        assert((tampered_layout.calibration_observations & kIntegrityFlagDeclaringClassMismatch) != 0U);
+        assert(finalize_audit_flags(kIntegrityFlagCalibrationTampered, 2) ==
+               (kIntegrityFlagCalibrationTampered | kIntegrityFlagWeakSignalCombo));
     }
 
 }  // namespace

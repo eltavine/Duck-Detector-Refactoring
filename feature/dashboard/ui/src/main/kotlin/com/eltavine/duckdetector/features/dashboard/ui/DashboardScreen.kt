@@ -67,6 +67,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectorId
+import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
 import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardExpansionSignal
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
@@ -107,6 +108,8 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues? = null,
     pageModifier: Modifier = Modifier,
+    sealStrip: (@Composable () -> Unit)? = null,
+    onSealExport: ((ByteArray, ConsistencyReport) -> ByteArray)? = null,
 ) {
     val pageOverscrollEffect = rememberOverscrollEffect()
     val listState = rememberLazyListState()
@@ -156,10 +159,13 @@ fun DashboardScreen(
                         topFindings = uiState.topFindings,
                         detectors = orderedDetectors.map { it.report() },
                         device = deviceProfile.report(),
+                        integrity = uiState.overview.integrity,
                     ),
                 )
+                val renderedBytes = text.toByteArray(Charsets.UTF_8)
+                val bytesToWrite = onSealExport?.invoke(renderedBytes, uiState.overview.integrity) ?: renderedBytes
                 context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(text.toByteArray(Charsets.UTF_8))
+                    stream.write(bytesToWrite)
                 }
                 Toast.makeText(
                     context,
@@ -227,6 +233,7 @@ fun DashboardScreen(
                     overview = uiState.overview,
                     findings = uiState.topFindings,
                     showLoadingOverlay = uiState.isLoading,
+                    sealStrip = sealStrip,
                     onExportReport = { exportLauncher.launch(generateExportReportFileName()) },
                     onFindingClick = { finding ->
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
@@ -279,6 +286,7 @@ private fun DashboardSummarySection(
     overview: DashboardOverviewModel,
     findings: List<DashboardFindingModel>,
     showLoadingOverlay: Boolean,
+    sealStrip: (@Composable () -> Unit)?,
     onExportReport: () -> Unit,
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
@@ -292,6 +300,9 @@ private fun DashboardSummarySection(
         // An additional 24dp here produced the empty band between the two cards.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
+            if (sealStrip != null) {
+                sealStrip()
+            }
             DashboardFindingsCard(
                 findings = findings,
                 onFindingClick = onFindingClick,
