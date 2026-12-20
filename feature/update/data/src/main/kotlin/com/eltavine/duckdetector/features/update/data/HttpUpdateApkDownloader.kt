@@ -25,6 +25,8 @@ import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -49,6 +51,7 @@ internal class HttpUpdateApkDownloader(
         it.openConnection() as HttpURLConnection
     },
     private val nanoTime: () -> Long = System::nanoTime,
+    private val openOutput: (File) -> OutputStream = File::outputStream,
 ) : UpdateApkDownloader {
 
     override suspend fun download(
@@ -73,22 +76,26 @@ internal class HttpUpdateApkDownloader(
                 return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE)
             }
             coroutineContext.ensureActive()
-            if (!downloadDirectory.isDirectory && !downloadDirectory.mkdirs()) {
-                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
-            }
-            val pending = try {
+            val pending = withIoFailure(UpdateDownloadFailure.STORAGE) {
+                if (!downloadDirectory.isDirectory && !downloadDirectory.mkdirs()) {
+                    return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
+                }
                 File.createTempFile("update-", ".part", downloadDirectory)
-            } catch (_: IOException) {
-                return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
             }
             partial = pending
-            streamToFile(downloadUrl, pending, apk, onProgress)
+            withIoFailure(UpdateDownloadFailure.NETWORK) {
+                streamToFile(downloadUrl, pending, apk) { progress ->
+                    withIoFailure(UpdateDownloadFailure.UNKNOWN) { onProgress(progress) }
+                }
+            }
             coroutineContext.ensureActive()
             // Content addressing prevents different releases with the same asset name colliding.
             val target = File(downloadDirectory, "${apk.sha256.lowercase()}.apk")
-            if (!pending.renameTo(target)) {
+            val renamed = withIoFailure(UpdateDownloadFailure.STORAGE) { pending.renameTo(target) }
+            if (!renamed) {
                 return@withContext UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE)
             }
+            partial = null
             onProgress(UpdateDownloadProgress(apk.sizeBytes, apk.sizeBytes))
             UpdateDownloadResult.Ready(target.absolutePath)
         } catch (cancellation: CancellationException) {
@@ -96,10 +103,13 @@ internal class HttpUpdateApkDownloader(
         } catch (failure: UpdateDownloadFailureException) {
             UpdateDownloadResult.Failed(failure.reason)
         } catch (_: Exception) {
-            // An unexpected platform failure must never be reported as a verified file.
-            UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK)
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.UNKNOWN)
         } finally {
-            partial?.delete()
+            try {
+                partial?.delete()
+            } catch (_: SecurityException) {
+                // Cleanup is best effort and must not replace cancellation or the original failure.
+            }
         }
     }
 
@@ -127,44 +137,18 @@ internal class HttpUpdateApkDownloader(
                 throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
             }
             val digest = MessageDigest.getInstance("SHA-256")
-            var bytesRead = 0L
-            var lastProgressTime = nanoTime()
             onProgress(UpdateDownloadProgress(0L, apk.sizeBytes))
-            connection.inputStream.use { input ->
-                val output = try {
-                    file.outputStream()
-                } catch (_: IOException) {
-                    throw UpdateDownloadFailureException(UpdateDownloadFailure.STORAGE)
-                }
-                output.use { sink ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        // Check before writing, even for chunked bodies and dishonest headers.
-                        if (count.toLong() > apk.sizeBytes - bytesRead) {
-                            throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
-                        }
-                        try {
-                            sink.write(buffer, 0, count)
-                        } catch (_: IOException) {
-                            throw UpdateDownloadFailureException(UpdateDownloadFailure.STORAGE)
-                        }
-                        digest.update(buffer, 0, count)
-                        bytesRead += count
-                        val now = nanoTime()
-                        if (bytesRead < apk.sizeBytes && now - lastProgressTime >= PROGRESS_INTERVAL_NANOS) {
-                            onProgress(UpdateDownloadProgress(bytesRead, apk.sizeBytes))
-                            lastProgressTime = now
-                        }
+            val bytesRead = connection.inputStream.use { input ->
+                withIoFailure(UpdateDownloadFailure.STORAGE) {
+                    openOutput(file).use { output ->
+                        copyApk(input, output, apk.sizeBytes, digest, onProgress)
                     }
                 }
             }
-            val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
             if (bytesRead != apk.sizeBytes) {
                 throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
             }
+            val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
             if (!actualHash.equals(apk.sha256, ignoreCase = true)) {
                 throw UpdateDownloadFailureException(UpdateDownloadFailure.DIGEST_MISMATCH)
             }
@@ -173,10 +157,49 @@ internal class HttpUpdateApkDownloader(
         }
     }
 
-    /** Carries the specific check that rejected a download back to the caller. */
+    private suspend fun copyApk(
+        input: InputStream,
+        output: OutputStream,
+        expectedSize: Long,
+        digest: MessageDigest,
+        onProgress: (UpdateDownloadProgress) -> Unit,
+    ): Long {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var bytesRead = 0L
+        var lastProgressTime = nanoTime()
+        while (true) {
+            coroutineContext.ensureActive()
+            val count = withIoFailure(UpdateDownloadFailure.NETWORK) { input.read(buffer) }
+            if (count < 0) return bytesRead
+            // Check before writing, even for chunked bodies and dishonest headers.
+            if (count.toLong() > expectedSize - bytesRead) {
+                throw UpdateDownloadFailureException(UpdateDownloadFailure.SIZE_MISMATCH)
+            }
+            output.write(buffer, 0, count)
+            digest.update(buffer, 0, count)
+            bytesRead += count
+            val now = nanoTime()
+            if (bytesRead < expectedSize && now - lastProgressTime >= PROGRESS_INTERVAL_NANOS) {
+                onProgress(UpdateDownloadProgress(bytesRead, expectedSize))
+                lastProgressTime = now
+            }
+        }
+    }
+
+    // A read can fail inside the output stream's use block. Keep the innermost I/O reason,
+    // including when closing the other stream also fails.
+    private inline fun <T> withIoFailure(reason: UpdateDownloadFailure, block: () -> T): T = try {
+        block()
+    } catch (failure: IOException) {
+        throw UpdateDownloadFailureException(reason, failure)
+    } catch (failure: SecurityException) {
+        throw UpdateDownloadFailureException(reason, failure)
+    }
+
     private class UpdateDownloadFailureException(
         val reason: UpdateDownloadFailure,
-    ) : IOException(reason.name)
+        cause: Exception? = null,
+    ) : Exception(reason.name, cause)
 
     private companion object {
         private val SHA256_PATTERN = Regex("[0-9a-fA-F]{64}")

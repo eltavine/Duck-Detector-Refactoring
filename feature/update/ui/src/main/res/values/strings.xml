@@ -32,6 +32,7 @@ limitations under the License.
     <string name="update_download">Download</string>
     <string name="update_download_progress">Downloading %1$d%%</string>
     <string name="update_download_retry">Retry</string>
+    <string name="update_download_failed">The update could not be downloaded or verified</string>
     <string name="update_download_failed_checksum">The downloaded file did not match the checksum the release publishes, so it was discarded. Retry, or download the APK from the release page.</string>
     <string name="update_download_failed_size">The download did not match the size the release publishes. Retry.</string>
     <string name="update_download_failed_network">The download could not finish over the network. Retry, or turn on GitHub acceleration in Settings.</string>

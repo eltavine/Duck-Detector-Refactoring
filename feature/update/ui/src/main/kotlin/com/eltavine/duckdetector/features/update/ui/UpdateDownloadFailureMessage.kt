@@ -43,4 +43,5 @@ internal fun UpdateDownloadFailure.messageRes(): Int = when (this) {
     UpdateDownloadFailure.DIGEST_MISMATCH -> R.string.update_download_failed_checksum
     UpdateDownloadFailure.NETWORK -> R.string.update_download_failed_network
     UpdateDownloadFailure.STORAGE -> R.string.update_download_failed_storage
+    UpdateDownloadFailure.UNKNOWN -> R.string.update_download_failed
 }

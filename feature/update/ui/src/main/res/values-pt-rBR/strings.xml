@@ -32,5 +32,6 @@ limitations under the License.
     <string name="update_download">Baixar</string>
     <string name="update_download_progress">Baixando %1$d%%</string>
     <string name="update_download_retry">Tentar novamente</string>
+    <string name="update_download_failed">Não foi possível baixar ou verificar a atualização</string>
     <string name="update_install">Instalar</string>
 </resources>

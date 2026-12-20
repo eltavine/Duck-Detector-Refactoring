@@ -46,6 +46,9 @@ enum class UpdateDownloadFailure {
 
     /** The APK could not be written to local storage. */
     STORAGE,
+
+    /** The download failed outside a known transfer, storage or verification check. */
+    UNKNOWN,
 }
 
 sealed interface UpdateDownloadResult {
