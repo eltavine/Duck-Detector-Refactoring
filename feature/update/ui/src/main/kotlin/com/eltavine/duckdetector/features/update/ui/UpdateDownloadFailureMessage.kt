@@ -17,17 +17,25 @@
 
 package com.eltavine.duckdetector.features.update.ui
 
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.presentation.UpdateDownloadState
+import com.eltavine.duckdetector.features.update.presentation.UpdateUiState
 
-/** The dialog and toast share the same localized reason for a failed download. */
 @Composable
-fun updateDownloadFailureMessage(state: UpdateDownloadState): String? {
-    val failed = state as? UpdateDownloadState.Failed ?: return null
-    return stringResource(failed.reason.messageRes())
+fun UpdateDownloadFailureToast(state: UpdateUiState) {
+    val failure = state.download as? UpdateDownloadState.Failed ?: return
+    val context = LocalContext.current
+    // The dialog already explains the failure. Dismissing it later must not replay the toast.
+    LaunchedEffect(failure) {
+        if (!state.isDialogVisible) {
+            Toast.makeText(context, failure.reason.messageRes(), Toast.LENGTH_SHORT).show()
+        }
+    }
 }
 
 @StringRes

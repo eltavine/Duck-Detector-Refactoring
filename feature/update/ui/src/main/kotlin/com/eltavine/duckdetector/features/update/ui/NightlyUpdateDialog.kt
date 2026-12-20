@@ -58,8 +58,11 @@ fun NightlyUpdateDialog(
         currentVersionName,
         update.manifest.versionName,
     )
-    val failureMessage = updateDownloadFailureMessage(downloadState)
-    val summary = if (failureMessage == null) versionSummary else "$versionSummary\n$failureMessage"
+    val summary = if (downloadState is UpdateDownloadState.Failed) {
+        "$versionSummary\n${stringResource(downloadState.reason.messageRes())}"
+    } else {
+        versionSummary
+    }
     val metadata = listOf(
             UpdatePromptMetadata(
                 label = stringResource(R.string.update_branch_hash_label),
