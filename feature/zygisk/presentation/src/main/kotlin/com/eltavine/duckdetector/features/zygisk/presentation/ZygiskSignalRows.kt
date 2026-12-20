@@ -42,7 +42,12 @@ internal fun buildSignalRows(
                 listOf(
                     ZygiskDetailRowModel(
                         label = "Signals",
-                        value = if (report.fullyClean) "Clean" else "Unavailable",
+                        value = when {
+                            report.fullyClean -> "Clean"
+                            report.provider.hasEvidence -> "Configuration only"
+                            report.startupIo?.limited == true -> "Limited coverage"
+                            else -> "Unavailable"
+                        },
                         status = if (report.fullyClean) {
                             DetectorStatus.allClear()
                         } else {
@@ -50,8 +55,10 @@ internal fun buildSignalRows(
                         },
                         detail = if (report.fullyClean) {
                             "No positive runtime signal surfaced in the current process."
+                        } else if (report.provider.hasEvidence) {
+                            "See provider configuration in Methods. No startup I/O pattern was confirmed."
                         } else {
-                            "No positive signal surfaced, but a major scan path was unavailable so the result is support-only."
+                            report.coverageDetail()
                         },
                     ),
                 )
@@ -108,6 +115,7 @@ internal fun ZygiskSignalGroup.rowIcon(): ZygiskRowIcon? = when (this) {
 }
 
 internal fun ZygiskMethod.rowIcon(): ZygiskRowIcon? = when (this) {
+    ZygiskMethod.PROVIDER_STARTUP_IO,
     ZygiskMethod.CROSS_PROCESS_FD_TRAP -> ZygiskRowIcon.CROSS_PROCESS
     ZygiskMethod.LINKER_AND_NAMESPACE -> ZygiskRowIcon.LINKER
     ZygiskMethod.MAPS_AND_SMAPS,

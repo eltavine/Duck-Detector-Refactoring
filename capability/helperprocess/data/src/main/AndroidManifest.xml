@@ -43,6 +43,17 @@ limitations under the License.
                  android:name="android.app.PROPERTY_NATIVE_SERVICE_FUNCTION_NAME"
                  android:value="ANativeService_onCreate" />
          </service>
+
+        <service
+            android:name="com.eltavine.duckdetector.capability.helperprocess.data.startup.OrdinaryStartupService"
+            android:process=":duck_startup_normal"
+            android:exported="false" />
+        <service
+            android:name="com.eltavine.duckdetector.capability.helperprocess.data.startup.IsolatedStartupService"
+            android:process=":duck_startup_isolated"
+            android:isolatedProcess="true"
+            android:useAppZygote="false"
+            android:exported="false" />
     </application>
 
 </manifest>

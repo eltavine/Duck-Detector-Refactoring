@@ -5,12 +5,15 @@ The SDK is Duck Detector without its UI: every detector, the native libraries an
 Zygisk's [system ptrace I/O probe](../../feature/zygisk/SYSTEM_PTRACE_IO.md) merges its own non-exported SystemPtraceService into the host manifest. Preserve its isolated process and disabled app-zygote setting. It checks init and the host's parent zygote without reading logcat; unavailable coverage stays informational. No additional host permission or card registration is required.
 LSPosed's existing Zygote permissions method checks readproc in the shared IsolatedHelperProbeService. Keep that helper isolated with app zygote disabled as declared in its merged manifest. This adds no host permission or service registration; confirmed missing readproc is a warning, while unavailable group data reduces coverage.
 
-The optional [LSPosed cold-start comparison](../../feature/lsposed/EVIDENCE.md#cold-start-io-comparison)
-adds two non-exported services. Reserve `:duck_startup_normal` and `:duck_startup_isolated` for these
-short-lived processes. They terminate after unbinding. On Android 15 ARM64 with kernel 6.6 and
-the default Application, a non-dumpable helper enables dumpability only while opening its own
-`/proc/self/io` and restores it before reading. Host processes need no profiling flag or new permission.
-Hosts with a custom Application skip the comparison.
+The [LSPosed comparison](../../feature/lsposed/EVIDENCE.md#cold-start-io-comparison) and
+[Zygisk startup I/O](../../feature/zygisk/EVIDENCE.md#provider-startup-io) share two non-exported
+services. A grouped scan collects three pairs once. The isolated service uses a different instance
+name on each pair. Reports include name lengths only. Reserve `:duck_startup_normal` and `:duck_startup_isolated` for these
+short-lived processes. They terminate after unbinding. The three-pair scan uses the default Application on
+Android 15 ARM64 with kernel 6.6. Each helper temporarily enables dumpability if needed to open its
+own `/proc/self/io` and restores it before reading. The host needs no profiling flag or new permission.
+Only the matching non-debuggable Google APIs r9 build has a calibrated reference. Other eligible
+builds retain the raw counters with an inconclusive result. Custom Application hosts skip collection.
 
 ## Build the AAR
 

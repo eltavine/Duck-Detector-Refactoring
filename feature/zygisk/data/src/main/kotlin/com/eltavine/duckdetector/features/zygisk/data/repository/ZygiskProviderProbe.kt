@@ -26,9 +26,6 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import kotlin.coroutines.cancellation.CancellationException
 
 internal suspend fun providerObservation(
@@ -95,26 +92,17 @@ private fun ZygiskProviderObservation.details() = buildString {
     append("Custom or residual rules and bridge settings can match without active injection.")
 }
 
-internal fun ZygiskProviderObservation.signal(): ZygiskSignal? = if (!hasEvidence) null else ZygiskSignal(
-    id = "zygisk_provider_configuration",
-    label = ZygiskMethod.PROVIDER_CONFIGURATION.label,
-    value = indicators(),
-    group = ZygiskSignalGroup.CROSS_PROCESS,
-    severity = ZygiskSignalSeverity.WARNING,
-    detail = details(),
-    direct = false,
-)
-
 internal fun ZygiskProviderObservation.method() = ZygiskMethodResult(
     method = ZygiskMethod.PROVIDER_CONFIGURATION,
     summary = when {
+        !requested -> "Not requested"
+        hasEvidence && limited -> "${indicators()} · limited attribution"
         hasEvidence -> indicators()
         limited -> "Limited coverage"
         else -> "No match"
     },
     outcome = when {
-        hasEvidence -> ZygiskMethodOutcome.WARNING
-        limited -> ZygiskMethodOutcome.SUPPORT
+        !requested || hasEvidence || limited -> ZygiskMethodOutcome.SUPPORT
         else -> ZygiskMethodOutcome.CLEAN
     },
     detail = details(),

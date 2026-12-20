@@ -49,6 +49,7 @@ class LSPosedCardModelMapperTest {
         ))
         assertEquals(DetectionSeverity.WARNING, model.status.severity)
         assertEquals("Cold-start I/O needs review", model.verdict)
+        assertTrue(model.summary.contains("three ordinary write counts"))
         assertTrue(model.impactItems.first().text.contains("ordinary and isolated"))
     }
 

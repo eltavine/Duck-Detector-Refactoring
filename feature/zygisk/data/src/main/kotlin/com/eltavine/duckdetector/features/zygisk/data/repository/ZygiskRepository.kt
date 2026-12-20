@@ -30,7 +30,9 @@ import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeBridge
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeTrace
 import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
+import com.eltavine.duckdetector.features.zygisk.data.startup.collectStartupIo
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupIo
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
@@ -67,6 +69,7 @@ class ZygiskRepository(
                 fdTrap = fdTrap,
                 snapshot = snapshot,
                 systemPtrace = systemPtraceProbe.collect(),
+                startupIo = collectStartupIo(appContext),
                 provider = providerObservation(snapshot.zygiskBridge) {
                     policyCarrier.collectSnapshot(ScanEpoch.current(SystemClock::elapsedRealtimeNanos))
                 },
@@ -82,8 +85,10 @@ class ZygiskRepository(
         snapshot: ZygiskNativeSnapshot,
         systemPtrace: SystemPtraceObservation,
         provider: ZygiskProviderObservation,
+        startupIo: ZygiskStartupIo,
     ): ZygiskReport {
-        val signals = buildSignals(fdTrap, snapshot) + listOfNotNull(provider.signal())
+        val startupMethod = startupIo.method(provider)
+        val signals = buildSignals(fdTrap, snapshot) + listOfNotNull(startupMethod.startupSignal())
         return ZygiskReport(
             stage = ZygiskStage.READY,
             fdTrapAvailable = fdTrap.available,
@@ -94,6 +99,7 @@ class ZygiskRepository(
             pthreadKeyTable = snapshot.pthreadKeyTable,
             systemPtrace = systemPtrace,
             provider = provider,
+            startupIo = startupIo,
             heapAvailable = snapshot.heapAvailable,
             nativeStrongHitCount = snapshot.strongHitCount,
             heuristicHitCount = snapshot.heuristicHitCount,
@@ -104,7 +110,7 @@ class ZygiskRepository(
                     .thenBy { groupPriority(it.group) }
                     .thenBy { it.label },
             ),
-            methods = buildZygiskMethods(fdTrap, snapshot) + provider.method(),
+            methods = buildZygiskMethods(fdTrap, snapshot) + startupMethod + provider.method(),
             references = ZygiskReport.defaultReferences(),
         )
     }

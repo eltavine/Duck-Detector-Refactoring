@@ -25,6 +25,7 @@ android {
 
 dependencies {
     api(project(":core:detector"))
+    implementation(project(":capability:helperprocess:data"))
     implementation(project(":capability:selinuxpolicy:data"))
     implementation(project(":core:evidence"))
     api(project(":core:native"))
