@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.ui.shell
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -106,8 +107,8 @@ internal fun PolicyStatusCapsule(
     val isFluent = LocalUiMode.current == UiMode.Fluent
     val (container, content) = if (isFluent) {
         when (tone) {
-            StartupPolicyTone.REQUIRED -> palette.caution.copy(alpha = 0.14f) to palette.caution
-            StartupPolicyTone.READY -> palette.positive.copy(alpha = 0.14f) to palette.positive
+            StartupPolicyTone.REQUIRED -> FluentStatusBackgrounds.caution to palette.caution
+            StartupPolicyTone.READY -> FluentStatusBackgrounds.success to palette.positive
             StartupPolicyTone.ACKNOWLEDGED,
             StartupPolicyTone.SUPPORT -> palette.groupedInset to colorScheme.onSurfaceVariant
         }

@@ -77,6 +77,7 @@ internal fun DetectorCardHeader(
     headerInteraction: MutableInteractionSource,
     toggleExpanded: () -> Unit,
     collapsedOverview: @Composable ColumnScope.() -> Unit,
+    onFluentVerdictFullyVisible: ((Boolean) -> Unit)?,
 ) {
     AdaptiveContent(
         miuix = {
@@ -179,6 +180,7 @@ internal fun DetectorCardHeader(
                 toggleDescription = toggleDescription,
                 headerInteraction = headerInteraction,
                 toggleExpanded = toggleExpanded,
+                onVerdictFullyVisible = onFluentVerdictFullyVisible,
             )
         },
         material = {

@@ -17,13 +17,7 @@
 
 package com.eltavine.duckdetector.features.dashboard.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,15 +34,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
-import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.components.AdaptiveSeverityTag
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.fluent.FluentGroupedListRow
+import io.github.xiaotong6666.uihelper.fluent.FluentGroupedListSeparator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioCardRow
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentGroup
 
@@ -128,39 +122,13 @@ internal fun DashboardFindingsCard(
             if (findings.isNotEmpty()) {
                 DuckPanel {
                     findings.forEachIndexed { index, finding ->
-                        val interactionSource = remember(finding) { MutableInteractionSource() }
-                        val pressed by interactionSource.collectIsPressedAsState()
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    if (pressed && finding.detectorId != null) {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
-                                    } else {
-                                        Color.Transparent
-                                    },
-                                )
-                                .then(
-                                    if (finding.detectorId != null) {
-                                        Modifier.clickable(
-                                            interactionSource = interactionSource,
-                                            indication = null,
-                                            onClick = { onFindingClick(finding) },
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                                .padding(horizontal = 12.dp, vertical = 11.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        FluentGroupedListRow(
+                            onClick = finding.detectorId?.let { { onFindingClick(finding) } },
                         ) {
                             DashboardFindingContent(finding = finding)
                         }
                         if (index < findings.lastIndex) {
-                            androidx.compose.material3.HorizontalDivider(
-                                thickness = 0.6.dp,
-                                color = DuckTheme.palette.separator,
-                            )
+                            FluentGroupedListSeparator()
                         }
                     }
                 }

@@ -199,7 +199,6 @@ public fun CompactStatusBadge(
         },
         fluent = {
             val shape = RoundedCornerShape(3.dp)
-            val contentColor = appearance.iconTint
             Row(
                 modifier = modifier
                     .background(color = appearance.tintWash, shape = shape)
@@ -210,7 +209,7 @@ public fun CompactStatusBadge(
                 AdaptiveIcon(
                     imageVector = appearance.icon,
                     contentDescription = null,
-                    tint = contentColor,
+                    tint = appearance.iconTint,
                     modifier = Modifier.size(13.dp),
                 )
                 WrapSafeText(
@@ -219,7 +218,7 @@ public fun CompactStatusBadge(
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = contentColor,
+                    color = fluentStatusLabelColor(status, appearance.iconTint),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
@@ -277,7 +276,7 @@ public fun AdaptiveSeverityTag(
             ) {
                 Text(
                     text = label,
-                    color = appearance.iconTint,
+                    color = fluentStatusLabelColor(status, appearance.iconTint),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -296,6 +295,14 @@ public fun AdaptiveSeverityTag(
         },
     )
 }
+
+@Composable
+private fun fluentStatusLabelColor(status: DetectorStatus, iconTint: Color): Color =
+    if (status.severity == DetectionSeverity.INFO && status.infoKind != InfoKind.ERROR) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        iconTint
+    }
 
 /** Compact Material tonal tag using the shared detector status palette. */
 @Composable

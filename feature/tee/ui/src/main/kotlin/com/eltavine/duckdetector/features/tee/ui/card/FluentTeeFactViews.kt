@@ -18,15 +18,12 @@ package com.eltavine.duckdetector.features.tee.ui.card
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,9 +44,10 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import com.eltavine.duckdetector.features.tee.presentation.model.TeeCardModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveVerticalDivider
 
 @Composable
 internal fun FluentTeeSummaryGrid(
@@ -60,16 +57,15 @@ internal fun FluentTeeSummaryGrid(
     trust: TeeHeaderFactModel,
 ) {
     val shape = RoundedCornerShape(4.dp)
-    val sep = DuckTheme.palette.separator
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(DuckTheme.palette.groupedInset, shape),
     ) {
-        FluentTeeSummaryRow(left = verdict, right = tier, separatorColor = sep)
+        FluentTeeSummaryRow(left = verdict, right = tier)
         DetectorHairline()
-        FluentTeeSummaryRow(left = score, right = trust, separatorColor = sep)
+        FluentTeeSummaryRow(left = score, right = trust)
     }
 }
 
@@ -77,19 +73,13 @@ internal fun FluentTeeSummaryGrid(
 private fun FluentTeeSummaryRow(
     left: TeeHeaderFactModel,
     right: TeeHeaderFactModel,
-    separatorColor: Color,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         verticalAlignment = Alignment.Top,
     ) {
         FluentTeeSummaryCell(fact = left, modifier = Modifier.weight(1f))
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(0.6.dp)
-                .background(separatorColor),
-        )
+        AdaptiveVerticalDivider()
         FluentTeeSummaryCell(fact = right, modifier = Modifier.weight(1f))
     }
 }
@@ -128,40 +118,35 @@ private fun FluentTeeSummaryCell(
     }
 }
 
-internal fun isTeePathIssueLabel(label: String): Boolean =
+private fun isTeePathIssueLabel(label: String): Boolean =
     label.contains("certificate path", ignoreCase = true) ||
         label.contains("certificate validity", ignoreCase = true)
 
-internal fun buildFluentTeeStatusRows(model: TeeCardModel): List<TeeHighlightSignalModel> {
-    val base = model.highlightSignals.filterNot { isTeePathIssueLabel(it.label) }.toMutableList()
-    if (base.none { it.label.equals("CRL", ignoreCase = true) }) {
-        val crlRow = model.factGroups.firstOrNull()?.rows
-            ?.firstOrNull { it.label.equals("CRL", ignoreCase = true) }
-        if (crlRow != null) {
-            base += TeeHighlightSignalModel(
-                label = crlRow.label,
-                value = crlRow.value,
-                status = crlRow.status,
-            )
+/** Keep the same highlighted fields as other skins; only the placement of path issues differs. */
+internal fun splitFluentTeeHighlights(
+    highlights: List<TeeHighlightSignalModel>,
+): Pair<List<TeeHighlightSignalModel>, List<TeeHighlightSignalModel>> =
+    highlights.partition { isTeePathIssueLabel(it.label) }
+
+internal fun fluentTeeSummaryNote(summary: String, pathBlocks: List<TeeHighlightSignalModel>): String {
+    // Only omit the entire note if a visible block already conveys it with its own severity.
+    val note = summary.normalizedTeeNote()
+    val covered = pathBlocks.any { signal ->
+        val value = signal.value.normalizedTeeNote()
+        val label = signal.label.trim()
+        val suffix = if (label.isNotEmpty() && note.startsWith(label)) {
+            note.substring(label.length).trimStart()
+        } else {
+            ""
         }
+        val hasLabel = suffix.startsWith(':') || suffix.startsWith('：')
+        value.isNotEmpty() && (note == value || (hasLabel && suffix.drop(1).trimStart() == value))
     }
-    return base
+    return if (covered) "" else summary
 }
 
-@Composable
-internal fun FluentTeeSectionLabel(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    WrapSafeText(
-        text = text,
-        modifier = modifier.padding(top = 2.dp, bottom = 2.dp),
-        style = MaterialTheme.typography.labelMedium.copy(
-            fontSize = 12.5.sp,
-            fontWeight = FontWeight.SemiBold,
-        ),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+private fun String.normalizedTeeNote(): String = trim().let { text ->
+    if (text.endsWith('.') || text.endsWith('。')) text.dropLast(1).trimEnd() else text
 }
 
 @Composable
@@ -170,12 +155,11 @@ internal fun FluentTeePathBlock(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(4.dp)
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = DuckTheme.palette
     val bgColor = when (signal.status.severity) {
-        DetectionSeverity.DANGER -> if (isDark) Color(0xFF3F292B) else Color(0xFFFCEAEA)
-        DetectionSeverity.WARNING -> if (isDark) Color(0xFF3D3022) else Color(0xFFFFF4E5)
-        DetectionSeverity.ALL_CLEAR -> if (isDark) Color(0xFF25382B) else Color(0xFFEBF7ED)
+        DetectionSeverity.DANGER -> FluentStatusBackgrounds.critical
+        DetectionSeverity.WARNING -> FluentStatusBackgrounds.caution
+        DetectionSeverity.ALL_CLEAR -> FluentStatusBackgrounds.success
         DetectionSeverity.INFO -> palette.groupedInset
     }
     val isAlert = signal.status.severity == DetectionSeverity.DANGER ||
@@ -190,7 +174,7 @@ internal fun FluentTeePathBlock(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         WrapSafeText(
-            text = localizeDetectorCopy(signal.label),
+            text = signal.label,
             style = MaterialTheme.typography.labelMedium.copy(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -198,12 +182,13 @@ internal fun FluentTeePathBlock(
             color = if (isAlert) tint else MaterialTheme.colorScheme.onSurface,
         )
         WrapSafeText(
-            text = localizeDetectorCopy(signal.value),
+            text = signal.value,
             style = MaterialTheme.typography.bodySmall.copy(
                 fontSize = 12.5.sp,
                 lineHeight = 18.sp,
             ),
             color = if (isAlert) tint else MaterialTheme.colorScheme.onSurfaceVariant,
+            localize = false,
         )
     }
 }
@@ -214,7 +199,6 @@ internal fun FluentTeeStatusTable(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(4.dp)
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -229,9 +213,9 @@ internal fun FluentTeeStatusTable(
             val isAllClear = row.status.severity == DetectionSeverity.ALL_CLEAR
             val hasSemanticTint = isDanger || isWarning || isAllClear
             val rowBg = when {
-                isDanger -> if (isDark) Color(0xFF3F292B) else Color(0xFFFCEAEA)
-                isWarning -> if (isDark) Color(0xFF3D3022) else Color(0xFFFFF4E5)
-                isAllClear -> if (isDark) Color(0xFF25382B) else Color(0xFFEBF7ED)
+                isDanger -> FluentStatusBackgrounds.critical
+                isWarning -> FluentStatusBackgrounds.caution
+                isAllClear -> FluentStatusBackgrounds.success
                 else -> Color.Transparent
             }
             val labelColor = if (hasSemanticTint) {
@@ -253,7 +237,7 @@ internal fun FluentTeeStatusTable(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 WrapSafeText(
-                    text = localizeDetectorCopy(row.label),
+                    text = row.label,
                     modifier = Modifier.weight(0.38f),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.5.sp,
@@ -262,7 +246,7 @@ internal fun FluentTeeStatusTable(
                     color = labelColor,
                 )
                 WrapSafeText(
-                    text = localizeDetectorCopy(row.value),
+                    text = row.value,
                     modifier = Modifier.weight(0.62f),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.5.sp,
@@ -270,6 +254,7 @@ internal fun FluentTeeStatusTable(
                     ),
                     color = valueColor,
                     textAlign = TextAlign.End,
+                    localize = false,
                 )
             }
             if (index < rows.lastIndex) {

@@ -44,11 +44,13 @@ public fun AlphaBuildBanner(
         material = if (isDarkTheme) Color(0xFFFFB74D) else Color(0xFFD84315),
         miuix = MiuixTheme.colorScheme.primary,
         glasmio = MaterialTheme.colorScheme.primary,
+        fluent = MaterialTheme.colorScheme.primary,
     )
     val textColor = adaptiveValue(
         material = if (isDarkTheme) Color.Black else Color.White,
         miuix = MiuixTheme.colorScheme.onPrimary,
         glasmio = MaterialTheme.colorScheme.onPrimary,
+        fluent = MaterialTheme.colorScheme.onPrimary,
     )
 
     CornerRibbon(

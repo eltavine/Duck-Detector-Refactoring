@@ -21,6 +21,7 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -39,7 +40,6 @@ import io.github.xiaotong6666.uihelper.mode.AdaptiveInteractionRuntime
 import io.github.xiaotong6666.uihelper.mode.AdaptiveTheme
 import io.github.xiaotong6666.uihelper.mode.FluentConfig
 import io.github.xiaotong6666.uihelper.mode.GlasmioConfig
-import io.github.xiaotong6666.uihelper.mode.materialCompatibilityColorSchemeFromFluent
 import io.github.xiaotong6666.uihelper.mode.materialCompatibilityColorSchemeFromMiuix
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -97,14 +97,18 @@ public fun DuckDetectorTheme(
             UiMode.Glasmio -> requireNotNull(appGlassScheme)
             UiMode.Miuix -> materialCompatibilityColorSchemeFromMiuix(baseScheme)
             UiMode.Material -> requireNotNull(appMaterialScheme)
-            UiMode.Fluent -> materialCompatibilityColorSchemeFromFluent(baseScheme, darkTheme)
+            UiMode.Fluent -> MaterialTheme.colorScheme
         }
-        val palette = remember(colorScheme, darkTheme, style) {
-            when (style) {
-                UiMode.Glasmio -> glassPalette(colorScheme, darkTheme)
-                UiMode.Miuix -> duckPalette(colorScheme, darkTheme)
-                UiMode.Material -> expressiveDuckPalette(colorScheme, darkTheme)
-                UiMode.Fluent -> fluentPalette(colorScheme, darkTheme)
+        val palette = if (style == UiMode.Fluent) {
+            fluentPalette(colorScheme)
+        } else {
+            remember(colorScheme, darkTheme, style) {
+                when (style) {
+                    UiMode.Glasmio -> glassPalette(colorScheme, darkTheme)
+                    UiMode.Miuix -> duckPalette(colorScheme, darkTheme)
+                    UiMode.Material -> expressiveDuckPalette(colorScheme, darkTheme)
+                    UiMode.Fluent -> error("Fluent palette is read from the installed theme")
+                }
             }
         }
 

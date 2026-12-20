@@ -16,14 +16,14 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,14 +49,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -65,7 +61,13 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveFootnoteStyle
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveHeadlineStyle
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
+import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
 
 private val FluentBannerShape = RoundedCornerShape(4.dp)
 private val FluentChevronButtonShape = RoundedCornerShape(3.dp)
@@ -83,11 +85,12 @@ internal fun FluentDetectorCardHeader(
     toggleDescription: String,
     headerInteraction: MutableInteractionSource,
     toggleExpanded: () -> Unit,
+    onVerdictFullyVisible: ((Boolean) -> Unit)?,
 ) {
     val pressed by headerInteraction.collectIsPressedAsState()
     val scheme = MaterialTheme.colorScheme
     val chevronHighlight = if (pressed) {
-        scheme.onSurface.copy(alpha = 0.08f)
+        FluentControlColors.subtlePressed
     } else {
         Color.Transparent
     }
@@ -139,25 +142,27 @@ internal fun FluentDetectorCardHeader(
         ) {
             WrapSafeText(
                 text = localizeDetectorCopy(title),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 14.5.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
+                style = adaptiveHeadlineStyle(MaterialTheme.typography.titleMedium),
                 color = scheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (verdict.isNotBlank()) {
                 WrapSafeText(
                     text = localizeDetectorCopy(verdict),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 12.5.sp,
-                        lineHeight = 17.sp,
-                    ),
+                    style = adaptiveFootnoteStyle(MaterialTheme.typography.bodySmall),
                     color = scheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    onTextLayout = onVerdictFullyVisible?.let { onVisibility ->
+                        { layout ->
+                            onVisibility(
+                                layout.lineCount > 0 &&
+                                    !layout.hasVisualOverflow &&
+                                    (0 until layout.lineCount).none(layout::isLineEllipsized),
+                            )
+                        }
+                    },
                 )
             }
         }
@@ -181,35 +186,39 @@ internal fun FluentDetectorCardBody(
     subtitle: String,
     verdict: String,
     summary: String,
+    headerVerdictFullyVisible: Boolean,
     isExpanded: Boolean,
+    collapsedOverview: @Composable ColumnScope.() -> Unit,
     headerFacts: @Composable ColumnScope.() -> Unit,
     footerActions: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AnimatedVisibility(
-        visible = isExpanded,
-        enter = expandVertically(
-            animationSpec = spring(
-                dampingRatio = 0.86f,
-                stiffness = 360f,
-                visibilityThreshold = IntSize.VisibilityThreshold,
-            ),
-            expandFrom = Alignment.Top,
-        ) + fadeIn(animationSpec = tween(durationMillis = 150)),
-        exit = shrinkVertically(
-            animationSpec = spring(
-                dampingRatio = 0.88f,
-                stiffness = 400f,
-                visibilityThreshold = IntSize.VisibilityThreshold,
-            ),
-            shrinkTowards = Alignment.Top,
-        ) + fadeOut(animationSpec = tween(durationMillis = 110)),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            HorizontalDivider(
-                thickness = 0.6.dp,
-                color = DuckTheme.palette.separator,
+    AnimatedContent(
+        targetState = isExpanded,
+        transitionSpec = {
+            (fadeIn(tween(durationMillis = 150)) togetherWith fadeOut(tween(durationMillis = 110)))
+                .using(
+                    SizeTransform(clip = true) { initialSize, targetSize ->
+                        val expanding = targetSize.height > initialSize.height
+                        spring(
+                            dampingRatio = if (expanding) 0.86f else 0.88f,
+                            stiffness = if (expanding) 360f else 400f,
+                            visibilityThreshold = IntSize.VisibilityThreshold,
+                        )
+                    },
+                )
+        },
+        label = "fluentDetectorBody",
+    ) { expanded ->
+        if (!expanded) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                content = collapsedOverview,
             )
+            return@AnimatedContent
+        }
+        Column(modifier = Modifier.fillMaxWidth()) {
+            AdaptiveHorizontalDivider()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -223,7 +232,7 @@ internal fun FluentDetectorCardBody(
                 if (supporting.isNotBlank() || (headline.isNotBlank() && headline != verdict)) {
                     FluentVerdictBanner(
                         status = status,
-                        headline = headline,
+                        headline = fluentBannerHeadline(headline, verdict, headerVerdictFullyVisible),
                         supporting = supporting,
                     )
                 }
@@ -241,29 +250,23 @@ internal fun FluentDetectorCardBody(
     }
 }
 
+internal fun fluentBannerHeadline(headline: String, verdict: String, headerVerdictFullyVisible: Boolean): String =
+    if (headerVerdictFullyVisible && headline == verdict) "" else headline
+
 @Composable
-private fun fluentSemanticBannerColor(status: DetectorStatus): Color {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    return when (status.severity) {
-        DetectionSeverity.DANGER -> if (isDark) Color(0xFF3F292B) else Color(0xFFFCEAEA)
-        DetectionSeverity.WARNING -> if (isDark) Color(0xFF3D3022) else Color(0xFFFFF4E5)
-        DetectionSeverity.ALL_CLEAR -> if (isDark) Color(0xFF25382B) else Color(0xFFEBF7ED)
-        DetectionSeverity.INFO -> DuckTheme.palette.groupedInset
-    }
+private fun fluentSemanticBannerColor(status: DetectorStatus): Color = when (status.severity) {
+    DetectionSeverity.DANGER -> FluentStatusBackgrounds.critical
+    DetectionSeverity.WARNING -> FluentStatusBackgrounds.caution
+    DetectionSeverity.ALL_CLEAR -> FluentStatusBackgrounds.success
+    DetectionSeverity.INFO -> DuckTheme.palette.groupedInset
 }
 
 @Composable
 private fun fluentSemanticNoteTextColor(status: DetectorStatus): Color {
-    val palette = DuckTheme.palette
-    return when (status.severity) {
-        DetectionSeverity.DANGER -> palette.critical
-        DetectionSeverity.WARNING -> palette.caution
-        DetectionSeverity.ALL_CLEAR -> palette.positive
-        DetectionSeverity.INFO -> if (status.infoKind == InfoKind.ERROR) {
-            palette.critical
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        }
+    return when {
+        status.severity != DetectionSeverity.INFO -> MaterialTheme.colorScheme.onSurface
+        status.infoKind == InfoKind.ERROR -> DuckTheme.palette.critical
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }
 
@@ -272,22 +275,21 @@ private fun FluentSummaryNoteBox(
     status: DetectorStatus,
     summary: String,
 ) {
-    Column(
-        modifier = Modifier
+    val modifier = if (status.severity == DetectionSeverity.INFO && status.infoKind != InfoKind.ERROR) {
+        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+    } else {
+        Modifier
             .fillMaxWidth()
             .clip(FluentBannerShape)
             .background(fluentSemanticBannerColor(status))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        WrapSafeText(
-            text = localizeDetectorCopy(summary),
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp,
-            ),
-            color = fluentSemanticNoteTextColor(status),
-        )
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     }
+    WrapSafeText(
+        text = localizeDetectorCopy(summary),
+        modifier = modifier,
+        style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
+        color = fluentSemanticNoteTextColor(status),
+    )
 }
 
 @Composable
@@ -309,22 +311,15 @@ private fun FluentVerdictBanner(
         if (headline.isNotBlank()) {
             WrapSafeText(
                 text = localizeDetectorCopy(headline),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
+                style = adaptiveHeadlineStyle(MaterialTheme.typography.titleMedium),
                 color = scheme.onSurface,
             )
         }
         if (supporting.isNotBlank()) {
             WrapSafeText(
                 text = localizeDetectorCopy(supporting),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp,
-                ),
-                color = scheme.onSurfaceVariant,
+                style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
+                color = if (status.severity == DetectionSeverity.INFO) scheme.onSurfaceVariant else scheme.onSurface,
             )
         }
     }

@@ -28,9 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -50,6 +48,7 @@ import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveVerticalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
@@ -82,7 +81,6 @@ public fun DetectorFactPairsRow(
 ) {
     if (LocalUiMode.current == UiMode.Fluent) {
         val shape = RoundedCornerShape(4.dp)
-        val sep = DuckTheme.palette.separator
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -96,7 +94,7 @@ public fun DetectorFactPairsRow(
                 Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     DetectorFactLine(fact = topStart, showStatusIcon = false, highlightRiskValueColor = true)
                 }
-                Box(modifier = Modifier.fillMaxHeight().width(0.6.dp).background(sep))
+                AdaptiveVerticalDivider()
                 Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     DetectorFactLine(fact = topEnd, showStatusIcon = false, highlightRiskValueColor = true)
                 }
@@ -109,7 +107,7 @@ public fun DetectorFactPairsRow(
                 Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     DetectorFactLine(fact = bottomStart, showStatusIcon = false, highlightRiskValueColor = true)
                 }
-                Box(modifier = Modifier.fillMaxHeight().width(0.6.dp).background(sep))
+                AdaptiveVerticalDivider()
                 Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     DetectorFactLine(fact = bottomEnd, showStatusIcon = false, highlightRiskValueColor = true)
                 }

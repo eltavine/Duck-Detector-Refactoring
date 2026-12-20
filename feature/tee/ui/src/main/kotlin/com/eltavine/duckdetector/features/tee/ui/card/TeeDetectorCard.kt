@@ -93,16 +93,19 @@ internal fun TeeDetectorCard(
         onDismiss = onDismissCertificates,
     )
 
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val (pathBlocks, statusSignals) = splitFluentTeeHighlights(model.highlightSignals.takeIf { isFluent }.orEmpty())
     DetectorCardFrame(
         title = model.title,
         subtitle = model.subtitle,
         status = model.status,
         verdict = model.verdict,
-        summary = model.summary,
+        summary = fluentTeeSummaryNote(model.summary, pathBlocks),
         leadingIcon = Icons.Rounded.Fingerprint,
         modifier = modifier,
         expanded = model.isExpanded,
         onExpandedChange = onExpandedChange,
+        deduplicateFluentVerdict = true,
         headerFacts = {
             TeeCollapsedOverview(model = model)
         },
@@ -132,39 +135,12 @@ internal fun TeeDetectorCard(
             }
         },
     ) {
-        val isFluent = LocalUiMode.current == UiMode.Fluent
         if (isFluent) {
-            val pathIssueSignals = model.highlightSignals.filter { signal ->
-                isTeePathIssueLabel(signal.label)
-            }
-            val validityFallback = if (pathIssueSignals.isEmpty()) {
-                model.factGroups.firstOrNull()?.rows
-                    ?.firstOrNull { row ->
-                        row.label.equals("Certificate validity", ignoreCase = true) &&
-                            row.status.severity != com.eltavine.duckdetector.core.evidence.DetectionSeverity.ALL_CLEAR
-                    }
-                    ?.let { row ->
-                        com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel(
-                            label = "Main certificate path",
-                            value = row.value,
-                            status = row.status,
-                        )
-                    }
-            } else {
-                null
-            }
-            val pathBlocks = (if (pathIssueSignals.isNotEmpty()) pathIssueSignals else listOfNotNull(validityFallback))
-                .filter { it.value != model.summary }
             pathBlocks.forEach { signal ->
                 FluentTeePathBlock(signal = signal)
             }
-            val statusSignals = buildFluentTeeStatusRows(model)
             if (statusSignals.isNotEmpty()) {
-                FluentTeeSectionLabel(text = stringResource(R.string.tee_section_verification_status))
                 FluentTeeStatusTable(rows = statusSignals)
-            }
-            if (model.factGroups.isNotEmpty()) {
-                FluentTeeSectionLabel(text = stringResource(R.string.tee_section_detailed_evidence))
             }
         } else if (model.highlightSignals.isNotEmpty()) {
             FlowRow(
@@ -204,9 +180,12 @@ private fun TeeCollapsedOverview(
     val tier = model.headerFacts.firstOrNull { it.fact == TeeHeaderFact.TIER } ?: return
     val trust = model.headerFacts.firstOrNull { it.fact == TeeHeaderFact.TRUST } ?: return
 
+    val isFluent = LocalUiMode.current == UiMode.Fluent
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isFluent) Modifier.padding(vertical = 10.dp) else Modifier),
+        verticalArrangement = Arrangement.spacedBy(if (isFluent) 8.dp else 10.dp),
     ) {
         model.rkpBadgeLabel?.let { label ->
             Row(
@@ -217,8 +196,7 @@ private fun TeeCollapsedOverview(
             }
         }
 
-        if (LocalUiMode.current == UiMode.Fluent) {
-            FluentTeeSectionLabel(text = stringResource(R.string.tee_section_summary))
+        if (isFluent) {
             FluentTeeSummaryGrid(verdict = verdict, tier = tier, score = score, trust = trust)
         } else {
             Row(

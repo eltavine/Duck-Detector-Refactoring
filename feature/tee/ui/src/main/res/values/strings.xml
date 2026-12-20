@@ -69,7 +69,4 @@ limitations under the License.
     <string name="tee_certificate_field_active_window">Active window</string>
     <string name="tee_certificate_active_window_value">%1$s to %2$s</string>
     <string name="tee_footer_action_count">%1$s (%2$s)</string>
-    <string name="tee_section_summary">Summary</string>
-    <string name="tee_section_verification_status">Verification status</string>
-    <string name="tee_section_detailed_evidence">Detailed evidence</string>
 </resources>

@@ -55,8 +55,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -112,17 +110,11 @@ internal fun TeeHighlightPill(
     signal: TeeHighlightSignalModel,
 ) {
     val appearance = rememberStatusAppearance(signal.status)
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     if (LocalUiMode.current == UiMode.Fluent) {
-        val bgColor = when (signal.status.severity) {
-            DetectionSeverity.DANGER -> if (isDark) Color(0xFF392527) else Color(0xFFFCEAEA)
-            DetectionSeverity.WARNING -> if (isDark) Color(0xFF35291E) else Color(0xFFFFF4E5)
-            DetectionSeverity.ALL_CLEAR -> if (isDark) Color(0xFF1F3024) else Color(0xFFEBF7ED)
-            DetectionSeverity.INFO -> if (signal.status.infoKind == InfoKind.ERROR) {
-                if (isDark) Color(0xFF392527) else Color(0xFFFCEAEA)
-            } else {
-                DuckTheme.palette.groupedInset
-            }
+        val bgColor = if (signal.status.severity == DetectionSeverity.INFO && signal.status.infoKind != InfoKind.ERROR) {
+            DuckTheme.palette.groupedInset
+        } else {
+            appearance.tintWash
         }
         Row(
             modifier = Modifier

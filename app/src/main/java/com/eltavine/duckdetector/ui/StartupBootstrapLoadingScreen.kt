@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -47,15 +48,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.R
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun StartupBootstrapLoadingScreen(
     modifier: Modifier = Modifier,
 ) {
     val dark = isSystemInDarkTheme()
-    val background = if (dark) Color.Black else Color.White
-    val foreground = if (dark) Color.White else Color.Black
-    val secondary = foreground.copy(alpha = 0.62f)
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val scheme = MaterialTheme.colorScheme
+    val background = if (isFluent) scheme.background else if (dark) Color.Black else Color.White
+    val foreground = if (isFluent) scheme.onSurface else if (dark) Color.White else Color.Black
+    val secondary = if (isFluent) scheme.onSurfaceVariant else foreground.copy(alpha = 0.62f)
     val rotation by rememberInfiniteTransition(label = "bootstrapSpinner").animateFloat(
         initialValue = 0f,
         targetValue = 360f,

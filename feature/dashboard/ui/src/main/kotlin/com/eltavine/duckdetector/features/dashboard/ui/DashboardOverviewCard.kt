@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.dashboard.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
@@ -65,6 +67,7 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.Dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveStatusHeroCard
@@ -145,9 +148,12 @@ private fun ReportHeroMetadata(
     contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val versionTint = if (isFluent) MaterialTheme.colorScheme.onSurfaceVariant else contentColor.copy(alpha = 0.82f)
+    val timeTint = if (isFluent) MaterialTheme.colorScheme.onSurfaceVariant else contentColor.copy(alpha = 0.72f)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        ReportMetaLine(icon = Icons.Rounded.Badge, label = versionLabel, color = contentColor.copy(alpha = 0.82f))
-        ReportMetaLine(icon = Icons.Rounded.Schedule, label = buildTimeLabel, color = contentColor.copy(alpha = 0.72f))
+        ReportMetaLine(icon = Icons.Rounded.Badge, label = versionLabel, color = versionTint)
+        ReportMetaLine(icon = Icons.Rounded.Schedule, label = buildTimeLabel, color = timeTint)
     }
 }
 
@@ -156,22 +162,28 @@ private fun ReportHeroAction(contentColor: Color) {
     val isFluent = LocalUiMode.current == UiMode.Fluent
     val endDividerPadding = adaptiveValue(material = 16.dp, miuix = 108.dp)
     val endContentPadding = adaptiveValue(material = 16.dp, miuix = 106.dp)
-    val actionTint = if (isFluent) contentColor.copy(alpha = 0.78f) else contentColor
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val actionTint = if (isFluent) MaterialTheme.colorScheme.onSurfaceVariant else contentColor
+    val arrowTint = if (isFluent) FluentControlColors.tertiaryText else contentColor.copy(alpha = 0.78f)
+    Box(modifier = Modifier.fillMaxWidth()) {
+        if (isFluent) {
+            AdaptiveHorizontalDivider(modifier = Modifier.absolutePadding(left = 14.dp, right = endDividerPadding))
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = if (isFluent) 40.dp else 48.dp)
-                .drawBehind {
-                    val startX = (if (isFluent) 14.dp else 20.dp).toPx()
-                    val endX = size.width - endDividerPadding.toPx()
-                    drawLine(
-                        color = contentColor.copy(alpha = if (isFluent) 0.12f else 0.16f),
-                        start = Offset(startX, 0f),
-                        end = Offset(endX.coerceAtLeast(startX), 0f),
-                        strokeWidth = 1f,
-                    )
-                }
+                .then(
+                    if (isFluent) Modifier else Modifier.drawBehind {
+                        val startX = 20.dp.toPx()
+                        val endX = size.width - endDividerPadding.toPx()
+                        drawLine(
+                            color = contentColor.copy(alpha = 0.16f),
+                            start = Offset(startX, 0f),
+                            end = Offset(endX.coerceAtLeast(startX), 0f),
+                            strokeWidth = 1f,
+                        )
+                    },
+                )
                 .padding(
                     start = if (isFluent) 12.dp else 16.dp,
                     end = endContentPadding,
@@ -199,7 +211,7 @@ private fun ReportHeroAction(contentColor: Color) {
                         Icons.Rounded.ArrowForward,
                         contentDescription = null,
                         modifier = Modifier.size(if (isFluent) 15.dp else 18.dp),
-                        tint = contentColor.copy(alpha = if (isFluent) 0.58f else 0.78f),
+                        tint = arrowTint,
                     )
                 },
                 miuix = {},

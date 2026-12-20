@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
@@ -59,6 +60,8 @@ public val LocalDetectorCardExpansionSignal: ProvidableCompositionLocal<Long> =
  * A detector's card. Collapsed, it shows only what a reader scanning the dashboard needs: the
  * detector, its status and the verdict. Expanding it adds the [subtitle] describing what was
  * checked, the [headerFacts], the [summary], the [content] and the [footerActions].
+ * [deduplicateFluentVerdict] hides the expanded banner headline only when the Fluent header
+ * displays the same verdict in full.
  */
 @Composable
 public fun DetectorCardFrame(
@@ -79,6 +82,7 @@ public fun DetectorCardFrame(
     headerFacts: @Composable ColumnScope.() -> Unit = {},
     collapsedOverview: @Composable ColumnScope.() -> Unit = {},
     footerActions: @Composable ColumnScope.() -> Unit = {},
+    deduplicateFluentVerdict: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val appearance = rememberStatusAppearance(status)
@@ -87,6 +91,11 @@ public fun DetectorCardFrame(
     var lastHandledExpansionSignal by rememberSaveable(title) { mutableStateOf(0L) }
     val expansionSignal = LocalDetectorCardExpansionSignal.current
     val isExpanded = expanded ?: internalExpanded
+    val trackFluentVerdict = deduplicateFluentVerdict && LocalUiMode.current == UiMode.Fluent
+    val trackedConfiguration = if (trackFluentVerdict) LocalConfiguration.current else null
+    var fluentHeaderVerdictFullyVisible by remember(verdict, trackFluentVerdict, trackedConfiguration) {
+        mutableStateOf(false)
+    }
     val glassExpansion = if (LocalUiMode.current == UiMode.Glasmio) {
         updateTransition(isExpanded, label = "glasmioDetectorExpansion")
     } else null
@@ -140,12 +149,18 @@ public fun DetectorCardFrame(
             headerInteraction = headerInteraction,
             toggleExpanded = toggleExpanded,
             collapsedOverview = collapsedOverview,
+            onFluentVerdictFullyVisible = if (trackFluentVerdict) {
+                { fullyVisible -> fluentHeaderVerdictFullyVisible = fullyVisible }
+            } else {
+                null
+            },
         )
         DetectorCardBody(
             status = status,
             subtitle = subtitle,
             verdict = verdict,
             summary = summary,
+            fluentHeaderVerdictFullyVisible = trackFluentVerdict && fluentHeaderVerdictFullyVisible,
             isExpanded = isExpanded,
             glassExpansion = glassExpansion,
             headerFacts = headerFacts,
