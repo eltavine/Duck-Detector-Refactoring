@@ -50,8 +50,9 @@ class NativeVerdictSealPortTest {
             port.renderSealPixels(
                 epochId = 7L,
                 integrity = ConsistencyReport.notEvaluated(),
-                width = 512,
-                height = 56,
+                isDarkTheme = true,
+                width = 160,
+                height = 30,
             ),
         )
         val input = "sample report\n".toByteArray(Charsets.UTF_8)
@@ -108,6 +109,21 @@ class NativeVerdictSealPortTest {
         assertEquals(
             NativeVerdictSealPort.SealRenderParams(NativeVerdictSealPort.SEAL_STATE_UNAVAILABLE, 0),
             NativeVerdictSealPort.sealParamsFor(ConsistencyReport.notEvaluated()),
+        )
+
+        assertEquals(
+            NativeVerdictSealPort.SealRenderParams(
+                NativeVerdictSealPort.SEAL_STATE_OK or NativeVerdictSealPort.SEAL_THEME_DARK_BIT,
+                0,
+            ),
+            NativeVerdictSealPort.sealParamsFor(verified, isDarkTheme = true),
+        )
+        assertEquals(
+            NativeVerdictSealPort.SealRenderParams(
+                NativeVerdictSealPort.SEAL_STATE_MISMATCH or NativeVerdictSealPort.SEAL_THEME_DARK_BIT,
+                2,
+            ),
+            NativeVerdictSealPort.sealParamsFor(mismatch, isDarkTheme = true),
         )
     }
 }

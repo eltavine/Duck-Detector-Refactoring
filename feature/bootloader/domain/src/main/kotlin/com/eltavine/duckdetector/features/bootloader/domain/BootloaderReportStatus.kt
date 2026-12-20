@@ -32,3 +32,15 @@ fun BootloaderReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
+
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun BootloaderReport.toPackedDomainVerdict(): Int = when (stage) {
+    BootloaderStage.LOADING -> 1
+    BootloaderStage.FAILED -> 2
+    BootloaderStage.READY -> when {
+        dangerFindings.isNotEmpty() -> 5
+        warningFindings.isNotEmpty() -> 4
+        evidenceMode == BootloaderEvidenceMode.UNAVAILABLE -> 1
+        else -> 3
+    }
+}

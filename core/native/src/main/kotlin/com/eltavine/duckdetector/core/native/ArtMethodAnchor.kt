@@ -55,6 +55,7 @@ public object NativeArtMethodIntegrityBridge {
     public const val FLAG_DECLARING_CLASS_MISMATCH: Int = 1 shl 9
     public const val FLAG_CALIBRATION_TAMPERED: Int = 1 shl 10
     public const val FLAG_WRITABLE_EXEC_MAPPING: Int = 1 shl 11
+    public const val FLAG_JIT_COMPILER_CONTRADICTION: Int = 1 shl 12
 
     @JvmStatic
     public fun auditSelfArtMethods(

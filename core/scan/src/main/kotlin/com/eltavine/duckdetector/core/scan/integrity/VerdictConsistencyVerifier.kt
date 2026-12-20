@@ -17,7 +17,9 @@
 
 package com.eltavine.duckdetector.core.scan.integrity
 
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.ReportBlock
@@ -30,6 +32,30 @@ import com.eltavine.duckdetector.core.scan.DetectorSummary
 public object VerdictConsistencyVerifier {
     private const val NATIVE_MISMATCH_MASK: Int =
         VerdictSealPort.NATIVE_DOWNGRADED or VerdictSealPort.NATIVE_SELF_TEXT_TAMPERED
+    private const val STATUS_CONTRACT_FLAG_KEY: String = "detector_status_contract"
+
+    /**
+     * Verifies that [DetectorStatus] factory constructors preserve every severity and [InfoKind]
+     * variant. Intercepting `DetectorStatus.<init>` to coerce statuses to `ALL_CLEAR` fails this
+     * check deterministically with zero false positives on unmodified runtimes.
+     */
+    public fun isDetectorStatusConstructorConsistent(): Boolean {
+        val danger = DetectorStatus.danger()
+        val warning = DetectorStatus.warning()
+        val infoError = DetectorStatus.info(InfoKind.ERROR)
+        val infoSupport = DetectorStatus.info(InfoKind.SUPPORT)
+        val clear = DetectorStatus.allClear()
+        return danger.severity == DetectionSeverity.DANGER &&
+            danger.infoKind == null &&
+            warning.severity == DetectionSeverity.WARNING &&
+            warning.infoKind == null &&
+            infoError.severity == DetectionSeverity.INFO &&
+            infoError.infoKind == InfoKind.ERROR &&
+            infoSupport.severity == DetectionSeverity.INFO &&
+            infoSupport.infoKind == InfoKind.SUPPORT &&
+            clear.severity == DetectionSeverity.ALL_CLEAR &&
+            clear.infoKind == null
+    }
 
     public fun sealAndBuildClaim(
         detectorKey: String,
@@ -37,8 +63,13 @@ public object VerdictConsistencyVerifier {
         status: DetectorStatus,
         exportedReport: DetectorReport,
         sealPort: VerdictSealPort,
+        expectedPackedVerdict: Int = PackedVerdict.UNSPECIFIED,
     ): VerdictClaim {
-        val packedVerdict = PackedVerdict.fromStatus(status)
+        val packedVerdict = if (expectedPackedVerdict != PackedVerdict.UNSPECIFIED) {
+            expectedPackedVerdict
+        } else {
+            PackedVerdict.fromStatus(status)
+        }
         val reportSeverityCode = PackedVerdict.fromSeverity(exportedReport.severity)
         val reportDigest = CanonicalReportDigest.sha256(exportedReport)
         val unsigned = VerdictClaim(
@@ -69,14 +100,38 @@ public object VerdictConsistencyVerifier {
     public fun verifySummary(
         summary: DetectorSummary,
         sealPort: VerdictSealPort,
-    ): IntegrityCheckOutcome = evaluateSummaryInternal(summary, sealPort).outcome
+    ): IntegrityCheckOutcome = verifySummary(summary, sealPort, ::isDetectorStatusConstructorConsistent)
+
+    internal fun verifySummary(
+        summary: DetectorSummary,
+        sealPort: VerdictSealPort,
+        statusCanary: () -> Boolean,
+    ): IntegrityCheckOutcome {
+        if (!statusCanary()) return IntegrityCheckOutcome.MISMATCH_STATUS
+        return evaluateSummaryInternal(summary, sealPort).outcome
+    }
 
     public fun verifyExport(
         claim: VerdictClaim,
         exportedReport: DetectorReport,
         sealPort: VerdictSealPort,
         excludeBlock: ReportBlock? = null,
+    ): IntegrityCheckOutcome = verifyExport(
+        claim = claim,
+        exportedReport = exportedReport,
+        sealPort = sealPort,
+        excludeBlock = excludeBlock,
+        statusCanary = ::isDetectorStatusConstructorConsistent,
+    )
+
+    internal fun verifyExport(
+        claim: VerdictClaim,
+        exportedReport: DetectorReport,
+        sealPort: VerdictSealPort,
+        excludeBlock: ReportBlock? = null,
+        statusCanary: () -> Boolean,
     ): IntegrityCheckOutcome {
+        if (!statusCanary()) return IntegrityCheckOutcome.MISMATCH_STATUS
         if (claim.epochId <= 0L) return IntegrityCheckOutcome.MISMATCH_EPOCH
 
         val actualSeverityCode = PackedVerdict.fromSeverity(exportedReport.severity)
@@ -84,7 +139,7 @@ public object VerdictConsistencyVerifier {
             return IntegrityCheckOutcome.MISMATCH_REPORT
         }
         if (!PackedVerdict.isCompatibleWithReportSeverity(claim.packedVerdict, actualSeverityCode)) {
-            return IntegrityCheckOutcome.MISMATCH_REPORT
+            return IntegrityCheckOutcome.MISMATCH_STATUS
         }
         val actualDigest = CanonicalReportDigest.sha256(exportedReport, excludeBlock)
         if (!actualDigest.contentEquals(claim.reportDigest)) {
@@ -112,11 +167,39 @@ public object VerdictConsistencyVerifier {
     public fun evaluateOverview(
         summaries: List<DetectorSummary>,
         sealPort: VerdictSealPort,
-    ): ConsistencyReport {
-        if (summaries.isEmpty()) return ConsistencyReport.notEvaluated()
+    ): ConsistencyReport = evaluateOverview(summaries, sealPort, ::isDetectorStatusConstructorConsistent)
 
-        var overall = IntegrityCheckOutcome.NOT_EVALUATED
+    internal fun evaluateOverview(
+        summaries: List<DetectorSummary>,
+        sealPort: VerdictSealPort,
+        statusCanary: () -> Boolean,
+    ): ConsistencyReport {
+        val statusCanaryOk = statusCanary()
+        if (summaries.isEmpty()) {
+            return if (statusCanaryOk) {
+                ConsistencyReport.notEvaluated()
+            } else {
+                ConsistencyReport(
+                    outcome = IntegrityCheckOutcome.MISMATCH_STATUS,
+                    flaggedDetectorKeys = listOf(STATUS_CONTRACT_FLAG_KEY),
+                    artAuditFlaggedCount = 0,
+                    stackMismatchCount = 0,
+                    nativeDowngradeCount = 0,
+                    unavailableCount = 0,
+                    verifiedCount = 0,
+                )
+            }
+        }
+
+        var overall = if (statusCanaryOk) {
+            IntegrityCheckOutcome.NOT_EVALUATED
+        } else {
+            IntegrityCheckOutcome.MISMATCH_STATUS
+        }
         val flaggedKeys = mutableListOf<String>()
+        if (!statusCanaryOk) {
+            flaggedKeys += STATUS_CONTRACT_FLAG_KEY
+        }
         var artAuditFlaggedCount = 0
         var stackMismatchCount = 0
         var nativeDowngradeCount = 0

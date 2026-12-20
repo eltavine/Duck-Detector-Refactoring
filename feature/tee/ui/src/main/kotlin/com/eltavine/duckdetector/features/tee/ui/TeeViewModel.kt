@@ -42,6 +42,7 @@ import com.eltavine.duckdetector.features.tee.domain.TeeScanStage
 import com.eltavine.duckdetector.features.tee.presentation.TeeCardModelMapper
 import com.eltavine.duckdetector.features.tee.presentation.TeeUiStage
 import com.eltavine.duckdetector.features.tee.presentation.TeeUiState
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeCardModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFooterActionId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,6 +59,9 @@ class TeeViewModel(
     private val auditCard: CardAudit? = null,
     private val sealPort: VerdictSealPort = VerdictSealPort.Unavailable,
     private val clockNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
+    private val mapCard: (TeeReport, Boolean) -> TeeCardModel = { report, expanded ->
+        mapper.map(report, expanded)
+    },
 ) : ViewModel() {
 
     private data class TeeCombinedState(
@@ -79,7 +83,7 @@ class TeeViewModel(
             uiState = TeeUiState(
                 stage = TeeUiStage.LOADING,
                 report = TeeReport.loading(),
-                cardModel = mapper.map(TeeReport.loading(), isExpanded = false),
+                cardModel = mapCard(TeeReport.loading(), false),
             ),
         ),
     )
@@ -162,7 +166,7 @@ class TeeViewModel(
                         uiState = current.uiState.copy(
                             stage = TeeUiStage.LOADING,
                             report = loading,
-                            cardModel = mapper.map(loading, expanded),
+                            cardModel = mapCard(loading, expanded),
                         ),
                         claim = null,
                         audit = null,
@@ -172,8 +176,9 @@ class TeeViewModel(
             collect = {
                 sealPort.beginEpoch(epoch.id)
                 val report = withContext(epoch) { repository.scan() }
+                val domainPacked = TeeDetector.packedDomainVerdict(report)
                 val expanded = _combined.value.uiState.cardModel.isExpanded
-                val cardModel = mapper.map(report, expanded)
+                val cardModel = mapCard(report, expanded)
                 val exported = TeeDetector.export(cardModel)
                 val claim = VerdictConsistencyVerifier.sealAndBuildClaim(
                     detectorKey = TeeDetector.id.value,
@@ -181,6 +186,7 @@ class TeeViewModel(
                     status = cardModel.status,
                     exportedReport = exported,
                     sealPort = sealPort,
+                    expectedPackedVerdict = domainPacked,
                 )
                 val auditOutcome = auditCard?.inspect(listOf(cardModel.javaClass, TeeViewModel::class.java))
                 TeeScanPublication(report = report, claim = claim, audit = auditOutcome)
@@ -195,7 +201,7 @@ class TeeViewModel(
                         uiState = current.uiState.copy(
                             stage = stage,
                             report = publication.report,
-                            cardModel = mapper.map(publication.report, current.uiState.cardModel.isExpanded),
+                            cardModel = mapCard(publication.report, current.uiState.cardModel.isExpanded),
                         ),
                         claim = publication.claim,
                         audit = publication.audit,
@@ -210,17 +216,18 @@ class TeeViewModel(
         val exported = TeeDetector.export(snapshot.uiState.cardModel)
         val claim = snapshot.claim
         val mismatchBlock = if (claim != null) {
+            val statusMismatch =
+                !VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent() ||
+                    PackedVerdict.fromStatus(snapshot.uiState.cardModel.status) != claim.packedVerdict
             val exportOutcome = VerdictConsistencyVerifier.verifyExport(
                 claim = claim,
                 exportedReport = exported,
                 sealPort = sealPort,
                 excludeBlock = null,
             )
-            val statusMismatch =
-                PackedVerdict.fromStatus(snapshot.uiState.cardModel.status) != claim.packedVerdict
             val effectiveMismatch = when {
-                exportOutcome.isMismatch() -> exportOutcome
                 statusMismatch -> IntegrityCheckOutcome.MISMATCH_STATUS
+                exportOutcome.isMismatch() -> exportOutcome
                 else -> null
             }
             effectiveMismatch?.let(::integrityMismatchBlock)

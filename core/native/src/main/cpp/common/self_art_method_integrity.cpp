@@ -298,7 +298,9 @@ namespace duckdetector::common {
         if ((flags & kAccNative) != 0U) result.observations |= kIntegrityFlagUnexpectedNative;
         // ART reuses compiler bits for intrinsics; precompiled shifted between Android 11 and 14.
         constexpr std::uint32_t precompiled_aliases = 0x00200000U | 0x00800000U;
-        if ((flags & (kAccCompileDontBother | kAccIntrinsic | precompiled_aliases)) == kAccCompileDontBother) {
+        const bool compile_dont_bother =
+                (flags & (kAccCompileDontBother | kAccIntrinsic | precompiled_aliases)) == kAccCompileDontBother;
+        if (compile_dont_bother) {
             result.weak_signal_score += 1;
         }
         if (check_declaring_class &&
@@ -313,6 +315,12 @@ namespace duckdetector::common {
                 return;
             }
             if (entry && info.is_generic_jni_trampoline) result.observations |= kIntegrityFlagGenericJniTrampoline;
+            // AOSP art/runtime/jit/jit.cc: JitCodeCache skips methods with kAccCompileDontBother,
+            // and deoptimization resets entry_point_ to the interpreter bridge; a JIT cache entry
+            // co-occurring with kAccCompileDontBother indicates an injected JIT trampoline (e.g. LSPlant).
+            if (entry && compile_dont_bother && info.in_valid_jit_cache) {
+                result.observations |= kIntegrityFlagJitCompilerContradiction;
+            }
             result.observations |= target_anomaly_flags(info);
         };
         inspect_target(read_unaligned<std::uintptr_t>(art_method_bytes, layout.entry_point_offset), true);
@@ -328,7 +336,8 @@ namespace duckdetector::common {
         constexpr auto evidence = kIntegrityFlagNativeJniRedirect | kIntegrityFlagUnexpectedNative |
                 kIntegrityFlagGenericJniTrampoline | kIntegrityFlagHookLibraryTarget |
                 kIntegrityFlagSuspiciousExecMapping | kIntegrityFlagDeclaringClassMismatch |
-                kIntegrityFlagCalibrationTampered | kIntegrityFlagWritableExecMapping;
+                kIntegrityFlagCalibrationTampered | kIntegrityFlagWritableExecMapping |
+                kIntegrityFlagJitCompilerContradiction;
         if (total_weak_score >= 2 && (flags & evidence) != 0U) {
             flags |= kIntegrityFlagWeakSignalCombo;
         }

@@ -187,6 +187,31 @@ class DashboardIntegrityTest {
         assertTrue(rendered.contains("Overview Check"))
     }
 
+    @Test
+    fun `broken detector status constructor emits integrity verification block in rendered export`() {
+        val cleanSummary = DetectorSummary(
+            id = DetectorId("alpha"),
+            title = "Alpha",
+            status = DetectorStatus.allClear(),
+            headline = "Clean",
+            summary = "summary",
+            ready = true,
+        )
+        val overview = buildDashboardOverview(listOf(cleanSummary))
+        val export = DashboardExport(
+            header = header,
+            overview = overview,
+            topFindings = buildDashboardFindings(listOf(cleanSummary)),
+            detectors = listOf(report("Alpha", DetectionSeverity.ALL_CLEAR)),
+            device = device,
+            integrity = null,
+        )
+
+        val rendered = DashboardReportRenderer.render(export, statusConstructorConsistent = false)
+        assertTrue(rendered.contains("[INTEGRITY VERIFICATION]"))
+        assertTrue(rendered.contains("Status Contract"))
+    }
+
     private fun report(title: String, severity: DetectionSeverity): DetectorReport = DetectorReport(
         title = title,
         verdict = "Verdict",

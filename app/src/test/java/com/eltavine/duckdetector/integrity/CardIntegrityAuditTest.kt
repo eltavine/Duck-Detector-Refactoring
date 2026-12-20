@@ -102,6 +102,7 @@ class CardIntegrityAuditTest {
             Art.FLAG_DECLARING_CLASS_MISMATCH to "declaring class mismatch",
             Art.FLAG_CALIBRATION_TAMPERED to "anchor calibration anomaly",
             Art.FLAG_WRITABLE_EXEC_MAPPING to "writable executable target",
+            Art.FLAG_JIT_COMPILER_CONTRADICTION to "JIT compiler flag contradiction",
         )
         for ((flag, expectedDetail) in cases) {
             val outcome = CardIntegrityAudit(

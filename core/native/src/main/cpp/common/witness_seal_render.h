@@ -28,13 +28,15 @@ namespace duckdetector::common {
     inline constexpr std::int32_t kSealMinHeight = 16;
     inline constexpr std::int32_t kSealMaxHeight = 128;
 
-    // Integer seal status codes (zero display-string branching).
+    // Integer seal status codes in low byte; theme bit in bit 8 (zero display-string branching).
+    inline constexpr std::int32_t kSealStateMask = 0xFF;
+    inline constexpr std::int32_t kSealThemeDarkBit = 0x100;
     inline constexpr std::int32_t kSealStateOk = 0;
     inline constexpr std::int32_t kSealStateWarning = 1;
     inline constexpr std::int32_t kSealStateMismatch = 2;
     inline constexpr std::int32_t kSealStateUnavailable = 3;
 
-    // Pure-C++ RGBA8888 software rasterizer for the compact native witness seal.
+    // Pure-C++ RGBA8888 software rasterizer for the compact theme-matched pill seal badge.
     // Returns an empty vector when width/height fall outside [64..1024] x [16..128].
     std::vector<std::uint8_t> render_witness_seal_rgba(
             std::uint32_t short_tag,

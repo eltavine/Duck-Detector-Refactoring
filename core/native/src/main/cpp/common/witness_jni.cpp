@@ -136,15 +136,17 @@ extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeRenderSealPixels(
         JNIEnv *env, jclass, jlong epoch_id, jint state_code, jint mismatch_count,
         jint width, jint height) {
+    const std::int32_t full_state = static_cast<std::int32_t>(state_code);
+    const std::int32_t base_state = full_state & duckdetector::common::kSealStateMask;
+    const std::int32_t theme_bits = full_state & duckdetector::common::kSealThemeDarkBit;
     std::uint32_t short_tag = 0U;
     const bool has_tag = duckdetector::common::witness_compute_seal_short_tag(
             static_cast<std::int64_t>(epoch_id),
-            static_cast<std::int32_t>(state_code),
+            base_state,
             static_cast<std::int32_t>(mismatch_count),
             &short_tag);
-    const std::int32_t effective_state = has_tag
-            ? static_cast<std::int32_t>(state_code)
-            : duckdetector::common::kSealStateUnavailable;
+    const std::int32_t effective_state =
+            (has_tag ? base_state : duckdetector::common::kSealStateUnavailable) | theme_bits;
     const auto pixels = duckdetector::common::render_witness_seal_rgba(
             short_tag, effective_state,
             static_cast<std::int32_t>(mismatch_count),

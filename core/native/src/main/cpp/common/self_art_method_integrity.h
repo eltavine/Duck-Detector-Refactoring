@@ -62,6 +62,7 @@ namespace duckdetector::common {
     inline constexpr std::uint32_t kIntegrityFlagDeclaringClassMismatch = 1U << 9;
     inline constexpr std::uint32_t kIntegrityFlagCalibrationTampered = 1U << 10;
     inline constexpr std::uint32_t kIntegrityFlagWritableExecMapping = 1U << 11;
+    inline constexpr std::uint32_t kIntegrityFlagJitCompilerContradiction = 1U << 12;
 
     // Strips AArch64 TBI top-byte pointer tag while preserving ARM32 Thumb bit 0
     // for exact registered JNI function pointer equality checks.

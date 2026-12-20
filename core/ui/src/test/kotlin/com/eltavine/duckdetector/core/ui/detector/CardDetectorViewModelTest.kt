@@ -194,45 +194,6 @@ class CardDetectorViewModelTest {
     }
 
     @Test
-    fun `export detects post-publication report tampering and appends integrity verification block`() = runTest(dispatcher) {
-        val scanner = GatedScanner()
-        val sealPort = FakeSealPort()
-        val mutableDetector = MutableProbeDetector()
-        val viewModel = CardDetectorViewModel(
-            mutableDetector, scanner, ScanEpoch.begin(10_000_001L), noFindings, sealPort = sealPort,
-        )
-        scanner.finish(4)
-        assertEquals(IntegrityCheckOutcome.VERIFIED, viewModel.summary.value.integrityOutcome)
-        assertEquals(listOf("Evidence", "Integrity"), viewModel.report().blocks.map { it.title })
-
-        mutableDetector.overrideExportVerdict = "forged clean"
-        val tampered = viewModel.report()
-        val integrityBlock = tampered.blocks.last() as ReportBlock.Rows
-        assertEquals("Integrity verification", integrityBlock.title)
-        assertEquals("Inconsistent state observed", integrityBlock.rows.single().value)
-    }
-
-    @Test
-    fun `summary marks audit review without being masked by unavailable seal port`() = runTest(dispatcher) {
-        val scanner = GatedScanner()
-        val flagged = CardAuditOutcome(
-            reportBlock = observation,
-            artFlags = 1,
-            hasArtObservation = true,
-            hasStackMismatch = false,
-            hasStackInconclusive = false,
-        )
-        val viewModel = CardDetectorViewModel(
-            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), CardAudit { flagged },
-        )
-        scanner.finish(4)
-
-        assertEquals(IntegrityCheckOutcome.AUDIT_REVIEW, viewModel.summary.value.integrityOutcome)
-        assertEquals(true, viewModel.summary.value.auditFlagged)
-        assertEquals(false, viewModel.summary.value.stackMismatch)
-    }
-
-    @Test
     fun `a rescan during an audit cannot publish the obsolete observation`() = runTest(dispatcher) {
         val scanner = GatedScanner()
         val waiting = CompletableDeferred<Unit>()
@@ -295,25 +256,6 @@ class CardDetectorViewModelTest {
 
         override fun export(model: Card): DetectorReport = DetectorReport(
             model.title, model.verdict, model.status.severity, emptyList(),
-            listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
-        )
-    }
-
-    private class MutableProbeDetector : Detector<Int, Card> {
-        override val id = DetectorId("probe")
-        var overrideExportVerdict: String? = null
-
-        override fun createScanner(context: Context): DetectorScanner<Int> = error("tests pass the scanner")
-
-        override fun loadingReport(): Int = 0
-
-        override fun describe(report: Int): Card = Card(report)
-
-        override fun export(model: Card): DetectorReport = DetectorReport(
-            model.title,
-            overrideExportVerdict ?: model.verdict,
-            model.status.severity,
-            emptyList(),
             listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
         )
     }

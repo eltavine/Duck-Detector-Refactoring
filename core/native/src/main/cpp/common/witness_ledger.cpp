@@ -209,7 +209,7 @@ namespace duckdetector::common {
         append_str(msg, kDomain);
         msg.push_back(0U);
         append_be64(msg, static_cast<std::uint64_t>(epoch_id));
-        append_be32(msg, static_cast<std::uint32_t>(state_code));
+        append_be32(msg, static_cast<std::uint32_t>(state_code & 0xFF));
         append_be32(msg, static_cast<std::uint32_t>(mismatch_count));
         const auto mac = hmac_sha256(session_key_, msg);
         return (static_cast<std::uint32_t>(mac[0]) << 24U) |

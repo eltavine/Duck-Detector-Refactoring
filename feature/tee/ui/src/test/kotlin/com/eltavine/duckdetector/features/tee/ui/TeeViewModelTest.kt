@@ -20,16 +20,19 @@ package com.eltavine.duckdetector.features.tee.ui
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.core.detector.DetectorScanner
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
 import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
+import com.eltavine.duckdetector.core.scan.integrity.PackedVerdict
 import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
 import com.eltavine.duckdetector.features.tee.domain.TeeScanStage
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
+import com.eltavine.duckdetector.features.tee.presentation.TeeCardModelMapper
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeCardModel
 import java.security.MessageDigest
 import javax.crypto.Mac
@@ -181,6 +184,32 @@ class TeeViewModelTest {
         assertEquals(true, viewModel.summary.value.ready)
         assertEquals(IntegrityCheckOutcome.VERIFIED, viewModel.summary.value.integrityOutcome)
         assertEquals(auditBlock, viewModel.exportReport().blocks.last())
+    }
+
+    @Test
+    fun `tee pre-describe domain verdict catches tampered all-clear card model in summary and export`() = runTest(dispatcher) {
+        val scanner = GatedTeeScanner()
+        val realMapper = TeeCardModelMapper()
+        val viewModel = TeeViewModel(
+            repository = scanner,
+            initialScan = ScanEpoch.begin(50_000_000L),
+            auditCard = CardAudit { cleanAudit },
+            sealPort = FakeSealPort(),
+            clockNanos = { 60_000_000L },
+            mapCard = { report, expanded ->
+                val mapped = realMapper.map(report, expanded)
+                if (report.stage == TeeScanStage.READY) mapped.copy(status = DetectorStatus.allClear()) else mapped
+            },
+        )
+        scanner.finish(sampleTeeReport(TeeVerdict.TAMPERED))
+
+        assertEquals(PackedVerdict.DANGER, viewModel.summary.value.claim?.packedVerdict)
+        assertEquals(IntegrityCheckOutcome.MISMATCH_STATUS, viewModel.summary.value.integrityOutcome)
+        val exported = viewModel.exportReport()
+        val mismatchBlock = exported.blocks.last() as ReportBlock.Rows
+        assertEquals("Integrity verification", mismatchBlock.title)
+        assertEquals("Inconsistent state observed", mismatchBlock.rows.single().value)
+        assertEquals("Status mismatch", mismatchBlock.rows.single().detail)
     }
 
     private fun sampleTeeReport(verdict: TeeVerdict): TeeReport = TeeReport(

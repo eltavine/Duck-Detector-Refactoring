@@ -38,18 +38,13 @@ internal class AppIntegrityWiring(
 }
 
 @Composable
-internal fun rememberAppIntegrityWiring(initialScan: ScanEpoch): AppIntegrityWiring {
-    val wiring = remember {
+internal fun rememberAppIntegrityWiring(initialScan: ScanEpoch): AppIntegrityWiring =
+    remember(initialScan) {
         AppIntegrityWiring(
             audit = CardIntegrityAudit(),
             sealPort = NativeVerdictSealPort(),
-        )
+        ).also { it.sealPort.beginEpoch(initialScan.id) }
     }
-    remember(initialScan, wiring.sealPort) {
-        wiring.sealPort.beginEpoch(initialScan.id)
-    }
-    return wiring
-}
 
 @Composable
 internal fun AppIntegritySealStrip(

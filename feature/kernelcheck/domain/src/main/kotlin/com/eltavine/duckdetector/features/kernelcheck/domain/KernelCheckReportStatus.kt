@@ -37,3 +37,17 @@ fun KernelCheckReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
+
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun KernelCheckReport.toPackedDomainVerdict(): Int = when (stage) {
+    KernelCheckStage.LOADING -> 1
+    KernelCheckStage.FAILED -> 2
+    KernelCheckStage.READY -> when {
+        hasHardIndicators -> 5
+        hasReviewInfoIndicators -> 4
+        hasInformationalCveState -> 1
+        cvePatchState == KernelCheckCvePatchState.INCONCLUSIVE -> 1
+        !nativeAvailable -> 1
+        else -> 3
+    }
+}

@@ -95,6 +95,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             collect = {
                 sealPort.beginEpoch(epoch.id)
                 val report = withContext(epoch) { scanner.scan() }
+                val domainPacked = detector.packedDomainVerdict(report)
                 val model = detector.describe(report)
                 val exported = detector.export(model)
                 val claim = VerdictConsistencyVerifier.sealAndBuildClaim(
@@ -103,6 +104,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
                     status = model.status,
                     exportedReport = exported,
                     sealPort = sealPort,
+                    expectedPackedVerdict = domainPacked,
                 )
                 val auditOutcome = auditCard.inspect(listOf(model.javaClass, CardDetectorViewModel::class.java))
                 CardDetectorState(ready = true, cardModel = model, claim = claim, audit = auditOutcome)
@@ -116,17 +118,18 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         val exported = detector.export(snapshot.cardModel)
         val claim = snapshot.claim
         val mismatchBlock = if (claim != null) {
+            val statusMismatch =
+                !VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent() ||
+                    PackedVerdict.fromStatus(snapshot.cardModel.status) != claim.packedVerdict
             val exportOutcome = VerdictConsistencyVerifier.verifyExport(
                 claim = claim,
                 exportedReport = exported,
                 sealPort = sealPort,
                 excludeBlock = null,
             )
-            val statusMismatch =
-                PackedVerdict.fromStatus(snapshot.cardModel.status) != claim.packedVerdict
             val effectiveMismatch = when {
-                exportOutcome.isMismatch() -> exportOutcome
                 statusMismatch -> IntegrityCheckOutcome.MISMATCH_STATUS
+                exportOutcome.isMismatch() -> exportOutcome
                 else -> null
             }
             effectiveMismatch?.let(::integrityMismatchBlock)

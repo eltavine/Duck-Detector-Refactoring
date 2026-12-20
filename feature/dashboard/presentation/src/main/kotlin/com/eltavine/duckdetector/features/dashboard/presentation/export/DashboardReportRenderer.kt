@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.report.ReportFact
 import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
 import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
+import com.eltavine.duckdetector.core.scan.integrity.VerdictConsistencyVerifier
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
@@ -56,14 +57,22 @@ data class DashboardExport(
  */
 object DashboardReportRenderer {
 
-    fun render(export: DashboardExport): String = buildString {
+    fun render(export: DashboardExport): String = render(
+        export = export,
+        statusConstructorConsistent = VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent(),
+    )
+
+    internal fun render(
+        export: DashboardExport,
+        statusConstructorConsistent: Boolean,
+    ): String = buildString {
         appendBanner(export)
         appendExecutiveSummary(export.overview)
         val hasOverviewSplitBrain = export.overview.verdict == OverviewVerdict.OK &&
             export.detectors.any { report ->
                 report.severity == DetectionSeverity.DANGER || report.severity == DetectionSeverity.WARNING
             }
-        appendIntegrityVerification(export.integrity, hasOverviewSplitBrain)
+        appendIntegrityVerification(export.integrity, hasOverviewSplitBrain, !statusConstructorConsistent)
         appendTopFindings(export.topFindings)
         export.detectors.forEach { appendDetectorReport(it) }
         appendLine()
@@ -74,8 +83,9 @@ object DashboardReportRenderer {
     private fun StringBuilder.appendIntegrityVerification(
         integrity: ConsistencyReport?,
         hasOverviewSplitBrain: Boolean,
+        statusConstructorTampered: Boolean,
     ) {
-        if (!hasOverviewSplitBrain && integrity?.hasTamperEvidence != true) return
+        if (!hasOverviewSplitBrain && !statusConstructorTampered && integrity?.hasTamperEvidence != true) return
         appendLine("--------------------------------------------------------------------------------")
         appendLine("  [INTEGRITY VERIFICATION]")
         appendLine("--------------------------------------------------------------------------------")
@@ -97,6 +107,9 @@ object DashboardReportRenderer {
             if (integrity.unavailableCount > 0) {
                 appendLine("  Unavailable      : ${integrity.unavailableCount}")
             }
+        }
+        if (statusConstructorTampered) {
+            appendLine("  Status Contract  : Inconsistent state observed (DetectorStatus constructor mismatch)")
         }
         if (hasOverviewSplitBrain) {
             appendLine("  Overview Check   : Inconsistent state observed (overview OK with non-clean detector report)")

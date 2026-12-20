@@ -135,6 +135,7 @@ internal class CardIntegrityAudit(
             if (flags and Art.FLAG_DECLARING_CLASS_MISMATCH != 0) add("declaring class mismatch")
             if (flags and Art.FLAG_CALIBRATION_TAMPERED != 0) add("anchor calibration anomaly")
             if (flags and Art.FLAG_WRITABLE_EXEC_MAPPING != 0) add("writable executable target")
+            if (flags and Art.FLAG_JIT_COMPILER_CONTRADICTION != 0) add("JIT compiler flag contradiction")
         }
         val coverage = when {
             flags and Art.FLAG_UNAVAILABLE != 0 -> "Unavailable"

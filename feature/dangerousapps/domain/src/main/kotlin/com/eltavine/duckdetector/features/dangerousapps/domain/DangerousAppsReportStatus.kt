@@ -51,3 +51,26 @@ fun DangerousAppsReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
+
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun DangerousAppsReport.toPackedDomainVerdict(): Int = when (stage) {
+    DangerousAppsStage.LOADING -> 1
+    DangerousAppsStage.FAILED -> 2
+    DangerousAppsStage.READY -> when {
+        hiddenCount > 0 -> 5
+        behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } -> 4
+        behaviorChecks.any { it.state == HmaCheckState.TIMING_ANOMALY } -> 4
+        behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> 4
+        detectedCount > 0 -> 4
+        thanoxIpc.state == ThanoxIpcState.MATCHED -> 4
+        suspiciousSharedStorageDenied -> 4
+        suspiciousLowPmInventory -> 4
+        packageVisibility == DangerousPackageVisibility.RESTRICTED -> 2
+        packageVisibility == DangerousPackageVisibility.UNKNOWN -> 1
+        behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> 1
+        !thanoxIpc.complete -> 1
+        packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> 1
+        packageChangeHistory.matchedTargets.isNotEmpty() -> 1
+        else -> 3
+    }
+}

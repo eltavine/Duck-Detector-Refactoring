@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -26,19 +27,25 @@
 namespace duckdetector::common {
     namespace {
 
-        struct Rgba {
+        struct Rgb {
             std::uint8_t r;
             std::uint8_t g;
             std::uint8_t b;
-            std::uint8_t a;
+        };
+
+        struct PillPalette {
+            Rgb bg;
+            Rgb border;
+            Rgb dot;
+            Rgb text;
         };
 
         struct Glyph5x7 {
             char ch;
-            std::array<std::uint8_t, 7U> rows;  // lower 5 bits per row, MSB = left pixel
+            std::array<std::uint8_t, 7U> rows;
         };
 
-        constexpr std::array<Glyph5x7, 36U> kFont = {{
+        constexpr std::array<Glyph5x7, 25U> kFont = {{
                 {' ', {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},
                 {'0', {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}},
                 {'1', {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E}},
@@ -56,72 +63,54 @@ namespace duckdetector::common {
                 {'D', {0x1C, 0x12, 0x11, 0x11, 0x11, 0x12, 0x1C}},
                 {'E', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F}},
                 {'F', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10}},
-                {'G', {0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0F}},
                 {'H', {0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}},
                 {'I', {0x0E, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E}},
-                {'K', {0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11}},
-                {'L', {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F}},
                 {'M', {0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11}},
-                {'N', {0x11, 0x11, 0x19, 0x15, 0x13, 0x11, 0x11}},
-                {'O', {0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}},
-                {'R', {0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11}},
                 {'S', {0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E}},
                 {'T', {0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04}},
-                {'U', {0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}},
-                {'V', {0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04}},
-                {'W', {0x11, 0x11, 0x11, 0x15, 0x15, 0x1B, 0x11}},
-                {'X', {0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11}},
-                {'+', {0x00, 0x04, 0x04, 0x1F, 0x04, 0x04, 0x00}},
                 {'-', {0x00, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00}},
-                {':', {0x00, 0x04, 0x04, 0x00, 0x04, 0x04, 0x00}},
                 {'!', {0x04, 0x04, 0x04, 0x04, 0x04, 0x00, 0x04}},
+                {'?', {0x0E, 0x11, 0x02, 0x04, 0x04, 0x00, 0x04}},
         }};
 
         const std::array<std::uint8_t, 7U> &glyph_for(const char ch) {
             for (const auto &entry: kFont) {
-                if (entry.ch == ch) {
-                    return entry.rows;
-                }
+                if (entry.ch == ch) return entry.rows;
             }
             return kFont[0].rows;
         }
 
-        void put_pixel(
-                std::vector<std::uint8_t> &buf,
-                const std::int32_t width,
-                const std::int32_t height,
-                const std::int32_t x,
-                const std::int32_t y,
-                const Rgba color
-        ) {
-            if (x < 0 || y < 0 || x >= width || y >= height) {
-                return;
-            }
-            const auto offset = (static_cast<std::size_t>(y) * static_cast<std::size_t>(width) +
-                                 static_cast<std::size_t>(x)) * 4U;
-            buf[offset + 0U] = color.r;
-            buf[offset + 1U] = color.g;
-            buf[offset + 2U] = color.b;
-            buf[offset + 3U] = color.a;
+        std::uint8_t to_byte(const float v) {
+            return static_cast<std::uint8_t>(std::clamp(v + 0.5f, 0.0f, 255.0f));
         }
 
-        void fill_rect(
-                std::vector<std::uint8_t> &buf,
-                const std::int32_t width,
-                const std::int32_t height,
-                const std::int32_t x0,
-                const std::int32_t y0,
-                const std::int32_t rect_w,
-                const std::int32_t rect_h,
-                const Rgba color
-        ) {
-            const std::int32_t x_end = std::min(width, x0 + rect_w);
-            const std::int32_t y_end = std::min(height, y0 + rect_h);
-            for (std::int32_t y = std::max(0, y0); y < y_end; ++y) {
-                for (std::int32_t x = std::max(0, x0); x < x_end; ++x) {
-                    put_pixel(buf, width, height, x, y, color);
-                }
+        Rgb lerp_rgb(const Rgb a, const Rgb b, const float t) {
+            return {
+                    to_byte(a.r + (b.r - a.r) * t),
+                    to_byte(a.g + (b.g - a.g) * t),
+                    to_byte(a.b + (b.b - a.b) * t),
+            };
+        }
+
+        PillPalette palette_for(const std::int32_t base_state, const bool dark) {
+            if (base_state == kSealStateMismatch) {
+                return dark
+                        ? PillPalette{{59, 21, 25}, {239, 68, 68}, {239, 68, 68}, {252, 165, 165}}
+                        : PillPalette{{254, 226, 226}, {239, 68, 68}, {239, 68, 68}, {153, 27, 27}};
             }
+            if (base_state == kSealStateWarning) {
+                return dark
+                        ? PillPalette{{51, 38, 15}, {120, 82, 20}, {245, 158, 11}, {253, 230, 138}}
+                        : PillPalette{{254, 243, 199}, {245, 158, 11}, {245, 158, 11}, {146, 64, 14}};
+            }
+            if (base_state == kSealStateUnavailable) {
+                return dark
+                        ? PillPalette{{30, 32, 37}, {50, 54, 62}, {107, 114, 128}, {139, 145, 156}}
+                        : PillPalette{{241, 243, 245}, {216, 220, 226}, {156, 163, 175}, {107, 114, 128}};
+            }
+            return dark
+                    ? PillPalette{{30, 32, 37}, {50, 54, 62}, {52, 168, 83}, {196, 199, 206}}
+                    : PillPalette{{241, 243, 245}, {216, 220, 226}, {52, 168, 83}, {68, 71, 78}};
         }
 
         std::string hex_upper_32(const std::uint32_t value) {
@@ -133,6 +122,54 @@ namespace duckdetector::common {
             return out;
         }
 
+        void blend_pixel(
+                std::vector<std::uint8_t> &buf,
+                const std::int32_t width,
+                const std::int32_t height,
+                const std::int32_t x,
+                const std::int32_t y,
+                const Rgb color,
+                const float alpha
+        ) {
+            if (x < 0 || y < 0 || x >= width || y >= height || alpha <= 0.0f) return;
+            const auto off = (static_cast<std::size_t>(y) * static_cast<std::size_t>(width) +
+                              static_cast<std::size_t>(x)) * 4U;
+            const float dst_a = static_cast<float>(buf[off + 3U]) / 255.0f;
+            if (dst_a <= 0.0f) return;
+            const float cov = std::clamp(alpha, 0.0f, 1.0f);
+            // Premultiplied RGBA8888 source-over onto opaque pill interior.
+            const float inv = 1.0f - cov;
+            const float src_r = static_cast<float>(color.r) * cov * dst_a;
+            const float src_g = static_cast<float>(color.g) * cov * dst_a;
+            const float src_b = static_cast<float>(color.b) * cov * dst_a;
+            buf[off + 0U] = to_byte(src_r + static_cast<float>(buf[off + 0U]) * inv);
+            buf[off + 1U] = to_byte(src_g + static_cast<float>(buf[off + 1U]) * inv);
+            buf[off + 2U] = to_byte(src_b + static_cast<float>(buf[off + 2U]) * inv);
+        }
+
+        void draw_aa_circle(
+                std::vector<std::uint8_t> &buf,
+                const std::int32_t width,
+                const std::int32_t height,
+                const float cx,
+                const float cy,
+                const float radius,
+                const Rgb color
+        ) {
+            const auto x0 = std::max<std::int32_t>(0, static_cast<std::int32_t>(std::floor(cx - radius - 1.0f)));
+            const auto x1 = std::min<std::int32_t>(width - 1, static_cast<std::int32_t>(std::ceil(cx + radius + 1.0f)));
+            const auto y0 = std::max<std::int32_t>(0, static_cast<std::int32_t>(std::floor(cy - radius - 1.0f)));
+            const auto y1 = std::min<std::int32_t>(height - 1, static_cast<std::int32_t>(std::ceil(cy + radius + 1.0f)));
+            for (std::int32_t y = y0; y <= y1; ++y) {
+                for (std::int32_t x = x0; x <= x1; ++x) {
+                    const float dx = (static_cast<float>(x) + 0.5f) - cx;
+                    const float dy = (static_cast<float>(y) + 0.5f) - cy;
+                    const float cov = std::clamp(radius - std::sqrt(dx * dx + dy * dy) + 0.5f, 0.0f, 1.0f);
+                    blend_pixel(buf, width, height, x, y, color, cov);
+                }
+            }
+        }
+
         void draw_text(
                 std::vector<std::uint8_t> &buf,
                 const std::int32_t width,
@@ -140,8 +177,9 @@ namespace duckdetector::common {
                 const std::int32_t start_x,
                 const std::int32_t start_y,
                 const std::int32_t scale,
+                const std::int32_t spacing,
                 const std::string &text,
-                const Rgba color
+                const Rgb color
         ) {
             std::int32_t cursor_x = start_x;
             for (const char ch: text) {
@@ -149,18 +187,19 @@ namespace duckdetector::common {
                 for (std::int32_t ry = 0; ry < 7; ++ry) {
                     const std::uint8_t bits = rows[static_cast<std::size_t>(ry)];
                     for (std::int32_t rx = 0; rx < 5; ++rx) {
-                        if ((bits & (1U << (4 - rx))) != 0U) {
-                            fill_rect(buf, width, height,
-                                      cursor_x + rx * scale,
-                                      start_y + ry * scale,
-                                      scale, scale, color);
+                        if ((bits & (1U << (4 - rx))) == 0U) continue;
+                        for (std::int32_t sy = 0; sy < scale; ++sy) {
+                            for (std::int32_t sx = 0; sx < scale; ++sx) {
+                                blend_pixel(buf, width, height,
+                                            cursor_x + rx * scale + sx,
+                                            start_y + ry * scale + sy,
+                                            color, 1.0f);
+                            }
                         }
                     }
                 }
-                cursor_x += 6 * scale;
-                if (cursor_x >= width) {
-                    break;
-                }
+                cursor_x += (5 * scale) + spacing;
+                if (cursor_x >= width) break;
             }
         }
 
@@ -178,75 +217,80 @@ namespace duckdetector::common {
             return {};
         }
 
-        const bool is_mismatch = state_code == kSealStateMismatch || mismatch_count > 0;
-        const bool is_unavailable = !is_mismatch && state_code == kSealStateUnavailable;
-        const bool is_warning = !is_mismatch && !is_unavailable && state_code == kSealStateWarning;
+        const bool dark_theme = (state_code & kSealThemeDarkBit) != 0;
+        const std::int32_t raw_state = state_code & kSealStateMask;
+        const std::int32_t effective_state =
+                (raw_state == kSealStateMismatch || mismatch_count > 0)
+                        ? kSealStateMismatch
+                        : (raw_state == kSealStateWarning || raw_state == kSealStateUnavailable)
+                                ? raw_state
+                                : kSealStateOk;
 
-        Rgba bg{20, 34, 29, 255};
-        Rgba accent{46, 184, 114, 255};
-        Rgba fg{232, 245, 239, 255};
-        Rgba micro_dim{34, 62, 52, 255};
-        if (is_mismatch) {
-            bg = {56, 18, 22, 255};
-            accent = {224, 62, 74, 255};
-            fg = {255, 236, 238, 255};
-            micro_dim = {96, 30, 36, 255};
-        } else if (is_warning) {
-            bg = {44, 33, 14, 255};
-            accent = {234, 168, 48, 255};
-            fg = {255, 244, 220, 255};
-            micro_dim = {78, 58, 22, 255};
-        } else if (is_unavailable) {
-            bg = {32, 36, 42, 255};
-            accent = {126, 138, 152, 255};
-            fg = {216, 224, 232, 255};
-            micro_dim = {58, 66, 76, 255};
-        }
-
+        const PillPalette palette = palette_for(effective_state, dark_theme);
         std::vector<std::uint8_t> buf(
-                static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4U);
-        fill_rect(buf, width, height, 0, 0, width, height, bg);
+                static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4U, 0U);
 
-        // Left status band + top/bottom hairline border.
-        const std::int32_t band_w = std::clamp(width / 32, 4, 10);
-        fill_rect(buf, width, height, 0, 0, band_w, height, accent);
-        fill_rect(buf, width, height, 0, 0, width, 1, accent);
-        fill_rect(buf, width, height, 0, height - 1, width, 1, accent);
+        // True anti-aliased rounded pill mask (radius = height / 2) with 1px hairline border.
+        const float half_h = static_cast<float>(height) * 0.5f;
+        const float x_left = half_h;
+        const float x_right = std::max(x_left, static_cast<float>(width) - half_h);
+        const float outer_r = half_h - 0.5f;
+        const float inner_r = std::max(0.0f, outer_r - 1.0f);
 
-        const std::int32_t bounded_mismatch = std::clamp(mismatch_count, 0, 999);
-        std::string label = "SEAL " + hex_upper_32(short_tag);
-        if (is_mismatch) {
-            label += " ERR:" + std::to_string(bounded_mismatch);
-        } else if (is_warning) {
-            label += " WARN";
-        } else if (is_unavailable) {
-            label += " UNAV";
-        } else {
-            label += " OK";
-        }
-
-        const std::int32_t scale = std::clamp((height - 6) / 7, 1, 4);
-        const std::int32_t text_y = std::max(1, (height - (7 * scale)) / 2);
-        const std::int32_t text_x = band_w + std::max(4, scale * 3);
-        draw_text(buf, width, height, text_x, text_y, scale, label, fg);
-
-        // Deterministic 8x4 visual tag matrix anchored on the right edge.
-        const std::int32_t cell = std::clamp((height - 6) / 4, 2, 8);
-        const std::int32_t grid_w = 8 * cell;
-        const std::int32_t grid_h = 4 * cell;
-        if (width > text_x + grid_w + 16) {
-            const std::int32_t gx = width - grid_w - 4;
-            const std::int32_t gy = std::max(2, (height - grid_h) / 2);
-            for (std::int32_t r = 0; r < 4; ++r) {
-                for (std::int32_t c = 0; c < 8; ++c) {
-                    const unsigned bit_index = static_cast<unsigned>((r * 8) + c);
-                    const bool on = ((short_tag >> bit_index) & 1U) != 0U;
-                    fill_rect(buf, width, height, gx + c * cell, gy + r * cell,
-                              cell - 1, cell - 1, on ? accent : micro_dim);
-                }
+        for (std::int32_t y = 0; y < height; ++y) {
+            const float dy = (static_cast<float>(y) + 0.5f) - half_h;
+            for (std::int32_t x = 0; x < width; ++x) {
+                const float px = static_cast<float>(x) + 0.5f;
+                const float dx = px < x_left ? (x_left - px) : (px > x_right ? (px - x_right) : 0.0f);
+                const float dist = std::sqrt(dx * dx + dy * dy);
+                const float cov_outer = std::clamp(outer_r - dist + 0.5f, 0.0f, 1.0f);
+                if (cov_outer <= 0.0f) continue;
+                const float cov_fill = std::clamp(inner_r - dist + 0.5f, 0.0f, 1.0f);
+                const Rgb c = lerp_rgb(palette.border, palette.bg, cov_fill);
+                const auto off = (static_cast<std::size_t>(y) * static_cast<std::size_t>(width) +
+                                  static_cast<std::size_t>(x)) * 4U;
+                buf[off + 0U] = to_byte(static_cast<float>(c.r) * cov_outer);
+                buf[off + 1U] = to_byte(static_cast<float>(c.g) * cov_outer);
+                buf[off + 2U] = to_byte(static_cast<float>(c.b) * cov_outer);
+                buf[off + 3U] = to_byte(255.0f * cov_outer);
             }
         }
 
+        const std::string tag = hex_upper_32(short_tag);
+        std::int32_t scale = std::clamp((height - 10) / 7, 1, 3);
+        const float dot_r = std::clamp(static_cast<float>(height) * 0.13f, 2.5f, 7.0f);
+        const std::int32_t dot_d = static_cast<std::int32_t>(std::ceil(dot_r * 2.0f));
+        const std::int32_t gap = std::max<std::int32_t>(6, scale * 4);
+        const std::int32_t h_pad = std::max<std::int32_t>(8, height / 3);
+
+        const auto label_width = [&](const std::string &s, const std::int32_t sc) {
+            const std::int32_t sp = std::max<std::int32_t>(1, sc);
+            return s.empty() ? 0 : static_cast<std::int32_t>(s.size()) * ((5 * sc) + sp) - sp;
+        };
+
+        std::string label;
+        if (effective_state == kSealStateUnavailable) {
+            label = "--------";
+        } else if (effective_state == kSealStateMismatch) {
+            const std::string wide = "MISMATCH " + tag;
+            label = (dot_d + gap + label_width(wide, scale) + 2 * h_pad <= width) ? wide : (tag + " !");
+        } else if (effective_state == kSealStateWarning) {
+            label = tag + " !";
+        } else {
+            label = tag;
+        }
+
+        while (scale > 1 && (dot_d + gap + label_width(label, scale) + 2 * h_pad > width)) {
+            --scale;
+        }
+        const std::int32_t spacing = std::max<std::int32_t>(1, scale);
+        const std::int32_t total_w = dot_d + gap + label_width(label, scale);
+        const std::int32_t start_x = std::max<std::int32_t>(h_pad / 2, (width - total_w) / 2);
+
+        draw_aa_circle(buf, width, height,
+                       static_cast<float>(start_x) + dot_r, half_h, dot_r, palette.dot);
+        const std::int32_t text_y = std::max<std::int32_t>(1, (height - (7 * scale)) / 2);
+        draw_text(buf, width, height, start_x + dot_d + gap, text_y, scale, spacing, label, palette.text);
         return buf;
     }
 

@@ -363,6 +363,21 @@ namespace {
         assert((tampered_layout.calibration_observations & kIntegrityFlagDeclaringClassMismatch) != 0U);
         assert(finalize_audit_flags(kIntegrityFlagCalibrationTampered, 2) ==
                (kIntegrityFlagCalibrationTampered | kIntegrityFlagWeakSignalCombo));
+
+        // LSPlant-style JIT trampoline contradiction: kAccCompileDontBother + JIT cache entry.
+        FakeArtMethod jit_contradiction = norm_a;
+        jit_contradiction.access_flags |= kAccCompileDontBother;
+        jit_contradiction.entry_point = kJitMemfd;
+        assert((verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&jit_contradiction),
+                norm_a.declaring_class, true, classifier).observations &
+                kIntegrityFlagJitCompilerContradiction) != 0U);
+        // Excluded when upper runtime aliases (kAccIntrinsic / precompiled) are set.
+        FakeArtMethod aliased_jit = jit_contradiction;
+        aliased_jit.access_flags |= kAccIntrinsic;
+        assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&aliased_jit),
+                norm_a.declaring_class, true, classifier).observations == kIntegrityFlagNone);
+        assert(finalize_audit_flags(kIntegrityFlagJitCompilerContradiction, 2) ==
+               (kIntegrityFlagJitCompilerContradiction | kIntegrityFlagWeakSignalCombo));
     }
 
 }  // namespace
