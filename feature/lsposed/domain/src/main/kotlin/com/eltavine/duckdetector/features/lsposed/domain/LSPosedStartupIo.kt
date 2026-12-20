@@ -32,23 +32,28 @@ data class LSPosedStartupIo(
     val pairs: List<StartupIoPair> = emptyList(),
     val error: String? = null,
     val supported: Boolean = true,
+    val reference: StartupIoReference? = null,
 ) {
-    // Empirical API 35 ranges. Avoid extrapolating from outliers or a single cold pair.
-    val state: StartupIoState
-        get() = when {
-            !supported -> StartupIoState.UNSUPPORTED
-            error != null || pairs.size != PAIR_COUNT -> StartupIoState.UNAVAILABLE
-            pairs.any { it.ordinary.syscr <= 0 || it.isolated.syscr <= 0 ||
-                it.ordinary.syscw <= 0 || it.isolated.syscw <= 0 } -> StartupIoState.UNAVAILABLE
-            pairs.all { it.writeDelta in 11L..18L } -> StartupIoState.REVIEW
-            pairs.all { it.writeDelta in 2L..8L } -> StartupIoState.NO_MATCH
-            else -> StartupIoState.INCONCLUSIVE
-        }
+    private val complete = error == null && pairs.size == PAIR_COUNT &&
+        pairs.all { it.ordinary.valid() && it.isolated.valid() }
+
+    // Three fresh pairs give a median unaffected by one extreme reading.
+    val medianWriteDelta: Long? = if (supported && complete) pairs.map { it.writeDelta }.sorted()[PAIR_COUNT / 2] else null
+    val comparison: StartupIoComparison? = if (supported && complete) reference?.compare(pairs) else null
+
+    val state: StartupIoState = when {
+        !supported -> StartupIoState.UNSUPPORTED
+        !complete -> StartupIoState.UNAVAILABLE
+        reference == null -> StartupIoState.INCONCLUSIVE
+        else -> comparison?.state ?: StartupIoState.UNAVAILABLE
+    }
 
     val coverageLimited: Boolean
         get() = state == StartupIoState.UNAVAILABLE || state == StartupIoState.INCONCLUSIVE
 
     companion object {
-        const val PAIR_COUNT = 2
+        const val PAIR_COUNT = 3
     }
 }
+
+private fun StartupIoCounters.valid() = syscr > 0 && syscw > 0

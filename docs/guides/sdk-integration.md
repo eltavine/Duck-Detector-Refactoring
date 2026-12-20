@@ -7,10 +7,11 @@ LSPosed's existing Zygote permissions method checks readproc in the shared Isola
 
 The optional [LSPosed cold-start comparison](../../feature/lsposed/EVIDENCE.md#cold-start-io-comparison)
 adds two non-exported services. Reserve `:duck_startup_normal` and `:duck_startup_isolated` for these
-short-lived processes. They terminate after unbinding. On Android 15 ARM64 with kernel 6.6 and
-the default Application, a non-dumpable helper enables dumpability only while opening its own
-`/proc/self/io` and restores it before reading. Host processes need no profiling flag or new permission.
-Hosts with a custom Application skip the comparison.
+short-lived processes. They terminate after unbinding. The three-pair scan uses the default Application on
+Android 15 ARM64 with kernel 6.6. Each helper temporarily enables dumpability if needed to open its
+own `/proc/self/io` and restores it before reading. The host needs no profiling flag or new permission.
+Only the matching non-debuggable Google APIs r9 build has a calibrated reference. Other eligible
+builds retain the raw counters with an inconclusive result. Custom Application hosts skip collection.
 
 ## Build the AAR
 

@@ -79,8 +79,8 @@ internal fun buildSummary(report: LSPosedReport): String {
                 "The plain isolated helper is missing readproc (GID 3009). Review the Zygote permissions details and any other findings. This group difference does not establish LSPosed injection or ptrace."
 
             report.hasStartupIoWarning() ->
-                "The ordinary process made more write calls than the isolated process in both cold starts. " +
-                    "This pattern also occurs with other startup work and cannot identify LSPosed on its own."
+                "All three ordinary write counts exceeded the range estimated from live isolated starts and LSPosed-disabled controls. " +
+                    "This statistical comparison does not identify LSPosed on its own."
 
             report.hasWarningSignals ->
                 "Early Heap bytes, package and module metadata, Logcat traces, SELinux policy changes, and runtime anomalies require review. Runtime Heap is diagnostic-only and never raises the LSPosed verdict. A WARNING is not proof that this process is hooked."

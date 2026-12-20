@@ -21,6 +21,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -45,12 +46,15 @@ class StartupIoProbe(private val context: Context) {
     suspend fun collect(): LSPosedStartupIo = withContext(Dispatchers.IO) {
         val pairs = mutableListOf<StartupIoPair>()
         try {
-            // A custom Application can do arbitrary work in just one of the processes.
+            val kernel = Os.uname().release
             if (Build.VERSION.SDK_INT != 35 || !Process.is64Bit() ||
                 Build.SUPPORTED_64_BIT_ABIS.firstOrNull() != "arm64-v8a" ||
-                !Os.uname().release.startsWith("6.6.") || context.applicationInfo.className != null
+                !kernel.startsWith("6.6.") || context.applicationInfo.className != null
             ) return@withContext LSPosedStartupIo(supported = false)
-            withTimeoutOrNull(6_000L) {
+            val reference = startupIoReference(
+                Build.FINGERPRINT, kernel, context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
+            )
+            withTimeoutOrNull(15_000L) {
                 repeat(LSPosedStartupIo.PAIR_COUNT) {
                     pairs += coroutineScope {
                         val ordinary = async { sample(false) }
@@ -58,12 +62,12 @@ class StartupIoProbe(private val context: Context) {
                         StartupIoPair(ordinary.await(), isolated.await())
                     }
                 }
-                LSPosedStartupIo(pairs)
-            } ?: LSPosedStartupIo(pairs, "Startup I/O services timed out")
+                LSPosedStartupIo(pairs.toList(), reference = reference)
+            } ?: LSPosedStartupIo(pairs.toList(), "Startup I/O services timed out")
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            LSPosedStartupIo(pairs, error.message ?: "Startup I/O collection failed")
+            LSPosedStartupIo(pairs.toList(), error.message ?: "Startup I/O collection failed")
         }
     }
 

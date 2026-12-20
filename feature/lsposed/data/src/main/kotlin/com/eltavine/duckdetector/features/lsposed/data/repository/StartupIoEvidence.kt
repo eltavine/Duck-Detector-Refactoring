@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStartupIo
 import com.eltavine.duckdetector.features.lsposed.domain.StartupIoState
+import java.util.Locale
 
 private fun LSPosedStartupIo.details() = buildString {
     if (!supported) {
@@ -38,8 +39,24 @@ private fun LSPosedStartupIo.details() = buildString {
         appendLine("syscr  ${pair.ordinary.syscr} − ${pair.isolated.syscr} = ${pair.readDelta}")
         appendLine("syscw  ${pair.ordinary.syscw} − ${pair.isolated.syscw} = ${pair.writeDelta}")
     }
-    append("Both write deltas must fall in the 11–18 range for review. " +
-        "Other startup work can produce similar counts. Reads are diagnostic only.")
+    medianWriteDelta?.let { appendLine("Median paired Δsyscw $it") }
+    val normal = reference
+    val result = comparison
+    when {
+        state == StartupIoState.UNAVAILABLE -> append("Incomplete or invalid data. No rank score.")
+        normal == null || result == null -> append("No matching LSPosed-disabled calibration. No rank score.")
+        else -> {
+            appendLine("${normal.name} · ${normal.size} measured role differences")
+            appendLine("Projected ordinary syscw · Q1 ${result.firstQuartile}, median ${result.median}, " +
+                "Q3 ${result.thirdQuartile}, upper fence ${result.upperFence}")
+            appendLine("Projected maximum ${result.projectedMaximum} · review above ${result.reviewBoundary}")
+            appendLine("Higher ${result.wins}/${result.comparisons}, ties ${result.ties}, " +
+                "rank score ${String.format(Locale.ROOT, "%.3f", result.superiority)}")
+            append("Each ordinary count must exceed all projections and Q3 + 1.5 × IQR. " +
+                "Projections reuse this scan’s isolated counts. The score describes rank separation. " +
+                "Reads are diagnostic only.")
+        }
+    }
 }
 
 internal fun LSPosedStartupIo.signal(): LSPosedSignal? = if (state != StartupIoState.REVIEW) null else LSPosedSignal(
@@ -56,7 +73,8 @@ internal fun LSPosedStartupIo.method(): LSPosedMethodResult {
     val (summary, outcome) = when (state) {
         StartupIoState.UNSUPPORTED -> "Unsupported" to LSPosedMethodOutcome.SUPPORT
         StartupIoState.UNAVAILABLE -> "Unavailable" to LSPosedMethodOutcome.SUPPORT
-        StartupIoState.INCONCLUSIVE -> "Inconclusive" to LSPosedMethodOutcome.SUPPORT
+        StartupIoState.INCONCLUSIVE ->
+            (if (reference == null) "No matched reference" else "Inconclusive") to LSPosedMethodOutcome.SUPPORT
         StartupIoState.NO_MATCH -> "No match" to LSPosedMethodOutcome.INFO
         StartupIoState.REVIEW -> "Repeated write gap" to LSPosedMethodOutcome.WARNING
     }
