@@ -54,4 +54,6 @@ limitations under the License.
     <string name="dashboard_finding_overview_title">Overview</string>
     <string name="dashboard_finding_overview_headline">No urgent findings in ready modules</string>
     <string name="dashboard_finding_overview_detail">Open detector cards below to review detailed local evidence and secondary checks.</string>
+    <string name="dashboard_detectors_section_title">Detection items</string>
+    <string name="dashboard_detectors_count">%1$d items</string>
 </resources>

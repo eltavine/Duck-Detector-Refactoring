@@ -17,7 +17,9 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
@@ -32,7 +34,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -104,6 +109,41 @@ public fun StatusBadge(
                 supportingText = appearance.metaLabel,
             )
         },
+        fluent = {
+            val shape = RoundedCornerShape(4.dp)
+            Column(
+                modifier = modifier
+                    .widthIn(max = 220.dp)
+                    .background(color = appearance.tintWash, shape = shape)
+                    .border(BorderStroke(0.6.dp, appearance.iconTint.copy(alpha = 0.30f)), shape)
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    AdaptiveIcon(
+                        imageVector = appearance.icon,
+                        contentDescription = null,
+                        tint = appearance.iconTint,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    WrapSafeText(
+                        text = appearance.label,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                appearance.metaLabel?.let { metaLabel ->
+                    WrapSafeText(
+                        text = metaLabel,
+                        style = DuckTypography.PanelCaption,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
         material = {
             val containerColor = appearance.tintWash
             val contentColor = appearance.iconTint
@@ -160,6 +200,35 @@ public fun CompactStatusBadge(
                 color = appearance.iconTint,
             )
         },
+        fluent = {
+            val shape = RoundedCornerShape(3.dp)
+            val contentColor = appearance.iconTint
+            Row(
+                modifier = modifier
+                    .background(color = appearance.tintWash, shape = shape)
+                    .border(BorderStroke(0.6.dp, contentColor.copy(alpha = 0.32f)), shape)
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                AdaptiveIcon(
+                    imageVector = appearance.icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(13.dp),
+                )
+                WrapSafeText(
+                    text = appearance.label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+        },
         material = {
             val containerColor = appearance.tintWash
             val contentColor = appearance.iconTint
@@ -201,6 +270,27 @@ public fun AdaptiveSeverityTag(
                 modifier = modifier,
                 color = rememberStatusAppearance(status).iconTint,
             )
+        },
+        fluent = {
+            val appearance = rememberStatusAppearance(status)
+            val shape = RoundedCornerShape(3.dp)
+            Box(
+                modifier = modifier
+                    .background(appearance.tintWash, shape)
+                    .border(BorderStroke(0.6.dp, appearance.iconTint.copy(alpha = 0.32f)), shape)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = label,
+                    color = appearance.iconTint,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
         },
         material = {
             MaterialSeverityTag(

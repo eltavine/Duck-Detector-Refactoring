@@ -166,6 +166,21 @@ internal fun DetectorCardHeader(
                 accessory = { CompactStatusBadge(status) },
             )
         },
+        fluent = {
+            FluentDetectorCardHeader(
+                title = title,
+                status = status,
+                verdict = verdict,
+                leadingIcon = leadingIcon,
+                leadingBadgeIcon = leadingBadgeIcon,
+                leadingBadgeAppearance = leadingBadgeAppearance,
+                leadingBadgeContentDescription = leadingBadgeContentDescription,
+                isExpanded = isExpanded,
+                toggleDescription = toggleDescription,
+                headerInteraction = headerInteraction,
+                toggleExpanded = toggleExpanded,
+            )
+        },
         material = {
             // Collapsed: the native Card owns the entire hit area and indication, including its
             // padding and collapsed overview. Expanded: only the flush-to-edge header can collapse.

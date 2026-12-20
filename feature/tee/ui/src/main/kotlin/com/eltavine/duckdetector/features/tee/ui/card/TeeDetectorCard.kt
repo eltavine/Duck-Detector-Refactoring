@@ -61,6 +61,8 @@ import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFact
 import com.eltavine.duckdetector.features.tee.ui.TeeCertificatesDialog
 import com.eltavine.duckdetector.features.tee.ui.TeeDetailsDialog
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -181,21 +183,25 @@ private fun TeeCollapsedOverview(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            TeeFactPairCard(
-                primary = verdict,
-                secondary = score,
-                modifier = Modifier.weight(1f),
-            )
-            TeeFactPairCard(
-                primary = tier,
-                secondary = trust,
-                modifier = Modifier.weight(1f),
-            )
+        if (LocalUiMode.current == UiMode.Fluent) {
+            FluentTeeSummaryGrid(verdict = verdict, tier = tier, score = score, trust = trust)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                TeeFactPairCard(
+                    primary = verdict,
+                    secondary = score,
+                    modifier = Modifier.weight(1f),
+                )
+                TeeFactPairCard(
+                    primary = tier,
+                    secondary = trust,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

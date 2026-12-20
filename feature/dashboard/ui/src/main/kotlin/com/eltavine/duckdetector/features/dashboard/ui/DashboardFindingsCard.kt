@@ -17,7 +17,13 @@
 
 package com.eltavine.duckdetector.features.dashboard.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -113,6 +119,48 @@ internal fun DashboardFindingsCard(
                                 DashboardFindingContent(finding = finding)
                             },
                         )
+                    }
+                }
+            }
+        },
+        fluent = {
+            if (findings.isNotEmpty()) {
+                DuckPanel {
+                    findings.forEachIndexed { index, finding ->
+                        val interactionSource = remember(finding) { MutableInteractionSource() }
+                        val pressed by interactionSource.collectIsPressedAsState()
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    if (pressed && finding.detectorId != null) {
+                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                )
+                                .then(
+                                    if (finding.detectorId != null) {
+                                        Modifier.clickable(
+                                            interactionSource = interactionSource,
+                                            indication = null,
+                                            onClick = { onFindingClick(finding) },
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                )
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            DashboardFindingContent(finding = finding)
+                        }
+                        if (index < findings.lastIndex) {
+                            DetectorHairline(
+                                modifier = Modifier.padding(end = 12.dp),
+                                startInset = 12.dp,
+                            )
+                        }
                     }
                 }
             }

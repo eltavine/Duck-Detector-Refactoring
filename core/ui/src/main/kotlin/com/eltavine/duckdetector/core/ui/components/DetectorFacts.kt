@@ -17,13 +17,16 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -90,6 +93,21 @@ public fun DetectorFactPair(
                 first = { GlassFact(primary) },
                 second = { GlassFact(secondary) },
             )
+        },
+        fluent = {
+            val shape = RoundedCornerShape(4.dp)
+            Column(
+                modifier = modifier
+                    .fillMaxHeight()
+                    .background(color = DuckTheme.palette.groupedInset, shape = shape)
+                    .border(BorderStroke(0.8.dp, DuckTheme.palette.separator), shape)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DetectorFactLine(fact = primary)
+                DetectorHairline()
+                DetectorFactLine(fact = secondary)
+            }
         },
         material = {
             Column(

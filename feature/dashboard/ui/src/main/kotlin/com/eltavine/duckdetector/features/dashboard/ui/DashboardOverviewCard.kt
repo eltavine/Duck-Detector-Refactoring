@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
@@ -60,6 +61,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
+import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
@@ -87,9 +89,10 @@ internal fun DashboardOverviewCard(
         DetectionSeverity.INFO -> StatusHeroTone.Neutral
     }
     val glass = LocalUiMode.current == UiMode.Glasmio
+    val fluent = LocalUiMode.current == UiMode.Fluent
     val title = dashboardOverviewHeadline(model)
     val summary = dashboardOverviewSummary(model)
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 3.dp else 12.dp)) {
         AdaptiveStatusHeroCard(
             title = if (glass) localizeDetectorCopy(title) else title,
             summary = if (glass) localizeDetectorCopy(summary) else summary,
@@ -125,8 +128,8 @@ internal fun DashboardOverviewCard(
             },
         )
         DuckPanel(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(if (fluent) 12.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (fluent) 8.dp else 12.dp),
         ) {
             OverviewTitle(model = model)
             DetectorHairline()
@@ -150,46 +153,53 @@ private fun ReportHeroMetadata(
 
 @Composable
 private fun ReportHeroAction(contentColor: Color) {
+    val isFluent = LocalUiMode.current == UiMode.Fluent
     val endDividerPadding = adaptiveValue(material = 16.dp, miuix = 108.dp)
     val endContentPadding = adaptiveValue(material = 16.dp, miuix = 106.dp)
+    val actionTint = if (isFluent) contentColor.copy(alpha = 0.78f) else contentColor
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = if (isFluent) 40.dp else 48.dp)
                 .drawBehind {
-                    val startX = 20.dp.toPx()
+                    val startX = (if (isFluent) 14.dp else 20.dp).toPx()
                     val endX = size.width - endDividerPadding.toPx()
                     drawLine(
-                        color = contentColor.copy(alpha = 0.16f),
+                        color = contentColor.copy(alpha = if (isFluent) 0.12f else 0.16f),
                         start = Offset(startX, 0f),
                         end = Offset(endX.coerceAtLeast(startX), 0f),
                         strokeWidth = 1f,
                     )
                 }
                 .padding(
-                    start = 16.dp,
+                    start = if (isFluent) 12.dp else 16.dp,
                     end = endContentPadding,
-                    top = 8.dp,
-                    bottom = 8.dp,
+                    top = if (isFluent) 6.dp else 8.dp,
+                    bottom = if (isFluent) 6.dp else 8.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (isFluent) 8.dp else 10.dp),
         ) {
-            DuckIcon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(19.dp), tint = contentColor)
+            DuckIcon(
+                Icons.Rounded.FileDownload,
+                contentDescription = null,
+                modifier = Modifier.size(if (isFluent) 16.dp else 19.dp),
+                tint = actionTint,
+            )
             WrapSafeText(
                 text = stringResource(R.string.dashboard_export_report_hint),
                 modifier = Modifier.weight(1f),
-                style = DuckTypography.ReportAction,
-                color = contentColor,
+                style = if (isFluent) MaterialTheme.typography.bodySmall else DuckTypography.ReportAction,
+                color = actionTint,
             )
             AdaptiveContent(
                 material = {
                     DuckIcon(
                         Icons.Rounded.ArrowForward,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = contentColor.copy(alpha = 0.78f),
+                        modifier = Modifier.size(if (isFluent) 15.dp else 18.dp),
+                        tint = contentColor.copy(alpha = if (isFluent) 0.58f else 0.78f),
                     )
                 },
                 miuix = {},
@@ -261,7 +271,13 @@ private fun OverviewMetric(
     metric: DashboardOverviewMetricModel,
     modifier: Modifier = Modifier,
 ) {
-    val appearance = rememberStatusAppearance(metric.status)
+    val palette = DuckTheme.palette
+    val dotColor = when (metric.metric) {
+        DashboardOverviewMetric.DANGER -> palette.critical
+        DashboardOverviewMetric.WARNING -> palette.caution
+        DashboardOverviewMetric.READY -> palette.positive
+        DashboardOverviewMetric.PENDING -> palette.neutral
+    }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -279,7 +295,7 @@ private fun OverviewMetric(
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(color = appearance.iconTint, shape = CircleShape),
+                    .background(color = dotColor, shape = CircleShape),
             )
             WrapSafeText(
                 text = dashboardMetricLabel(metric.metric),

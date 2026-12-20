@@ -61,9 +61,9 @@ internal fun fluentPalette(scheme: ColorScheme, dark: Boolean): DuckPalette = Du
     groupedInset = scheme.surfaceContainerHigh,
     separator = scheme.outlineVariant,
     positive = if (dark) Color(0xFF6CCB5F) else Color(0xFF0F7B0F),
-    caution = if (dark) Color(0xFFFCE100) else Color(0xFF9D5D00),
+    caution = if (dark) Color(0xFFFFB04F) else Color(0xFFD46B08),
     critical = scheme.error,
-    neutral = scheme.onSurfaceVariant,
+    neutral = if (dark) Color(0xFF9E9EA6) else Color(0xFF6B6B73),
 )
 
 // In light appearance the containers are the brightest surface on a tinted page; in dark

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioExpandableCardBody
@@ -48,6 +49,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun DetectorCardBody(
+    status: DetectorStatus,
     subtitle: String,
     verdict: String,
     summary: String,
@@ -161,6 +163,18 @@ internal fun DetectorCardBody(
                 },
                 detailContent = content,
                 footerContent = footerActions,
+            )
+        },
+        fluent = {
+            FluentDetectorCardBody(
+                status = status,
+                subtitle = subtitle,
+                verdict = verdict,
+                summary = summary,
+                isExpanded = isExpanded,
+                headerFacts = headerFacts,
+                footerActions = footerActions,
+                content = content,
             )
         },
         material = {

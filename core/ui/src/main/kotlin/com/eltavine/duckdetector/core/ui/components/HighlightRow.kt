@@ -17,7 +17,11 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioHighlightRow
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -57,6 +61,51 @@ public fun HighlightRow(
             modifier = modifier,
             accessory = { CompactStatusBadge(item.status, Modifier.padding(top = 4.dp)) },
         )
+        return
+    }
+
+    if (LocalUiMode.current == UiMode.Fluent) {
+        val shape = RoundedCornerShape(4.dp)
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(color = DuckTheme.palette.groupedInset, shape = shape)
+                .border(BorderStroke(0.5.dp, DuckTheme.palette.separator), shape)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AdaptiveIcon(
+                imageVector = appearance.icon,
+                contentDescription = null,
+                tint = appearance.iconTint,
+                modifier = Modifier.padding(top = 2.dp).size(15.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WrapSafeText(
+                        text = localizeDetectorCopy(item.title),
+                        modifier = Modifier.weight(1f),
+                        style = DuckTypography.CalloutEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    CompactStatusBadge(status = item.status)
+                }
+                WrapSafeText(
+                    text = localizeDetectorCopy(item.detail),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DuckTypography.PanelSupporting,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         return
     }
 

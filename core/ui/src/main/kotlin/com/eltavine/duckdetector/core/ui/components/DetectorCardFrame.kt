@@ -142,6 +142,7 @@ public fun DetectorCardFrame(
             collapsedOverview = collapsedOverview,
         )
         DetectorCardBody(
+            status = status,
             subtitle = subtitle,
             verdict = verdict,
             summary = summary,
@@ -158,7 +159,7 @@ public fun DetectorCardFrame(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(0.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
-        onClick = if (isExpanded || LocalUiMode.current == UiMode.Glasmio) null else toggleExpanded,
+        onClick = if (isExpanded || LocalUiMode.current == UiMode.Glasmio || LocalUiMode.current == UiMode.Fluent) null else toggleExpanded,
         materialShape = MaterialTheme.shapes.large,
         content = cardContent,
     )
