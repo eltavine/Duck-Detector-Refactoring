@@ -31,32 +31,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DisplaySettings
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
@@ -65,8 +48,8 @@ import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoicePresentation
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsChoiceGroup
-import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsDropdownItem
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
@@ -119,19 +102,13 @@ internal fun StartupUiStyleCard(
             )
         },
         miuix = {
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                insideMargin = PaddingValues(0.dp),
-            ) {
-                NativeSettingsDropdownItem(
-                    title = title,
-                    description = description,
-                    items = labels,
-                    selectedIndex = selectedIndex,
-                    icon = Icons.Rounded.DisplaySettings,
-                    onItemSelected = { onUiModeChange(styles[it]) },
-                )
-            }
+            StartupMiuixUiStyleChoices(
+                title = title,
+                description = description,
+                labels = labels,
+                selectedIndex = selectedIndex,
+                onSelectedIndexChange = { onUiModeChange(styles[it]) },
+            )
         },
         material = {
             DuckPanel(
@@ -155,11 +132,11 @@ internal fun StartupUiStyleCard(
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                StartupMaterialUiStyleDropdown(
-                    label = title,
-                    items = labels,
+                AdaptiveSingleChoiceButtonGroup(
+                    labels = labels,
                     selectedIndex = selectedIndex,
-                    onItemSelected = { onUiModeChange(styles[it]) },
+                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                    presentation = AdaptiveSingleChoicePresentation.Tabs,
                 )
             }
         },
@@ -198,54 +175,6 @@ internal fun StartupUiStyleCard(
             }
         },
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StartupMaterialUiStyleDropdown(
-    label: String,
-    items: List<String>,
-    selectedIndex: Int,
-    onItemSelected: (Int) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        OutlinedTextField(
-            value = items.getOrElse(selectedIndex) { "" },
-            onValueChange = {},
-            readOnly = true,
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .semantics { contentDescription = label },
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            items.forEachIndexed { index, item ->
-                val isSelected = index == selectedIndex
-                DropdownMenuItem(
-                    text = { Text(item) },
-                    onClick = {
-                        expanded = false
-                        onItemSelected(index)
-                    },
-                    modifier = Modifier.semantics { selected = isSelected },
-                    trailingIcon = if (isSelected) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                )
-            }
-        }
-    }
 }
 
 @Composable
