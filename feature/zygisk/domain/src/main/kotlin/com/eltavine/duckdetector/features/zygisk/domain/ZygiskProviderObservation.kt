@@ -36,3 +36,29 @@ data class ZygiskProviderObservation(
         get() = requested && (bridgePrefix == null || policyError != null ||
             listOf(unshareLock, zygiskSocket).any { it == ProviderRuleState.CONFLICT || it == ProviderRuleState.UNAVAILABLE })
 }
+
+enum class ProviderFamily(val label: String) {
+    MAGISK("Magisk built-in"),
+    NEXT("Zygisk Next"),
+    RE("ReZygisk"),
+    NEO("NeoZygisk"),
+}
+
+// Policy is only a label for an observed startup response. A shared socket
+// rule cannot distinguish ReZygisk from NeoZygisk without the live comparison.
+fun ZygiskStartupIo.candidate(configuration: ZygiskProviderObservation): ProviderFamily? {
+    if (!hasEvidence || !configuration.requested || configuration.limited) return null
+    val bridge = configuration.bridgePrefix == true
+    val lock = configuration.unshareLock == ProviderRuleState.ALLOWED
+    val socket = configuration.zygiskSocket == ProviderRuleState.ALLOWED
+    if (listOf(bridge, lock, socket).count { it } != 1) return null
+    return when (state) {
+        StartupIoState.NAME_RESPONSE -> when {
+            bridge -> ProviderFamily.MAGISK
+            lock -> ProviderFamily.NEXT
+            else -> ProviderFamily.RE
+        }
+        StartupIoState.SHORT_WRITES -> if (socket) ProviderFamily.NEO else null
+        else -> null
+    }
+}

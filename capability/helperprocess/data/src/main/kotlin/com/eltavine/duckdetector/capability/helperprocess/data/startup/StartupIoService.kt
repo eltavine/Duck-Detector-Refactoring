@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package com.eltavine.duckdetector.features.lsposed.data.startup
+package com.eltavine.duckdetector.capability.helperprocess.data.startup
 
 import android.app.Application
 import android.app.Service
@@ -32,10 +32,10 @@ import android.os.Process
 import android.os.RemoteException
 import android.system.Os
 
-class OrdinaryStartupService : StartupIoService(false, ":duck_startup_normal")
-class IsolatedStartupService : StartupIoService(true, ":duck_startup_isolated")
+public class OrdinaryStartupService : StartupIoService(false, ":duck_startup_normal")
+public class IsolatedStartupService : StartupIoService(true, ":duck_startup_isolated")
 
-abstract class StartupIoService(
+public abstract class StartupIoService(
     private val isolated: Boolean,
     private val suffix: String,
 ) : Service() {
@@ -44,11 +44,14 @@ abstract class StartupIoService(
 
     override fun onCreate() {
         super.onCreate()
-        // Android 15 ActiveServices appends the component class for a plain isolated service.
+        // ActiveServices appends the component class and isolated instance on Android 15.
         val instance = if (isolated) ":" + ComponentName(this, IsolatedStartupService::class.java).className else ""
         val process = Application.getProcessName()
-        disposable = process == packageName + suffix + instance &&
-            process != applicationInfo.processName && Process.isIsolated() == isolated &&
+        val base = packageName + suffix + instance
+        val roleMatches = if (isolated) {
+            process.startsWith("$base:") && process.removePrefix("$base:").isStartupInstance()
+        } else process == base
+        disposable = roleMatches && process != applicationInfo.processName && Process.isIsolated() == isolated &&
             applicationInfo.className == null
         sample = Bundle()
         if (Build.VERSION.SDK_INT != 35 || !disposable) {
@@ -59,6 +62,10 @@ abstract class StartupIoService(
             val counts = readStartupIo()
             sample.putLong("syscr", counts.syscr)
             sample.putLong("syscw", counts.syscw)
+            counts.rchar?.let { sample.putLong("rchar", it) }
+            counts.wchar?.let { sample.putLong("wchar", it) }
+            sample.putInt("nameBytes", process.toByteArray(Charsets.UTF_8).size)
+            if (isolated) sample.putString("instance", process.substringAfterLast(':'))
             sample.putLong("start", Process.getStartRequestedElapsedRealtime())
             sample.putInt("parent", Os.getppid())
             sample.putInt("pid", Process.myPid())
