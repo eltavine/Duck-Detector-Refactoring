@@ -43,6 +43,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -92,22 +93,12 @@ private fun DeviceInfoHeader(
     val android = facts.getOrNull(2) ?: return
     val sdk = facts.getOrNull(3) ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        DeviceInfoFactCard(
-            primary = brand,
-            secondary = model,
-            modifier = Modifier.weight(1f),
-        )
-        DeviceInfoFactCard(
-            primary = android,
-            secondary = sdk,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = DetectorFact(label = brand.label, value = brand.value),
+        bottomStart = DetectorFact(label = model.label, value = model.value),
+        topEnd = DetectorFact(label = android.label, value = android.value),
+        bottomEnd = DetectorFact(label = sdk.label, value = sdk.value),
+    )
 }
 
 @Composable

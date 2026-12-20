@@ -92,7 +92,7 @@ internal fun DashboardOverviewCard(
     val fluent = LocalUiMode.current == UiMode.Fluent
     val title = dashboardOverviewHeadline(model)
     val summary = dashboardOverviewSummary(model)
-    Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 3.dp else 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 6.dp else 12.dp)) {
         AdaptiveStatusHeroCard(
             title = if (glass) localizeDetectorCopy(title) else title,
             summary = if (glass) localizeDetectorCopy(summary) else summary,

@@ -17,9 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.ui.card
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -56,15 +54,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.AdaptiveShapeTokens
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -83,72 +88,8 @@ import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactMo
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
 import com.eltavine.duckdetector.features.tee.ui.R
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
-
-@Composable
-internal fun FluentTeeSummaryGrid(
-    verdict: TeeHeaderFactModel,
-    tier: TeeHeaderFactModel,
-    score: TeeHeaderFactModel,
-    trust: TeeHeaderFactModel,
-) {
-    val shape = RoundedCornerShape(4.dp)
-    val sep = DuckTheme.palette.separator
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(DuckTheme.palette.groupedInset, shape)
-            .border(BorderStroke(0.8.dp, sep), shape),
-    ) {
-        FluentTeeSummaryRow(left = verdict, right = tier, separatorColor = sep)
-        DetectorHairline()
-        FluentTeeSummaryRow(left = score, right = trust, separatorColor = sep)
-    }
-}
-
-@Composable
-private fun FluentTeeSummaryRow(
-    left: TeeHeaderFactModel,
-    right: TeeHeaderFactModel,
-    separatorColor: Color,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        verticalAlignment = Alignment.Top,
-    ) {
-        FluentTeeSummaryCell(fact = left, modifier = Modifier.weight(1f))
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(0.8.dp)
-                .background(separatorColor),
-        )
-        FluentTeeSummaryCell(fact = right, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun FluentTeeSummaryCell(
-    fact: TeeHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        WrapSafeText(
-            text = localizeDetectorCopy(fact.label),
-            style = DuckTypography.PanelCaption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        )
-        WrapSafeText(
-            text = localizeDetectorCopy(fact.value),
-            style = DuckTypography.PanelTitle,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun TeeFactPairCard(
@@ -171,6 +112,41 @@ internal fun TeeHighlightPill(
     signal: TeeHighlightSignalModel,
 ) {
     val appearance = rememberStatusAppearance(signal.status)
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    if (LocalUiMode.current == UiMode.Fluent) {
+        val bgColor = when (signal.status.severity) {
+            DetectionSeverity.DANGER -> if (isDark) Color(0xFF392527) else Color(0xFFFCEAEA)
+            DetectionSeverity.WARNING -> if (isDark) Color(0xFF35291E) else Color(0xFFFFF4E5)
+            DetectionSeverity.ALL_CLEAR -> if (isDark) Color(0xFF1F3024) else Color(0xFFEBF7ED)
+            DetectionSeverity.INFO -> if (signal.status.infoKind == InfoKind.ERROR) {
+                if (isDark) Color(0xFF392527) else Color(0xFFFCEAEA)
+            } else {
+                DuckTheme.palette.groupedInset
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(color = bgColor, shape = RoundedCornerShape(4.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DuckIcon(
+                imageVector = appearance.icon,
+                contentDescription = null,
+                tint = appearance.iconTint,
+                modifier = Modifier.size(15.dp),
+            )
+            WrapSafeText(
+                text = "${localizeDetectorCopy(signal.label)}: ${signal.value}",
+                style = DuckTypography.Caption,
+                color = MaterialTheme.colorScheme.onSurface,
+                localize = false,
+            )
+        }
+        return
+    }
     val containerColor = adaptiveValue(
         material = when (signal.status.severity) {
             DetectionSeverity.DANGER -> MaterialTheme.colorScheme.errorContainer

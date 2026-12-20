@@ -36,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
+import com.eltavine.duckdetector.core.designsystem.theme.DuckDetectorTheme
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardTopBarBrandIcon
 import com.eltavine.duckdetector.ui.shell.StartupMiuixTopBar
@@ -62,16 +64,42 @@ import io.github.xiaotong6666.uihelper.chrome.GlasmioCollapsingPage
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AgreementScreen(
     onAgree: () -> Unit,
     history: ScanHistoryCounts = ScanHistoryCounts(),
+    modifier: Modifier = Modifier,
+) {
+    val body: @Composable (Modifier) -> Unit = { bodyModifier ->
+        AgreementScreenBody(
+            onAgree = onAgree,
+            history = history,
+            modifier = bodyModifier,
+        )
+    }
+    if (LocalUiMode.current == UiMode.Fluent) {
+        DuckDetectorTheme(uiMode = UiMode.Glasmio) {
+            Surface(modifier = modifier.fillMaxSize()) {
+                body(Modifier.fillMaxSize())
+            }
+        }
+    } else {
+        body(modifier)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AgreementScreenBody(
+    onAgree: () -> Unit,
+    history: ScanHistoryCounts,
     modifier: Modifier = Modifier,
 ) {
     var countdown by remember { mutableIntStateOf(30) }

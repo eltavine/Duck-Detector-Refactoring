@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -101,18 +102,31 @@ internal fun PolicyStatusCapsule(
     tone: StartupPolicyTone,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val inset = DuckTheme.palette.groupedInset
-    val (container, content) = when (tone) {
-        StartupPolicyTone.REQUIRED -> colorScheme.onSurface to colorScheme.surface
-        StartupPolicyTone.READY -> inset to colorScheme.onSurface
-        StartupPolicyTone.ACKNOWLEDGED,
-        StartupPolicyTone.SUPPORT -> inset to colorScheme.onSurfaceVariant
+    val palette = DuckTheme.palette
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val (container, content) = if (isFluent) {
+        when (tone) {
+            StartupPolicyTone.REQUIRED -> palette.caution.copy(alpha = 0.14f) to palette.caution
+            StartupPolicyTone.READY -> palette.positive.copy(alpha = 0.14f) to palette.positive
+            StartupPolicyTone.ACKNOWLEDGED,
+            StartupPolicyTone.SUPPORT -> palette.groupedInset to colorScheme.onSurfaceVariant
+        }
+    } else {
+        when (tone) {
+            StartupPolicyTone.REQUIRED -> colorScheme.onSurface to colorScheme.surface
+            StartupPolicyTone.READY -> palette.groupedInset to colorScheme.onSurface
+            StartupPolicyTone.ACKNOWLEDGED,
+            StartupPolicyTone.SUPPORT -> palette.groupedInset to colorScheme.onSurfaceVariant
+        }
     }
     WrapSafeText(
         text = label,
         modifier = Modifier
-            .background(color = container, shape = ShapeTokens.CornerFull)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .background(
+                color = container,
+                shape = if (isFluent) RoundedCornerShape(4.dp) else ShapeTokens.CornerFull,
+            )
+            .padding(horizontal = if (isFluent) 8.dp else 10.dp, vertical = 4.dp),
         style = DuckTypography.Caption,
         color = content,
     )
@@ -138,6 +152,35 @@ internal fun PolicyActions(
     }
 
     val actions = listOfNotNull(primary, secondary)
+    if (LocalUiMode.current == UiMode.Fluent) {
+        if (actions.size == 1) {
+            val action = actions.single()
+            AdaptiveButton(
+                onClick = action.onClick,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                prominent = true,
+            ) {
+                Text(text = action.label, maxLines = 1)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                actions.forEachIndexed { index, action ->
+                    AdaptiveButton(
+                        onClick = action.onClick,
+                        modifier = Modifier.weight(1f),
+                        prominent = index == 0,
+                        fluentSubtle = false,
+                    ) {
+                        Text(text = action.label, maxLines = 1)
+                    }
+                }
+            }
+        }
+        return
+    }
     if (LocalUiMode.current == UiMode.Glasmio) {
         actions.forEach { action ->
             AdaptiveButton(action.onClick, Modifier.fillMaxWidth(), prominent = action == primary) { Text(action.label) }

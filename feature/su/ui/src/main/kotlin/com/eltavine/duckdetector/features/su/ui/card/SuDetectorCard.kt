@@ -45,6 +45,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -134,22 +135,12 @@ private fun SuCollapsedOverview(
     val context = model.headerFacts.firstOrNull { it.fact == SuHeaderFact.CONTEXT } ?: return
     val processes = model.headerFacts.firstOrNull { it.fact == SuHeaderFact.PROCESSES } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        SuFactPairCard(
-            primary = artifacts,
-            secondary = daemons,
-            modifier = Modifier.weight(1f),
-        )
-        SuFactPairCard(
-            primary = context,
-            secondary = processes,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = artifacts.asDetectorFact(),
+        bottomStart = daemons.asDetectorFact(),
+        topEnd = context.asDetectorFact(),
+        bottomEnd = processes.asDetectorFact(),
+    )
 }
 
 @Composable

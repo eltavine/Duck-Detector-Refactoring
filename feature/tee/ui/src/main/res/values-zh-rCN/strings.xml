@@ -67,4 +67,7 @@ limitations under the License.
     <string name="tee_certificate_field_active_window">有效时间范围</string>
     <string name="tee_certificate_active_window_value">%1$s 至 %2$s</string>
     <string name="tee_footer_action_count">%1$s（%2$s）</string>
+    <string name="tee_section_summary">摘要</string>
+    <string name="tee_section_verification_status">校验状态</string>
+    <string name="tee_section_detailed_evidence">详细证据</string>
 </resources>

@@ -24,9 +24,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -63,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
@@ -208,7 +207,7 @@ internal fun FluentDetectorCardBody(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             HorizontalDivider(
-                thickness = 0.8.dp,
+                thickness = 0.6.dp,
                 color = DuckTheme.palette.separator,
             )
             Column(
@@ -217,29 +216,77 @@ internal fun FluentDetectorCardBody(
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val bannerHeadline = verdict.ifBlank { subtitle }
-                val bannerDetail = summary.ifBlank {
-                    if (verdict.isNotBlank()) subtitle else ""
-                }
-                if (bannerDetail.isNotBlank() || (bannerHeadline.isNotBlank() && bannerHeadline != verdict)) {
+                val headline = verdict.ifBlank { subtitle }
+                val supporting = subtitle.takeIf {
+                    it.isNotBlank() && it != headline
+                }.orEmpty()
+                if (supporting.isNotBlank() || (headline.isNotBlank() && headline != verdict)) {
                     FluentVerdictBanner(
                         status = status,
-                        headline = bannerHeadline,
-                        detail = bannerDetail,
+                        headline = headline,
+                        supporting = supporting,
                     )
                 }
                 headerFacts()
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = content,
-                )
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    content = footerActions,
-                )
+                val noteSummary = summary.takeIf {
+                    it.isNotBlank() && it != headline && it != supporting
+                }
+                if (noteSummary != null) {
+                    FluentSummaryNoteBox(status = status, summary = noteSummary)
+                }
+                content()
+                footerActions()
             }
         }
+    }
+}
+
+@Composable
+private fun fluentSemanticBannerColor(status: DetectorStatus): Color {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    return when (status.severity) {
+        DetectionSeverity.DANGER -> if (isDark) Color(0xFF3F292B) else Color(0xFFFCEAEA)
+        DetectionSeverity.WARNING -> if (isDark) Color(0xFF3D3022) else Color(0xFFFFF4E5)
+        DetectionSeverity.ALL_CLEAR -> if (isDark) Color(0xFF25382B) else Color(0xFFEBF7ED)
+        DetectionSeverity.INFO -> DuckTheme.palette.groupedInset
+    }
+}
+
+@Composable
+private fun fluentSemanticNoteTextColor(status: DetectorStatus): Color {
+    val palette = DuckTheme.palette
+    return when (status.severity) {
+        DetectionSeverity.DANGER -> palette.critical
+        DetectionSeverity.WARNING -> palette.caution
+        DetectionSeverity.ALL_CLEAR -> palette.positive
+        DetectionSeverity.INFO -> if (status.infoKind == InfoKind.ERROR) {
+            palette.critical
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    }
+}
+
+@Composable
+private fun FluentSummaryNoteBox(
+    status: DetectorStatus,
+    summary: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(FluentBannerShape)
+            .background(fluentSemanticBannerColor(status))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        WrapSafeText(
+            text = localizeDetectorCopy(summary),
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+            ),
+            color = fluentSemanticNoteTextColor(status),
+        )
     }
 }
 
@@ -247,35 +294,15 @@ internal fun FluentDetectorCardBody(
 private fun FluentVerdictBanner(
     status: DetectorStatus,
     headline: String,
-    detail: String,
+    supporting: String,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val isDark = scheme.background.luminance() < 0.5f
-    val palette = DuckTheme.palette
-    val (bgColor, borderColor) = when (status.severity) {
-        DetectionSeverity.DANGER -> if (isDark) {
-            Color(0xFF392527) to palette.critical.copy(alpha = 0.30f)
-        } else {
-            Color(0xFFFDECEC) to palette.critical.copy(alpha = 0.25f)
-        }
-        DetectionSeverity.WARNING -> if (isDark) {
-            Color(0xFF35291E) to palette.caution.copy(alpha = 0.30f)
-        } else {
-            Color(0xFFFFF3E6) to palette.caution.copy(alpha = 0.28f)
-        }
-        DetectionSeverity.ALL_CLEAR -> if (isDark) {
-            Color(0xFF1F3024) to palette.positive.copy(alpha = 0.28f)
-        } else {
-            Color(0xFFE7F6E8) to palette.positive.copy(alpha = 0.25f)
-        }
-        DetectionSeverity.INFO -> palette.groupedInset to palette.separator
-    }
+    val bgColor = fluentSemanticBannerColor(status)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(FluentBannerShape)
             .background(bgColor)
-            .border(BorderStroke(0.8.dp, borderColor), FluentBannerShape)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -290,9 +317,9 @@ private fun FluentVerdictBanner(
                 color = scheme.onSurface,
             )
         }
-        if (detail.isNotBlank()) {
+        if (supporting.isNotBlank()) {
             WrapSafeText(
-                text = localizeDetectorCopy(detail),
+                text = localizeDetectorCopy(supporting),
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp,

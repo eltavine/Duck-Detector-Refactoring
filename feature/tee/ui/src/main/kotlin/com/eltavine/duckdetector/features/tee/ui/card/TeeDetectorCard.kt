@@ -132,7 +132,41 @@ internal fun TeeDetectorCard(
             }
         },
     ) {
-        if (model.highlightSignals.isNotEmpty()) {
+        val isFluent = LocalUiMode.current == UiMode.Fluent
+        if (isFluent) {
+            val pathIssueSignals = model.highlightSignals.filter { signal ->
+                isTeePathIssueLabel(signal.label)
+            }
+            val validityFallback = if (pathIssueSignals.isEmpty()) {
+                model.factGroups.firstOrNull()?.rows
+                    ?.firstOrNull { row ->
+                        row.label.equals("Certificate validity", ignoreCase = true) &&
+                            row.status.severity != com.eltavine.duckdetector.core.evidence.DetectionSeverity.ALL_CLEAR
+                    }
+                    ?.let { row ->
+                        com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel(
+                            label = "Main certificate path",
+                            value = row.value,
+                            status = row.status,
+                        )
+                    }
+            } else {
+                null
+            }
+            val pathBlocks = (if (pathIssueSignals.isNotEmpty()) pathIssueSignals else listOfNotNull(validityFallback))
+                .filter { it.value != model.summary }
+            pathBlocks.forEach { signal ->
+                FluentTeePathBlock(signal = signal)
+            }
+            val statusSignals = buildFluentTeeStatusRows(model)
+            if (statusSignals.isNotEmpty()) {
+                FluentTeeSectionLabel(text = stringResource(R.string.tee_section_verification_status))
+                FluentTeeStatusTable(rows = statusSignals)
+            }
+            if (model.factGroups.isNotEmpty()) {
+                FluentTeeSectionLabel(text = stringResource(R.string.tee_section_detailed_evidence))
+            }
+        } else if (model.highlightSignals.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.padding(
                     horizontal = adaptiveValue(material = 0.dp, miuix = 12.dp),
@@ -172,7 +206,7 @@ private fun TeeCollapsedOverview(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 10.dp),
     ) {
         model.rkpBadgeLabel?.let { label ->
             Row(
@@ -184,6 +218,7 @@ private fun TeeCollapsedOverview(
         }
 
         if (LocalUiMode.current == UiMode.Fluent) {
+            FluentTeeSectionLabel(text = stringResource(R.string.tee_section_summary))
             FluentTeeSummaryGrid(verdict = verdict, tier = tier, score = score, trust = trust)
         } else {
             Row(

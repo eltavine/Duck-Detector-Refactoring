@@ -48,6 +48,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -171,22 +172,12 @@ private fun MountCollapsedOverview(
     val coverage = model.headerFacts.firstOrNull { it.fact == MountHeaderFact.COVERAGE } ?: return
     val native = model.headerFacts.firstOrNull { it.fact == MountHeaderFact.NATIVE } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        MountFactPairCard(
-            primary = critical,
-            secondary = review,
-            modifier = Modifier.weight(1f),
-        )
-        MountFactPairCard(
-            primary = coverage,
-            secondary = native,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = critical.asDetectorFact(),
+        bottomStart = review.asDetectorFact(),
+        topEnd = coverage.asDetectorFact(),
+        bottomEnd = native.asDetectorFact(),
+    )
 }
 
 @Composable

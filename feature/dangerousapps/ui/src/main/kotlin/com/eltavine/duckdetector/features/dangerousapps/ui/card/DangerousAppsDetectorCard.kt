@@ -44,6 +44,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -159,22 +160,12 @@ private fun DangerousAppsOverview(
     val hits = model.headerFacts.firstOrNull { it.fact == DangerousAppsHeaderFact.HITS } ?: return
     val hidden = model.headerFacts.firstOrNull { it.fact == DangerousAppsHeaderFact.HIDDEN } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        DangerousAppsFactPairCard(
-            primary = runtime,
-            secondary = packageManager,
-            modifier = Modifier.weight(1f),
-        )
-        DangerousAppsFactPairCard(
-            primary = hits,
-            secondary = hidden,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = runtime.asDetectorFact(),
+        bottomStart = packageManager.asDetectorFact(),
+        topEnd = hits.asDetectorFact(),
+        bottomEnd = hidden.asDetectorFact(),
+    )
 }
 
 @Composable

@@ -122,13 +122,13 @@ fun DashboardScreen(
         material = spacing.materialHorizontal,
         miuix = spacing.miuixHorizontal,
         glasmio = 0.dp,
-        fluent = 6.dp,
+        fluent = spacing.materialHorizontal,
     )
     val pageSpacing = adaptiveValue(
         material = spacing.dashboardItemGapMaterial,
         miuix = spacing.dashboardItemGapMiuix,
         glasmio = spacing.dashboardItemGapGlasmio,
-        fluent = 3.dp,
+        fluent = 6.dp,
     )
     val isFluent = LocalUiMode.current == UiMode.Fluent
     val showStandaloneMaterialChrome = adaptiveValue(
@@ -256,7 +256,7 @@ fun DashboardScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
+                            .padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -322,7 +322,7 @@ private fun DashboardSummarySection(
     } else {
         // The status hero and finding queue already have their own internal spacing.
         // An additional 24dp here produced the empty band between the two cards.
-        Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 3.dp else 12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
             DashboardFindingsCard(
                 findings = findings,

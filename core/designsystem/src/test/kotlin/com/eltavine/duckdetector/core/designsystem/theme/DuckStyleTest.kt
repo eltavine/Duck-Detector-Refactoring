@@ -6,13 +6,12 @@ import org.junit.Test
 
 class DuckStyleTest {
     @Test
-    fun fluentIsDefaultAndGlasmioOnlyWhereSupported() {
+    fun glasmioIsDefaultWhereSupportedAndFluentFallbackBelow31() {
         for (sdk in listOf(29, 30, 31, 32, 33, 36)) {
-            for (value in listOf(null, "unknown", "fluent")) {
-                assertEquals(UiMode.Fluent, resolveDuckStyle(value, sdk))
+            val expectedDefault = if (sdk < 31) UiMode.Fluent else UiMode.Glasmio
+            for (value in listOf(null, "unknown", "glasmio")) {
+                assertEquals(expectedDefault, resolveDuckStyle(value, sdk))
             }
-            val expectedGlasmio = if (sdk < 31) UiMode.Fluent else UiMode.Glasmio
-            assertEquals(expectedGlasmio, resolveDuckStyle("glasmio", sdk))
             assertEquals(sdk >= 31, UiMode.Glasmio in availableDuckStyles(sdk))
         }
     }

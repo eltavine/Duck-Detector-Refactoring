@@ -17,9 +17,7 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioHighlightRow
@@ -35,9 +33,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import com.eltavine.duckdetector.core.ui.model.HighlightItemModel
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
@@ -66,11 +68,21 @@ public fun HighlightRow(
 
     if (LocalUiMode.current == UiMode.Fluent) {
         val shape = RoundedCornerShape(4.dp)
+        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+        val bgColor = when (item.status.severity) {
+            DetectionSeverity.DANGER -> if (isDark) Color(0xFF392527) else Color(0xFFFCEAEA)
+            DetectionSeverity.WARNING -> if (isDark) Color(0xFF35291E) else Color(0xFFFFF4E5)
+            DetectionSeverity.ALL_CLEAR -> if (isDark) Color(0xFF1F3024) else Color(0xFFEBF7ED)
+            DetectionSeverity.INFO -> if (item.status.infoKind == InfoKind.ERROR) {
+                if (isDark) Color(0xFF392527) else Color(0xFFFCEAEA)
+            } else {
+                DuckTheme.palette.groupedInset
+            }
+        }
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .background(color = DuckTheme.palette.groupedInset, shape = shape)
-                .border(BorderStroke(0.5.dp, DuckTheme.palette.separator), shape)
+                .background(color = bgColor, shape = shape)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

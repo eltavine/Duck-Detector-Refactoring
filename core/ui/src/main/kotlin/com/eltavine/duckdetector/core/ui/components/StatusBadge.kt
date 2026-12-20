@@ -17,9 +17,7 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
@@ -115,7 +113,6 @@ public fun StatusBadge(
                 modifier = modifier
                     .widthIn(max = 220.dp)
                     .background(color = appearance.tintWash, shape = shape)
-                    .border(BorderStroke(0.6.dp, appearance.iconTint.copy(alpha = 0.30f)), shape)
                     .padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -206,7 +203,6 @@ public fun CompactStatusBadge(
             Row(
                 modifier = modifier
                     .background(color = appearance.tintWash, shape = shape)
-                    .border(BorderStroke(0.6.dp, contentColor.copy(alpha = 0.32f)), shape)
                     .padding(horizontal = 7.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -277,7 +273,6 @@ public fun AdaptiveSeverityTag(
             Box(
                 modifier = modifier
                     .background(appearance.tintWash, shape)
-                    .border(BorderStroke(0.6.dp, appearance.iconTint.copy(alpha = 0.32f)), shape)
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             ) {
                 Text(

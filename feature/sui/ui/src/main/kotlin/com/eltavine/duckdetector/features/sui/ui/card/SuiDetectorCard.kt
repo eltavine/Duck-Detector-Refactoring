@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -98,14 +98,12 @@ private fun SuiCollapsedOverview(model: SuiCardModel) {
     val review = facts[SuiHeaderFact.REVIEW] ?: return
     val binder = facts[SuiHeaderFact.BINDER] ?: return
     val coverage = facts[SuiHeaderFact.COVERAGE] ?: return
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        DetectorFactPair(critical.asFact(), review.asFact(), Modifier.weight(1f))
-        DetectorFactPair(binder.asFact(), coverage.asFact(), Modifier.weight(1f))
-    }
+    DetectorFactPairsRow(
+        topStart = critical.asFact(),
+        bottomStart = review.asFact(),
+        topEnd = binder.asFact(),
+        bottomEnd = coverage.asFact(),
+    )
 }
 
 private fun SuiHeaderFactModel.asFact() = DetectorFact(label, value, status)
