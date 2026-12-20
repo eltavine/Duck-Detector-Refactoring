@@ -142,12 +142,7 @@ class UpdateViewModel internal constructor(
                         if (downloadGeneration.get() == generation) downloadApk(resolution.update, generation)
                     }
                     UpdateDownloadResolution.Failed -> updateDownload(generation, manifest) {
-                        it.copy(
-                            download = UpdateDownloadState.Failed(
-                                manifest,
-                                UpdateDownloadFailure.MANIFEST_UNAVAILABLE,
-                            ),
-                        )
+                        it.copy(download = UpdateDownloadState.Failed(manifest, UpdateDownloadFailure.MANIFEST_UNAVAILABLE))
                     }
                     UpdateDownloadResolution.Current,
                     UpdateDownloadResolution.Refreshed -> Unit
@@ -157,7 +152,7 @@ class UpdateViewModel internal constructor(
                 throw cancellation
             } catch (_: Exception) {
                 updateDownload(generation, manifest) {
-                    it.copy(download = UpdateDownloadState.Failed(manifest, UpdateDownloadFailure.NETWORK))
+                    it.copy(download = UpdateDownloadState.Failed(manifest, UpdateDownloadFailure.UNKNOWN))
                 }
             }
         }

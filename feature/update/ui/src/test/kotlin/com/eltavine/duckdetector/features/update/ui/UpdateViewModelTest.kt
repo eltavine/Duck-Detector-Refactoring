@@ -236,25 +236,26 @@ class UpdateViewModelTest {
     }
 
     @Test
-    fun `a failed download surfaces a retryable state with its reason`() = runTest(dispatcher) {
-        val available = availableUpdate()
-        val viewModel = viewModel(
-            checker = NightlyUpdateChecker { _, _ -> UpdateCheckResult.Available(available) },
-            downloader = UpdateApkDownloader { _, _, _ ->
-                UpdateDownloadResult.Failed(UpdateDownloadFailure.DIGEST_MISMATCH)
+    fun `retry replaces the previous failure and ignores late progress`() = runTest(dispatcher) {
+        val failures = UpdateDownloadFailure.entries.iterator()
+        lateinit var progress: (UpdateDownloadProgress) -> Unit
+        val vm = viewModel(
+            checker = NightlyUpdateChecker { _, _ -> UpdateCheckResult.Available(availableUpdate()) },
+            downloader = UpdateApkDownloader { _, _, callback ->
+                progress = callback
+                UpdateDownloadResult.Failed(failures.next())
             },
         )
-        viewModel.checkAutomatically()
+        vm.checkAutomatically()
         advanceUntilIdle()
 
-        viewModel.downloadUpdate()
-        advanceUntilIdle()
-
-        assertEquals(
-            UpdateDownloadState.Failed(testManifest, UpdateDownloadFailure.DIGEST_MISMATCH),
-            viewModel.uiState.value.download,
-        )
-        assertTrue(viewModel.uiState.value.isDialogVisible)
+        for (failure in UpdateDownloadFailure.entries) {
+            vm.downloadUpdate()
+            advanceUntilIdle()
+            progress(UpdateDownloadProgress(1L, testManifest.apk.sizeBytes))
+            assertEquals(UpdateDownloadState.Failed(testManifest, failure), vm.uiState.value.download)
+            assertTrue(vm.uiState.value.isDialogVisible)
+        }
     }
 
     @Test
