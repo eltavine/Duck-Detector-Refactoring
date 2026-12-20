@@ -30,99 +30,36 @@ import org.junit.Test
 
 class NativeVerdictSealPortTest {
 
-    private val unloadedLibrary = object : NativeLibraryHandle {
+    private val unloaded = object : NativeLibraryHandle {
         override val isLoaded: Boolean = false
-        override val loadFailureDetail: String = "native library unavailable on host JVM"
+        override val loadFailureDetail: String = "unavailable on host JVM"
     }
 
     @Test
-    fun `unloaded native library degrades safely across all VerdictSealPort operations`() {
-        val port = NativeVerdictSealPort(library = unloadedLibrary)
+    fun `unloaded native library degrades safely and leaves export untouched`() {
+        val port = NativeVerdictSealPort(library = unloaded)
         assertFalse(port.isAvailable)
-        port.beginEpoch(epochId = 7L)
-        assertNull(port.sign(byteArrayOf(1, 2, 3, 4)))
-        assertNull(port.verify(byteArrayOf(1, 2, 3, 4), ByteArray(32)))
-        assertEquals(
-            VerdictSealPort.NATIVE_UNAVAILABLE,
-            port.reconcileNative("opaque_detector", epochId = 7L, claimedPackedVerdict = PackedVerdict.ALL_CLEAR),
-        )
-        assertNull(
-            port.renderSealPixels(
-                epochId = 7L,
-                integrity = ConsistencyReport.notEvaluated(),
-                isDarkTheme = true,
-                width = 160,
-                height = 30,
-            ),
-        )
-        val input = "sample report\n".toByteArray(Charsets.UTF_8)
-        assertArrayEquals(
-            input,
-            port.appendExportEnvelope(input, epochId = 7L, integrity = ConsistencyReport.notEvaluated()),
-        )
+        port.beginEpoch(7L)
+        assertNull(port.sign(byteArrayOf(1, 2)))
+        assertNull(port.verify(byteArrayOf(1, 2), ByteArray(32)))
+        assertEquals(VerdictSealPort.NATIVE_UNAVAILABLE, port.reconcileNative("k", 7L, PackedVerdict.ALL_CLEAR))
+        assertNull(port.renderSealPixels(7L, ConsistencyReport.notEvaluated(), isDarkTheme = true, width = 160, height = 30))
+        val report = "sample\n".toByteArray(Charsets.UTF_8)
+        assertArrayEquals(report, port.appendExportEnvelope(report, 7L, ConsistencyReport.notEvaluated()))
     }
 
     @Test
-    fun `seal state mapping matches native witness_seal_render constants`() {
-        val verified = ConsistencyReport(
-            outcome = IntegrityCheckOutcome.VERIFIED,
-            flaggedDetectorKeys = emptyList(),
-            artAuditFlaggedCount = 0,
-            stackMismatchCount = 0,
-            nativeDowngradeCount = 0,
-            unavailableCount = 0,
-            verifiedCount = 3,
-        )
-        assertEquals(
-            NativeVerdictSealPort.SealRenderParams(NativeVerdictSealPort.SEAL_STATE_OK, 0),
-            NativeVerdictSealPort.sealParamsFor(verified),
-        )
+    fun `seal state and dark-theme bit map cleanly to native constants`() {
+        val verified = ConsistencyReport(IntegrityCheckOutcome.VERIFIED, emptyList(), 0, 0, 0, 0, 3)
+        val review = ConsistencyReport(IntegrityCheckOutcome.AUDIT_REVIEW, listOf("d1"), 1, 0, 0, 0, 2)
+        val mismatch = ConsistencyReport(IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR, listOf("d1", "d2"), 0, 0, 2, 0, 1)
 
-        val auditReview = ConsistencyReport(
-            outcome = IntegrityCheckOutcome.AUDIT_REVIEW,
-            flaggedDetectorKeys = listOf("d1"),
-            artAuditFlaggedCount = 1,
-            stackMismatchCount = 0,
-            nativeDowngradeCount = 0,
-            unavailableCount = 0,
-            verifiedCount = 2,
-        )
+        assertEquals(NativeVerdictSealPort.SealRenderParams(0, 0), NativeVerdictSealPort.sealParamsFor(verified))
+        assertEquals(NativeVerdictSealPort.SealRenderParams(1, 0), NativeVerdictSealPort.sealParamsFor(review))
+        assertEquals(NativeVerdictSealPort.SealRenderParams(2, 2), NativeVerdictSealPort.sealParamsFor(mismatch))
+        assertEquals(NativeVerdictSealPort.SealRenderParams(3, 0), NativeVerdictSealPort.sealParamsFor(ConsistencyReport.notEvaluated()))
         assertEquals(
-            NativeVerdictSealPort.SealRenderParams(NativeVerdictSealPort.SEAL_STATE_WARNING, 0),
-            NativeVerdictSealPort.sealParamsFor(auditReview),
-        )
-
-        val mismatch = ConsistencyReport(
-            outcome = IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR,
-            flaggedDetectorKeys = listOf("d1", "d2"),
-            artAuditFlaggedCount = 0,
-            stackMismatchCount = 0,
-            nativeDowngradeCount = 2,
-            unavailableCount = 0,
-            verifiedCount = 1,
-        )
-        assertEquals(
-            NativeVerdictSealPort.SealRenderParams(NativeVerdictSealPort.SEAL_STATE_MISMATCH, 2),
-            NativeVerdictSealPort.sealParamsFor(mismatch),
-        )
-
-        assertEquals(
-            NativeVerdictSealPort.SealRenderParams(NativeVerdictSealPort.SEAL_STATE_UNAVAILABLE, 0),
-            NativeVerdictSealPort.sealParamsFor(ConsistencyReport.notEvaluated()),
-        )
-
-        assertEquals(
-            NativeVerdictSealPort.SealRenderParams(
-                NativeVerdictSealPort.SEAL_STATE_OK or NativeVerdictSealPort.SEAL_THEME_DARK_BIT,
-                0,
-            ),
-            NativeVerdictSealPort.sealParamsFor(verified, isDarkTheme = true),
-        )
-        assertEquals(
-            NativeVerdictSealPort.SealRenderParams(
-                NativeVerdictSealPort.SEAL_STATE_MISMATCH or NativeVerdictSealPort.SEAL_THEME_DARK_BIT,
-                2,
-            ),
+            NativeVerdictSealPort.SealRenderParams(2 or NativeVerdictSealPort.SEAL_THEME_DARK_BIT, 2),
             NativeVerdictSealPort.sealParamsFor(mismatch, isDarkTheme = true),
         )
     }

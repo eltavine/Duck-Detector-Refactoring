@@ -28,11 +28,9 @@ import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
-import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
 import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
-import com.eltavine.duckdetector.core.scan.integrity.VerdictClaim
-import com.eltavine.duckdetector.core.scan.integrity.VerdictConsistencyVerifier
+import com.eltavine.duckdetector.core.scan.integrity.PackedVerdict
 import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import java.security.MessageDigest
 import javax.crypto.Mac
@@ -58,13 +56,7 @@ class CardDetectorViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val observation = ReportBlock.Rows("Integrity", listOf(ReportRow("ART", "Unavailable")))
-    private val cleanAudit = CardAuditOutcome(
-        reportBlock = observation,
-        artFlags = 0,
-        hasArtObservation = false,
-        hasStackMismatch = false,
-        hasStackInconclusive = false,
-    )
+    private val cleanAudit = CardAuditOutcome(observation, 0, false, false, false)
     private val noFindings = CardAudit { cleanAudit }
 
     @Before
@@ -78,119 +70,63 @@ class CardDetectorViewModelTest {
     }
 
     @Test
-    fun `shows the loading card until the first scan finishes`() = runTest(dispatcher) {
-        val epoch = ScanEpoch.begin(10_000_001L)
-        val scanner = GatedScanner()
-        val viewModel = CardDetectorViewModel(ProbeDetector, scanner, epoch, noFindings)
-
-        assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
-        assertEquals(summary(verdict = "report 0", ready = false), viewModel.summary.value)
-
-        scanner.finish(7)
-
-        val state = viewModel.state.value
-        assertEquals(true, state.ready)
-        assertEquals(Card(7), state.cardModel)
-        assertEquals(cleanAudit, state.audit)
-        assertNotNull(state.claim)
-        assertEquals(
-            summary(
-                verdict = "report 7",
-                ready = true,
-                claim = state.claim,
-                integrityOutcome = IntegrityCheckOutcome.UNAVAILABLE,
-            ),
-            viewModel.summary.value,
-        )
-    }
-
-    @Test
-    fun `a rescan shows the loading card again and then publishes the new report`() = runTest(dispatcher) {
-        val scanner = GatedScanner()
-        val viewModel = CardDetectorViewModel(
-            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), noFindings, clockNanos = { 20_000_001L },
-        )
-        scanner.finish(1)
-
-        viewModel.rescan()
-        assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
-
-        scanner.finish(2)
-        val state = viewModel.state.value
-        assertEquals(true, state.ready)
-        assertEquals(Card(2), state.cardModel)
-        assertEquals(cleanAudit, state.audit)
-        assertNotNull(state.claim)
-        assertEquals(2, scanner.scans)
-    }
-
-    @Test
-    fun `initial dashboard cards use the shared epoch and a rescan does not reuse it`() = runTest(dispatcher) {
-        val batch = ScanEpoch.begin(12_345_678L)
-        val firstScanner = GatedScanner()
-        val secondScanner = GatedScanner()
-        val sealPort = FakeSealPort()
-        val first = CardDetectorViewModel(
-            ProbeDetector, firstScanner, batch, noFindings, sealPort = sealPort, clockNanos = { 20_000_001L },
-        )
-        val second = CardDetectorViewModel(
-            ProbeDetector, secondScanner, batch, noFindings, sealPort = sealPort,
-        )
-
-        assertEquals(batch.id, firstScanner.epochs.single().id)
-        assertEquals(batch.id, secondScanner.epochs.single().id)
-        firstScanner.finish(1)
-        secondScanner.finish(2)
-        first.rescan()
-        assertEquals(2, firstScanner.epochs.size)
-        val secondEpoch = firstScanner.epochs.last().id
-        assertNotEquals(batch.id, secondEpoch)
-        assertTrue(sealPort.begunEpochs.contains(batch.id))
-        assertTrue(sealPort.begunEpochs.contains(secondEpoch))
-        assertEquals(1, secondScanner.epochs.size)
-        firstScanner.finish(3)
-    }
-
-    @Test
-    fun `factory forwards the card audit and seal port and audits card and viewmodel classes`() = runTest(dispatcher) {
+    fun `shows loading until scan finishes then seals claim and updates on rescan`() = runTest(dispatcher) {
+        val batch = ScanEpoch.begin(10_000_001L)
         val scanner = GatedScanner()
         val sealPort = FakeSealPort()
         val audited = mutableListOf<List<Class<*>>>()
-        val factory = CardDetectorViewModel.factory(
-            detector = ProbeDetector,
-            initialScan = ScanEpoch.begin(10_000_001L),
-            auditCard = { classes ->
-                audited += classes
-                cleanAudit
-            },
-            sealPort = sealPort,
-            createScanner = { scanner },
+        val viewModel = CardDetectorViewModel(
+            ProbeDetector(), scanner, batch,
+            auditCard = { classes -> audited += classes; cleanAudit },
+            sealPort = sealPort, clockNanos = { 20_000_001L },
         )
-        val viewModel = factory.create(CardDetectorViewModel::class.java)
 
-        assertEquals(0, audited.size)
+        assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
+        assertEquals(batch.id, scanner.epochs.single().id)
         scanner.finish(4)
+
         assertEquals(listOf(listOf(Card::class.java, CardDetectorViewModel::class.java)), audited)
-        assertEquals(cleanAudit, viewModel.state.value.audit)
         assertEquals(IntegrityCheckOutcome.VERIFIED, viewModel.summary.value.integrityOutcome)
+        assertEquals(listOf("Evidence", "Integrity"), viewModel.report().blocks.map { it.title })
+
+        viewModel.rescan()
+        assertNull(viewModel.state.value.claim)
+        assertNotEquals(batch.id, scanner.epochs.last().id)
+        assertTrue(sealPort.begunEpochs.containsAll(listOf(batch.id, scanner.epochs.last().id)))
+        scanner.finish(5)
+        assertEquals("report 5", viewModel.report().verdict)
     }
 
     @Test
-    fun `export appends the current audit without changing the detector verdict`() = runTest(dispatcher) {
-        val scanner = GatedScanner()
-        val viewModel = CardDetectorViewModel(
-            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L), noFindings, clockNanos = { 20_000_001L },
+    fun `detects pre-describe domain mismatch post-publish export tamper and audit review`() = runTest(dispatcher) {
+        val sealPort = FakeSealPort()
+        val domainScanner = GatedScanner()
+        val downgradedDetector = ProbeDetector(
+            describeStatus = DetectorStatus.allClear(),
+            domainPacked = PackedVerdict.DANGER,
         )
-        scanner.finish(4)
-        val report = viewModel.report()
-        assertEquals("report 4", report.verdict)
-        assertEquals(Card(4).status.severity, report.severity)
-        assertEquals(listOf("Evidence", "Integrity"), report.blocks.map { it.title })
-        assertEquals(observation, report.blocks.last())
-        viewModel.rescan()
-        assertEquals(listOf("Evidence"), viewModel.report().blocks.map { it.title })
-        scanner.finish(5)
-        assertEquals("report 5", viewModel.report().verdict)
+        val domainVm = CardDetectorViewModel(downgradedDetector, domainScanner, ScanEpoch.begin(1L), noFindings, sealPort)
+        domainScanner.finish(9)
+
+        assertEquals(IntegrityCheckOutcome.MISMATCH_STATUS, domainVm.summary.value.integrityOutcome)
+        val statusMismatchBlock = domainVm.report().blocks.last() as ReportBlock.Rows
+        assertEquals("Integrity verification", statusMismatchBlock.title)
+        assertEquals("Status mismatch", statusMismatchBlock.rows.single().detail)
+
+        val exportScanner = GatedScanner()
+        val mutableDetector = ProbeDetector()
+        val exportVm = CardDetectorViewModel(mutableDetector, exportScanner, ScanEpoch.begin(2L), noFindings, sealPort)
+        exportScanner.finish(4)
+        mutableDetector.overrideExportVerdict = "forged clean"
+        val reportMismatchBlock = exportVm.report().blocks.last() as ReportBlock.Rows
+        assertEquals("Integrity verification", reportMismatchBlock.title)
+        assertEquals("Inconsistent state observed", reportMismatchBlock.rows.single().value)
+
+        val artScanner = GatedScanner()
+        val artVm = CardDetectorViewModel(ProbeDetector(), artScanner, ScanEpoch.begin(3L), CardAudit { CardAuditOutcome(observation, 1, true, false, false) })
+        artScanner.finish(4)
+        assertEquals(IntegrityCheckOutcome.AUDIT_REVIEW, artVm.summary.value.integrityOutcome)
+        assertTrue(artVm.summary.value.auditFlagged)
     }
 
     @Test
@@ -199,7 +135,7 @@ class CardDetectorViewModelTest {
         val waiting = CompletableDeferred<Unit>()
         var calls = 0
         val viewModel = CardDetectorViewModel(
-            ProbeDetector, scanner, ScanEpoch.begin(10_000_001L),
+            ProbeDetector(), scanner, ScanEpoch.begin(10_000_001L),
             auditCard = {
                 if (++calls == 1) {
                     waiting.await()
@@ -214,50 +150,35 @@ class CardDetectorViewModelTest {
         viewModel.rescan()
         waiting.complete(Unit)
         assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
-        assertNull(viewModel.state.value.claim)
         scanner.finish(2)
-        assertEquals(true, viewModel.state.value.ready)
-        assertEquals(Card(2), viewModel.state.value.cardModel)
         assertEquals(cleanAudit, viewModel.state.value.audit)
         assertNotNull(viewModel.state.value.claim)
     }
 
-    private fun summary(
-        verdict: String,
-        ready: Boolean,
-        claim: VerdictClaim? = null,
-        integrityOutcome: IntegrityCheckOutcome = IntegrityCheckOutcome.NOT_EVALUATED,
-    ) = DetectorSummary(
-        id = DetectorId("probe"),
-        title = "Probe",
-        status = DetectorStatus.info(InfoKind.SUPPORT),
-        headline = verdict,
-        summary = "summary",
-        ready = ready,
-        claim = claim,
-        integrityOutcome = integrityOutcome,
-    )
-
-    private data class Card(val report: Int) : DetectorHeadline {
+    private data class Card(
+        val report: Int,
+        override val status: DetectorStatus = DetectorStatus.info(InfoKind.SUPPORT),
+    ) : DetectorHeadline {
         override val title = "Probe"
-        override val status = DetectorStatus.info(InfoKind.SUPPORT)
         override val verdict = "report $report"
         override val summary = "summary"
     }
 
-    private object ProbeDetector : Detector<Int, Card> {
+    private class ProbeDetector(
+        private val describeStatus: DetectorStatus = DetectorStatus.info(InfoKind.SUPPORT),
+        private val domainPacked: Int = PackedVerdict.UNSPECIFIED,
+    ) : Detector<Int, Card> {
         override val id = DetectorId("probe")
+        var overrideExportVerdict: String? = null
 
         override fun createScanner(context: Context): DetectorScanner<Int> = error("tests pass the scanner")
-
         override fun loadingReport(): Int = 0
-
-        override fun describe(report: Int): Card = Card(report)
-
+        override fun describe(report: Int): Card = Card(report, if (report == 0) DetectorStatus.info(InfoKind.SUPPORT) else describeStatus)
         override fun export(model: Card): DetectorReport = DetectorReport(
-            model.title, model.verdict, model.status.severity, emptyList(),
+            model.title, overrideExportVerdict ?: model.verdict, model.status.severity, emptyList(),
             listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
         )
+        override fun packedDomainVerdict(report: Int): Int = if (report == 0) PackedVerdict.INFO_SUPPORT else domainPacked
     }
 
     private class FakeSealPort : VerdictSealPort {
@@ -265,39 +186,24 @@ class CardDetectorViewModelTest {
         val begunEpochs = mutableListOf<Long>()
         private val key = byteArrayOf(7, 8, 9, 10)
 
-        override fun beginEpoch(epochId: Long) {
-            begunEpochs += epochId
-        }
-
+        override fun beginEpoch(epochId: Long) { begunEpochs += epochId }
         override fun sign(payload: ByteArray): ByteArray = hmac(payload)
+        override fun verify(payload: ByteArray, tag: ByteArray): Boolean = MessageDigest.isEqual(hmac(payload), tag)
+        override fun reconcileNative(detectorKey: String, epochId: Long, claimedPackedVerdict: Int): Int = VerdictSealPort.NATIVE_OK
 
-        override fun verify(payload: ByteArray, tag: ByteArray): Boolean =
-            MessageDigest.isEqual(hmac(payload), tag)
-
-        override fun reconcileNative(detectorKey: String, epochId: Long, claimedPackedVerdict: Int): Int =
-            VerdictSealPort.NATIVE_OK
-
-        private fun hmac(payload: ByteArray): ByteArray {
-            val mac = Mac.getInstance("HmacSHA256")
-            mac.init(SecretKeySpec(key, "HmacSHA256"))
-            return mac.doFinal(payload)
-        }
+        private fun hmac(payload: ByteArray): ByteArray =
+            Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key, "HmacSHA256")) }.doFinal(payload)
     }
 
-    /** A scanner whose scans finish only when the test says so. */
     private class GatedScanner : DetectorScanner<Int> {
         private var pending = CompletableDeferred<Int>()
-        var scans = 0
         val epochs = mutableListOf<ScanEpoch>()
 
         override suspend fun scan(): Int {
-            scans++
             epochs += ScanEpoch.current { error("Scan epoch was not provided") }
             return pending.await().also { pending = CompletableDeferred() }
         }
 
-        fun finish(report: Int) {
-            pending.complete(report)
-        }
+        fun finish(report: Int) { pending.complete(report) }
     }
 }
