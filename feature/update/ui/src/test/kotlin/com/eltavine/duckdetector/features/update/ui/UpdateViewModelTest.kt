@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.update.domain.NightlyUpdateChecker
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
 import com.eltavine.duckdetector.features.update.domain.UpdateApkInstaller
 import com.eltavine.duckdetector.features.update.domain.UpdateCheckResult
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
@@ -235,20 +236,39 @@ class UpdateViewModelTest {
     }
 
     @Test
-    fun `a failed download surfaces a retryable state`() = runTest(dispatcher) {
-        val available = availableUpdate()
-        val viewModel = viewModel(
-            checker = NightlyUpdateChecker { _, _ -> UpdateCheckResult.Available(available) },
-            downloader = UpdateApkDownloader { _, _, _ -> UpdateDownloadResult.Failed },
+    fun `retry replaces the previous failure and ignores late progress`() = runTest(dispatcher) {
+        val failures = UpdateDownloadFailure.entries.iterator()
+        lateinit var progress: (UpdateDownloadProgress) -> Unit
+        val vm = viewModel(
+            checker = NightlyUpdateChecker { _, _ -> UpdateCheckResult.Available(availableUpdate()) },
+            downloader = UpdateApkDownloader { _, _, callback ->
+                progress = callback
+                UpdateDownloadResult.Failed(failures.next())
+            },
         )
-        viewModel.checkAutomatically()
+        vm.checkAutomatically()
         advanceUntilIdle()
 
-        viewModel.downloadUpdate()
-        advanceUntilIdle()
+        for (failure in UpdateDownloadFailure.entries) {
+            vm.downloadUpdate()
+            advanceUntilIdle()
+            progress(UpdateDownloadProgress(1L, testManifest.apk.sizeBytes))
+            assertEquals(UpdateDownloadState.Failed(testManifest, failure), vm.uiState.value.download)
+            assertTrue(vm.uiState.value.isDialogVisible)
+        }
+    }
 
-        assertEquals(UpdateDownloadState.Failed(testManifest), viewModel.uiState.value.download)
-        assertTrue(viewModel.uiState.value.isDialogVisible)
+    @Test
+    fun `download failures map to their own message and only unknown uses the fallback`() {
+        val messages = mapOf(
+            UpdateDownloadFailure.MANIFEST_UNAVAILABLE to R.string.update_download_failed_manifest,
+            UpdateDownloadFailure.SIZE_MISMATCH to R.string.update_download_failed_size,
+            UpdateDownloadFailure.DIGEST_MISMATCH to R.string.update_download_failed_checksum,
+            UpdateDownloadFailure.NETWORK to R.string.update_download_failed_network,
+            UpdateDownloadFailure.STORAGE to R.string.update_download_failed_storage,
+            UpdateDownloadFailure.UNKNOWN to R.string.update_download_failed,
+        )
+        assertEquals(messages, UpdateDownloadFailure.entries.associateWith { it.messageRes() })
     }
 
     @Test

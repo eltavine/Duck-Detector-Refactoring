@@ -32,6 +32,12 @@ limitations under the License.
     <string name="update_download">下载</string>
     <string name="update_download_progress">正在下载 %1$d%%</string>
     <string name="update_download_retry">重试</string>
+    <string name="update_download_failed">无法下载或验证更新</string>
+    <string name="update_download_failed_manifest">无法核实版本信息</string>
+    <string name="update_download_failed_size">APK 大小与发布信息不符</string>
+    <string name="update_download_failed_checksum">APK 的 SHA-256 校验未通过</string>
+    <string name="update_download_failed_network">无法通过网络下载 APK</string>
+    <string name="update_download_failed_storage">无法将 APK 保存到此设备</string>
     <string name="update_install">安装</string>
     <string name="github_acceleration_dialog_title">开启 GitHub 加速？</string>
     <string name="github_acceleration_dialog_message">您当前所在地区访问 GitHub 可能较为困难。开启后，Duck Detector 将通过第三方加速服务 gh-proxy.com 检查和下载 Nightly 更新。之后可随时在设置中更改。</string>

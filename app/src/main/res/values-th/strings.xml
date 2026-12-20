@@ -92,7 +92,6 @@ limitations under the License.
     <string name="startup_package_ready_detail">จำนวนแพ็กเกจที่มองเห็นได้ในขณะนี้: %1$d รายการ Dangerous Apps สามารถใช้เส้นทางรายการแพ็กเกจมาตรฐานได้</string>
     <string name="navigation_home">หน้าหลัก</string>
     <string name="navigation_settings">การตั้งค่า</string>
-    <string name="update_download_failed">ไม่สามารถดาวน์โหลดหรือตรวจสอบการอัปเดตได้</string>
     <string name="update_install_permission_required">อนุญาตให้ติดตั้งจาก Duck Detector แล้วแตะติดตั้งอีกครั้ง</string>
     <string name="update_install_failed">ไม่สามารถเปิดตัวติดตั้งได้</string>
     <string name="update_install_fallback_copied_opened">การติดตั้งในเครื่องล้มเหลว คัดลอก URL ของ APK และเปิดในเบราว์เซอร์แล้ว</string>
