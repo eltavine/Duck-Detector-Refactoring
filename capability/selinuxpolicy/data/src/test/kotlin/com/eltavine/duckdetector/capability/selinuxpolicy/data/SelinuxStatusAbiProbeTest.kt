@@ -17,7 +17,10 @@
 
 package com.eltavine.duckdetector.capability.selinuxpolicy.data
 
+import com.eltavine.duckdetector.core.native.NativePayloadContractViolation
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -153,5 +156,20 @@ class SelinuxStatusAbiProbeTest {
         )
 
         assertEquals("reason with\nnewline", result.failureReason)
+    }
+
+    @Test
+    fun `an empty carrier reply reports no payload instead of a contract violation`() {
+        val result = probe.parse("")
+
+        assertEquals(SelinuxStatusAbiState.INCONCLUSIVE, result.state)
+        assertFalse(result.attempted)
+        assertEquals(SelinuxPayloadEvidence.NO_PAYLOAD_REASON, result.failureReason)
+
+        val violation = assertThrows(NativePayloadContractViolation::class.java) {
+            probe.parse("STATUS_ABI_ATTEMPTED=1\n")
+        }
+        assertTrue(violation.message.orEmpty().contains("payload length="))
+        assertTrue(violation.message.orEmpty().contains("first key=STATUS_ABI_ATTEMPTED"))
     }
 }
