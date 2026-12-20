@@ -150,15 +150,15 @@ internal fun DashboardFindingsCard(
                                         Modifier
                                     },
                                 )
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 12.dp, vertical = 11.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             DashboardFindingContent(finding = finding)
                         }
                         if (index < findings.lastIndex) {
-                            DetectorHairline(
-                                modifier = Modifier.padding(end = 12.dp),
-                                startInset = 12.dp,
+                            androidx.compose.material3.HorizontalDivider(
+                                thickness = 0.8.dp,
+                                color = MaterialTheme.colorScheme.outline,
                             )
                         }
                     }
