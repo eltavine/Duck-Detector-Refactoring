@@ -28,14 +28,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DisplaySettings
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -43,7 +40,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -56,13 +52,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
-import com.eltavine.duckdetector.core.designsystem.theme.ContinuousCornerShape
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
@@ -77,13 +73,9 @@ import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveTitleStyle
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Button as MiuixButton
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-
-private val IconTileShape = ContinuousCornerShape(11.dp)
 
 @Composable
 internal fun StartupPolicyCard(
@@ -151,22 +143,7 @@ internal fun StartupUiStyleCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(
-                                color = DuckTheme.palette.groupedInset,
-                                shape = MaterialTheme.shapes.medium,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        DuckIcon(
-                            imageVector = Icons.Rounded.DisplaySettings,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
+                    MaterialPolicyIcon(Icons.Rounded.DisplaySettings)
                     WrapSafeText(
                         text = title,
                         style = DuckTypography.Headline,
@@ -311,6 +288,21 @@ private fun StartupPolicyCardMiuix(card: StartupPolicyCardUi) {
 }
 
 @Composable
+private fun MaterialPolicyIcon(icon: ImageVector) {
+    Box(
+        modifier = Modifier.size(40.dp).background(DuckTheme.palette.groupedInset, MaterialTheme.shapes.medium),
+        contentAlignment = Alignment.Center,
+    ) {
+        DuckIcon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+@Composable
 private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
     DuckPanel(
         modifier = Modifier.fillMaxWidth().animateContentSize(MotionTokens.smoothSpring()),
@@ -322,19 +314,7 @@ private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(color = DuckTheme.palette.groupedInset, shape = MaterialTheme.shapes.medium),
-                contentAlignment = Alignment.Center,
-            ) {
-                DuckIcon(
-                    imageVector = card.icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            MaterialPolicyIcon(card.icon)
             WrapSafeText(
                 text = card.title,
                 modifier = Modifier.weight(1f),
