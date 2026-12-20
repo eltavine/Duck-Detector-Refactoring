@@ -113,7 +113,7 @@ limitations under the License.
     <string name="startup_preparing_detail">Завантаження стану згоди перед перевіркою політики запуску.</string>
     <string name="startup_ui_style_title">Стиль інтерфейсу</string>
     <string name="startup_ui_style_detail">Виберіть рушій інтерфейсу Duck Detector. Його можна змінити пізніше в налаштуваннях.</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="detector_manage_permissions">Керування дозволами застосунку</string>
     <string name="device_blacklist_toast">Пристрої HUAWEI не підтримуються.</string>

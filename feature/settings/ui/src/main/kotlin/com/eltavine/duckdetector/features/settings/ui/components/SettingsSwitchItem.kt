@@ -47,7 +47,8 @@ internal fun SettingsSwitchItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (LocalUiMode.current == UiMode.Glasmio) {
+    val mode = LocalUiMode.current
+    if (mode == UiMode.Glasmio || mode == UiMode.Fluent) {
         NativeSettingsToggleItem(checked, headline, summary, icon, onCheckedChange, modifier)
         return
     }

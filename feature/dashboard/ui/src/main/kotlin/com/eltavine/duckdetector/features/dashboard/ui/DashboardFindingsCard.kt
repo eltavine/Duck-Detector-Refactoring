@@ -36,12 +36,13 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
-import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.components.AdaptiveSeverityTag
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.fluent.FluentGroupedListRow
+import io.github.xiaotong6666.uihelper.fluent.FluentGroupedListSeparator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioCardRow
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentGroup
 
@@ -113,6 +114,22 @@ internal fun DashboardFindingsCard(
                                 DashboardFindingContent(finding = finding)
                             },
                         )
+                    }
+                }
+            }
+        },
+        fluent = {
+            if (findings.isNotEmpty()) {
+                DuckPanel {
+                    findings.forEachIndexed { index, finding ->
+                        FluentGroupedListRow(
+                            onClick = finding.detectorId?.let { { onFindingClick(finding) } },
+                        ) {
+                            DashboardFindingContent(finding = finding)
+                        }
+                        if (index < findings.lastIndex) {
+                            FluentGroupedListSeparator()
+                        }
                     }
                 }
             }

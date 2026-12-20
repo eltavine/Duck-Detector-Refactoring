@@ -71,7 +71,11 @@ import kotlinx.coroutines.launch
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
-fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
+internal fun DuckDetectorApp(
+    destination: AppDestination,
+    onSelectDestination: (AppDestination) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
+) {
     val blacklistMatch = remember { DeviceBlacklist.matchCurrentDevice() }
     if (blacklistMatch != null) {
         Surface {
@@ -207,7 +211,6 @@ fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
     }
     val startupPolicyReviewCompleted = startupPolicyReviewPrefs?.completed == true
     val startupPoliciesReady = shouldCreateDetectorViewModels(gateState)
-    var destination by rememberSaveable { mutableStateOf(AppDestination.MAIN) }
     val scope = rememberCoroutineScope()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -276,7 +279,7 @@ fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
                     AppReadyShell(
                         history = scanHistoryJournal,
                         destination = destination,
-                        onSelectDestination = { selected -> destination = selected },
+                        onSelectDestination = onSelectDestination,
                         onUiModeChange = onUiModeChange,
                         consentDecisions = requireNotNull(consentDecisions),
                         notificationPermissionState = notificationPermissionState,

@@ -97,6 +97,6 @@ limitations under the License.
     <string name="settings_ui_style_title">介面風格</string>
     <string name="settings_ui_style_description">選擇 Duck Detector 的外觀</string>
     <string name="settings_style_miuix">MIUIX</string>
-    <string name="settings_style_material">Material 3</string>
+    <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">管理應用程式權限</string>
 </resources>

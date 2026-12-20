@@ -24,6 +24,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusForegrounds
 
 /**
  * Colors for grouped utility screens. MIUIX mode derives surfaces from MiuixTheme and uses the
@@ -54,6 +55,18 @@ public object DuckTheme {
         @Composable @ReadOnlyComposable
         get() = LocalDuckPalette.current
 }
+
+@Composable
+internal fun fluentPalette(scheme: ColorScheme): DuckPalette = DuckPalette(
+    groupedBackground = scheme.background,
+    groupedSurface = scheme.surfaceContainer,
+    groupedInset = scheme.surfaceContainerHigh,
+    separator = scheme.outlineVariant,
+    positive = FluentStatusForegrounds.success,
+    caution = FluentStatusForegrounds.caution,
+    critical = FluentStatusForegrounds.critical,
+    neutral = FluentStatusForegrounds.neutral,
+)
 
 // In light appearance the containers are the brightest surface on a tinted page; in dark
 // appearance the page is the darkest surface and the containers step up from it.

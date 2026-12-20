@@ -105,7 +105,7 @@ limitations under the License.
     <string name="startup_preparing_detail">Đang tải trạng thái chấp thuận trước khi xem xét chính sách khởi động.</string>
     <string name="startup_ui_style_title">Kiểu giao diện</string>
     <string name="startup_ui_style_detail">Chọn công cụ giao diện mà Duck Detector sử dụng. Bạn có thể đổi sau trong phần Cài đặt.</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="detector_manage_permissions">Quản lý quyền ứng dụng</string>
     <string name="dashboard_info_card">Thẻ thông tin</string>

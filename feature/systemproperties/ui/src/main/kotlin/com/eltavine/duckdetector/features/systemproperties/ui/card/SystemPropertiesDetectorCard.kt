@@ -47,6 +47,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -178,22 +179,12 @@ private fun SystemPropertiesCollapsedOverview(
     val boot = model.headerFacts.firstOrNull { it.fact == SystemPropertiesHeaderFact.BOOT } ?: return
     val build = model.headerFacts.firstOrNull { it.fact == SystemPropertiesHeaderFact.BUILD } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        SystemPropertiesFactPairCard(
-            primary = critical,
-            secondary = review,
-            modifier = Modifier.weight(1f),
-        )
-        SystemPropertiesFactPairCard(
-            primary = boot,
-            secondary = build,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = critical.asDetectorFact(),
+        bottomStart = review.asDetectorFact(),
+        topEnd = boot.asDetectorFact(),
+        bottomEnd = build.asDetectorFact(),
+    )
 }
 
 @Composable

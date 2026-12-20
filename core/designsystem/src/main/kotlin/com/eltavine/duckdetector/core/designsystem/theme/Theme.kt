@@ -21,6 +21,7 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -37,6 +38,7 @@ import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.rememberDynamicColorScheme
 import io.github.xiaotong6666.uihelper.mode.AdaptiveInteractionRuntime
 import io.github.xiaotong6666.uihelper.mode.AdaptiveTheme
+import io.github.xiaotong6666.uihelper.mode.FluentConfig
 import io.github.xiaotong6666.uihelper.mode.GlasmioConfig
 import io.github.xiaotong6666.uihelper.mode.materialCompatibilityColorSchemeFromMiuix
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -82,27 +84,35 @@ public fun DuckDetectorTheme(
     } else null
     val appGlassScheme = if (style == UiMode.Glasmio) remember(darkTheme) { glassScheme(darkTheme) } else null
     val appGlassTypography = if (style == UiMode.Glasmio) remember { glassTypography() } else null
+    val fluentAccent = Color.Unspecified
     AdaptiveTheme(
         uiMode = style,
         darkTheme = darkTheme,
         materialColorScheme = appMaterialScheme ?: appGlassScheme,
         glassTypography = appGlassTypography,
         glasmioConfig = GlasmioConfig(switchOnTintColor = appGlassScheme?.primary ?: Color.Unspecified),
+        fluentConfig = FluentConfig(accentColor = fluentAccent),
     ) {
         val colorScheme = when (style) {
             UiMode.Glasmio -> requireNotNull(appGlassScheme)
             UiMode.Miuix -> materialCompatibilityColorSchemeFromMiuix(baseScheme)
             UiMode.Material -> requireNotNull(appMaterialScheme)
+            UiMode.Fluent -> MaterialTheme.colorScheme
         }
-        val palette = remember(colorScheme, darkTheme, style) {
-            when (style) {
-                UiMode.Glasmio -> glassPalette(colorScheme, darkTheme)
-                UiMode.Miuix -> duckPalette(colorScheme, darkTheme)
-                UiMode.Material -> expressiveDuckPalette(colorScheme, darkTheme)
+        val palette = if (style == UiMode.Fluent) {
+            fluentPalette(colorScheme)
+        } else {
+            remember(colorScheme, darkTheme, style) {
+                when (style) {
+                    UiMode.Glasmio -> glassPalette(colorScheme, darkTheme)
+                    UiMode.Miuix -> duckPalette(colorScheme, darkTheme)
+                    UiMode.Material -> expressiveDuckPalette(colorScheme, darkTheme)
+                    UiMode.Fluent -> error("Fluent palette is read from the installed theme")
+                }
             }
         }
 
-        if (style == UiMode.Glasmio) {
+        if (style == UiMode.Glasmio || style == UiMode.Fluent) {
             AdaptiveInteractionRuntime {
                 CompositionLocalProvider(LocalDuckPalette provides palette) { content() }
             }
@@ -112,12 +122,12 @@ public fun DuckDetectorTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             typography = when (style) {
-                UiMode.Glasmio -> error("Glasmio theme is installed by AdaptiveTheme")
+                UiMode.Glasmio, UiMode.Fluent -> error("Glasmio/Fluent theme is installed by AdaptiveTheme")
                 UiMode.Material -> ExpressiveTypography
                 UiMode.Miuix -> Typography
             },
             shapes = when (style) {
-                UiMode.Glasmio -> error("Glasmio theme is installed by AdaptiveTheme")
+                UiMode.Glasmio, UiMode.Fluent -> error("Glasmio/Fluent theme is installed by AdaptiveTheme")
                 UiMode.Material -> ExpressiveShapes
                 UiMode.Miuix -> Shapes
             },

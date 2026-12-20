@@ -37,7 +37,7 @@ import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -136,17 +136,10 @@ private fun HeapResidueRowSection(
 @Composable
 private fun HeapResidueOverview(facts: List<HeapResidueDetailRowModel>) {
     if (facts.size != 4) return
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        facts.chunked(2).forEach { pair ->
-            DetectorFactPair(
-                primary = DetectorFact(pair[0].label, pair[0].value, pair[0].status),
-                secondary = DetectorFact(pair[1].label, pair[1].value, pair[1].status),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
+    DetectorFactPairsRow(
+        topStart = DetectorFact(facts[0].label, facts[0].value, facts[0].status),
+        bottomStart = DetectorFact(facts[1].label, facts[1].value, facts[1].status),
+        topEnd = DetectorFact(facts[2].label, facts[2].value, facts[2].status),
+        bottomEnd = DetectorFact(facts[3].label, facts[3].value, facts[3].status),
+    )
 }

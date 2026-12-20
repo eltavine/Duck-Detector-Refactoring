@@ -93,6 +93,12 @@ public fun DetectorSectionFrame(
                             label = label,
                         )
                     },
+                    fluent = {
+                        AdaptiveSeverityTag(
+                            status = resolvedSeverity.representativeStatus(),
+                            label = label,
+                        )
+                    },
                     material = {
                         MaterialSeverityTag(
                             status = resolvedSeverity.representativeStatus(),

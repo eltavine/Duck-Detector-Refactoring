@@ -17,7 +17,9 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioHighlightRow
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -34,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import com.eltavine.duckdetector.core.ui.model.HighlightItemModel
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
@@ -57,6 +61,55 @@ public fun HighlightRow(
             modifier = modifier,
             accessory = { CompactStatusBadge(item.status, Modifier.padding(top = 4.dp)) },
         )
+        return
+    }
+
+    if (LocalUiMode.current == UiMode.Fluent) {
+        val shape = RoundedCornerShape(4.dp)
+        val bgColor = if (item.status.severity == DetectionSeverity.INFO && item.status.infoKind != InfoKind.ERROR) {
+            DuckTheme.palette.groupedInset
+        } else {
+            appearance.tintWash
+        }
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(color = bgColor, shape = shape)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AdaptiveIcon(
+                imageVector = appearance.icon,
+                contentDescription = null,
+                tint = appearance.iconTint,
+                modifier = Modifier.padding(top = 2.dp).size(15.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WrapSafeText(
+                        text = localizeDetectorCopy(item.title),
+                        modifier = Modifier.weight(1f),
+                        style = DuckTypography.CalloutEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    CompactStatusBadge(status = item.status)
+                }
+                WrapSafeText(
+                    text = localizeDetectorCopy(item.detail),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DuckTypography.PanelSupporting,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         return
     }
 

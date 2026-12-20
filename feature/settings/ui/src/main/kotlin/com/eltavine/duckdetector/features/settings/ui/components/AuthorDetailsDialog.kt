@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.settings.ui.components
 
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.dialog.GlasmioDetailSheet
+import io.github.xiaotong6666.uihelper.fluent.FluentPrimaryActionDialog
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 
@@ -210,6 +211,17 @@ internal fun AuthorDetailsDialog(
                 ) { WrapSafeText(stringResource(R.string.author_view_github)) }
             },
         ) { GlasmioAuthorProfile(profile) }
+        return
+    }
+    if (LocalUiMode.current == UiMode.Fluent) {
+        FluentPrimaryActionDialog(
+            title = profile.name,
+            primaryLabel = stringResource(R.string.author_view_github),
+            closeLabel = stringResource(R.string.author_details_close),
+            onPrimary = { openExternalUri(context, profile.profileUrl) },
+            onDismiss = onDismiss,
+            primaryIcon = painterResource(CoreUiR.drawable.ic_github),
+        ) { profileContent(Modifier.verticalScroll(rememberScrollState())) }
         return
     }
     AlertDialog(

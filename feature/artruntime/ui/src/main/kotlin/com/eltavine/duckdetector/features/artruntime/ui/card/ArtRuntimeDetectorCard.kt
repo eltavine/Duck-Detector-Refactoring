@@ -46,7 +46,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorActionButton
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -166,22 +166,12 @@ private fun ArtRuntimeCollapsedOverview(model: ArtRuntimeCardModel) {
     val tracer = model.headerFacts.firstOrNull { it.fact == ArtRuntimeHeaderFact.TRACER } ?: return
     val threads = model.headerFacts.firstOrNull { it.fact == ArtRuntimeHeaderFact.THREADS } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        DetectorFactPair(
-            primary = methods.asDetectorFact(),
-            secondary = debugger.asDetectorFact(),
-            modifier = Modifier.weight(1f),
-        )
-        DetectorFactPair(
-            primary = tracer.asDetectorFact(),
-            secondary = threads.asDetectorFact(),
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = methods.asDetectorFact(),
+        bottomStart = debugger.asDetectorFact(),
+        topEnd = tracer.asDetectorFact(),
+        bottomEnd = threads.asDetectorFact(),
+    )
 }
 
 private fun ArtRuntimeHeaderFactModel.asDetectorFact() =

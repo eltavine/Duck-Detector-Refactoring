@@ -44,6 +44,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCircularProgressIndicator
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveLinearProgressIndicator
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
@@ -61,6 +62,17 @@ internal fun ResolutionProgress(
         animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
         label = "startupProgress",
     )
+    val materialBar: @Composable () -> Unit = {
+        LinearProgressIndicator(
+            progress = { fraction },
+            modifier = modifier.height(6.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = DuckTheme.palette.separator,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+    }
     AdaptiveContent(
         miuix = {
             MiuixLinearProgressIndicator(
@@ -68,15 +80,12 @@ internal fun ResolutionProgress(
                 modifier = modifier,
             )
         },
-        material = {
-            LinearProgressIndicator(
-                progress = { fraction },
-                modifier = modifier.height(6.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = DuckTheme.palette.separator,
-                strokeCap = StrokeCap.Round,
-                gapSize = 0.dp,
-                drawStopIndicator = {},
+        material = materialBar,
+        glasmio = materialBar,
+        fluent = {
+            AdaptiveLinearProgressIndicator(
+                progress = fraction,
+                modifier = modifier,
             )
         },
     )
@@ -84,6 +93,19 @@ internal fun ResolutionProgress(
 
 @Composable
 internal fun LoadingPolicyCard() {
+    val materialCard: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = DuckTheme.palette.groupedSurface,
+                    shape = MaterialTheme.shapes.large,
+                )
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+        ) {
+            LoadingPolicyCardContent()
+        }
+    }
     AdaptiveContent(
         miuix = {
             DuckPanel(
@@ -92,15 +114,11 @@ internal fun LoadingPolicyCard() {
                 LoadingPolicyCardContent()
             }
         },
-        material = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        color = DuckTheme.palette.groupedSurface,
-                        shape = MaterialTheme.shapes.large,
-                    )
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
+        material = materialCard,
+        glasmio = materialCard,
+        fluent = {
+            DuckPanel(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 LoadingPolicyCardContent()
             }

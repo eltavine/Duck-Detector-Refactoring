@@ -46,6 +46,7 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveFilledIconButton
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveOnSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.fluent.FluentGraphicButton
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import androidx.compose.ui.graphics.Color
@@ -127,6 +128,14 @@ public fun DashboardTopBarBrandIcon(history: ScanHistoryCounts = ScanHistoryCoun
 public fun DashboardTelegramAction() {
     val context = LocalContext.current
     val onClick: () -> Unit = { openExternalUri(context, "https://t.me/duck_detector"); Unit }
+    if (LocalUiMode.current == UiMode.Fluent) {
+        FluentGraphicButton(
+            painter = painterResource(CoreUiR.drawable.ic_telegram),
+            contentDescription = stringResource(CoreUiR.string.social_telegram),
+            onClick = onClick,
+        )
+        return
+    }
     AdaptiveFilledIconButton(
         onClick = onClick,
         materialContainerColor = DuckTheme.palette.groupedSurface,

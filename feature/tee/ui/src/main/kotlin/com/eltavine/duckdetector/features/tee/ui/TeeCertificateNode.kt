@@ -52,9 +52,13 @@ import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateIte
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixDetailField
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixDetailSection
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixDetailSectionsCard
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun TeeCertificateNode(
@@ -97,6 +101,18 @@ private fun TeeCertificateNodeMaterial(
         TeeCertificateRole.INTERMEDIATE -> MaterialTheme.colorScheme.tertiary
         TeeCertificateRole.ROOT -> MaterialTheme.colorScheme.secondary
     }
+    val scheme = MaterialTheme.colorScheme
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val badgeBackground = if (isFluent) {
+        when (role) {
+            TeeCertificateRole.LEAF, TeeCertificateRole.INTERMEDIATE -> FluentStatusBackgrounds.attention
+            TeeCertificateRole.ROOT -> FluentStatusBackgrounds.neutral
+        }
+    } else {
+        accent.copy(alpha = 0.14f)
+    }
+    val connectorColor = if (isFluent) scheme.outlineVariant else scheme.outlineVariant.copy(alpha = 0.6f)
+    val dividerColor = scheme.outlineVariant.copy(alpha = 0.45f)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -108,7 +124,7 @@ private fun TeeCertificateNodeMaterial(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Surface(
-                color = accent.copy(alpha = 0.14f),
+                color = badgeBackground,
                 shape = CircleShape,
             ) {
                 DuckIcon(
@@ -126,7 +142,7 @@ private fun TeeCertificateNodeMaterial(
                         .width(2.dp)
                         .height(64.dp)
                         .background(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                            color = connectorColor,
                             shape = ShapeTokens.CornerFull,
                         ),
                 )
@@ -171,10 +187,7 @@ private fun TeeCertificateNodeMaterial(
                         label = stringResource(R.string.tee_certificate_field_issuer),
                         value = certificate.issuer,
                     )
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                        thickness = 1.dp,
-                    )
+                    if (isFluent) AdaptiveHorizontalDivider() else HorizontalDivider(color = dividerColor, thickness = 1.dp)
                     TeeCertificateField(
                         icon = Icons.Rounded.Fingerprint,
                         label = stringResource(R.string.tee_certificate_field_serial_number),
@@ -191,10 +204,7 @@ private fun TeeCertificateNodeMaterial(
                         label = stringResource(R.string.tee_certificate_field_public_key),
                         value = certificate.publicKeySummary,
                     )
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                        thickness = 1.dp,
-                    )
+                    if (isFluent) AdaptiveHorizontalDivider() else HorizontalDivider(color = dividerColor, thickness = 1.dp)
                     TeeCertificateField(
                         icon = Icons.Rounded.VpnKey,
                         label = stringResource(R.string.tee_certificate_field_signature_algorithm),

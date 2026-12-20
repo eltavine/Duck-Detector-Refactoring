@@ -43,16 +43,23 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHiddenPackageItemModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHmaAlertModel
+import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun DangerousAppsHmaSection(
     alert: DangerousAppsHmaAlertModel,
 ) {
     val critical = DuckTheme.palette.critical
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val container = if (isFluent) FluentStatusBackgrounds.critical else critical.copy(alpha = 0.08f)
+    val iconBackground = if (isFluent) FluentControlColors.subtleHighlight else critical.copy(alpha = 0.14f)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = critical.copy(alpha = 0.08f), shape = AdaptiveShapeTokens.CornerLarge)
+            .background(color = container, shape = AdaptiveShapeTokens.CornerLarge)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -63,7 +70,7 @@ internal fun DangerousAppsHmaSection(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .background(color = critical.copy(alpha = 0.14f), shape = AdaptiveShapeTokens.CornerMedium),
+                    .background(color = iconBackground, shape = AdaptiveShapeTokens.CornerMedium),
                 contentAlignment = Alignment.Center,
             ) {
                 DuckIcon(

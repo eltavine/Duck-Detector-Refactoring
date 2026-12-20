@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.core.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,10 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -70,6 +74,14 @@ public fun ScreenshotWatermarkOverlay(
     val versionLine = "${buildInfo.versionName}(${buildInfo.versionCode})"
 
     val isDarkTheme = isSystemInDarkTheme()
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val watermarkOpacity = (alpha * 255).toInt()
+    val watermarkColor = if (isFluent) {
+        MaterialTheme.colorScheme.onSurface.toArgb()
+    } else {
+        val channel = if (isDarkTheme) 255 else 0
+        android.graphics.Color.argb(watermarkOpacity, channel, channel, channel)
+    }
 
     Canvas(
         modifier = modifier.fillMaxSize()
@@ -80,12 +92,9 @@ public fun ScreenshotWatermarkOverlay(
         val diagonal = kotlin.math.sqrt(canvasWidth * canvasWidth + canvasHeight * canvasHeight)
 
         rotate(degrees = rotationDegrees, pivot = Offset(canvasWidth / 2, canvasHeight / 2)) {
-            val colorValue = if (isDarkTheme) 255 else 0
             val paint = android.graphics.Paint().apply {
-                color = android.graphics.Color.argb(
-                    (alpha * 255).toInt(),
-                    colorValue, colorValue, colorValue
-                )
+                color = watermarkColor
+                if (isFluent) this.alpha = watermarkOpacity
                 textSize = textSizePx
                 isAntiAlias = true
                 typeface = android.graphics.Typeface.MONOSPACE

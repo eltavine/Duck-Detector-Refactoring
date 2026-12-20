@@ -46,6 +46,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -169,22 +170,12 @@ private fun BootloaderCollapsedOverview(
     val tier = model.headerFacts.firstOrNull { it.fact == BootloaderHeaderFact.TIER } ?: return
     val trust = model.headerFacts.firstOrNull { it.fact == BootloaderHeaderFact.TRUST } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        BootloaderFactPairCard(
-            primary = state,
-            secondary = proof,
-            modifier = Modifier.weight(1f),
-        )
-        BootloaderFactPairCard(
-            primary = tier,
-            secondary = trust,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = state.asDetectorFact(),
+        bottomStart = proof.asDetectorFact(),
+        topEnd = tier.asDetectorFact(),
+        bottomEnd = trust.asDetectorFact(),
+    )
 }
 
 @Composable

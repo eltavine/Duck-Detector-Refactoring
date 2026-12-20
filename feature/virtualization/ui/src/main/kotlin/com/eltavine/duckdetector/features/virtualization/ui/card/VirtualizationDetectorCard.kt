@@ -46,6 +46,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -180,22 +181,12 @@ private fun VirtualizationCollapsedOverview(
     val third = model.headerFacts.getOrNull(2) ?: return
     val fourth = model.headerFacts.getOrNull(3) ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        VirtualizationFactPairCard(
-            primary = first,
-            secondary = second,
-            modifier = Modifier.weight(1f),
-        )
-        VirtualizationFactPairCard(
-            primary = third,
-            secondary = fourth,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = first.asDetectorFact(),
+        bottomStart = second.asDetectorFact(),
+        topEnd = third.asDetectorFact(),
+        bottomEnd = fourth.asDetectorFact(),
+    )
 }
 
 @Composable

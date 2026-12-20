@@ -97,6 +97,6 @@ limitations under the License.
     <string name="settings_ui_style_title">Стиль інтерфейсу</string>
     <string name="settings_ui_style_description">Виберіть оформлення Duck Detector</string>
     <string name="settings_style_miuix">MIUIX</string>
-    <string name="settings_style_material">Material 3</string>
+    <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">Керування дозволами застосунку</string>
 </resources>

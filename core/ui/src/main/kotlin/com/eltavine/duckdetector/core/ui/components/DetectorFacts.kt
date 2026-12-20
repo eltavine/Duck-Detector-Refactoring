@@ -19,12 +19,16 @@ package com.eltavine.duckdetector.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -32,19 +36,24 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
-import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactPair
+import io.github.xiaotong6666.uihelper.fluent.FluentFactGrid
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactLine
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
+import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactPair
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -57,6 +66,64 @@ public class DetectorFact(
     public val value: String,
     public val status: DetectorStatus? = null,
 )
+
+/**
+ * Two-by-two summary fact grid. On Fluent it merges into one continuous [DuckTheme.palette.groupedInset]
+ * block with thin hairline crosshairs (no center gap); other skins keep two spaced [DetectorFactPair] tiles.
+ */
+@Composable
+public fun DetectorFactPairsRow(
+    topStart: DetectorFact,
+    bottomStart: DetectorFact,
+    topEnd: DetectorFact,
+    bottomEnd: DetectorFact,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalUiMode.current == UiMode.Fluent) {
+        FluentFactGrid(
+            modifier = modifier,
+            containerColor = DuckTheme.palette.groupedInset,
+            topStart = {
+                Box(modifier = it) {
+                    DetectorFactLine(fact = topStart, showStatusIcon = false, highlightRiskValueColor = true)
+                }
+            },
+            topEnd = {
+                Box(modifier = it) {
+                    DetectorFactLine(fact = topEnd, showStatusIcon = false, highlightRiskValueColor = true)
+                }
+            },
+            bottomStart = {
+                Box(modifier = it) {
+                    DetectorFactLine(fact = bottomStart, showStatusIcon = false, highlightRiskValueColor = true)
+                }
+            },
+            bottomEnd = {
+                Box(modifier = it) {
+                    DetectorFactLine(fact = bottomEnd, showStatusIcon = false, highlightRiskValueColor = true)
+                }
+            },
+            rowSeparator = { DetectorHairline() },
+        )
+        return
+    }
+    Row(
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        DetectorFactPair(
+            primary = topStart,
+            secondary = bottomStart,
+            modifier = Modifier.weight(1f),
+        )
+        DetectorFactPair(
+            primary = topEnd,
+            secondary = bottomEnd,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
 
 /** Two facts stacked in one tile; detector cards set two tiles side by side under the verdict. */
 @Composable
@@ -91,6 +158,21 @@ public fun DetectorFactPair(
                 second = { GlassFact(secondary) },
             )
         },
+        fluent = {
+            val shape = RoundedCornerShape(4.dp)
+            Column(
+                modifier = modifier
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .background(color = DuckTheme.palette.groupedInset, shape = shape)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DetectorFactLine(fact = primary, showStatusIcon = false, highlightRiskValueColor = true)
+                DetectorHairline()
+                DetectorFactLine(fact = secondary, showStatusIcon = false, highlightRiskValueColor = true)
+            }
+        },
         material = {
             Column(
                 modifier = modifier
@@ -114,7 +196,21 @@ public fun DetectorFactPair(
 private fun DetectorFactLine(
     fact: DetectorFact,
     showStatusIcon: Boolean = true,
+    highlightRiskValueColor: Boolean = false,
 ) {
+    val riskColor = if (highlightRiskValueColor && fact.status != null) {
+        when (fact.status.severity) {
+            DetectionSeverity.DANGER, DetectionSeverity.WARNING -> rememberStatusAppearance(fact.status).iconTint
+            DetectionSeverity.INFO -> if (fact.status.infoKind == InfoKind.ERROR) {
+                rememberStatusAppearance(fact.status).iconTint
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+            DetectionSeverity.ALL_CLEAR -> MaterialTheme.colorScheme.onSurface
+        }
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -138,7 +234,7 @@ private fun DetectorFactLine(
         WrapSafeText(
             text = fact.value,
             style = DuckTypography.PanelTitle,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = riskColor,
         )
     }
 }

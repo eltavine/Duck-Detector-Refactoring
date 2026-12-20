@@ -61,6 +61,8 @@ import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFact
 import com.eltavine.duckdetector.features.tee.ui.TeeCertificatesDialog
 import com.eltavine.duckdetector.features.tee.ui.TeeDetailsDialog
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -91,6 +93,8 @@ internal fun TeeDetectorCard(
         onDismiss = onDismissCertificates,
     )
 
+    val isFluent = LocalUiMode.current == UiMode.Fluent
+    val fluentStatusRows = model.highlightSignals.takeIf { isFluent }.orEmpty()
     DetectorCardFrame(
         title = model.title,
         subtitle = model.subtitle,
@@ -101,6 +105,7 @@ internal fun TeeDetectorCard(
         modifier = modifier,
         expanded = model.isExpanded,
         onExpandedChange = onExpandedChange,
+        deduplicateFluentVerdict = true,
         headerFacts = {
             TeeCollapsedOverview(model = model)
         },
@@ -130,7 +135,11 @@ internal fun TeeDetectorCard(
             }
         },
     ) {
-        if (model.highlightSignals.isNotEmpty()) {
+        if (isFluent) {
+            if (fluentStatusRows.isNotEmpty()) {
+                FluentTeeStatusTable(rows = fluentStatusRows)
+            }
+        } else if (model.highlightSignals.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.padding(
                     horizontal = adaptiveValue(material = 0.dp, miuix = 12.dp),
@@ -168,9 +177,12 @@ private fun TeeCollapsedOverview(
     val tier = model.headerFacts.firstOrNull { it.fact == TeeHeaderFact.TIER } ?: return
     val trust = model.headerFacts.firstOrNull { it.fact == TeeHeaderFact.TRUST } ?: return
 
+    val isFluent = LocalUiMode.current == UiMode.Fluent
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isFluent) Modifier.padding(vertical = 10.dp) else Modifier),
+        verticalArrangement = Arrangement.spacedBy(if (isFluent) 8.dp else 10.dp),
     ) {
         model.rkpBadgeLabel?.let { label ->
             Row(
@@ -181,21 +193,25 @@ private fun TeeCollapsedOverview(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            TeeFactPairCard(
-                primary = verdict,
-                secondary = score,
-                modifier = Modifier.weight(1f),
-            )
-            TeeFactPairCard(
-                primary = tier,
-                secondary = trust,
-                modifier = Modifier.weight(1f),
-            )
+        if (isFluent) {
+            FluentTeeSummaryGrid(verdict = verdict, tier = tier, score = score, trust = trust)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                TeeFactPairCard(
+                    primary = verdict,
+                    secondary = score,
+                    modifier = Modifier.weight(1f),
+                )
+                TeeFactPairCard(
+                    primary = tier,
+                    secondary = trust,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

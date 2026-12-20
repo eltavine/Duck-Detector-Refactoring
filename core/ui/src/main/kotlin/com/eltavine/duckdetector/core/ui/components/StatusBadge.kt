@@ -32,7 +32,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -104,6 +107,40 @@ public fun StatusBadge(
                 supportingText = appearance.metaLabel,
             )
         },
+        fluent = {
+            val shape = RoundedCornerShape(4.dp)
+            Column(
+                modifier = modifier
+                    .widthIn(max = 220.dp)
+                    .background(color = appearance.tintWash, shape = shape)
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    AdaptiveIcon(
+                        imageVector = appearance.icon,
+                        contentDescription = null,
+                        tint = appearance.iconTint,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    WrapSafeText(
+                        text = appearance.label,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                appearance.metaLabel?.let { metaLabel ->
+                    WrapSafeText(
+                        text = metaLabel,
+                        style = DuckTypography.PanelCaption,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
         material = {
             val containerColor = appearance.tintWash
             val contentColor = appearance.iconTint
@@ -160,6 +197,33 @@ public fun CompactStatusBadge(
                 color = appearance.iconTint,
             )
         },
+        fluent = {
+            val shape = RoundedCornerShape(3.dp)
+            Row(
+                modifier = modifier
+                    .background(color = appearance.tintWash, shape = shape)
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                AdaptiveIcon(
+                    imageVector = appearance.icon,
+                    contentDescription = null,
+                    tint = appearance.iconTint,
+                    modifier = Modifier.size(13.dp),
+                )
+                WrapSafeText(
+                    text = appearance.label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = fluentStatusLabelColor(status, appearance.iconTint),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+        },
         material = {
             val containerColor = appearance.tintWash
             val contentColor = appearance.iconTint
@@ -202,6 +266,26 @@ public fun AdaptiveSeverityTag(
                 color = rememberStatusAppearance(status).iconTint,
             )
         },
+        fluent = {
+            val appearance = rememberStatusAppearance(status)
+            val shape = RoundedCornerShape(3.dp)
+            Box(
+                modifier = modifier
+                    .background(appearance.tintWash, shape)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = label,
+                    color = fluentStatusLabelColor(status, appearance.iconTint),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+        },
         material = {
             MaterialSeverityTag(
                 status = status,
@@ -211,6 +295,14 @@ public fun AdaptiveSeverityTag(
         },
     )
 }
+
+@Composable
+private fun fluentStatusLabelColor(status: DetectorStatus, iconTint: Color): Color =
+    if (status.severity == DetectionSeverity.INFO && status.infoKind != InfoKind.ERROR) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        iconTint
+    }
 
 /** Compact Material tonal tag using the shared detector status palette. */
 @Composable

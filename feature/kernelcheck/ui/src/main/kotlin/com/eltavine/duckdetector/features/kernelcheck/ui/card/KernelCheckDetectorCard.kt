@@ -45,6 +45,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -143,22 +144,12 @@ private fun KernelCheckCollapsedOverview(
     val behavior = model.headerFacts.firstOrNull { it.fact == KernelCheckHeaderFact.BEHAVIOR } ?: return
     val native = model.headerFacts.firstOrNull { it.fact == KernelCheckHeaderFact.NATIVE } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        KernelCheckFactPairCard(
-            primary = identity,
-            secondary = boot,
-            modifier = Modifier.weight(1f),
-        )
-        KernelCheckFactPairCard(
-            primary = behavior,
-            secondary = native,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = identity.asDetectorFact(),
+        bottomStart = boot.asDetectorFact(),
+        topEnd = behavior.asDetectorFact(),
+        bottomEnd = native.asDetectorFact(),
+    )
 }
 
 @Composable
