@@ -25,6 +25,7 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +36,7 @@ import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.sdk.DuckDetector
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
+import com.eltavine.duckdetector.ui.appearance.FluentAudioPlayer
 import com.eltavine.duckdetector.ui.appearance.UiAppearanceStore
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.launch
@@ -42,6 +44,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private var procMountSampler: WebView? = null
+    private var fluentAudioPlayer: FluentAudioPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +65,7 @@ class MainActivity : ComponentActivity() {
             ),
         )
         setContentView(root)
+        fluentAudioPlayer = FluentAudioPlayer(applicationContext)
         val appearanceStore = UiAppearanceStore.getInstance(applicationContext)
         composeView.setContent {
             // Resolve the saved style before rendering to avoid flashing the default on cold start.
@@ -75,9 +79,19 @@ class MainActivity : ComponentActivity() {
                     StartupBootstrapLoadingScreen()
                 } else {
                     DuckDetectorTheme(uiMode = resolvedMode) {
-                        DuckDetectorApp(onUiModeChange = { selected ->
-                            scope.launch { appearanceStore.setMode(selected) }
-                        })
+                        DuckDetectorApp(
+                            onUiModeChange = { selected ->
+                                if (selected == UiMode.Fluent) {
+                                    fluentAudioPlayer?.playRandom()
+                                } else {
+                                    fluentAudioPlayer?.stopAndRelease()
+                                }
+                                scope.launch { appearanceStore.setMode(selected) }
+                            },
+                            onEnterFluentHome = {
+                                fluentAudioPlayer?.playRandom()
+                            },
+                        )
                     }
                 }
             }
@@ -91,6 +105,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        fluentAudioPlayer?.stopAndRelease()
+        fluentAudioPlayer = null
         val sampler = procMountSampler
         (sampler?.parent as? ViewGroup)?.removeView(sampler)
         sampler?.destroy()

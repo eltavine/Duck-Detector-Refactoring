@@ -68,10 +68,14 @@ import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.launch
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
-fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
+fun DuckDetectorApp(
+    onUiModeChange: (UiMode) -> Unit,
+    onEnterFluentHome: () -> Unit = {},
+) {
     val blacklistMatch = remember { DeviceBlacklist.matchCurrentDevice() }
     if (blacklistMatch != null) {
         Surface {
@@ -238,6 +242,7 @@ fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
         }
     }
 
+    val currentUiMode = LocalUiMode.current
     LaunchedEffect(
         agreementAccepted,
         startupPolicyReviewPrefs,
@@ -273,6 +278,11 @@ fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
                 }
 
                 startupPoliciesReady -> {
+                    LaunchedEffect(Unit) {
+                        if (currentUiMode == UiMode.Fluent) {
+                            onEnterFluentHome()
+                        }
+                    }
                     AppReadyShell(
                         history = scanHistoryJournal,
                         destination = destination,
