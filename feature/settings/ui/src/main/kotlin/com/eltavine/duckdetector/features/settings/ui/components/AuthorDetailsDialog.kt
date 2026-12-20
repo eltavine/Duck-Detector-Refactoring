@@ -221,7 +221,6 @@ internal fun AuthorDetailsDialog(
             onPrimary = { openExternalUri(context, profile.profileUrl) },
             onDismiss = onDismiss,
             primaryIcon = painterResource(CoreUiR.drawable.ic_github),
-            onDismissFinished = onDismissFinished,
         ) { profileContent(Modifier.verticalScroll(rememberScrollState())) }
         return
     }

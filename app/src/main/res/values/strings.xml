@@ -69,7 +69,7 @@ limitations under the License.
     <string name="startup_status_review_later">Review later</string>
     <string name="startup_ui_style_title">UI style</string>
     <string name="startup_ui_style_detail">Choose the interface engine used by Duck Detector. You can switch it later in Settings.</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="startup_notifications_title">Notifications</string>
     <string name="startup_notifications_ready_headline">Scan notifications are enabled.</string>

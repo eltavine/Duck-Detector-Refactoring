@@ -8,12 +8,13 @@ public fun availableDuckStyles(sdk: Int = Build.VERSION.SDK_INT): List<UiMode> =
     listOf(UiMode.Glasmio, UiMode.Fluent, UiMode.Material, UiMode.Miuix).filter { it.isSupported(sdk) }
 
 public fun resolveDuckStyle(value: String?, sdk: Int = Build.VERSION.SDK_INT): UiMode =
-    availableDuckStyles(sdk).let { modes -> modes.firstOrNull { it.value == value } ?: modes.first() }
+    availableDuckStyles(sdk).firstOrNull { it.value == value }
+        ?: UiMode.Glasmio.supportedOrFallback(sdk)
 
 public val UiMode.duckStyleLabel: String
     get() = when (this) {
         UiMode.Glasmio -> "Glasmio"
-        UiMode.Material -> "Material 3"
+        UiMode.Material -> "Material"
         UiMode.Miuix -> "MIUIX"
         UiMode.Fluent -> "Fluent"
     }

@@ -69,7 +69,7 @@ limitations under the License.
     <string name="startup_status_review_later">Revisar depois</string>
     <string name="startup_ui_style_title">Estilo da interface</string>
     <string name="startup_ui_style_detail">Escolha o motor de interface usado pelo Duck Detector. Você pode trocá-lo depois em Configurações.</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="startup_notifications_title">Notificações</string>
     <string name="startup_notifications_ready_headline">As notificações de verificação estão ativadas.</string>

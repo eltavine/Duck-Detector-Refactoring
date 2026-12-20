@@ -48,10 +48,10 @@ import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveVerticalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
+import io.github.xiaotong6666.uihelper.fluent.FluentFactGrid
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactLine
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioFactPair
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
@@ -80,39 +80,31 @@ public fun DetectorFactPairsRow(
     modifier: Modifier = Modifier,
 ) {
     if (LocalUiMode.current == UiMode.Fluent) {
-        val shape = RoundedCornerShape(4.dp)
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(color = DuckTheme.palette.groupedInset, shape = shape),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        FluentFactGrid(
+            modifier = modifier,
+            containerColor = DuckTheme.palette.groupedInset,
+            topStart = {
+                Box(modifier = it) {
                     DetectorFactLine(fact = topStart, showStatusIcon = false, highlightRiskValueColor = true)
                 }
-                AdaptiveVerticalDivider()
-                Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            },
+            topEnd = {
+                Box(modifier = it) {
                     DetectorFactLine(fact = topEnd, showStatusIcon = false, highlightRiskValueColor = true)
                 }
-            }
-            DetectorHairline()
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            },
+            bottomStart = {
+                Box(modifier = it) {
                     DetectorFactLine(fact = bottomStart, showStatusIcon = false, highlightRiskValueColor = true)
                 }
-                AdaptiveVerticalDivider()
-                Box(modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            },
+            bottomEnd = {
+                Box(modifier = it) {
                     DetectorFactLine(fact = bottomEnd, showStatusIcon = false, highlightRiskValueColor = true)
                 }
-            }
-        }
+            },
+            rowSeparator = { DetectorHairline() },
+        )
         return
     }
     Row(

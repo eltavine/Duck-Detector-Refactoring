@@ -26,7 +26,7 @@ limitations under the License.
     <string name="settings_ui_style_title">UI 风格</string>
     <string name="settings_ui_style_description">选择 Duck Detector 的界面风格</string>
     <string name="settings_style_miuix">MIUIX</string>
-    <string name="settings_style_material">Material 3</string>
+    <string name="settings_style_material">Material</string>
     <string name="author_wall_title">贡献者</string>
     <string name="author_wall_hint">拖动浏览 · 双指缩放 · 点击头像查看详情</string>
     <string name="author_wordmark_hint">双指放大查看贡献者姓名中的字符</string>

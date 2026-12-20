@@ -90,7 +90,7 @@ limitations under the License.
     <string name="settings_ui_style_title">UI style</string>
     <string name="settings_ui_style_description">Choose the look of Duck Detector</string>
     <string name="settings_style_miuix">MIUIX</string>
-    <string name="settings_style_material">Material 3</string>
+    <string name="settings_style_material">Material</string>
     <string name="settings_title">Settings</string>
     <string name="update_settings_label">Check for updates</string>
     <string name="update_status_available">A newer Nightly build is available, tap for details</string>

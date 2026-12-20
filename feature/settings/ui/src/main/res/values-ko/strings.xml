@@ -97,6 +97,6 @@ limitations under the License.
     <string name="settings_ui_style_title">UI 스타일</string>
     <string name="settings_ui_style_description">Duck Detector의 외관 선택</string>
     <string name="settings_style_miuix">MIUIX</string>
-    <string name="settings_style_material">Material 3</string>
+    <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">앱 권한 관리</string>
 </resources>

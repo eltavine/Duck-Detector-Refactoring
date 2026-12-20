@@ -29,6 +29,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import com.eltavine.duckdetector.core.designsystem.theme.DuckDetectorTheme
 import com.eltavine.duckdetector.core.ui.AppBuildInfo
@@ -37,6 +39,7 @@ import com.eltavine.duckdetector.sdk.DuckDetector
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
 import com.eltavine.duckdetector.ui.appearance.UiAppearanceStore
+import com.eltavine.duckdetector.ui.shell.AppDestination
 import io.github.xiaotong6666.uihelper.chrome.ProvideFluentCoolNavigationMica
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.launch
@@ -71,6 +74,8 @@ class MainActivity : ComponentActivity() {
         setContentView(root)
         val appearanceStore = UiAppearanceStore.getInstance(applicationContext)
         composeView.setContent {
+            // The selected tab belongs to the app, even when a skin replaces its themed subtree.
+            var destination by rememberSaveable { mutableStateOf(AppDestination.MAIN) }
             // Resolve the saved style before rendering to avoid flashing the default on cold start.
             val uiMode by produceState<UiMode?>(initialValue = null, key1 = appearanceStore) {
                 appearanceStore.mode.collect { value = it }
@@ -83,9 +88,13 @@ class MainActivity : ComponentActivity() {
                 } else {
                     DuckDetectorTheme(uiMode = resolvedMode) {
                         ProvideFluentCoolNavigationMica(enabled = coolFluentNavigation.value) {
-                            DuckDetectorApp(onUiModeChange = { selected ->
-                                scope.launch { appearanceStore.setMode(selected) }
-                            })
+                            DuckDetectorApp(
+                                destination = destination,
+                                onSelectDestination = { destination = it },
+                                onUiModeChange = { selected ->
+                                    scope.launch { appearanceStore.setMode(selected) }
+                                },
+                            )
                         }
                     }
                 }

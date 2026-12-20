@@ -94,13 +94,13 @@ internal fun TeeDetectorCard(
     )
 
     val isFluent = LocalUiMode.current == UiMode.Fluent
-    val (pathBlocks, statusSignals) = splitFluentTeeHighlights(model.highlightSignals.takeIf { isFluent }.orEmpty())
+    val fluentStatusRows = model.highlightSignals.takeIf { isFluent }.orEmpty()
     DetectorCardFrame(
         title = model.title,
         subtitle = model.subtitle,
         status = model.status,
         verdict = model.verdict,
-        summary = fluentTeeSummaryNote(model.summary, pathBlocks),
+        summary = model.summary,
         leadingIcon = Icons.Rounded.Fingerprint,
         modifier = modifier,
         expanded = model.isExpanded,
@@ -136,11 +136,8 @@ internal fun TeeDetectorCard(
         },
     ) {
         if (isFluent) {
-            pathBlocks.forEach { signal ->
-                FluentTeePathBlock(signal = signal)
-            }
-            if (statusSignals.isNotEmpty()) {
-                FluentTeeStatusTable(rows = statusSignals)
+            if (fluentStatusRows.isNotEmpty()) {
+                FluentTeeStatusTable(rows = fluentStatusRows)
             }
         } else if (model.highlightSignals.isNotEmpty()) {
             FlowRow(

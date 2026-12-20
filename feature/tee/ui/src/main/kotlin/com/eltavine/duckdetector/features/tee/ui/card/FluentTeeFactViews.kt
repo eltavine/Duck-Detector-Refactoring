@@ -17,23 +17,31 @@
 package com.eltavine.duckdetector.features.tee.ui.card
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
@@ -46,8 +54,23 @@ import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
+import io.github.xiaotong6666.uihelper.fluent.FluentFactGrid
 import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveVerticalDivider
+
+internal enum class TeeStatusValuePlacement { Inline, Below, BelowScrollable, WrapInline }
+
+internal fun teeStatusValuePlacement(
+    inlineWidth: Int,
+    fullWidth: Int,
+    singleLineWidth: Int?,
+    fitsTypicalWidth: Boolean,
+): TeeStatusValuePlacement = when {
+    singleLineWidth == null -> TeeStatusValuePlacement.WrapInline
+    singleLineWidth <= inlineWidth -> TeeStatusValuePlacement.Inline
+    singleLineWidth <= fullWidth -> TeeStatusValuePlacement.Below
+    fitsTypicalWidth -> TeeStatusValuePlacement.BelowScrollable
+    else -> TeeStatusValuePlacement.WrapInline
+}
 
 @Composable
 internal fun FluentTeeSummaryGrid(
@@ -56,32 +79,14 @@ internal fun FluentTeeSummaryGrid(
     score: TeeHeaderFactModel,
     trust: TeeHeaderFactModel,
 ) {
-    val shape = RoundedCornerShape(4.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(DuckTheme.palette.groupedInset, shape),
-    ) {
-        FluentTeeSummaryRow(left = verdict, right = tier)
-        DetectorHairline()
-        FluentTeeSummaryRow(left = score, right = trust)
-    }
-}
-
-@Composable
-private fun FluentTeeSummaryRow(
-    left: TeeHeaderFactModel,
-    right: TeeHeaderFactModel,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        verticalAlignment = Alignment.Top,
-    ) {
-        FluentTeeSummaryCell(fact = left, modifier = Modifier.weight(1f))
-        AdaptiveVerticalDivider()
-        FluentTeeSummaryCell(fact = right, modifier = Modifier.weight(1f))
-    }
+    FluentFactGrid(
+        containerColor = DuckTheme.palette.groupedInset,
+        topStart = { FluentTeeSummaryCell(fact = verdict, modifier = it) },
+        topEnd = { FluentTeeSummaryCell(fact = tier, modifier = it) },
+        bottomStart = { FluentTeeSummaryCell(fact = score, modifier = it) },
+        bottomEnd = { FluentTeeSummaryCell(fact = trust, modifier = it) },
+        rowSeparator = { DetectorHairline() },
+    )
 }
 
 @Composable
@@ -100,7 +105,7 @@ private fun FluentTeeSummaryCell(
         DetectionSeverity.ALL_CLEAR -> MaterialTheme.colorScheme.onSurface
     }
     Column(
-        modifier = modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         WrapSafeText(
@@ -118,87 +123,14 @@ private fun FluentTeeSummaryCell(
     }
 }
 
-private fun isTeePathIssueLabel(label: String): Boolean =
-    label.contains("certificate path", ignoreCase = true) ||
-        label.contains("certificate validity", ignoreCase = true)
-
-/** Keep the same highlighted fields as other skins; only the placement of path issues differs. */
-internal fun splitFluentTeeHighlights(
-    highlights: List<TeeHighlightSignalModel>,
-): Pair<List<TeeHighlightSignalModel>, List<TeeHighlightSignalModel>> =
-    highlights.partition { isTeePathIssueLabel(it.label) }
-
-internal fun fluentTeeSummaryNote(summary: String, pathBlocks: List<TeeHighlightSignalModel>): String {
-    // Only omit the entire note if a visible block already conveys it with its own severity.
-    val note = summary.normalizedTeeNote()
-    val covered = pathBlocks.any { signal ->
-        val value = signal.value.normalizedTeeNote()
-        val label = signal.label.trim()
-        val suffix = if (label.isNotEmpty() && note.startsWith(label)) {
-            note.substring(label.length).trimStart()
-        } else {
-            ""
-        }
-        val hasLabel = suffix.startsWith(':') || suffix.startsWith('：')
-        value.isNotEmpty() && (note == value || (hasLabel && suffix.drop(1).trimStart() == value))
-    }
-    return if (covered) "" else summary
-}
-
-private fun String.normalizedTeeNote(): String = trim().let { text ->
-    if (text.endsWith('.') || text.endsWith('。')) text.dropLast(1).trimEnd() else text
-}
-
-@Composable
-internal fun FluentTeePathBlock(
-    signal: TeeHighlightSignalModel,
-    modifier: Modifier = Modifier,
-) {
-    val shape = RoundedCornerShape(4.dp)
-    val palette = DuckTheme.palette
-    val bgColor = when (signal.status.severity) {
-        DetectionSeverity.DANGER -> FluentStatusBackgrounds.critical
-        DetectionSeverity.WARNING -> FluentStatusBackgrounds.caution
-        DetectionSeverity.ALL_CLEAR -> FluentStatusBackgrounds.success
-        DetectionSeverity.INFO -> palette.groupedInset
-    }
-    val isAlert = signal.status.severity == DetectionSeverity.DANGER ||
-        signal.status.severity == DetectionSeverity.WARNING
-    val tint = rememberStatusAppearance(signal.status).iconTint
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(bgColor, shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        WrapSafeText(
-            text = signal.label,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-            ),
-            color = if (isAlert) tint else MaterialTheme.colorScheme.onSurface,
-        )
-        WrapSafeText(
-            text = signal.value,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp,
-            ),
-            color = if (isAlert) tint else MaterialTheme.colorScheme.onSurfaceVariant,
-            localize = false,
-        )
-    }
-}
-
 @Composable
 internal fun FluentTeeStatusTable(
     rows: List<TeeHighlightSignalModel>,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(4.dp)
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -228,34 +160,109 @@ internal fun FluentTeeStatusTable(
             } else {
                 MaterialTheme.colorScheme.onSurface
             }
-            Row(
+            val label = localizeDetectorCopy(row.label)
+            val labelStyle = MaterialTheme.typography.bodySmall.copy(
+                fontSize = 12.5.sp,
+                fontWeight = if (hasSemanticTint) FontWeight.Medium else FontWeight.Normal,
+            )
+            val valueStyle = MaterialTheme.typography.bodySmall.copy(
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(rowBg)
                     .padding(horizontal = 12.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                WrapSafeText(
-                    text = row.label,
-                    modifier = Modifier.weight(0.38f),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 12.5.sp,
-                        fontWeight = if (hasSemanticTint) FontWeight.Medium else FontWeight.Normal,
-                    ),
-                    color = labelColor,
+                val gap = 8.dp
+                val labelMaxWidth = maxWidth * 0.38f
+                val labelWidth = textMeasurer.measure(AnnotatedString(label), style = labelStyle, softWrap = false)
+                    .size.width.coerceAtMost(with(density) { labelMaxWidth.roundToPx() })
+                val value = AnnotatedString(row.value)
+                val valueLayout = textMeasurer.measure(value, style = valueStyle, softWrap = false)
+                val singleLineWidth = valueLayout.size.width.takeIf { valueLayout.lineCount == 1 }
+                val fullWidth = constraints.maxWidth
+                val fitsTypicalWidth = if (singleLineWidth != null && singleLineWidth > fullWidth) {
+                    // Keep a normally compact value on one line even on narrow screens or with large text.
+                    // Long evidence still wraps rather than becoming a long horizontal scroll.
+                    val regularValueWidth = if (density.fontScale > 1f) {
+                        textMeasurer.measure(
+                            value,
+                            style = valueStyle,
+                            softWrap = false,
+                            density = Density(density.density),
+                        ).size.width
+                    } else {
+                        singleLineWidth
+                    }
+                    regularValueWidth <= maxOf(fullWidth, with(density) { 320.dp.roundToPx() })
+                } else {
+                    false
+                }
+                val placement = teeStatusValuePlacement(
+                    inlineWidth = (fullWidth - labelWidth - with(density) { gap.roundToPx() }).coerceAtLeast(0),
+                    fullWidth = fullWidth,
+                    singleLineWidth = singleLineWidth,
+                    fitsTypicalWidth = fitsTypicalWidth,
                 )
-                WrapSafeText(
-                    text = row.value,
-                    modifier = Modifier.weight(0.62f),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Medium,
-                    ),
-                    color = valueColor,
-                    textAlign = TextAlign.End,
-                    localize = false,
-                )
+                val renderLabel: @Composable (Modifier) -> Unit = { labelModifier ->
+                    WrapSafeText(
+                        text = label,
+                        modifier = labelModifier,
+                        style = labelStyle,
+                        color = labelColor,
+                        localize = false,
+                    )
+                }
+                val renderSingleLineValue: @Composable (Modifier) -> Unit = { valueModifier ->
+                    Text(
+                        text = row.value,
+                        modifier = valueModifier,
+                        style = valueStyle,
+                        color = valueColor,
+                        textAlign = TextAlign.End,
+                        softWrap = false,
+                        maxLines = 1,
+                    )
+                }
+                when (placement) {
+                    TeeStatusValuePlacement.Inline, TeeStatusValuePlacement.WrapInline -> Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        renderLabel(Modifier.widthIn(max = labelMaxWidth))
+                        if (placement == TeeStatusValuePlacement.Inline) {
+                            renderSingleLineValue(Modifier.weight(1f))
+                        } else {
+                            WrapSafeText(
+                                text = row.value,
+                                modifier = Modifier.weight(1f),
+                                style = valueStyle,
+                                color = valueColor,
+                                textAlign = TextAlign.End,
+                                localize = false,
+                            )
+                        }
+                    }
+                    TeeStatusValuePlacement.Below, TeeStatusValuePlacement.BelowScrollable -> Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        renderLabel(Modifier)
+                        if (placement == TeeStatusValuePlacement.BelowScrollable) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                renderSingleLineValue(Modifier.horizontalScroll(rememberScrollState()))
+                            }
+                        } else {
+                            renderSingleLineValue(Modifier.fillMaxWidth())
+                        }
+                    }
+                }
             }
             if (index < rows.lastIndex) {
                 DetectorHairline()

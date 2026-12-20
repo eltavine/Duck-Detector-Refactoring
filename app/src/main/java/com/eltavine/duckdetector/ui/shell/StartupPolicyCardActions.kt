@@ -17,11 +17,6 @@
 
 package com.eltavine.duckdetector.ui.shell
 
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
-import io.github.xiaotong6666.uihelper.mode.UiMode
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -37,11 +32,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCardActionGroup
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -154,30 +156,28 @@ internal fun PolicyActions(
 
     val actions = listOfNotNull(primary, secondary)
     if (LocalUiMode.current == UiMode.Fluent) {
-        if (actions.size == 1) {
-            val action = actions.single()
+        val labelStyle = adaptiveBodyStyle(materialStyle = MaterialTheme.typography.bodyMedium)
+        AdaptiveCardActionGroup(
+            labels = actions.map { it.label },
+            weights = List(actions.size) { 1f },
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            spacing = 8.dp,
+            labelStyle = labelStyle,
+        ) { index, modifier ->
+            val action = actions[index]
+            val prominent = index == 0
             AdaptiveButton(
                 onClick = action.onClick,
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                prominent = true,
+                modifier = modifier,
+                prominent = prominent,
+                fluentSubtle = false,
             ) {
-                Text(text = action.label, maxLines = 1)
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                actions.forEachIndexed { index, action ->
-                    AdaptiveButton(
-                        onClick = action.onClick,
-                        modifier = Modifier.weight(1f),
-                        prominent = index == 0,
-                        fluentSubtle = false,
-                    ) {
-                        Text(text = action.label, maxLines = 1)
-                    }
-                }
+                Text(
+                    text = action.label,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    style = labelStyle,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
         return

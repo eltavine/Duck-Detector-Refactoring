@@ -32,18 +32,34 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.designsystem.theme.ContinuousCornerShape
@@ -54,6 +70,7 @@ import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsChoiceGroup
+import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsDropdownItem
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
@@ -87,13 +104,17 @@ internal fun StartupUiStyleCard(
     onUiModeChange: (UiMode) -> Unit,
 ) {
     val styles = availableDuckStyles()
+    val labels = styles.map { it.duckStyleLabel }
+    val title = stringResource(R.string.startup_ui_style_title)
+    val description = stringResource(R.string.startup_ui_style_detail)
+    val selectedIndex = styles.indexOf(uiMode)
     AdaptiveContent(
         glasmio = {
             NativeSettingsChoiceGroup(
-                headline = stringResource(R.string.startup_ui_style_title),
-                summary = stringResource(R.string.startup_ui_style_detail),
-                labels = styles.map { it.duckStyleLabel },
-                selectedIndex = styles.indexOf(uiMode),
+                headline = title,
+                summary = description,
+                labels = labels,
+                selectedIndex = selectedIndex,
                 onSelectedIndexChange = { onUiModeChange(styles[it]) },
                 leadingContent = {
                     DuckIcon(
@@ -110,25 +131,13 @@ internal fun StartupUiStyleCard(
                 modifier = Modifier.fillMaxWidth(),
                 insideMargin = PaddingValues(0.dp),
             ) {
-                BasicComponent(
-                    title = stringResource(R.string.startup_ui_style_title),
-                    summary = stringResource(R.string.startup_ui_style_detail),
-                    startAction = {
-                        DuckIcon(
-                            imageVector = Icons.Rounded.DisplaySettings,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(end = 12.dp).size(22.dp),
-                        )
-                    },
-                )
-                AdaptiveSingleChoiceButtonGroup(
-                    labels = styles.map { style ->
-                        if (style == UiMode.Material) "Material" else style.duckStyleLabel
-                    },
-                    selectedIndex = styles.indexOf(uiMode),
-                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                NativeSettingsDropdownItem(
+                    title = title,
+                    description = description,
+                    items = labels,
+                    selectedIndex = selectedIndex,
+                    icon = Icons.Rounded.DisplaySettings,
+                    onItemSelected = { onUiModeChange(styles[it]) },
                 )
             }
         },
@@ -159,20 +168,21 @@ internal fun StartupUiStyleCard(
                         )
                     }
                     WrapSafeText(
-                        text = stringResource(R.string.startup_ui_style_title),
+                        text = title,
                         style = DuckTypography.Headline,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 WrapSafeText(
-                    text = stringResource(R.string.startup_ui_style_detail),
+                    text = description,
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                AdaptiveSingleChoiceButtonGroup(
-                    labels = styles.map { it.duckStyleLabel },
-                    selectedIndex = styles.indexOf(uiMode),
-                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                StartupMaterialUiStyleDropdown(
+                    label = title,
+                    items = labels,
+                    selectedIndex = selectedIndex,
+                    onItemSelected = { onUiModeChange(styles[it]) },
                 )
             }
         },
@@ -193,26 +203,72 @@ internal fun StartupUiStyleCard(
                         modifier = Modifier.size(20.dp),
                     )
                     WrapSafeText(
-                        text = stringResource(R.string.startup_ui_style_title),
+                        text = title,
                         style = adaptiveTitleStyle(DuckTypography.Headline),
                         color = adaptiveContainerContentColor(),
                     )
                 }
                 WrapSafeText(
-                    text = stringResource(R.string.startup_ui_style_detail),
+                    text = description,
                     style = adaptiveBodyStyle(DuckTypography.Footnote),
                     color = adaptiveSecondaryTextColor(),
                 )
                 AdaptiveSingleChoiceButtonGroup(
-                    labels = styles.map { style ->
-                        if (style == UiMode.Material) "Material" else style.duckStyleLabel
-                    },
-                    selectedIndex = styles.indexOf(uiMode),
+                    labels = labels,
+                    selectedIndex = selectedIndex,
                     onSelectedIndexChange = { onUiModeChange(styles[it]) },
                 )
             }
         },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StartupMaterialUiStyleDropdown(
+    label: String,
+    items: List<String>,
+    selectedIndex: Int,
+    onItemSelected: (Int) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        OutlinedTextField(
+            value = items.getOrElse(selectedIndex) { "" },
+            onValueChange = {},
+            readOnly = true,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .semantics { contentDescription = label },
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            items.forEachIndexed { index, item ->
+                val isSelected = index == selectedIndex
+                DropdownMenuItem(
+                    text = { Text(item) },
+                    onClick = {
+                        expanded = false
+                        onItemSelected(index)
+                    },
+                    modifier = Modifier.semantics { selected = isSelected },
+                    trailingIcon = if (isSelected) {
+                        { Icon(Icons.Rounded.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
 }
 
 @Composable

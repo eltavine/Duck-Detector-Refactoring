@@ -105,7 +105,7 @@ limitations under the License.
     <string name="startup_preparing_detail">起動ポリシーを確認する前に、同意の状態を読み込んでいます。</string>
     <string name="startup_ui_style_title">UI スタイル</string>
     <string name="startup_ui_style_detail">Duck Detector の UI エンジンを選択します。後から設定で変更できます。</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="detector_manage_permissions">アプリの権限を管理</string>
     <string name="dashboard_info_card">情報カード</string>

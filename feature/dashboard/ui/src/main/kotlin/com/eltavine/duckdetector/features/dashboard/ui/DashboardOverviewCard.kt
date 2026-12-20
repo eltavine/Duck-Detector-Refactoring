@@ -63,7 +63,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
-import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
@@ -283,13 +282,7 @@ private fun OverviewMetric(
     metric: DashboardOverviewMetricModel,
     modifier: Modifier = Modifier,
 ) {
-    val palette = DuckTheme.palette
-    val dotColor = when (metric.metric) {
-        DashboardOverviewMetric.DANGER -> palette.critical
-        DashboardOverviewMetric.WARNING -> palette.caution
-        DashboardOverviewMetric.READY -> palette.positive
-        DashboardOverviewMetric.PENDING -> palette.neutral
-    }
+    val dotColor = rememberStatusAppearance(metric.status).iconTint
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,

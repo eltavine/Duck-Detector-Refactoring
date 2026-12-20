@@ -68,6 +68,7 @@ import io.github.xiaotong6666.uihelper.adaptive.adaptiveFootnoteStyle
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveHeadlineStyle
 import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
 import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
+import io.github.xiaotong6666.uihelper.fluent.fluentDisclosureFeedback
 
 private val FluentBannerShape = RoundedCornerShape(4.dp)
 private val FluentChevronButtonShape = RoundedCornerShape(3.dp)
@@ -98,6 +99,11 @@ internal fun FluentDetectorCardHeader(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .fluentDisclosureFeedback(
+                interactionSource = headerInteraction,
+                expanded = isExpanded,
+                onToggle = toggleExpanded,
+            )
             .clickable(
                 interactionSource = headerInteraction,
                 indication = null,

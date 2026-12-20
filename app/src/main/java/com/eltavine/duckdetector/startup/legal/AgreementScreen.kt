@@ -85,7 +85,7 @@ fun AgreementScreen(
         )
     }
     if (LocalUiMode.current == UiMode.Fluent) {
-        DuckDetectorTheme(uiMode = UiMode.Glasmio) {
+        DuckDetectorTheme(uiMode = UiMode.Glasmio.supportedOrFallback()) {
             Surface(modifier = modifier.fillMaxSize()) {
                 body(Modifier.fillMaxSize())
             }
