@@ -15,16 +15,23 @@
  * limitations under the License.
  */
 
-package com.eltavine.duckdetector.features.lsposed.data.startup
+package com.eltavine.duckdetector.capability.helperprocess.data.startup
 
-import com.eltavine.duckdetector.features.lsposed.domain.StartupIoCounters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class StartupIoReaderTest {
+    @Test fun `bad or missing byte counters leave the call counts available`() {
+        val text = "syscr: 25\nsyscw: 17\nrchar: 27\n"
+        assertEquals(StartupIoCounters(25, 17, 27, 1024), parseStartupIo(text + "wchar: 1024\n"))
+        for (field in listOf("", "wchar: -2", "wchar: 9.0", "wchar: 3\nwchar: 4", "wchar: 9223372036854775808")) {
+            assertEquals(StartupIoCounters(25, 17, 27), parseStartupIo(text + field))
+        }
+    }
+
     @Test fun `parser requires exactly one nonnegative decimal for each counter`() {
-        assertEquals(StartupIoCounters(4294967296L, 2), parseStartupIo("syscw: 2\nrchar: 7\nsyscr: 4294967296\n"))
+        assertEquals(StartupIoCounters(4294967296L, 2, rchar = 7), parseStartupIo("syscw: 2\nrchar: 7\nsyscr: 4294967296\n"))
         for (field in listOf("", "-1", "+2", "1.0", "0x1", "9223372036854775808", "1\nsyscw: 1")) {
             assertThrows(IllegalArgumentException::class.java) { parseStartupIo("syscr: 4\nsyscw: $field") }
         }

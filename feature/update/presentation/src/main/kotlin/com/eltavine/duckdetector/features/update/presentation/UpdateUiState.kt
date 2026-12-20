@@ -18,8 +18,9 @@
 package com.eltavine.duckdetector.features.update.presentation
 
 import com.eltavine.duckdetector.features.update.domain.AvailableNightlyUpdate
-import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.NightlyUpdateManifest
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 
 enum class UpdateCheckStatus {
     IDLE,
@@ -47,7 +48,8 @@ sealed interface UpdateDownloadState {
     /** The verified APK on local storage, waiting for the user to confirm the install. */
     data class Ready(val manifest: NightlyUpdateManifest, val apkPath: String) : UpdateDownloadState
 
-    data class Failed(val manifest: NightlyUpdateManifest) : UpdateDownloadState
+    /** The last failed attempt for this manifest, retained until retry or replacement. */
+    data class Failed(val manifest: NightlyUpdateManifest, val reason: UpdateDownloadFailure) : UpdateDownloadState
 }
 
 data class UpdateUiState(

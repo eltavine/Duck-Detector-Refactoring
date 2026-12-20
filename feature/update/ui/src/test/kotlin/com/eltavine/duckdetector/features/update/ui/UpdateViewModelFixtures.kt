@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.update.domain.NightlyUpdateManifest
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
 import com.eltavine.duckdetector.features.update.domain.UpdateApkInstaller
 import com.eltavine.duckdetector.features.update.domain.UpdateChangelogEntry
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
 
@@ -52,7 +53,9 @@ internal val testManifest = NightlyUpdateManifest(
 
 internal fun viewModel(
     checker: NightlyUpdateChecker,
-    downloader: UpdateApkDownloader = UpdateApkDownloader { _, _, _ -> UpdateDownloadResult.Failed },
+    downloader: UpdateApkDownloader = UpdateApkDownloader { _, _, _ ->
+        UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK)
+    },
     installer: UpdateApkInstaller = UpdateApkInstaller { _, _ -> UpdateInstallResult.Failed },
 ): UpdateViewModel {
     return UpdateViewModel(

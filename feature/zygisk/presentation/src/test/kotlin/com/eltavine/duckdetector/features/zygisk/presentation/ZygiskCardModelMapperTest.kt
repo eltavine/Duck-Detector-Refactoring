@@ -19,6 +19,15 @@ package com.eltavine.duckdetector.features.zygisk.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.report.ReportBlock
+import com.eltavine.duckdetector.features.zygisk.domain.StartupPair
+import com.eltavine.duckdetector.features.zygisk.domain.StartupReading
+import com.eltavine.duckdetector.features.zygisk.domain.StartupReference
+import com.eltavine.duckdetector.features.zygisk.domain.WriteControl
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupIo
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
@@ -158,6 +167,7 @@ class ZygiskCardModelMapperTest {
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
                 "Thread-key table" to ZygiskRowIcon.LINKER,
                 "Initial-stack SIMD residue" to ZygiskRowIcon.MEMORY,
+                "Zygisk startup I/O" to ZygiskRowIcon.CROSS_PROCESS,
                 "Zygisk provider configuration" to null,
             ),
             model.methodRows.map { it.label to it.icon },
@@ -177,17 +187,81 @@ class ZygiskCardModelMapperTest {
     }
 
     @Test
-    fun `configuration adds a review floor without promoting another weak signal`() {
+    fun `configuration alone only gives context and does not promote another weak signal`() {
         val provider = ZygiskProviderObservation(requested = true, bridgePrefix = true)
-        for (count in 0..1) {
-            val result = report(heuristicHitCount = count).copy(provider = provider)
-            assertEquals(1, result.effectiveHeuristicHitCount)
-            assertEquals(DetectorStatus.warning(), mapper.map(result).status)
-        }
+        val alone = report().copy(provider = provider)
+        assertEquals(0, alone.effectiveHeuristicHitCount)
+        assertEquals("Configuration only", mapper.map(alone).signalRows.single().value)
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), mapper.map(alone).status)
+        val residue = report(heuristicHitCount = 1).copy(provider = provider)
+        assertEquals(1, residue.effectiveHeuristicHitCount)
+        assertEquals(DetectorStatus.warning(), mapper.map(residue).status)
         val missing = report().copy(provider = ZygiskProviderObservation(requested = true))
         val card = mapper.map(missing)
         assertEquals(DetectorStatus.info(InfoKind.SUPPORT), card.status)
         assertEquals(DetectorStatus.info(InfoKind.SUPPORT), card.stateRows.single { it.label == "Heuristic signals" }.status)
+    }
+
+    @Test fun `paired writes with or without a configuration hint contribute at most one review`() {
+        val panel = listOf(13L, 14L, 14L, 15L).map { WriteControl(it, 100 + 8 * it) }
+        val startup = ZygiskStartupIo(
+            pairs = listOf(106, 80, 88).map { length ->
+                StartupPair(StartupReading(10, 17, 350, 30), StartupReading(12, 16, 310L + length, length))
+            },
+            reference = StartupReference("example", panel, panel),
+        )
+        val method = ZygiskMethodResult(
+            ZygiskMethod.PROVIDER_STARTUP_IO, "Name-dependent writes", ZygiskMethodOutcome.WARNING, "samples",
+        )
+        for (configuration in listOf(ZygiskProviderObservation(), ZygiskProviderObservation(true, true))) {
+            for (count in 0..1) {
+                val result = report(heuristicHitCount = count).copy(
+                    provider = configuration, startupIo = startup, methods = listOf(method),
+                )
+                val model = mapper.map(result)
+                assertEquals(1, result.effectiveHeuristicHitCount)
+                assertEquals(DetectorStatus.warning(), model.status)
+                assertEquals(ZygiskRowIcon.CROSS_PROCESS, model.methodRows.single().icon)
+                val exported = model.toDetectorReport().blocks.filterIsInstance<ReportBlock.Rows>()
+                    .single { it.title == "Methods" }.rows.single()
+                assertEquals(method.summary, exported.value)
+                assertEquals(method.detail, exported.detail)
+            }
+        }
+        assertEquals(DetectorStatus.danger(), mapper.map(report(fdTrapDetected = true).copy(startupIo = startup)).status)
+    }
+
+    @Test fun `residual configuration with measured controls stays informational in the export`() {
+        val controls = listOf(13L, 14L, 14L, 15L).map { WriteControl(it, 100 + 8 * it) }
+        val result = report().copy(
+            provider = ZygiskProviderObservation(
+                true, true,
+                com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState.INVALID_CONTEXT,
+                com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState.INVALID_CONTEXT,
+            ),
+            startupIo = ZygiskStartupIo(
+                listOf(85, 106, 134).map { length ->
+                    StartupPair(StartupReading(11, 14, 212, 30), StartupReading(11, 14, 212, length))
+                },
+                reference = StartupReference("example", controls, controls),
+            ),
+        )
+        val card = mapper.map(result)
+        val detail = "Provider settings were present, but paired startup writes matched the controls."
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), card.status)
+        assertEquals(detail, card.summary)
+        assertEquals(detail, card.stateRows.single { it.label == "Confidence" }.detail)
+        val guidance = card.toDetectorReport().blocks.filterIsInstance<ReportBlock.Bullets>().single()
+        assertEquals(detail, guidance.items.first())
+    }
+
+    @Test fun `incomplete paired data with no other hits reduces coverage`() {
+        val result = report().copy(startupIo = ZygiskStartupIo(emptyList(), "timeout"))
+        assertEquals(true, result.supportOnly)
+        assertEquals(false, result.fullyClean)
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), mapper.map(result).status)
+        assertEquals("Limited coverage", mapper.map(result).signalRows.single().value)
+        assertEquals("The startup comparison could not collect three valid pairs.", mapper.map(result).summary)
     }
 
     private fun report(

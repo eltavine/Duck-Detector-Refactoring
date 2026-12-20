@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.update.domain.NightlyUpdateChecker
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
 import com.eltavine.duckdetector.features.update.domain.UpdateApkInstaller
 import com.eltavine.duckdetector.features.update.domain.UpdateCheckResult
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
@@ -103,7 +104,7 @@ class UpdateViewModelDownloadLifecycleTest {
             checker = NightlyUpdateChecker { _, _ -> UpdateCheckResult.Available(availableUpdate()) },
             downloader = UpdateApkDownloader { _, _, _ ->
                 when (++calls) {
-                    1 -> error("storage failure")
+                    1 -> error("unclassified downloader exception")
                     2 -> throw CancellationException("cancelled")
                     else -> UpdateDownloadResult.Ready("/cache/update.apk")
                 }
@@ -113,13 +114,53 @@ class UpdateViewModelDownloadLifecycleTest {
         advanceUntilIdle()
         vm.downloadUpdate()
         advanceUntilIdle()
-        assertEquals(UpdateDownloadState.Failed(testManifest), vm.uiState.value.download)
+        assertEquals(
+            UpdateDownloadState.Failed(testManifest, UpdateDownloadFailure.UNKNOWN),
+            vm.uiState.value.download,
+        )
         vm.downloadUpdate()
         advanceUntilIdle()
         assertEquals(UpdateDownloadState.Idle, vm.uiState.value.download)
         vm.downloadUpdate()
         advanceUntilIdle()
         assertTrue(vm.uiState.value.download is UpdateDownloadState.Ready)
+    }
+
+    @Test
+    fun `failed revalidation survives dismissal and a successful retry clears it`() = runTest(dispatcher) {
+        var checks = 0
+        var downloads = 0
+        val recheck = CompletableDeferred<UpdateCheckResult>()
+        val vm = viewModel(
+            checker = NightlyUpdateChecker { _, _ ->
+                if (++checks == 2) recheck.await() else UpdateCheckResult.Available(availableUpdate())
+            },
+            downloader = UpdateApkDownloader { _, _, _ ->
+                downloads++
+                UpdateDownloadResult.Ready("/cache/update.apk")
+            },
+        )
+        vm.checkAutomatically()
+        advanceUntilIdle()
+        vm.downloadUpdate()
+        runCurrent()
+        vm.dismissUpdate()
+        recheck.completeExceptionally(IllegalStateException("manifest unavailable"))
+        advanceUntilIdle()
+
+        val failure = UpdateDownloadState.Failed(testManifest, UpdateDownloadFailure.MANIFEST_UNAVAILABLE)
+        assertEquals(0, downloads)
+        assertFalse(vm.uiState.value.isDialogVisible)
+        assertEquals(failure, vm.uiState.value.download)
+        vm.onSettingsUpdateAction()
+        assertTrue(vm.uiState.value.isDialogVisible)
+        assertEquals(failure, vm.uiState.value.download)
+
+        vm.downloadUpdate()
+        assertTrue(vm.uiState.value.download is UpdateDownloadState.Downloading)
+        advanceUntilIdle()
+        assertEquals(1, downloads)
+        assertEquals(UpdateDownloadState.Ready(testManifest, "/cache/update.apk"), vm.uiState.value.download)
     }
 
     @Test

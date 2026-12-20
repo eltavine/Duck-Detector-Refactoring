@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.zygisk.presentation
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.zygisk.domain.StartupIoState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
 import com.eltavine.duckdetector.features.zygisk.domain.toDetectorStatus
@@ -84,14 +85,28 @@ internal fun buildImpactItems(
 
             else -> listOf(
                 ZygiskImpactItemModel(
-                    text = "The detector completed, but at least one major path was unavailable, so this result is support-only rather than clean.",
+                    text = report.coverageDetail(),
                     status = DetectorStatus.info(InfoKind.SUPPORT),
                 ),
                 ZygiskImpactItemModel(
-                    text = "Unavailable service binding, inconclusive system ptrace I/O checks, or a missing native snapshot can reduce coverage without implying a positive detection.",
+                    text = "Review the individual methods before interpreting the absence of a runtime signal.",
                     status = DetectorStatus.info(InfoKind.SUPPORT),
                 ),
             )
         }
     }
+}
+
+internal fun ZygiskReport.coverageDetail(): String = when {
+    provider.hasEvidence && startupIo?.state == StartupIoState.NO_MATCH ->
+        "Provider settings were present, but paired startup writes matched the controls."
+    startupIo?.state == StartupIoState.INCONCLUSIVE ->
+        "The startup samples fit neither the controls nor a supported Zygisk pattern."
+    startupIo?.state == StartupIoState.UNCALIBRATED ->
+        "The startup counters have no matching build and kernel reference."
+    startupIo?.state == StartupIoState.UNAVAILABLE ->
+        "The startup comparison could not collect three valid pairs."
+    provider.hasEvidence -> "Provider settings alone cannot establish that a provider ran."
+    provider.limited -> "The bridge or policy checks did not establish a consistent provider configuration."
+    else -> "One or more scan paths were unavailable or inconclusive."
 }

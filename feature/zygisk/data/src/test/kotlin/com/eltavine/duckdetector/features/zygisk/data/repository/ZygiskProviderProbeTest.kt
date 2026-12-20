@@ -23,12 +23,10 @@ import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtySepol
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxRawAccessObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,15 +63,13 @@ class ZygiskProviderProbeTest {
         dirtySepolicyRaw = raw,
     )
 
-    @Test fun `controlled repeated allow is one indirect warning`() = runBlocking {
+    @Test fun `controlled repeated allow is configuration context only`() = runBlocking {
         val result = providerObservation(false) { trusted }
         assertEquals(ProviderRuleState.ALLOWED, result.unshareLock)
         assertEquals(ProviderRuleState.INVALID_CONTEXT, result.zygiskSocket)
         assertFalse(result.limited)
-        assertEquals(ZygiskMethodOutcome.WARNING, result.method().outcome)
-        assertEquals("Zygisk Next policy", result.signal()?.value)
-        assertEquals(ZygiskSignalSeverity.WARNING, result.signal()?.severity)
-        assertEquals(false, result.signal()?.direct)
+        assertEquals(ZygiskMethodOutcome.SUPPORT, result.method().outcome)
+        assertEquals("Zygisk Next policy", result.method().summary)
     }
 
     @Test fun `raw disagreement invalid controls and mixed generations never confirm a provider`() = runBlocking {
@@ -90,7 +86,7 @@ class ZygiskProviderProbeTest {
             trusted.copy(dirtySepolicyRaw = raw.copy(observations = raw.observations.drop(1))),
         )) {
             val result = providerObservation(false) { snapshot }
-            assertNull(result.signal())
+            assertFalse(result.hasEvidence)
             assertTrue(result.limited)
             assertEquals(ZygiskMethodOutcome.SUPPORT, result.method().outcome)
         }
@@ -109,7 +105,7 @@ class ZygiskProviderProbeTest {
         )
         val result = providerObservation(false) { socketOnly }
         assertEquals(ProviderRuleState.DENIED, result.unshareLock)
-        assertEquals("ReZygisk / NeoZygisk policy", result.signal()?.value)
+        assertEquals("ReZygisk / NeoZygisk policy", result.method().summary)
         val conflict = providerObservation(false) {
             socketOnly.copy(
                 javaDirtyPolicyAvailable = true, javaDirtyPolicyProbeAttempted = true,
@@ -120,13 +116,13 @@ class ZygiskProviderProbeTest {
             )
         }
         assertEquals(ProviderRuleState.CONFLICT, conflict.zygiskSocket)
-        assertNull(conflict.signal())
+        assertFalse(conflict.hasEvidence)
     }
 
     @Test fun `policy failure retains bridge indication and cancellation propagates`() {
         val result = runBlocking { providerObservation(true) { error("unavailable") } }
         assertTrue(result.limited)
-        assertEquals("Magisk-style bridge", result.signal()?.value)
+        assertEquals("Magisk-style bridge · limited attribution", result.method().summary)
         assertThrows(CancellationException::class.java) {
             runBlocking { providerObservation(true) { throw CancellationException() } }
         }

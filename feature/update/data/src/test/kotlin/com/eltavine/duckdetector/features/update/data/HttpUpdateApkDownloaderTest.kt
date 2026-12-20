@@ -19,17 +19,21 @@ package com.eltavine.duckdetector.features.update.data
 
 import com.eltavine.duckdetector.features.update.domain.MAX_UPDATE_APK_BYTES
 import com.eltavine.duckdetector.features.update.domain.NightlyUpdateApk
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.sun.net.httpserver.HttpServer
+import java.io.ByteArrayOutputStream
 import java.io.File
-import java.net.InetSocketAddress
-import java.net.HttpURLConnection
-import java.net.URL
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.URL
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
-import java.security.MessageDigest
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -85,7 +89,7 @@ class HttpUpdateApkDownloaderTest {
 
         val result = downloader(apk).download(apk, url()) {}
 
-        assertEquals(UpdateDownloadResult.Failed, result)
+        assertEquals(UpdateDownloadResult.Failed(UpdateDownloadFailure.DIGEST_MISMATCH), result)
         assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
     }
 
@@ -93,7 +97,10 @@ class HttpUpdateApkDownloaderTest {
     fun `a mismatched size is rejected`() = runTest {
         val apk = apk(size = payload.size + 1L, sha256 = sha256(payload))
 
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk).download(apk, url()) {})
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.SIZE_MISMATCH),
+            downloader(apk).download(apk, url()) {},
+        )
     }
 
     @Test
@@ -104,7 +111,10 @@ class HttpUpdateApkDownloaderTest {
         }
         val apk = apk(size = 8L, sha256 = sha256(payload))
         val progress = mutableListOf<UpdateDownloadProgress>()
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk).download(apk, url("/chunked")) { progress += it })
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.SIZE_MISMATCH),
+            downloader(apk).download(apk, url("/chunked")) { progress += it },
+        )
         assertTrue(progress.all { it.bytesRead <= apk.sizeBytes && it.totalBytes == apk.sizeBytes })
         assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
     }
@@ -113,8 +123,14 @@ class HttpUpdateApkDownloaderTest {
     fun `untrusted digest and unavailable official metadata fail before the apk request`() = runTest {
         val apk = apk(size = payload.size.toLong(), sha256 = sha256(payload))
         val forged = apk.copy(sha256 = "f".repeat(64))
-        assertEquals(UpdateDownloadResult.Failed, downloader(forged, trustedApk = { apk }).download(forged, url()) {})
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk, trustedApk = { throw IOException("offline") }).download(apk, url()) {})
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE),
+            downloader(forged, trustedApk = { apk }).download(forged, url()) {},
+        )
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE),
+            downloader(apk, trustedApk = { throw IOException("offline") }).download(apk, url()) {},
+        )
         assertEquals(0, apkRequests.get())
         assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
     }
@@ -124,7 +140,10 @@ class HttpUpdateApkDownloaderTest {
         val apk = apk(size = MAX_UPDATE_APK_BYTES + 1, sha256 = sha256(payload))
         var metadataFetched = false
         val downloader = downloader(apk, trustedApk = { metadataFetched = true; apk })
-        assertEquals(UpdateDownloadResult.Failed, downloader.download(apk, url()) {})
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.MANIFEST_UNAVAILABLE),
+            downloader.download(apk, url()) {},
+        )
         assertTrue(!metadataFetched)
         assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
     }
@@ -173,8 +192,14 @@ class HttpUpdateApkDownloaderTest {
             exchange.close()
         }
         val apk = apk(payload.size.toLong(), sha256(payload))
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk).download(apk, url("/partial")) {})
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk).download(apk, url("/loop")) {})
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK),
+            downloader(apk).download(apk, url("/partial")) {},
+        )
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK),
+            downloader(apk).download(apk, url("/loop")) {},
+        )
         assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
     }
 
@@ -190,11 +215,89 @@ class HttpUpdateApkDownloaderTest {
     }
 
     @Test
+    fun `opening writing and closing the output are storage failures`() = runTest {
+        val apk = apk(payload.size.toLong(), sha256(payload))
+        val failures = listOf<(File) -> OutputStream>(
+            { throw SecurityException("access denied") },
+            {
+                object : ByteArrayOutputStream() {
+                    override fun write(bytes: ByteArray, offset: Int, length: Int) = throw IOException("full")
+                }
+            },
+            {
+                object : ByteArrayOutputStream() {
+                    override fun close() = throw IOException("close failed")
+                }
+            },
+        )
+        for (openOutput in failures) {
+            assertEquals(
+                UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE),
+                downloader(apk, openOutput = openOutput).download(apk, url()) {},
+            )
+            assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
+        }
+    }
+
+    @Test
+    fun `a network read failure takes precedence over a subsequent output close failure`() = runTest {
+        val apk = apk(payload.size.toLong(), sha256(payload))
+        val downloader = HttpUpdateApkDownloader(
+            downloadDirectory,
+            trustedApk = { apk },
+            openConnection = { url ->
+                object : HttpURLConnection(url) {
+                    override fun connect() = Unit
+                    override fun disconnect() = Unit
+                    override fun usingProxy() = false
+                    override fun getResponseCode() = HTTP_OK
+                    override fun getContentLengthLong() = apk.sizeBytes
+                    override fun getInputStream() = object : InputStream() {
+                        override fun read(): Int = throw IOException("connection reset")
+                    }
+                }
+            },
+            openOutput = {
+                object : ByteArrayOutputStream() {
+                    override fun close() = throw IOException("close failed")
+                }
+            },
+        )
+        assertEquals(UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK), downloader.download(apk, url()) {})
+        assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `unexpected failures do not imply a network fault`() = runTest {
+        val apk = apk(payload.size.toLong(), sha256(payload))
+        val result = downloader(apk).download(apk, url()) { throw IOException("callback failure") }
+        assertEquals(UpdateDownloadResult.Failed(UpdateDownloadFailure.UNKNOWN), result)
+        assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `an undersized chunked body fails the size check before the digest check`() = runTest {
+        server.createContext("/short") { exchange ->
+            exchange.sendResponseHeaders(200, 0)
+            exchange.responseBody.use { it.write(payload, 0, payload.size - 1) }
+        }
+        val apk = apk(payload.size.toLong(), sha256(payload))
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.SIZE_MISMATCH),
+            downloader(apk).download(apk, url("/short")) {},
+        )
+        assertTrue(downloadDirectory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
     fun `failed rename cleans the partial file`() = runTest {
         val apk = apk(payload.size.toLong(), sha256(payload))
         val target = File(downloadDirectory, "${apk.sha256}.apk").apply { mkdirs() }
         File(target, "occupied").writeText("keep")
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk).download(apk, url()) {})
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.STORAGE),
+            downloader(apk).download(apk, url()) {},
+        )
         assertEquals(listOf(target.name), downloadDirectory.listFiles().orEmpty().map { it.name })
     }
 
@@ -212,7 +315,10 @@ class HttpUpdateApkDownloaderTest {
         }
         val apk = apk(payload.size.toLong(), sha256(payload))
         assertTrue(downloader(apk).download(apk, url("/redirect")) {} is UpdateDownloadResult.Ready)
-        assertEquals(UpdateDownloadResult.Failed, downloader(apk).download(apk, url("/downgrade")) {})
+        assertEquals(
+            UpdateDownloadResult.Failed(UpdateDownloadFailure.NETWORK),
+            downloader(apk).download(apk, url("/downgrade")) {},
+        )
     }
 
     private fun url(path: String = "/apk"): String = "https://github.com$path"
@@ -221,11 +327,13 @@ class HttpUpdateApkDownloaderTest {
         apk: NightlyUpdateApk,
         trustedApk: (NightlyUpdateApk) -> NightlyUpdateApk = { apk },
         nanoTime: () -> Long = System::nanoTime,
+        openOutput: (File) -> OutputStream = File::outputStream,
     ) = HttpUpdateApkDownloader(
         downloadDirectory,
         trustedApk = trustedApk,
         openConnection = { URL("http://127.0.0.1:${server.address.port}${it.path}").openConnection() as HttpURLConnection },
         nanoTime = nanoTime,
+        openOutput = openOutput,
     )
 
     private fun apk(size: Long, sha256: String) = NightlyUpdateApk(

@@ -29,6 +29,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     api(project(":feature:update:domain"))
     api(project(":feature:update:presentation"))
+    implementation(libs.androidx.annotation)
     api(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.material.icons.extended)
     api(libs.androidx.material3)

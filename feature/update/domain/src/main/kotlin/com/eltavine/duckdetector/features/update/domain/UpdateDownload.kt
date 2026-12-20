@@ -30,11 +30,33 @@ data class UpdateDownloadProgress(
         get() = if (totalBytes <= 0L) 0f else (bytesRead.toFloat() / totalBytes).coerceIn(0f, 1f)
 }
 
+/** Why a Nightly APK download did not produce a usable file. */
+enum class UpdateDownloadFailure {
+    /** The release manifest could not be fetched independently or disagreed with the offered one. */
+    MANIFEST_UNAVAILABLE,
+
+    /** The received byte count differs from the size the manifest publishes. */
+    SIZE_MISMATCH,
+
+    /** The received bytes hash to a different SHA-256 than the manifest publishes. */
+    DIGEST_MISMATCH,
+
+    /** The transfer could not be completed over the network. */
+    NETWORK,
+
+    /** The APK could not be written to local storage. */
+    STORAGE,
+
+    /** The download failed outside a known transfer, storage or verification check. */
+    UNKNOWN,
+}
+
 sealed interface UpdateDownloadResult {
     /** The verified APK on local storage, ready to hand to the package installer. */
     data class Ready(val apkPath: String) : UpdateDownloadResult
 
-    data object Failed : UpdateDownloadResult
+    /** No usable APK was produced; [reason] says which check failed. */
+    data class Failed(val reason: UpdateDownloadFailure) : UpdateDownloadResult
 }
 
 sealed interface UpdateInstallResult {

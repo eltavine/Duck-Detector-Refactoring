@@ -15,12 +15,11 @@
  * limitations under the License.
  */
 
-package com.eltavine.duckdetector.features.lsposed.data.startup
+package com.eltavine.duckdetector.capability.helperprocess.data.startup
 
 import android.os.Process
 import android.system.Os
 import android.system.OsConstants
-import com.eltavine.duckdetector.features.lsposed.domain.StartupIoCounters
 import java.io.FileDescriptor
 
 internal fun parseStartupIo(text: String): StartupIoCounters {
@@ -30,7 +29,12 @@ internal fun parseStartupIo(text: String): StartupIoCounters {
         require(!value.isNullOrBlank() && value.all { it in '0'..'9' }) { "Invalid or missing $key" }
         return requireNotNull(value.toLongOrNull()) { "Overflow in $key" }
     }
-    return StartupIoCounters(counter("syscr"), counter("syscw"))
+    fun optional(key: String): Long? = try {
+        counter(key)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+    return StartupIoCounters(counter("syscr"), counter("syscw"), optional("rchar"), optional("wchar"))
 }
 
 // Only called after verifying the disposable service process. ACK task_dump_owner

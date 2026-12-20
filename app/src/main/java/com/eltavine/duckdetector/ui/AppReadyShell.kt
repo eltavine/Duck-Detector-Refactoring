@@ -88,6 +88,7 @@ import com.eltavine.duckdetector.features.update.presentation.UpdateDownloadStat
 import com.eltavine.duckdetector.features.update.presentation.shouldOfferGitHubAcceleration
 import com.eltavine.duckdetector.features.update.ui.GitHubAccelerationDialog
 import com.eltavine.duckdetector.features.update.ui.NightlyUpdateDialog
+import com.eltavine.duckdetector.features.update.ui.UpdateDownloadFailureToast
 import com.eltavine.duckdetector.features.update.ui.UpdateViewModel
 import com.eltavine.duckdetector.notifications.ScanProgressNotificationSnapshot
 import com.eltavine.duckdetector.notifications.ScanProgressNotifier
@@ -110,7 +111,6 @@ internal fun AppReadyShell(
     val context = LocalContext.current
     val appContext = context.applicationContext
     val updateOpenFailedMessage = stringResource(R.string.update_open_failed)
-    val updateDownloadFailedMessage = stringResource(R.string.update_download_failed)
     val updateInstallPermissionMessage = stringResource(R.string.update_install_permission_required)
     val updateApkUnavailableMessage = stringResource(R.string.update_apk_unavailable)
     val updateInstallFailedMessage = stringResource(R.string.update_install_failed)
@@ -148,11 +148,7 @@ internal fun AppReadyShell(
             updateViewModel.checkAutomatically()
         }
     }
-    LaunchedEffect(updateUiState.download) {
-        if (updateUiState.download is UpdateDownloadState.Failed) {
-            Toast.makeText(context, updateDownloadFailedMessage, Toast.LENGTH_SHORT).show()
-        }
-    }
+    UpdateDownloadFailureToast(updateUiState)
     val scanViewModel: DetectorScanViewModel = viewModel(
         factory = remember(detectors, history) {
             DetectorScanViewModel.factory(detectors.map { it.summary }, history)

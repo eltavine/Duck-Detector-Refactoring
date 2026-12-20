@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.update.domain.NightlyUpdateManifest
 import com.eltavine.duckdetector.features.update.domain.UpdateApkDownloader
 import com.eltavine.duckdetector.features.update.domain.UpdateApkInstaller
 import com.eltavine.duckdetector.features.update.domain.UpdateCheckResult
+import com.eltavine.duckdetector.features.update.domain.UpdateDownloadFailure
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadProgress
 import com.eltavine.duckdetector.features.update.domain.UpdateDownloadResult
 import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
@@ -141,7 +142,7 @@ class UpdateViewModel internal constructor(
                         if (downloadGeneration.get() == generation) downloadApk(resolution.update, generation)
                     }
                     UpdateDownloadResolution.Failed -> updateDownload(generation, manifest) {
-                        it.copy(download = UpdateDownloadState.Failed(manifest))
+                        it.copy(download = UpdateDownloadState.Failed(manifest, UpdateDownloadFailure.MANIFEST_UNAVAILABLE))
                     }
                     UpdateDownloadResolution.Current,
                     UpdateDownloadResolution.Refreshed -> Unit
@@ -150,7 +151,9 @@ class UpdateViewModel internal constructor(
                 updateDownload(generation, manifest) { it.copy(download = UpdateDownloadState.Idle) }
                 throw cancellation
             } catch (_: Exception) {
-                updateDownload(generation, manifest) { it.copy(download = UpdateDownloadState.Failed(manifest)) }
+                updateDownload(generation, manifest) {
+                    it.copy(download = UpdateDownloadState.Failed(manifest, UpdateDownloadFailure.UNKNOWN))
+                }
             }
         }
     }
@@ -193,7 +196,7 @@ class UpdateViewModel internal constructor(
             it.copy(
                 download = when (result) {
                     is UpdateDownloadResult.Ready -> UpdateDownloadState.Ready(manifest, result.apkPath)
-                    UpdateDownloadResult.Failed -> UpdateDownloadState.Failed(manifest)
+                    is UpdateDownloadResult.Failed -> UpdateDownloadState.Failed(manifest, result.reason)
                 },
             )
         }

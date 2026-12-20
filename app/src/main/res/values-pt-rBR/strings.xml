@@ -42,7 +42,6 @@ limitations under the License.
     <string name="complete_all_conditions">Conclua todas as condições</string>
     <string name="agreement_acknowledgement">Ao continuar, você reconhece que leu e concorda com estes termos.</string>
     <string name="update_open_failed">Nenhum navegador disponível para abrir o GitHub</string>
-    <string name="update_download_failed">Não foi possível baixar ou verificar a atualização</string>
     <string name="update_install_permission_required">Permita instalações pelo Duck Detector e toque em Instalar novamente</string>
     <string name="update_install_failed">Não foi possível abrir o instalador de pacotes</string>
     <string name="update_install_fallback_copied_opened">A instalação local falhou. A URL do APK foi copiada e aberta no navegador.</string>
