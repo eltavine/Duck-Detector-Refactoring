@@ -226,17 +226,20 @@ internal fun FluentTeeStatusTable(
             val isDanger = row.status.severity == DetectionSeverity.DANGER ||
                 (row.status.severity == DetectionSeverity.INFO && row.status.infoKind == InfoKind.ERROR)
             val isWarning = row.status.severity == DetectionSeverity.WARNING
+            val isAllClear = row.status.severity == DetectionSeverity.ALL_CLEAR
+            val hasSemanticTint = isDanger || isWarning || isAllClear
             val rowBg = when {
-                isDanger -> if (isDark) Color(0xFF422224) else Color(0xFFFCEAEA)
-                isWarning -> if (isDark) Color(0xFF3A2D1D) else Color(0xFFFFF4E5)
+                isDanger -> if (isDark) Color(0xFF3F292B) else Color(0xFFFCEAEA)
+                isWarning -> if (isDark) Color(0xFF3D3022) else Color(0xFFFFF4E5)
+                isAllClear -> if (isDark) Color(0xFF25382B) else Color(0xFFEBF7ED)
                 else -> Color.Transparent
             }
-            val labelColor = if (isDanger || isWarning) {
+            val labelColor = if (hasSemanticTint) {
                 appearance.iconTint
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             }
-            val valueColor = if (isDanger || isWarning) {
+            val valueColor = if (hasSemanticTint) {
                 appearance.iconTint
             } else {
                 MaterialTheme.colorScheme.onSurface
@@ -254,7 +257,7 @@ internal fun FluentTeeStatusTable(
                     modifier = Modifier.weight(0.38f),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.5.sp,
-                        fontWeight = if (isDanger || isWarning) FontWeight.Medium else FontWeight.Normal,
+                        fontWeight = if (hasSemanticTint) FontWeight.Medium else FontWeight.Normal,
                     ),
                     color = labelColor,
                 )
