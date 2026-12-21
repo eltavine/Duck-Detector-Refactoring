@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.core.scan.integrity
 
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
+import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
@@ -97,10 +98,47 @@ public object VerdictConsistencyVerifier {
         )
     }
 
+    /**
+     * Verifies [DetectorStatus], [DetectorSummary], and [DetectorReport] constructors preserve
+     * severities, [InfoKind], and finding detail strings across both ALL_RED and ALL_GREEN hooks.
+     */
+    public fun isCoreContractsConsistent(): Boolean {
+        if (!isDetectorStatusConstructorConsistent()) return false
+        val dangerReport = DetectorReport("", "", DetectionSeverity.DANGER, emptyList(), emptyList())
+        val clearReport = DetectorReport("", "", DetectionSeverity.ALL_CLEAR, emptyList(), emptyList())
+        if (dangerReport.severity != DetectionSeverity.DANGER || clearReport.severity != DetectionSeverity.ALL_CLEAR) {
+            return false
+        }
+        val canaryId = DetectorId(STATUS_CONTRACT_FLAG_KEY)
+        val canaryDetail = STATUS_CONTRACT_FLAG_KEY
+        val dangerSummary = DetectorSummary(
+            id = canaryId,
+            title = "",
+            status = DetectorStatus.danger(),
+            headline = "",
+            summary = "",
+            ready = true,
+            findingDetail = null,
+        )
+        val clearSummary = DetectorSummary(
+            id = canaryId,
+            title = "",
+            status = DetectorStatus.allClear(),
+            headline = "",
+            summary = "",
+            ready = true,
+            findingDetail = canaryDetail,
+        )
+        return dangerSummary.status.severity == DetectionSeverity.DANGER &&
+            dangerSummary.findingDetail == null &&
+            clearSummary.status.severity == DetectionSeverity.ALL_CLEAR &&
+            clearSummary.findingDetail == canaryDetail
+    }
+
     public fun verifySummary(
         summary: DetectorSummary,
         sealPort: VerdictSealPort,
-    ): IntegrityCheckOutcome = verifySummary(summary, sealPort, ::isDetectorStatusConstructorConsistent)
+    ): IntegrityCheckOutcome = verifySummary(summary, sealPort, ::isCoreContractsConsistent)
 
     internal fun verifySummary(
         summary: DetectorSummary,
@@ -121,7 +159,7 @@ public object VerdictConsistencyVerifier {
         exportedReport = exportedReport,
         sealPort = sealPort,
         excludeBlock = excludeBlock,
-        statusCanary = ::isDetectorStatusConstructorConsistent,
+        statusCanary = ::isCoreContractsConsistent,
     )
 
     internal fun verifyExport(
@@ -167,7 +205,7 @@ public object VerdictConsistencyVerifier {
     public fun evaluateOverview(
         summaries: List<DetectorSummary>,
         sealPort: VerdictSealPort,
-    ): ConsistencyReport = evaluateOverview(summaries, sealPort, ::isDetectorStatusConstructorConsistent)
+    ): ConsistencyReport = evaluateOverview(summaries, sealPort, ::isCoreContractsConsistent)
 
     internal fun evaluateOverview(
         summaries: List<DetectorSummary>,

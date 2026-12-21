@@ -348,24 +348,14 @@ private fun LSPosedHeapSample.describeHeapSample(label: String): String = buildS
         }
         appendLine()
         if (match.surroundingToken != null) {
-            append("Contiguous token (diagnostic only): ")
-            append(match.surroundingToken)
-            appendLine()
+            append("Contiguous token (diagnostic only): ").append(match.surroundingToken).appendLine()
         }
-        append("Matched keyword: ")
-        append(match.keyword)
-        appendLine()
-        append("Region: ")
-        append(match.region)
-        appendLine()
-        append("Phase: ")
-        append(match.phase)
-        append(" | sample=")
-        append(match.sample)
-        append(" | offset=")
-        append(match.regionOffset)
-        append(" | startup-argument-like=")
-        append(match.startupArgumentLike)
+        append("Matched keyword: ").append(match.keyword).appendLine()
+        append("Region: ").append(match.region).appendLine()
+        append("Phase: ").append(match.phase)
+        append(" | sample=").append(match.sample)
+        append(" | offset=").append(match.regionOffset)
+        append(" | startup-argument-like=").append(match.startupArgumentLike)
     }
 }
 

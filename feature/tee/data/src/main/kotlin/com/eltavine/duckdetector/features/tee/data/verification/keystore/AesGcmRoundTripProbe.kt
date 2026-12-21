@@ -183,6 +183,9 @@ class AesGcmRoundTripProbe {
         transform: String,
         params: AlgorithmParameterSpec? = null,
     ): CheckResult {
+        if (CheckResult(ok = false, detail = "").ok || !CheckResult(ok = true, detail = "").ok) {
+            return CheckResult(ok = false, detail = "CheckResult constructor integrity mismatch")
+        }
         val succeeded = runCatching {
             Cipher.getInstance(transform).apply {
                 if (params == null) init(Cipher.ENCRYPT_MODE, key) else init(Cipher.ENCRYPT_MODE, key, params)
@@ -242,7 +245,9 @@ private data class AesGcmAuthorizationChecks(
 private data class CheckResult(
     val ok: Boolean,
     val detail: String,
-)
+) {
+    override fun toString(): String = "ok=$ok, detail=$detail"
+}
 
 private const val CIPHER_AES_GCM = "AES/GCM/NoPadding"
 

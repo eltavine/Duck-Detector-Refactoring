@@ -59,7 +59,7 @@ object DashboardReportRenderer {
 
     fun render(export: DashboardExport): String = render(
         export = export,
-        statusConstructorConsistent = VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent(),
+        statusConstructorConsistent = VerdictConsistencyVerifier.isCoreContractsConsistent(),
     )
 
     internal fun render(

@@ -22,8 +22,10 @@ import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
+import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
+import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
 import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
 import com.eltavine.duckdetector.core.scan.integrity.PackedVerdict
@@ -77,7 +79,17 @@ class TeeViewModelTest {
 
         assertEquals(initialEpoch.id, scanner.epochs.single().id)
         scanner.finish(sampleTeeReport(TeeVerdict.CONSISTENT))
-        assertEquals(listOf(listOf(TeeCardModel::class.java, TeeViewModel::class.java)), audited)
+        assertEquals(
+            listOf(
+                listOf(
+                    TeeCardModel::class.java,
+                    TeeViewModel::class.java,
+                    DetectorSummary::class.java,
+                    DetectorReport::class.java,
+                ),
+            ),
+            audited,
+        )
         assertEquals(IntegrityCheckOutcome.VERIFIED, viewModel.summary.value.integrityOutcome)
         val originalClaim = viewModel.summary.value.claim
 

@@ -106,7 +106,14 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
                     sealPort = sealPort,
                     expectedPackedVerdict = domainPacked,
                 )
-                val auditOutcome = auditCard.inspect(listOf(model.javaClass, CardDetectorViewModel::class.java))
+                val auditOutcome = auditCard.inspect(
+                    listOf(
+                        model.javaClass,
+                        CardDetectorViewModel::class.java,
+                        DetectorSummary::class.java,
+                        DetectorReport::class.java,
+                    ),
+                )
                 CardDetectorState(ready = true, cardModel = model, claim = claim, audit = auditOutcome)
             },
             publish = { _state.value = it },
@@ -119,7 +126,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         val claim = snapshot.claim
         val mismatchBlock = if (claim != null) {
             val statusMismatch =
-                !VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent() ||
+                !VerdictConsistencyVerifier.isCoreContractsConsistent() ||
                     PackedVerdict.fromStatus(snapshot.cardModel.status) != claim.packedVerdict
             val exportOutcome = VerdictConsistencyVerifier.verifyExport(
                 claim = claim,

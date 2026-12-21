@@ -77,6 +77,7 @@ class VerdictConsistencyVerifierTest {
     @Test
     fun `canary failure and pre-describe domain mismatch both trigger mismatch status`() {
         assertTrue(VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent())
+        assertTrue(VerdictConsistencyVerifier.isCoreContractsConsistent())
         val epoch = ScanEpoch.begin(900L)
         val cleanReport = sampleReport(DetectionSeverity.ALL_CLEAR)
         val cleanClaim = VerdictConsistencyVerifier.sealAndBuildClaim("alpha", epoch, DetectorStatus.allClear(), cleanReport, hmacPort)

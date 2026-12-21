@@ -60,7 +60,9 @@ data class SelinuxCheckResult(
     val statusAbi: SelinuxStatusAbiReading? = null,
     /** Contexts recognized by the completed, controlled Netlink socket probe. */
     val socketContextDetections: List<String> = emptyList(),
-)
+) {
+    override fun toString(): String = "$method: $status"
+}
 
 /** What a policy analysis note says about the loaded policy. */
 enum class SelinuxPolicyNoteKind {

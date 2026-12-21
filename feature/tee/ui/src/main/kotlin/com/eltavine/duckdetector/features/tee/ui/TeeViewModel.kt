@@ -188,7 +188,14 @@ class TeeViewModel(
                     sealPort = sealPort,
                     expectedPackedVerdict = domainPacked,
                 )
-                val auditOutcome = auditCard?.inspect(listOf(cardModel.javaClass, TeeViewModel::class.java))
+                val auditOutcome = auditCard?.inspect(
+                    listOf(
+                        cardModel.javaClass,
+                        TeeViewModel::class.java,
+                        DetectorSummary::class.java,
+                        DetectorReport::class.java,
+                    ),
+                )
                 TeeScanPublication(report = report, claim = claim, audit = auditOutcome)
             },
             publish = { publication ->
@@ -217,7 +224,7 @@ class TeeViewModel(
         val claim = snapshot.claim
         val mismatchBlock = if (claim != null) {
             val statusMismatch =
-                !VerdictConsistencyVerifier.isDetectorStatusConstructorConsistent() ||
+                !VerdictConsistencyVerifier.isCoreContractsConsistent() ||
                     PackedVerdict.fromStatus(snapshot.uiState.cardModel.status) != claim.packedVerdict
             val exportOutcome = VerdictConsistencyVerifier.verifyExport(
                 claim = claim,

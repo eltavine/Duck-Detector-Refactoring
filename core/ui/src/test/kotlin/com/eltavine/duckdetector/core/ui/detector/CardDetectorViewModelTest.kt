@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
+import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
 import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
 import com.eltavine.duckdetector.core.scan.integrity.PackedVerdict
@@ -85,7 +86,17 @@ class CardDetectorViewModelTest {
         assertEquals(batch.id, scanner.epochs.single().id)
         scanner.finish(4)
 
-        assertEquals(listOf(listOf(Card::class.java, CardDetectorViewModel::class.java)), audited)
+        assertEquals(
+            listOf(
+                listOf(
+                    Card::class.java,
+                    CardDetectorViewModel::class.java,
+                    DetectorSummary::class.java,
+                    DetectorReport::class.java,
+                ),
+            ),
+            audited,
+        )
         assertEquals(IntegrityCheckOutcome.VERIFIED, viewModel.summary.value.integrityOutcome)
         assertEquals(listOf("Evidence", "Integrity"), viewModel.report().blocks.map { it.title })
 
