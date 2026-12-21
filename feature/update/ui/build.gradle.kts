@@ -25,7 +25,7 @@ android {
 }
 
 dependencies {
-    implementation(libs.uihelper)
+    api(libs.uihelper)
     implementation(project(":core:designsystem"))
     api(project(":feature:update:domain"))
     api(project(":feature:update:presentation"))

@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.ui.shell
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,12 +27,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoicePresentation
+import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixOs4SingleChoiceTabs
+import io.github.xiaotong6666.uihelper.mode.LocalMiuixVisualStyle
+import io.github.xiaotong6666.uihelper.mode.MiuixVisualStyle
+import io.github.xiaotong6666.uihelper.mode.isMiuixOs4Supported
 import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -43,10 +50,29 @@ internal fun StartupMiuixUiStyleChoices(
 ) {
     if (labels.isEmpty()) return
 
-    Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
+    val cardColors = CardDefaults.defaultColors()
+    val glassPreview = LocalMiuixVisualStyle.current == MiuixVisualStyle.Os4 && isMiuixOs4Supported()
+    val defaultMargin = BasicComponentDefaults.InsideMargin
+    val captionMargin = if (glassPreview) {
+        val direction = LocalLayoutDirection.current
+        PaddingValues(
+            start = defaultMargin.calculateStartPadding(direction),
+            top = defaultMargin.calculateTopPadding(),
+            end = defaultMargin.calculateEndPadding(direction),
+            bottom = (defaultMargin.calculateBottomPadding() - 4.dp).coerceAtLeast(0.dp),
+        )
+    } else {
+        defaultMargin
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        insideMargin = PaddingValues(0.dp),
+        colors = cardColors,
+    ) {
         BasicComponent(
             title = title,
             summary = description,
+            insideMargin = captionMargin,
             startAction = {
                 DuckIcon(
                     imageVector = Icons.Rounded.DisplaySettings,
@@ -56,12 +82,14 @@ internal fun StartupMiuixUiStyleChoices(
                 )
             },
         )
-        AdaptiveSingleChoiceButtonGroup(
+        MiuixOs4SingleChoiceTabs(
             labels = labels,
             selectedIndex = selectedIndex,
             onSelectedIndexChange = onSelectedIndexChange,
-            presentation = AdaptiveSingleChoicePresentation.Tabs,
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            substrateColor = cardColors.color,
+            modifier = Modifier.padding(bottom = 12.dp),
+            fallbackModifier = Modifier.padding(horizontal = 12.dp),
+            glassHorizontalInset = 6.dp,
         )
     }
 }

@@ -23,17 +23,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveDecisionDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDecisionDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDecisionState
+import io.github.xiaotong6666.uihelper.dialog.rememberAdaptiveSceneDecisionState
 
 /** [onDecline] is the user's answer; [onDismiss] only closes the dialog and leaves the choice open. */
 @Composable
 fun GitHubAccelerationDialog(
+    show: Boolean,
+    state: AdaptiveSceneDecisionState,
     onEnable: () -> Unit,
     onDecline: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AdaptiveDecisionDialog(
-        show = true,
+    AdaptiveSceneDecisionDialog(
+        show = show,
+        state = state,
         title = stringResource(R.string.github_acceleration_dialog_title),
         message = stringResource(R.string.github_acceleration_dialog_message),
         confirmLabel = stringResource(R.string.github_acceleration_dialog_enable),
@@ -44,5 +49,20 @@ fun GitHubAccelerationDialog(
         icon = Icons.Rounded.Speed,
         materialShape = ShapeTokens.CornerExtraLarge,
         materialContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    )
+}
+
+@Composable
+fun GitHubAccelerationDialog(
+    onEnable: () -> Unit,
+    onDecline: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    GitHubAccelerationDialog(
+        show = true,
+        state = rememberAdaptiveSceneDecisionState(show = true),
+        onEnable = onEnable,
+        onDecline = onDecline,
+        onDismiss = onDismiss,
     )
 }

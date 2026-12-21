@@ -29,27 +29,27 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.features.settings.ui.SettingsSwitchRow
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsItemShapes
 
 @Composable
 internal fun SettingsSwitchItem(
-    headline: String,
-    summary: String,
-    icon: ImageVector,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    row: SettingsSwitchRow,
     modifier: Modifier = Modifier,
 ) {
-    val mode = LocalUiMode.current
-    if (mode == UiMode.Glasmio || mode == UiMode.Fluent) {
-        NativeSettingsToggleItem(checked, headline, summary, icon, onCheckedChange, modifier)
+    val headline = stringResource(row.titleRes)
+    val summary = stringResource(row.summaryRes)
+    val checked = row.checked
+    val onCheckedChange = row.onCheckedChange
+    if (LocalUiMode.current != UiMode.Material) {
+        NativeSettingsToggleItem(checked, headline, summary, row.icon, onCheckedChange, modifier)
         return
     }
     SettingsItem(
@@ -60,7 +60,7 @@ internal fun SettingsSwitchItem(
             toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
         },
         onClick = { onCheckedChange(!checked) },
-        leadingContent = { SettingsIconTile(icon = icon) },
+        leadingContent = { SettingsIconTile(icon = row.icon) },
         supportingContent = { WrapSafeText(text = summary) },
         trailingContent = {
             Switch(

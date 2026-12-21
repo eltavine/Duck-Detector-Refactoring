@@ -1,0 +1,83 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.features.settings.ui
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.Speed
+import com.eltavine.duckdetector.core.ui.detector.ConsentSetting
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Test
+
+class SettingsControlRowsTest {
+    @Test
+    fun keepsDetectionOrderCopyStateAndFirstPermissionAction() {
+        val switches = mutableListOf<Boolean>()
+        val progress = mutableListOf<Int>()
+        val first = consent(1, false, onCheckedChange = { switches.add(it) })
+        val second = consent(3, true, onManagePermissions = { progress.add(3) })
+        val last = consent(5, false, onManagePermissions = { progress.add(5) })
+
+        val rows = settingsControlRows(listOf(first, second, last), false, {})
+
+        assertEquals(listOf(1, 3, 5), rows.detection.map { it.titleRes })
+        assertEquals(listOf(2, 4, 6), rows.detection.map { it.summaryRes })
+        assertEquals(listOf(false, true, false), rows.detection.map { it.checked })
+        assertSame(first.setting.icon, rows.detection.first().icon)
+        rows.detection.first().onCheckedChange(true)
+        rows.managePermissions?.invoke()
+        assertEquals(listOf(true), switches)
+        assertEquals(listOf(3), progress)
+    }
+
+    @Test
+    fun usesCurrentAccelerationStateAndCallbackEvenWithoutDetectionRows() {
+        val prior = settingsControlRows(emptyList(), false) { error("Stale callback") }
+        val switches = mutableListOf<Boolean>()
+        val current = settingsControlRows(emptyList(), true) { switches.add(it) }
+
+        assertEquals(false, prior.gitHubAcceleration.checked)
+        assertEquals(true, current.gitHubAcceleration.checked)
+        assertEquals(emptyList<SettingsSwitchRow>(), current.detection)
+        assertNull(current.managePermissions)
+        assertEquals(R.string.github_acceleration_title, current.gitHubAcceleration.titleRes)
+        assertEquals(R.string.github_acceleration_summary, current.gitHubAcceleration.summaryRes)
+        assertEquals(Icons.Rounded.Speed, current.gitHubAcceleration.icon)
+        current.gitHubAcceleration.onCheckedChange(false)
+        assertEquals(listOf(false), switches)
+    }
+
+    private fun consent(
+        title: Int,
+        checked: Boolean,
+        onManagePermissions: (() -> Unit)? = null,
+        onCheckedChange: (Boolean) -> Unit = {},
+    ): ConsentToggle = ConsentToggle(
+        setting = ConsentSetting(
+            icon = Icons.Rounded.AdminPanelSettings,
+            title = title,
+            summary = title + 1,
+            footer = 0,
+        ),
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        onManagePermissions = onManagePermissions,
+    )
+}

@@ -17,23 +17,17 @@
 
 package com.eltavine.duckdetector.features.artruntime.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
+import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
+import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeThreadRowModel
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveDetailSectionTitle
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricSummaryCard
-import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
-import io.github.xiaotong6666.uihelper.adaptive.DetailTextRow
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveGroupedTextRows
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveShellLazyDetailsDialog
 
 @Composable
 internal fun ArtRuntimeInspectorDialog(
@@ -50,7 +44,7 @@ internal fun ArtRuntimeInspectorDialog(
     val emptyTitle = stringResource(R.string.artruntime_inspector_empty_title)
     val emptySummary = stringResource(R.string.artruntime_inspector_empty_summary)
 
-    AdaptiveLazyDetailsDialog(
+    AdaptiveShellLazyDetailsDialog(
         show = show,
         title = stringResource(R.string.artruntime_inspector_title),
         summary = stringResource(R.string.artruntime_inspector_summary),
@@ -59,51 +53,25 @@ internal fun ArtRuntimeInspectorDialog(
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
-        item(key = "overview-title") {
-            AdaptiveDetailSectionTitle(text = overviewTitle, topPadding = 0.dp)
-        }
-        item(key = "overview-card") {
-            AdaptiveMetricSummaryCard(
-                metrics = listOf(
-                    DetailMetric(value = totalTaskCount.toString(), label = totalTasksLabel),
-                    DetailMetric(value = artDaemonCount.toString(), label = daemonsLabel),
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-            )
-        }
-        if (grouped.isEmpty()) {
-            adaptiveGroupedTextRows(
-                keyPrefix = "empty-threads",
-                rows = listOf(
-                    DetailTextRow(
-                        title = emptyTitle,
-                        summary = emptySummary,
-                        key = "empty",
-                    ),
-                ),
-                miuixBottomPadding = 8.dp,
-                materialBottomPadding = 10.dp,
-            )
-        } else {
-            grouped.forEach { (groupLabel, rows) ->
-                item(key = "title:$groupLabel") {
-                    AdaptiveDetailSectionTitle(text = groupLabel)
-                }
-                adaptiveGroupedTextRows(
-                    keyPrefix = "group:$groupLabel",
-                    rows = rows.mapIndexed { index, row ->
-                        DetailTextRow(
-                            title = row.threadName,
-                            summary = row.summary,
-                            key = "${row.threadName}:$index",
-                        )
-                    },
-                    miuixBottomPadding = 8.dp,
-                    materialBottomPadding = 10.dp,
+        groupedDetailsContent(
+            overviewTitle = overviewTitle,
+            metrics = {
+                listOf(
+                    GroupedDetailMetric(value = totalTaskCount.toString(), label = totalTasksLabel),
+                    GroupedDetailMetric(value = artDaemonCount.toString(), label = daemonsLabel),
                 )
-            }
-        }
+            },
+            groups = grouped.mapValues { (_, rows) ->
+                rows.mapIndexed { index, row ->
+                    GroupedDetailRow(
+                        title = row.threadName,
+                        summary = row.summary,
+                        key = "${row.threadName}:$index",
+                    )
+                }
+            },
+            emptyRow = GroupedDetailRow(title = emptyTitle, summary = emptySummary, key = "empty"),
+            emptyKeyPrefix = "empty-threads",
+        )
     }
 }
