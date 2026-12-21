@@ -19,6 +19,9 @@ package com.eltavine.duckdetector.features.settings.ui.components
 
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.dialog.GlasmioDetailSheet
+import io.github.xiaotong6666.uihelper.dialog.MiuixGlassDetailsAction
+import io.github.xiaotong6666.uihelper.dialog.MiuixGlassDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.isMiuixGlassDetailsDialogActive
 import io.github.xiaotong6666.uihelper.fluent.FluentPrimaryActionDialog
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
@@ -74,6 +77,25 @@ internal fun AuthorDetailsDialog(
     onDismissFinished: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    if (isMiuixGlassDetailsDialogActive()) {
+        MiuixGlassDetailsDialog(
+            show = show,
+            title = profile.name,
+            summary = if (profile.name != profile.login) "@${profile.login}" else null,
+            onDismissRequest = onDismiss,
+            onDismissFinished = onDismissFinished,
+            maxContentHeight = 540.dp,
+            actions = {
+                MiuixGlassAuthorActions(
+                    onClose = onDismiss,
+                    onOpenProfile = { openExternalUri(context, profile.profileUrl) },
+                )
+            },
+        ) {
+            MiuixAuthorDetailsBody(Modifier.fillMaxWidth().weight(1f, fill = false), profile)
+        }
+        return
+    }
     if (LocalUiMode.current == UiMode.Miuix) {
         OverlayDialog(
             show = show,
@@ -86,28 +108,7 @@ internal fun AuthorDetailsDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 540.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AuthorAvatar(profile = profile, modifier = Modifier.size(96.dp))
-                    MiuixText(
-                        text = profile.contributionSummary,
-                        modifier = Modifier.fillMaxWidth(),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
-                    if (profile.contributions.isNotEmpty()) {
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            profile.contributions.forEach { contribution -> ContributionBadge(contribution) }
-                        }
-                    }
-                }
+                MiuixAuthorDetailsBody(Modifier.fillMaxWidth().weight(1f, fill = false), profile)
                 val viewGithub = stringResource(R.string.author_view_github)
                 val fontScale = LocalConfiguration.current.fontScale
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -248,6 +249,52 @@ internal fun AuthorDetailsDialog(
             }
         },
     )
+}
+
+@Composable
+private fun MiuixAuthorDetailsBody(modifier: Modifier, profile: AuthorProfile) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AuthorAvatar(profile = profile, modifier = Modifier.size(96.dp))
+        MiuixText(
+            text = profile.contributionSummary,
+            modifier = Modifier.fillMaxWidth(),
+            style = MiuixTheme.textStyles.body2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        )
+        if (profile.contributions.isNotEmpty()) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                profile.contributions.forEach { contribution -> ContributionBadge(contribution) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiuixGlassAuthorActions(onClose: () -> Unit, onOpenProfile: () -> Unit) {
+    val close = stringResource(R.string.author_details_close)
+    val github = stringResource(R.string.author_view_github)
+    val fontScale = LocalConfiguration.current.fontScale
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (maxWidth < 440.dp || fontScale > 1.1f) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MiuixGlassDetailsAction(github, onOpenProfile, Modifier.fillMaxWidth(), primary = true)
+                MiuixGlassDetailsAction(close, onClose, Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MiuixGlassDetailsAction(close, onClose, Modifier.weight(1f))
+                MiuixGlassDetailsAction(github, onOpenProfile, Modifier.weight(1f), primary = true)
+            }
+        }
+    }
 }
 
 @Composable

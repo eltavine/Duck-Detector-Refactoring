@@ -17,23 +17,17 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
+import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
+import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsTargetAppModel
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveDetailSectionTitle
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricSummaryCard
-import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
-import io.github.xiaotong6666.uihelper.adaptive.DetailTextRow
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveGroupedTextRows
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveShellLazyDetailsDialog
 
 @Composable
 internal fun DangerousAppsTargetsDialog(
@@ -47,7 +41,7 @@ internal fun DangerousAppsTargetsDialog(
     val categoryLabel = stringResource(R.string.target_app_list_categories)
     val overviewLabel = stringResource(R.string.target_app_list_overview)
 
-    AdaptiveLazyDetailsDialog(
+    AdaptiveShellLazyDetailsDialog(
         show = show,
         title = stringResource(R.string.target_app_list_title),
         summary = stringResource(R.string.target_app_list_summary),
@@ -56,34 +50,23 @@ internal fun DangerousAppsTargetsDialog(
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
-        item(key = "overview-title") {
-            AdaptiveDetailSectionTitle(text = overviewLabel, topPadding = 0.dp)
-        }
-        item(key = "overview-card") {
-            AdaptiveMetricSummaryCard(
-                metrics = listOf(
-                    DetailMetric(value = targets.size.toString(), label = targetLabel),
-                    DetailMetric(value = categoryCount.toString(), label = categoryLabel),
-                ),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            )
-        }
-        groupedTargets.forEach { (category, categoryTargets) ->
-            item(key = "title:$category") {
-                AdaptiveDetailSectionTitle(text = category)
-            }
-            adaptiveGroupedTextRows(
-                keyPrefix = "group:$category",
-                rows = categoryTargets.mapIndexed { index, target ->
-                    DetailTextRow(
+        groupedDetailsContent(
+            overviewTitle = overviewLabel,
+            metrics = {
+                listOf(
+                    GroupedDetailMetric(value = targets.size.toString(), label = targetLabel),
+                    GroupedDetailMetric(value = categoryCount.toString(), label = categoryLabel),
+                )
+            },
+            groups = groupedTargets.mapValues { (_, categoryTargets) ->
+                categoryTargets.mapIndexed { index, target ->
+                    GroupedDetailRow(
                         title = target.appName,
                         summary = target.packageName,
                         key = "${target.packageName}:$index",
                     )
-                },
-                miuixBottomPadding = 8.dp,
-                materialBottomPadding = 10.dp,
-            )
-        }
+                }
+            },
+        )
     }
 }

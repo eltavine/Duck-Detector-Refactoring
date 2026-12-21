@@ -17,23 +17,17 @@
 
 package com.eltavine.duckdetector.features.memory.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
+import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
+import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityOverviewModel
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveDetailSectionTitle
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveMetricSummaryCard
-import io.github.xiaotong6666.uihelper.adaptive.DetailMetric
-import io.github.xiaotong6666.uihelper.adaptive.DetailTextRow
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveGroupedTextRows
-import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveShellLazyDetailsDialog
 
 @Composable
 internal fun MemoryIntegrityDialog(
@@ -52,7 +46,7 @@ internal fun MemoryIntegrityDialog(
     val emptyTitle = stringResource(R.string.memory_inspector_empty_title)
     val emptySummary = stringResource(R.string.memory_inspector_empty_summary)
 
-    AdaptiveLazyDetailsDialog(
+    AdaptiveShellLazyDetailsDialog(
         show = show,
         title = stringResource(R.string.memory_inspector_title),
         summary = stringResource(R.string.memory_inspector_summary),
@@ -61,53 +55,27 @@ internal fun MemoryIntegrityDialog(
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
-        item(key = "overview-title") {
-            AdaptiveDetailSectionTitle(text = overviewTitle, topPadding = 0.dp)
-        }
-        item(key = "overview-card") {
-            AdaptiveMetricSummaryCard(
-                metrics = listOf(
-                    DetailMetric(value = overview.checkedElfCount.toString(), label = elfCountLabel),
-                    DetailMetric(value = overview.jumpHitCount.toString(), label = jumpHitsLabel),
-                    DetailMetric(value = overview.smallAnonSlabCount.toString(), label = anonSlabsLabel),
-                    DetailMetric(value = overview.jitCacheCount.toString(), label = jitRegionsLabel),
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-            )
-        }
-        if (groupedRegions.isEmpty()) {
-            adaptiveGroupedTextRows(
-                keyPrefix = "empty-regions",
-                rows = listOf(
-                    DetailTextRow(
-                        title = emptyTitle,
-                        summary = emptySummary,
-                        key = "empty",
-                    ),
-                ),
-                miuixBottomPadding = 8.dp,
-                materialBottomPadding = 10.dp,
-            )
-        } else {
-            groupedRegions.forEach { (groupLabel, rows) ->
-                item(key = "title:$groupLabel") {
-                    AdaptiveDetailSectionTitle(text = groupLabel)
-                }
-                adaptiveGroupedTextRows(
-                    keyPrefix = "group:$groupLabel",
-                    rows = rows.mapIndexed { index, row ->
-                        DetailTextRow(
-                            title = row.title,
-                            summary = row.summary,
-                            key = "${row.title}:$index",
-                        )
-                    },
-                    miuixBottomPadding = 8.dp,
-                    materialBottomPadding = 10.dp,
+        groupedDetailsContent(
+            overviewTitle = overviewTitle,
+            metrics = {
+                listOf(
+                    GroupedDetailMetric(value = overview.checkedElfCount.toString(), label = elfCountLabel),
+                    GroupedDetailMetric(value = overview.jumpHitCount.toString(), label = jumpHitsLabel),
+                    GroupedDetailMetric(value = overview.smallAnonSlabCount.toString(), label = anonSlabsLabel),
+                    GroupedDetailMetric(value = overview.jitCacheCount.toString(), label = jitRegionsLabel),
                 )
-            }
-        }
+            },
+            groups = groupedRegions.mapValues { (_, rows) ->
+                rows.mapIndexed { index, row ->
+                    GroupedDetailRow(
+                        title = row.title,
+                        summary = row.summary,
+                        key = "${row.title}:$index",
+                    )
+                }
+            },
+            emptyRow = GroupedDetailRow(title = emptyTitle, summary = emptySummary, key = "empty"),
+            emptyKeyPrefix = "empty-regions",
+        )
     }
 }

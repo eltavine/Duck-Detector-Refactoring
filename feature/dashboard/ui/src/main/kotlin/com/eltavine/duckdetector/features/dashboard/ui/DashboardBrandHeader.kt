@@ -123,9 +123,14 @@ public fun DashboardTopBarBrandIcon(history: ScanHistoryCounts = ScanHistoryCoun
     )
 }
 
-/** Telegram's existing circle/plane glyph without a second background in MIUIX mode. */
+/** Telegram action for the standalone dashboard header. */
 @Composable
 public fun DashboardTelegramAction() {
+    DashboardTelegramAction(inTopBar = false)
+}
+
+@Composable
+public fun DashboardTelegramAction(inTopBar: Boolean) {
     val context = LocalContext.current
     val onClick: () -> Unit = { openExternalUri(context, "https://t.me/duck_detector"); Unit }
     if (LocalUiMode.current == UiMode.Fluent) {
@@ -138,6 +143,7 @@ public fun DashboardTelegramAction() {
     }
     AdaptiveFilledIconButton(
         onClick = onClick,
+        miuixGlassTopBar = inTopBar,
         materialContainerColor = DuckTheme.palette.groupedSurface,
         materialContentColor = MaterialTheme.colorScheme.primary,
         miuixContainerColor = Color.Transparent,
