@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.integrity
 import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge as Art
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
+import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,32 +32,99 @@ import kotlinx.coroutines.withContext
 /** One worker per dashboard. Keep blocking JNI and thread sampling out of the UI dispatcher. */
 internal class CardIntegrityAudit(
     private val worker: CoroutineDispatcher = Dispatchers.Default.limitedParallelism(1),
-    private val methods: (Class<*>) -> Int = { Art.auditSelfArtMethods(arrayOf(it)) },
+    private val methods: (Array<Class<*>>) -> Int = { Art.auditSelfArtMethods(it) },
     private val stack: (ClassLoader) -> StackAuditResult = StackIntegrityGuard::inspectCurrentStack,
 ) : CardAudit {
-    override suspend fun inspect(modelClass: Class<*>): ReportBlock.Rows = withContext(worker) {
-        val art = observe("ART methods") { methodRow(methods(modelClass)) }
-        currentCoroutineContext().ensureActive()
-        val frames = observe("Stack class resolution") {
-            val loader = modelClass.classLoader ?: return@observe ReportRow("Stack class resolution", "Unavailable")
-            stackRow(stack(loader))
+    override suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditOutcome = withContext(worker) {
+        val targetClasses = (auditedClasses + listOf(
+            CardIntegrityAudit::class.java,
+            StackIntegrityGuard::class.java,
+        )).distinct().toTypedArray()
+
+        val artResult = observeArt {
+            val flags = methods(targetClasses)
+            methodObservation(flags)
         }
-        ReportBlock.Rows("Card integrity observations", listOf(art, frames))
+        currentCoroutineContext().ensureActive()
+        val stackObservation = observeStack {
+            val loader = auditedClasses.firstNotNullOfOrNull { it.classLoader }
+                ?: CardIntegrityAudit::class.java.classLoader
+                ?: return@observeStack StackObservation(
+                    row = ReportRow("Stack class resolution", "Unavailable"),
+                    hasMismatch = false,
+                    hasInconclusive = true,
+                )
+            val result = stack(loader)
+            StackObservation(
+                row = stackRow(result),
+                hasMismatch = result.foreign > 0 || result.unexpectedNativeFrames > 0,
+                hasInconclusive = result.truncated ||
+                    result.unavailable > 0 ||
+                    result.unresolved > 0 ||
+                    result.emptyStacks > 0,
+            )
+        }
+        CardAuditOutcome(
+            reportBlock = ReportBlock.Rows(
+                "Card integrity observations",
+                listOf(artResult.row, stackObservation.row),
+            ),
+            artFlags = artResult.flags,
+            hasArtObservation = artResult.hasObservation,
+            hasStackMismatch = stackObservation.hasMismatch,
+            hasStackInconclusive = stackObservation.hasInconclusive,
+        )
     }
 
-    private inline fun observe(label: String, collect: () -> ReportRow): ReportRow = try {
+    private inline fun observeArt(collect: () -> ArtObservation): ArtObservation = try {
         collect()
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: SecurityException) {
-        ReportRow(label, "Access restricted")
+        ArtObservation(
+            row = ReportRow("ART methods", "Access restricted"),
+            flags = Art.FLAG_UNAVAILABLE,
+            hasObservation = false,
+        )
     } catch (_: LinkageError) {
-        ReportRow(label, "Unavailable")
+        ArtObservation(
+            row = ReportRow("ART methods", "Unavailable"),
+            flags = Art.FLAG_UNAVAILABLE,
+            hasObservation = false,
+        )
     } catch (_: RuntimeException) {
-        ReportRow(label, "Unavailable")
+        ArtObservation(
+            row = ReportRow("ART methods", "Unavailable"),
+            flags = Art.FLAG_UNAVAILABLE,
+            hasObservation = false,
+        )
     }
 
-    private fun methodRow(flags: Int): ReportRow {
+    private inline fun observeStack(collect: () -> StackObservation): StackObservation = try {
+        collect()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: SecurityException) {
+        StackObservation(
+            row = ReportRow("Stack class resolution", "Access restricted"),
+            hasMismatch = false,
+            hasInconclusive = true,
+        )
+    } catch (_: LinkageError) {
+        StackObservation(
+            row = ReportRow("Stack class resolution", "Unavailable"),
+            hasMismatch = false,
+            hasInconclusive = true,
+        )
+    } catch (_: RuntimeException) {
+        StackObservation(
+            row = ReportRow("Stack class resolution", "Unavailable"),
+            hasMismatch = false,
+            hasInconclusive = true,
+        )
+    }
+
+    private fun methodObservation(flags: Int): ArtObservation {
         val observations = buildList {
             if (flags and Art.FLAG_NATIVE_JNI_REDIRECT != 0) add("JNI target mismatch")
             if (flags and Art.FLAG_UNEXPECTED_NATIVE != 0) add("unexpected native modifier")
@@ -64,32 +132,66 @@ internal class CardIntegrityAudit(
             if (flags and Art.FLAG_HOOK_LIBRARY_TARGET != 0) add("hook library name match")
             if (flags and Art.FLAG_SUSPICIOUS_EXEC_MAPPING != 0) add("anonymous or memfd executable target")
             if (flags and Art.FLAG_WEAK_SIGNAL_COMBO != 0) add("additional compiler flags")
+            if (flags and Art.FLAG_DECLARING_CLASS_MISMATCH != 0) add("declaring class mismatch")
+            if (flags and Art.FLAG_CALIBRATION_TAMPERED != 0) add("anchor calibration anomaly")
+            if (flags and Art.FLAG_WRITABLE_EXEC_MAPPING != 0) add("writable executable target")
+            if (flags and Art.FLAG_JIT_COMPILER_CONTRADICTION != 0) add("JIT compiler flag contradiction")
         }
         val coverage = when {
             flags and Art.FLAG_UNAVAILABLE != 0 -> "Unavailable"
             flags and Art.FLAG_UNSUPPORTED != 0 -> "Unsupported runtime or layout"
+            observations.isNotEmpty() -> if (flags and Art.FLAG_PARTIAL != 0) {
+                "Review (partial coverage)"
+            } else {
+                "Review"
+            }
             flags and Art.FLAG_PARTIAL != 0 -> "Partial coverage"
-            observations.isNotEmpty() -> "Review"
             flags == Art.FLAG_NONE -> "No indicators observed"
             else -> "Inconclusive"
         }
-        return ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString())
+        return ArtObservation(
+            row = ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString()),
+            flags = flags,
+            hasObservation = observations.isNotEmpty(),
+        )
     }
 
     private fun stackRow(result: StackAuditResult): ReportRow = with(result) {
         val coverage = when {
+            foreign > 0 && unexpectedNativeFrames > 0 ->
+                "Resolution outside loader chain and unexpected native frame"
             foreign > 0 -> "Resolution outside loader chain"
+            unexpectedNativeFrames > 0 -> "Unexpected native frame"
             restricted > 0 -> "Access restricted"
             truncated || unavailable > 0 || unresolved > 0 || emptyStacks > 0 -> "Inconclusive"
             resolved == 0 -> "No eligible frames"
             else -> "No loader mismatch observed"
         }
+        val nativeSuffix = if (unexpectedNativeFrames > 0) {
+            " $unexpectedNativeFrames unexpected native frames."
+        } else {
+            ""
+        }
+        val truncatedSuffix = if (truncated) " Sampling limit reached." else ""
         // Do not include stack traces, runtime class names or thread names in shared exports.
         ReportRow(
-            "Stack class resolution", coverage,
+            "Stack class resolution",
+            coverage,
             "Of the sampled names, $resolved resolved in chain, $foreign outside, $unresolved unresolved, " +
                 "$restricted restricted, $unavailable unavailable. $emptyStacks empty stacks." +
-                if (truncated) " Sampling limit reached." else "",
+                nativeSuffix + truncatedSuffix,
         )
     }
+
+    private class ArtObservation(
+        val row: ReportRow,
+        val flags: Int,
+        val hasObservation: Boolean,
+    )
+
+    private class StackObservation(
+        val row: ReportRow,
+        val hasMismatch: Boolean,
+        val hasInconclusive: Boolean,
+    )
 }

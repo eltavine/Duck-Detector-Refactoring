@@ -95,7 +95,7 @@ class LSPosedNativeBridge(
 
                     line.startsWith("HEAP_MATCH=") -> {
                         val parts = line.removePrefix("HEAP_MATCH=").split('\t')
-                        if (parts.size == 8) {
+                        if (parts.size == 8 || parts.size == 9) {
                             val index = parts[0].toIntOrNull()
                             if (index != null && index >= 0)
                                 parseHeapEvidence(parts, 1)?.let { heapEvidenceByIndex[index] = it }
@@ -135,7 +135,7 @@ class LSPosedNativeBridge(
     }
 
     private fun parseHeapEvidence(parts: List<String>, start: Int): LSPosedNativeHeapEvidence? {
-        if (parts.size != start + 7) return null
+        if (parts.size != start + 7 && parts.size != start + 8) return null
         val offset = parts[start + 5].toLongOrNull() ?: return null
         if (offset < 0 || parts[start + 6] !in listOf("0", "1")) return null
         return LSPosedNativeHeapEvidence(
@@ -146,6 +146,7 @@ class LSPosedNativeBridge(
             sample = parts[start + 4].decodeValue(),
             regionOffset = offset,
             startupArgumentLike = parts[start + 6] == "1",
+            surroundingToken = parts.getOrNull(start + 7)?.decodeValue()?.ifEmpty { null },
         )
     }
 

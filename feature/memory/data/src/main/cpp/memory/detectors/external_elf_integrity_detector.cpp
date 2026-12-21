@@ -21,6 +21,7 @@
 #include "memory/common/maps_reader.h"
 #include "memory/detectors/external_process_crc.h"
 
+#include <dlfcn.h>
 #include <elf.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -56,12 +57,35 @@ namespace duckdetector::memory {
             bool inproc_ok = false;
         };
 
-        bool is_target_library_mapping(const MapEntry &entry, const bool require_system_path) {
+        std::string resolve_own_shared_library_path() {
+            Dl_info self{};
+            if (::dladdr(reinterpret_cast<void *>(&detect_external_elf_integrity), &self) == 0 ||
+                self.dli_fname == nullptr) {
+                return {};
+            }
+            std::string path(self.dli_fname);
+            if (path.ends_with(".so")) {
+                return path;
+            }
+            return {};
+        }
+
+        bool is_target_library_mapping(
+                const MapEntry &entry,
+                const bool require_system_path,
+                const std::string &own_so_path
+        ) {
             if (!entry.executable || entry.writable || entry.inode == 0) {
                 return false;
             }
-            if ((require_system_path && !is_system_path(entry.path)) ||
-                entry.path.find("(deleted)") != std::string::npos) {
+            if (entry.path.find("(deleted)") != std::string::npos) {
+                return false;
+            }
+            const bool is_own_so = !own_so_path.empty() && entry.path == own_so_path;
+            if (is_own_so) {
+                return true;
+            }
+            if (require_system_path && !is_system_path(entry.path)) {
                 return false;
             }
             const std::string base = basename_of(entry.path);
@@ -136,6 +160,7 @@ namespace duckdetector::memory {
     ) {
         if (signals == nullptr) return;
         common::PipeMemoryReader pipe_reader;
+        const std::string own_so_path = resolve_own_shared_library_path();
         std::set<std::string> visited_paths;
         std::vector<SegmentTarget> targets;
         std::vector<bool> seg_has_slice;
@@ -143,7 +168,7 @@ namespace duckdetector::memory {
         int unverified_segments = 0;
 
         for (const MapEntry &entry: maps) {
-            if (!is_target_library_mapping(entry, require_system_path) ||
+            if (!is_target_library_mapping(entry, require_system_path, own_so_path) ||
                 !visited_paths.insert(entry.path).second) {
                 continue;
             }
@@ -195,7 +220,7 @@ namespace duckdetector::memory {
                         seg.dev_major != entry.dev_major ||
                         seg.dev_minor != entry.dev_minor ||
                         seg.inode != entry.inode ||
-                        !is_target_library_mapping(seg, require_system_path) ||
+                        !is_target_library_mapping(seg, require_system_path, own_so_path) ||
                         seg.end <= seg.start) {
                         continue;
                     }

@@ -117,7 +117,7 @@ data class ArtRuntimeReport(
             methods.any { it.outcome == ArtRuntimeMethodOutcome.SUPPORT }
 
     companion object {
-        const val DEFAULT_EXPECTED_METHOD_COUNT = 5
+        const val DEFAULT_EXPECTED_METHOD_COUNT = 6
 
         fun loading(): ArtRuntimeReport = ArtRuntimeReport(
             stage = ArtRuntimeStage.LOADING,

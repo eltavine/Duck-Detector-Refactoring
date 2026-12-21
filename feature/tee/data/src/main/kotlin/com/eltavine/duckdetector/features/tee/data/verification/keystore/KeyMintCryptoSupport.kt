@@ -169,4 +169,6 @@ internal data class KeyMintCheckResult(
     val detail: String,
     val executed: Boolean = true,
     val diagnostic: String? = null,
-)
+) {
+    override fun toString(): String = "ok=$ok, executed=$executed, detail=$detail"
+}

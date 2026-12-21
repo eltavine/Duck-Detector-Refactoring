@@ -41,8 +41,9 @@ namespace duckdetector::common {
             return name;
         }
 
-        // ART JitMemoryRegion uses dual-view memfd mappings. A matching name is
-        // consistent with JIT use, but cannot prove the origin of executable code.
+        // ART JitMemoryRegion uses dual-view memfd mappings (never rwx). A matching
+        // name on a non-writable mapping is consistent with JIT use, though name alone
+        // cannot prove the origin of executable code.
         bool is_jit_cache_name(const std::string_view path) {
             return path == "/memfd:jit-cache" || path == "/memfd:/jit-cache" ||
                    path == "/memfd:jit-zygote-cache" || path == "/memfd:/jit-zygote-cache" ||
@@ -51,11 +52,16 @@ namespace duckdetector::common {
         }
 
         bool is_suspicious_managed_target(const CodeAddressInfo &info) {
-            return info.valid_exec && !info.in_valid_jit_cache && (info.is_memfd || info.is_unnamed_exec);
+            return info.valid_exec && !info.in_valid_jit_cache &&
+                   (info.is_memfd || info.is_unnamed_exec);
         }
 
-        bool is_valid_entry_point_info(const CodeAddressInfo &info) {
-            return info.valid_exec && !info.in_known_hook_library && !is_suspicious_managed_target(info);
+        std::uint32_t target_anomaly_flags(const CodeAddressInfo &info) {
+            std::uint32_t flags = kIntegrityFlagNone;
+            if (info.is_writable_exec) flags |= kIntegrityFlagWritableExecMapping;
+            if (info.in_known_hook_library) flags |= kIntegrityFlagHookLibraryTarget;
+            else if (is_suspicious_managed_target(info)) flags |= kIntegrityFlagSuspiciousExecMapping;
+            return flags;
         }
 
     }  // namespace
@@ -76,8 +82,6 @@ namespace duckdetector::common {
         std::vector<ArtCodeMapping> ranges;
         std::string line;
         while (std::getline(maps, line)) {
-            // ACK show_map_vma emits a complete newline-terminated record. Read
-            // the full path, including spaces and the optional deleted suffix.
             if (maps.eof()) return {};
             const char *cursor = line.data();
             const char *end = cursor + line.size();
@@ -90,8 +94,9 @@ namespace duckdetector::common {
             std::uintptr_t start = 0, limit = 0;
             if (!number(start, 16, '-') || !number(limit, 16, ' ') || start >= limit ||
                 end - cursor < 5 || cursor[4] != ' ') return {};
+            const bool writable = cursor[1] == 'w';
             const bool executable = cursor[2] == 'x';
-            if ((cursor[0] != 'r' && cursor[0] != '-') || (cursor[1] != 'w' && cursor[1] != '-') ||
+            if ((cursor[0] != 'r' && cursor[0] != '-') || (!writable && cursor[1] != '-') ||
                 (!executable && cursor[2] != '-') || (cursor[3] != 'p' && cursor[3] != 's')) return {};
             cursor += 5;
             std::uint64_t ignored = 0;
@@ -100,25 +105,25 @@ namespace duckdetector::common {
             if (!executable) continue;
             if (!ranges.empty() && start < ranges.back().end) return {};
             while (cursor != end && *cursor == ' ') ++cursor;
-            ranges.push_back({start, limit, std::string(cursor, end)});
+            ranges.push_back({start, limit, writable, std::string(cursor, end)});
         }
         if (!maps.eof() || maps.bad()) return {};
         return ranges;
     }
 
     CodeAddressInfo classify_mapping_and_symbol(
-            const std::string_view mapping_name,
-            const std::string_view symbol_name,
-            const bool is_executable,
-            const bool in_self_so
-    ) {
+            std::string_view mapping_name, std::string_view symbol_name,
+            bool is_executable, bool in_self_so, bool is_writable) {
         CodeAddressInfo info;
         info.valid_exec = is_executable;
+        info.is_writable_exec = is_executable && is_writable;
         info.in_self_so = in_self_so;
 
         const auto path = mapping_path(mapping_name);
-        const auto file = path.substr(path.find_last_of('/') + 1);
-        info.in_valid_jit_cache = is_executable && is_jit_cache_name(path);
+        const auto slash = path.find_last_of('/');
+        const auto file = slash == std::string_view::npos ? path : path.substr(slash + 1U);
+        info.in_libart = is_executable && !is_writable && file == "libart.so";
+        info.in_valid_jit_cache = is_executable && !is_writable && is_jit_cache_name(path);
         info.is_memfd = path.starts_with("/memfd:");
         info.in_known_hook_library = file == "liblsplant.so" || file == "libpine.so" ||
                                      file == "libwhale.so" || file == "libsandhook.so";
@@ -129,20 +134,13 @@ namespace duckdetector::common {
     }
 
     ArtMethodLayout infer_art_method_layout_from_memory(
-            const std::uint8_t *normal_a,
-            const std::uint8_t *normal_b,
-            const std::uint8_t *native_a,
-            const std::uint8_t *native_b,
-            const std::size_t stride,
-            const std::uintptr_t expected_fn_a,
-            const std::uintptr_t expected_fn_b,
-            const AddressClassifier &classifier
-    ) {
+            const std::uint8_t *normal_a, const std::uint8_t *normal_b,
+            const std::uint8_t *native_a, const std::uint8_t *native_b,
+            std::size_t stride, std::uintptr_t expected_fn_a,
+            std::uintptr_t expected_fn_b, const AddressClassifier &classifier) {
         ArtMethodLayout layout;
-        if (normal_a == nullptr || normal_b == nullptr ||
-            native_a == nullptr || native_b == nullptr ||
-            expected_fn_a == 0U || expected_fn_b == 0U ||
-            expected_fn_a == expected_fn_b || !classifier) {
+        if (!normal_a || !normal_b || !native_a || !native_b ||
+            !expected_fn_a || !expected_fn_b || expected_fn_a == expected_fn_b || !classifier) {
             layout.status = LayoutStatus::kUnsupportedEnvironment;
             return layout;
         }
@@ -152,15 +150,17 @@ namespace duckdetector::common {
             return layout;
         }
 
-        // 1. Locate data_ (JNI function pointer slot) within [0, stride - sizeof(void*)].
+        const auto norm_fn_a = normalize_fn_pointer(expected_fn_a);
+        const auto norm_fn_b = normalize_fn_pointer(expected_fn_b);
+
         std::optional<std::size_t> data_offset;
         for (std::size_t off = 0; off + kPointerSize <= stride; off += kPointerSize) {
-            const auto ptr_a = read_unaligned<std::uintptr_t>(native_a, off);
-            const auto ptr_b = read_unaligned<std::uintptr_t>(native_b, off);
-            const auto norm_a = read_unaligned<std::uintptr_t>(normal_a, off);
-            const auto norm_b = read_unaligned<std::uintptr_t>(normal_b, off);
-            if (ptr_a == expected_fn_a && ptr_b == expected_fn_b &&
-                norm_a != expected_fn_a && norm_b != expected_fn_b) {
+            const auto ptr_a = normalize_fn_pointer(read_unaligned<std::uintptr_t>(native_a, off));
+            const auto ptr_b = normalize_fn_pointer(read_unaligned<std::uintptr_t>(native_b, off));
+            const auto norm_a = normalize_fn_pointer(read_unaligned<std::uintptr_t>(normal_a, off));
+            const auto norm_b = normalize_fn_pointer(read_unaligned<std::uintptr_t>(normal_b, off));
+            if (ptr_a == norm_fn_a && ptr_b == norm_fn_b &&
+                norm_a != norm_fn_a && norm_b != norm_fn_b) {
                 if (data_offset.has_value()) {
                     layout.status = LayoutStatus::kUnsupportedDataOffset;
                     return layout;
@@ -173,7 +173,6 @@ namespace duckdetector::common {
             return layout;
         }
 
-        // 2. Locate access_flags_ (uint32_t) by comparing kAccNative across normal/native anchors.
         std::optional<std::size_t> access_flags_offset;
         for (std::size_t off = 0; off + sizeof(std::uint32_t) <= *data_offset; off += sizeof(std::uint32_t)) {
             const auto fl_na = read_unaligned<std::uint32_t>(native_a, off);
@@ -200,13 +199,24 @@ namespace duckdetector::common {
             return layout;
         }
 
-        // 3. entry_point_from_quick_compiled_code_ sits at the tail: stride - sizeof(void*).
+        // Unmapped/zero entries mean unsupported layout; valid exec entries in rwx, hook libs,
+        // or non-JIT anon/memfd regions are reported as calibration tampering instead.
         const std::size_t entry_offset = stride - kPointerSize;
+        std::uint32_t calibration_obs = kIntegrityFlagNone;
+        const auto anchor_dc = read_unaligned<std::uint32_t>(normal_a, 0U);
         for (const auto *snapshot : {normal_a, normal_b, native_a, native_b}) {
             const auto entry = read_unaligned<std::uintptr_t>(snapshot, entry_offset);
-            if (!entry || !is_valid_entry_point_info(classifier(entry))) {
+            const auto info = entry ? classifier(entry) : CodeAddressInfo{};
+            if (!entry || !info.valid_exec) {
                 layout.status = LayoutStatus::kUnsupportedEntryPoint;
                 return layout;
+            }
+            if (const auto anomalies = target_anomaly_flags(info); anomalies != kIntegrityFlagNone) {
+                calibration_obs |= kIntegrityFlagCalibrationTampered | anomalies;
+            }
+            if (read_unaligned<std::uint32_t>(snapshot, 0U) != anchor_dc) {
+                calibration_obs |= kIntegrityFlagCalibrationTampered |
+                                   kIntegrityFlagDeclaringClassMismatch;
             }
         }
 
@@ -216,110 +226,118 @@ namespace duckdetector::common {
         layout.access_flags_offset = *access_flags_offset;
         layout.data_offset = *data_offset;
         layout.entry_point_offset = entry_offset;
+        layout.calibration_observations = calibration_obs;
         return layout;
     }
 
     MethodCheckResult verify_native_jni_method(
-            const ArtMethodLayout &layout,
-            const std::uint8_t *art_method_bytes,
-            const std::uintptr_t expected_fn_addr,
-            const AddressClassifier &classifier
-    ) {
+            const ArtMethodLayout &layout, const std::uint8_t *art_method_bytes,
+            std::uintptr_t expected_fn_addr, const AddressClassifier &classifier,
+            bool allow_uninvoked_libart_stub) {
         MethodCheckResult result;
-        if (!layout.is_supported() || art_method_bytes == nullptr || !classifier) {
+        if (!layout.is_supported() || !art_method_bytes || !classifier) {
             result.partial = true;
             return result;
         }
+        const auto flags = read_unaligned<std::uint32_t>(art_method_bytes, layout.access_flags_offset);
+        if ((flags & kAccNative) == 0U) result.observations |= kIntegrityFlagNativeJniRedirect;
+
         const auto data_ptr = read_unaligned<std::uintptr_t>(art_method_bytes, layout.data_offset);
         if (data_ptr == 0U) {
             result.observations |= kIntegrityFlagNativeJniRedirect;
-            return result;
+        } else if (expected_fn_addr == 0U ||
+                   normalize_fn_pointer(data_ptr) != normalize_fn_pointer(expected_fn_addr)) {
+            const CodeAddressInfo info = classifier(data_ptr);
+            if (!info.valid_exec && expected_fn_addr == 0U) {
+                result.partial = true;
+            } else if (expected_fn_addr == 0U && info.in_self_so) {
+            } else if (allow_uninvoked_libart_stub && info.in_libart && !info.is_writable_exec) {
+                // Uninvoked native methods hold art_jni_dlsym_lookup_stub inside libart.so.
+            } else {
+                result.observations |= kIntegrityFlagNativeJniRedirect | target_anomaly_flags(info);
+            }
         }
-        if (expected_fn_addr != 0U && data_ptr == expected_fn_addr) {
-            return result;
-        }
-        const CodeAddressInfo info = classifier(data_ptr);
-        if (!info.valid_exec && expected_fn_addr == 0U) {
+
+        const auto entry_ptr = read_unaligned<std::uintptr_t>(art_method_bytes, layout.entry_point_offset);
+        const auto entry_info = entry_ptr ? classifier(entry_ptr) : CodeAddressInfo{};
+        if (!entry_info.valid_exec) result.partial = true;
+        else result.observations |= target_anomaly_flags(entry_info);
+        return result;
+    }
+
+    MethodCheckResult verify_framework_native_method(
+            const ArtMethodLayout &layout, const std::uint8_t *art_method_bytes,
+            const AddressClassifier &classifier) {
+        MethodCheckResult result;
+        if (!layout.is_supported() || !art_method_bytes || !classifier) {
             result.partial = true;
             return result;
         }
-        if (expected_fn_addr == 0U && info.in_self_so) {
-            return result;
+        if ((read_unaligned<std::uint32_t>(art_method_bytes, layout.access_flags_offset) & kAccNative) == 0U) {
+            result.observations |= kIntegrityFlagNativeJniRedirect;
         }
-        result.observations |= kIntegrityFlagNativeJniRedirect;
-        if (info.in_known_hook_library) {
-            result.observations |= kIntegrityFlagHookLibraryTarget;
+        for (const std::size_t off : {layout.entry_point_offset, layout.data_offset}) {
+            const auto ptr = read_unaligned<std::uintptr_t>(art_method_bytes, off);
+            const auto info = ptr ? classifier(ptr) : CodeAddressInfo{};
+            if (!info.valid_exec) result.partial = true;
+            else result.observations |= target_anomaly_flags(info);
         }
         return result;
     }
 
     MethodCheckResult verify_managed_method(
-            const ArtMethodLayout &layout,
-            const std::uint8_t *art_method_bytes,
-            const std::uint32_t expected_declaring_class,
-            const bool check_declaring_class,
-            const AddressClassifier &classifier
-    ) {
+            const ArtMethodLayout &layout, const std::uint8_t *art_method_bytes,
+            std::uint32_t expected_declaring_class, bool check_declaring_class,
+            const AddressClassifier &classifier) {
         MethodCheckResult result;
-        if (!layout.is_supported() || art_method_bytes == nullptr || !classifier) {
+        if (!layout.is_supported() || !art_method_bytes || !classifier) {
             result.partial = true;
             return result;
         }
-
         const auto flags = read_unaligned<std::uint32_t>(art_method_bytes, layout.access_flags_offset);
-        if ((flags & kAccNative) != 0U) {
-            result.observations |= kIntegrityFlagUnexpectedNative;
-        }
-        // ART reuses compiler bits for intrinsics. The precompiled marker changed
-        // between Android 11 and 14. Exclude both aliases when the version is unknown.
+        if ((flags & kAccNative) != 0U) result.observations |= kIntegrityFlagUnexpectedNative;
+        // ART reuses compiler bits for intrinsics; precompiled shifted between Android 11 and 14.
         constexpr std::uint32_t precompiled_aliases = 0x00200000U | 0x00800000U;
-        if ((flags & (kAccCompileDontBother | kAccIntrinsic | precompiled_aliases)) == kAccCompileDontBother) {
+        const bool compile_dont_bother =
+                (flags & (kAccCompileDontBother | kAccIntrinsic | precompiled_aliases)) == kAccCompileDontBother;
+        if (compile_dont_bother) {
             result.weak_signal_score += 1;
         }
-        if (check_declaring_class) {
-            const auto declaring = read_unaligned<std::uint32_t>(
-                    art_method_bytes, layout.declaring_class_offset);
-            if (declaring != expected_declaring_class) {
-                result.weak_signal_score += 1;
-            }
+        if (check_declaring_class &&
+            read_unaligned<std::uint32_t>(art_method_bytes, layout.declaring_class_offset) != expected_declaring_class) {
+            result.observations |= kIntegrityFlagDeclaringClassMismatch;
         }
 
-        const auto entry_ptr = read_unaligned<std::uintptr_t>(
-                art_method_bytes, layout.entry_point_offset);
         const auto inspect_target = [&](std::uintptr_t address, bool entry) {
             const auto info = address ? classifier(address) : CodeAddressInfo{};
             if (!info.valid_exec) {
                 result.partial = true;
                 return;
             }
-            if (entry && info.is_generic_jni_trampoline) {
-                result.observations |= kIntegrityFlagGenericJniTrampoline;
+            if (entry && info.is_generic_jni_trampoline) result.observations |= kIntegrityFlagGenericJniTrampoline;
+            // AOSP art/runtime/jit/jit.cc: JitCodeCache skips methods with kAccCompileDontBother,
+            // and deoptimization resets entry_point_ to the interpreter bridge; a JIT cache entry
+            // co-occurring with kAccCompileDontBother indicates an injected JIT trampoline (e.g. LSPlant).
+            if (entry && compile_dont_bother && info.in_valid_jit_cache) {
+                result.observations |= kIntegrityFlagJitCompilerContradiction;
             }
-            if (info.in_known_hook_library) {
-                result.observations |= kIntegrityFlagHookLibraryTarget;
-            } else if (is_suspicious_managed_target(info)) {
-                result.observations |= kIntegrityFlagSuspiciousExecMapping;
-            }
+            result.observations |= target_anomaly_flags(info);
         };
-        inspect_target(entry_ptr, true);
-        // ART ArtMethod::PtrSizedFields::data_ is not a dispatch target for ordinary
-        // managed methods. It can hold a code item, profiling data or another method.
+        inspect_target(read_unaligned<std::uintptr_t>(art_method_bytes, layout.entry_point_offset), true);
+        // ART ArtMethod::PtrSizedFields::data_ is not a dispatch target for ordinary managed methods.
         if ((flags & kAccNative) != 0U) {
             inspect_target(read_unaligned<std::uintptr_t>(art_method_bytes, layout.data_offset), false);
         }
-
         return result;
     }
 
-    std::uint32_t finalize_audit_flags(
-            const std::uint32_t observations,
-            const int total_weak_score
-    ) {
+    std::uint32_t finalize_audit_flags(std::uint32_t observations, int total_weak_score) {
         std::uint32_t flags = observations;
-        // The verifier and JIT can set kAccCompileDontBother on many methods together.
         constexpr auto evidence = kIntegrityFlagNativeJniRedirect | kIntegrityFlagUnexpectedNative |
                 kIntegrityFlagGenericJniTrampoline | kIntegrityFlagHookLibraryTarget |
-                kIntegrityFlagSuspiciousExecMapping;
+                kIntegrityFlagSuspiciousExecMapping | kIntegrityFlagDeclaringClassMismatch |
+                kIntegrityFlagCalibrationTampered | kIntegrityFlagWritableExecMapping |
+                kIntegrityFlagJitCompilerContradiction;
         if (total_weak_score >= 2 && (flags & evidence) != 0U) {
             flags |= kIntegrityFlagWeakSignalCombo;
         }

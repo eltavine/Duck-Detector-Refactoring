@@ -43,6 +43,30 @@ class ArtRuntimeProbesTest {
     }
 
     @Test
+    fun `method modifier probe audits both ClassLoader loadClass overloads including two-arg form`() {
+        val seen = mutableListOf<Triple<Class<*>, String, List<Class<*>>>>()
+        val probe = ArtFrameworkMethodFlagProbe { owner, name, params ->
+            seen += Triple(owner, name, params.toList())
+            if (name == "loadClass" && params.size == 2) 0x0004 or 0x0100 else 0x0001
+        }
+
+        val result = probe.run()
+
+        assertEquals(6, result.expectedCount)
+        assertEquals(6, result.auditedCount)
+        assertEquals(0, result.failedCount)
+        assertTrue(
+            seen.any { (owner, name, params) ->
+                owner == ClassLoader::class.java &&
+                    name == "loadClass" &&
+                    params == listOf(String::class.java, Boolean::class.javaPrimitiveType)
+            },
+        )
+        assertEquals(1, result.nativeFlaggedCount)
+        assertEquals("method_native_classloader_loadclass_resolve", result.signals.single().id)
+    }
+
+    @Test
     fun `debugger probe retains JDWP danger on debuggable build and flags non-zero TracerPid as danger`() {
         val debugBuild = debuggerProbe.evaluate(
             statusLines = listOf("TracerPid:\t0", "Seccomp:\t2"),
@@ -136,9 +160,9 @@ class ArtRuntimeProbesTest {
             )
 
             val report = repo.collect()
-            assertEquals(5, report.expectedMethodCount)
+            assertEquals(6, report.expectedMethodCount)
             assertEquals(4, report.auditedMethodCount)
-            assertEquals(1, report.failedMethodCount)
+            assertEquals(2, report.failedMethodCount)
             assertEquals(-1, report.tracerPid)
             assertEquals(0, report.totalTaskCount)
             assertEquals(2, report.unreadableTaskCount)

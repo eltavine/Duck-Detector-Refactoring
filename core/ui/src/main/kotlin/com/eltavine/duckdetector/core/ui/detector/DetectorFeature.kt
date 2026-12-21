@@ -24,13 +24,42 @@ import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.report.ReportBlock
+import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
+import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
+import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import kotlinx.coroutines.flow.StateFlow
 
-/** An app-owned diagnostic attached to the exported card, independent of its verdict. */
+/** An app-owned diagnostic attached to the card and summarized independently of its verdict. */
 public fun interface CardAudit {
     /** Called from the main dispatcher. Offload blocking work and report failures as rows. */
-    public suspend fun inspect(modelClass: Class<*>): ReportBlock.Rows
+    public suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditOutcome
+}
+
+/** Builds the proportional export block emitted when deterministic verdict verification fails. */
+public fun integrityMismatchBlock(outcome: IntegrityCheckOutcome): ReportBlock.Rows {
+    val reason = when (outcome) {
+        IntegrityCheckOutcome.MISMATCH_STATUS -> "Status mismatch"
+        IntegrityCheckOutcome.MISMATCH_REPORT -> "Report digest mismatch"
+        IntegrityCheckOutcome.MISMATCH_EPOCH -> "Epoch or detector identity mismatch"
+        IntegrityCheckOutcome.MISMATCH_WITNESS -> "Witness verification failed"
+        IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR -> "Native floor mismatch"
+        IntegrityCheckOutcome.AUDIT_REVIEW -> "Audit review observation"
+        IntegrityCheckOutcome.UNAVAILABLE -> "Verification unavailable"
+        IntegrityCheckOutcome.NOT_EVALUATED -> "Not evaluated"
+        IntegrityCheckOutcome.VERIFIED -> "Verified"
+    }
+    return ReportBlock.Rows(
+        title = "Integrity verification",
+        rows = listOf(
+            ReportRow(
+                label = "Status",
+                value = "Inconsistent state observed",
+                detail = reason,
+            ),
+        ),
+    )
 }
 
 /**
@@ -48,11 +77,16 @@ public interface DetectorFeature {
     public val consentCards: List<ConsentCard> get() = emptyList()
 
     /**
-     * Binds the detector's state holder to the current composition's owner. Standard cards call
-     * [auditCard] with the model class before publishing each completed scan.
+     * Binds the detector's state holder to the current composition's owner. Sessions call
+     * [auditCard] with audited classes and optionally seal verdicts with [sealPort] before
+     * publishing each completed scan.
      */
     @Composable
-    public fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession
+    public fun rememberSession(
+        initialScan: ScanEpoch,
+        auditCard: CardAudit,
+        sealPort: VerdictSealPort = VerdictSealPort.Unavailable,
+    ): DetectorSession
 }
 
 @Stable

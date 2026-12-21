@@ -28,6 +28,7 @@ data class LSPosedNativeHeapEvidence(
     val sample: String,
     val regionOffset: Long,
     val startupArgumentLike: Boolean,
+    val surroundingToken: String? = null,
 )
 
 data class LSPosedNativeHeapSample(

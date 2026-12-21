@@ -37,3 +37,16 @@ fun SuiReport.toDetectorStatus(): DetectorStatus = when (stage) {
         else -> DetectorStatus.allClear()
     }
 }
+
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun SuiReport.toPackedDomainVerdict(): Int = when (stage) {
+    SuiStage.LOADING -> 1
+    SuiStage.FAILED -> 2
+    SuiStage.READY -> when {
+        signals.any { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY } -> 5
+        signals.any { it.state == SuiSignalState.ARTIFACT } -> 4
+        signals.any { it.state == SuiSignalState.UNAVAILABLE } -> 1
+        !probed -> 1
+        else -> 3
+    }
+}

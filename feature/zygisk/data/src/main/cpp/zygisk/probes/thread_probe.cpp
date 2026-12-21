@@ -49,7 +49,8 @@ namespace duckdetector::zygisk {
                lower.find("magisk") != std::string::npos ||
                lower.find("riru") != std::string::npos ||
                lower.find("xposed") != std::string::npos ||
-               lower.find("duckallpass-work") != std::string::npos ||
+               // Linux TASK_COMM_LEN is 16 bytes (15 printable chars max in
+               // /proc/self/task/*/comm), so a 16-char token can never match.
                lower.find("duckallpass") != std::string::npos;
     }
 

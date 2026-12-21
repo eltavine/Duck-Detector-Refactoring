@@ -18,18 +18,31 @@
 package com.eltavine.duckdetector.integrity
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StackIntegrityGuardTest {
     private val testLoader = requireNotNull(javaClass.classLoader)
     private val marker = ForeignHostClass::class.java.name
 
-    private fun frame(name: String) = StackTraceElement(name, "run", "Sample.kt", 1)
+    private fun frame(name: String, method: String = "run", native: Boolean = false) =
+        StackTraceElement(name, method, if (native) null else "Sample.kt", if (native) -2 else 1)
 
     @Test
-    fun `application names resolve and platform or proxy frames are ignored`() {
-        val frames = arrayOf(frame("java.lang.Thread"), frame("androidx.lifecycle.ViewModel"),
-            frame("sample.\$Proxy12"), frame(marker))
+    fun `application names resolve while platform OEM GMS and proxy frames are ignored`() {
+        val frames = arrayOf(
+            frame("java.lang.Thread"),
+            frame("androidx.lifecycle.ViewModel"),
+            frame("miui.content.pm.ExtraPackageManager"),
+            frame("com.samsung.android.knox.ContainerProxy"),
+            frame("com.oplus.os.OplusEnvironment"),
+            frame("com.huawei.android.os.SystemPropertiesEx"),
+            frame("org.chromium.base.PathUtils"),
+            frame("com.google.android.gms.common.GoogleApiAvailability"),
+            frame("com.google.android.webview.WebViewFactory"),
+            frame("sample.\$Proxy12"),
+            frame(marker),
+        )
         assertEquals(
             StackAuditResult(resolved = 1),
             StackIntegrityGuard.inspectAllThreadStacks(mapOf(Thread() to frames), testLoader),
@@ -37,27 +50,18 @@ class StackIntegrityGuardTest {
     }
 
     @Test
-    fun `a delegating loader resolves the real binary name outside its parent chain`() {
-        val appLoader = object : ClassLoader(null) {
-            override fun findClass(name: String): Class<*> = testLoader.loadClass(name)
-        }
-        val result = StackIntegrityGuard.inspectAllThreadStacks(mapOf(Thread() to arrayOf(frame(marker))), appLoader)
-        assertEquals(StackAuditResult(foreign = 1), result)
-    }
-
-    @Test
-    fun `background duplicates are resolved only once and missing classes remain inconclusive`() {
+    fun `deduplication empty stacks and non-system thread priority before truncation`() {
         var calls = 0
-        val appLoader = object : ClassLoader(testLoader) {
+        val appLoader = object : ClassLoader(null) {
             override fun findClass(name: String): Class<*> {
+                if (name == marker) return testLoader.loadClass(name)
                 calls++
                 throw ClassNotFoundException(name)
             }
         }
         val missing = frame("sample.IsolatedFrame")
-        val result = StackIntegrityGuard.inspectAllThreadStacks(
+        val dedup = StackIntegrityGuard.inspectAllThreadStacks(
             mapOf(
-                Thread("main") to arrayOf(frame(marker)),
                 Thread("worker") to arrayOf(missing, missing),
                 Thread("other") to arrayOf(missing),
                 Thread("empty") to emptyArray(),
@@ -65,27 +69,46 @@ class StackIntegrityGuardTest {
             appLoader,
         )
         assertEquals(1, calls)
-        assertEquals(StackAuditResult(resolved = 1, unresolved = 1, emptyStacks = 1), result)
+        assertEquals(StackAuditResult(unresolved = 1, emptyStacks = 1), dedup)
+
+        val prioritized = StackIntegrityGuard.inspectAllThreadStacks(
+            linkedMapOf(
+                Thread("Binder:1234_1") to Array(600) { frame("sample.Flood$it") },
+                Thread("injected-hook-thread") to arrayOf(frame(marker)),
+            ),
+            appLoader,
+        )
+        assertEquals(1, prioritized.foreign)
+        assertTrue(prioritized.truncated)
     }
 
     @Test
-    fun `large snapshots stop resolving names and disclose truncation`() {
-        val frames = Array(600) { frame("sample.Missing$it") }
-        val result = StackIntegrityGuard.inspectAllThreadStacks(mapOf(Thread() to frames), testLoader)
-        assertEquals(StackAuditResult(unresolved = 512, truncated = true), result)
-    }
+    fun `unexpected native frames and loader error classes are classified accurately`() {
+        val nativeFrames = arrayOf(
+            frame("com.eltavine.duckdetector.core.evidence.DetectorStatus", "<init>", native = true),
+            frame("com.eltavine.duckdetector.integrity.CardIntegrityAudit", "inspect", native = true),
+            frame("java.lang.ClassLoader", "loadClass", native = true),
+            frame("java.lang.Object", "hashCode", native = true),
+            frame("com.eltavine.duckdetector.core.scan.ScanCoordinator", "start", native = false),
+        )
+        assertEquals(
+            3,
+            StackIntegrityGuard.inspectAllThreadStacks(mapOf(Thread() to nativeFrames), testLoader).unexpectedNativeFrames,
+        )
 
-    @Test
-    fun `access denial and linkage errors do not become foreign loader evidence`() {
-        val appLoader = object : ClassLoader(null) {
+        val errorLoader = object : ClassLoader(null) {
             override fun findClass(name: String): Class<*> {
                 if (name == "sample.Denied") throw SecurityException()
                 throw NoClassDefFoundError()
             }
         }
-        val frames = arrayOf(frame("sample.Denied"), frame("sample.Incomplete"))
-        val result = StackIntegrityGuard.inspectAllThreadStacks(mapOf(Thread() to frames), appLoader)
-        assertEquals(StackAuditResult(restricted = 1, unavailable = 1), result)
+        assertEquals(
+            StackAuditResult(restricted = 1, unavailable = 1),
+            StackIntegrityGuard.inspectAllThreadStacks(
+                mapOf(Thread() to arrayOf(frame("sample.Denied"), frame("sample.Incomplete"))),
+                errorLoader,
+            ),
+        )
     }
 
     private class ForeignHostClass

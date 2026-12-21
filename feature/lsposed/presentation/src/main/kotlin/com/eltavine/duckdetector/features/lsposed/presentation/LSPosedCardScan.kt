@@ -347,20 +347,15 @@ private fun LSPosedHeapSample.describeHeapSample(label: String): String = buildS
             append(" (full package/class name not recovered)")
         }
         appendLine()
-        append("Matched keyword: ")
-        append(match.keyword)
-        appendLine()
-        append("Region: ")
-        append(match.region)
-        appendLine()
-        append("Phase: ")
-        append(match.phase)
-        append(" | sample=")
-        append(match.sample)
-        append(" | offset=")
-        append(match.regionOffset)
-        append(" | startup-argument-like=")
-        append(match.startupArgumentLike)
+        if (match.surroundingToken != null) {
+            append("Contiguous token (diagnostic only): ").append(match.surroundingToken).appendLine()
+        }
+        append("Matched keyword: ").append(match.keyword).appendLine()
+        append("Region: ").append(match.region).appendLine()
+        append("Phase: ").append(match.phase)
+        append(" | sample=").append(match.sample)
+        append(" | offset=").append(match.regionOffset)
+        append(" | startup-argument-like=").append(match.startupArgumentLike)
     }
 }
 

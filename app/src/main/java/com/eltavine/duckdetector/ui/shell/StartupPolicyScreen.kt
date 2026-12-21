@@ -40,7 +40,7 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -133,6 +133,34 @@ internal fun StartupPolicyScreen(
     val totalCount = cards.size.coerceAtLeast(1)
     val progress = resolvedCount.toFloat() / totalCount.toFloat()
 
+    val sections = buildList {
+        add(StartupPolicySection("startup-hero") {
+            StartupPolicyHero(
+                gateState = gateState,
+                resolvedCount = resolvedCount,
+                totalCount = totalCount,
+                progress = progress,
+            )
+        })
+        if (showUiStyleSelection) {
+            add(StartupPolicySection("startup-ui-style") {
+                StartupUiStyleCard(uiMode = uiMode, onUiModeChange = onUiModeChange)
+            })
+        }
+        if (gateState == StartupGateState.LOADING) {
+            add(StartupPolicySection("startup-loading") { LoadingPolicyCard() })
+        } else {
+            cards.forEachIndexed { index, card ->
+                add(StartupPolicySection("startup-policy-$index") { StartupPolicyCard(card = card) })
+            }
+        }
+    }
+    val sectionContent: @Composable () -> Unit = {
+        sections.forEach { section ->
+            key(section.key) { section.content() }
+        }
+    }
+
     AdaptiveContent(
         miuix = {
             val scrollState = rememberScrollState()
@@ -169,23 +197,7 @@ internal fun StartupPolicyScreen(
                                 .padding(horizontal = 12.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            StartupPolicyHero(
-                                gateState = gateState,
-                                resolvedCount = resolvedCount,
-                                totalCount = totalCount,
-                                progress = progress,
-                            )
-                            if (showUiStyleSelection) {
-                                StartupUiStyleCard(
-                                    uiMode = uiMode,
-                                    onUiModeChange = onUiModeChange,
-                                )
-                            }
-                            if (gateState == StartupGateState.LOADING) {
-                                LoadingPolicyCard()
-                            } else {
-                                cards.forEach { card -> StartupPolicyCard(card = card) }
-                            }
+                            sectionContent()
                         }
                     }
                 }
@@ -227,23 +239,7 @@ internal fun StartupPolicyScreen(
                             .padding(horizontal = 16.dp, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        StartupPolicyHero(
-                            gateState = gateState,
-                            resolvedCount = resolvedCount,
-                            totalCount = totalCount,
-                            progress = progress,
-                        )
-                        if (showUiStyleSelection) {
-                            StartupUiStyleCard(
-                                uiMode = uiMode,
-                                onUiModeChange = onUiModeChange,
-                            )
-                        }
-                        if (gateState == StartupGateState.LOADING) {
-                            LoadingPolicyCard()
-                        } else {
-                            cards.forEach { card -> StartupPolicyCard(card = card) }
-                        }
+                        sectionContent()
                     }
                 }
             }
@@ -254,28 +250,8 @@ internal fun StartupPolicyScreen(
                 modifier = modifier.fillMaxSize(),
                 leadingContent = { DashboardTopBarBrandIcon(history) },
             ) {
-                boundedItem(key = "startup-hero", maxWidth = 560.dp) {
-                    StartupPolicyHero(
-                        gateState = gateState,
-                        resolvedCount = resolvedCount,
-                        totalCount = totalCount,
-                        progress = progress,
-                    )
-                }
-                if (showUiStyleSelection) {
-                    boundedItem(key = "startup-ui-style", maxWidth = 560.dp) {
-                        StartupUiStyleCard(
-                            uiMode = uiMode,
-                            onUiModeChange = onUiModeChange,
-                        )
-                    }
-                }
-                if (gateState == StartupGateState.LOADING) {
-                    boundedItem(key = "startup-loading", maxWidth = 560.dp) { LoadingPolicyCard() }
-                } else {
-                    cards.forEachIndexed { index, card ->
-                        boundedItem(key = "startup-policy-$index", maxWidth = 560.dp) { StartupPolicyCard(card = card) }
-                    }
+                sections.forEach { section ->
+                    boundedItem(key = section.key, maxWidth = 560.dp) { section.content() }
                 }
             }
         },
@@ -300,26 +276,15 @@ internal fun StartupPolicyScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        StartupPolicyHero(
-                            gateState = gateState,
-                            resolvedCount = resolvedCount,
-                            totalCount = totalCount,
-                            progress = progress,
-                        )
-                        if (showUiStyleSelection) {
-                            StartupUiStyleCard(
-                                uiMode = uiMode,
-                                onUiModeChange = onUiModeChange,
-                            )
-                        }
-                        if (gateState == StartupGateState.LOADING) {
-                            LoadingPolicyCard()
-                        } else {
-                            cards.forEach { card -> StartupPolicyCard(card = card) }
-                        }
+                        sectionContent()
                     }
                 }
             }
         },
     )
 }
+
+private class StartupPolicySection(
+    val key: String,
+    val content: @Composable () -> Unit,
+)

@@ -33,3 +33,15 @@ fun MemoryReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
+
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun MemoryReport.toPackedDomainVerdict(): Int = when (stage) {
+    MemoryStage.LOADING -> 1
+    MemoryStage.FAILED -> 2
+    MemoryStage.READY -> when {
+        dangerFindingCount > 0 -> 5
+        reviewFindingCount > 0 -> 4
+        !nativeAvailable || methods.any { it.outcome == MemoryMethodOutcome.SUPPORT } -> 1
+        else -> 3
+    }
+}

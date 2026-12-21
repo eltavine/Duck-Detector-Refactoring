@@ -51,9 +51,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +72,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectorId
+import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
 import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardExpansionSignal
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
@@ -110,12 +113,16 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues? = null,
     pageModifier: Modifier = Modifier,
+    sealStrip: (@Composable () -> Unit)? = null,
+    onSealExport: ((ByteArray, ConsistencyReport) -> ByteArray)? = null,
 ) {
     val pageOverscrollEffect = rememberOverscrollEffect()
     val listState = rememberLazyListState()
     BindAdaptivePageScroll(listState)
     val nativeGlassTitle = hasAdaptiveGlasmioLargeTitle()
     val coroutineScope = rememberCoroutineScope()
+    // Cards save the last consumed signal. Keep the counter, but don't replay an old request.
+    val lastExpansionSignal = rememberSaveable { mutableLongStateOf(0L) }
     var expansionRequest by remember { mutableStateOf<DashboardExpansionRequest?>(null) }
     val spacing = UiContentSpacing.current
     val hostedHorizontalInset = adaptiveValue(
@@ -162,10 +169,13 @@ fun DashboardScreen(
                         topFindings = uiState.topFindings,
                         detectors = orderedDetectors.map { it.report() },
                         device = deviceProfile.report(),
+                        integrity = uiState.overview.integrity,
                     ),
                 )
+                val renderedBytes = text.toByteArray(Charsets.UTF_8)
+                val bytesToWrite = onSealExport?.invoke(renderedBytes, uiState.overview.integrity) ?: renderedBytes
                 context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(text.toByteArray(Charsets.UTF_8))
+                    stream.write(bytesToWrite)
                 }
                 Toast.makeText(
                     context,
@@ -233,6 +243,7 @@ fun DashboardScreen(
                     overview = uiState.overview,
                     findings = uiState.topFindings,
                     showLoadingOverlay = uiState.isLoading,
+                    sealStrip = sealStrip,
                     onExportReport = { exportLauncher.launch(generateExportReportFileName()) },
                     onFindingClick = { finding ->
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
@@ -242,10 +253,8 @@ fun DashboardScreen(
                                 (if (isFluent && orderedDetectors.isNotEmpty()) 1 else 0)
                             coroutineScope.launch {
                                 listState.animateScrollToItem(detectorStartIndex + detectorIndex)
-                                expansionRequest = DashboardExpansionRequest(
-                                    detectorId = detectorId,
-                                    signal = (expansionRequest?.signal ?: 0L) + 1L,
-                                )
+                                lastExpansionSignal.longValue += 1L
+                                expansionRequest = DashboardExpansionRequest(detectorId, lastExpansionSignal.longValue)
                             }
                         }
                     },
@@ -280,13 +289,8 @@ fun DashboardScreen(
                 items = orderedDetectors,
                 key = { detector -> detector.id.value },
             ) { detector ->
-                val expansionSignal = expansionRequest
-                    ?.takeIf { request -> request.detectorId == detector.id }
-                    ?.signal
-                    ?: 0L
-                CompositionLocalProvider(
-                    LocalDetectorCardExpansionSignal provides expansionSignal,
-                ) {
+                val expansionSignal = expansionRequest?.takeIf { it.detectorId == detector.id }?.signal ?: 0L
+                CompositionLocalProvider(LocalDetectorCardExpansionSignal provides expansionSignal) {
                     detector.Card()
                 }
             }
@@ -311,6 +315,7 @@ private fun DashboardSummarySection(
     overview: DashboardOverviewModel,
     findings: List<DashboardFindingModel>,
     showLoadingOverlay: Boolean,
+    sealStrip: (@Composable () -> Unit)?,
     onExportReport: () -> Unit,
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
@@ -324,6 +329,7 @@ private fun DashboardSummarySection(
         // An additional 24dp here produced the empty band between the two cards.
         Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
+            sealStrip?.invoke()
             DashboardFindingsCard(
                 findings = findings,
                 onFindingClick = onFindingClick,

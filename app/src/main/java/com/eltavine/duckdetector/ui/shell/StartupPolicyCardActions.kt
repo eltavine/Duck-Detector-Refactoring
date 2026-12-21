@@ -49,22 +49,26 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal class PolicyAction(
+private class PolicyAction(
     val label: String,
     val onClick: () -> Unit,
+    val primary: Boolean,
+)
+
+private fun StartupPolicyCardUi.policyActions(): List<PolicyAction> = listOfNotNull(
+    primaryActionLabel?.let { label ->
+        onPrimaryAction?.let { onClick -> PolicyAction(label, onClick, primary = true) }
+    },
+    secondaryActionLabel?.let { label ->
+        onSecondaryAction?.let { onClick -> PolicyAction(label, onClick, primary = false) }
+    },
 )
 
 @Composable
 internal fun PolicyActionsMiuix(card: StartupPolicyCardUi) {
-    val primary = card.primaryActionLabel?.let { label ->
-        card.onPrimaryAction?.let { onClick -> PolicyAction(label, onClick) }
-    }
-    val secondary = card.secondaryActionLabel?.let { label ->
-        card.onSecondaryAction?.let { onClick -> PolicyAction(label, onClick) }
-    }
-    if (primary == null && secondary == null) return
+    val actions = card.policyActions()
+    if (actions.isEmpty()) return
 
-    val actions = listOfNotNull(primary, secondary)
     if (actions.size == 1) {
         val action = actions.single()
         MiuixButton(
@@ -144,17 +148,9 @@ internal fun PolicyStatusCapsule(
 internal fun PolicyActions(
     card: StartupPolicyCardUi,
 ) {
-    val primary = card.primaryActionLabel?.let { label ->
-        card.onPrimaryAction?.let { onClick -> PolicyAction(label, onClick) }
-    }
-    val secondary = card.secondaryActionLabel?.let { label ->
-        card.onSecondaryAction?.let { onClick -> PolicyAction(label, onClick) }
-    }
-    if (primary == null && secondary == null) {
-        return
-    }
+    val actions = card.policyActions()
+    if (actions.isEmpty()) return
 
-    val actions = listOfNotNull(primary, secondary)
     if (LocalUiMode.current == UiMode.Fluent) {
         val labelStyle = adaptiveBodyStyle(materialStyle = MaterialTheme.typography.bodyMedium)
         AdaptiveCardActionGroup(
@@ -184,7 +180,7 @@ internal fun PolicyActions(
     }
     if (LocalUiMode.current == UiMode.Glasmio) {
         actions.forEach { action ->
-            AdaptiveButton(action.onClick, Modifier.fillMaxWidth(), prominent = action == primary) { Text(action.label) }
+            AdaptiveButton(action.onClick, Modifier.fillMaxWidth(), prominent = action.primary) { Text(action.label) }
         }
         return
     }

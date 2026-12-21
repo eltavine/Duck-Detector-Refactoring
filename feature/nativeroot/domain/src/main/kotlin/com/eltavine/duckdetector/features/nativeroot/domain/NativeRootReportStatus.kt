@@ -34,6 +34,19 @@ fun NativeRootReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun NativeRootReport.toPackedDomainVerdict(): Int = when (stage) {
+    NativeRootStage.LOADING -> 1
+    NativeRootStage.FAILED -> 2
+    NativeRootStage.READY -> when {
+        hasDangerFindings -> 5
+        hasWarningFindings -> 4
+        !nativeAvailable -> 1
+        hasReducedCoverage() -> 1
+        else -> 3
+    }
+}
+
 // Distinguish core availability for the detailed summary; the overall verdict
 // still includes all applicable methods, with positive findings taking priority.
 fun NativeRootReport.hasCoreReducedCoverage(): Boolean =

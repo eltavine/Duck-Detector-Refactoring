@@ -40,6 +40,20 @@ int main() {
 
     // Negative controls: ordinary DuckDetector symbols must not match.
     {
+        const std::string sample = "tv.danmaku.bili,io.github.lsposed.disableflagsecure,com.example.app";
+        const auto hit = find_keyword(sample.data(), sample.size());
+        assert(hit.has_value());
+        assert(hit->keyword == "lsposed");
+        assert(hit->related_identifier.empty());
+        assert(hit->surrounding_token == "io.github.lsposed.disableflagsecure");
+    }
+    {
+        const std::string sample = "lsposed\0";
+        const auto hit = find_keyword(sample.data(), sample.size());
+        assert(hit.has_value());
+        assert(hit->surrounding_token == "lsposed");
+    }
+    {
         const std::string clean = "com.eltavine.duckdetector.core.evidence.DetectorStatus baseline";
         assert(!find_keyword(clean.data(), clean.size()).has_value());
         assert(find_identifiers(clean.data(), clean.size()).empty());
