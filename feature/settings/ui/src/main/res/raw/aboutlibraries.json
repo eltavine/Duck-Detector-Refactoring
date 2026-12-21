@@ -2,10 +2,10 @@
   "libraries": [
     {
       "uniqueId": "androidx.activity:activity",
-      "artifactVersion": "1.13.0",
+      "artifactVersion": "1.13.1",
       "name": "Activity",
       "description": "Provides the base Activity subclass and the relevant hooks to build a composable structure on top.",
-      "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -25,10 +25,10 @@
     },
     {
       "uniqueId": "androidx.activity:activity-compose",
-      "artifactVersion": "1.13.0",
+      "artifactVersion": "1.13.1",
       "name": "Activity Compose",
       "description": "Compose integration with Activity",
-      "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -48,10 +48,10 @@
     },
     {
       "uniqueId": "androidx.activity:activity-ktx",
-      "artifactVersion": "1.13.0",
+      "artifactVersion": "1.13.1",
       "name": "Activity Kotlin Extensions",
       "description": "Kotlin extensions for 'activity' artifact",
-      "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -381,10 +381,10 @@
     },
     {
       "uniqueId": "androidx.compose.material3:material3",
-      "artifactVersion": "1.5.0-alpha15",
+      "artifactVersion": "1.6.0-alpha03",
       "name": "Compose Material3 Components",
       "description": "Compose Material You Design Components library",
-      "website": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha15",
+      "website": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.6.0-alpha03",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -403,11 +403,33 @@
       "funding": []
     },
     {
+      "uniqueId": "androidx.compose.material3:material3-ripple",
+      "artifactVersion": "1.6.0-alpha03",
+      "name": "Compose Material3 Ripple",
+      "description": "Building block APIs to build ripples that follow a Material 3 specification.",
+      "website": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.6.0-alpha03",
+      "developers": [
+        {
+          "name": "The Android Open Source Project"
+        }
+      ],
+      "organization": {
+        "name": "The Android Open Source Project"
+      },
+      "scm": {
+        "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+        "url": "https://cs.android.com/androidx/platform/frameworks/support"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ]
+    },
+    {
       "uniqueId": "androidx.compose.material3:material3-window-size-class",
-      "artifactVersion": "1.5.0-alpha29",
+      "artifactVersion": "1.6.0-alpha03",
       "name": "Compose Material 3 Window Size Class",
       "description": "Provides window size classes for building responsive UIs",
-      "website": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0-alpha29",
+      "website": "https://developer.android.com/jetpack/androidx/releases/compose-material3#1.6.0-alpha03",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -910,10 +932,10 @@
     },
     {
       "uniqueId": "androidx.core:core",
-      "artifactVersion": "1.18.0",
+      "artifactVersion": "1.20.0",
       "name": "Core",
       "description": "Provides backward-compatible implementations of Android platform APIs and features.",
-      "website": "https://developer.android.com/jetpack/androidx/releases/core#1.18.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/core#1.20.0",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -933,10 +955,10 @@
     },
     {
       "uniqueId": "androidx.core:core-ktx",
-      "artifactVersion": "1.18.0",
+      "artifactVersion": "1.20.0",
       "name": "Core Kotlin Extensions",
       "description": "Kotlin extensions for 'core' artifact",
-      "website": "https://developer.android.com/jetpack/androidx/releases/core#1.18.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/core#1.20.0",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -1688,10 +1710,10 @@
     },
     {
       "uniqueId": "androidx.navigationevent:navigationevent",
-      "artifactVersion": "1.0.0",
+      "artifactVersion": "1.2.0",
       "name": "Navigation Event",
       "description": "Provides APIs to easily intercept platform navigation events, including swipes and clicks, to provide a consistent API surface for handling these events.",
-      "website": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.2.0",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -1711,10 +1733,10 @@
     },
     {
       "uniqueId": "androidx.navigationevent:navigationevent-compose",
-      "artifactVersion": "1.0.0",
+      "artifactVersion": "1.2.0",
       "name": "NavigationEvent Compose",
       "description": "Compose integration with NavigationEvent",
-      "website": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.0.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/navigationevent#1.2.0",
       "developers": [
         {
           "name": "The Android Open Source Project"
@@ -2376,7 +2398,7 @@
     },
     {
       "uniqueId": "com.materialkolor:material-color-utilities",
-      "artifactVersion": "5.0.1",
+      "artifactVersion": "6.1.0",
       "name": "MaterialKolor",
       "description": "Material You dynamic color for Compose Multiplatform",
       "website": "https://github.com/jordond/materialkolor",
@@ -2391,9 +2413,52 @@
         "url": "https://github.com/jordond/materialkolor"
       },
       "licenses": [
-        "MIT"
+        "MIT",
+        "Apache-2.0"
       ],
       "funding": []
+    },
+    {
+      "uniqueId": "com.materialkolor:material-kolor-core",
+      "artifactVersion": "6.1.0",
+      "name": "MaterialKolor",
+      "description": "Material You dynamic color for Compose Multiplatform",
+      "website": "https://github.com/jordond/materialkolor",
+      "developers": [
+        {
+          "name": "Jordon de Hoog"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/jordond/materialkolor.git",
+        "developerConnection": "scm:git:git@github.com:jordond/materialkolor.git",
+        "url": "https://github.com/jordond/materialkolor"
+      },
+      "licenses": [
+        "MIT",
+        "Apache-2.0"
+      ]
+    },
+    {
+      "uniqueId": "com.materialkolor:material-kolor-material3",
+      "artifactVersion": "6.1.0",
+      "name": "MaterialKolor",
+      "description": "Material You dynamic color for Compose Multiplatform",
+      "website": "https://github.com/jordond/materialkolor",
+      "developers": [
+        {
+          "name": "Jordon de Hoog"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/jordond/materialkolor.git",
+        "developerConnection": "scm:git:git@github.com:jordond/materialkolor.git",
+        "url": "https://github.com/jordond/materialkolor"
+      },
+      "licenses": [
+        "MIT",
+        "Apache-2.0"
+      ]
     },
     {
       "uniqueId": "com.mikepenz:aboutlibraries-compose-core",
@@ -2535,7 +2600,7 @@
     {
       "uniqueId": "io.github.neoruaa.glasmio:glasmio-core",
       "name": "Glasmio Core",
-      "artifactVersion": "0.1.6",
+      "artifactVersion": "0.1.7",
       "website": "https://github.com/NEORUAA/Glasmio",
       "developers": [{"name": "NEORUAA"}],
       "licenses": ["Apache-2.0"]
@@ -2543,7 +2608,7 @@
     {
       "uniqueId": "io.github.neoruaa.glasmio:glasmio-glass",
       "name": "Glasmio Glass",
-      "artifactVersion": "0.1.6",
+      "artifactVersion": "0.1.7",
       "website": "https://github.com/NEORUAA/Glasmio",
       "developers": [{"name": "NEORUAA"}],
       "licenses": ["Apache-2.0"]
@@ -2551,15 +2616,55 @@
     {
       "uniqueId": "io.github.neoruaa.glasmio:glasmio-icons",
       "name": "Glasmio Icons",
-      "artifactVersion": "0.1.6",
+      "artifactVersion": "0.1.7",
       "website": "https://github.com/NEORUAA/Glasmio",
       "developers": [{"name": "NEORUAA"}],
       "licenses": ["Apache-2.0"]
     },
     {
+      "uniqueId": "io.github.neoruaa.glasmio:glasmio-preference",
+      "artifactVersion": "0.1.7",
+      "name": "glasmio-preference",
+      "description": "iOS-inspired Jetpack Compose components and Liquid Glass rendering",
+      "website": "https://github.com/NEORUAA/Glasmio",
+      "developers": [
+        {
+          "name": "NEORUAA"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/NEORUAA/Glasmio.git",
+        "developerConnection": "scm:git:ssh://git@github.com/NEORUAA/Glasmio.git",
+        "url": "https://github.com/NEORUAA/Glasmio"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "uniqueId": "io.github.neoruaa.glasmio:glasmio-scaffold",
+      "artifactVersion": "0.1.7",
+      "name": "glasmio-scaffold",
+      "description": "iOS-inspired Jetpack Compose components and Liquid Glass rendering",
+      "website": "https://github.com/NEORUAA/Glasmio",
+      "developers": [
+        {
+          "name": "NEORUAA"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/NEORUAA/Glasmio.git",
+        "developerConnection": "scm:git:ssh://git@github.com/NEORUAA/Glasmio.git",
+        "url": "https://github.com/NEORUAA/Glasmio"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ]
+    },
+    {
       "uniqueId": "io.github.neoruaa.glasmio:glasmio-ui",
       "name": "Glasmio UI",
-      "artifactVersion": "0.1.6",
+      "artifactVersion": "0.1.7",
       "website": "https://github.com/NEORUAA/Glasmio",
       "developers": [{"name": "NEORUAA"}],
       "licenses": ["Apache-2.0"]
@@ -2574,7 +2679,7 @@
     },
     {
       "uniqueId": "io.github.xiaotong6666:uihelper",
-      "artifactVersion": "85",
+      "artifactVersion": "87",
       "name": "uihelper",
       "description": "Adaptive Material and Miuix Compose components for utility-style Android apps.",
       "website": "https://github.com/XiaoTong6666/uihelper",
@@ -3725,7 +3830,7 @@
     },
     {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-blur-android",
-      "artifactVersion": "0.9.4",
+      "artifactVersion": "0.9.5-rc06",
       "name": "miuix-blur",
       "description": "Blur effect library for Miuix",
       "website": "https://github.com/compose-miuix-ui/miuix",
@@ -3745,7 +3850,7 @@
     },
     {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-core",
-      "artifactVersion": "0.9.4",
+      "artifactVersion": "0.9.5-rc06",
       "name": "miuix-core",
       "description": "Core utilities for Miuix",
       "website": "https://github.com/compose-miuix-ui/miuix",
@@ -3764,10 +3869,10 @@
       "funding": []
     },
     {
-      "uniqueId": "top.yukonga.miuix.kmp:miuix-icons-android",
-      "artifactVersion": "0.9.4",
-      "name": "miuix-icons",
-      "description": "Extended icon library for Miuix",
+      "uniqueId": "top.yukonga.miuix.kmp:miuix-glass-android",
+      "artifactVersion": "0.9.5-rc06",
+      "name": "miuix-glass",
+      "description": "Glass material library for Miuix",
       "website": "https://github.com/compose-miuix-ui/miuix",
       "developers": [
         {
@@ -3780,12 +3885,49 @@
       },
       "licenses": [
         "Apache-2.0"
+      ]
+    },
+    {
+      "uniqueId": "top.yukonga.miuix.kmp:miuix-icons-symbol-android",
+      "artifactVersion": "0.9.5-rc06",
+      "name": "miuix-icons-symbol",
+      "description": "Built-in variable symbol icon library for Miuix",
+      "website": "https://github.com/compose-miuix-ui/miuix",
+      "developers": [
+        {
+          "name": "compose-miuix-ui"
+        }
       ],
-      "funding": []
+      "scm": {
+        "connection": "scm:git:https://github.com/compose-miuix-ui/miuix.git",
+        "url": "https://github.com/compose-miuix-ui/miuix"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "uniqueId": "top.yukonga.miuix.kmp:miuix-material-android",
+      "artifactVersion": "0.9.5-rc06",
+      "name": "miuix-material",
+      "description": "Material and render primitives for Miuix",
+      "website": "https://github.com/compose-miuix-ui/miuix",
+      "developers": [
+        {
+          "name": "compose-miuix-ui"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/compose-miuix-ui/miuix.git",
+        "url": "https://github.com/compose-miuix-ui/miuix"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ]
     },
     {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-nav-android",
-      "artifactVersion": "0.9.4",
+      "artifactVersion": "0.9.5-rc06",
       "name": "miuix-nav",
       "description": "Self-contained navigation runtime for Miuix",
       "website": "https://github.com/compose-miuix-ui/miuix",
@@ -3804,8 +3946,27 @@
       "funding": []
     },
     {
+      "uniqueId": "top.yukonga.miuix.kmp:miuix-navigation3-ui-android",
+      "artifactVersion": "0.9.3",
+      "name": "miuix-navigation3-ui",
+      "description": "Navigation3 UI library for Miuix",
+      "website": "https://github.com/compose-miuix-ui/miuix",
+      "developers": [
+        {
+          "name": "compose-miuix-ui"
+        }
+      ],
+      "scm": {
+        "connection": "scm:git:https://github.com/compose-miuix-ui/miuix.git",
+        "url": "https://github.com/compose-miuix-ui/miuix"
+      },
+      "licenses": [
+        "Apache-2.0"
+      ]
+    },
+    {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-preference-android",
-      "artifactVersion": "0.9.4",
+      "artifactVersion": "0.9.5-rc06",
       "name": "miuix-preference",
       "description": "Preference components for Miuix",
       "website": "https://github.com/compose-miuix-ui/miuix",
@@ -3824,28 +3985,8 @@
       "funding": []
     },
     {
-      "uniqueId": "top.yukonga.miuix.kmp:miuix-shader",
-      "artifactVersion": "0.9.4",
-      "name": "miuix-shader",
-      "description": "Runtime shader abstraction for Miuix",
-      "website": "https://github.com/compose-miuix-ui/miuix",
-      "developers": [
-        {
-          "name": "compose-miuix-ui"
-        }
-      ],
-      "scm": {
-        "connection": "scm:git:https://github.com/compose-miuix-ui/miuix.git",
-        "url": "https://github.com/compose-miuix-ui/miuix"
-      },
-      "licenses": [
-        "Apache-2.0"
-      ],
-      "funding": []
-    },
-    {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-squircle",
-      "artifactVersion": "0.9.4",
+      "artifactVersion": "0.9.5-rc06",
       "name": "miuix-squircle",
       "description": "Squircle corner library for Miuix",
       "website": "https://github.com/compose-miuix-ui/miuix",
@@ -3865,7 +4006,7 @@
     },
     {
       "uniqueId": "top.yukonga.miuix.kmp:miuix-ui",
-      "artifactVersion": "0.9.4",
+      "artifactVersion": "0.9.5-rc06",
       "name": "miuix-ui",
       "description": "A UI library for Compose Multiplatform",
       "website": "https://github.com/compose-miuix-ui/miuix",

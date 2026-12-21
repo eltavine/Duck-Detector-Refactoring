@@ -98,6 +98,7 @@ import com.eltavine.duckdetector.ui.shell.AppDestination
 import kotlinx.coroutines.launch
 import io.github.xiaotong6666.uihelper.dialog.rememberRetainedDialogPayload
 import io.github.xiaotong6666.uihelper.mode.UiMode
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 
 @Composable
 internal fun AppReadyShell(
@@ -105,6 +106,8 @@ internal fun AppReadyShell(
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
+    miuixStyle: DuckMiuixStyle,
+    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
     consentDecisions: Map<ConsentId, ConsentDecision>,
     notificationPermissionState: com.eltavine.duckdetector.notifications.ScanNotificationPermissionState,
 ) {
@@ -264,6 +267,8 @@ internal fun AppReadyShell(
                             uiState = settingsState,
                             consentToggles = consentToggles,
                             onUiModeChange = onUiModeChange,
+                            miuixStyle = miuixStyle,
+                            onMiuixStyleChange = onMiuixStyleChange,
                             onCheckForUpdates = updateViewModel::onSettingsUpdateAction,
                             onGitHubAccelerationChange = { enabled ->
                                 scope.launch { accelerationStore.setEnabled(enabled) }

@@ -87,6 +87,11 @@ limitations under the License.
     <string name="settings_section_detection">Detection options</string>
     <string name="settings_section_network">Network</string>
     <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_ui_style_miuix_os3" translatable="false">HyperOS 3</string>
+    <string name="settings_ui_style_miuix_os4" translatable="false">HyperOS 4</string>
+    <string name="settings_ui_style_miuix_os3_short" translatable="false">OS3</string>
+    <string name="settings_ui_style_miuix_os4_short" translatable="false">OS4</string>
+    <string name="settings_ui_style_miuix_value" translatable="false">%1$s · %2$s</string>
     <string name="settings_ui_style_title">UI style</string>
     <string name="settings_ui_style_description">Choose the look of Duck Detector</string>
     <string name="settings_style_miuix">MIUIX</string>

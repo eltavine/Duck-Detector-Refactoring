@@ -31,7 +31,7 @@ fun SuiReport.toDetectorStatus(): DetectorStatus = when (stage) {
     SuiStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
     SuiStage.READY -> when {
         signals.any { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY } -> DetectorStatus.danger()
-        signals.any { it.state == SuiSignalState.ARTIFACT || it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY } -> DetectorStatus.warning()
+        signals.any { it.state == SuiSignalState.ARTIFACT } -> DetectorStatus.warning()
         signals.any { it.state == SuiSignalState.UNAVAILABLE } -> DetectorStatus.info(InfoKind.SUPPORT)
         !probed -> DetectorStatus.info(InfoKind.SUPPORT)
         else -> DetectorStatus.allClear()

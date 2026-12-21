@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.eltavine.duckdetector.R
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.notifications.ScanNotificationPermissions
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationConsentStore
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
@@ -75,6 +76,8 @@ internal fun DuckDetectorApp(
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
+    miuixStyle: DuckMiuixStyle,
+    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
 ) {
     val blacklistMatch = remember { DeviceBlacklist.matchCurrentDevice() }
     if (blacklistMatch != null) {
@@ -281,6 +284,8 @@ internal fun DuckDetectorApp(
                         destination = destination,
                         onSelectDestination = onSelectDestination,
                         onUiModeChange = onUiModeChange,
+                        miuixStyle = miuixStyle,
+                        onMiuixStyleChange = onMiuixStyleChange,
                         consentDecisions = requireNotNull(consentDecisions),
                         notificationPermissionState = notificationPermissionState,
                     )

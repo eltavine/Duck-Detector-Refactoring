@@ -16,8 +16,7 @@
 
 package com.eltavine.duckdetector.features.settings.ui
 
-import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
-import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -38,10 +36,10 @@ import com.eltavine.duckdetector.features.settings.ui.components.AboutSection
 import com.eltavine.duckdetector.features.settings.ui.components.ContributorNameWordmark
 import com.eltavine.duckdetector.features.settings.ui.components.ContributorsSection
 import com.eltavine.duckdetector.features.settings.ui.components.ImportantSection
+import com.eltavine.duckdetector.features.settings.ui.components.MiuixStyleSettingItem
 import com.eltavine.duckdetector.features.settings.ui.components.ConsentPermissionButton
 import com.eltavine.duckdetector.features.settings.ui.components.SettingsGroup
 import com.eltavine.duckdetector.features.settings.ui.components.SettingsSection
-import io.github.xiaotong6666.uihelper.adaptive.SettingsDropdownItem
 import io.github.xiaotong6666.uihelper.adaptive.SettingsToggleItem
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
@@ -51,11 +49,12 @@ import io.github.xiaotong6666.uihelper.mode.UiMode
 @Composable
 internal fun SettingsMiuixPage(
     uiState: SettingsUiState,
-    uiMode: UiMode,
+    miuixStyle: DuckMiuixStyle,
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
+    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
     onOpenLicenses: () -> Unit,
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier,
@@ -82,14 +81,10 @@ internal fun SettingsMiuixPage(
         item(key = "appearance") {
             SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
                 SettingsGroup {
-                    val styles = availableDuckStyles()
-                    SettingsDropdownItem(
-                        title = stringResource(R.string.settings_ui_style_title),
-                        description = stringResource(R.string.settings_ui_style_description),
-                        items = styles.map { it.duckStyleLabel },
-                        selectedIndex = styles.indexOf(uiMode),
-                        icon = Icons.Rounded.DisplaySettings,
-                        onItemSelected = { onUiModeChange(styles[it]) },
+                    MiuixStyleSettingItem(
+                        selectedStyle = miuixStyle,
+                        onUiModeChange = onUiModeChange,
+                        onMiuixStyleChange = onMiuixStyleChange,
                     )
                 }
             }

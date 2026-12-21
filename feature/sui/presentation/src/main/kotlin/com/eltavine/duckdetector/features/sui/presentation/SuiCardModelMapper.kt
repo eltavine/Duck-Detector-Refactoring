@@ -67,7 +67,7 @@ class SuiCardModelMapper {
         },
         status = when (signal.state) {
             SuiSignalState.DETECTED, SuiSignalState.TIMING_ANOMALY -> DetectorStatus.danger()
-            SuiSignalState.ARTIFACT, SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY -> DetectorStatus.warning()
+            SuiSignalState.ARTIFACT -> DetectorStatus.warning()
             SuiSignalState.NOT_OBSERVED -> DetectorStatus.allClear()
             else -> DetectorStatus.info(InfoKind.SUPPORT)
         },
@@ -86,7 +86,7 @@ class SuiCardModelMapper {
         }
         val limited = !report.probed || report.signals.any { it.state == SuiSignalState.UNAVAILABLE }
         val critical = report.signals.count { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY }
-        val review = report.signals.count { it.state == SuiSignalState.ARTIFACT || it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY }
+        val review = report.signals.count { it.state == SuiSignalState.ARTIFACT }
         val binder = report.signals.filter { it.group == SuiSignalGroup.BINDER }
         val binderHits = binder.count { it.state == SuiSignalState.DETECTED }
         val binderChecked = binder.isNotEmpty() && binder.any { it.state == SuiSignalState.NOT_OBSERVED } &&
@@ -114,9 +114,9 @@ class SuiCardModelMapper {
             report.signals.any { it.state == SuiSignalState.DETECTED } -> "Sui runtime detected"
             report.signals.any { it.state == SuiSignalState.TIMING_ANOMALY } -> "Sui Binder timing anomaly"
             report.signals.any { it.state == SuiSignalState.ARTIFACT } -> "Sui artifacts observed"
-            report.signals.any { it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY } -> "Experimental Sui timing warning"
             report.signals.any { it.state == SuiSignalState.UNAVAILABLE } -> "Incomplete coverage"
             !report.probed -> "Not evaluated"
+            report.signals.any { it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY } -> "No qualifying signals"
             else -> "No signals observed"
         }
     }
@@ -128,9 +128,10 @@ class SuiCardModelMapper {
             report.signals.any { it.state == SuiSignalState.DETECTED } -> "The Sui bridge returned a Binder or the legacy callback matched; see the descriptor evidence."
             report.signals.any { it.state == SuiSignalState.TIMING_ANOMALY } -> "Original Sui timing threshold exceeded; heuristic evidence, not a confirmed Binder endpoint."
             report.signals.any { it.state == SuiSignalState.ARTIFACT } -> "Sui-specific artifacts were observed; they do not alone establish a running server."
-            report.signals.any { it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY } -> "Experimental Binder kernel timing exceeded a proxy-control cutoff on a known research build; this does not establish Sui presence."
             report.signals.any { it.state == SuiSignalState.UNAVAILABLE } -> "Some probes could not complete; no absence claim is made."
             !report.probed -> "No probe could observe the device, so the absence of signals says nothing."
+            report.signals.any { it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY } ->
+                "Experimental kernel timing is shown for information only. No Sui-specific evidence was observed."
             else -> "No Sui-specific evidence was observed. Hidden or unsupported runtimes may not be visible."
         }
     }
@@ -153,7 +154,7 @@ class SuiCardModelMapper {
             ),
             SuiDetailRowModel(
                 label = "Signals",
-                value = report.signals.count { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY || it.state == SuiSignalState.ARTIFACT || it.state == SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY }.toString(),
+                value = report.signals.count { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY || it.state == SuiSignalState.ARTIFACT }.toString(),
                 status = report.toDetectorStatus(),
             ),
         )

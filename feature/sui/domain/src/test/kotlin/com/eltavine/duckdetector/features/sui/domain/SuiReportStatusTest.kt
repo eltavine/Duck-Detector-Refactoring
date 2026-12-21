@@ -80,11 +80,20 @@ class SuiReportStatusTest {
             ready(true, listOf(negative.copy(state = SuiSignalState.UNAVAILABLE), diagnostic)).toDetectorStatus())
     }
 
-    @Test fun `experimental timing warns but does not override danger`() {
-        val warning = SuiSignal("paired timing", "Marginal U-LSE exceeds experimental proxy-control cutoff", SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY)
-        assertEquals(DetectorStatus.warning(), ready(true, listOf(warning)).toDetectorStatus())
-        assertEquals(DetectorStatus.danger(), ready(true, listOf(warning,
-            warning.copy(state = SuiSignalState.TIMING_ANOMALY))).toDetectorStatus())
+    @Test fun `experimental timing does not contribute to the verdict`() {
+        val experiment = SuiSignal("experimental", "recorded detail", SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY)
+
+        assertEquals(DetectorStatus.allClear(), ready(true, listOf(experiment)).toDetectorStatus())
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), ready(false, listOf(experiment)).toDetectorStatus())
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), ready(true, listOf(
+            experiment, SuiSignal("coverage", "unavailable", SuiSignalState.UNAVAILABLE),
+        )).toDetectorStatus())
+        assertEquals(DetectorStatus.warning(), ready(true, listOf(
+            experiment, SuiSignal("artifact", "observed", SuiSignalState.ARTIFACT),
+        )).toDetectorStatus())
+        assertEquals(DetectorStatus.danger(), ready(true, listOf(
+            experiment, SuiSignal("timing", "anomaly", SuiSignalState.TIMING_ANOMALY),
+        )).toDetectorStatus())
     }
 
     private fun ready(probed: Boolean, signals: List<SuiSignal> = emptyList()) =

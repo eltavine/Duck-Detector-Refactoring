@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.features.settings.presentation.model.SettingsUiState
 import com.eltavine.duckdetector.features.settings.ui.components.AboutSection
@@ -68,6 +69,8 @@ fun SettingsScreen(
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
+    miuixStyle: DuckMiuixStyle,
+    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
@@ -78,11 +81,12 @@ fun SettingsScreen(
         miuix = {
             SettingsMiuixPage(
                 uiState = uiState,
-                uiMode = uiMode,
+                miuixStyle = miuixStyle,
                 consentToggles = consentToggles,
                 onCheckForUpdates = onCheckForUpdates,
                 onGitHubAccelerationChange = onGitHubAccelerationChange,
                 onUiModeChange = onUiModeChange,
+                onMiuixStyleChange = onMiuixStyleChange,
                 onOpenLicenses = onOpenLicenses,
                 scaffoldPadding = scaffoldPadding,
                 pageModifier = pageModifier,
