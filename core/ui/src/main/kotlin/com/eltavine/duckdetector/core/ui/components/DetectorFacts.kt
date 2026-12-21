@@ -46,7 +46,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
@@ -132,15 +131,16 @@ public fun DetectorFactPair(
     secondary: DetectorFact,
     modifier: Modifier = Modifier,
 ) {
-    AdaptiveContent(
-        miuix = {
+    when (LocalUiMode.current) {
+        UiMode.Material, UiMode.Miuix -> {
+            val insetColor = adaptiveInsetSurfaceColor()
             Column(
                 modifier = modifier
                     .fillMaxHeight()
                     .adaptiveSurfaceBackground(
-                        materialColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        materialColor = insetColor,
                         materialShape = MaterialTheme.shapes.large,
-                        miuixColor = adaptiveInsetSurfaceColor(),
+                        miuixColor = insetColor,
                         miuixCornerRadius = 16.dp,
                     )
                     .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -150,15 +150,15 @@ public fun DetectorFactPair(
                 DetectorHairline()
                 DetectorFactLine(fact = secondary)
             }
-        },
-        glasmio = {
+        }
+        UiMode.Glasmio -> {
             GlasmioFactPair(
                 modifier = modifier,
                 first = { GlassFact(primary) },
                 second = { GlassFact(secondary) },
             )
-        },
-        fluent = {
+        }
+        UiMode.Fluent -> {
             val shape = RoundedCornerShape(4.dp)
             Column(
                 modifier = modifier
@@ -172,24 +172,8 @@ public fun DetectorFactPair(
                 DetectorHairline()
                 DetectorFactLine(fact = secondary, showStatusIcon = false, highlightRiskValueColor = true)
             }
-        },
-        material = {
-            Column(
-                modifier = modifier
-                    .fillMaxHeight()
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = MaterialTheme.shapes.large,
-                    )
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                DetectorFactLine(fact = primary)
-                DetectorHairline()
-                DetectorFactLine(fact = secondary)
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable

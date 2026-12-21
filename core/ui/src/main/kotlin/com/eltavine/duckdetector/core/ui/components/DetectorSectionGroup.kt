@@ -11,23 +11,20 @@ package com.eltavine.duckdetector.core.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSectionGroup
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSectionGroupScope
 
 @DslMarker
 public annotation class DetectorSectionGroupDsl
 
 @DetectorSectionGroupDsl
-public class DetectorSectionGroupScope internal constructor() {
-    internal data class Entry(
-        val content: @Composable () -> Unit,
-    )
-
-    internal val entries = mutableListOf<Entry>()
-
+public class DetectorSectionGroupScope internal constructor(
+    private val delegate: AdaptiveSectionGroupScope,
+) {
     public fun item(
         visible: Boolean = true,
         content: @Composable () -> Unit,
     ) {
-        if (visible) entries += Entry(content)
+        delegate.item(visible, content)
     }
 }
 
@@ -37,10 +34,7 @@ public fun DetectorSectionGroup(
     modifier: Modifier = Modifier,
     content: DetectorSectionGroupScope.() -> Unit,
 ) {
-    val entries = DetectorSectionGroupScope().apply(content).entries
     AdaptiveSectionGroup(modifier = modifier) {
-        entries.forEach { entry ->
-            item { entry.content() }
-        }
+        DetectorSectionGroupScope(this).content()
     }
 }

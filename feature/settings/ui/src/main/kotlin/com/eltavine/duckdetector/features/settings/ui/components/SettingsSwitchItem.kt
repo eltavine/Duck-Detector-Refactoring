@@ -17,67 +17,29 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
-import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsToggleItem
-import io.github.xiaotong6666.uihelper.mode.UiMode
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.features.settings.ui.SettingsSwitchRow
-import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsItemShapes
+import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsToggleItem
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun SettingsSwitchItem(
     row: SettingsSwitchRow,
     modifier: Modifier = Modifier,
 ) {
-    val headline = stringResource(row.titleRes)
     val summary = stringResource(row.summaryRes)
-    val checked = row.checked
-    val onCheckedChange = row.onCheckedChange
-    if (LocalUiMode.current != UiMode.Material) {
-        NativeSettingsToggleItem(checked, headline, summary, row.icon, onCheckedChange, modifier)
-        return
-    }
-    SettingsItem(
-        headline = headline,
-        shapes = NativeSettingsItemShapes(),
-        modifier = modifier.semantics {
-            role = Role.Switch
-            toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
-        },
-        onClick = { onCheckedChange(!checked) },
-        leadingContent = { SettingsIconTile(icon = row.icon) },
-        supportingContent = { WrapSafeText(text = summary) },
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                thumbContent = if (checked) {
-                    {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )
-                    }
-                } else {
-                    null
-                },
-            )
-        },
+    NativeSettingsToggleItem(
+        checked = row.checked,
+        title = stringResource(row.titleRes),
+        description = if (LocalUiMode.current == UiMode.Material) localizeDetectorCopy(summary) else summary,
+        icon = row.icon,
+        onCheckedChange = row.onCheckedChange,
+        modifier = modifier,
+        materialColors = settingsItemColors(),
+        materialUseNativePressShape = true,
     )
 }

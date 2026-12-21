@@ -51,9 +51,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -119,6 +121,8 @@ fun DashboardScreen(
     BindAdaptivePageScroll(listState)
     val nativeGlassTitle = hasAdaptiveGlasmioLargeTitle()
     val coroutineScope = rememberCoroutineScope()
+    // Cards save the last consumed signal. Keep the counter, but don't replay an old request.
+    val lastExpansionSignal = rememberSaveable { mutableLongStateOf(0L) }
     var expansionRequest by remember { mutableStateOf<DashboardExpansionRequest?>(null) }
     val spacing = UiContentSpacing.current
     val hostedHorizontalInset = adaptiveValue(
@@ -249,10 +253,8 @@ fun DashboardScreen(
                                 (if (isFluent && orderedDetectors.isNotEmpty()) 1 else 0)
                             coroutineScope.launch {
                                 listState.animateScrollToItem(detectorStartIndex + detectorIndex)
-                                expansionRequest = DashboardExpansionRequest(
-                                    detectorId = detectorId,
-                                    signal = (expansionRequest?.signal ?: 0L) + 1L,
-                                )
+                                lastExpansionSignal.longValue += 1L
+                                expansionRequest = DashboardExpansionRequest(detectorId, lastExpansionSignal.longValue)
                             }
                         }
                     },
