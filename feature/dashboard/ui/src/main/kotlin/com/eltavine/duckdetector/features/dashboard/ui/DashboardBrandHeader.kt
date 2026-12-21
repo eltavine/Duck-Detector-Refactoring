@@ -46,6 +46,7 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveFilledIconButton
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveOnSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.fluent.FluentGraphicButton
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import androidx.compose.ui.graphics.Color
@@ -122,13 +123,27 @@ public fun DashboardTopBarBrandIcon(history: ScanHistoryCounts = ScanHistoryCoun
     )
 }
 
-/** Telegram's existing circle/plane glyph without a second background in MIUIX mode. */
+/** Telegram action for the standalone dashboard header. */
 @Composable
 public fun DashboardTelegramAction() {
+    DashboardTelegramAction(inTopBar = false)
+}
+
+@Composable
+public fun DashboardTelegramAction(inTopBar: Boolean) {
     val context = LocalContext.current
     val onClick: () -> Unit = { openExternalUri(context, "https://t.me/duck_detector"); Unit }
+    if (LocalUiMode.current == UiMode.Fluent) {
+        FluentGraphicButton(
+            painter = painterResource(CoreUiR.drawable.ic_telegram),
+            contentDescription = stringResource(CoreUiR.string.social_telegram),
+            onClick = onClick,
+        )
+        return
+    }
     AdaptiveFilledIconButton(
         onClick = onClick,
+        miuixGlassTopBar = inTopBar,
         materialContainerColor = DuckTheme.palette.groupedSurface,
         materialContentColor = MaterialTheme.colorScheme.primary,
         miuixContainerColor = Color.Transparent,

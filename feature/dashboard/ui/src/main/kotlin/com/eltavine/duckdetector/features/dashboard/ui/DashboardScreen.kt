@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -60,8 +61,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.components.StatusBarProtection
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
@@ -122,12 +125,15 @@ fun DashboardScreen(
         material = spacing.materialHorizontal,
         miuix = spacing.miuixHorizontal,
         glasmio = 0.dp,
+        fluent = spacing.materialHorizontal,
     )
     val pageSpacing = adaptiveValue(
         material = spacing.dashboardItemGapMaterial,
         miuix = spacing.dashboardItemGapMiuix,
         glasmio = spacing.dashboardItemGapGlasmio,
+        fluent = 6.dp,
     )
+    val isFluent = LocalUiMode.current == UiMode.Fluent
     val showStandaloneMaterialChrome = adaptiveValue(
         material = scaffoldPadding == null,
         miuix = false,
@@ -239,7 +245,8 @@ fun DashboardScreen(
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
                         val detectorIndex = orderedDetectors.indexOfFirst { it.id == detectorId }
                         if (detectorIndex >= 0) {
-                            val detectorStartIndex = if (showStandaloneMaterialChrome || nativeGlassTitle) 2 else 1
+                            val detectorStartIndex = (if (showStandaloneMaterialChrome || nativeGlassTitle) 2 else 1) +
+                                (if (isFluent && orderedDetectors.isNotEmpty()) 1 else 0)
                             coroutineScope.launch {
                                 listState.animateScrollToItem(detectorStartIndex + detectorIndex)
                                 expansionRequest = DashboardExpansionRequest(
@@ -251,17 +258,37 @@ fun DashboardScreen(
                     },
                 )
             }
+            if (isFluent && orderedDetectors.isNotEmpty()) {
+                item(key = "fluent-detectors-header") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        WrapSafeText(
+                            text = stringResource(R.string.dashboard_detectors_section_title),
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        WrapSafeText(
+                            text = stringResource(R.string.dashboard_detectors_count, orderedDetectors.size),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             items(
                 items = orderedDetectors,
                 key = { detector -> detector.id.value },
             ) { detector ->
-                val expansionSignal = expansionRequest
-                    ?.takeIf { request -> request.detectorId == detector.id }
-                    ?.signal
-                    ?: 0L
-                CompositionLocalProvider(
-                    LocalDetectorCardExpansionSignal provides expansionSignal,
-                ) {
+                val expansionSignal = expansionRequest?.takeIf { it.detectorId == detector.id }?.signal ?: 0L
+                CompositionLocalProvider(LocalDetectorCardExpansionSignal provides expansionSignal) {
                     detector.Card()
                 }
             }
@@ -298,11 +325,9 @@ private fun DashboardSummarySection(
     } else {
         // The status hero and finding queue already have their own internal spacing.
         // An additional 24dp here produced the empty band between the two cards.
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
-            if (sealStrip != null) {
-                sealStrip()
-            }
+            sealStrip?.invoke()
             DashboardFindingsCard(
                 findings = findings,
                 onFindingClick = onFindingClick,
@@ -331,8 +356,11 @@ private fun DashboardLoadingOverlay(
                     AdaptiveCircularProgressIndicator(size = 48.dp)
                 },
                 material = {
-                    if (LocalUiMode.current == UiMode.Glasmio) GlasmioActivityIndicator()
-                    else LoadingIndicator(modifier = Modifier.size(56.dp))
+                    when (LocalUiMode.current) {
+                        UiMode.Glasmio -> GlasmioActivityIndicator()
+                        UiMode.Fluent -> AdaptiveCircularProgressIndicator(size = 48.dp)
+                        else -> LoadingIndicator(modifier = Modifier.size(56.dp))
+                    }
                 },
             )
             WrapSafeText(

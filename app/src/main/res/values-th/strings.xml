@@ -105,7 +105,7 @@ limitations under the License.
     <string name="startup_preparing_detail">กำลังโหลดสถานะการยอมรับก่อนตรวจสอบนโยบายเริ่มต้น</string>
     <string name="startup_ui_style_title">รูปแบบ UI</string>
     <string name="startup_ui_style_detail">เลือกเอนจิน UI ที่ Duck Detector ใช้ คุณสามารถเปลี่ยนภายหลังได้ในการตั้งค่า</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="detector_manage_permissions">จัดการสิทธิ์ของแอป</string>
     <string name="dashboard_info_card">การ์ดข้อมูล</string>

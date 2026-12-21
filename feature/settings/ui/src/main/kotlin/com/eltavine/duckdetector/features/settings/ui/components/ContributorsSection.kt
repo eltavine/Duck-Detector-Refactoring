@@ -35,6 +35,8 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.settings.ui.R
 import io.github.xiaotong6666.uihelper.dialog.rememberRetainedDialogPayload
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun ContributorsSection(
@@ -56,8 +58,12 @@ internal fun ContributorsSection(
 
     var selectedLogin by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedProfile = authors.firstOrNull { it.login == selectedLogin }
+    val mode = LocalUiMode.current
+    val isFluent = mode == UiMode.Fluent
     val retainedProfile = rememberRetainedDialogPayload(
         value = selectedProfile,
+        // The Fluent Android dialog leaves composition as soon as the selection is cleared.
+        retainDuringExit = mode != UiMode.Material && !isFluent,
     )
 
     SettingsSection(
@@ -81,12 +87,24 @@ internal fun ContributorsSection(
         }
     }
 
-    retainedProfile.value?.let { profile ->
+    contributorDialogProfile(isFluent, selectedProfile, retainedProfile.value)?.let { profile ->
         AuthorDetailsDialog(
-            show = selectedLogin != null,
+            show = if (isFluent) selectedProfile != null else selectedLogin != null,
             profile = profile,
-            onDismiss = { selectedLogin = null },
+            onDismiss = { selectedLogin = contributorLoginAfterDismiss(isFluent, selectedLogin, profile.login) },
             onDismissFinished = retainedProfile.onDismissFinished,
         )
     }
 }
+
+internal fun contributorDialogProfile(
+    isFluent: Boolean,
+    selected: AuthorProfile?,
+    retained: AuthorProfile?,
+): AuthorProfile? = if (isFluent) selected else retained
+
+internal fun contributorLoginAfterDismiss(
+    isFluent: Boolean,
+    selectedLogin: String?,
+    dismissedLogin: String,
+): String? = if (!isFluent || selectedLogin == dismissedLogin) null else selectedLogin

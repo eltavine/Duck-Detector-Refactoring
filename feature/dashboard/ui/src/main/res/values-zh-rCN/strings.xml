@@ -54,6 +54,8 @@ limitations under the License.
     <string name="dashboard_finding_overview_title">概览</string>
     <string name="dashboard_finding_overview_headline">已就绪的模块中没有紧急发现</string>
     <string name="dashboard_finding_overview_detail">打开下方检测器卡片，查看详细的本地证据和辅助检查。</string>
+    <string name="dashboard_detectors_section_title">检测项目</string>
+    <string name="dashboard_detectors_count">%1$d 项</string>
     <string name="dashboard_integrity_banner_title">检测到不一致的运行时或裁决状态</string>
     <string name="dashboard_integrity_outcome_status">卡片状态与其已封存的扫描声明不一致。</string>
     <string name="dashboard_integrity_outcome_report">导出报告与其已封存的扫描摘要不一致。</string>

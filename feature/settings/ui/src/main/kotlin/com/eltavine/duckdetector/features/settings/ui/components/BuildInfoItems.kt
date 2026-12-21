@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.settings.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -42,6 +43,7 @@ import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
 import com.eltavine.duckdetector.features.settings.ui.R
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
+import io.github.xiaotong6666.uihelper.adaptive.FluentSettingsExpander
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -79,6 +81,28 @@ internal fun VersionItem(
                 contentDescription = toggleLabel,
             )
         },
+    )
+}
+
+@Composable
+internal fun FluentVersionExpander(
+    versionName: String,
+    versionCode: Int,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val toggleLabel = stringResource(
+        if (expanded) CoreUiR.string.card_collapse else CoreUiR.string.card_expand,
+    )
+    FluentSettingsExpander(
+        title = stringResource(R.string.about_label_version),
+        caption = stringResource(R.string.about_value_version, versionName, versionCode),
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        toggleLabel = toggleLabel,
+        icon = { AboutLeadingIcon(icon = Icons.Rounded.Info) },
+        content = content,
     )
 }
 

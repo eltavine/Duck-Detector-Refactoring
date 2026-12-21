@@ -57,7 +57,7 @@ limitations under the License.
     <string name="startup_status_review_later">稍后检查</string>
     <string name="startup_ui_style_title">UI 风格</string>
     <string name="startup_ui_style_detail">选择 Duck Detector 使用的界面引擎。之后仍可在设置中随时切换。</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="startup_notifications_title">通知</string>
     <string name="startup_notifications_ready_headline">扫描通知已启用。</string>

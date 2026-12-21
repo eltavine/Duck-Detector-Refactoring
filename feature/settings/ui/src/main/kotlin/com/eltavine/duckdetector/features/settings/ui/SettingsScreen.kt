@@ -34,18 +34,16 @@ import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.runtime.Composable
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.features.settings.presentation.model.SettingsUiState
 import com.eltavine.duckdetector.features.settings.ui.components.AboutSection
-import com.eltavine.duckdetector.features.settings.ui.components.ConsentSettingItem
 import com.eltavine.duckdetector.features.settings.ui.components.ConsentPermissionButton
 import com.eltavine.duckdetector.features.settings.ui.components.ContributorNameWordmark
 import com.eltavine.duckdetector.features.settings.ui.components.ContributorsSection
@@ -68,21 +66,28 @@ fun SettingsScreen(
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
+    miuixStyle: DuckMiuixStyle,
+    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues,
     pageModifier: Modifier = Modifier,
 ) {
     val uiMode = LocalUiMode.current
+    val controlRows = settingsControlRows(
+        consentToggles = consentToggles,
+        gitHubAccelerationEnabled = uiState.gitHubAccelerationEnabled,
+        onGitHubAccelerationChange = onGitHubAccelerationChange,
+    )
     AdaptiveContent(
         miuix = {
             SettingsMiuixPage(
                 uiState = uiState,
-                uiMode = uiMode,
-                consentToggles = consentToggles,
+                miuixStyle = miuixStyle,
+                controlRows = controlRows,
                 onCheckForUpdates = onCheckForUpdates,
-                onGitHubAccelerationChange = onGitHubAccelerationChange,
                 onUiModeChange = onUiModeChange,
+                onMiuixStyleChange = onMiuixStyleChange,
                 onOpenLicenses = onOpenLicenses,
                 scaffoldPadding = scaffoldPadding,
                 pageModifier = pageModifier,
@@ -92,9 +97,8 @@ fun SettingsScreen(
             SettingsPage(
                 uiState = uiState,
                 uiMode = uiMode,
-                consentToggles = consentToggles,
+                controlRows = controlRows,
                 onCheckForUpdates = onCheckForUpdates,
-                onGitHubAccelerationChange = onGitHubAccelerationChange,
                 onUiModeChange = onUiModeChange,
                 onOpenLicenses = onOpenLicenses,
                 modifier = modifier,
@@ -108,9 +112,8 @@ fun SettingsScreen(
 private fun SettingsPage(
     uiState: SettingsUiState,
     uiMode: UiMode,
-    consentToggles: List<ConsentToggle>,
+    controlRows: SettingsControlRows,
     onCheckForUpdates: () -> Unit,
-    onGitHubAccelerationChange: (Boolean) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,13 +136,12 @@ private fun SettingsPage(
         }
     }
     val detection: @Composable () -> Unit = {
-        val managePermissions = consentToggles.firstNotNullOfOrNull { it.onManagePermissions }
         SettingsSection(title = stringResource(R.string.settings_section_detection)) {
             NativeSettingsSegmentedGroup {
-                consentToggles.forEach { toggle ->
-                    item(key = toggle.setting.title) { ConsentSettingItem(toggle = toggle) }
+                controlRows.detection.forEach { row ->
+                    item(key = row.titleRes) { SettingsSwitchItem(row) }
                 }
-                managePermissions?.let {
+                controlRows.managePermissions?.let {
                     item(key = "manage-permissions") { ConsentPermissionButton(onClick = it) }
                 }
             }
@@ -148,13 +150,7 @@ private fun SettingsPage(
     val network: @Composable () -> Unit = {
         SettingsSection(title = stringResource(R.string.settings_section_network)) {
             SettingsGroup {
-                SettingsSwitchItem(
-                    headline = stringResource(R.string.github_acceleration_title),
-                    summary = stringResource(R.string.github_acceleration_summary),
-                    icon = Icons.Rounded.Speed,
-                    checked = uiState.gitHubAccelerationEnabled,
-                    onCheckedChange = onGitHubAccelerationChange,
-                )
+                SettingsSwitchItem(controlRows.gitHubAcceleration)
             }
         }
     }
@@ -168,7 +164,7 @@ private fun SettingsPage(
     if (glass) {
         GlasmioLazyPage(contentPadding = scaffoldPadding, modifier = modifier, sectionSpacing = spacing.settingsGlasmioSectionGap) {
             boundedItem(key = "appearance", maxWidth = 720.dp) { appearance() }
-            if (consentToggles.isNotEmpty()) boundedItem(key = "detection", maxWidth = 720.dp) { detection() }
+            if (controlRows.detection.isNotEmpty()) boundedItem(key = "detection", maxWidth = 720.dp) { detection() }
             boundedItem(key = "network", maxWidth = 720.dp) { network() }
             boundedItem(key = "important", maxWidth = 720.dp) { ImportantSection() }
             boundedItem(key = "about", maxWidth = 720.dp) { about() }
@@ -191,7 +187,7 @@ private fun SettingsPage(
                     verticalArrangement = Arrangement.spacedBy(spacing.settingsMaterialSectionGap),
                 ) {
                     appearance()
-                    if (consentToggles.isNotEmpty()) detection()
+                    if (controlRows.detection.isNotEmpty()) detection()
                     network()
                     ImportantSection()
                     about()

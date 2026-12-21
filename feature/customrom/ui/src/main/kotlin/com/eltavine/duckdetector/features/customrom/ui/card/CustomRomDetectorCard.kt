@@ -44,6 +44,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -142,22 +143,12 @@ private fun CustomRomCollapsedOverview(
     val runtime = model.headerFacts.firstOrNull { it.fact == CustomRomHeaderFact.RUNTIME } ?: return
     val native = model.headerFacts.firstOrNull { it.fact == CustomRomHeaderFact.NATIVE } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        CustomRomFactPairCard(
-            primary = roms,
-            secondary = build,
-            modifier = Modifier.weight(1f),
-        )
-        CustomRomFactPairCard(
-            primary = runtime,
-            secondary = native,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = roms.asDetectorFact(),
+        bottomStart = build.asDetectorFact(),
+        topEnd = runtime.asDetectorFact(),
+        bottomEnd = native.asDetectorFact(),
+    )
 }
 
 @Composable

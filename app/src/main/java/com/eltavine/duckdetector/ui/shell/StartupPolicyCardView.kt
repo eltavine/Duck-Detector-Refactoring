@@ -28,41 +28,37 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DisplaySettings
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
-import com.eltavine.duckdetector.core.designsystem.theme.ContinuousCornerShape
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoiceButtonGroup
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSingleChoicePresentation
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsChoiceGroup
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveTitleStyle
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Button as MiuixButton
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-
-private val IconTileShape = ContinuousCornerShape(11.dp)
 
 @Composable
 internal fun StartupPolicyCard(
@@ -71,6 +67,8 @@ internal fun StartupPolicyCard(
     AdaptiveContent(
         miuix = { StartupPolicyCardMiuix(card) },
         material = { StartupPolicyCardMaterial(card) },
+        glasmio = { StartupPolicyCardMaterial(card) },
+        fluent = { StartupPolicyCardFluent(card) },
     )
 }
 
@@ -81,13 +79,17 @@ internal fun StartupUiStyleCard(
     onUiModeChange: (UiMode) -> Unit,
 ) {
     val styles = availableDuckStyles()
+    val labels = styles.map { it.duckStyleLabel }
+    val title = stringResource(R.string.startup_ui_style_title)
+    val description = stringResource(R.string.startup_ui_style_detail)
+    val selectedIndex = styles.indexOf(uiMode)
     AdaptiveContent(
         glasmio = {
             NativeSettingsChoiceGroup(
-                headline = stringResource(R.string.startup_ui_style_title),
-                summary = stringResource(R.string.startup_ui_style_detail),
-                labels = styles.map { it.duckStyleLabel },
-                selectedIndex = styles.indexOf(uiMode),
+                headline = title,
+                summary = description,
+                labels = labels,
+                selectedIndex = selectedIndex,
                 onSelectedIndexChange = { onUiModeChange(styles[it]) },
                 leadingContent = {
                     DuckIcon(
@@ -100,29 +102,13 @@ internal fun StartupUiStyleCard(
             )
         },
         miuix = {
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                insideMargin = PaddingValues(0.dp),
-            ) {
-                BasicComponent(
-                    title = stringResource(R.string.startup_ui_style_title),
-                    summary = stringResource(R.string.startup_ui_style_detail),
-                    startAction = {
-                        DuckIcon(
-                            imageVector = Icons.Rounded.DisplaySettings,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(end = 12.dp).size(22.dp),
-                        )
-                    },
-                )
-                AdaptiveSingleChoiceButtonGroup(
-                    labels = styles.map { it.duckStyleLabel },
-                    selectedIndex = styles.indexOf(uiMode),
-                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                )
-            }
+            StartupMiuixUiStyleChoices(
+                title = title,
+                description = description,
+                labels = labels,
+                selectedIndex = selectedIndex,
+                onSelectedIndexChange = { onUiModeChange(styles[it]) },
+            )
         },
         material = {
             DuckPanel(
@@ -134,36 +120,56 @@ internal fun StartupUiStyleCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .background(
-                                color = DuckTheme.palette.groupedInset,
-                                shape = MaterialTheme.shapes.medium,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        DuckIcon(
-                            imageVector = Icons.Rounded.DisplaySettings,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
+                    MaterialPolicyIcon(Icons.Rounded.DisplaySettings)
                     WrapSafeText(
-                        text = stringResource(R.string.startup_ui_style_title),
+                        text = title,
                         style = DuckTypography.Headline,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 WrapSafeText(
-                    text = stringResource(R.string.startup_ui_style_detail),
+                    text = description,
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 AdaptiveSingleChoiceButtonGroup(
-                    labels = styles.map { it.duckStyleLabel },
-                    selectedIndex = styles.indexOf(uiMode),
+                    labels = labels,
+                    selectedIndex = selectedIndex,
+                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
+                    presentation = AdaptiveSingleChoicePresentation.Tabs,
+                )
+            }
+        },
+        fluent = {
+            DuckPanel(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    DuckIcon(
+                        imageVector = Icons.Rounded.DisplaySettings,
+                        contentDescription = null,
+                        tint = adaptiveContainerContentColor(),
+                        modifier = Modifier.size(20.dp),
+                    )
+                    WrapSafeText(
+                        text = title,
+                        style = adaptiveTitleStyle(DuckTypography.Headline),
+                        color = adaptiveContainerContentColor(),
+                    )
+                }
+                WrapSafeText(
+                    text = description,
+                    style = adaptiveBodyStyle(DuckTypography.Footnote),
+                    color = adaptiveSecondaryTextColor(),
+                )
+                AdaptiveSingleChoiceButtonGroup(
+                    labels = labels,
+                    selectedIndex = selectedIndex,
                     onSelectedIndexChange = { onUiModeChange(styles[it]) },
                 )
             }
@@ -211,6 +217,21 @@ private fun StartupPolicyCardMiuix(card: StartupPolicyCardUi) {
 }
 
 @Composable
+private fun MaterialPolicyIcon(icon: ImageVector) {
+    Box(
+        modifier = Modifier.size(40.dp).background(DuckTheme.palette.groupedInset, MaterialTheme.shapes.medium),
+        contentAlignment = Alignment.Center,
+    ) {
+        DuckIcon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+@Composable
 private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
     DuckPanel(
         modifier = Modifier.fillMaxWidth().animateContentSize(MotionTokens.smoothSpring()),
@@ -222,19 +243,7 @@ private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(color = DuckTheme.palette.groupedInset, shape = MaterialTheme.shapes.medium),
-                contentAlignment = Alignment.Center,
-            ) {
-                DuckIcon(
-                    imageVector = card.icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            MaterialPolicyIcon(card.icon)
             WrapSafeText(
                 text = card.title,
                 modifier = Modifier.weight(1f),
@@ -259,6 +268,55 @@ private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
                 text = card.detail,
                 style = DuckTypography.Footnote,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        PolicyActions(card = card)
+    }
+}
+
+@Composable
+private fun StartupPolicyCardFluent(card: StartupPolicyCardUi) {
+    DuckPanel(
+        modifier = Modifier.fillMaxWidth().animateContentSize(MotionTokens.smoothSpring()),
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            DuckIcon(
+                imageVector = card.icon,
+                contentDescription = null,
+                tint = adaptiveContainerContentColor(),
+                modifier = Modifier.size(20.dp),
+            )
+            WrapSafeText(
+                text = card.title,
+                modifier = Modifier.weight(1f),
+                style = adaptiveTitleStyle(DuckTypography.Headline),
+                color = adaptiveContainerContentColor(),
+            )
+            PolicyStatusCapsule(
+                label = card.statusLabel,
+                tone = card.tone,
+            )
+        }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            WrapSafeText(
+                text = card.headline,
+                style = adaptiveBodyStyle(DuckTypography.Body),
+                color = adaptiveContainerContentColor(),
+            )
+            WrapSafeText(
+                text = card.detail,
+                style = adaptiveBodyStyle(DuckTypography.Footnote),
+                color = adaptiveSecondaryTextColor(),
             )
         }
 

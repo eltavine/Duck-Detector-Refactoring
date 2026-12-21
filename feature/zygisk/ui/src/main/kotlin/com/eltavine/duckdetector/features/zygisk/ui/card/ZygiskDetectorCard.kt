@@ -46,6 +46,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -142,22 +143,12 @@ private fun ZygiskCollapsedOverview(
     val fdTrap = model.headerFacts.firstOrNull { it.fact == ZygiskHeaderFact.FD_TRAP } ?: return
     val native = model.headerFacts.firstOrNull { it.fact == ZygiskHeaderFact.NATIVE } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        ZygiskFactPairCard(
-            primary = state,
-            secondary = confidence,
-            modifier = Modifier.weight(1f),
-        )
-        ZygiskFactPairCard(
-            primary = fdTrap,
-            secondary = native,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = state.asDetectorFact(),
+        bottomStart = confidence.asDetectorFact(),
+        topEnd = fdTrap.asDetectorFact(),
+        bottomEnd = native.asDetectorFact(),
+    )
 }
 
 @Composable

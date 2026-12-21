@@ -97,6 +97,6 @@ limitations under the License.
     <string name="settings_ui_style_title">نمط الواجهة</string>
     <string name="settings_ui_style_description">اختر مظهر Duck Detector</string>
     <string name="settings_style_miuix">MIUIX</string>
-    <string name="settings_style_material">Material 3</string>
+    <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">إدارة أذونات التطبيق</string>
 </resources>

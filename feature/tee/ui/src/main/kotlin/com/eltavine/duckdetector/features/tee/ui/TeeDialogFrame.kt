@@ -36,6 +36,9 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSurfaceTone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveTonalSurface
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveLazyDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.MiuixGlassDetailsAction
+import io.github.xiaotong6666.uihelper.dialog.MiuixGlassDetailsDialog
+import io.github.xiaotong6666.uihelper.dialog.isMiuixGlassDetailsDialogActive
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -76,6 +79,31 @@ internal fun TeeDialogFrame(
     heroContent: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (isMiuixGlassDetailsDialogActive()) {
+        MiuixGlassDetailsDialog(
+            show = show,
+            title = title,
+            summary = subtitle,
+            onDismissRequest = onDismiss,
+            maxWidth = 560.dp,
+            maxContentHeight = 560.dp,
+            actions = {
+                MiuixGlassDetailsAction(
+                    label = stringResource(R.string.tee_dialog_close),
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        ) {
+            heroContent?.invoke()
+            Column(
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content,
+            )
+        }
+        return
+    }
     if (LocalUiMode.current == UiMode.Glasmio) {
         AdaptiveLazyDetailsDialog(
             show = show,

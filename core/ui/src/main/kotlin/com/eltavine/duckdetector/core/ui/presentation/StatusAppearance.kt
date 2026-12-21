@@ -33,6 +33,9 @@ import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.R
+import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Immutable
 public data class StatusAppearance(
@@ -40,14 +43,32 @@ public data class StatusAppearance(
     val metaLabel: String?,
     val icon: ImageVector,
     val iconTint: Color,
+    private val backgroundTint: Color = Color.Unspecified,
 ) {
-    /** The tint thinned into a background: text over it keeps the content color, not the tint. */
-    val tintWash: Color get() = iconTint.copy(alpha = 0.14f)
+    /** A semantic status fill, or the historical translucent tint on other skins. */
+    val tintWash: Color get() = if (backgroundTint == Color.Unspecified) {
+        iconTint.copy(alpha = 0.14f)
+    } else {
+        backgroundTint
+    }
+}
+
+@Composable
+public fun fluentStatusBackground(status: DetectorStatus): Color = when (status.severity) {
+    DetectionSeverity.DANGER -> FluentStatusBackgrounds.critical
+    DetectionSeverity.WARNING -> FluentStatusBackgrounds.caution
+    DetectionSeverity.ALL_CLEAR -> FluentStatusBackgrounds.success
+    DetectionSeverity.INFO -> if (status.infoKind == InfoKind.ERROR) {
+        FluentStatusBackgrounds.critical
+    } else {
+        FluentStatusBackgrounds.neutral
+    }
 }
 
 @Composable
 public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
     val palette = DuckTheme.palette
+    val backgroundTint = if (LocalUiMode.current == UiMode.Fluent) fluentStatusBackground(status) else Color.Unspecified
     val infoLabel = stringResource(R.string.status_info)
     val infoErrorLabel = stringResource(R.string.status_info_error)
     val infoSupportLabel = stringResource(R.string.status_info_support)
@@ -64,6 +85,7 @@ public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
                 metaLabel = if (isError) infoErrorLabel else infoSupportLabel,
                 icon = if (isError) Icons.Rounded.ErrorOutline else Icons.Rounded.TipsAndUpdates,
                 iconTint = if (isError) palette.critical else palette.neutral,
+                backgroundTint = backgroundTint,
             )
         }
 
@@ -72,6 +94,7 @@ public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
             metaLabel = null,
             icon = Icons.Rounded.Verified,
             iconTint = palette.positive,
+            backgroundTint = backgroundTint,
         )
 
         DetectionSeverity.WARNING -> StatusAppearance(
@@ -79,6 +102,7 @@ public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
             metaLabel = null,
             icon = Icons.Rounded.Warning,
             iconTint = palette.caution,
+            backgroundTint = backgroundTint,
         )
 
         DetectionSeverity.DANGER -> StatusAppearance(
@@ -86,6 +110,7 @@ public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
             metaLabel = null,
             icon = Icons.Rounded.GppBad,
             iconTint = palette.critical,
+            backgroundTint = backgroundTint,
         )
     }
 }

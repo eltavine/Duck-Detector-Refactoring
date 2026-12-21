@@ -54,6 +54,8 @@ limitations under the License.
     <string name="dashboard_finding_overview_title">Overview</string>
     <string name="dashboard_finding_overview_headline">No urgent findings in ready modules</string>
     <string name="dashboard_finding_overview_detail">Open detector cards below to review detailed local evidence and secondary checks.</string>
+    <string name="dashboard_detectors_section_title">Detection items</string>
+    <string name="dashboard_detectors_count">%1$d items</string>
     <string name="dashboard_integrity_banner_title">Inconsistent runtime or verdict state observed</string>
     <string name="dashboard_integrity_outcome_status">A card status disagrees with its sealed scan claim.</string>
     <string name="dashboard_integrity_outcome_report">An exported report disagrees with its sealed scan digest.</string>

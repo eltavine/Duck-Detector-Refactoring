@@ -29,7 +29,7 @@ dependencies {
     implementation(libs.miuix.ui)
     implementation(libs.glasmio.core)
     api(project(":core:ui"))
-    implementation(project(":core:designsystem"))
+    api(project(":core:designsystem"))
     api(project(":feature:settings:presentation"))
     implementation(libs.androidx.material.icons.extended)
     api(libs.androidx.material3)

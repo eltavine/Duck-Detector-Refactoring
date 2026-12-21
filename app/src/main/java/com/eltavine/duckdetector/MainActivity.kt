@@ -26,25 +26,39 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import com.eltavine.duckdetector.core.designsystem.theme.DuckDetectorTheme
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.core.ui.AppBuildInfo
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.sdk.DuckDetector
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
+import com.eltavine.duckdetector.ui.appearance.UiAppearance
 import com.eltavine.duckdetector.ui.appearance.UiAppearanceStore
+import com.eltavine.duckdetector.ui.shell.AppDestination
+import io.github.xiaotong6666.uihelper.chrome.ProvideFluentCoolNavigationMica
+import io.github.xiaotong6666.uihelper.mode.LocalMiuixVisualStyle
+import io.github.xiaotong6666.uihelper.mode.MiuixVisualStyle
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.launch
+
+// Debug-only visual comparison without changing saved appearance preferences.
+private const val EXTRA_FLUENT_COOL_NAVIGATION = "com.eltavine.duckdetector.extra.FLUENT_COOL_NAVIGATION"
 
 class MainActivity : ComponentActivity() {
 
     private var procMountSampler: WebView? = null
+    private val coolFluentNavigation = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        updateFluentNavigationPreview(intent)
         DuckDetector.captureLaunchEvidence(intent)
         enableEdgeToEdge()
         // Attached before Compose starts, as the SDK asks.
@@ -64,20 +78,38 @@ class MainActivity : ComponentActivity() {
         setContentView(root)
         val appearanceStore = UiAppearanceStore.getInstance(applicationContext)
         composeView.setContent {
+            // The selected tab belongs to the app, even when a skin replaces its themed subtree.
+            var destination by rememberSaveable { mutableStateOf(AppDestination.MAIN) }
             // Resolve the saved style before rendering to avoid flashing the default on cold start.
-            val uiMode by produceState<UiMode?>(initialValue = null, key1 = appearanceStore) {
-                appearanceStore.mode.collect { value = it }
+            val appearance by produceState<UiAppearance?>(initialValue = null, key1 = appearanceStore) {
+                appearanceStore.appearance.collect { value = it }
             }
             val scope = rememberCoroutineScope()
-            CompositionLocalProvider(LocalAppBuildInfo provides appBuildInfo) {
-                val resolvedMode = uiMode
-                if (resolvedMode == null) {
+            val resolvedAppearance = appearance
+            val visualStyle = if (
+                resolvedAppearance?.mode == UiMode.Miuix && resolvedAppearance.miuixStyle == DuckMiuixStyle.Os4
+            ) MiuixVisualStyle.Os4 else MiuixVisualStyle.Os3
+            CompositionLocalProvider(
+                LocalAppBuildInfo provides appBuildInfo,
+                LocalMiuixVisualStyle provides visualStyle,
+            ) {
+                if (resolvedAppearance == null) {
                     StartupBootstrapLoadingScreen()
                 } else {
-                    DuckDetectorTheme(uiMode = resolvedMode) {
-                        DuckDetectorApp(onUiModeChange = { selected ->
-                            scope.launch { appearanceStore.setMode(selected) }
-                        })
+                    DuckDetectorTheme(uiMode = resolvedAppearance.mode) {
+                        ProvideFluentCoolNavigationMica(enabled = coolFluentNavigation.value) {
+                            DuckDetectorApp(
+                                destination = destination,
+                                onSelectDestination = { destination = it },
+                                miuixStyle = resolvedAppearance.miuixStyle,
+                                onMiuixStyleChange = { selected ->
+                                    scope.launch { appearanceStore.setMiuixStyle(selected) }
+                                },
+                                onUiModeChange = { selected ->
+                                    scope.launch { appearanceStore.setMode(selected) }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -87,7 +119,13 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        updateFluentNavigationPreview(intent)
         DuckDetector.captureLaunchEvidence(intent)
+    }
+
+    private fun updateFluentNavigationPreview(intent: Intent) {
+        coolFluentNavigation.value =
+            BuildConfig.DEBUG && intent.getBooleanExtra(EXTRA_FLUENT_COOL_NAVIGATION, false)
     }
 
     override fun onDestroy() {

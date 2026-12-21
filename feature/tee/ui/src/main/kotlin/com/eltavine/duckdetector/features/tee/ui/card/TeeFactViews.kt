@@ -21,12 +21,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cable
 import androidx.compose.material.icons.rounded.CrisisAlert
@@ -48,13 +54,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.AdaptiveShapeTokens
+import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -73,6 +86,8 @@ import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactMo
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
 import com.eltavine.duckdetector.features.tee.ui.R
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun TeeFactPairCard(
@@ -95,6 +110,35 @@ internal fun TeeHighlightPill(
     signal: TeeHighlightSignalModel,
 ) {
     val appearance = rememberStatusAppearance(signal.status)
+    if (LocalUiMode.current == UiMode.Fluent) {
+        val bgColor = if (signal.status.severity == DetectionSeverity.INFO && signal.status.infoKind != InfoKind.ERROR) {
+            DuckTheme.palette.groupedInset
+        } else {
+            appearance.tintWash
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(color = bgColor, shape = RoundedCornerShape(4.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DuckIcon(
+                imageVector = appearance.icon,
+                contentDescription = null,
+                tint = appearance.iconTint,
+                modifier = Modifier.size(15.dp),
+            )
+            WrapSafeText(
+                text = "${localizeDetectorCopy(signal.label)}: ${signal.value}",
+                style = DuckTypography.Caption,
+                color = MaterialTheme.colorScheme.onSurface,
+                localize = false,
+            )
+        }
+        return
+    }
     val containerColor = adaptiveValue(
         material = when (signal.status.severity) {
             DetectionSeverity.DANGER -> MaterialTheme.colorScheme.errorContainer

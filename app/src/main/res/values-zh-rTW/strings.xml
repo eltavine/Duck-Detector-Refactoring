@@ -105,7 +105,7 @@ limitations under the License.
     <string name="startup_preparing_detail">正在載入用戶協議狀態，以便檢查啓動策略。</string>
     <string name="startup_ui_style_title">介面風格</string>
     <string name="startup_ui_style_detail">選擇 Duck Detector 使用的介面引擎。之後可在設定中切換。</string>
-    <string name="startup_ui_style_material">Material 3</string>
+    <string name="startup_ui_style_material">Material</string>
     <string name="startup_ui_style_miuix">MIUIX</string>
     <string name="detector_manage_permissions">管理應用程式權限</string>
     <string name="dashboard_info_card">資訊卡片</string>

@@ -57,7 +57,9 @@ import com.eltavine.duckdetector.sdk.PackageVisibility
 import com.eltavine.duckdetector.ui.rememberAppPermissionSettings
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
+import io.github.xiaotong6666.uihelper.chrome.FluentPageScaffold
 import io.github.xiaotong6666.uihelper.chrome.GlasmioCollapsingLazyPage
+import io.github.xiaotong6666.uihelper.chrome.MiuixGlassBackdropHost
 import io.github.xiaotong6666.uihelper.common.boundedItem
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
@@ -135,52 +137,55 @@ internal fun StartupPolicyScreen(
         miuix = {
             val scrollState = rememberScrollState()
             val scrollBehavior = MiuixScrollBehavior()
-            MiuixScaffold(
-                modifier = modifier.fillMaxSize(),
-                containerColor = MiuixTheme.colorScheme.surface,
-                contentWindowInsets = WindowInsets.systemBars
-                    .add(WindowInsets.displayCutout)
-                    .only(WindowInsetsSides.Horizontal),
-                topBar = {
-                    StartupMiuixTopBar(
-                        title = stringResource(R.string.startup_review_label),
-                        scrollBehavior = scrollBehavior,
-                        history = history,
-                    )
-                },
-            ) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(scrollBehavior.nestedScrollConnection)
-                        .adaptiveVerticalScrollFeedback()
-                        .verticalScroll(scrollState, overscrollEffect = null),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+            MiuixGlassBackdropHost { viewportBackdrop ->
+                MiuixScaffold(
+                    modifier = modifier.fillMaxSize(),
+                    containerColor = MiuixTheme.colorScheme.surface,
+                    contentWindowInsets = WindowInsets.systemBars
+                        .add(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Horizontal),
+                    topBar = {
+                        StartupMiuixTopBar(
+                            title = stringResource(R.string.startup_review_label),
+                            scrollBehavior = scrollBehavior,
+                            history = history,
+                        )
+                    },
+                ) { innerPadding ->
                     Column(
                         modifier = Modifier
-                            .widthIn(max = 560.dp)
-                            .fillMaxWidth()
-                            .padding(innerPadding)
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                            .fillMaxSize()
+                            .then(viewportBackdrop)
+                            .nestedScroll(scrollBehavior.nestedScrollConnection)
+                            .adaptiveVerticalScrollFeedback()
+                            .verticalScroll(scrollState, overscrollEffect = null),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        StartupPolicyHero(
-                            gateState = gateState,
-                            resolvedCount = resolvedCount,
-                            totalCount = totalCount,
-                            progress = progress,
-                        )
-                        if (showUiStyleSelection) {
-                            StartupUiStyleCard(
-                                uiMode = uiMode,
-                                onUiModeChange = onUiModeChange,
+                        Column(
+                            modifier = Modifier
+                                .widthIn(max = 560.dp)
+                                .fillMaxWidth()
+                                .padding(innerPadding)
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            StartupPolicyHero(
+                                gateState = gateState,
+                                resolvedCount = resolvedCount,
+                                totalCount = totalCount,
+                                progress = progress,
                             )
-                        }
-                        if (gateState == StartupGateState.LOADING) {
-                            LoadingPolicyCard()
-                        } else {
-                            cards.forEach { card -> StartupPolicyCard(card = card) }
+                            if (showUiStyleSelection) {
+                                StartupUiStyleCard(
+                                    uiMode = uiMode,
+                                    onUiModeChange = onUiModeChange,
+                                )
+                            }
+                            if (gateState == StartupGateState.LOADING) {
+                                LoadingPolicyCard()
+                            } else {
+                                cards.forEach { card -> StartupPolicyCard(card = card) }
+                            }
                         }
                     }
                 }
@@ -270,6 +275,48 @@ internal fun StartupPolicyScreen(
                 } else {
                     cards.forEachIndexed { index, card ->
                         boundedItem(key = "startup-policy-$index", maxWidth = 560.dp) { StartupPolicyCard(card = card) }
+                    }
+                }
+            }
+        },
+        fluent = {
+            val scrollState = rememberScrollState()
+            FluentPageScaffold(
+                title = stringResource(R.string.startup_review_label),
+                modifier = modifier.fillMaxSize(),
+                leadingContent = { DashboardTopBarBrandIcon(history) },
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .padding(innerPadding)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        StartupPolicyHero(
+                            gateState = gateState,
+                            resolvedCount = resolvedCount,
+                            totalCount = totalCount,
+                            progress = progress,
+                        )
+                        if (showUiStyleSelection) {
+                            StartupUiStyleCard(
+                                uiMode = uiMode,
+                                onUiModeChange = onUiModeChange,
+                            )
+                        }
+                        if (gateState == StartupGateState.LOADING) {
+                            LoadingPolicyCard()
+                        } else {
+                            cards.forEach { card -> StartupPolicyCard(card = card) }
+                        }
                     }
                 }
             }

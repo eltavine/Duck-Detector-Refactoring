@@ -45,6 +45,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
+import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
@@ -215,22 +216,12 @@ private fun SelinuxCollapsedOverview(
     val audit = model.headerFacts.firstOrNull { it.fact == SelinuxHeaderFact.AUDIT } ?: return
     val context = model.headerFacts.firstOrNull { it.fact == SelinuxHeaderFact.CONTEXT } ?: return
 
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        SelinuxFactPairCard(
-            primary = mode,
-            secondary = policy,
-            modifier = Modifier.weight(1f),
-        )
-        SelinuxFactPairCard(
-            primary = audit,
-            secondary = context,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    DetectorFactPairsRow(
+        topStart = mode.asDetectorFact(),
+        bottomStart = policy.asDetectorFact(),
+        topEnd = audit.asDetectorFact(),
+        bottomEnd = context.asDetectorFact(),
+    )
 }
 
 @Composable

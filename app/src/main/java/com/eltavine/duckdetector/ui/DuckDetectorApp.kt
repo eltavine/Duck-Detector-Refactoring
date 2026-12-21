@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.eltavine.duckdetector.R
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.notifications.ScanNotificationPermissions
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationConsentStore
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
@@ -71,7 +72,13 @@ import kotlinx.coroutines.launch
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
-fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
+internal fun DuckDetectorApp(
+    destination: AppDestination,
+    onSelectDestination: (AppDestination) -> Unit,
+    onUiModeChange: (UiMode) -> Unit,
+    miuixStyle: DuckMiuixStyle,
+    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+) {
     val blacklistMatch = remember { DeviceBlacklist.matchCurrentDevice() }
     if (blacklistMatch != null) {
         Surface {
@@ -207,7 +214,6 @@ fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
     }
     val startupPolicyReviewCompleted = startupPolicyReviewPrefs?.completed == true
     val startupPoliciesReady = shouldCreateDetectorViewModels(gateState)
-    var destination by rememberSaveable { mutableStateOf(AppDestination.MAIN) }
     val scope = rememberCoroutineScope()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -276,8 +282,10 @@ fun DuckDetectorApp(onUiModeChange: (UiMode) -> Unit) {
                     AppReadyShell(
                         history = scanHistoryJournal,
                         destination = destination,
-                        onSelectDestination = { selected -> destination = selected },
+                        onSelectDestination = onSelectDestination,
                         onUiModeChange = onUiModeChange,
+                        miuixStyle = miuixStyle,
+                        onMiuixStyleChange = onMiuixStyleChange,
                         consentDecisions = requireNotNull(consentDecisions),
                         notificationPermissionState = notificationPermissionState,
                     )

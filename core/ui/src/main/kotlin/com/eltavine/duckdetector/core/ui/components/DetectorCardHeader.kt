@@ -77,6 +77,7 @@ internal fun DetectorCardHeader(
     headerInteraction: MutableInteractionSource,
     toggleExpanded: () -> Unit,
     collapsedOverview: @Composable ColumnScope.() -> Unit,
+    onFluentVerdictFullyVisible: ((Boolean) -> Unit)?,
 ) {
     AdaptiveContent(
         miuix = {
@@ -164,6 +165,22 @@ internal fun DetectorCardHeader(
                 badgeTint = leadingBadgeAppearance.iconTint,
                 badgeContentDescription = leadingBadgeContentDescription,
                 accessory = { CompactStatusBadge(status) },
+            )
+        },
+        fluent = {
+            FluentDetectorCardHeader(
+                title = title,
+                status = status,
+                verdict = verdict,
+                leadingIcon = leadingIcon,
+                leadingBadgeIcon = leadingBadgeIcon,
+                leadingBadgeAppearance = leadingBadgeAppearance,
+                leadingBadgeContentDescription = leadingBadgeContentDescription,
+                isExpanded = isExpanded,
+                toggleDescription = toggleDescription,
+                headerInteraction = headerInteraction,
+                toggleExpanded = toggleExpanded,
+                onVerdictFullyVisible = onFluentVerdictFullyVisible,
             )
         },
         material = {

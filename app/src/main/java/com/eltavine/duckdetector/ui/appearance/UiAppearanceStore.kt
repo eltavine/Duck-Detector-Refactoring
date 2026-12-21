@@ -16,18 +16,55 @@
 
 package com.eltavine.duckdetector.ui.appearance
 
-import com.eltavine.duckdetector.core.designsystem.theme.resolveDuckStyle
 import android.content.Context
+import android.os.Build
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
+import com.eltavine.duckdetector.core.designsystem.theme.resolveDuckStyle
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+
+internal data class UiAppearance(val mode: UiMode, val miuixStyle: DuckMiuixStyle)
+
+private val UiModeKey = stringPreferencesKey("ui_mode")
+private val MiuixStyleKey = stringPreferencesKey("miuix_style")
+
+private fun Preferences.storedMiuixStyle(): DuckMiuixStyle? =
+    DuckMiuixStyle.entries.firstOrNull { it.value == this[MiuixStyleKey] }
+
+internal fun Preferences.resolveUiAppearance(sdk: Int = Build.VERSION.SDK_INT): UiAppearance {
+    val storedMode = this[UiModeKey]
+    val miuixStyle = storedMiuixStyle() ?: when (storedMode) {
+        UiMode.Miuix.value -> DuckMiuixStyle.Os3
+        else -> DuckMiuixStyle.Os4
+    }
+    return UiAppearance(resolveDuckStyle(storedMode, sdk), miuixStyle)
+}
+
+internal fun MutablePreferences.selectUiMode(mode: UiMode) {
+    // Keep a legacy user's OS3 choice even if their first action after updating is to switch skins.
+    if (storedMiuixStyle() == null) {
+        if (this[UiModeKey] == UiMode.Miuix.value) {
+            this[MiuixStyleKey] = DuckMiuixStyle.Os3.value
+        } else if (mode == UiMode.Miuix) {
+            this[MiuixStyleKey] = DuckMiuixStyle.Os4.value
+        }
+    }
+    this[UiModeKey] = mode.value
+}
+
+internal fun MutablePreferences.selectMiuixStyle(style: DuckMiuixStyle) {
+    if (this[UiModeKey] == UiMode.Miuix.value) this[MiuixStyleKey] = style.value
+}
 
 /** UI-only preference; detector sessions and the headless SDK never observe the selected skin. */
 internal class UiAppearanceStore private constructor(context: Context) {
@@ -35,19 +72,21 @@ internal class UiAppearanceStore private constructor(context: Context) {
         produceFile = { context.preferencesDataStoreFile("duck_ui_appearance") },
     )
 
-    val mode: Flow<UiMode> = dataStore.data
+    val appearance: Flow<UiAppearance> = dataStore.data
         .catch { error ->
             if (error is IOException) emit(emptyPreferences()) else throw error
         }
-        .map { preferences -> resolveDuckStyle(preferences[KEY_UI_MODE]) }
+        .map { it.resolveUiAppearance() }
 
     suspend fun setMode(mode: UiMode) {
-        dataStore.edit { it[KEY_UI_MODE] = mode.value }
+        dataStore.edit { it.selectUiMode(mode) }
+    }
+
+    suspend fun setMiuixStyle(style: DuckMiuixStyle) {
+        dataStore.edit { it.selectMiuixStyle(style) }
     }
 
     companion object {
-        private val KEY_UI_MODE = stringPreferencesKey("ui_mode")
-
         @Volatile
         private var instance: UiAppearanceStore? = null
 

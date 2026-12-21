@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveInfiniteProgressIndicator
 import io.github.xiaotong6666.uihelper.adaptive.SettingsNavigationItem
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
+import io.github.xiaotong6666.uihelper.adaptive.adaptiveActionContentColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import io.github.xiaotong6666.uihelper.adaptive.GlasmioSettingsAccessory
 import io.github.xiaotong6666.uihelper.adaptive.glasmioSettingsAccentColor
@@ -201,6 +203,11 @@ private fun UpdateCheckRow(
                     } else DuckIcon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,
+                        tint = if (LocalUiMode.current == UiMode.Miuix) {
+                            adaptiveActionContentColor()
+                        } else {
+                            LocalContentColor.current
+                        },
                     )
                 }
             }

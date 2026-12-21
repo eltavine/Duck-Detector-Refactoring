@@ -39,18 +39,13 @@ internal fun NetworkRiskDetectorCard(model: NetworkRiskCardModel, modifier: Modi
         leadingIcon = Icons.Rounded.Wifi,
         modifier = modifier,
         headerFacts = {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                model.headerFacts.chunked(2).forEach { pair ->
-                    DetectorFactPair(
-                        primary = DetectorFact(pair[0].label, pair[0].value, pair[0].status),
-                        secondary = DetectorFact(pair[1].label, pair[1].value, pair[1].status),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            if (model.headerFacts.size == 4) {
+                DetectorFactPairsRow(
+                    topStart = DetectorFact(model.headerFacts[0].label, model.headerFacts[0].value, model.headerFacts[0].status),
+                    bottomStart = DetectorFact(model.headerFacts[1].label, model.headerFacts[1].value, model.headerFacts[1].status),
+                    topEnd = DetectorFact(model.headerFacts[2].label, model.headerFacts[2].value, model.headerFacts[2].status),
+                    bottomEnd = DetectorFact(model.headerFacts[3].label, model.headerFacts[3].value, model.headerFacts[3].status),
+                )
             }
         },
     ) {
