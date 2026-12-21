@@ -30,7 +30,6 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -106,21 +105,18 @@ public fun DetectorCardFrame(
     val haptics = LocalHapticFeedback.current
     val headerInteraction = remember { MutableInteractionSource() }
     val useMiuixToggleHaptics = adaptiveValue(material = false, miuix = true)
-    val currentExpanded by rememberUpdatedState(isExpanded)
-    val currentExternalExpanded by rememberUpdatedState(expanded)
-    val currentOnExpandedChange by rememberUpdatedState(onExpandedChange)
-    val toggleExpanded = remember(haptics, useMiuixToggleHaptics) {
-        {
-            val next = !currentExpanded
-            if (useMiuixToggleHaptics) {
-                haptics.performHapticFeedback(
-                    if (next) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                )
-            }
-            if (currentExternalExpanded == null) internalExpanded = next
-            currentOnExpandedChange?.invoke(next)
-            Unit
+    val toggleExpandedAction: () -> Unit = {
+        val next = !isExpanded
+        if (expanded == null) internalExpanded = next
+        onExpandedChange?.invoke(next)
+    }
+    val toggleExpanded: () -> Unit = {
+        if (useMiuixToggleHaptics) {
+            haptics.performHapticFeedback(
+                if (!isExpanded) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+            )
         }
+        toggleExpandedAction()
     }
 
     LaunchedEffect(expansionSignal) {
