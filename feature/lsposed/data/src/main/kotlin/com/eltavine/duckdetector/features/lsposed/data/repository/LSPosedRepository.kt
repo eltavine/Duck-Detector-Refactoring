@@ -245,6 +245,7 @@ class LSPosedRepository(
         sample = sample,
         regionOffset = regionOffset,
         startupArgumentLike = startupArgumentLike,
+        surroundingToken = surroundingToken,
     )
 
     private fun LSPosedNativeHeapSample.toDomain() = LSPosedHeapSample(
@@ -308,6 +309,11 @@ private fun LSPosedHeapEvidence.describeMatch(): String = buildString {
         append("（没有提取出完整包名或类名）")
     }
     appendLine()
+    if (surroundingToken != null) {
+        append("Contiguous token (diagnostic only): ")
+        append(surroundingToken)
+        appendLine()
+    }
     append("匹配关键词: ")
     append(keyword)
     appendLine()

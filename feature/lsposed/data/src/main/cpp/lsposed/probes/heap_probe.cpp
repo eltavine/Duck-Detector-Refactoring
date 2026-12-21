@@ -148,6 +148,7 @@ namespace duckdetector::lsposed {
                     HeapEvidence found{
                             .keyword = match->keyword,
                             .identifier = match->related_identifier,
+                            .surrounding_token = match->surrounding_token,
                             .region = region.name,
                             .sample = "legacy-window",
                             .region_offset = offset + match->offset,
@@ -220,6 +221,7 @@ namespace duckdetector::lsposed {
                                 first_match = HeapEvidence{
                                     .keyword = match->keyword,
                                     .identifier = match->related_identifier,
+                                    .surrounding_token = match->surrounding_token,
                                     .region = region.name,
                                     .sample = "resident",
                                     .region_offset = offset - overlap.size() + match->offset,

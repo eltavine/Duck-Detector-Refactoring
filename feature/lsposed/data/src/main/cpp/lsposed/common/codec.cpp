@@ -79,7 +79,8 @@ namespace duckdetector::lsposed {
                        << escape_value(heap.phase) << '\t'
                        << escape_value(heap.sample) << '\t'
                        << heap.region_offset << '\t'
-                       << (heap.startup_argument_like ? '1' : '0') << '\n';
+                       << (heap.startup_argument_like ? '1' : '0') << '\t'
+                       << escape_value(heap.surrounding_token) << '\n';
             }
         }
         for (std::size_t index = 0; index < snapshot.traces.size(); ++index) {
@@ -99,7 +100,8 @@ namespace duckdetector::lsposed {
                        << escape_value(heap.phase) << '\t'
                        << escape_value(heap.sample) << '\t'
                        << heap.region_offset << '\t'
-                       << (heap.startup_argument_like ? '1' : '0') << '\n';
+                       << (heap.startup_argument_like ? '1' : '0') << '\t'
+                       << escape_value(heap.surrounding_token) << '\n';
             }
         }
         return output.str();

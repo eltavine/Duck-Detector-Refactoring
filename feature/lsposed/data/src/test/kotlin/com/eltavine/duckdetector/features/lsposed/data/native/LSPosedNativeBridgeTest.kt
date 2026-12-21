@@ -148,7 +148,23 @@ class LSPosedNativeBridgeTest {
         assertEquals("runtime-fallback", typed.phase)
         assertEquals(42L, typed.regionOffset)
         assertFalse(typed.startupArgumentLike)
+        assertEquals(null, typed.surroundingToken)
         assertEquals(null, snapshot.traces.last().heapEvidence)
+    }
+
+    @Test
+    fun `native heap evidence retains bounded diagnostic token`() {
+        val snapshot = bridge.parse(
+            """
+                AVAILABLE=1
+                EARLY_HEAP_CAPTURED=1
+                EARLY_HEAP_MATCH=lsposed		[anon:dalvik-main space]	early-native-activity	resident	18187127	0	io.github.lsposed.disableflagsecure
+                TRACE=HEAP	WARNING	Heap residual	Diagnostic
+                HEAP_MATCH=0	lsposed		[anon:dalvik-main space]	runtime-scan	resident	18187127	0	io.github.lsposed.disableflagsecure
+            """.trimIndent().replace("\\t", "\t"),
+        )
+        assertEquals("io.github.lsposed.disableflagsecure", snapshot.earlyHeap.matches.single().surroundingToken)
+        assertEquals("io.github.lsposed.disableflagsecure", snapshot.traces.single().heapEvidence?.surroundingToken)
     }
 
     @Test

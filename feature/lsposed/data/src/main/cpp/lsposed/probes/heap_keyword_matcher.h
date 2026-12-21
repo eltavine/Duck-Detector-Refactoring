@@ -33,6 +33,7 @@ namespace duckdetector::lsposed {
         std::size_t offset = 0;
         bool startup_argument_like = false;
         std::string related_identifier;
+        std::string surrounding_token;
     };
 
     inline constexpr const char *kKeywords[] = {
@@ -81,7 +82,7 @@ namespace duckdetector::lsposed {
             // This changes diagnostics, not the historical hit predicate.
             if (!match || pos < match->offset ||
                 (pos == match->offset && std::strlen(keyword) > match->keyword.size()))
-                match = HeapMatch{keyword, pos, false, {}};
+                match = HeapMatch{keyword, pos, false, {}, {}};
         }
         if (!match) return std::nullopt;
         // An adjacent argument prefix is only a clue, not proof of Zygote
@@ -110,6 +111,10 @@ namespace duckdetector::lsposed {
         const bool complete_identifier =
                 (start == 0 || !identifier_char(lower_chunk[start - 1])) &&
                 (end == lower_chunk.size() || !identifier_char(lower_chunk[end]));
+        // Bounded diagnostic token, regardless of the framework-identifier allowlist.
+        // Do not export arbitrary adjacent heap bytes or reinterpret this as proof.
+        if (complete_identifier && identifier.size() <= 96)
+            match->surrounding_token = identifier;
         if (complete_identifier && identifier.size() <= 96 &&
             (identifier.starts_with("org.lsposed.") ||
              identifier.starts_with("de.robv.android.xposed.") ||
@@ -157,7 +162,7 @@ namespace duckdetector::lsposed {
                         break;
                     }
                 }
-                matches.push_back(HeapMatch{keyword, pos, startup_like, id});
+                matches.push_back(HeapMatch{keyword, pos, startup_like, id, {}});
                 if (matches.size() >= kMaxIdentifiersPerRegion) return matches;
             }
         }
