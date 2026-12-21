@@ -115,4 +115,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">Scan progress</string>
     <string name="notification_scan_progress_channel_description">Overall Duck Detector scan progress and final dashboard verdict.</string>
     <string name="notification_scanning_title">Scanning %1$d/%2$d</string>
+    <string name="integrity_seal_label">Witness seal</string>
+    <string name="integrity_seal_unavailable">Unavailable</string>
 </resources>

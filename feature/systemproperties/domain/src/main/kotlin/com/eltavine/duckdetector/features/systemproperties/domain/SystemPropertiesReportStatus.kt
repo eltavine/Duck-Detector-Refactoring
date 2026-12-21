@@ -34,6 +34,19 @@ fun SystemPropertiesReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun SystemPropertiesReport.toPackedDomainVerdict(): Int = when (stage) {
+    SystemPropertiesStage.LOADING -> 1
+    SystemPropertiesStage.FAILED -> 2
+    SystemPropertiesStage.READY -> when {
+        hasDangerSignals -> 5
+        hasWarningSignals -> 4
+        propAreaOverlapContexts.isNotEmpty() -> 2
+        hasReducedCoverage() -> 1
+        else -> 3
+    }
+}
+
 fun SystemPropertiesReport.hasReducedCoverage(): Boolean {
     return propAreaOverlapContexts.isNotEmpty() || !propAreaAvailable ||
         propAreaParseFailures > 0 || mappedPropertyValuesAvailable == false ||

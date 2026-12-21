@@ -33,6 +33,18 @@ fun LSPosedReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun LSPosedReport.toPackedDomainVerdict(): Int = when (stage) {
+    LSPosedStage.LOADING -> 1
+    LSPosedStage.FAILED -> 2
+    LSPosedStage.READY -> when {
+        hasDangerSignals -> 5
+        hasWarningSignals -> 4
+        hasReducedCoverage() -> 1
+        else -> 3
+    }
+}
+
 fun LSPosedReport.hasReducedCoverage(): Boolean {
     return startupIo?.coverageLimited == true || legacyServerCoverageLimited || legacyTimingCoverageLimited ||
             !nativeAvailable ||

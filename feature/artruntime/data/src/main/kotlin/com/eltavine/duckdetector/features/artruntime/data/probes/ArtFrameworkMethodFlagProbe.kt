@@ -147,10 +147,17 @@ class ArtFrameworkMethodFlagProbe(
             ),
             MethodTarget(
                 id = "classloader_loadclass",
-                displayName = "ClassLoader.loadClass",
+                displayName = "ClassLoader.loadClass(String)",
                 owner = ClassLoader::class.java,
                 methodName = "loadClass",
                 paramTypes = arrayOf(String::class.java),
+            ),
+            MethodTarget(
+                id = "classloader_loadclass_resolve",
+                displayName = "ClassLoader.loadClass(String, boolean)",
+                owner = ClassLoader::class.java,
+                methodName = "loadClass",
+                paramTypes = arrayOf(String::class.java, Boolean::class.javaPrimitiveType!!),
             ),
         )
     }

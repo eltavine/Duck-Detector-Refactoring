@@ -54,4 +54,13 @@ limitations under the License.
     <string name="dashboard_finding_overview_title">概覽</string>
     <string name="dashboard_finding_overview_headline">已就緒的模組中沒有需要緊急處理的發現</string>
     <string name="dashboard_finding_overview_detail">打開下方偵測器卡片，查看詳細的本機證據和輔助檢查。</string>
+    <string name="dashboard_integrity_banner_title">偵測到不一致的執行時期或判定狀態</string>
+    <string name="dashboard_integrity_outcome_status">卡片狀態與其已封存的掃描聲明不一致。</string>
+    <string name="dashboard_integrity_outcome_report">匯出報告與其已封存的掃描摘要不一致。</string>
+    <string name="dashboard_integrity_outcome_epoch">掃描聲明的紀元或偵測器識別碼不相符。</string>
+    <string name="dashboard_integrity_outcome_witness">判定見證標籤驗證失敗。</string>
+    <string name="dashboard_integrity_outcome_native_floor">報告判定與原生完整性觀測結果不一致。</string>
+    <string name="dashboard_integrity_outcome_audit_review">執行時期方法或呼叫堆疊完整性觀測需要複核。</string>
+    <string name="dashboard_integrity_flagged_detectors">已標記偵測器：%1$s</string>
+    <string name="dashboard_integrity_counts_summary">ART 標記：%1$d · 呼叫堆疊不相符：%2$d · 原生下限：%3$d</string>
 </resources>

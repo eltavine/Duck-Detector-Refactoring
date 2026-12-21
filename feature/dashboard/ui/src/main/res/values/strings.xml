@@ -56,4 +56,13 @@ limitations under the License.
     <string name="dashboard_finding_overview_detail">Open detector cards below to review detailed local evidence and secondary checks.</string>
     <string name="dashboard_detectors_section_title">Detection items</string>
     <string name="dashboard_detectors_count">%1$d items</string>
+    <string name="dashboard_integrity_banner_title">Inconsistent runtime or verdict state observed</string>
+    <string name="dashboard_integrity_outcome_status">A card status disagrees with its sealed scan claim.</string>
+    <string name="dashboard_integrity_outcome_report">An exported report disagrees with its sealed scan digest.</string>
+    <string name="dashboard_integrity_outcome_epoch">A scan claim epoch or detector identity did not match.</string>
+    <string name="dashboard_integrity_outcome_witness">A verdict witness tag failed verification.</string>
+    <string name="dashboard_integrity_outcome_native_floor">A reported verdict disagrees with native integrity observations.</string>
+    <string name="dashboard_integrity_outcome_audit_review">Runtime method or stack integrity observations require review.</string>
+    <string name="dashboard_integrity_flagged_detectors">Flagged detectors: %1$s</string>
+    <string name="dashboard_integrity_counts_summary">ART flagged: %1$d · Stack mismatch: %2$d · Native floor: %3$d</string>
 </resources>

@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 
+#include "common/witness_ledger.h"
+
 #include <jni.h>
 
 #include <cctype>
@@ -226,6 +228,10 @@ namespace {
             }
 
             syscall_close_fd(proc_fd);
+        }
+
+        if (self_abnormal || !suspicious_processes.empty()) {
+            duckdetector::common::witness_record("su", duckdetector::common::kWitnessSeverityDanger);
         }
 
         std::string payload;

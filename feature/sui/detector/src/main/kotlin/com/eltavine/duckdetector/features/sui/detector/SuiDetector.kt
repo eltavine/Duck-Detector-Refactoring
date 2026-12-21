@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.sui.data.repository.SuiRepository
 import com.eltavine.duckdetector.features.sui.domain.SuiReport
+import com.eltavine.duckdetector.features.sui.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.sui.presentation.SuiCardModelMapper
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiCardModel
 import com.eltavine.duckdetector.features.sui.presentation.toDetectorReport
@@ -46,4 +47,6 @@ public object SuiDetector : Detector<SuiReport, SuiCardModel> {
     override fun describe(report: SuiReport): SuiCardModel = SuiCardModelMapper().map(report)
 
     override fun export(model: SuiCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: SuiReport): Int = report.toPackedDomainVerdict()
 }

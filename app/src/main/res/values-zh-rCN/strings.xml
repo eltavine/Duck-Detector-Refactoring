@@ -122,4 +122,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">扫描进度</string>
     <string name="notification_scan_progress_channel_description">Duck Detector 的整体扫描进度及仪表盘最终结论。</string>
     <string name="notification_scanning_title">正在扫描 %1$d/%2$d</string>
+    <string name="integrity_seal_label">完整性印章</string>
+    <string name="integrity_seal_unavailable">不可用</string>
 </resources>

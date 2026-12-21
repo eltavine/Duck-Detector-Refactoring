@@ -28,14 +28,35 @@ internal data class StackAuditResult(
     val unavailable: Int = 0,
     val emptyStacks: Int = 0,
     val truncated: Boolean = false,
+    val unexpectedNativeFrames: Int = 0,
 )
 
 internal object StackIntegrityGuard {
     // Bound the number of class-loader calls, independently of the number of live threads.
     private const val MAX_NAMES = 512
+    private const val MAIN_THREAD_NAME = "main"
+    private const val CLASS_LOADER_NAME = "java.lang.ClassLoader"
+    private const val LOAD_CLASS_METHOD = "loadClass"
+
     private val ignoredPrefixes = listOf(
         "java.", "javax.", "kotlin.", "kotlinx.", "android.", "androidx.", "com.android.",
         "dalvik.", "libcore.", "jdk.", "sun.", "com.sun.",
+        "miui.", "com.miui.", "com.samsung.", "com.sec.", "com.oplus.", "com.coloros.",
+        "com.huawei.", "com.hihonor.", "org.chromium.", "com.google.android.gms.",
+        "com.google.android.webview.",
+    )
+
+    private val knownSystemThreadPrefixes = listOf(
+        "Binder:", "RenderThread", "hwuiTask", "Finalizer", "ReferenceQueue",
+        "HeapTaskDaemon", "Jit thread pool", "DefaultDispatcher-", "OkHttp", "Arch_disk_io",
+    )
+
+    private val nonNativePackages = listOf(
+        "com.eltavine.duckdetector.core.evidence.",
+        "com.eltavine.duckdetector.core.report.",
+        "com.eltavine.duckdetector.core.scan.",
+        "com.eltavine.duckdetector.core.ui.",
+        "com.eltavine.duckdetector.integrity.",
     )
 
     fun inspectCurrentStack(appClassLoader: ClassLoader): StackAuditResult =
@@ -47,16 +68,29 @@ internal object StackIntegrityGuard {
     ): StackAuditResult {
         val allowed = generateSequence(appClassLoader) { it.parent }.toList()
         val names = mutableSetOf<String>()
+        val seenUnexpectedNative = mutableSetOf<Pair<String, String>>()
         var foreign = 0
         var unresolved = 0
         var restricted = 0
         var unavailable = 0
         var resolved = 0
+        var unexpectedNativeFrames = 0
+
+        // Inspect non-system/unknown threads first so injected threads cannot be pushed past MAX_NAMES.
+        val (priorityEntries, systemEntries) = threadStacks.entries.partition { (thread, _) ->
+            isNonSystemThread(thread.name)
+        }
+        val orderedEntries = priorityEntries + systemEntries
 
         var truncated = false
-        stacks@ for (frames in threadStacks.values) {
+        stacks@ for ((_, frames) in orderedEntries) {
             for (frame in frames) {
                 val name = frame.className
+                if (isUnexpectedNativeFrame(frame, name) &&
+                    seenUnexpectedNative.add(name to frame.methodName)
+                ) {
+                    unexpectedNativeFrames++
+                }
                 if (ignoredPrefixes.any(name::startsWith) || "\$Proxy" in name || !names.add(name)) continue
                 if (names.size > MAX_NAMES) {
                     truncated = true
@@ -79,9 +113,23 @@ internal object StackIntegrityGuard {
             }
         }
         return StackAuditResult(
-            resolved, foreign, unresolved, restricted, unavailable,
+            resolved = resolved,
+            foreign = foreign,
+            unresolved = unresolved,
+            restricted = restricted,
+            unavailable = unavailable,
             emptyStacks = threadStacks.values.count { it.isEmpty() },
             truncated = truncated,
+            unexpectedNativeFrames = unexpectedNativeFrames,
         )
+    }
+
+    private fun isNonSystemThread(threadName: String): Boolean =
+        threadName != MAIN_THREAD_NAME && knownSystemThreadPrefixes.none(threadName::startsWith)
+
+    private fun isUnexpectedNativeFrame(frame: StackTraceElement, className: String): Boolean {
+        if (!frame.isNativeMethod) return false
+        if (nonNativePackages.any(className::startsWith)) return true
+        return className == CLASS_LOADER_NAME && frame.methodName == LOAD_CLASS_METHOD
     }
 }

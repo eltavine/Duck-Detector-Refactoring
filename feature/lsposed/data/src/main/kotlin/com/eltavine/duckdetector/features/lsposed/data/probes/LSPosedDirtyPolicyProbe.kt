@@ -215,7 +215,13 @@ class LSPosedDirtyPolicyProbe {
         )
     }
 
-    private data class RuleVerdict(val allowed: Boolean, val trusted: Boolean)
+    private data class RuleVerdict(val allowed: Boolean, val trusted: Boolean) {
+        override fun toString(): String = "allowed=$allowed, trusted=$trusted"
+    }
+
+    private fun ruleVerdictConstructorIntact(): Boolean =
+        !RuleVerdict(allowed = false, trusted = true).allowed &&
+            RuleVerdict(allowed = true, trusted = true).allowed
 
     // An oracle that passed its own controls decides. An answer from one that failed them is kept,
     // but only at lower confidence: its allowed edges may describe a broken query path.
@@ -225,6 +231,7 @@ class LSPosedDirtyPolicyProbe {
         javaTrack: DirtyPolicyTrack,
         javaValue: Boolean?,
     ): RuleVerdict? {
+        if (!ruleVerdictConstructorIntact()) return null
         aggregateVerdict(nativeValue.takeIf { nativeTrack.trusted }, javaValue.takeIf { javaTrack.trusted })
             ?.let { return RuleVerdict(allowed = it, trusted = true) }
         return aggregateReportedVerdict(nativeTrack, nativeValue, javaTrack, javaValue)

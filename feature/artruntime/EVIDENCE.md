@@ -13,13 +13,13 @@ tracing or unmonitored Java hooks.
 
 ### Pure-Java framework method Modifier.NATIVE audit
 
-- Observable signal: `java.lang.reflect.Modifier.isNative(method.modifiers)` returning `true` on AOSP framework lifecycle and class-loading methods that are implemented in Java (`Application.onCreate`, `Instrumentation.callApplicationOnCreate`, `ContextWrapper.attachBaseContext`, `Activity.onCreate`, `ClassLoader.loadClass`).
+- Observable signal: `java.lang.reflect.Modifier.isNative(method.modifiers)` returning `true` on AOSP framework lifecycle and class-loading methods that are implemented in Java (`Application.onCreate`, `Instrumentation.callApplicationOnCreate`, `ContextWrapper.attachBaseContext`, `Activity.onCreate`, `ClassLoader.loadClass(String)`, `ClassLoader.loadClass(String, boolean)`).
 - Producing subsystem: ART `ArtMethod::access_flags_` (`kAccNative = 0x0100`) exposed through `Executable.getModifiers()` and `Class.getDeclaredMethod()`.
 - Mechanism: AOSP declares these lifecycle and class-loading methods in Java bytecode without the `native` keyword. Method-hooking frameworks that redirect execution through `entry_point_from_jni_` (such as YAHFA, SandHook, Pine, and Epic) mutate `ArtMethod::access_flags_` in memory to set `kAccNative`, which `Executable.getAccessFlags()` surfaces to Java reflection as `Modifier.NATIVE`.
 - References: AOSP `art/runtime/art_method.h` (`kAccNative` and `GetAccessFlags`), `frameworks/base/core/java/android/app/Application.java` (`onCreate`), `frameworks/base/core/java/android/app/Instrumentation.java` (`callApplicationOnCreate`), `frameworks/base/core/java/android/content/ContextWrapper.java` (`attachBaseContext`), and `libcore` / `frameworks/base` `ClassLoader.loadClass`.
 - Applicability: Android 10 (API 29) and later across all ART ABIs.
 - Visibility limits: Only the audited public/protected framework methods are checked; hook engines that replace DEX code via `InMemoryDexClassLoader` without setting `kAccNative` on these specific methods are covered by ClassLoader census probes instead.
-- Result states: detected (danger when a pure-Java AOSP method reports `Modifier.NATIVE`), clean when all 5 expected framework methods resolve and remain non-native, partial/unavailable (`SUPPORT`) if any required reflective lookup fails on an OEM-customized signature.
+- Result states: detected (danger when a pure-Java AOSP method reports `Modifier.NATIVE`), clean when all 6 expected framework methods resolve and remain non-native, partial/unavailable (`SUPPORT`) if any required reflective lookup fails on an OEM-customized signature.
 - Interpretation: `Modifier.NATIVE` on a pure-Java AOSP lifecycle method is high-confidence evidence of in-process `ArtMethod` flag mutation.
 
 ### VM debugger and procfs TracerPid / Seccomp state

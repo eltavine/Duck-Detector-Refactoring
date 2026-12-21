@@ -99,6 +99,73 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
+/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
+fun SelinuxReport.toPackedDomainVerdict(): Int {
+    val unexpectedProcessContext = methods.any { it.method == "proc/self/attr" && it.isSecure == false }
+    val contextValidity = contextValidityResult(this)
+    val procAttrCurrent = procAttrCurrentResult(this)
+    val policyloadSeqno = policyloadSeqnoResult(this)
+    val dirtyPolicyHit = firstTrustedPolicyRuleHit(this)
+    val appZygoteCarrierState = contextValiditySupportState(contextValidity)
+    return when (stage) {
+        SelinuxStage.LOADING -> 1
+        SelinuxStage.FAILED -> 2
+        SelinuxStage.READY -> when (mode) {
+            SelinuxMode.ENFORCING -> when {
+                unexpectedProcessContext -> 5
+                auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED -> 5
+                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT -> 5
+                methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } -> 5
+                methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } -> 5
+                methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } -> 5
+                policyloadSeqno?.isSecure == false -> 5
+                methods.any { it.oracle == SelinuxOracle.STATUS_MMAP_ABI && it.isSecure == false } -> 5
+                methods.any { it.oracle == SelinuxOracle.ATTR_CURRENT_TIMING && it.isSecure == false } -> 5
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_ATTR_TIMING &&
+                    it.avcLookup?.timingVerdict == SelinuxAppZygoteTimingVerdict.POSITIVE } -> 5
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } -> 5
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } -> 5
+                ksuContextTimingDetected() -> 5
+                methods.any { it.isRootSocketFinding() } -> 5
+                methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } -> 4
+                procAttrCurrent?.isSecure == false -> 4
+                dirtyPolicyHit != null -> 4
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false } -> 4
+                appZygoteCarrierState == AppZygoteCarrierSupportState.UNTRUSTED -> 4
+                sidtabReading(this)?.verdict == SelinuxSidtabVerdict.DISCREPANCY_OBSERVED -> 4
+                appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED -> 4
+                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.SELF_TEST_FAILED -> 4
+                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.AMBIGUOUS -> 4
+                policyAnalysis?.weakness == SelinuxPolicyWeakness.SEVERE ||
+                    policyAnalysis?.weakness == SelinuxPolicyWeakness.MODERATE ||
+                    auditIntegrity?.state == SelinuxAuditIntegrityState.EXPOSED ||
+                    auditIntegrity?.state == SelinuxAuditIntegrityState.RESIDUE -> 4
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == null } -> 1
+                else -> 3
+            }
+
+            SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> 5
+            SelinuxMode.UNKNOWN -> if (unexpectedProcessContext || ksuContextTimingDetected() ||
+                methods.any { it.isRootSocketFinding() } ||
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } ||
+                methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false }
+            ) {
+                5
+            } else if (methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ||
+                appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED ||
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false }
+            ) {
+                4
+            } else {
+                2
+            }
+        }
+    }
+}
+
 fun SelinuxReport.ksuContextTimingDetected(): Boolean =
     methods.any {
         (it.oracle == SelinuxOracle.KSU_CONTEXT_TIMING || it.oracle == SelinuxOracle.KSU_PROC_ATTR_TIMING) &&

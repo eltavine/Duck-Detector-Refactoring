@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.customrom.data.repository.CustomRomRepository
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomReport
+import com.eltavine.duckdetector.features.customrom.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.customrom.presentation.CustomRomCardModelMapper
 import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomCardModel
 import com.eltavine.duckdetector.features.customrom.presentation.toDetectorReport
@@ -47,4 +48,6 @@ public object CustomRomDetector : Detector<CustomRomReport, CustomRomCardModel> 
     override fun describe(report: CustomRomReport): CustomRomCardModel = CustomRomCardModelMapper().map(report)
 
     override fun export(model: CustomRomCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: CustomRomReport): Int = report.toPackedDomainVerdict()
 }

@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.rootmanagers.data.repository.RootManagersRepository
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersReport
+import com.eltavine.duckdetector.features.rootmanagers.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.rootmanagers.presentation.RootManagersCardModelMapper
 import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersCardModel
 import com.eltavine.duckdetector.features.rootmanagers.presentation.toDetectorReport
@@ -50,4 +51,6 @@ public object RootManagersDetector : Detector<RootManagersReport, RootManagersCa
     override fun describe(report: RootManagersReport): RootManagersCardModel = RootManagersCardModelMapper().map(report)
 
     override fun export(model: RootManagersCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: RootManagersReport): Int = report.toPackedDomainVerdict()
 }

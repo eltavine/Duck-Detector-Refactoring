@@ -6,8 +6,8 @@
 using duckdetector::zygisk::is_suspicious_thread_name;
 
 int main() {
-    // Stage 3 additions: DuckAllPass-work and DuckAllPass (case-insensitive).
-    assert(is_suspicious_thread_name("DuckAllPass-work"));
+    // Truncated 15-char Linux task comm ("DuckAllPass-wor") and full names (case-insensitive).
+    assert(is_suspicious_thread_name("DuckAllPass-wor"));
     assert(is_suspicious_thread_name("DuckAllPass"));
     assert(is_suspicious_thread_name("duckallpass-worker-1"));
     assert(is_suspicious_thread_name("DUCKALLPASS"));

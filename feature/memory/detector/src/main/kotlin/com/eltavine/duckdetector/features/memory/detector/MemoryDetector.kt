@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.memory.data.repository.MemoryRepository
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
+import com.eltavine.duckdetector.features.memory.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.memory.presentation.MemoryCardModelMapper
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryCardModel
 import com.eltavine.duckdetector.features.memory.presentation.toDetectorReport
@@ -50,4 +51,6 @@ public object MemoryDetector : Detector<MemoryReport, MemoryCardModel> {
     override fun describe(report: MemoryReport): MemoryCardModel = MemoryCardModelMapper().map(report)
 
     override fun export(model: MemoryCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: MemoryReport): Int = report.toPackedDomainVerdict()
 }
