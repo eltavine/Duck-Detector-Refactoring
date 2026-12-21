@@ -34,6 +34,7 @@ namespace duckdetector::lsposed {
     struct HeapEvidence {
         std::string keyword;
         std::string identifier;
+        std::string surrounding_token;
         std::string region;
         std::string phase = {};
         std::string sample;

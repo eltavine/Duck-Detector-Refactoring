@@ -347,6 +347,11 @@ private fun LSPosedHeapSample.describeHeapSample(label: String): String = buildS
             append(" (full package/class name not recovered)")
         }
         appendLine()
+        if (match.surroundingToken != null) {
+            append("Contiguous token (diagnostic only): ")
+            append(match.surroundingToken)
+            appendLine()
+        }
         append("Matched keyword: ")
         append(match.keyword)
         appendLine()

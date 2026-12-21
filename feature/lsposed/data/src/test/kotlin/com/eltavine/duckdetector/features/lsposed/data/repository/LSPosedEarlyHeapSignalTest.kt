@@ -85,6 +85,19 @@ class LSPosedEarlyHeapSignalTest {
     }
 
     @Test
+    fun `keyword only includes surrounding token without changing severity`() {
+        val early = LSPosedHeapSample(
+            captured = true, available = true, hitCount = 1, scannedRegions = 4,
+            matches = listOf(match.copy(keyword = "lsposed", identifier = null,
+                surroundingToken = "io.github.lsposed.disableflagsecure")),
+        )
+        val assessment = LSPosedHeapEvidenceEvaluator.evaluate(early, LSPosedHeapSample(), emptyList())
+        val signal = buildEarlyHeapSignal(early, assessment)!!
+        assertEquals(LSPosedSignalSeverity.WARNING, signal.severity)
+        assertTrue(signal.detail.contains("Contiguous token (diagnostic only): io.github.lsposed.disableflagsecure"))
+    }
+
+    @Test
     fun `early missing or clean does not produce a danger signal`() {
         val missing = LSPosedHeapSample()
         val clean = LSPosedHeapSample(captured = true, available = true, scannedRegions = 3)

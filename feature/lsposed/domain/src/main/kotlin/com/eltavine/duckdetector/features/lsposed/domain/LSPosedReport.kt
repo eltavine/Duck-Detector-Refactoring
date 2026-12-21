@@ -91,6 +91,7 @@ data class LSPosedHeapEvidence(
     val sample: String,
     val regionOffset: Long,
     val startupArgumentLike: Boolean,
+    val surroundingToken: String? = null,
 )
 
 data class LSPosedHeapSample(

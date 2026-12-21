@@ -142,6 +142,7 @@ class LSPosedHeapCardModelMapperTest {
             sample = "resident",
             regionOffset = 6731491,
             startupArgumentLike = false,
+            surroundingToken = "io.github.lsposed.disableflagsecure",
         )
         val identified = raw.copy(
             keyword = "org.lsposed",
@@ -164,6 +165,7 @@ class LSPosedHeapCardModelMapperTest {
         val detail = model.scanRows.single { it.label == "Early heap" }.detail!!
         assertTrue(detail.contains("Complete candidate identifier: org.lsposed.example_manager"))
         assertTrue(detail.contains("Keyword only: lsposed (full package/class name not recovered)"))
+        assertTrue(detail.contains("Contiguous token (diagnostic only): io.github.lsposed.disableflagsecure"))
         assertTrue(detail.contains("6731491"))
         assertTrue(detail.contains("834852"))
         assertEquals(DetectionSeverity.WARNING, model.scanRows.single { it.label == "Early heap" }.status.severity)
