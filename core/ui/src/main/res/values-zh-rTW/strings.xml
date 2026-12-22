@@ -1347,4 +1347,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">Java 端檢查未發現異常，但此版本無法取得 native 屬性和執行階段 trace。</string>
     <string name="detector_copy_detail_heap_no_target_trace">此快照中未觀察到目標 trace。GC、USAP、native fork 路徑及其他 Zygote 執行個體都可能隱藏相關痕跡；啟動歷史並不完整。</string>
     <string name="detector_copy_card_rootmanagers_partial">未匹配到 Root 管理器，但%1$s，因此不能據此斷言裝置上不存在 Root 管理器。</string>
+    <string name="heap_export_action">匯出ART堆積記憶體</string>
+    <string name="heap_export_started">正在儲存至下載目錄，檔案可能含有私人資料</string>
+    <string name="heap_export_busy">正在匯出堆積記憶體，請勿重複操作</string>
+    <string name="heap_export_saved">已儲存至Download/%1$s</string>
+    <string name="heap_export_failed">匯出失敗，請檢查儲存空間和存取權限</string>
+    <string name="export_share_failed">檔案已儲存，無法開啟分享面板</string>
 </resources>

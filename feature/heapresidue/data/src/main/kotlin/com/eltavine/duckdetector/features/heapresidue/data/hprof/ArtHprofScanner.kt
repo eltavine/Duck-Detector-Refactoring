@@ -30,7 +30,7 @@ internal data class HprofScan(val signals: List<HeapResidueSignal>, val candidat
  *
  * The dump includes boot-image and zygote-space objects, and parsing memory does not grow with
  * it, so the byte budget is generous; the capture deadline bounds the time spent. The default is
- * shared with the retention tee, which may not drop a dump this parser accepted.
+ * also the limit for user-requested isolated heap exports.
  */
 internal class ArtHprofScanner(
     private val targets: Set<String>,

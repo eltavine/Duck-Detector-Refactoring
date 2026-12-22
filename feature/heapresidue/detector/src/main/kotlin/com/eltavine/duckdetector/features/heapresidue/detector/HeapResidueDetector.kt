@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.heapresidue.detector
 
 import android.content.Context
+import java.io.OutputStream
 import com.eltavine.duckdetector.core.detector.Detector
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.detector.DetectorSpecificApi
@@ -41,6 +42,9 @@ public object HeapResidueDetector : Detector<HeapResidueReport, HeapResidueCardM
     override val id: DetectorId = DetectorId("heap_residue")
 
     override fun createScanner(context: Context): DetectorScanner<HeapResidueReport> = HeapResidueRepository(context)
+
+    public suspend fun exportSnapshot(context: Context, output: OutputStream): Unit =
+        HeapResidueRepository(context).exportSnapshot(output)
 
     override fun loadingReport(): HeapResidueReport = HeapResidueReport.loading()
 

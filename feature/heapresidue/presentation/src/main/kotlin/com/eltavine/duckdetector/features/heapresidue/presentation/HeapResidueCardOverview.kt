@@ -65,7 +65,8 @@ internal fun heapResidueMethodRows(report: HeapResidueReport): List<HeapResidueD
     )
     return listOf(
         HeapResidueDetailRowModel("Isolated ART heap capture", capture, if (parsed) DetectorStatus.info(InfoKind.SUPPORT) else status,
-            "A fresh isolated process streams a bounded HPROF snapshot. Binding, dump, timeout and parser failures remain distinguishable in the scan summary."),
+            "A fresh isolated process streams a bounded HPROF snapshot. Binding, dump, timeout and parser failures remain distinguishable in the scan summary.",
+            canExportHeap = report.outcome != HeapResidueOutcome.UNSUPPORTED),
         HeapResidueDetailRowModel("Startup argument matching", when {
             report.stage != HeapResidueStage.READY -> capture
             report.outcome == HeapResidueOutcome.INCONCLUSIVE -> "Inconclusive"

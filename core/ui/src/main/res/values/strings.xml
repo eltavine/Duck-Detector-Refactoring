@@ -1341,4 +1341,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">Java-side checks were clean, but native property and runtime trace coverage was unavailable on this build.</string>
     <string name="detector_copy_detail_heap_no_target_trace">No target trace was observed in this snapshot. GC, USAP, native fork paths and other zygote instances can hide traces; startup history is incomplete.</string>
     <string name="detector_copy_card_rootmanagers_partial">No root manager matched, but %1$s, so the absence of matches is not proof.</string>
+    <string name="heap_export_action">Export ART heap</string>
+    <string name="heap_export_started">Saving heap to Downloads. It may contain private data.</string>
+    <string name="heap_export_busy">Heap export already in progress</string>
+    <string name="heap_export_saved">Saved to Download/%1$s</string>
+    <string name="heap_export_failed">Cannot save heap. Check storage space and access.</string>
+    <string name="export_share_failed">Saved, but could not open sharing</string>
 </resources>

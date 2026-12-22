@@ -1346,4 +1346,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">Перевірки Java не виявили проблем, але в цій збірці недоступне охоплення native-властивостей і runtime trace.</string>
     <string name="detector_copy_detail_heap_no_target_trace">У цьому знімку не виявлено цільового trace. GC, USAP, шляхи native fork та інші екземпляри Zygote можуть приховувати trace; історія запуску неповна.</string>
     <string name="detector_copy_card_rootmanagers_partial">Збігів Root manager не знайдено, але %1$s, тому відсутність збігів не є доказом відсутності.</string>
+    <string name="heap_export_action">Експортувати купу ART</string>
+    <string name="heap_export_started">Збереження в завантаження. Файл може містити приватні дані.</string>
+    <string name="heap_export_busy">Експорт купи вже триває</string>
+    <string name="heap_export_saved">Збережено в Download/%1$s</string>
+    <string name="heap_export_failed">Не вдалося зберегти. Перевірте вільне місце й дозволи.</string>
+    <string name="export_share_failed">Збережено, але не вдалося відкрити меню поширення</string>
 </resources>

@@ -30,6 +30,19 @@ class HeapResidueCardModelMapperTest {
         assertEquals(DetectionSeverity.INFO, model.status.severity)
         assertEquals("No target trace observed", model.verdict)
         assertTrue(model.summary.contains("history is incomplete"))
+        assertEquals("Isolated ART heap capture", model.methodRows.single { it.canExportHeap }.label)
+        assertEquals("Dump bytes parsed", model.scanRows.single { it.canExportHeap }.label)
+        assertTrue(model.scanRows.none { it.label == "Local debug retention" })
+    }
+    @Test fun debugRetentionIsSeparateFromManualExport() {
+        val mapper = HeapResidueCardModelMapper()
+        val report = HeapResidueReport(HeapResidueStage.READY, HeapResidueOutcome.NOT_OBSERVED,
+            retention = HeapResidueRetention.SAVED)
+        val rows = mapper.map(report).scanRows
+        assertEquals("Saved locally", rows.single { it.label == "Local debug retention" }.value)
+        assertEquals("Dump bytes parsed", rows.single { it.canExportHeap }.label)
+        assertTrue(mapper.map(report.copy(retention = HeapResidueRetention.DISABLED))
+            .scanRows.none { it.label == "Local debug retention" })
     }
     @Test fun findingDoesNotClaimInstallationOrCompromise() {
         val model = HeapResidueCardModelMapper().map(HeapResidueReport(HeapResidueStage.READY,
@@ -44,6 +57,7 @@ class HeapResidueCardModelMapperTest {
         val unsupported = mapper.map(HeapResidueReport(HeapResidueStage.READY, HeapResidueOutcome.UNSUPPORTED))
         assertEquals("Unsupported", unsupported.verdict)
         assertTrue(unsupported.summary.contains("Android 12 to 17"))
+        assertTrue((unsupported.scanRows + unsupported.methodRows).none { it.canExportHeap })
     }
     @Test fun releaseRowSeparatesAuditedFromNewerReleases() {
         fun row(release: HeapResidueRelease) = HeapResidueCardModelMapper()
