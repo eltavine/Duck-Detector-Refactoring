@@ -41,20 +41,19 @@ enum class DashboardOverviewMetric(val label: String) {
 data class DashboardOverviewMetricModel(
     val metric: DashboardOverviewMetric,
     val value: String,
-    val status: DetectorStatus,
     val isHighlighted: Boolean = false,
 ) {
     val label: String get() = metric.label
 }
 
 /** The overall outcome that [DashboardOverviewModel.headline] describes in words. */
-enum class OverviewVerdict {
-    DANGER,
-    WARNING,
-    INFO,
-    READY,
-    PENDING,
-    OK,
+enum class OverviewVerdict(val englishHeadline: String) {
+    DANGER("Danger"),
+    WARNING("Warning"),
+    INFO("Info"),
+    READY("Ready"),
+    PENDING("Pending"),
+    OK("OK"),
 }
 
 data class DashboardOverviewModel(
@@ -135,15 +134,6 @@ fun buildDashboardOverview(
         OverviewVerdict.OK -> DetectorStatus.allClear()
     }
 
-    val headline = when (verdict) {
-        OverviewVerdict.DANGER -> "Danger"
-        OverviewVerdict.WARNING -> "Warning"
-        OverviewVerdict.INFO -> "Info"
-        OverviewVerdict.READY -> "Ready"
-        OverviewVerdict.PENDING -> "Pending"
-        OverviewVerdict.OK -> "OK"
-    }
-
     val summary = when (verdict) {
         OverviewVerdict.DANGER -> "Start with ${focusTitles.joinToString(separator = " and ")}."
         OverviewVerdict.WARNING -> "Review ${focusTitles.joinToString(separator = " and ")} next."
@@ -162,7 +152,7 @@ fun buildDashboardOverview(
         } else {
             "Security overview"
         },
-        headline = headline,
+        headline = verdict.englishHeadline,
         summary = summary,
         status = overviewStatus,
         verdict = verdict,
@@ -174,27 +164,21 @@ fun buildDashboardOverview(
             DashboardOverviewMetricModel(
                 metric = DashboardOverviewMetric.DANGER,
                 value = dangerCount.toString(),
-                status = if (dangerCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
                 isHighlighted = dangerCount > 0,
             ),
             DashboardOverviewMetricModel(
                 metric = DashboardOverviewMetric.WARNING,
                 value = warningCount.toString(),
-                status = if (warningCount > 0) DetectorStatus.warning() else DetectorStatus.allClear(),
                 isHighlighted = warningCount > 0,
             ),
             DashboardOverviewMetricModel(
                 metric = DashboardOverviewMetric.READY,
                 value = readyCount.toString(),
-                status = if (readyCount > 0) DetectorStatus.allClear() else DetectorStatus.info(
-                    InfoKind.SUPPORT
-                ),
                 isHighlighted = readyCount > 0,
             ),
             DashboardOverviewMetricModel(
                 metric = DashboardOverviewMetric.PENDING,
                 value = pendingCount.toString(),
-                status = if (pendingCount > 0) DetectorStatus.info(InfoKind.SUPPORT) else DetectorStatus.allClear(),
                 isHighlighted = pendingCount > 0,
             ),
         ),

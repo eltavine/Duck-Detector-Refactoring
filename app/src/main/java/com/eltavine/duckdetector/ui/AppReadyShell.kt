@@ -273,13 +273,6 @@ internal fun AppReadyShell(
                             deviceProfile = deviceProfile,
                             scaffoldPadding = padding,
                             pageModifier = pageModifier,
-                            sealStrip = {
-                                AppIntegritySealStrip(
-                                    wiring = integrityWiring,
-                                    epochId = initialScan.id,
-                                    integrity = dashboardState.overview.integrity,
-                                )
-                            },
                             onSealExport = { utf8, integrity ->
                                 integrityWiring.sealExport(utf8, initialScan.id, integrity)
                             },

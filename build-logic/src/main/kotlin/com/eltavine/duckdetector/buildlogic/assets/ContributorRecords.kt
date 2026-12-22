@@ -72,7 +72,7 @@ internal fun contributorRecords(
         )
     }
     val fetched = remote.map { contributor ->
-        val assetFileName = sanitizeAssetFileName(contributor.login) + ".jpg"
+        val assetFileName = sanitizeAssetFileName(contributor.login) + ".webp"
         val metadata = recorded[contributor.login]
         ContributorRecord(
             login = contributor.login,
@@ -142,8 +142,8 @@ private val LOCAL_CONTRIBUTORS = listOf(
         login = "SakanyaNotBot",
         name = "无影",
         profileUrl = "https://github.com/SakanyaNotBot",
-        avatarFileName = "sakanyanotbot.jpg",
-        avatarAssetPath = "github_contributors/avatars/sakanyanotbot.jpg",
+        avatarFileName = "sakanyanotbot.webp",
+        avatarAssetPath = "github_contributors/avatars/sakanyanotbot.webp",
         contributions = 1,
         summaryKey = "author_summary_wuying",
         contributionKeys = listOf("security"),
@@ -152,8 +152,8 @@ private val LOCAL_CONTRIBUTORS = listOf(
         login = "sinanb9",
         name = "sinanb9",
         profileUrl = "https://github.com/sinanb9",
-        avatarFileName = "sinanb9.jpg",
-        avatarAssetPath = "github_contributors/avatars/sinanb9.jpg",
+        avatarFileName = "sinanb9.webp",
+        avatarAssetPath = "github_contributors/avatars/sinanb9.webp",
         contributions = 1,
         summaryKey = "author_summary_sinanb9",
         contributionKeys = listOf("security"),

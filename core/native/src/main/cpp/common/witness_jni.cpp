@@ -20,7 +20,6 @@
 #if defined(__ANDROID__) || defined(DUCKDETECTOR_ENABLE_JNI)
 
 #include "common/witness_ledger.h"
-#include "common/witness_seal_render.h"
 
 #include <array>
 #include <cstdint>
@@ -130,32 +129,6 @@ Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeReconcileCl
             : duckdetector::common::kWitnessSeverityUnspecified;
     return static_cast<jint>(duckdetector::common::witness_reconcile_claim(
             key, static_cast<std::int64_t>(epoch_id), verdict));
-}
-
-extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeRenderSealPixels(
-        JNIEnv *env, jclass, jlong epoch_id, jint state_code, jint mismatch_count,
-        jint width, jint height) {
-    const std::int32_t full_state = static_cast<std::int32_t>(state_code);
-    const std::int32_t base_state = full_state & duckdetector::common::kSealStateMask;
-    const std::int32_t theme_bits = full_state & duckdetector::common::kSealThemeDarkBit;
-    std::uint32_t short_tag = 0U;
-    const bool has_tag = duckdetector::common::witness_compute_seal_short_tag(
-            static_cast<std::int64_t>(epoch_id),
-            base_state,
-            static_cast<std::int32_t>(mismatch_count),
-            &short_tag);
-    const std::int32_t effective_state =
-            (has_tag ? base_state : duckdetector::common::kSealStateUnavailable) | theme_bits;
-    const auto pixels = duckdetector::common::render_witness_seal_rgba(
-            short_tag, effective_state,
-            static_cast<std::int32_t>(mismatch_count),
-            static_cast<std::int32_t>(width),
-            static_cast<std::int32_t>(height));
-    if (pixels.empty()) {
-        return nullptr;
-    }
-    return duckdetector::common::make_jbytes(env, pixels);
 }
 
 extern "C" JNIEXPORT jstring JNICALL

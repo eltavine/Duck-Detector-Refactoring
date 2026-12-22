@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Verify native witness crypto vectors, ledger reconciliation, and RGBA seal rendering."""
+"""Verify native witness crypto vectors, ledger reconciliation, and report export."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,7 +23,6 @@ class WitnessLedgerTest(unittest.TestCase):
                 "-I", str(ROOT / "core/native/src/main/cpp"),
                 str(common / "witness_crypto.cpp"),
                 str(common / "witness_ledger.cpp"),
-                str(common / "witness_seal_render.cpp"),
                 str(ROOT / "core/native/src/test/cpp/witness_ledger_test.cpp"),
                 "-o", str(binary),
             ], check=True)

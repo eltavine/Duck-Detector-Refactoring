@@ -58,7 +58,6 @@ internal class NativeVerdictSealPort(
 
     /**
      * Appends the native HMAC-authenticated `[WITNESS VERIFICATION ENVELOPE]` to [reportUtf8].
-     * Uses the theme-agnostic base state code (`0..3`) so `seal_short_tag` matches the UI pill.
      * Returns [reportUtf8] unchanged when the native witness ledger is unavailable.
      */
     fun appendExportEnvelope(
@@ -78,68 +77,37 @@ internal class NativeVerdictSealPort(
         return reportUtf8 + formatted
     }
 
-    /**
-     * Requests native-rasterized RGBA8888 pixels for the dashboard proof-of-life pill.
-     * Encodes [isDarkTheme] in bit `0x100` of `stateCode`; native tag derivation masks `0xFF`,
-     * keeping the rendered 8-hex tag identical to [appendExportEnvelope].
-     */
-    fun renderSealPixels(
-        epochId: Long,
-        integrity: ConsistencyReport,
-        isDarkTheme: Boolean = false,
-        width: Int,
-        height: Int,
-    ): ByteArray? {
-        val params = sealParamsFor(integrity, isDarkTheme = isDarkTheme)
-        return NativeWitnessBridge.renderSealPixels(
-            epochId = epochId,
-            stateCode = params.stateCode,
-            mismatchCount = params.mismatchCount,
-            width = width,
-            height = height,
-            library = library,
-        )
-    }
-
-    internal data class SealRenderParams(
+    internal data class ExportSealParams(
         val stateCode: Int,
         val mismatchCount: Int,
     )
 
     internal companion object {
-        // Matches duckdetector::common::kSealState* / kSealThemeDarkBit in witness_seal_render.h.
         const val SEAL_STATE_OK: Int = 0
         const val SEAL_STATE_WARNING: Int = 1
         const val SEAL_STATE_MISMATCH: Int = 2
         const val SEAL_STATE_UNAVAILABLE: Int = 3
-        const val SEAL_THEME_DARK_BIT: Int = 0x100
 
         fun sealParamsFor(
             integrity: ConsistencyReport,
-            isDarkTheme: Boolean = false,
-        ): SealRenderParams {
-            val base = when {
-                integrity.outcome.isMismatch() -> SealRenderParams(
+        ): ExportSealParams {
+            return when {
+                integrity.outcome.isMismatch() -> ExportSealParams(
                     stateCode = SEAL_STATE_MISMATCH,
                     mismatchCount = integrity.flaggedDetectorKeys.size,
                 )
-                integrity.outcome == IntegrityCheckOutcome.AUDIT_REVIEW -> SealRenderParams(
+                integrity.outcome == IntegrityCheckOutcome.AUDIT_REVIEW -> ExportSealParams(
                     stateCode = SEAL_STATE_WARNING,
                     mismatchCount = 0,
                 )
-                integrity.outcome == IntegrityCheckOutcome.VERIFIED -> SealRenderParams(
+                integrity.outcome == IntegrityCheckOutcome.VERIFIED -> ExportSealParams(
                     stateCode = SEAL_STATE_OK,
                     mismatchCount = 0,
                 )
-                else -> SealRenderParams(
+                else -> ExportSealParams(
                     stateCode = SEAL_STATE_UNAVAILABLE,
                     mismatchCount = 0,
                 )
-            }
-            return if (isDarkTheme) {
-                base.copy(stateCode = base.stateCode or SEAL_THEME_DARK_BIT)
-            } else {
-                base
             }
         }
     }

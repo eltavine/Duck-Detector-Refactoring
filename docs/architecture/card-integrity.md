@@ -34,10 +34,9 @@ DuckDetector pairs each detector scan with local runtime and state-consistency d
 - **Standard and TEE parity**: Both `CardDetectorViewModel` and `TeeViewModel` seal claims on completion, invoke `CardAudit`, publish typed `CardAuditOutcome` flags into `DetectorSummary`, and verify raw detector exports before appending audit or integrity-mismatch blocks.
 - **Decoupled UI and notifications**: `ConsistencyReport` carries no `DetectorStatus` reference. `DashboardOverviewCard` and `ScanProgressNotificationFormatter` derive tones, icons, headlines, and integrity review notes from `OverviewVerdict` and `ConsistencyReport` rather than `overview.status`. `DashboardReportRenderer` adds an `[INTEGRITY VERIFICATION]` block whenever `ConsistencyReport.hasTamperEvidence` is true or overview/detector reports exhibit split-brain (`OverviewVerdict.OK` alongside `DANGER`/`WARNING` detector reports), while leaving clean golden exports byte-identical.
 
-### 5. Native-rasterized seal strip and export envelope
+### 5. Report export envelope
 
-- `NativeIntegritySealStrip` renders a compact, theme-matched rounded pill badge directly from `witness_seal_render.cpp` (anti-aliased status dot and centered 8-hex short tag; widened for `MISMATCH <8-HEX>`), keyed by numeric `stateCode` (`0` = OK, `1` = WARN/audit review, `2` = MISMATCH, `3` = UNAVAILABLE, plus `0x100` dark-theme bit masked out during tag derivation) and `mismatchCount`, bypassing `DetectorStatus` completely.
-- `NativeVerdictSealPort.appendExportEnvelope` passes the theme-agnostic `(epochId, stateCode, mismatchCount)` tuple to `NativeWitnessBridge.sealExportEnvelope(...)`, appending `[WITNESS VERIFICATION ENVELOPE]` containing `session_id`, `epoch_id`, matching `seal_short_tag`, `report_sha256`, native witness records, and domain-separated `hmac_sha256` (`DUCK_EXPORT_V1`). When the native library is unavailable, the exported report bytes pass through unchanged.
+- `NativeVerdictSealPort.appendExportEnvelope` passes the `(epochId, stateCode, mismatchCount)` tuple to `NativeWitnessBridge.sealExportEnvelope(...)`, appending `[WITNESS VERIFICATION ENVELOPE]` containing `session_id`, `epoch_id`, `seal_short_tag`, `report_sha256`, native witness records, and domain-separated `hmac_sha256` (`DUCK_EXPORT_V1`). When the native library is unavailable, the exported report bytes pass through unchanged.
 
 ## Interpretation and source constraints
 
@@ -59,10 +58,10 @@ These mechanisms raise the cost of Java/ART verdict tampering and detect inconsi
 
 | Tier | Adversary capability | Expected observability and limits |
 | --- | --- | --- |
-| **Tier A** | Java/ART method hooking on status, headline, or card getters (e.g., Xposed/LSPosed hooking `DetectorStatus.<init>` or card models) | High-signal local evidence via name-free `ArtMethod` inspection, `VerdictClaim` status/digest verification, native witness floor reconciliation, non-`DetectorStatus` overview/notification rendering, and native seal pixels. |
-| **Tier B** | Post-scan UI state modification or plain-text report editing outside native code | Observable via `VerdictConsistencyVerifier`, overview/report split-brain detection, and `[WITNESS VERIFICATION ENVELOPE]` SHA-256 / HMAC mismatch against the on-screen `SEAL` short tag. |
+| **Tier A** | Java/ART method hooking on status, headline, or card getters (e.g., Xposed/LSPosed hooking `DetectorStatus.<init>` or card models) | High-signal local evidence via name-free `ArtMethod` inspection, `VerdictClaim` status/digest verification, native witness floor reconciliation, and non-`DetectorStatus` overview/notification rendering. |
+| **Tier B** | Post-scan UI state modification or plain-text report editing outside native code | `VerdictConsistencyVerifier` checks for disagreements between the overview and detector reports. The export envelope records a report digest and an HMAC. The short tag alone cannot authenticate the report. |
 | **Tier C** | Native PLT/inline hooking of JNI bridges or `libduckdetector.so` `.text` | Partially observable via Track A JNI pointer checks, `rwx` / suspicious mapping checks, and `memory` self-text verification (`RECONCILE_SELF_TEXT_TAMPERED`), subject to race windows and hooks that simultaneously alter the audit path. |
-| **Tier D** | Full native/process memory compromise with read/write access to `K_session` and witness state | **Out of scope** for in-process self-verification. An attacker with arbitrary native read/write in the app process can extract the ephemeral HMAC key, suppress witness ledger writes, or forge both seal pixels and export envelopes. |
+| **Tier D** | Full native/process memory compromise with read/write access to `K_session` and witness state | **Out of scope** for in-process self-verification. An attacker with arbitrary native read/write in the app process can extract the ephemeral HMAC key, suppress witness ledger writes, or forge export envelopes. |
 | **Tier E** | Kernel, hypervisor, TEE, or custom ROM compromise | **Out of scope** for local userspace checks. A modified kernel can spoof raw syscalls (`/proc/self/maps`, `getrandom`, `process_vm_readv`), hide mappings, and falsify hardware interfaces. Only external/remote attestation can provide evidence independent of the local kernel. |
 
 ## Verification

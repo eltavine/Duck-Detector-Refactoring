@@ -218,16 +218,6 @@ namespace duckdetector::common {
                static_cast<std::uint32_t>(mac[3]);
     }
 
-    bool WitnessLedger::compute_seal_short_tag(std::int64_t epoch_id, std::int32_t state_code,
-                                               std::int32_t mismatch_count,
-                                               std::uint32_t *out_short_tag) {
-        if (out_short_tag == nullptr) return false;
-        std::lock_guard lock(mutex_);
-        if (!ensure_initialized_locked()) return false;
-        *out_short_tag = compute_seal_short_tag_locked(epoch_id, state_code, mismatch_count);
-        return true;
-    }
-
     std::string WitnessLedger::seal_export_envelope(
             std::span<const std::uint8_t> report_utf8, std::int64_t epoch_id,
             std::int32_t state_code, std::int32_t mismatch_count) {
@@ -310,11 +300,6 @@ namespace duckdetector::common {
     std::uint32_t witness_reconcile_claim(std::string_view detector_key, std::int64_t epoch_id,
                                           std::uint8_t claimed_packed_verdict) {
         return global_witness_ledger().reconcile_claim(detector_key, epoch_id, claimed_packed_verdict);
-    }
-
-    bool witness_compute_seal_short_tag(std::int64_t epoch_id, std::int32_t state_code,
-                                        std::int32_t mismatch_count, std::uint32_t *out_short_tag) {
-        return global_witness_ledger().compute_seal_short_tag(epoch_id, state_code, mismatch_count, out_short_tag);
     }
 
     std::string witness_seal_export_envelope(std::span<const std::uint8_t> report_utf8, std::int64_t epoch_id,
