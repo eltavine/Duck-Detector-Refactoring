@@ -174,14 +174,13 @@ internal fun buildAuditNotes(analysis: SelinuxAuditIntegrityAnalysis?): List<Sel
 }
 
 private fun SelinuxAuditNoteKind.status(): DetectorStatus = when (this) {
+    SelinuxAuditNoteKind.PROBES_EXPOSED_TAMPERING -> DetectorStatus.danger()
+
     SelinuxAuditNoteKind.SIDE_CHANNEL_LEAK,
     SelinuxAuditNoteKind.SU_ACTOR_REFERENCED,
     SelinuxAuditNoteKind.RESIDUE_FOUND -> DetectorStatus.warning()
 
     SelinuxAuditNoteKind.DIRECT_PROBE_NOT_LEAKED -> DetectorStatus.allClear()
-
-    // Keeps the status a keyword match gave this note; see "SELinux note statuses" in the follow-ups.
-    SelinuxAuditNoteKind.PROBES_EXPOSED_TAMPERING -> DetectorStatus.info(InfoKind.SUPPORT)
 
     SelinuxAuditNoteKind.EVENT_BUFFER_CLEAN,
     SelinuxAuditNoteKind.EVENTS_NOT_GUARANTEED,
