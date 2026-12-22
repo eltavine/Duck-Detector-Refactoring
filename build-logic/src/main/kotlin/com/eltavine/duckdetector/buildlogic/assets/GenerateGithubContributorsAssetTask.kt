@@ -114,8 +114,21 @@ abstract class GenerateGithubContributorsAssetTask : DefaultTask() {
             )
         }
         writeContributorsAsset(contributorRecords(remote, recorded), contributorsFile, avatarDirectory) { avatarUrl ->
-            http.bytes(avatarUrl, githubRequestHeaders(avatarUrl, token))
+            encodeAvatar(http.bytes(avatarUrl, githubRequestHeaders(avatarUrl, token)))
         }
+    }
+
+    // GitHub serves multiple formats. Encode before writing so a failed conversion
+    // leaves the checked-in WebP intact. Offline builds skip this step entirely.
+    private fun encodeAvatar(bytes: ByteArray): ByteArray {
+        val source = temporaryDir.resolve("avatar")
+        source.writeBytes(bytes)
+        val process = ProcessBuilder(
+            "convert", "avatar[0]", "-thumbnail", "320x320>", "-strip", "-quality", "85", "webp:-",
+        ).directory(temporaryDir).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        val webp = process.inputStream.use { it.readBytes() }
+        check(process.waitFor() == 0 && webp.isNotEmpty()) { "Failed to encode contributor avatar as WebP" }
+        return webp
     }
 }
 

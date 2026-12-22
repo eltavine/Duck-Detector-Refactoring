@@ -38,6 +38,13 @@ android {
     )
 }
 
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+        variant.packaging.dex.useLegacyPackaging.set(true)
+    }
+}
+
 registerInstallerCanaryAssets(
     rootProject.file("feature/rootmanagers/data/src/canary/AndroidManifest.xml"),
     "rootmanagers/installer-canary.apk",
