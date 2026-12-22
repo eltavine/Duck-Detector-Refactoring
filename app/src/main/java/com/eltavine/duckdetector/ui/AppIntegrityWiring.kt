@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
 import com.eltavine.duckdetector.integrity.CardIntegrityAudit
-import com.eltavine.duckdetector.integrity.NativeIntegritySealStrip
 import com.eltavine.duckdetector.integrity.NativeVerdictSealPort
 
 /** Bundles app-owned integrity audit and native witness seal wiring for the dashboard shell. */
@@ -45,16 +44,3 @@ internal fun rememberAppIntegrityWiring(initialScan: ScanEpoch): AppIntegrityWir
             sealPort = NativeVerdictSealPort(),
         ).also { it.sealPort.beginEpoch(initialScan.id) }
     }
-
-@Composable
-internal fun AppIntegritySealStrip(
-    wiring: AppIntegrityWiring,
-    epochId: Long,
-    integrity: ConsistencyReport,
-) {
-    NativeIntegritySealStrip(
-        sealPort = wiring.sealPort,
-        epochId = epochId,
-        integrity = integrity,
-    )
-}

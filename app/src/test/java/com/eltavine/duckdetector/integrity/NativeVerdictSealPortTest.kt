@@ -43,24 +43,19 @@ class NativeVerdictSealPortTest {
         assertNull(port.sign(byteArrayOf(1, 2)))
         assertNull(port.verify(byteArrayOf(1, 2), ByteArray(32)))
         assertEquals(VerdictSealPort.NATIVE_UNAVAILABLE, port.reconcileNative("k", 7L, PackedVerdict.ALL_CLEAR))
-        assertNull(port.renderSealPixels(7L, ConsistencyReport.notEvaluated(), isDarkTheme = true, width = 160, height = 30))
         val report = "sample\n".toByteArray(Charsets.UTF_8)
         assertArrayEquals(report, port.appendExportEnvelope(report, 7L, ConsistencyReport.notEvaluated()))
     }
 
     @Test
-    fun `seal state and dark-theme bit map cleanly to native constants`() {
+    fun `export state codes and mismatch counts match the native envelope`() {
         val verified = ConsistencyReport(IntegrityCheckOutcome.VERIFIED, emptyList(), 0, 0, 0, 0, 3)
         val review = ConsistencyReport(IntegrityCheckOutcome.AUDIT_REVIEW, listOf("d1"), 1, 0, 0, 0, 2)
         val mismatch = ConsistencyReport(IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR, listOf("d1", "d2"), 0, 0, 2, 0, 1)
 
-        assertEquals(NativeVerdictSealPort.SealRenderParams(0, 0), NativeVerdictSealPort.sealParamsFor(verified))
-        assertEquals(NativeVerdictSealPort.SealRenderParams(1, 0), NativeVerdictSealPort.sealParamsFor(review))
-        assertEquals(NativeVerdictSealPort.SealRenderParams(2, 2), NativeVerdictSealPort.sealParamsFor(mismatch))
-        assertEquals(NativeVerdictSealPort.SealRenderParams(3, 0), NativeVerdictSealPort.sealParamsFor(ConsistencyReport.notEvaluated()))
-        assertEquals(
-            NativeVerdictSealPort.SealRenderParams(2 or NativeVerdictSealPort.SEAL_THEME_DARK_BIT, 2),
-            NativeVerdictSealPort.sealParamsFor(mismatch, isDarkTheme = true),
-        )
+        assertEquals(NativeVerdictSealPort.ExportSealParams(0, 0), NativeVerdictSealPort.sealParamsFor(verified))
+        assertEquals(NativeVerdictSealPort.ExportSealParams(1, 0), NativeVerdictSealPort.sealParamsFor(review))
+        assertEquals(NativeVerdictSealPort.ExportSealParams(2, 2), NativeVerdictSealPort.sealParamsFor(mismatch))
+        assertEquals(NativeVerdictSealPort.ExportSealParams(3, 0), NativeVerdictSealPort.sealParamsFor(ConsistencyReport.notEvaluated()))
     }
 }

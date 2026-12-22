@@ -26,7 +26,6 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.Dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScanProgressNotificationFormatterTest {
@@ -66,7 +65,7 @@ class ScanProgressNotificationFormatterTest {
         assertEquals("OK", model.title)
         assertEquals("Use the detector cards below.", model.text)
         assertEquals("Scan time 4.2s", model.subText)
-        assertEquals("OK", model.shortCriticalText)
+        assertNull(model.shortCriticalText)
         assertEquals(100, model.progressPercent)
     }
 
@@ -85,7 +84,8 @@ class ScanProgressNotificationFormatterTest {
             scanningTitle = { ready, total -> "Scanning $ready/$total" },
         )
         assertNull(warning.subText)
-        assertEquals("Warning", warning.shortCriticalText)
+        assertEquals("Warning", warning.title)
+        assertNull(warning.shortCriticalText)
     }
 
     @Test
@@ -100,8 +100,8 @@ class ScanProgressNotificationFormatterTest {
             scanningTitle = { ready, total -> "Scanning $ready/$total" },
         )
         assertEquals("OK \u00b7 Integrity review", finished.title)
-        assertTrue(finished.text.contains("Integrity review: inconsistent state observed."))
-        assertEquals("Review", finished.shortCriticalText)
+        assertEquals("Inspect details. Integrity review: inconsistent state observed.", finished.text)
+        assertNull(finished.shortCriticalText)
 
         val review = ConsistencyReport(IntegrityCheckOutcome.AUDIT_REVIEW, listOf("d1"), 1, 0, 0, 0, 14)
         val scanning = formatter.format(
@@ -112,8 +112,10 @@ class ScanProgressNotificationFormatterTest {
             ),
             scanningTitle = { ready, total -> "Scanning $ready/$total" },
         )
-        assertTrue(scanning.text.startsWith("Pending \u00b7 Collecting evidence."))
-        assertTrue(scanning.text.contains("runtime audit observations require review."))
+        assertEquals(
+            "Pending \u00b7 Collecting evidence. Integrity review: runtime audit observations require review.",
+            scanning.text,
+        )
         assertEquals("5/15", scanning.shortCriticalText)
     }
 
@@ -131,7 +133,7 @@ class ScanProgressNotificationFormatterTest {
         status = DetectorStatus.allClear(),
         verdict = verdict,
         titleDescribesCompletedScan = completedScan,
-        metrics = listOf(DashboardOverviewMetricModel(DashboardOverviewMetric.READY, "15", DetectorStatus.allClear())),
+        metrics = listOf(DashboardOverviewMetricModel(DashboardOverviewMetric.READY, "15", isHighlighted = true)),
         integrity = integrity,
     )
 }

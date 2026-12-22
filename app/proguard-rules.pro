@@ -49,6 +49,5 @@
     private static native byte[] nativeSignClaim(byte[]);
     private static native int nativeVerifyClaim(byte[], byte[]);
     private static native int nativeReconcileClaim(java.lang.String, long, int);
-    private static native byte[] nativeRenderSealPixels(long, int, int, int, int);
     private static native java.lang.String nativeSealExportEnvelope(byte[], long, int, int);
 }

@@ -43,11 +43,6 @@ JNIEXPORT jint JNICALL
 Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeReconcileClaim(
         JNIEnv *env, jclass clazz, jstring detector_key, jlong epoch_id, jint claimed_packed_verdict);
 
-JNIEXPORT jbyteArray JNICALL
-Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeRenderSealPixels(
-        JNIEnv *env, jclass clazz, jlong epoch_id, jint state_code, jint mismatch_count,
-        jint width, jint height);
-
 JNIEXPORT jstring JNICALL
 Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeSealExportEnvelope(
         JNIEnv *env, jclass clazz, jbyteArray report_utf8, jlong epoch_id,

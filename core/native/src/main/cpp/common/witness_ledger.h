@@ -100,13 +100,6 @@ namespace duckdetector::common {
                 std::uint8_t claimed_packed_verdict
         );
 
-        bool compute_seal_short_tag(
-                std::int64_t epoch_id,
-                std::int32_t state_code,
-                std::int32_t mismatch_count,
-                std::uint32_t *out_short_tag
-        );
-
         std::string seal_export_envelope(
                 std::span<const std::uint8_t> report_utf8,
                 std::int64_t epoch_id,
@@ -182,13 +175,6 @@ namespace duckdetector::common {
             std::string_view detector_key,
             std::int64_t epoch_id,
             std::uint8_t claimed_packed_verdict
-    );
-
-    bool witness_compute_seal_short_tag(
-            std::int64_t epoch_id,
-            std::int32_t state_code,
-            std::int32_t mismatch_count,
-            std::uint32_t *out_short_tag
     );
 
     std::string witness_seal_export_envelope(

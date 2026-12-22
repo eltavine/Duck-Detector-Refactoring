@@ -19,7 +19,7 @@ package com.eltavine.duckdetector.core.native
 
 /**
  * Pure-JVM JNI bridge to the process-local native witness ledger, ephemeral HMAC-SHA256
- * claim binding, severity-floor reconciliation, and native seal renderer.
+ * claim binding, severity-floor reconciliation, and report export authentication.
  */
 public object NativeWitnessBridge {
     public const val VERIFY_UNAVAILABLE: Int = -1
@@ -98,23 +98,6 @@ public object NativeWitnessBridge {
     }
 
     @JvmStatic
-    public fun renderSealPixels(
-        epochId: Long,
-        stateCode: Int,
-        mismatchCount: Int,
-        width: Int,
-        height: Int,
-        library: NativeLibraryHandle = DuckDetectorNativeLibrary,
-    ): ByteArray? {
-        if (!library.isLoaded) return null
-        return try {
-            nativeRenderSealPixels(epochId, stateCode, mismatchCount, width, height)
-        } catch (_: LinkageError) {
-            null
-        }
-    }
-
-    @JvmStatic
     public fun sealExportEnvelope(
         reportUtf8: ByteArray,
         epochId: Long,
@@ -148,15 +131,6 @@ public object NativeWitnessBridge {
         epochId: Long,
         claimedPackedVerdict: Int,
     ): Int
-
-    @JvmStatic
-    private external fun nativeRenderSealPixels(
-        epochId: Long,
-        stateCode: Int,
-        mismatchCount: Int,
-        width: Int,
-        height: Int,
-    ): ByteArray?
 
     @JvmStatic
     private external fun nativeSealExportEnvelope(

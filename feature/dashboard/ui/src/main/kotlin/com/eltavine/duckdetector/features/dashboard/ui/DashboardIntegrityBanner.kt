@@ -43,10 +43,7 @@ import com.eltavine.duckdetector.core.ui.components.WrapSafeText
  * lookup so hooking `DetectorStatus.<init>` cannot hide or recolor integrity evidence.
  */
 @Composable
-internal fun DashboardIntegrityBanner(
-    report: ConsistencyReport,
-    modifier: Modifier = Modifier,
-) {
+internal fun DashboardIntegrityBanner(report: ConsistencyReport) {
     val detailRes = when (report.outcome) {
         IntegrityCheckOutcome.MISMATCH_STATUS -> R.string.dashboard_integrity_outcome_status
         IntegrityCheckOutcome.MISMATCH_REPORT -> R.string.dashboard_integrity_outcome_report
@@ -62,7 +59,7 @@ internal fun DashboardIntegrityBanner(
     val contentColor = MaterialTheme.colorScheme.onErrorContainer
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = containerColor,
         contentColor = contentColor,

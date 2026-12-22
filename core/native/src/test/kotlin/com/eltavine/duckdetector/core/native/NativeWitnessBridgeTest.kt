@@ -41,7 +41,6 @@ class NativeWitnessBridgeTest {
             NativeWitnessBridge.RECONCILE_UNAVAILABLE,
             NativeWitnessBridge.reconcileClaim("opaque_key", 1L, 3, library = unloaded),
         )
-        assertNull(NativeWitnessBridge.renderSealPixels(1L, 0, 0, 256, 36, library = unloaded))
         assertNull(NativeWitnessBridge.sealExportEnvelope(byteArrayOf(1), 1L, 0, 0, library = unloaded))
     }
 
