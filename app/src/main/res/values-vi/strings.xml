@@ -122,4 +122,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">Tiến trình quét</string>
     <string name="notification_scan_progress_channel_description">Tiến độ quét tổng thể của Duck Detector và kết luận cuối cùng trên bảng điều khiển.</string>
     <string name="notification_scanning_title">Đang quét %1$d/%2$d</string>
+    <string name="integrity_seal_label">Dấu niêm phong toàn vẹn</string>
+    <string name="integrity_seal_unavailable">Không khả dụng</string>
 </resources>

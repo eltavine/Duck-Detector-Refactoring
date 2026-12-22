@@ -122,4 +122,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">تقدّم الفحص</string>
     <string name="notification_scan_progress_channel_description">تقدّم فحص Duck Detector الإجمالي والنتيجة النهائية في لوحة المعلومات.</string>
     <string name="notification_scanning_title">جارٍ الفحص %1$d/%2$d</string>
+    <string name="integrity_seal_label">ختم الشهادة</string>
+    <string name="integrity_seal_unavailable">غير متوفر</string>
 </resources>

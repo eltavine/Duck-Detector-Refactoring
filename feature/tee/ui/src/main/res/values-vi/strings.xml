@@ -66,4 +66,5 @@ limitations under the License.
     <string name="tee_certificate_field_signature_algorithm">Thuật toán chữ ký</string>
     <string name="tee_certificate_field_active_window">Khoảng hiệu lực</string>
     <string name="tee_certificate_active_window_value">Từ %1$s đến %2$s</string>
+    <string name="tee_footer_action_count">%1$s (%2$s)</string>
 </resources>

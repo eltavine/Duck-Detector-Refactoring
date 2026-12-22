@@ -122,4 +122,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">ความคืบหน้าการสแกน</string>
     <string name="notification_scan_progress_channel_description">ความคืบหน้าการสแกนทั้งหมดของ Duck Detector และผลการประเมินสุดท้ายบนแดชบอร์ด</string>
     <string name="notification_scanning_title">กำลังสแกน %1$d/%2$d</string>
+    <string name="integrity_seal_label">ตราประทับความสมบูรณ์</string>
+    <string name="integrity_seal_unavailable">ไม่พร้อมใช้งาน</string>
 </resources>
