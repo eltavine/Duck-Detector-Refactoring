@@ -59,6 +59,13 @@ namespace duckdetector::common {
                    (info.is_memfd || info.is_unnamed_exec);
         }
 
+        std::uint32_t precompiled_flag_mask(const int api_level) {
+            if (api_level >= 31) return kAccPreCompiledApi31Plus;
+            if (api_level == 30) return kAccPreCompiledApi30;
+            if (api_level > 0) return 0U;
+            return kAccPreCompiledApi30 | kAccPreCompiledApi31Plus;
+        }
+
         std::uint32_t target_anomaly_flags(const CodeAddressInfo &info) {
             std::uint32_t flags = kIntegrityFlagNone;
             if (info.is_writable_exec) flags |= kIntegrityFlagWritableExecMapping;
@@ -292,7 +299,7 @@ namespace duckdetector::common {
     MethodCheckResult verify_managed_method(
             const ArtMethodLayout &layout, const std::uint8_t *art_method_bytes,
             std::uint32_t expected_declaring_class, bool check_declaring_class,
-            const AddressClassifier &classifier) {
+            const AddressClassifier &classifier, const int api_level) {
         MethodCheckResult result;
         if (!layout.is_supported() || !art_method_bytes || !classifier) {
             result.partial = true;
@@ -300,11 +307,15 @@ namespace duckdetector::common {
         }
         const auto flags = read_unaligned<std::uint32_t>(art_method_bytes, layout.access_flags_offset);
         if ((flags & kAccNative) != 0U) result.observations |= kIntegrityFlagUnexpectedNative;
-        // ART reuses bits 19..27 as the intrinsic ordinal when kAccIntrinsic is set.
-        // Do not mask out 0x00200000 (kAccNterpInvokeFastPathFlag on Android 14+) or
-        // 0x00800000, which ART sets on ordinary managed methods alongside or without hooks.
+        // Matches AOSP art/runtime/art_method.h ArtMethod::IsCompilable(): intrinsics
+        // overload upper bits, and JIT-Zygote SetPreCompiled() sets (kAccPreCompiled |
+        // kAccCompileDontBother). kAccPreCompiled was 0x00200000 on API 30 (Android 11)
+        // and moved to 0x00800000 on API 31+ (Android 12+), where 0x00200000 became
+        // kAccNterpInvokeFastPathFlag on ordinary managed methods.
+        const std::uint32_t precompiled_mask = precompiled_flag_mask(api_level);
         const bool compile_dont_bother =
-                (flags & (kAccCompileDontBother | kAccIntrinsic)) == kAccCompileDontBother;
+                (flags & (kAccCompileDontBother | kAccIntrinsic | precompiled_mask)) ==
+                kAccCompileDontBother;
         if (compile_dont_bother) {
             result.weak_signal_score += 1;
         }

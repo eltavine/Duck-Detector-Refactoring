@@ -22,6 +22,9 @@
 #include "common/pipe_memory_reader.h"
 
 #include <algorithm>
+#if defined(__ANDROID__)
+#include <android/api-level.h>
+#endif
 #include <array>
 #include <cerrno>
 #include <cstring>
@@ -122,6 +125,7 @@ namespace duckdetector::common {
             MethodReader &reader;
             const ArtMethodLayout &layout;
             const AddressClassifier &classify;
+            int api_level;
             jmethodID get_declared_constructors;
             jmethodID get_declared_methods;
             std::unordered_set<std::uintptr_t> known_native_addrs{};
@@ -150,7 +154,7 @@ namespace duckdetector::common {
             void check_managed(std::uintptr_t addr, std::uint32_t dc = 0U, bool check_dc = false) {
                 Snapshot s{};
                 if (!reader.read(addr, layout.stride, s)) { flags |= kIntegrityFlagPartial; return; }
-                merge(verify_managed_method(layout, s.data(), dc, check_dc, classify));
+                merge(verify_managed_method(layout, s.data(), dc, check_dc, classify, api_level));
             }
 
             void check_static_native_spec(jclass cls, const char *name, const char *sig,
@@ -182,7 +186,7 @@ namespace duckdetector::common {
                         expected_dc = read_u32(s, layout.declaring_class_offset);
                         has_dc = true;
                     }
-                    merge(verify_managed_method(layout, s.data(), expected_dc, check_dc, classify));
+                    merge(verify_managed_method(layout, s.data(), expected_dc, check_dc, classify, api_level));
                 }
                 env->DeleteLocalRef(array);
                 return count;
@@ -274,7 +278,12 @@ namespace duckdetector::common {
         auto methods_id = env->GetMethodID(cls_class, "getDeclaredMethods", "()[Ljava/lang/reflect/Method;");
         if (failed(env)) methods_id = nullptr;
 
-        Audit audit{reader, layout, classify, ctors_id, methods_id, {}, 0, 0};
+#if defined(__ANDROID__)
+        const int api_level = android_get_device_api_level();
+#else
+        const int api_level = 0;
+#endif
+        Audit audit{reader, layout, classify, api_level, ctors_id, methods_id, {}, 0, 0};
         audit.flags |= calibration_flags | layout.calibration_observations;
         const auto anchor_dc = read_u32(samples[0], layout.declaring_class_offset);
         audit.check_managed(addresses[0], anchor_dc, true);

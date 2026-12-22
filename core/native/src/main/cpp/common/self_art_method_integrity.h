@@ -43,6 +43,8 @@ namespace duckdetector::common {
     inline constexpr std::uint32_t kAccSynthetic = 0x1000U;
     inline constexpr std::uint32_t kAccIntrinsic = 0x80000000U;
     inline constexpr std::uint32_t kAccCompileDontBother = 0x02000000U;
+    inline constexpr std::uint32_t kAccPreCompiledApi30 = 0x00200000U;
+    inline constexpr std::uint32_t kAccPreCompiledApi31Plus = 0x00800000U;
     inline constexpr std::uint32_t kAccStandardMask = 0x0000FFFFU;
 
     inline constexpr std::size_t kMinArtMethodStride = 24U;
@@ -201,7 +203,8 @@ namespace duckdetector::common {
             const std::uint8_t *art_method_bytes,
             std::uint32_t expected_declaring_class,
             bool check_declaring_class,
-            const AddressClassifier &classifier
+            const AddressClassifier &classifier,
+            int api_level = 0
     );
 
     // Compiler state can contextualize an observation but cannot produce one by itself.
