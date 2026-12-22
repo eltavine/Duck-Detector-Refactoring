@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge as A
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
+import com.eltavine.duckdetector.core.ui.detector.CardAuditResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -34,21 +35,33 @@ internal class CardIntegrityAudit(
     private val methods: (Array<Class<*>>) -> Int = { Art.auditSelfArtMethods(it) },
     private val stack: (ClassLoader) -> StackAuditResult = StackIntegrityGuard::inspectCurrentStack,
 ) : CardAudit {
-    override suspend fun inspect(auditedClasses: List<Class<*>>): ReportBlock.Rows = withContext(worker) {
+    override suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditResult = withContext(worker) {
         val targetClasses = (auditedClasses + listOf(
             CardIntegrityAudit::class.java,
             StackIntegrityGuard::class.java,
         )).distinct().toTypedArray()
 
-        val art = observe("ART methods") { methodRow(methods(targetClasses)) }
+        var artFlagged = false
+        val art = observe("ART methods") {
+            val flags = methods(targetClasses)
+            val obs = methodRow(flags)
+            artFlagged = obs.second
+            obs.first
+        }
         currentCoroutineContext().ensureActive()
+        var stackFlagged = false
         val frames = observe("Stack class resolution") {
             val loader = auditedClasses.firstNotNullOfOrNull { it.classLoader }
                 ?: CardIntegrityAudit::class.java.classLoader
                 ?: return@observe ReportRow("Stack class resolution", "Unavailable")
-            stackRow(stack(loader))
+            val result = stack(loader)
+            stackFlagged = result.foreign > 0 || result.unexpectedNativeFrames > 0
+            stackRow(result)
         }
-        ReportBlock.Rows("Card integrity observations", listOf(art, frames))
+        CardAuditResult(
+            block = ReportBlock.Rows("Card integrity observations", listOf(art, frames)),
+            needsReview = artFlagged || stackFlagged,
+        )
     }
 
     private inline fun observe(label: String, collect: () -> ReportRow): ReportRow = try {
@@ -63,7 +76,7 @@ internal class CardIntegrityAudit(
         ReportRow(label, "Unavailable")
     }
 
-    private fun methodRow(flags: Int): ReportRow {
+    private fun methodRow(flags: Int): Pair<ReportRow, Boolean> {
         val observations = buildList {
             if (flags and Art.FLAG_NATIVE_JNI_REDIRECT != 0) add("JNI target mismatch")
             if (flags and Art.FLAG_UNEXPECTED_NATIVE != 0) add("unexpected native modifier")
@@ -88,7 +101,8 @@ internal class CardIntegrityAudit(
             flags == Art.FLAG_NONE -> "No indicators observed"
             else -> "Inconclusive"
         }
-        return ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString())
+        return ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString()) to
+            observations.isNotEmpty()
     }
 
     private fun stackRow(result: StackAuditResult): ReportRow = with(result) {

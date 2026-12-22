@@ -25,12 +25,23 @@ import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+private val EmptyAuditReview: StateFlow<ReportBlock.Rows?> =
+    MutableStateFlow<ReportBlock.Rows?>(null).asStateFlow()
+
+/** Diagnostic rows produced by an app-owned card integrity audit and whether review is flagged. */
+public class CardAuditResult(
+    public val block: ReportBlock.Rows,
+    public val needsReview: Boolean = false,
+)
 
 /** An app-owned diagnostic attached to the exported card, independent of its verdict. */
 public fun interface CardAudit {
     /** Called from the main dispatcher. Offload blocking work and report failures as rows. */
-    public suspend fun inspect(auditedClasses: List<Class<*>>): ReportBlock.Rows
+    public suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditResult
 }
 
 /**
@@ -61,6 +72,9 @@ public interface DetectorSession {
 
     /** Published summary of the current scan, observed by the scan coordinator. */
     public val summary: StateFlow<DetectorSummary>
+
+    /** Non-null when this card's latest integrity audit recorded observations requiring review. */
+    public val auditReview: StateFlow<ReportBlock.Rows?> get() = EmptyAuditReview
 
     /** Export projection of the current scan. */
     public fun report(): DetectorReport

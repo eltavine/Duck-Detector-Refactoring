@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
+import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import kotlinx.coroutines.flow.StateFlow
 
@@ -67,6 +68,8 @@ private class CardDetectorSession<R : Any, M : DetectorHeadline>(
     private val card: @Composable (M) -> Unit,
 ) : DetectorSession {
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
+
+    override val auditReview: StateFlow<ReportBlock.Rows?> = viewModel.auditReview
 
     override fun report(): DetectorReport = viewModel.report()
 

@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.ScanSessionRunner
 import com.eltavine.duckdetector.core.scan.summarize
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
+import com.eltavine.duckdetector.core.ui.detector.CardAuditResult
 import com.eltavine.duckdetector.features.tee.detector.TeeDetector
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
 import com.eltavine.duckdetector.features.tee.domain.TeeScanStage
@@ -58,12 +59,12 @@ class TeeViewModel(
 
     private data class TeeCombinedState(
         val uiState: TeeUiState,
-        val audit: ReportBlock.Rows? = null,
+        val audit: CardAuditResult? = null,
     )
 
     private data class TeeScanPublication(
         val report: TeeReport,
-        val audit: ReportBlock.Rows?,
+        val audit: CardAuditResult?,
     )
 
     private var nextEpoch: ScanEpoch? = initialScan
@@ -89,6 +90,10 @@ class TeeViewModel(
             SharingStarted.Eagerly,
             _combined.value.uiState.cardModel.summarize(TeeDetector.id, ready = _combined.value.uiState.stage != TeeUiStage.LOADING),
         )
+
+    val auditReview: StateFlow<ReportBlock.Rows?> = _combined
+        .map { it.audit?.takeIf(CardAuditResult::needsReview)?.block }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val scans = ScanSessionRunner(viewModelScope)
 
@@ -174,7 +179,7 @@ class TeeViewModel(
     fun exportReport(): DetectorReport {
         val snapshot = _combined.value
         val exported = TeeDetector.export(snapshot.uiState.cardModel)
-        val audit = snapshot.audit ?: return exported
+        val audit = snapshot.audit?.block ?: return exported
         return DetectorReport(
             title = exported.title,
             verdict = exported.verdict,

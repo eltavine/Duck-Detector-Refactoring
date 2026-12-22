@@ -47,7 +47,8 @@ class CardDetectorViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val observation = ReportBlock.Rows("Integrity", listOf(ReportRow("ART", "Unavailable")))
-    private val noFindings = CardAudit { observation }
+    private val cleanAudit = CardAuditResult(observation, needsReview = false)
+    private val noFindings = CardAudit { cleanAudit }
 
     @Before
     fun setUp() {
@@ -66,7 +67,7 @@ class CardDetectorViewModelTest {
         val audited = mutableListOf<List<Class<*>>>()
         val viewModel = CardDetectorViewModel(
             ProbeDetector(), scanner, batch,
-            auditCard = { classes -> audited += classes; observation },
+            auditCard = { classes -> audited += classes; cleanAudit },
             clockNanos = { 20_000_001L },
         )
 
@@ -103,9 +104,9 @@ class CardDetectorViewModelTest {
             auditCard = {
                 if (++calls == 1) {
                     waiting.await()
-                    ReportBlock.Rows("Obsolete", emptyList())
+                    CardAuditResult(ReportBlock.Rows("Obsolete", emptyList()), needsReview = false)
                 } else {
-                    observation
+                    cleanAudit
                 }
             },
             clockNanos = { 20_000_001L },
@@ -115,7 +116,7 @@ class CardDetectorViewModelTest {
         waiting.complete(Unit)
         assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
         scanner.finish(2)
-        assertEquals(observation, viewModel.state.value.audit)
+        assertEquals(cleanAudit, viewModel.state.value.audit)
     }
 
     private data class Card(

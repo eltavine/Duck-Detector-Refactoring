@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 internal data class CardDetectorState<M : DetectorHeadline>(
     val ready: Boolean,
     val cardModel: M,
-    val audit: ReportBlock.Rows? = null,
+    val audit: CardAuditResult? = null,
 )
 
 /**
@@ -69,6 +69,10 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     val summary: StateFlow<DetectorSummary> = state
         .map { it.summary() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, state.value.summary())
+
+    val auditReview: StateFlow<ReportBlock.Rows?> = state
+        .map { it.audit?.takeIf(CardAuditResult::needsReview)?.block }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val scans = ScanSessionRunner(viewModelScope)
 
@@ -104,7 +108,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     fun report(): DetectorReport {
         val snapshot = state.value
         val exported = detector.export(snapshot.cardModel)
-        val audit = snapshot.audit ?: return exported
+        val audit = snapshot.audit?.block ?: return exported
         return DetectorReport(
             title = exported.title,
             verdict = exported.verdict,

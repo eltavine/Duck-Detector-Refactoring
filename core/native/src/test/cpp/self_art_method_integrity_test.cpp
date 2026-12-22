@@ -130,12 +130,16 @@ namespace {
 
     void test_runtime_mapping_names() {
         for (const auto name : {"/memfd:jit-cache (deleted)", "/memfd:jit-zygote-cache",
-                                "/memfd:/jit-cache (deleted)", "[anon:dalvik-zygote-jit-code-cache]"}) {
+                                "/memfd:/jit-cache (deleted)", "[anon:dalvik-zygote-jit-code-cache]",
+                                "[anon_shmem:dalvik-jit-code-cache]",
+                                "[anon_shmem:dalvik-zygote-jit-code-cache]"}) {
             assert(classify_mapping_and_symbol(name, "", true, false).in_valid_jit_cache);
         }
-        for (const auto name : {"/memfd:jit-cache-extra", "[anon:other-jit-cache]", "/data/jit-cache"}) {
+        for (const auto name : {"/memfd:jit-cache-extra", "[anon:other-jit-cache]",
+                                "[anon_shmem:other-exec]", "/data/jit-cache"}) {
             assert(!classify_mapping_and_symbol(name, "", true, false).in_valid_jit_cache);
         }
+        assert(classify_mapping_and_symbol("[anon_shmem:other-exec]", "", true, false).is_unnamed_exec);
         assert(!classify_mapping_and_symbol("/data/libpine.so.bak", "", true, false).in_known_hook_library);
         assert(!classify_mapping_and_symbol("/data/libpine.so/app.odex", "", true, false).in_known_hook_library);
         assert(classify_mapping_and_symbol("/lib/libpine.so (deleted)", "", true, false).in_known_hook_library);
@@ -260,13 +264,15 @@ namespace {
         assert(finalize_audit_flags(kIntegrityFlagNone, 12) == kIntegrityFlagNone);
         assert(finalize_audit_flags(kIntegrityFlagPartial, 12) == kIntegrityFlagPartial);
 
-        for (auto alias : {kAccIntrinsic, 0x00200000U, 0x00800000U}) {
-            auto method = deopt_method;
-            method.access_flags |= alias;
-            const auto result = verify_managed_method(layout,
-                    reinterpret_cast<const std::uint8_t *>(&method), 0U, false, classifier);
-            assert(result.weak_signal_score == 0);
-        }
+        FakeArtMethod intrinsic_method = deopt_method;
+        intrinsic_method.access_flags |= kAccIntrinsic;
+        assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&intrinsic_method),
+                                     0U, false, classifier).weak_signal_score == 0);
+        // Android 14+ sets 0x00200000 (kAccNterpInvokeFastPathFlag) on ordinary methods.
+        FakeArtMethod nterp_deopt = deopt_method;
+        nterp_deopt.access_flags |= 0x00200000U;
+        assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&nterp_deopt),
+                                     0U, false, classifier).weak_signal_score == 1);
         assert(finalize_audit_flags(kIntegrityFlagUnexpectedNative, 2) ==
                (kIntegrityFlagUnexpectedNative | kIntegrityFlagWeakSignalCombo));
 
@@ -366,12 +372,12 @@ namespace {
 
         // LSPlant-style JIT trampoline contradiction: kAccCompileDontBother + JIT cache entry.
         FakeArtMethod jit_contradiction = norm_a;
-        jit_contradiction.access_flags |= kAccCompileDontBother;
+        jit_contradiction.access_flags |= kAccCompileDontBother | 0x00200000U;
         jit_contradiction.entry_point = kJitMemfd;
         assert((verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&jit_contradiction),
                 norm_a.declaring_class, true, classifier).observations &
                 kIntegrityFlagJitCompilerContradiction) != 0U);
-        // Excluded when upper runtime aliases (kAccIntrinsic / precompiled) are set.
+        // Excluded when kAccIntrinsic overloads upper runtime bits.
         FakeArtMethod aliased_jit = jit_contradiction;
         aliased_jit.access_flags |= kAccIntrinsic;
         assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&aliased_jit),

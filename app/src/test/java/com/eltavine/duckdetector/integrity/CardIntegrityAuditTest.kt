@@ -44,19 +44,22 @@ class CardIntegrityAuditTest {
                 StackAuditResult(resolved = 1)
             },
         )
-        val block = audit.inspect(listOf(javaClass, javaClass))
-        assertEquals(listOf("No indicators observed", "No loader mismatch observed"), block.rows.map { it.value })
+        val result = audit.inspect(listOf(javaClass, javaClass))
+        assertEquals(listOf("No indicators observed", "No loader mismatch observed"), result.block.rows.map { it.value })
+        assertFalse(result.needsReview)
         assertEquals(listOf(javaClass, CardIntegrityAudit::class.java, StackIntegrityGuard::class.java), auditedClasses)
     }
 
     @Test
     fun `observations beat partial coverage flag and incomplete stack stays inconclusive`() = runTest {
         val flags = Art.FLAG_PARTIAL or Art.FLAG_UNEXPECTED_NATIVE
-        val rows = CardIntegrityAudit(
+        val result = CardIntegrityAudit(
             StandardTestDispatcher(testScheduler),
             methods = { flags },
             stack = { StackAuditResult(unresolved = 2, emptyStacks = 1, truncated = true) },
-        ).inspect(listOf(javaClass)).rows
+        ).inspect(listOf(javaClass))
+        val rows = result.block.rows
+        assertTrue(result.needsReview)
         assertEquals("Review (partial coverage)", rows[0].value)
         assertEquals("unexpected native modifier", rows[0].detail)
         assertEquals("Inconclusive", rows[1].value)
@@ -73,7 +76,7 @@ class CardIntegrityAuditTest {
             Art.FLAG_JIT_COMPILER_CONTRADICTION to "JIT compiler flag contradiction",
         )
         for ((flag, detail) in flagCases) {
-            val rows = CardIntegrityAudit(worker, { flag }, { StackAuditResult(resolved = 1) }).inspect(listOf(javaClass)).rows
+            val rows = CardIntegrityAudit(worker, { flag }, { StackAuditResult(resolved = 1) }).inspect(listOf(javaClass)).block.rows
             assertEquals("Review", rows[0].value)
             assertEquals(detail, rows[0].detail)
         }
@@ -81,9 +84,10 @@ class CardIntegrityAuditTest {
             worker,
             methods = { Art.FLAG_NONE },
             stack = { StackAuditResult(resolved = 2, unexpectedNativeFrames = 2) },
-        ).inspect(listOf(javaClass)).rows
-        assertEquals("Unexpected native frame", nativeStack[1].value)
-        assertTrue(nativeStack[1].detail.orEmpty().contains("2 unexpected native frames"))
+        ).inspect(listOf(javaClass))
+        assertTrue(nativeStack.needsReview)
+        assertEquals("Unexpected native frame", nativeStack.block.rows[1].value)
+        assertTrue(nativeStack.block.rows[1].detail.orEmpty().contains("2 unexpected native frames"))
     }
 
     @Test
@@ -91,11 +95,13 @@ class CardIntegrityAuditTest {
         val worker = StandardTestDispatcher(testScheduler)
         val linkErr = CardIntegrityAudit(worker, { throw UnsatisfiedLinkError() }, { StackAuditResult(foreign = 1) })
             .inspect(listOf(javaClass))
-        assertEquals(listOf("Unavailable", "Resolution outside loader chain"), linkErr.rows.map { it.value })
+        assertEquals(listOf("Unavailable", "Resolution outside loader chain"), linkErr.block.rows.map { it.value })
+        assertTrue(linkErr.needsReview)
 
         val restricted = CardIntegrityAudit(worker, { Art.FLAG_UNSUPPORTED }, { throw SecurityException() })
             .inspect(listOf(javaClass))
-        assertEquals(listOf("Unsupported runtime or layout", "Access restricted"), restricted.rows.map { it.value })
+        assertEquals(listOf("Unsupported runtime or layout", "Access restricted"), restricted.block.rows.map { it.value })
+        assertFalse(restricted.needsReview)
 
         var stackCalled = false
         val cancelled = runCatching {

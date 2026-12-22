@@ -41,14 +41,17 @@ namespace duckdetector::common {
             return name;
         }
 
-        // ART JitMemoryRegion uses dual-view memfd mappings (never rwx). A matching
-        // name on a non-writable mapping is consistent with JIT use, though name alone
-        // cannot prove the origin of executable code.
+        // ART JitMemoryRegion uses dual-view memfd mappings (never rwx). Linux 6.2+ /
+        // Android 15+ GKI kernels report named memfd/shmem VMAs as [anon_shmem:...].
+        // A matching name on a non-writable mapping is consistent with JIT use, though
+        // name alone cannot prove the origin of executable code.
         bool is_jit_cache_name(const std::string_view path) {
             return path == "/memfd:jit-cache" || path == "/memfd:/jit-cache" ||
                    path == "/memfd:jit-zygote-cache" || path == "/memfd:/jit-zygote-cache" ||
                    path == "[anon:dalvik-jit-code-cache]" ||
-                   path == "[anon:dalvik-zygote-jit-code-cache]";
+                   path == "[anon:dalvik-zygote-jit-code-cache]" ||
+                   path == "[anon_shmem:dalvik-jit-code-cache]" ||
+                   path == "[anon_shmem:dalvik-zygote-jit-code-cache]";
         }
 
         bool is_suspicious_managed_target(const CodeAddressInfo &info) {
@@ -129,7 +132,8 @@ namespace duckdetector::common {
                                      file == "libwhale.so" || file == "libsandhook.so";
         info.is_generic_jni_trampoline = symbol_name == "art_quick_generic_jni_trampoline";
         info.is_unnamed_exec = is_executable &&
-                (path.empty() || path == "[anon]" || path.starts_with("[anon:"));
+                (path.empty() || path == "[anon]" || path.starts_with("[anon:") ||
+                 path.starts_with("[anon_shmem:"));
         return info;
     }
 
@@ -296,10 +300,11 @@ namespace duckdetector::common {
         }
         const auto flags = read_unaligned<std::uint32_t>(art_method_bytes, layout.access_flags_offset);
         if ((flags & kAccNative) != 0U) result.observations |= kIntegrityFlagUnexpectedNative;
-        // ART reuses compiler bits for intrinsics; precompiled shifted between Android 11 and 14.
-        constexpr std::uint32_t precompiled_aliases = 0x00200000U | 0x00800000U;
+        // ART reuses bits 19..27 as the intrinsic ordinal when kAccIntrinsic is set.
+        // Do not mask out 0x00200000 (kAccNterpInvokeFastPathFlag on Android 14+) or
+        // 0x00800000, which ART sets on ordinary managed methods alongside or without hooks.
         const bool compile_dont_bother =
-                (flags & (kAccCompileDontBother | kAccIntrinsic | precompiled_aliases)) == kAccCompileDontBother;
+                (flags & (kAccCompileDontBother | kAccIntrinsic)) == kAccCompileDontBother;
         if (compile_dont_bother) {
             result.weak_signal_score += 1;
         }

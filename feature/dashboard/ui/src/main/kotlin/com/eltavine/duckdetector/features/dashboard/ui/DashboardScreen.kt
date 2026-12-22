@@ -236,6 +236,7 @@ fun DashboardScreen(
                 DashboardSummarySection(
                     overview = uiState.overview,
                     findings = uiState.topFindings,
+                    detectors = orderedDetectors,
                     showLoadingOverlay = uiState.isLoading,
                     onExportReport = { exportLauncher.launch(generateExportReportFileName()) },
                     onFindingClick = { finding ->
@@ -307,19 +308,16 @@ private data class DashboardExpansionRequest(
 private fun DashboardSummarySection(
     overview: DashboardOverviewModel,
     findings: List<DashboardFindingModel>,
+    detectors: List<DetectorSession>,
     showLoadingOverlay: Boolean,
     onExportReport: () -> Unit,
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
     if (showLoadingOverlay) {
-        // Do not draw the finished Danger card behind an opaque loading overlay. Its independent
-        // Material radius leaked through the MIUIX squircle corners, and made the placeholder
-        // inherit the combined height of cards that are not ready yet.
         DashboardLoadingOverlay()
     } else {
-        // The status hero and finding queue already have their own internal spacing.
-        // An additional 24dp here produced the empty band between the two cards.
         Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
+            DashboardAuditReviewCard(detectors = detectors)
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
             DashboardFindingsCard(
                 findings = findings,
