@@ -126,9 +126,6 @@ internal fun DashboardOverviewCard(
     val title = dashboardOverviewHeadline(model)
     val summary = dashboardOverviewSummary(model)
     Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 6.dp else 12.dp)) {
-        if (model.integrity.hasTamperEvidence) {
-            DashboardIntegrityBanner(report = model.integrity)
-        }
         AdaptiveStatusHeroCard(
             title = if (glass) localizeDetectorCopy(title) else title,
             summary = if (glass) localizeDetectorCopy(summary) else summary,

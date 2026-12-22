@@ -52,13 +52,6 @@ public interface Detector<R : Any, M : DetectorHeadline> {
     public fun export(model: M): DetectorReport
 
     /**
-     * Primitive verdict code computed directly from domain [report] without invoking
-     * `DetectorStatus` constructors (`0` = unspecified, `1` = info/support, `2` = info/error,
-     * `3` = all clear, `4` = warning, `5` = danger).
-     */
-    public fun packedDomainVerdict(report: R): Int = 0
-
-    /**
      * Work this detector must do in the app zygote, before any isolated process forks from it. The
      * SDK's zygote preload runs every detector's in catalog order. It runs without a Context, so
      * most detectors have none.

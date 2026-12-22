@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.su.data.repository.SuRepository
 import com.eltavine.duckdetector.features.su.domain.SuReport
-import com.eltavine.duckdetector.features.su.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.su.presentation.SuCardModelMapper
 import com.eltavine.duckdetector.features.su.presentation.model.SuCardModel
 import com.eltavine.duckdetector.features.su.presentation.toDetectorReport
@@ -48,6 +47,4 @@ public object SuDetector : Detector<SuReport, SuCardModel> {
     override fun describe(report: SuReport): SuCardModel = SuCardModelMapper().map(report)
 
     override fun export(model: SuCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: SuReport): Int = report.toPackedDomainVerdict()
 }

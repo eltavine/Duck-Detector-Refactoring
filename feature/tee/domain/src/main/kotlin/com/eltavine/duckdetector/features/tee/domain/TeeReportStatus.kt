@@ -38,19 +38,3 @@ fun TeeReport.toDetectorStatus(): DetectorStatus = when (verdict) {
         DetectorStatus.danger()
     } else DetectorStatus.info(InfoKind.ERROR)
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun TeeReport.toPackedDomainVerdict(): Int = when (verdict) {
-    TeeVerdict.LOADING -> 1
-    TeeVerdict.CONSISTENT,
-    TeeVerdict.SUSPICIOUS -> when {
-        supplementaryReviewLevel == TeeSignalLevel.FAIL -> 5
-        supplementaryReviewLevel == TeeSignalLevel.WARN -> 4
-        verdict == TeeVerdict.SUSPICIOUS -> 4
-        supplementaryIndicatorCount > 0 -> 4
-        !nativeProbesAvailable || keystoreCoverageLimited -> 1
-        else -> 3
-    }
-    TeeVerdict.TAMPERED, TeeVerdict.BROKEN -> 5
-    TeeVerdict.INCONCLUSIVE -> if (supplementaryReviewLevel == TeeSignalLevel.FAIL) 5 else 2
-}

@@ -23,7 +23,6 @@
 #include <string>
 #include <utility>
 
-#include "common/witness_ledger.h"
 #include "lsposed/probes/art_classloader_probe.h"
 #include "lsposed/probes/heap_probe.h"
 #include "lsposed/probes/maps_probe.h"
@@ -97,12 +96,6 @@ namespace duckdetector::lsposed {
         snapshot.maps_scanned_lines = maps_probe.scanned_count;
         std::set<std::string> dedupe;
         append_probe(snapshot, maps_probe, dedupe);
-        for (const NativeTrace &trace: maps_probe.traces) {
-            if (trace.severity == Severity::kDanger) {
-                common::witness_record("lsposed", common::kWitnessSeverityDanger);
-                break;
-            }
-        }
         return snapshot;
     }
 

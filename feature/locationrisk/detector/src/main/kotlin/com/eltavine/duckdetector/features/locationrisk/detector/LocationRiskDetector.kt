@@ -26,7 +26,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.locationrisk.data.repository.LocationRiskRepository
 import com.eltavine.duckdetector.features.locationrisk.domain.LocationRiskReport
-import com.eltavine.duckdetector.features.locationrisk.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.locationrisk.presentation.LocationRiskCardModelMapper
 import com.eltavine.duckdetector.features.locationrisk.presentation.model.LocationRiskCardModel
 import com.eltavine.duckdetector.features.locationrisk.presentation.toDetectorReport
@@ -50,6 +49,4 @@ public object LocationRiskDetector : Detector<LocationRiskReport, LocationRiskCa
     override fun describe(report: LocationRiskReport): LocationRiskCardModel = LocationRiskCardModelMapper().map(report)
 
     override fun export(model: LocationRiskCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: LocationRiskReport): Int = report.toPackedDomainVerdict()
 }

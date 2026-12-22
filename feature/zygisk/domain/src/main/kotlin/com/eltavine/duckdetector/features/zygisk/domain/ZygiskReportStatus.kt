@@ -33,16 +33,3 @@ fun ZygiskReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun ZygiskReport.toPackedDomainVerdict(): Int = when (stage) {
-    ZygiskStage.LOADING -> 1
-    ZygiskStage.FAILED -> 2
-    ZygiskStage.READY -> when {
-        strongHitCount > 0 -> 5
-        effectiveHeuristicHitCount >= 2 -> 5
-        effectiveHeuristicHitCount == 1 -> 4
-        fullyClean -> 3
-        else -> 1
-    }
-}

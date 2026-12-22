@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.networkrisk.data.repository.NetworkRiskRepository
 import com.eltavine.duckdetector.features.networkrisk.domain.NetworkRiskReport
-import com.eltavine.duckdetector.features.networkrisk.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.networkrisk.presentation.NetworkRiskCardModelMapper
 import com.eltavine.duckdetector.features.networkrisk.presentation.model.NetworkRiskCardModel
 import com.eltavine.duckdetector.features.networkrisk.presentation.toDetectorReport
@@ -47,6 +46,4 @@ public object NetworkRiskDetector : Detector<NetworkRiskReport, NetworkRiskCardM
     override fun describe(report: NetworkRiskReport): NetworkRiskCardModel = NetworkRiskCardModelMapper().map(report)
 
     override fun export(model: NetworkRiskCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: NetworkRiskReport): Int = report.toPackedDomainVerdict()
 }

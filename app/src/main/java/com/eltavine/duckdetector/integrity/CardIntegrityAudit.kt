@@ -20,7 +20,6 @@ package com.eltavine.duckdetector.integrity
 import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge as Art
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
-import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,96 +34,36 @@ internal class CardIntegrityAudit(
     private val methods: (Array<Class<*>>) -> Int = { Art.auditSelfArtMethods(it) },
     private val stack: (ClassLoader) -> StackAuditResult = StackIntegrityGuard::inspectCurrentStack,
 ) : CardAudit {
-    override suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditOutcome = withContext(worker) {
+    override suspend fun inspect(auditedClasses: List<Class<*>>): ReportBlock.Rows = withContext(worker) {
         val targetClasses = (auditedClasses + listOf(
             CardIntegrityAudit::class.java,
             StackIntegrityGuard::class.java,
         )).distinct().toTypedArray()
 
-        val artResult = observeArt {
-            val flags = methods(targetClasses)
-            methodObservation(flags)
-        }
+        val art = observe("ART methods") { methodRow(methods(targetClasses)) }
         currentCoroutineContext().ensureActive()
-        val stackObservation = observeStack {
+        val frames = observe("Stack class resolution") {
             val loader = auditedClasses.firstNotNullOfOrNull { it.classLoader }
                 ?: CardIntegrityAudit::class.java.classLoader
-                ?: return@observeStack StackObservation(
-                    row = ReportRow("Stack class resolution", "Unavailable"),
-                    hasMismatch = false,
-                    hasInconclusive = true,
-                )
-            val result = stack(loader)
-            StackObservation(
-                row = stackRow(result),
-                hasMismatch = result.foreign > 0 || result.unexpectedNativeFrames > 0,
-                hasInconclusive = result.truncated ||
-                    result.unavailable > 0 ||
-                    result.unresolved > 0 ||
-                    result.emptyStacks > 0,
-            )
+                ?: return@observe ReportRow("Stack class resolution", "Unavailable")
+            stackRow(stack(loader))
         }
-        CardAuditOutcome(
-            reportBlock = ReportBlock.Rows(
-                "Card integrity observations",
-                listOf(artResult.row, stackObservation.row),
-            ),
-            artFlags = artResult.flags,
-            hasArtObservation = artResult.hasObservation,
-            hasStackMismatch = stackObservation.hasMismatch,
-            hasStackInconclusive = stackObservation.hasInconclusive,
-        )
+        ReportBlock.Rows("Card integrity observations", listOf(art, frames))
     }
 
-    private inline fun observeArt(collect: () -> ArtObservation): ArtObservation = try {
+    private inline fun observe(label: String, collect: () -> ReportRow): ReportRow = try {
         collect()
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: SecurityException) {
-        ArtObservation(
-            row = ReportRow("ART methods", "Access restricted"),
-            flags = Art.FLAG_UNAVAILABLE,
-            hasObservation = false,
-        )
+        ReportRow(label, "Access restricted")
     } catch (_: LinkageError) {
-        ArtObservation(
-            row = ReportRow("ART methods", "Unavailable"),
-            flags = Art.FLAG_UNAVAILABLE,
-            hasObservation = false,
-        )
+        ReportRow(label, "Unavailable")
     } catch (_: RuntimeException) {
-        ArtObservation(
-            row = ReportRow("ART methods", "Unavailable"),
-            flags = Art.FLAG_UNAVAILABLE,
-            hasObservation = false,
-        )
+        ReportRow(label, "Unavailable")
     }
 
-    private inline fun observeStack(collect: () -> StackObservation): StackObservation = try {
-        collect()
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (_: SecurityException) {
-        StackObservation(
-            row = ReportRow("Stack class resolution", "Access restricted"),
-            hasMismatch = false,
-            hasInconclusive = true,
-        )
-    } catch (_: LinkageError) {
-        StackObservation(
-            row = ReportRow("Stack class resolution", "Unavailable"),
-            hasMismatch = false,
-            hasInconclusive = true,
-        )
-    } catch (_: RuntimeException) {
-        StackObservation(
-            row = ReportRow("Stack class resolution", "Unavailable"),
-            hasMismatch = false,
-            hasInconclusive = true,
-        )
-    }
-
-    private fun methodObservation(flags: Int): ArtObservation {
+    private fun methodRow(flags: Int): ReportRow {
         val observations = buildList {
             if (flags and Art.FLAG_NATIVE_JNI_REDIRECT != 0) add("JNI target mismatch")
             if (flags and Art.FLAG_UNEXPECTED_NATIVE != 0) add("unexpected native modifier")
@@ -149,11 +88,7 @@ internal class CardIntegrityAudit(
             flags == Art.FLAG_NONE -> "No indicators observed"
             else -> "Inconclusive"
         }
-        return ArtObservation(
-            row = ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString()),
-            flags = flags,
-            hasObservation = observations.isNotEmpty(),
-        )
+        return ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString())
     }
 
     private fun stackRow(result: StackAuditResult): ReportRow = with(result) {
@@ -182,16 +117,4 @@ internal class CardIntegrityAudit(
                 nativeSuffix + truncatedSuffix,
         )
     }
-
-    private class ArtObservation(
-        val row: ReportRow,
-        val flags: Int,
-        val hasObservation: Boolean,
-    )
-
-    private class StackObservation(
-        val row: ReportRow,
-        val hasMismatch: Boolean,
-        val hasInconclusive: Boolean,
-    )
 }

@@ -70,16 +70,3 @@ fun RootManagersReport.toDetectorStatus(): DetectorStatus = when (outcome()) {
     RootManagersOutcome.PARTIAL -> DetectorStatus.info(InfoKind.SUPPORT)
     RootManagersOutcome.CLEAN -> DetectorStatus.allClear()
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun RootManagersReport.toPackedDomainVerdict(): Int = when (outcome()) {
-    RootManagersOutcome.SCANNING -> 1
-    RootManagersOutcome.FAILED -> 2
-    RootManagersOutcome.CONCEALED_MANAGER -> 5
-    RootManagersOutcome.MANAGER_FOUND -> 4
-    RootManagersOutcome.WEAK_MATCH, RootManagersOutcome.PERMISSION_ANCHOR -> 1
-    RootManagersOutcome.ENUMERATION_UNAVAILABLE -> 2
-    RootManagersOutcome.PROFILES_NOT_ENUMERATED -> 1
-    RootManagersOutcome.PARTIAL -> 1
-    RootManagersOutcome.CLEAN -> 3
-}

@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.kernelcheck.data.repository.KernelCheckRepository
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckReport
-import com.eltavine.duckdetector.features.kernelcheck.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.kernelcheck.presentation.KernelCheckCardModelMapper
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckCardModel
 import com.eltavine.duckdetector.features.kernelcheck.presentation.toDetectorReport
@@ -48,6 +47,4 @@ public object KernelCheckDetector : Detector<KernelCheckReport, KernelCheckCardM
     override fun describe(report: KernelCheckReport): KernelCheckCardModel = KernelCheckCardModelMapper().map(report)
 
     override fun export(model: KernelCheckCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: KernelCheckReport): Int = report.toPackedDomainVerdict()
 }

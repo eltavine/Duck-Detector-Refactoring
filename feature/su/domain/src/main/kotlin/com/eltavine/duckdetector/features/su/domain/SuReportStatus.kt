@@ -31,14 +31,3 @@ fun SuReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun SuReport.toPackedDomainVerdict(): Int = when (stage) {
-    SuStage.LOADING -> 1
-    SuStage.FAILED -> 2
-    SuStage.READY -> when {
-        hasRootIndicators -> 5
-        !nativeAvailable || unobservablePathCount > 0 -> 1
-        else -> 3
-    }
-}

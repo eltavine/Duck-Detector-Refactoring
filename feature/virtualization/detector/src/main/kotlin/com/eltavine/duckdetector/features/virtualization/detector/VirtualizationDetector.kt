@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.virtualization.data.repository.VirtualizationRepository
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationReport
-import com.eltavine.duckdetector.features.virtualization.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.virtualization.presentation.VirtualizationCardModelMapper
 import com.eltavine.duckdetector.features.virtualization.presentation.model.VirtualizationCardModel
 import com.eltavine.duckdetector.features.virtualization.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object VirtualizationDetector : Detector<VirtualizationReport, Virtualiza
     override fun describe(report: VirtualizationReport): VirtualizationCardModel = VirtualizationCardModelMapper().map(report)
 
     override fun export(model: VirtualizationCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: VirtualizationReport): Int = report.toPackedDomainVerdict()
 }

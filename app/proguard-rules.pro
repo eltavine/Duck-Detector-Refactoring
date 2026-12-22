@@ -31,8 +31,8 @@
 # Native preload launches MainActivity by explicit component name before Compose starts.
 -keepnames class com.eltavine.duckdetector.MainActivity
 
-# self_art_method_integrity_jni.cpp and witness_jni.cpp resolve only these anchors and JNI bridges
-# by name. Card models and DetectorStatus stay fully obfuscated because native auditing enumerates
+# self_art_method_integrity_jni.cpp resolves only these anchors and JNI bridge by name.
+# Card models and DetectorStatus stay fully obfuscated because native auditing enumerates
 # declared constructors and methods directly through Executable.artMethod.
 -keep class com.eltavine.duckdetector.core.native.ArtMethodAnchor {
     public static int anchorNormalA();
@@ -42,13 +42,4 @@
 }
 -keep class com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge {
     private static native int nativeAuditSelfArtMethods(java.lang.Class[]);
-}
--keep class com.eltavine.duckdetector.core.native.NativeWitnessBridge {
-    private static native void nativeBeginEpoch(long);
-    private static native long nativeSessionId();
-    private static native byte[] nativeSignClaim(byte[]);
-    private static native int nativeVerifyClaim(byte[], byte[]);
-    private static native int nativeReconcileClaim(java.lang.String, long, int);
-    private static native byte[] nativeRenderSealPixels(long, int, int, int, int);
-    private static native java.lang.String nativeSealExportEnvelope(byte[], long, int, int);
 }

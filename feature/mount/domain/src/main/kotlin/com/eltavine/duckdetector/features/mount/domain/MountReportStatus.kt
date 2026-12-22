@@ -43,26 +43,3 @@ fun MountReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun MountReport.toPackedDomainVerdict(): Int = when (stage) {
-    MountStage.LOADING -> 1
-    MountStage.FAILED -> when {
-        dangerSignalCount > 0 -> 5
-        warningSignalCount > 0 -> 4
-        else -> 2
-    }
-    MountStage.READY -> when {
-        dangerSignalCount > 0 -> 5
-        warningSignalCount > 0 -> 4
-        anonymousDeviceState?.coverageLimited == true -> 1
-        findings.any { it.label == "Mount consistency" && it.value in setOf("Unavailable", "Partial coverage") } -> 1
-        findings.any {
-            (it.id == "early_preload_mnt_strings_status" &&
-                (it.value.startsWith("unavailable_") || it.value == "empty_or_invalid")) ||
-                (it.label == "NativeTest mount ID coverage" && it.value == "Unavailable")
-        } -> 1
-        !mountsReadable || !mountInfoReadable -> 1
-        else -> 3
-    }
-}

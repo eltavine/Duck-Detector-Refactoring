@@ -20,7 +20,6 @@
 #if defined(__ANDROID__) || defined(DUCKDETECTOR_ENABLE_JNI)
 
 #include "common/pipe_memory_reader.h"
-#include "common/witness_jni.h"
 
 #include <algorithm>
 #include <array>
@@ -288,17 +287,6 @@ namespace duckdetector::common {
             audit.check_static_native_spec(bridge, "nativeAuditSelfArtMethods", "([Ljava/lang/Class;)I",
                     reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeArtMethodIntegrityBridge_nativeAuditSelfArtMethods), false);
             env->DeleteLocalRef(bridge);
-        } else audit.flags |= kIntegrityFlagPartial;
-
-        if (const auto w = env->FindClass("com/eltavine/duckdetector/core/native/NativeWitnessBridge"); !failed(env) && w) {
-            audit.check_static_native_spec(w, "nativeBeginEpoch", "(J)V", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeBeginEpoch), true);
-            audit.check_static_native_spec(w, "nativeSessionId", "()J", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeSessionId), true);
-            audit.check_static_native_spec(w, "nativeSignClaim", "([B)[B", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeSignClaim), true);
-            audit.check_static_native_spec(w, "nativeVerifyClaim", "([B[B)I", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeVerifyClaim), true);
-            audit.check_static_native_spec(w, "nativeReconcileClaim", "(Ljava/lang/String;JI)I", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeReconcileClaim), true);
-            audit.check_static_native_spec(w, "nativeRenderSealPixels", "(JIIII)[B", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeRenderSealPixels), true);
-            audit.check_static_native_spec(w, "nativeSealExportEnvelope", "([BJII)Ljava/lang/String;", reinterpret_cast<std::uintptr_t>(&Java_com_eltavine_duckdetector_core_native_NativeWitnessBridge_nativeSealExportEnvelope), true);
-            env->DeleteLocalRef(w);
         } else audit.flags |= kIntegrityFlagPartial;
 
         audit.audit_named_managed(env->FindClass("java/lang/ClassLoader"), false, {

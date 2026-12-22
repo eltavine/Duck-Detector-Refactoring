@@ -20,7 +20,6 @@
 #include <set>
 #include <string>
 
-#include "common/witness_ledger.h"
 #include "nativeroot/common/codec.h"
 #include "nativeroot/probes/kernel_probe.h"
 #include "nativeroot/probes/kernelpatch_nr_supercall_latency_probe.h"
@@ -149,18 +148,6 @@ namespace duckdetector::nativeroot {
         append_probe_findings(snapshot, process_probe, dedupe);
         append_probe_findings(snapshot, kernel_probe, dedupe);
         append_probe_findings(snapshot, property_probe, dedupe);
-
-        const bool strong_native_root =
-                prctl_probe.flags.kernel_su ||
-                ksu_supercall_probe.flags.kernel_su ||
-                susfs_probe.flags.susfs ||
-                self_process_ioc_probe.flags.kernel_su ||
-                kernelpatch_superkey_probe.flags.apatch ||
-                devpts_abnormal_permission_probe.flags.root ||
-                devpts_abnormal_permission_probe.flags.kernel_su;
-        if (strong_native_root) {
-            common::witness_record("native_root", common::kWitnessSeverityDanger);
-        }
 
         return snapshot;
     }

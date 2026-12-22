@@ -26,7 +26,6 @@ import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.dangerousapps.data.repository.DangerousAppsRepository
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsCatalog
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsReport
-import com.eltavine.duckdetector.features.dangerousapps.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.dangerousapps.presentation.DangerousAppsCardModelMapper
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object DangerousAppsDetector : Detector<DangerousAppsReport, DangerousApp
     override fun describe(report: DangerousAppsReport): DangerousAppsCardModel = DangerousAppsCardModelMapper().map(report)
 
     override fun export(model: DangerousAppsCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: DangerousAppsReport): Int = report.toPackedDomainVerdict()
 }

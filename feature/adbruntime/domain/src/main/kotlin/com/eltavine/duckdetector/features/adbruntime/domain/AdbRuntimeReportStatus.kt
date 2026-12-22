@@ -33,18 +33,3 @@ fun AdbRuntimeReport.toDetectorStatus(): DetectorStatus = when (stage) {
         }
     }
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun AdbRuntimeReport.toPackedDomainVerdict(): Int = when (stage) {
-    AdbRuntimeStage.LOADING -> 1
-    AdbRuntimeStage.FAILED -> 2
-    AdbRuntimeStage.READY -> {
-        val findings = findings()
-        when {
-            findings.isNotEmpty() -> 5
-            isAdbActive() -> 4
-            !probed -> 1
-            else -> 3
-        }
-    }
-}

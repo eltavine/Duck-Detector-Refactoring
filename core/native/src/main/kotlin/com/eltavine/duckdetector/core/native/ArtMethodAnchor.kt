@@ -66,7 +66,6 @@ public object NativeArtMethodIntegrityBridge {
         val defaults = arrayOf<Class<*>>(
             DetectorStatus::class.java,
             NativeArtMethodIntegrityBridge::class.java,
-            NativeWitnessBridge::class.java,
         )
         val targets = buildList(defaults.size + extraCardModelClasses.size) {
             for (cls in defaults) if (cls !in this) add(cls)

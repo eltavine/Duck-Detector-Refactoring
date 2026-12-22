@@ -29,15 +29,6 @@ fun HeapResidueReport.toDetectorStatus(): DetectorStatus = when {
     else -> DetectorStatus.info(InfoKind.SUPPORT)
 }
 
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun HeapResidueReport.toPackedDomainVerdict(): Int = when {
-    stage == HeapResidueStage.FAILED -> 2
-    stage == HeapResidueStage.LOADING -> 1
-    outcome == HeapResidueOutcome.OBSERVED && signals.isNotEmpty() -> 4
-    outcome == HeapResidueOutcome.UNAVAILABLE -> 2
-    else -> 1
-}
-
 /** Snapshot completion and candidate visibility are required even for the narrow not-observed state. */
 fun heapResidueOutcome(complete: Boolean, candidates: Int, signals: List<HeapResidueSignal>): HeapResidueOutcome = when {
     !complete -> HeapResidueOutcome.UNAVAILABLE

@@ -22,9 +22,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.scan.DetectorSummary
-import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
-import com.eltavine.duckdetector.core.scan.integrity.VerdictConsistencyVerifier
-import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -70,8 +67,6 @@ data class DashboardOverviewModel(
     /** True when [title] reports the completion time and duration of a finished scan. */
     val titleDescribesCompletedScan: Boolean,
     val showTitleIcon: Boolean = false,
-    /** Consistency evaluation kept separate from [status] so status hooks cannot hide mismatches. */
-    val integrity: ConsistencyReport = ConsistencyReport.notEvaluated(),
 )
 
 data class DashboardFindingModel(
@@ -101,9 +96,7 @@ fun buildDashboardOverview(
     contributions: List<DetectorSummary>,
     scanDurationMillis: Long? = null,
     scanCompletedAtEpochMillis: Long? = null,
-    sealPort: VerdictSealPort = VerdictSealPort.Unavailable,
 ): DashboardOverviewModel {
-    val integrity = VerdictConsistencyVerifier.evaluateOverview(contributions, sealPort)
     val total = contributions.size
     val readyCount = contributions.count { it.ready }
     val pendingCount = total - readyCount
@@ -199,7 +192,6 @@ fun buildDashboardOverview(
             ),
         ),
         showTitleIcon = scanDurationMillis != null && pendingCount == 0,
-        integrity = integrity,
     )
 }
 

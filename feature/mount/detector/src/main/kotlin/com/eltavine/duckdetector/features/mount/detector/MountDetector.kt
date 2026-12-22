@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.mount.data.repository.MountRepository
 import com.eltavine.duckdetector.features.mount.domain.MountReport
-import com.eltavine.duckdetector.features.mount.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.mount.presentation.MountCardModelMapper
 import com.eltavine.duckdetector.features.mount.presentation.model.MountCardModel
 import com.eltavine.duckdetector.features.mount.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object MountDetector : Detector<MountReport, MountCardModel> {
     override fun describe(report: MountReport): MountCardModel = MountCardModelMapper().map(report)
 
     override fun export(model: MountCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: MountReport): Int = report.toPackedDomainVerdict()
 }
