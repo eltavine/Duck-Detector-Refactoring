@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.selinux.data.repository
 
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.DedicatedCarrierState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxPolicyloadSeqnoState
+import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxProcAttrCurrentOutcome
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxProcAttrCurrentResult
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxContextValidityProbeResult
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxContextValidityState
@@ -201,18 +202,18 @@ internal fun buildProcAttrCurrentMethod(
 
     val controls = outcomes.filter { it.label == SelinuxProcAttrCurrentResult.CONTROL_LABEL }
     val targets = outcomes.filter { it.label != SelinuxProcAttrCurrentResult.CONTROL_LABEL }
-    val controlState = controls.singleOrNull()?.outcomeClass
-    val controlled = controlState == SelinuxProcAttrCurrentResult.OUTCOME_CONTROLS_PASSED &&
+    val controlOutcome = controls.singleOrNull()?.outcome
+    val controlled = controlOutcome == SelinuxProcAttrCurrentOutcome.CONTROLS_PASSED &&
         targets.size == SelinuxProcAttrCurrentResult.TARGET_COUNT &&
         targets.distinctBy { it.label }.size == targets.size
     val detected = if (controlled) targets.filter(SelinuxProcAttrCurrentResult::detected) else emptyList()
     val verdict = when {
         detected.isNotEmpty() -> SelinuxProcAttrCurrentVerdict.CONTEXT_RECOGNIZED
-        controlled && targets.all { it.outcomeClass == SelinuxProcAttrCurrentResult.OUTCOME_NORMAL_EINVAL } ->
+        controlled && targets.all { it.outcome == SelinuxProcAttrCurrentOutcome.NORMAL_EINVAL } ->
             SelinuxProcAttrCurrentVerdict.NOT_RECOGNIZED
-        controlState == SelinuxProcAttrCurrentResult.OUTCOME_PERMISSION_LIMITED -> SelinuxProcAttrCurrentVerdict.PERMISSION_LIMITED
-        controlState == SelinuxProcAttrCurrentResult.OUTCOME_UNSUPPORTED -> SelinuxProcAttrCurrentVerdict.UNSUPPORTED
-        controlState == SelinuxProcAttrCurrentResult.OUTCOME_UNAVAILABLE -> SelinuxProcAttrCurrentVerdict.UNAVAILABLE
+        controlOutcome == SelinuxProcAttrCurrentOutcome.PERMISSION_LIMITED -> SelinuxProcAttrCurrentVerdict.PERMISSION_LIMITED
+        controlOutcome == SelinuxProcAttrCurrentOutcome.UNSUPPORTED -> SelinuxProcAttrCurrentVerdict.UNSUPPORTED
+        controlOutcome == SelinuxProcAttrCurrentOutcome.UNAVAILABLE -> SelinuxProcAttrCurrentVerdict.UNAVAILABLE
         else -> SelinuxProcAttrCurrentVerdict.INCONCLUSIVE
     }
     val status = if (detected.isEmpty()) verdict.label else "${verdict.label}: ${detected.joinToString { it.label }}"
