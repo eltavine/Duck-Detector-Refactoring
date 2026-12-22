@@ -17,20 +17,24 @@
 
 package com.eltavine.duckdetector.features.heapresidue.data
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import java.io.ByteArrayOutputStream
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
-/** Guards the relations between budgets; a spool below the parse budget drops parseable evidence. */
 class HeapDumpBudgetsTest {
-    @Test fun spoolCapacityCoversParseBudget() {
-        assertTrue(HeapDumpBudgets.SPOOL_CAPACITY_BYTES >= HeapDumpBudgets.PARSE_BUDGET_BYTES)
+    @Test fun copiesAcrossChunkBoundaryAtLimit() {
+        val bytes = ByteArray(65537) { it.toByte() }
+        val output = ByteArrayOutputStream()
+        copyHeapSnapshot(bytes.inputStream(), output, bytes.size.toLong())
+        assertArrayEquals(bytes, output.toByteArray())
     }
 
-    @Test fun directoryBudgetHoldsEveryRetainedSpool() {
-        assertEquals(
-            HeapDumpBudgets.SPOOL_CAPACITY_BYTES * HeapDumpBudgets.RETAINED_DUMP_COUNT,
-            HeapDumpBudgets.DIRECTORY_BUDGET_BYTES,
-        )
+    @Test fun rejectsEmptyAndOversizedSnapshots() {
+        for (size in listOf(0, 11)) {
+            assertThrows(IllegalStateException::class.java) {
+                copyHeapSnapshot(ByteArray(size).inputStream(), ByteArrayOutputStream(), 10)
+            }
+        }
     }
 }

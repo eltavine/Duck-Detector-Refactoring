@@ -1351,4 +1351,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">การตรวจฝั่ง Java ไม่พบปัญหา แต่บิลด์นี้ไม่สามารถตรวจพร็อพเพอร์ตี native และ runtime trace ได้</string>
     <string name="detector_copy_detail_heap_no_target_trace">ไม่พบ target trace ในสแนปชอตนี้ GC, USAP, เส้นทาง native fork และอินสแตนซ์ Zygote อื่นอาจซ่อน trace ได้ ประวัติการเริ่มต้นระบบยังไม่ครบถ้วน</string>
     <string name="detector_copy_card_rootmanagers_partial">ไม่พบ Root manager ที่ตรงกัน แต่%1$s ดังนั้นการไม่พบรายการที่ตรงกันจึงไม่ใช่ข้อพิสูจน์ว่าไม่มี</string>
+    <string name="heap_export_action">ส่งออกฮีป ART</string>
+    <string name="heap_export_started">กำลังบันทึกในดาวน์โหลด อาจมีข้อมูลส่วนบุคคล</string>
+    <string name="heap_export_busy">กำลังส่งออกฮีปอยู่</string>
+    <string name="heap_export_saved">บันทึกใน Download/%1$s แล้ว</string>
+    <string name="heap_export_failed">บันทึกไม่ได้ ตรวจสอบพื้นที่ว่างและสิทธิ์</string>
+    <string name="export_share_failed">บันทึกแล้ว แต่เปิดเมนูแชร์ไม่ได้</string>
 </resources>

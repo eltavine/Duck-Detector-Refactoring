@@ -25,6 +25,9 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import com.eltavine.duckdetector.core.evidence.NamedFailure
 import java.io.IOException
 import java.util.UUID
@@ -58,7 +61,24 @@ internal class HeapCaptureSession(private val context: Context) {
     // ActivityManager force-stops every service of this package when any of its processes fails to
     // start (ProcessList.handleProcessStart -> forceStopPackageLocked, "start failure"), killing a
     // binding that has not connected. Nothing was sent to that child, so a fresh instance is bound.
-    suspend fun connect(): IBinder {
+    private val pipes = ParcelFileDescriptor.createReliablePipe()
+    var connected = false
+        private set
+
+    suspend fun openStream(): DeadlinePipeInput {
+        val service = connect()
+        connected = true
+        val deadline = SystemClock.elapsedRealtime() + 25_000
+        start(service, pipes[1])
+        val coroutine = currentCoroutineContext()
+        return DeadlinePipeInput(pipes[0], deadline) { coroutine.ensureActive() }
+    }
+
+    fun closeReader() {
+        runCatching { pipes[0].close() }
+    }
+
+    private suspend fun connect(): IBinder {
         repeat(BIND_ATTEMPTS) { bindOnce()?.let { return it } }
         throw HeapServiceUnavailableException("Isolated heap service binding died before connecting")
     }
@@ -91,7 +111,7 @@ internal class HeapCaptureSession(private val context: Context) {
         if (!bound) unavailable("Isolated heap service could not be bound")
     }
 
-    fun start(service: IBinder, writePipe: ParcelFileDescriptor) {
+    private fun start(service: IBinder, writePipe: ParcelFileDescriptor) {
         val parcel = Parcel.obtain()
         try {
             parcel.writeInterfaceToken(HeapDumpProtocol.SERVICE)
@@ -106,6 +126,7 @@ internal class HeapCaptureSession(private val context: Context) {
     }
 
     fun close() {
+        pipes.forEach { runCatching { it.close() } }
         connections.forEach { runCatching { context.unbindService(it) } }
         connections.clear()
         result.cancel()

@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueRelease
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueReport
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueStage
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueProbeFailure
-import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueRetention
 import com.eltavine.duckdetector.features.heapresidue.domain.toDetectorStatus
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueCardModel
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueDetailRowModel
@@ -87,7 +86,7 @@ class HeapResidueCardModelMapper {
                     "A developer preview reports the previous release's API level, but its sources were not audited. $unaudited"))
                 HeapResidueRelease.UNKNOWN -> Unit
             }
-            add(HeapResidueDetailRowModel("Dump bytes parsed", report.bytesRead.toString(), status))
+            add(HeapResidueDetailRowModel("Dump bytes parsed", report.bytesRead.toString(), status, canExportHeap = report.outcome != HeapResidueOutcome.UNSUPPORTED))
             add(HeapResidueDetailRowModel("Startup argument strings", report.candidateCount.toString(), status,
                 "Excludes this app's own arguments, which every fresh child carries."))
             report.captureAgeMillis?.let { add(HeapResidueDetailRowModel("Age at dump entry", "$it ms", status,
@@ -95,13 +94,6 @@ class HeapResidueCardModelMapper {
             report.dumpDurationMillis?.let { add(HeapResidueDetailRowModel("Dump call duration", "$it ms", status)) }
             report.gcCountBefore?.let { add(HeapResidueDetailRowModel("GC count before dump", it.toString(), status,
                 "Diagnostic counter; neither collector generation nor retained historical coverage is established.")) }
-            add(HeapResidueDetailRowModel("Local debug retention", when (report.retention) {
-                HeapResidueRetention.UNKNOWN -> "Not reported"
-                HeapResidueRetention.DISABLED -> "Disabled"
-                HeapResidueRetention.SAVED -> "Saved locally"
-                HeapResidueRetention.TOO_LARGE -> "Size limit exceeded"
-                HeapResidueRetention.FAILED -> "Retention failed"
-            }, status, "Debuggable builds only; recent dumps are kept in app-private no-backup storage under a fixed count and size budget. Raw heaps are never included in reports."))
             report.probeFailure?.let { failure -> add(HeapResidueDetailRowModel("Unavailable stage", when (failure) {
                 HeapResidueProbeFailure.BINDING -> "Service binding"
                 HeapResidueProbeFailure.HIDDEN_API -> "Hidden dump API"

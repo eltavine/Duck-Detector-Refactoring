@@ -1359,4 +1359,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">كانت فحوص Java سليمة، لكن تغطية خصائص native وruntime trace غير متاحة في هذا الإصدار.</string>
     <string name="detector_copy_detail_heap_no_target_trace">لم يُرصد target trace في هذه اللقطة. قد تخفي GC وUSAP ومسارات native fork ونسخ Zygote الأخرى آثار trace؛ سجل بدء التشغيل غير مكتمل.</string>
     <string name="detector_copy_card_rootmanagers_partial">لم تتم مطابقة أي Root manager، لكن %1$s، لذا فإن غياب المطابقات ليس دليلًا على عدم وجوده.</string>
+    <string name="heap_export_action">تصدير ذاكرة ART</string>
+    <string name="heap_export_started">جارٍ حفظ الذاكرة في التنزيلات. قد تحتوي على بيانات خاصة.</string>
+    <string name="heap_export_busy">تصدير الذاكرة قيد التنفيذ</string>
+    <string name="heap_export_saved">تم الحفظ في Download/%1$s</string>
+    <string name="heap_export_failed">تعذّر الحفظ. تحقق من مساحة التخزين والأذونات.</string>
+    <string name="export_share_failed">تم الحفظ ولكن تعذّر فتح المشاركة</string>
 </resources>

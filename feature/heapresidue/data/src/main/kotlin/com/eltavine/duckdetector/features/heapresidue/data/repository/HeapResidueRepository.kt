@@ -19,31 +19,25 @@ package com.eltavine.duckdetector.features.heapresidue.data.repository
 
 import androidx.annotation.RequiresApi
 import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.os.Build
-import android.os.ParcelFileDescriptor
-import android.os.SystemClock
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.FailureName
 import com.eltavine.duckdetector.features.heapresidue.data.HeapResidueReleases
 import com.eltavine.duckdetector.features.heapresidue.data.hprof.ArtHprofScanner
 import com.eltavine.duckdetector.features.heapresidue.data.hprof.HprofFormatException
-import com.eltavine.duckdetector.features.heapresidue.data.ipc.DeadlinePipeInput
 import com.eltavine.duckdetector.features.heapresidue.data.ipc.HeapCaptureSession
 import com.eltavine.duckdetector.features.heapresidue.data.ipc.HeapDumpStatus
-import com.eltavine.duckdetector.features.heapresidue.data.retention.HeapDumpRetention
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueOutcome
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueReport
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueStage
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueProbeFailure
 import com.eltavine.duckdetector.features.heapresidue.domain.heapResidueOutcome
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueRetention
-import java.io.File
+import com.eltavine.duckdetector.features.heapresidue.data.copyHeapSnapshot
+import java.io.OutputStream
 import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -76,23 +70,11 @@ class HeapResidueRepository(context: Context) : DetectorScanner<HeapResidueRepor
     @RequiresApi(HeapResidueReleases.FIRST_AUDITED_API)
     private suspend fun collect(): HeapResidueReport {
         val session = HeapCaptureSession(context)
-        val pipes = ParcelFileDescriptor.createReliablePipe()
-        var retention: HeapDumpRetention? = null
-        var complete = false
-        var connected = false
         try {
-            val enabled = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-            retention = HeapDumpRetention(File(context.noBackupFilesDir, "heap-residue"), enabled)
-            val service = session.connect()
-            connected = true
-            val deadline = SystemClock.elapsedRealtime() + 25_000
-            session.start(service, pipes[1])
-            val coroutine = currentCoroutineContext()
-            val raw = DeadlinePipeInput(pipes[0], deadline) { coroutine.ensureActive() }
-            val scan = ArtHprofScanner(HeapResidueTargets.packages, host = context.packageName).scan(retention.wrap(raw))
+            val raw = session.openStream()
+            val scan = ArtHprofScanner(HeapResidueTargets.packages, host = context.packageName).scan(raw)
             val dump = session.result.await()
-            complete = dump.status == HeapDumpStatus.COMPLETE
-            val retained = retention.finish(complete)
+            val complete = dump.status == HeapDumpStatus.COMPLETE
             return HeapResidueReport(
                 stage = HeapResidueStage.READY,
                 outcome = heapResidueOutcome(complete, scan.candidates, scan.signals),
@@ -104,16 +86,16 @@ class HeapResidueRepository(context: Context) : DetectorScanner<HeapResidueRepor
                 signals = if (complete) scan.signals else emptyList(),
                 bytesRead = scan.bytesRead, candidateCount = scan.candidates,
                 captureAgeMillis = dump.ageMillis, dumpDurationMillis = dump.durationMillis,
-                gcCountBefore = dump.gcCountBefore.takeIf { it >= 0 }, retention = retained,
+                gcCountBefore = dump.gcCountBefore.takeIf { it >= 0 }, retention = HeapResidueRetention.DISABLED,
             )
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
             // Closing the reader also releases a producer blocked by pipe backpressure.
-            runCatching { pipes[0].close() }
-            val dump = if (connected) withTimeoutOrNull(500) { session.result.await() } else null
+            session.closeReader()
+            val dump = if (session.connected) withTimeoutOrNull(500) { session.result.await() } else null
             val reason = when {
-                !connected -> HeapResidueProbeFailure.BINDING
+                !session.connected -> HeapResidueProbeFailure.BINDING
                 dump?.status == HeapDumpStatus.HIDDEN_API_UNAVAILABLE -> HeapResidueProbeFailure.HIDDEN_API
                 dump != null && dump.status != HeapDumpStatus.COMPLETE -> HeapResidueProbeFailure.DUMP
                 failure is SocketTimeoutException -> HeapResidueProbeFailure.TIMEOUT
@@ -125,17 +107,31 @@ class HeapResidueRepository(context: Context) : DetectorScanner<HeapResidueRepor
                 outcome = if (reason == HeapResidueProbeFailure.MALFORMED_HPROF) HeapResidueOutcome.INCONCLUSIVE
                     else HeapResidueOutcome.UNAVAILABLE,
                 probeFailure = reason, errorMessage = FailureName.of(failure),
-                retention = retention?.finish(false) ?: HeapResidueRetention.FAILED,
+                retention = HeapResidueRetention.DISABLED,
             )
         } finally {
-            retention?.finish(complete)
-            pipes.forEach { runCatching { it.close() } }
             session.close()
         }
     }
 
+    /** A user request always gets a fresh child. Routine scans never write a snapshot. */
+    suspend fun exportSnapshot(output: OutputStream) = scanMutex.withLock {
+        check(Build.VERSION.SDK_INT >= HeapResidueReleases.FIRST_AUDITED_API)
+        withContext(Dispatchers.IO) {
+            checkNotNull(withTimeoutOrNull(30_000) {
+                val session = HeapCaptureSession(context)
+                try {
+                    copyHeapSnapshot(session.openStream(), output)
+                    check(session.result.await().status == HeapDumpStatus.COMPLETE)
+                } finally {
+                    session.close()
+                }
+            })
+        }
+    }
+
     private companion object {
-        // Serializes this expensive feature across SDK sessions and reserves one debug spool at a time.
+        // Serialize scans and manual captures across SDK sessions.
         val scanMutex = Mutex()
     }
 }

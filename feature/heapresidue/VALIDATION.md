@@ -29,8 +29,7 @@ Fixtures cover both identifier widths, compressed and UTF-16 values, field linka
 and metadata rejection, package/process/path boundaries, duplicate correlation, every truncation of
 a complete fixture, unknown heap tags, unsigned lengths, trailing bytes, dump-size budget, short
 reads, random block boundaries with zero-length reads, at most budget + 1 source bytes consumed,
-exclusion of the host's own arguments and malformed random inputs. Retention tests cover disabled mode, rolling
-count, incomplete cleanup, storage failure and oversize pass-through. Domain/presentation tests
+exclusion of the host's own arguments and malformed random inputs. Export tests cover the byte limit, empty input and chunk boundaries. Domain/presentation tests
 prove that a negative or failed scan never reads as all-clear and that findings do not claim current
 installation or compromise.
 
@@ -41,8 +40,8 @@ USAP configuration and root/module environment for every run. Keep raw dumps loc
 aggregate counts, policy-target matches and diagnostics.
 
 1. On stock devices spanning the audited range (at least API 31 or 32, 34, 36 and 37), test isolated
-   service startup, hidden FD overload, reliable-pipe SELinux access, dump completion, local debug
-   retention and repeated scans. Verify distinct child PIDs and child exit after completion/
+   service startup, hidden FD overload, reliable-pipe SELinux access, dump completion, manual export
+   and repeated scans. Verify distinct child PIDs and child exit after completion/
    cancellation. Check UI responsiveness and wall-clock duration. Record the ART module version: a
    Mainline update can run a newer ART than the platform release.
 2. On API 29 or 30, verify explicit unsupported status and that no service or heap dump is started.
@@ -63,17 +62,15 @@ aggregate counts, policy-target matches and diagnostics.
    for service launches, rather than inferring a fresh fork from bind.
 7. Force binding denial, service death, hidden method failure, reader cancellation, dump over-budget,
    disk-full/permission failures and GC before capture. Verify unavailable/inconclusive results,
-   bounded completion, descriptor cleanup, no lingering child or partial retained file, and that
-   retention failure does not erase otherwise valid evidence. Make another process of the package
+   bounded completion, descriptor cleanup, no lingering child or partial export, and that
+   an export failure does not change scan evidence. Make another process of the package
    fail to start while this binding is pending; verify one rebind with a new instance, and that a
    second death yields a binding-unavailable card rather than a stuck or cancelled scan.
-   Record real dump sizes and confirm each observed dump falls within the spool capacity, so the
-   snapshot is actually retained rather than merely within the parse budget.
 8. Compare debuggable and release hosts, including an SDK host with custom Application/providers.
-   Release scans must create no raw files; debug files must stay in no-backup private storage and
-   be limited to the retained dump count and the directory budget. Verify merged manifest has
-   isolatedProcess=true, exported=false and no app-zygote flag. Raw dumps must never enter an
-   export/share/upload path.
+   Normal scans must not write raw files. Verify isolatedProcess=true, exported=false and
+   no app-zygote flag. Double-tap an eligible row and check that one complete HPROF is
+   published in Download and the chooser opens. Cancel it and verify the file remains.
+   Check that a text report shares only its own URI and never includes heap bytes.
 
 ## Open research
 

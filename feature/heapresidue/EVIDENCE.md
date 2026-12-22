@@ -111,18 +111,16 @@ Primary examples inspected during this change:
 - [LSPosed root build, df74d83e](https://github.com/LSPosed/LSPosed/blob/df74d83eb03a44cc6ad268841ac2ada28d077c77/build.gradle.kts): `org.lsposed.manager` default manager package.
 - [LSPatch root build, bbe8d93f](https://github.com/LSPosed/LSPatch/blob/bbe8d93fb9230f7b04babaf1c4a11642110f55a6/build.gradle.kts): `org.lsposed.lspatch` default manager package.
 
-## Local retention
+## Manual export
 
-Only FLAG_DEBUGGABLE hosts enable the tee. Private `noBackupFilesDir/heap-residue` is excluded from
-[Android Auto Backup](https://developer.android.com/identity/data/autobackup#Files). The store reserves
-a full spool of room before writing, retains at most two completed dumps, and caps each spool at the
-parser's byte budget: a smaller spool deleted snapshots the parser had already accepted and reported.
-Captures are serialized
-across this feature's SDK sessions. Crash leftovers are removed on the next debug capture. Exceeding
-the spool budget or a storage error deletes the spool and continues detection; a typed retention
-status is reported separately. Failed/cancelled captures are deleted. Raw files are never attached
-to detector reports or exported/uploaded by this feature. An isolated heap is still sensitive:
-SDK hosts may run Application/provider code in that process, so absence of business data is not
-asserted. Release hosts never create a spool.
+Routine debug and release scans stream directly into the parser without saving a copy.
+Double-tapping the isolated capture or parsed-byte row starts a fresh isolated child.
+The export shares the scan lock, byte budget and capture deadline. It requires both EOF and
+a successful child result before publishing a new HPROF in Download. LSPosed heap rows
+instead capture the app process at the time of the gesture, including when the row describes
+an earlier startup measurement. Neither action reproduces the original sample.
+
+Both heaps may contain private data. The system chooser lets the user select a recipient or
+cancel. Canceling leaves the file in Download. Raw heaps are never embedded in text reports.
 
 See [VALIDATION.md](VALIDATION.md) for the required device experiments before leaving Draft.

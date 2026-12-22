@@ -1351,4 +1351,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">Các kiểm tra phía Java không phát hiện vấn đề, nhưng bản dựng này không có phạm vi kiểm tra thuộc tính native và runtime trace.</string>
     <string name="detector_copy_detail_heap_no_target_trace">Không quan sát thấy target trace trong snapshot này. GC, USAP, đường dẫn native fork và các phiên bản Zygote khác có thể che giấu trace; lịch sử khởi động chưa đầy đủ.</string>
     <string name="detector_copy_card_rootmanagers_partial">Không có Root manager nào khớp, nhưng %1$s, vì vậy việc không có kết quả khớp không phải bằng chứng về sự vắng mặt.</string>
+    <string name="heap_export_action">Xuất vùng nhớ heap ART</string>
+    <string name="heap_export_started">Đang lưu vào Tải xuống. Tệp có thể chứa dữ liệu riêng tư.</string>
+    <string name="heap_export_busy">Đang xuất heap</string>
+    <string name="heap_export_saved">Đã lưu vào Download/%1$s</string>
+    <string name="heap_export_failed">Không thể lưu. Hãy kiểm tra dung lượng và quyền truy cập.</string>
+    <string name="export_share_failed">Đã lưu nhưng không thể mở trình chia sẻ</string>
 </resources>

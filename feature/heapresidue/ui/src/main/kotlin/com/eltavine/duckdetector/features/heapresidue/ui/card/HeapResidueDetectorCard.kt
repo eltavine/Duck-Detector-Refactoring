@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
+import com.eltavine.duckdetector.core.ui.heapExportOnDoubleTap
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -42,6 +43,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.features.heapresidue.detector.HeapResidueDetector
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueCardModel
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueDetailRowModel
 
@@ -121,6 +123,9 @@ private fun HeapResidueRowSection(
     ) {
         rows.forEachIndexed { index, row ->
             DetectorDetailRowBlock(
+                modifier = if (row.canExportHeap) {
+                    Modifier.heapExportOnDoubleTap(HeapResidueDetector::exportSnapshot)
+                } else Modifier,
                 label = row.label,
                 value = row.value,
                 status = row.status,

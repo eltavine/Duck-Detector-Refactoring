@@ -1351,4 +1351,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">Java 側のチェックでは問題がありませんでしたが、このビルドでは native プロパティとランタイム trace のカバレッジを利用できませんでした。</string>
     <string name="detector_copy_detail_heap_no_target_trace">このスナップショットでは対象 trace は確認されませんでした。GC、USAP、native fork パス、その他の Zygote インスタンスによって trace が隠れる場合があり、起動履歴も不完全です。</string>
     <string name="detector_copy_card_rootmanagers_partial">Root manager は一致しませんでしたが、%1$s。したがって、一致がないことは不在の証明にはなりません。</string>
+    <string name="heap_export_action">ARTヒープをエクスポート</string>
+    <string name="heap_export_started">ダウンロードに保存中です。個人情報が含まれる場合があります。</string>
+    <string name="heap_export_busy">ヒープをエクスポート中です</string>
+    <string name="heap_export_saved">Download/%1$s に保存しました</string>
+    <string name="heap_export_failed">保存できません。空き容量とアクセス権を確認してください。</string>
+    <string name="export_share_failed">保存しましたが、共有画面を開けませんでした</string>
 </resources>
