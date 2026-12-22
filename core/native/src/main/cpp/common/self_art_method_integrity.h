@@ -136,6 +136,7 @@ namespace duckdetector::common {
         bool is_writable_exec = false;
         bool in_self_so = false;
         bool in_libart = false;
+        bool is_boot_oat_jni_lookup_trampoline = false;
         bool is_jit_cache_name = false;
         bool in_valid_jit_cache = false;
         bool is_unnamed_exec = false;
@@ -191,13 +192,29 @@ namespace duckdetector::common {
             const AddressClassifier &classifier
     );
 
+    // OatWriter::InitOatCode() emits the primary boot image's JNI dlsym lookup trampoline first in
+    // boot.oat's executable section: at its start (Android 10) or, since Android 11, one code
+    // alignment further, after 0xFF padding. ART aligns code to 8 bytes on ARM and to 16 bytes on
+    // ARM64, RISC-V and x86.
+#if defined(__arm__)
+    inline constexpr std::uintptr_t kBootOatCodeAlignment = 8U;
+#else
+    inline constexpr std::uintptr_t kBootOatCodeAlignment = 16U;
+#endif
+    [[nodiscard]] inline constexpr bool is_boot_oat_jni_lookup_trampoline_offset(
+            const std::uintptr_t offset) {
+        return offset == 0U || offset == kBootOatCodeAlignment;
+    }
+
     // Classifies a /proc/self/maps pathname, permissions, and exact-matched dladdr symbol name.
+    // MAPPING_OFFSET is the address's offset from the start of its executable mapping.
     CodeAddressInfo classify_mapping_and_symbol(
             std::string_view mapping_name,
             std::string_view symbol_name,
             bool is_executable,
             bool in_self_so,
-            bool is_writable = false
+            bool is_writable = false,
+            std::uintptr_t mapping_offset = UINTPTR_MAX
     );
 
     // Computes target anomaly flags for an executable address, optionally re-sampling
@@ -215,7 +232,8 @@ namespace duckdetector::common {
     );
 
     // Track A: verifies that an owned external JNI method keeps kAccNative, matches
-    // expected_fn_addr (or own .so / libart lazy dlsym stub when allowed), and uses
+    // expected_fn_addr (or own .so / ART lazy dlsym stub in libart.so or the boot.oat JNI lookup
+    // trampoline when allowed), and uses
     // a non-rwx, non-hook, non-suspicious quick entry point.
     MethodCheckResult verify_native_jni_method(
             const ArtMethodLayout &layout,

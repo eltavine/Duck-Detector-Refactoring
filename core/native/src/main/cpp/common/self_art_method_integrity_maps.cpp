@@ -66,7 +66,8 @@ namespace duckdetector::common {
                     normalize_code_lookup_address(reinterpret_cast<std::uintptr_t>(info.dli_saddr)) == lookup;
             return classify_mapping_and_symbol(
                     it->path, exact ? info.dli_sname : "", true,
-                    resolved && base && info.dli_fbase == base, it->writable);
+                    resolved && base && info.dli_fbase == base, it->writable,
+                    lookup - it->start);
         };
     }
 }  // namespace duckdetector::common

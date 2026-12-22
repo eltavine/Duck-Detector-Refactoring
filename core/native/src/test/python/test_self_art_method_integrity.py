@@ -34,6 +34,12 @@ class SelfArtMethodIntegrityTest(unittest.TestCase):
                 "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True)
+            app_image_binary = Path(directory) / "app_image_test"
+            subprocess.run(common_flags + [
+                str(ROOT / "core/native/src/test/cpp/self_art_method_app_image_test.cpp"),
+                "-o", str(app_image_binary),
+            ], check=True)
+            subprocess.run([str(app_image_binary)], check=True)
             subprocess.run(common_flags + [
                 str(ROOT / "core/native/src/test/cpp/self_art_method_integrity_jit_test.cpp"),
                 str(jit_driver),
