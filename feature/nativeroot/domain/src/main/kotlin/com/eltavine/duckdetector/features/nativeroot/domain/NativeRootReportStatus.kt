@@ -60,6 +60,8 @@ fun NativeRootReport.hasReducedCoverage(): Boolean {
         kernelSuTiming.verdict == KernelSuTimingVerdict.INCONCLUSIVE ||
         kernelSuSyscallTiming.state ==
             KernelSuSyscallTimingState.UNAVAILABLE ||
+        kernelSuSyscallTiming.state ==
+            KernelSuSyscallTimingState.INCONCLUSIVE ||
         findings.any { it.label in setOf("NativeTest APatch timing", "NativeTest APatch mincore") && it.value == "Unavailable" } ||
         findings.any { it.id == "legacy_pty_binder" && it.value == "Unavailable" } ||
         findings.any { it.label == "Procfs child atime observation" && it.value == "Unavailable" } ||
