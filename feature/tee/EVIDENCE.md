@@ -200,8 +200,8 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 - Mechanism: a likely SOTER device with a Simplified Chinese locale, no visible service package and no biometrics is an unusual environment.
 - References: Discovery only: the SOTER behaviour follows Tencent's client library; package visibility follows frameworks/base PackageManager.java and the TEE module's own queries declaration.
 - Applicability: devices in SoterSupportCatalog.
-- Visibility limits: the query is declared in this module's manifest; BiometricManager needs USE_BIOMETRIC from the host.
-- Result states: available, damaged, abnormal environment, skipped.
+- Visibility limits: the query is declared in this module's manifest; BiometricManager needs USE_BIOMETRIC from the host. Inspector failures (such as a missing permission) are preserved as unavailable rather than treated as a clean environment check.
+- Result states: available, damaged, abnormal environment, environment check unavailable, skipped.
 - Interpretation: WARN or FAIL as a supplementary indicator, never a policy verdict.
 
 ### SOTER reply integrity

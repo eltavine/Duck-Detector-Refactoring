@@ -31,21 +31,30 @@ class SoterDamageEvaluator {
         anomalies: List<TeeSoterAnomaly> = emptyList(),
         preparationUnavailable: Boolean = false,
         cleanupUnavailable: Boolean = false,
+        environmentCheckFailure: String? = null,
     ): TeeSoterState {
         val available = serviceReachable && keyPrepared && signSessionAvailable && !preparationUnavailable
         // Preserve the established functional verdict after the service is reachable.
         // Coverage describes why a check could not complete; it does not waive failure.
         val damaged = serviceReachable && !available
-        val outcome = when {
+        val environmentCheckUnavailable = environmentCheckFailure != null
+        val baseOutcome = when {
             preparationUnavailable -> "Soter key preparation failed after the Treble service became reachable."
             available && cleanupUnavailable -> "Soter checks succeeded, but AuthKey cleanup was unavailable."
             available -> "Soter checks succeeded: Treble service was reachable and ASK/AuthKey/initSigh all succeeded."
             abnormalEnvironment ->
                 "Abnormal Soter environment: Simplified Chinese locale on a likely Soter-supporting device, but PackageManager could not resolve com.tencent.soter.soterserver and no biometric authentication was available."
+            !serviceReachable && environmentCheckUnavailable ->
+                "Soter check skipped because the Treble service was not reachable; environment check unavailable ($environmentCheckFailure)."
             !serviceReachable -> "Soter check skipped because the Treble service was not reachable."
             errorMessage != null -> withSoterHint(errorMessage)
             !keyPrepared -> "Soter key preparation failed after the Treble service became reachable."
             else -> "Soter signing session initialization failed after the Treble service became reachable."
+        }
+        val outcome = if (environmentCheckUnavailable && serviceReachable) {
+            "${baseOutcome.trimEnd('.')}. Environment check unavailable ($environmentCheckFailure)."
+        } else {
+            baseOutcome
         }
         val replyReview = anomalies.joinToString(separator = "; ") { it.detail }
         val summary = when {
@@ -59,8 +68,10 @@ class SoterDamageEvaluator {
             signSessionAvailable = signSessionAvailable,
             available = available,
             damaged = damaged,
-            coverageLimited = preparationUnavailable || cleanupUnavailable,
+            coverageLimited = preparationUnavailable || cleanupUnavailable || environmentCheckUnavailable,
             abnormalEnvironment = abnormalEnvironment,
+            environmentCheckUnavailable = environmentCheckUnavailable,
+            environmentCheckFailure = environmentCheckFailure,
             anomalies = anomalies,
             summary = listOfNotNull(summary, errorMessage?.takeIf { it.isNotBlank() && outcome != withSoterHint(it) }).joinToString("\n"),
         )

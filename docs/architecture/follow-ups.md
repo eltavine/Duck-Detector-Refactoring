@@ -58,10 +58,6 @@ Eleven evidence record entries start with "Discovery only:" because they rest on
 
 Most method rows say "Clean" when a probe ran and saw nothing, and several say "Normal". AGENTS.md section 19 prefers "not observed", which does not suggest the device was proven clean. Changing the word changes every card and the golden export, so it needs one cross-detector copy change rather than piecemeal edits.
 
-## SOTER environment check swallows inspector failures
-
-`SoterCapabilityProbe` wraps the environment inspector in `runCatching` and falls back to an empty snapshot. `BiometricManager.canAuthenticate` needs `USE_BIOMETRIC`, so a host without it gets an "abnormal environment" result of false instead of "not evaluated". Carry the inspector's failure into `TeeSoterState` and show the environment check as unavailable.
-
 ## Device validation of the manifest hooks
 
 Two process hooks changed so that SDK hosts need fewer manifest steps. They were checked against AOSP sources, native builds and the merged manifests, not on a device:

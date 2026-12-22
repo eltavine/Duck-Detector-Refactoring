@@ -131,6 +131,37 @@ class SoterDamageEvaluatorTest {
         assertEquals("Soter signing resultCode=7. Replies need review: relay cpu_id in ASK.", state.summary)
     }
 
+    @Test
+    fun `environment inspector failure limits coverage without flagging abnormal environment`() {
+        val unreachable = evaluator.evaluate(
+            serviceReachable = false,
+            keyPrepared = false,
+            signSessionAvailable = false,
+            errorMessage = "skipped",
+            environmentCheckFailure = "SecurityException",
+        )
+
+        assertFalse(unreachable.abnormalEnvironment)
+        assertTrue(unreachable.environmentCheckUnavailable)
+        assertEquals("SecurityException", unreachable.environmentCheckFailure)
+        assertTrue(unreachable.coverageLimited)
+        assertTrue(unreachable.summary.contains("environment check unavailable (SecurityException)", ignoreCase = true))
+
+        val reachable = evaluator.evaluate(
+            serviceReachable = true,
+            keyPrepared = true,
+            signSessionAvailable = true,
+            errorMessage = null,
+            environmentCheckFailure = "SecurityException",
+        )
+
+        assertTrue(reachable.available)
+        assertFalse(reachable.damaged)
+        assertTrue(reachable.environmentCheckUnavailable)
+        assertTrue(reachable.coverageLimited)
+        assertTrue(reachable.summary.contains("Environment check unavailable (SecurityException)."))
+    }
+
     private val relayAnomaly = TeeSoterAnomaly(
         TeeSoterAnomalyKind.KNOWN_RELAY_CPU_ID,
         TeeSignalLevel.WARN,
