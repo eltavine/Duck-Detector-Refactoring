@@ -188,7 +188,7 @@ namespace {
         invalid_layout.access_flags_offset = SIZE_MAX;
         assert(!invalid_layout.is_supported());
         assert(verify_managed_method(invalid_layout, reinterpret_cast<const std::uint8_t *>(&norm_a),
-                                     0U, false, classifier).partial);
+                                     classifier).partial);
         invalid_layout = layout;
         invalid_layout.data_offset = layout.entry_point_offset;
         assert(!invalid_layout.is_supported());
@@ -227,23 +227,20 @@ namespace {
         FakeArtMethod clean_jit = norm_a;
         clean_jit.entry_point = kValidJitCache;
         assert(!verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&clean_jit),
-                clean_jit.declaring_class, true, classifier)
+                layout, reinterpret_cast<const std::uint8_t *>(&clean_jit), classifier)
                         .has_observations());
 
         FakeArtMethod clean_aot = norm_a;
         clean_aot.entry_point = kAppOdexCode;
         assert(!verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&clean_aot),
-                clean_aot.declaring_class, true, classifier)
+                layout, reinterpret_cast<const std::uint8_t *>(&clean_aot), classifier)
                         .has_observations());
 
         // Track B: isolated weak signal (kAccCompileDontBother) must not trigger alone.
         FakeArtMethod deopt_method = norm_a;
         deopt_method.access_flags |= kAccCompileDontBother;
         const auto deopt_res = verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&deopt_method),
-                deopt_method.declaring_class, true, classifier);
+                layout, reinterpret_cast<const std::uint8_t *>(&deopt_method), classifier);
         assert(!deopt_res.has_observations());
         assert(deopt_res.weak_signal_score == 1);
         assert(finalize_audit_flags(deopt_res.observations, deopt_res.weak_signal_score) ==
@@ -254,7 +251,7 @@ namespace {
         FakeArtMethod intrinsic_method = deopt_method;
         intrinsic_method.access_flags |= kAccIntrinsic;
         assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&intrinsic_method),
-                                     0U, false, classifier, 35).weak_signal_score == 0);
+                                     classifier, 35).weak_signal_score == 0);
         // API 30: 0x00200000 is kAccPreCompiled; API 31+: 0x00800000 is kAccPreCompiled while
         // 0x00200000 is kAccNterpInvokeFastPathFlag on ordinary methods.
         auto with_20 = deopt_method;
@@ -262,13 +259,13 @@ namespace {
         auto with_80 = deopt_method;
         with_80.access_flags |= kAccPreCompiledApi31Plus;
         assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&with_20),
-                                     0U, false, classifier, 30).weak_signal_score == 0);
+                                     classifier, 30).weak_signal_score == 0);
         assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&with_20),
-                                     0U, false, classifier, 31).weak_signal_score == 1);
+                                     classifier, 31).weak_signal_score == 1);
         assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&with_80),
-                                     0U, false, classifier, 31).weak_signal_score == 0);
+                                     classifier, 31).weak_signal_score == 0);
         assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&with_20),
-                                     0U, false, classifier, 0).weak_signal_score == 0);
+                                     classifier, 0).weak_signal_score == 0);
         assert(finalize_audit_flags(kIntegrityFlagUnexpectedNative, 2) ==
                (kIntegrityFlagUnexpectedNative | kIntegrityFlagWeakSignalCombo));
 
@@ -278,12 +275,12 @@ namespace {
         for (const auto data : {kNonExec, kMemfdExec, kLsplantHook}) {
             managed.data = data;
             assert(verify_managed_method(layout, reinterpret_cast<const std::uint8_t *>(&managed),
-                                         0U, false, classifier).observations == 0U);
+                                         classifier).observations == 0U);
         }
         for (const auto entry : {std::uintptr_t{0}, kNonExec}) {
             managed.entry_point = entry;
             const auto result = verify_managed_method(layout,
-                    reinterpret_cast<const std::uint8_t *>(&managed), 0U, false, classifier);
+                    reinterpret_cast<const std::uint8_t *>(&managed), classifier);
             assert(result.observations == 0U && result.partial);
         }
 
@@ -293,8 +290,7 @@ namespace {
         hooked_managed.entry_point = kGenericJniTrampoline;
         hooked_managed.data = kMemfdExec;
         const auto hooked_res = verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&hooked_managed),
-                hooked_managed.declaring_class, true, classifier);
+                layout, reinterpret_cast<const std::uint8_t *>(&hooked_managed), classifier);
         assert((hooked_res.observations & kIntegrityFlagUnexpectedNative) != 0U);
         assert((hooked_res.observations & kIntegrityFlagGenericJniTrampoline) != 0U);
         assert((hooked_res.observations & kIntegrityFlagSuspiciousExecMapping) != 0U);
@@ -302,24 +298,22 @@ namespace {
         FakeArtMethod anon_exec = norm_a;
         anon_exec.entry_point = kUnnamedExec;
         const auto anon_res = verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&anon_exec),
-                0U, false, classifier);
+                layout, reinterpret_cast<const std::uint8_t *>(&anon_exec), classifier);
         assert((anon_res.observations & kIntegrityFlagSuspiciousExecMapping) != 0U);
 
-        // Declaring class mismatch flags YAHFA-style swapped ArtMethod entries.
-        FakeArtMethod swapped = norm_a;
-        swapped.declaring_class = 0xDEADBEEFU;
+        // Moving GCs (CC/CMC) can expose different raw GcRoot<mirror::Class> values across
+        // lock-free snapshots, so declaring_class_ differences must not trigger a flag.
+        FakeArtMethod moved_dc = norm_a;
+        moved_dc.declaring_class = 0xDEADBEEFU;
         const auto dc_res = verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&swapped),
-                norm_a.declaring_class, true, classifier);
-        assert((dc_res.observations & kIntegrityFlagDeclaringClassMismatch) != 0U);
+                layout, reinterpret_cast<const std::uint8_t *>(&moved_dc), classifier);
+        assert(!dc_res.has_observations());
 
         // Spoofed rwx /memfd:jit-cache is flagged as writable-exec.
         FakeArtMethod rwx_managed = norm_a;
         rwx_managed.entry_point = kRwxSpoofedJit;
         const auto rwx_res = verify_managed_method(
-                layout, reinterpret_cast<const std::uint8_t *>(&rwx_managed),
-                norm_a.declaring_class, true, classifier);
+                layout, reinterpret_cast<const std::uint8_t *>(&rwx_managed), classifier);
         assert((rwx_res.observations & kIntegrityFlagWritableExecMapping) != 0U);
 
         // Track A: cleared kAccNative, hooked quick entry, and lazy libart stub allowance.
@@ -349,7 +343,17 @@ namespace {
                 layout, reinterpret_cast<const std::uint8_t *>(&fw_native), classifier).observations &
                 kIntegrityFlagHookLibraryTarget) != 0U);
 
-        // Anchor calibration tamper surfaces flags instead of downgrading to unsupported.
+        // Anchor calibration tamper surfaces entry-point anomalies instead of downgrading to
+        // unsupported; raw declaring_class_ differences are ignored due to moving GCs (CC/CMC).
+        FakeArtMethod moved_anchor = norm_b;
+        moved_anchor.declaring_class = 0x55667788U;
+        const auto moved_layout = infer_art_method_layout_from_memory(
+                reinterpret_cast<const std::uint8_t *>(&norm_a), reinterpret_cast<const std::uint8_t *>(&moved_anchor),
+                reinterpret_cast<const std::uint8_t *>(&nat_a), reinterpret_cast<const std::uint8_t *>(&nat_b),
+                sizeof(FakeArtMethod), kSelfSoFnA, kSelfSoFnB, classifier);
+        assert(moved_layout.is_supported());
+        assert(moved_layout.calibration_observations == kIntegrityFlagNone);
+
         FakeArtMethod tampered_anchor = norm_b;
         tampered_anchor.entry_point = kRwxSpoofedJit;
         tampered_anchor.declaring_class = 0x55667788U;
@@ -360,7 +364,7 @@ namespace {
         assert(tampered_layout.is_supported());
         assert((tampered_layout.calibration_observations & kIntegrityFlagCalibrationTampered) != 0U);
         assert((tampered_layout.calibration_observations & kIntegrityFlagWritableExecMapping) != 0U);
-        assert((tampered_layout.calibration_observations & kIntegrityFlagDeclaringClassMismatch) != 0U);
+        assert((tampered_layout.calibration_observations & kIntegrityFlagDeclaringClassMismatch) == 0U);
         assert(finalize_audit_flags(kIntegrityFlagCalibrationTampered, 2) ==
                (kIntegrityFlagCalibrationTampered | kIntegrityFlagWeakSignalCombo));
 
@@ -369,18 +373,18 @@ namespace {
         jit_contradiction.access_flags |= kAccCompileDontBother | kAccPreCompiledApi30;
         jit_contradiction.entry_point = kJitMemfd;
         const auto jit_bytes = [&](const FakeArtMethod &m) { return reinterpret_cast<const std::uint8_t *>(&m); };
-        assert((verify_managed_method(layout, jit_bytes(jit_contradiction), norm_a.declaring_class, true, classifier, 35)
+        assert((verify_managed_method(layout, jit_bytes(jit_contradiction), classifier, 35)
                 .observations & kIntegrityFlagJitCompilerContradiction) != 0U);
         // Excluded for JIT-Zygote IsPreCompiled() (API 30 -> 0x00200000, API 31+ -> 0x00800000) and kAccIntrinsic.
-        assert(verify_managed_method(layout, jit_bytes(jit_contradiction), norm_a.declaring_class, true, classifier, 30)
+        assert(verify_managed_method(layout, jit_bytes(jit_contradiction), classifier, 30)
                .observations == kIntegrityFlagNone);
         FakeArtMethod precompiled_35 = jit_contradiction;
         precompiled_35.access_flags |= kAccPreCompiledApi31Plus;
-        assert(verify_managed_method(layout, jit_bytes(precompiled_35), norm_a.declaring_class, true, classifier, 35)
+        assert(verify_managed_method(layout, jit_bytes(precompiled_35), classifier, 35)
                .observations == kIntegrityFlagNone);
         FakeArtMethod aliased_jit = jit_contradiction;
         aliased_jit.access_flags |= kAccIntrinsic;
-        assert(verify_managed_method(layout, jit_bytes(aliased_jit), norm_a.declaring_class, true, classifier, 35)
+        assert(verify_managed_method(layout, jit_bytes(aliased_jit), classifier, 35)
                .observations == kIntegrityFlagNone);
         assert(finalize_audit_flags(kIntegrityFlagJitCompilerContradiction, 2) ==
                (kIntegrityFlagJitCompilerContradiction | kIntegrityFlagWeakSignalCombo));

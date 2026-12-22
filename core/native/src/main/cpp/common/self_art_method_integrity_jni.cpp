@@ -151,10 +151,10 @@ namespace duckdetector::common {
                 merge(verify_framework_native_method(layout, s.data(), classify));
             }
 
-            void check_managed(std::uintptr_t addr, std::uint32_t dc = 0U, bool check_dc = false) {
+            void check_managed(std::uintptr_t addr) {
                 Snapshot s{};
                 if (!reader.read(addr, layout.stride, s)) { flags |= kIntegrityFlagPartial; return; }
-                merge(verify_managed_method(layout, s.data(), dc, check_dc, classify, api_level));
+                merge(verify_managed_method(layout, s.data(), classify, api_level));
             }
 
             void check_static_native_spec(jclass cls, const char *name, const char *sig,
@@ -164,7 +164,7 @@ namespace duckdetector::common {
                 check_native(reader.lookup(cls, id, true), target, allow_stub);
             }
 
-            int audit_array(jmethodID getter, jclass cls, bool &has_dc, std::uint32_t &expected_dc) {
+            int audit_array(jmethodID getter, jclass cls) {
                 auto *env = reader.env;
                 if (!getter) { flags |= kIntegrityFlagPartial; return 0; }
                 auto array = static_cast<jobjectArray>(env->CallObjectMethod(cls, getter));
@@ -181,12 +181,7 @@ namespace duckdetector::common {
                     if (!reader.read(addr, layout.stride, s)) { flags |= kIntegrityFlagPartial; continue; }
                     const auto acc = read_u32(s, layout.access_flags_offset);
                     if ((acc & kAccAbstract) != 0U) continue;
-                    const bool check_dc = (acc & kAccSynthetic) == 0U && has_dc;
-                    if ((acc & kAccSynthetic) == 0U && !has_dc) {
-                        expected_dc = read_u32(s, layout.declaring_class_offset);
-                        has_dc = true;
-                    }
-                    merge(verify_managed_method(layout, s.data(), expected_dc, check_dc, classify, api_level));
+                    merge(verify_managed_method(layout, s.data(), classify, api_level));
                 }
                 env->DeleteLocalRef(array);
                 return count;
@@ -194,10 +189,8 @@ namespace duckdetector::common {
 
             void audit_class_executables(jclass cls) {
                 if (failed(reader.env) || !cls) { flags |= kIntegrityFlagPartial; return; }
-                bool has_dc = false;
-                std::uint32_t expected_dc = 0U;
-                const int ctors = audit_array(get_declared_constructors, cls, has_dc, expected_dc);
-                const int methods = audit_array(get_declared_methods, cls, has_dc, expected_dc);
+                const int ctors = audit_array(get_declared_constructors, cls);
+                const int methods = audit_array(get_declared_methods, cls);
                 if (ctors == 0 && methods == 0) flags |= kIntegrityFlagPartial;
             }
 
@@ -285,9 +278,8 @@ namespace duckdetector::common {
 #endif
         Audit audit{reader, layout, classify, api_level, ctors_id, methods_id, {}, 0, 0};
         audit.flags |= calibration_flags | layout.calibration_observations;
-        const auto anchor_dc = read_u32(samples[0], layout.declaring_class_offset);
-        audit.check_managed(addresses[0], anchor_dc, true);
-        audit.check_managed(addresses[1], anchor_dc, true);
+        audit.check_managed(addresses[0]);
+        audit.check_managed(addresses[1]);
         audit.check_native(addresses[2], fn_a);
         audit.check_native(addresses[3], fn_b);
 

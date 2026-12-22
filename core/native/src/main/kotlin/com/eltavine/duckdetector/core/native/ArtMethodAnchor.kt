@@ -52,6 +52,7 @@ public object NativeArtMethodIntegrityBridge {
     public const val FLAG_WEAK_SIGNAL_COMBO: Int = 1 shl 6
     public const val FLAG_PARTIAL: Int = 1 shl 7
     public const val FLAG_UNAVAILABLE: Int = 1 shl 8
+    /** Reserved bit kept for API compatibility; not emitted by the lock-free audit. */
     public const val FLAG_DECLARING_CLASS_MISMATCH: Int = 1 shl 9
     public const val FLAG_CALIBRATION_TAMPERED: Int = 1 shl 10
     public const val FLAG_WRITABLE_EXEC_MAPPING: Int = 1 shl 11

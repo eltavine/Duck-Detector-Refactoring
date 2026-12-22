@@ -212,9 +212,12 @@ namespace duckdetector::common {
 
         // Unmapped/zero entries mean unsupported layout; valid exec entries in rwx, hook libs,
         // or non-JIT anon/memfd regions are reported as calibration tampering instead.
+        // Do not compare raw declaring_class_ (GcRoot<mirror::Class>) bytes across separate
+        // lock-free snapshots: ART Concurrent Copying (CC) and Concurrent Mark-Compact (CMC)
+        // GCs can relocate mirror::Class or lazily update LinearAlloc pages per 4KB page
+        // without holding Locks::mutator_lock_ or executing a read barrier.
         const std::size_t entry_offset = stride - kPointerSize;
         std::uint32_t calibration_obs = kIntegrityFlagNone;
-        const auto anchor_dc = read_unaligned<std::uint32_t>(normal_a, 0U);
         for (const auto *snapshot : {normal_a, normal_b, native_a, native_b}) {
             const auto entry = read_unaligned<std::uintptr_t>(snapshot, entry_offset);
             const auto info = entry ? classifier(entry) : CodeAddressInfo{};
@@ -224,10 +227,6 @@ namespace duckdetector::common {
             }
             if (const auto anomalies = target_anomaly_flags(info); anomalies != kIntegrityFlagNone) {
                 calibration_obs |= kIntegrityFlagCalibrationTampered | anomalies;
-            }
-            if (read_unaligned<std::uint32_t>(snapshot, 0U) != anchor_dc) {
-                calibration_obs |= kIntegrityFlagCalibrationTampered |
-                                   kIntegrityFlagDeclaringClassMismatch;
             }
         }
 
@@ -298,7 +297,6 @@ namespace duckdetector::common {
 
     MethodCheckResult verify_managed_method(
             const ArtMethodLayout &layout, const std::uint8_t *art_method_bytes,
-            std::uint32_t expected_declaring_class, bool check_declaring_class,
             const AddressClassifier &classifier, const int api_level) {
         MethodCheckResult result;
         if (!layout.is_supported() || !art_method_bytes || !classifier) {
@@ -319,10 +317,6 @@ namespace duckdetector::common {
         if (compile_dont_bother) {
             result.weak_signal_score += 1;
         }
-        if (check_declaring_class &&
-            read_unaligned<std::uint32_t>(art_method_bytes, layout.declaring_class_offset) != expected_declaring_class) {
-            result.observations |= kIntegrityFlagDeclaringClassMismatch;
-        }
 
         const auto inspect_target = [&](std::uintptr_t address, bool entry) {
             const auto info = address ? classifier(address) : CodeAddressInfo{};
@@ -331,9 +325,11 @@ namespace duckdetector::common {
                 return;
             }
             if (entry && info.is_generic_jni_trampoline) result.observations |= kIntegrityFlagGenericJniTrampoline;
-            // AOSP art/runtime/jit/jit.cc: JitCodeCache skips methods with kAccCompileDontBother,
-            // and deoptimization resets entry_point_ to the interpreter bridge; a JIT cache entry
-            // co-occurring with kAccCompileDontBother indicates an injected JIT trampoline (e.g. LSPlant).
+            // AOSP art/runtime/jit/jit.cc: Jit::CompileMethod() and boot-profile precompilation
+            // skip methods where !method->IsCompilable(), and deoptimization resets entry_point_
+            // to the interpreter bridge. Precompiled methods (IsPreCompiled()) are excluded above,
+            // so a remaining non-compilable method pointing into the JIT cache is inconsistent
+            // with normal ART compilation flow.
             if (entry && compile_dont_bother && info.in_valid_jit_cache) {
                 result.observations |= kIntegrityFlagJitCompilerContradiction;
             }

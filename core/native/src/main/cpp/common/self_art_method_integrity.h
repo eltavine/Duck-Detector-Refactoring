@@ -61,6 +61,9 @@ namespace duckdetector::common {
     inline constexpr std::uint32_t kIntegrityFlagWeakSignalCombo = 1U << 6;
     inline constexpr std::uint32_t kIntegrityFlagPartial = 1U << 7;
     inline constexpr std::uint32_t kIntegrityFlagUnavailable = 1U << 8;
+    // Reserved bit kept stable for ABI/API compatibility; no longer emitted by the
+    // lock-free audit because raw GcRoot<mirror::Class> values can legitimately
+    // differ across reads under ART moving GCs (CC / CMC).
     inline constexpr std::uint32_t kIntegrityFlagDeclaringClassMismatch = 1U << 9;
     inline constexpr std::uint32_t kIntegrityFlagCalibrationTampered = 1U << 10;
     inline constexpr std::uint32_t kIntegrityFlagWritableExecMapping = 1U << 11;
@@ -156,8 +159,9 @@ namespace duckdetector::common {
 
     // Infers data_, access_flags_, and entry_point_from_quick_compiled_code_ offsets
     // within [0, stride) using two normal and two native anchor ArtMethod snapshots.
-    // Anomalous anchor entry points or mismatched declaring_class_ values set
-    // calibration_observations instead of downgrading to kUnsupportedEntryPoint.
+    // Anomalous anchor entry points set calibration_observations instead of
+    // downgrading to kUnsupportedEntryPoint. Raw declaring_class_ (GcRoot) bytes
+    // are intentionally not compared across lock-free reads.
     ArtMethodLayout infer_art_method_layout_from_memory(
             const std::uint8_t *normal_a,
             const std::uint8_t *normal_b,
@@ -198,11 +202,12 @@ namespace duckdetector::common {
     );
 
     // Track B: collect observations for a method expected to be managed.
+    // Raw declaring_class_ (GcRoot<mirror::Class>) bytes are not compared because
+    // reading ArtMethod memory without Locks::mutator_lock_ or read barriers can
+    // observe legitimate from-space/to-space differences during CC or CMC GC.
     MethodCheckResult verify_managed_method(
             const ArtMethodLayout &layout,
             const std::uint8_t *art_method_bytes,
-            std::uint32_t expected_declaring_class,
-            bool check_declaring_class,
             const AddressClassifier &classifier,
             int api_level = 0
     );
