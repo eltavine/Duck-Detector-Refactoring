@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
 import android.os.Build
+import android.security.KeyStoreException
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.KeyPairGenerator
@@ -57,15 +58,7 @@ class UpdateSubcomponentProbe {
                     detail = "setKeyEntry completed without an updateSubcomponent anomaly.",
                 )
             } catch (throwable: Throwable) {
-                val message = throwable.message.orEmpty()
-                val keyNotFound = KEY_NOT_FOUND_PATTERNS.any { pattern ->
-                    message.contains(pattern, ignoreCase = true)
-                }
-                UpdateSubcomponentResult(
-                    updateSucceeded = false,
-                    keyNotFoundStyleFailure = keyNotFound,
-                    detail = message.ifBlank { "setKeyEntry failed during update probe." },
-                )
+                classifySetKeyEntryFailure(throwable)
             }
         }.getOrElse { throwable ->
             UpdateSubcomponentResult.notCompleted(throwable.message ?: "Update subcomponent probe did not complete.")
@@ -74,13 +67,53 @@ class UpdateSubcomponentProbe {
         }
     }
 
-    companion object {
-        private val KEY_NOT_FOUND_PATTERNS = listOf(
-            "key not found",
-            "KEY_NOT_FOUND",
-            "error 7",
-            "No key to update",
+    internal fun classifySetKeyEntryFailure(
+        throwable: Throwable,
+        apiLevel: Int = Build.VERSION.SDK_INT,
+        numericErrorCodeExtractor: (Throwable) -> Int? = ::extractKeyStoreErrorCode,
+    ): UpdateSubcomponentResult {
+        if (apiLevel < Build.VERSION_CODES.TIRAMISU) {
+            val message = throwable.message.orEmpty().ifBlank { "setKeyEntry failed before API 33." }
+            return UpdateSubcomponentResult.notCompleted(
+                "Typed KeyStoreException error codes require Android 13+: $message",
+            )
+        }
+        val errorCode = numericErrorCodeExtractor(throwable)
+            ?: return UpdateSubcomponentResult.notCompleted(
+                throwable.message.orEmpty().ifBlank {
+                    "setKeyEntry failed without a typed KeyStoreException."
+                },
+            )
+        val keyNotFound = errorCode == ERROR_KEY_DOES_NOT_EXIST
+        val message = throwable.message.orEmpty().ifBlank {
+            "setKeyEntry failed with KeyStoreException numericErrorCode=$errorCode."
+        }
+        return UpdateSubcomponentResult(
+            updateSucceeded = false,
+            keyNotFoundStyleFailure = keyNotFound,
+            detail = message,
         )
+    }
+
+    private fun extractKeyStoreErrorCode(throwable: Throwable): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return null
+        }
+        var current: Throwable? = throwable
+        repeat(MAX_CAUSE_DEPTH) {
+            val cause = current ?: return null
+            if (cause is KeyStoreException) {
+                return cause.numericErrorCode
+            }
+            current = cause.cause
+        }
+        return null
+    }
+
+    companion object {
+        // Matches android.security.KeyStoreException.ERROR_KEY_DOES_NOT_EXIST (API 33+).
+        internal const val ERROR_KEY_DOES_NOT_EXIST: Int = 6
+        private const val MAX_CAUSE_DEPTH: Int = 8
     }
 }
 
