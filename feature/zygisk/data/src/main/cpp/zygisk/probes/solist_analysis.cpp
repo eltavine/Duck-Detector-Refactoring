@@ -84,6 +84,13 @@ bool is_static_solinker_node(const MatchedLinkMapNode& node) {
     return node.in_own_writable_segment && is_bionic_linker_interp_path(node.path);
 }
 
+// A linker can also take solinker from g_soinfo_allocator. It then allocates solinker before the
+// executable's soinfo but puts the executable first in the list, so the node sits in the first
+// slot of its page behind the executable in list order.
+bool is_allocator_backed_solinker_node(const MatchedLinkMapNode& node) {
+    return !node.in_own_writable_segment && is_bionic_linker_interp_path(node.path);
+}
+
 }  // namespace
 
 const char* solist_accounting_state_name(const SolistAccountingState state) {
@@ -120,6 +127,9 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
     seen.reserve(link_map_nodes.size());
     std::map<size_t, std::vector<uintptr_t>> ordered_by_page;
     size_t allocator_blocks = 0;
+    bool has_allocator_solinker = false;
+    size_t allocator_solinker_page = 0;
+    uintptr_t allocator_solinker_address = 0;
     for (const MatchedLinkMapNode& node : link_map_nodes) {
         if (!seen.insert(node.address).second) {
             accounting.matched_blocks = allocator_blocks;
@@ -129,7 +139,7 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
         size_t vma_index = 0;
         if (!find_containing_vma(node.address, allocator_vmas, &vma_index)) {
             if (is_static_solinker_node(node)) {
-                if (accounting.static_solinker_excluded) {
+                if (accounting.static_solinker_excluded || has_allocator_solinker) {
                     accounting.matched_blocks = allocator_blocks;
                     accounting.unresolved_reason = "duplicate_static_solinker";
                     return accounting;
@@ -146,6 +156,16 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
             accounting.matched_blocks = allocator_blocks;
             accounting.unresolved_reason = "ambiguous_allocator_page_boundary";
             return accounting;
+        }
+        if (is_allocator_backed_solinker_node(node)) {
+            if (accounting.static_solinker_excluded || has_allocator_solinker) {
+                accounting.matched_blocks = allocator_blocks;
+                accounting.unresolved_reason = "duplicate_static_solinker";
+                return accounting;
+            }
+            has_allocator_solinker = true;
+            allocator_solinker_page = vma_index;
+            allocator_solinker_address = node.address;
         }
         ordered_by_page[vma_index].push_back(node.address);
         ++allocator_blocks;
@@ -188,6 +208,17 @@ SoInfoBlockAccounting measure_soinfo_block_accounting(
     if (modal_stride == 0 || modal_count < kMinModalStrideCount || stride_tied) {
         accounting.unresolved_reason = "ambiguous_stride";
         return accounting;
+    }
+
+    // An allocator-backed solinker in the first slot of its page is the allocator's first block,
+    // not a reclaimed one: keep it for the hole count, but leave it out of the list-order walk.
+    // It is the lowest address of the page, so no other block's comparison depends on it and the
+    // walk still counts every other inversion. Anywhere else it is accounted like any other block.
+    if (has_allocator_solinker &&
+        sorted_by_page[allocator_solinker_page].front() == allocator_solinker_address) {
+        auto& ordered = ordered_by_page[allocator_solinker_page];
+        ordered.erase(std::find(ordered.begin(), ordered.end(), allocator_solinker_address));
+        accounting.allocator_solinker_excluded = true;
     }
 
     uint64_t unfilled_holes = 0;
