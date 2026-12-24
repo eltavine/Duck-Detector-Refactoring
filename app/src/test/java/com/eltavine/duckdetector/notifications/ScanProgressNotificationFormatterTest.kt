@@ -97,7 +97,7 @@ class ScanProgressNotificationFormatterTest {
             scanningTitle = { ready, total -> "Scanning $ready/$total" },
         )
         assertEquals("Danger", model.title)
-        assertEquals("Danger", model.shortCriticalText)
+        assertNull(model.shortCriticalText)
     }
 
     private fun overview(
@@ -113,6 +113,6 @@ class ScanProgressNotificationFormatterTest {
         status = DetectorStatus.allClear(),
         verdict = verdict,
         titleDescribesCompletedScan = completedScan,
-        metrics = listOf(DashboardOverviewMetricModel(DashboardOverviewMetric.READY, "15", DetectorStatus.allClear())),
+        metrics = listOf(DashboardOverviewMetricModel(DashboardOverviewMetric.READY, "15", isHighlighted = true)),
     )
 }

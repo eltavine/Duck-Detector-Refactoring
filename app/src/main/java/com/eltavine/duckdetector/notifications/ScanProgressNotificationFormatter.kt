@@ -49,7 +49,7 @@ class ScanProgressNotificationFormatter {
         val overview = snapshot.dashboardOverview
         // Drive notification headline from OverviewVerdict rather than overview.status so
         // DetectorStatus.<init> interception cannot turn a DANGER/WARNING notification green.
-        val headline = verdictHeadline(overview.verdict)
+        val headline = overview.verdict.englishHeadline
         return if (snapshot.scanning) {
             ScanProgressNotificationModel(
                 title = scanningTitle(clampedReady, clampedTotal),
@@ -63,26 +63,9 @@ class ScanProgressNotificationFormatter {
                 title = headline,
                 text = overview.summary,
                 subText = overview.title.takeIf { overview.titleDescribesCompletedScan },
-                shortCriticalText = when (overview.verdict) {
-                    OverviewVerdict.DANGER,
-                    OverviewVerdict.WARNING,
-                    OverviewVerdict.INFO,
-                    OverviewVerdict.OK -> headline
-
-                    OverviewVerdict.READY,
-                    OverviewVerdict.PENDING -> null
-                },
+                shortCriticalText = null,
                 progressPercent = progressPercent,
             )
         }
-    }
-
-    private fun verdictHeadline(verdict: OverviewVerdict): String = when (verdict) {
-        OverviewVerdict.DANGER -> "Danger"
-        OverviewVerdict.WARNING -> "Warning"
-        OverviewVerdict.INFO -> "Info"
-        OverviewVerdict.READY -> "Ready"
-        OverviewVerdict.PENDING -> "Pending"
-        OverviewVerdict.OK -> "OK"
     }
 }
