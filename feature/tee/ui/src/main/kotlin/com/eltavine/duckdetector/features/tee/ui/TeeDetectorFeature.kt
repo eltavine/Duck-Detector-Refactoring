@@ -36,6 +36,7 @@ import com.eltavine.duckdetector.core.ui.detector.ConsentPrompt
 import com.eltavine.duckdetector.core.ui.detector.ConsentSetting
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
+import com.eltavine.duckdetector.core.ui.detector.SharedAuditReport
 import com.eltavine.duckdetector.features.tee.detector.TeeDetector
 import com.eltavine.duckdetector.features.tee.detector.TeeRevocationNetworkConsent
 import com.eltavine.duckdetector.features.tee.ui.card.TeeDetectorCard
@@ -101,6 +102,10 @@ private class TeeDetectorSession(
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
 
     override val auditReview: StateFlow<ReportBlock.Rows?> = viewModel.auditReview
+
+    override val sharedAuditReview: StateFlow<SharedAuditReport?> = viewModel.sharedAuditReview
+
+    override fun sharedAudit(): SharedAuditReport? = viewModel.sharedAudit()
 
     override fun report(): DetectorReport = viewModel.exportReport()
 

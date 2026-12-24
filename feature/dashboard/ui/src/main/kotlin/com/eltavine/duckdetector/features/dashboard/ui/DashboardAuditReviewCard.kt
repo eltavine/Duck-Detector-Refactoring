@@ -41,29 +41,57 @@ import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
+import com.eltavine.duckdetector.core.ui.detector.SharedAuditReport
+import com.eltavine.duckdetector.core.ui.detector.mergeSharedAuditReports
+
+internal data class AuditReviewPresentation(
+    val findingCount: Int,
+    val detailLines: List<String>,
+)
+
+/** Counts shared scan-level observations once and keeps card-specific findings scoped by detector id. */
+internal fun buildAuditReviewPresentation(
+    sharedReviews: List<SharedAuditReport?>,
+    cardReviews: List<Pair<String, ReportBlock.Rows>>,
+): AuditReviewPresentation? {
+    val shared = mergeSharedAuditReports(sharedReviews.filterNotNull())
+    val findingCount = (if (shared != null) 1 else 0) + cardReviews.size
+    if (findingCount == 0) return null
+    val sharedLines = shared?.rows.orEmpty().map { row -> formatAuditLine("Shared runtime", row) }
+    val cardLines = cardReviews.flatMap { (detectorId, block) ->
+        block.rows.map { row -> formatAuditLine(detectorId, row) }
+    }
+    return AuditReviewPresentation(
+        findingCount = findingCount,
+        detailLines = (sharedLines + cardLines).distinct().take(4),
+    )
+}
+
+private fun formatAuditLine(scope: String, row: com.eltavine.duckdetector.core.report.ReportRow): String {
+    val detail = row.detail?.takeIf(String::isNotBlank)
+    return if (detail != null) "$scope \u00b7 ${row.label}: ${row.value} ($detail)"
+    else "$scope \u00b7 ${row.label}: ${row.value}"
+}
 
 /**
- * Compact alert rendered above the overview when one or more card integrity audits report
- * observations requiring review. Deliberately avoids `DetectorStatus` so status constructor
- * interception cannot suppress or recolor this banner.
+ * Compact alert rendered above the overview when the shared runtime audit or one or more card
+ * model audits report observations requiring review. Deliberately avoids `DetectorStatus` so
+ * status constructor interception cannot suppress or recolor this banner.
  */
 @Composable
 internal fun DashboardAuditReviewCard(
     detectors: List<DetectorSession>,
     modifier: Modifier = Modifier,
 ) {
-    val flagged = detectors.mapNotNull { session ->
+    val sharedReviews = detectors.map { session ->
+        val shared by session.sharedAuditReview.collectAsState()
+        shared
+    }
+    val flaggedCards = detectors.mapNotNull { session ->
         val block by session.auditReview.collectAsState()
         block?.let { session.id.value to it }
     }
-    if (flagged.isEmpty()) return
-
-    val distinctDetails = flagged.flatMap { (_, block) ->
-        block.rows.mapNotNull { row ->
-            val detail = row.detail?.takeIf(String::isNotBlank)
-            if (detail != null) "${row.label}: ${row.value} ($detail)" else "${row.label}: ${row.value}"
-        }
-    }.distinct().take(4)
+    val presentation = buildAuditReviewPresentation(sharedReviews, flaggedCards) ?: return
 
     Column(
         modifier = modifier
@@ -84,7 +112,7 @@ internal fun DashboardAuditReviewCard(
                 tint = MaterialTheme.colorScheme.onErrorContainer,
             )
             WrapSafeText(
-                text = stringResource(R.string.dashboard_audit_review_title, flagged.size),
+                text = stringResource(R.string.dashboard_audit_review_title, presentation.findingCount),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
@@ -94,7 +122,7 @@ internal fun DashboardAuditReviewCard(
             style = DuckTypography.Footnote,
             color = MaterialTheme.colorScheme.onErrorContainer,
         )
-        distinctDetails.forEach { line ->
+        presentation.detailLines.forEach { line ->
             WrapSafeText(
                 text = line,
                 style = DuckTypography.PanelCaption,

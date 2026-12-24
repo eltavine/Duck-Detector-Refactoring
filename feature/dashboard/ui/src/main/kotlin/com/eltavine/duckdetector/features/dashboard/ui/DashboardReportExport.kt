@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalResources
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
+import com.eltavine.duckdetector.core.ui.detector.mergeSharedAuditReports
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
 import com.eltavine.duckdetector.core.ui.shareExport
 import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardExport
@@ -71,6 +72,7 @@ internal fun rememberReportExporter(
                         topFindings = uiState.topFindings,
                         detectors = orderedDetectors.map { it.report() },
                         device = deviceProfile.report(),
+                        sharedAudit = mergeSharedAuditReports(orderedDetectors.mapNotNull { it.sharedAudit() }),
                     ),
                 )
                 val bytesToWrite = text.toByteArray(Charsets.UTF_8)

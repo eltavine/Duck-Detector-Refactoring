@@ -111,5 +111,68 @@ class StackIntegrityGuardTest {
         )
     }
 
+    @Test
+    fun `shared library delegation is distinguished from unexpected and unverified loaders`() {
+        val sharedMarker = SharedSiblingClass::class.java.name
+        val unexpectedMarker = UnexpectedSiblingClass::class.java.name
+        val sharedLoader = object : ClassLoader(null) {
+            override fun findClass(name: String): Class<*> =
+                if (name == sharedMarker) testLoader.loadClass(name) else throw ClassNotFoundException(name)
+        }
+        val unexpectedLoader = object : ClassLoader(null) {
+            override fun findClass(name: String): Class<*> =
+                if (name == unexpectedMarker) testLoader.loadClass(name) else throw ClassNotFoundException(name)
+        }
+        val delegatingAppLoader = object : ClassLoader(null) {
+            override fun findClass(name: String): Class<*> = when (name) {
+                sharedMarker -> sharedLoader.loadClass(name)
+                unexpectedMarker -> unexpectedLoader.loadClass(name)
+                else -> throw ClassNotFoundException(name)
+            }
+        }
+        val verifiedShared = StackIntegrityGuard.inspectAllThreadStacks(
+            mapOf(Thread("worker") to arrayOf(frame(sharedMarker))),
+            delegatingAppLoader,
+            sharedLibraryResolver = { loader ->
+                if (loader === delegatingAppLoader) SharedLibraryLookup.Available(listOf(testLoader))
+                else SharedLibraryLookup.NotApplicable
+            },
+        )
+        assertEquals(StackAuditResult(sharedLibrary = 1), verifiedShared)
+
+        val transitiveAndUnexpected = StackIntegrityGuard.inspectAllThreadStacks(
+            mapOf(Thread("worker") to arrayOf(frame(sharedMarker), frame(unexpectedMarker))),
+            delegatingAppLoader,
+            sharedLibraryResolver = { loader ->
+                when {
+                    loader === delegatingAppLoader -> SharedLibraryLookup.Available(listOf(sharedLoader))
+                    loader === sharedLoader -> SharedLibraryLookup.Available(listOf(testLoader))
+                    else -> SharedLibraryLookup.NotApplicable
+                }
+            },
+        )
+        // Both markers resolve through testLoader via transitive sharedLoader -> testLoader delegation.
+        assertEquals(StackAuditResult(sharedLibrary = 2), transitiveAndUnexpected)
+
+        val confirmedUnexpected = StackIntegrityGuard.inspectAllThreadStacks(
+            mapOf(Thread("worker") to arrayOf(frame(unexpectedMarker))),
+            delegatingAppLoader,
+            sharedLibraryResolver = { loader ->
+                if (loader === delegatingAppLoader) SharedLibraryLookup.Available(listOf(sharedLoader))
+                else SharedLibraryLookup.NotApplicable
+            },
+        )
+        assertEquals(StackAuditResult(foreign = 1), confirmedUnexpected)
+
+        val unverified = StackIntegrityGuard.inspectAllThreadStacks(
+            mapOf(Thread("worker") to arrayOf(frame(sharedMarker))),
+            delegatingAppLoader,
+            sharedLibraryResolver = { SharedLibraryLookup.Unavailable },
+        )
+        assertEquals(StackAuditResult(unverifiedOutside = 1), unverified)
+    }
+
     private class ForeignHostClass
+    private class SharedSiblingClass
+    private class UnexpectedSiblingClass
 }

@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.report.ReportBlock
+import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,16 +33,64 @@ import kotlinx.coroutines.flow.asStateFlow
 private val EmptyAuditReview: StateFlow<ReportBlock.Rows?> =
     MutableStateFlow<ReportBlock.Rows?>(null).asStateFlow()
 
-/** Diagnostic rows produced by an app-owned card integrity audit and whether review is flagged. */
+private val EmptySharedAudit: StateFlow<SharedAuditReport?> =
+    MutableStateFlow<SharedAuditReport?>(null).asStateFlow()
+
+/** Typed ranking for merging shared scan-level audit rows without string matching. */
+public enum class AuditRowSeverity {
+    CLEAN,
+    UNAVAILABLE,
+    INCONCLUSIVE,
+    REVIEW,
+}
+
+/** Shared runtime audit rows paired with typed per-label severity ranks. */
+public data class SharedAuditReport(
+    public val block: ReportBlock.Rows,
+    public val severities: Map<String, AuditRowSeverity> = emptyMap(),
+)
+
+/**
+ * Diagnostic rows produced by an app-owned card integrity audit and whether review is flagged.
+ * [block] / [needsReview] are scoped strictly to the card-specific classes; [sharedReport] /
+ * [sharedNeedsReview] carry process- or scan-wide observations reported once per scan.
+ */
 public class CardAuditResult(
     public val block: ReportBlock.Rows,
     public val needsReview: Boolean = false,
+    public val sharedReport: SharedAuditReport? = null,
+    public val sharedNeedsReview: Boolean = false,
 )
 
 /** An app-owned diagnostic attached to the exported card, independent of its verdict. */
 public fun interface CardAudit {
-    /** Called from the main dispatcher. Offload blocking work and report failures as rows. */
-    public suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditResult
+    /**
+     * Called from the main dispatcher. Offload blocking work and report failures as rows.
+     * [auditedClasses] are card-specific classes; [sharedClasses] belong to the shared pipeline.
+     */
+    public suspend fun inspect(
+        auditedClasses: List<Class<*>>,
+        sharedClasses: List<Class<*>> = emptyList(),
+    ): CardAuditResult
+}
+
+/**
+ * Combines shared scan-level audit reports across sessions into a single block,
+ * keeping the highest typed [AuditRowSeverity] per row label.
+ */
+public fun mergeSharedAuditReports(reports: List<SharedAuditReport>): ReportBlock.Rows? {
+    if (reports.isEmpty()) return null
+    val merged = linkedMapOf<String, Pair<ReportRow, AuditRowSeverity>>()
+    for (report in reports) {
+        for (row in report.block.rows) {
+            val severity = report.severities[row.label] ?: AuditRowSeverity.CLEAN
+            val previous = merged[row.label]
+            if (previous == null || severity > previous.second) {
+                merged[row.label] = row to severity
+            }
+        }
+    }
+    return ReportBlock.Rows(reports.first().block.title, merged.values.map { it.first })
 }
 
 /**
@@ -60,7 +109,7 @@ public interface DetectorFeature {
 
     /**
      * Binds the detector's state holder to the current composition's owner. Sessions call
-     * [auditCard] with audited classes before publishing each completed scan.
+     * [auditCard] with card-specific and shared classes before publishing each completed scan.
      */
     @Composable
     public fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession
@@ -73,8 +122,14 @@ public interface DetectorSession {
     /** Published summary of the current scan, observed by the scan coordinator. */
     public val summary: StateFlow<DetectorSummary>
 
-    /** Non-null when this card's latest integrity audit recorded observations requiring review. */
+    /** Non-null when this card's own model audit recorded observations requiring review. */
     public val auditReview: StateFlow<ReportBlock.Rows?> get() = EmptyAuditReview
+
+    /** Non-null when the shared runtime audit recorded observations requiring review. */
+    public val sharedAuditReview: StateFlow<SharedAuditReport?> get() = EmptySharedAudit
+
+    /** Latest shared runtime audit report recorded during this session's scan, for export rendering. */
+    public fun sharedAudit(): SharedAuditReport? = null
 
     /** Export projection of the current scan. */
     public fun report(): DetectorReport

@@ -47,4 +47,28 @@ class NativeArtMethodIntegrityBridgeTest {
         assertEquals(1 shl 11, NativeArtMethodIntegrityBridge.FLAG_WRITABLE_EXEC_MAPPING)
         assertEquals(1 shl 12, NativeArtMethodIntegrityBridge.FLAG_JIT_COMPILER_CONTRADICTION)
     }
+
+    @Test
+    fun `scoped audit downgrades safely and unpacks shared and target flags independently`() {
+        val unloaded = object : NativeLibraryHandle {
+            override val isLoaded: Boolean = false
+            override val loadFailureDetail: String = "unavailable on host JVM"
+        }
+        assertEquals(
+            NativeArtMethodIntegrityBridge.ScopedArtAuditFlags(
+                NativeArtMethodIntegrityBridge.FLAG_UNAVAILABLE,
+                NativeArtMethodIntegrityBridge.FLAG_UNAVAILABLE,
+            ),
+            NativeArtMethodIntegrityBridge.auditSelfArtMethodsScoped(library = unloaded),
+        )
+        val packed = (NativeArtMethodIntegrityBridge.FLAG_UNEXPECTED_NATIVE.toLong() shl 32) or
+            NativeArtMethodIntegrityBridge.FLAG_CALIBRATION_TAMPERED.toLong()
+        assertEquals(
+            NativeArtMethodIntegrityBridge.ScopedArtAuditFlags(
+                sharedFlags = NativeArtMethodIntegrityBridge.FLAG_CALIBRATION_TAMPERED,
+                targetFlags = NativeArtMethodIntegrityBridge.FLAG_UNEXPECTED_NATIVE,
+            ),
+            NativeArtMethodIntegrityBridge.unpackScopedFlags(packed),
+        )
+    }
 }

@@ -39,6 +39,8 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -48,7 +50,6 @@ class CardDetectorViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val observation = ReportBlock.Rows("Integrity", listOf(ReportRow("ART", "Unavailable")))
     private val cleanAudit = CardAuditResult(observation, needsReview = false)
-    private val noFindings = CardAudit { cleanAudit }
 
     @Before
     fun setUp() {
@@ -61,13 +62,13 @@ class CardDetectorViewModelTest {
     }
 
     @Test
-    fun `shows loading until scan finishes then audits core classes and updates on rescan`() = runTest(dispatcher) {
+    fun `shows loading until scan finishes then separates card and shared classes`() = runTest(dispatcher) {
         val batch = ScanEpoch.begin(10_000_001L)
         val scanner = GatedScanner()
-        val audited = mutableListOf<List<Class<*>>>()
+        val audited = mutableListOf<Pair<List<Class<*>>, List<Class<*>>>>()
         val viewModel = CardDetectorViewModel(
-            ProbeDetector(), scanner, batch,
-            auditCard = { classes -> audited += classes; cleanAudit },
+            ProbeDetector(DetectorId("probe")), scanner, batch,
+            auditCard = { cards, shared -> audited += cards to shared; cleanAudit },
             clockNanos = { 20_000_001L },
         )
 
@@ -77,8 +78,7 @@ class CardDetectorViewModelTest {
 
         assertEquals(
             listOf(
-                listOf(
-                    Card::class.java,
+                listOf(Card::class.java) to listOf(
                     CardDetectorViewModel::class.java,
                     DetectorSummary::class.java,
                     DetectorReport::class.java,
@@ -95,13 +95,66 @@ class CardDetectorViewModelTest {
     }
 
     @Test
+    fun `two cards report shared-only observations once and isolate model-only flags`() = runTest(dispatcher) {
+        val batch = ScanEpoch.begin(30_000_001L)
+        val sharedBlock = ReportBlock.Rows(
+            "Shared runtime integrity observations",
+            listOf(ReportRow("ART methods", "Review", "unexpected native modifier")),
+        )
+        val cleanCardBlock = ReportBlock.Rows(
+            "Card integrity observations",
+            listOf(ReportRow("ART methods", "No indicators observed")),
+        )
+        val sharedOnly = CardAudit { _, _ ->
+            CardAuditResult(
+                cleanCardBlock,
+                needsReview = false,
+                sharedReport = SharedAuditReport(sharedBlock, mapOf("ART methods" to AuditRowSeverity.REVIEW)),
+                sharedNeedsReview = true,
+            )
+        }
+        val scannerA = GatedScanner()
+        val scannerB = GatedScanner()
+        val cardA = CardDetectorViewModel(ProbeDetector(DetectorId("card_a")), scannerA, batch, sharedOnly)
+        val cardB = CardDetectorViewModel(ProbeDetector(DetectorId("card_b")), scannerB, batch, sharedOnly)
+        scannerA.finish(1)
+        scannerB.finish(2)
+
+        assertNull(cardA.auditReview.value)
+        assertNull(cardB.auditReview.value)
+        val mergedShared = mergeSharedAuditReports(listOfNotNull(cardA.sharedAuditReview.value, cardB.sharedAuditReview.value))
+        assertNotNull(mergedShared)
+        assertEquals(1, mergedShared?.rows?.size)
+
+        val modelOnlyA = CardAudit { cards, _ ->
+            val hit = cards.single() == Card::class.java
+            CardAuditResult(
+                block = ReportBlock.Rows("Card integrity observations", listOf(ReportRow("ART methods", if (hit) "Review" else "No indicators observed"))),
+                needsReview = hit,
+                sharedReport = null,
+                sharedNeedsReview = false,
+            )
+        }
+        val scannerC = GatedScanner()
+        val scannerD = GatedScanner()
+        val cardC = CardDetectorViewModel(ProbeDetector(DetectorId("card_c")), scannerC, batch, modelOnlyA)
+        val cardD = CardDetectorViewModel(OtherProbeDetector(DetectorId("card_d")), scannerD, batch, modelOnlyA)
+        scannerC.finish(1)
+        scannerD.finish(2)
+        assertNotNull(cardC.auditReview.value)
+        assertNull(cardD.auditReview.value)
+        assertNull(cardC.sharedAuditReview.value)
+        assertNull(cardD.sharedAuditReview.value)
+    }
+
+    @Test
     fun `a rescan during an audit cannot publish the obsolete observation`() = runTest(dispatcher) {
         val scanner = GatedScanner()
         val waiting = CompletableDeferred<Unit>()
         var calls = 0
         val viewModel = CardDetectorViewModel(
-            ProbeDetector(), scanner, ScanEpoch.begin(10_000_001L),
-            auditCard = {
+            ProbeDetector(DetectorId("probe")), scanner, ScanEpoch.begin(10_000_001L),
+            auditCard = { _, _ ->
                 if (++calls == 1) {
                     waiting.await()
                     CardAuditResult(ReportBlock.Rows("Obsolete", emptyList()), needsReview = false)
@@ -128,12 +181,30 @@ class CardDetectorViewModelTest {
         override val summary = "summary"
     }
 
-    private class ProbeDetector : Detector<Int, Card> {
-        override val id = DetectorId("probe")
+    private data class OtherCard(
+        val report: Int,
+        override val status: DetectorStatus = DetectorStatus.info(InfoKind.SUPPORT),
+    ) : DetectorHeadline {
+        override val title = "Other"
+        override val verdict = "other $report"
+        override val summary = "summary"
+    }
+
+    private class ProbeDetector(override val id: DetectorId) : Detector<Int, Card> {
         override fun createScanner(context: Context): DetectorScanner<Int> = error("tests pass the scanner")
         override fun loadingReport(): Int = 0
         override fun describe(report: Int): Card = Card(report)
         override fun export(model: Card): DetectorReport = DetectorReport(
+            model.title, model.verdict, model.status.severity, emptyList(),
+            listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
+        )
+    }
+
+    private class OtherProbeDetector(override val id: DetectorId) : Detector<Int, OtherCard> {
+        override fun createScanner(context: Context): DetectorScanner<Int> = error("tests pass the scanner")
+        override fun loadingReport(): Int = 0
+        override fun describe(report: Int): OtherCard = OtherCard(report)
+        override fun export(model: OtherCard): DetectorReport = DetectorReport(
             model.title, model.verdict, model.status.severity, emptyList(),
             listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
         )

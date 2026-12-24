@@ -74,6 +74,10 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         .map { it.audit?.takeIf(CardAuditResult::needsReview)?.block }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    val sharedAuditReview: StateFlow<SharedAuditReport?> = state
+        .map { it.audit?.takeIf(CardAuditResult::sharedNeedsReview)?.sharedReport }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     private val scans = ScanSessionRunner(viewModelScope)
 
     init {
@@ -91,19 +95,23 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             collect = {
                 val report = withContext(epoch) { scanner.scan() }
                 val model = detector.describe(report)
-                val audit = auditCard.inspect(
-                    listOf(
-                        model.javaClass,
-                        CardDetectorViewModel::class.java,
-                        DetectorSummary::class.java,
-                        DetectorReport::class.java,
-                    ),
-                )
+                val audit = withContext(epoch) {
+                    auditCard.inspect(
+                        auditedClasses = listOf(model.javaClass),
+                        sharedClasses = listOf(
+                            CardDetectorViewModel::class.java,
+                            DetectorSummary::class.java,
+                            DetectorReport::class.java,
+                        ),
+                    )
+                }
                 CardDetectorState(ready = true, cardModel = model, audit = audit)
             },
             publish = { _state.value = it },
         )
     }
+
+    fun sharedAudit(): SharedAuditReport? = state.value.audit?.sharedReport
 
     fun report(): DetectorReport {
         val snapshot = state.value

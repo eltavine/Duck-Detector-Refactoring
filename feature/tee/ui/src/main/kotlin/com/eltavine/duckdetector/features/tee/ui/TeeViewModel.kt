@@ -30,6 +30,7 @@ import com.eltavine.duckdetector.core.scan.ScanSessionRunner
 import com.eltavine.duckdetector.core.scan.summarize
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import com.eltavine.duckdetector.core.ui.detector.CardAuditResult
+import com.eltavine.duckdetector.core.ui.detector.SharedAuditReport
 import com.eltavine.duckdetector.features.tee.detector.TeeDetector
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
 import com.eltavine.duckdetector.features.tee.domain.TeeScanStage
@@ -95,6 +96,10 @@ class TeeViewModel(
         .map { it.audit?.takeIf(CardAuditResult::needsReview)?.block }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    val sharedAuditReview: StateFlow<SharedAuditReport?> = _combined
+        .map { it.audit?.takeIf(CardAuditResult::sharedNeedsReview)?.sharedReport }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     private val scans = ScanSessionRunner(viewModelScope)
 
     init {
@@ -147,14 +152,16 @@ class TeeViewModel(
                 val report = withContext(epoch) { repository.scan() }
                 val expanded = _combined.value.uiState.cardModel.isExpanded
                 val cardModel = mapCard(report, expanded)
-                val audit = auditCard?.inspect(
-                    listOf(
-                        cardModel.javaClass,
-                        TeeViewModel::class.java,
-                        DetectorSummary::class.java,
-                        DetectorReport::class.java,
-                    ),
-                )
+                val audit = withContext(epoch) {
+                    auditCard?.inspect(
+                        auditedClasses = listOf(cardModel.javaClass),
+                        sharedClasses = listOf(
+                            TeeViewModel::class.java,
+                            DetectorSummary::class.java,
+                            DetectorReport::class.java,
+                        ),
+                    )
+                }
                 TeeScanPublication(report = report, audit = audit)
             },
             publish = { publication ->
@@ -175,6 +182,8 @@ class TeeViewModel(
             },
         )
     }
+
+    fun sharedAudit(): SharedAuditReport? = _combined.value.audit?.sharedReport
 
     fun exportReport(): DetectorReport {
         val snapshot = _combined.value

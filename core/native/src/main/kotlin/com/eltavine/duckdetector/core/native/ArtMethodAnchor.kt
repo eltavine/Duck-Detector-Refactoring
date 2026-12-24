@@ -58,6 +58,12 @@ public object NativeArtMethodIntegrityBridge {
     public const val FLAG_WRITABLE_EXEC_MAPPING: Int = 1 shl 11
     public const val FLAG_JIT_COMPILER_CONTRADICTION: Int = 1 shl 12
 
+    /** Separate flags for shared/baseline runtime classes and card-specific target classes. */
+    public data class ScopedArtAuditFlags(
+        public val sharedFlags: Int,
+        public val targetFlags: Int,
+    )
+
     @JvmStatic
     public fun auditSelfArtMethods(
         extraCardModelClasses: Array<Class<*>> = emptyArray(),
@@ -68,10 +74,7 @@ public object NativeArtMethodIntegrityBridge {
             DetectorStatus::class.java,
             NativeArtMethodIntegrityBridge::class.java,
         )
-        val targets = buildList(defaults.size + extraCardModelClasses.size) {
-            for (cls in defaults) if (cls !in this) add(cls)
-            for (cls in extraCardModelClasses) if (cls !in this) add(cls)
-        }.toTypedArray()
+        val targets = distinctClasses(defaults, extraCardModelClasses)
         return try {
             nativeAuditSelfArtMethods(targets)
         } catch (_: LinkageError) {
@@ -80,5 +83,42 @@ public object NativeArtMethodIntegrityBridge {
     }
 
     @JvmStatic
+    public fun auditSelfArtMethodsScoped(
+        cardClasses: Array<Class<*>> = emptyArray(),
+        sharedClasses: Array<Class<*>> = emptyArray(),
+        library: NativeLibraryHandle = DuckDetectorNativeLibrary,
+    ): ScopedArtAuditFlags {
+        if (!library.isLoaded) return ScopedArtAuditFlags(FLAG_UNAVAILABLE, FLAG_UNAVAILABLE)
+        val defaults = arrayOf<Class<*>>(
+            DetectorStatus::class.java,
+            NativeArtMethodIntegrityBridge::class.java,
+        )
+        val effectiveShared = distinctClasses(defaults, sharedClasses)
+        val effectiveCards = cardClasses.distinct().toTypedArray()
+        return try {
+            unpackScopedFlags(nativeAuditSelfArtMethodsScoped(effectiveShared, effectiveCards))
+        } catch (_: LinkageError) {
+            ScopedArtAuditFlags(FLAG_UNAVAILABLE, FLAG_UNAVAILABLE)
+        }
+    }
+
+    internal fun unpackScopedFlags(packed: Long): ScopedArtAuditFlags = ScopedArtAuditFlags(
+        sharedFlags = (packed and 0xFFFF_FFFFL).toInt(),
+        targetFlags = (packed ushr 32).toInt(),
+    )
+
+    private fun distinctClasses(first: Array<Class<*>>, second: Array<Class<*>>): Array<Class<*>> =
+        buildList(first.size + second.size) {
+            for (cls in first) if (cls !in this) add(cls)
+            for (cls in second) if (cls !in this) add(cls)
+        }.toTypedArray()
+
+    @JvmStatic
     private external fun nativeAuditSelfArtMethods(extraCardModelClasses: Array<Class<*>>): Int
+
+    @JvmStatic
+    private external fun nativeAuditSelfArtMethodsScoped(
+        sharedClasses: Array<Class<*>>,
+        cardClasses: Array<Class<*>>,
+    ): Long
 }

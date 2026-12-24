@@ -42,4 +42,5 @@
 }
 -keep class com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge {
     private static native int nativeAuditSelfArtMethods(java.lang.Class[]);
+    private static native long nativeAuditSelfArtMethodsScoped(java.lang.Class[], java.lang.Class[]);
 }

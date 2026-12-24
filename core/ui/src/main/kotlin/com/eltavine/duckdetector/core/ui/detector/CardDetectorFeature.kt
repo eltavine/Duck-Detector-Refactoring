@@ -71,6 +71,10 @@ private class CardDetectorSession<R : Any, M : DetectorHeadline>(
 
     override val auditReview: StateFlow<ReportBlock.Rows?> = viewModel.auditReview
 
+    override val sharedAuditReview: StateFlow<SharedAuditReport?> = viewModel.sharedAuditReview
+
+    override fun sharedAudit(): SharedAuditReport? = viewModel.sharedAudit()
+
     override fun report(): DetectorReport = viewModel.report()
 
     override fun rescan() {

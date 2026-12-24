@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -135,6 +136,7 @@ namespace duckdetector::common {
         bool is_writable_exec = false;
         bool in_self_so = false;
         bool in_libart = false;
+        bool is_jit_cache_name = false;
         bool in_valid_jit_cache = false;
         bool is_unnamed_exec = false;
         bool is_memfd = false;
@@ -144,6 +146,17 @@ namespace duckdetector::common {
 
     using AddressClassifier = std::function<CodeAddressInfo(std::uintptr_t)>;
 
+    // Fresh mapping and target snapshot collected after observing a writable-executable mapping.
+    struct FreshTargetSample {
+        std::uintptr_t fresh_address = 0U;
+        CodeAddressInfo fresh_target_info{};
+        CodeAddressInfo fresh_initial_info{};
+    };
+
+    // Returns std::nullopt when a fresh mapping/target sample cannot be collected.
+    using WritableExecResampler =
+            std::function<std::optional<FreshTargetSample>(bool is_entry, std::uintptr_t initial_address)>;
+
     struct MethodCheckResult {
         std::uint32_t observations = kIntegrityFlagNone;
         int weak_signal_score = 0;
@@ -152,6 +165,11 @@ namespace duckdetector::common {
         [[nodiscard]] bool has_observations() const {
             return observations != kIntegrityFlagNone;
         }
+    };
+
+    struct ScopedArtAuditResult {
+        std::uint32_t shared_flags = kIntegrityFlagNone;
+        std::uint32_t target_flags = kIntegrityFlagNone;
     };
 
     // Accept only four distinct, aligned, evenly spaced anchor addresses in any order.
@@ -182,6 +200,20 @@ namespace duckdetector::common {
             bool is_writable = false
     );
 
+    // Computes target anomaly flags for an executable address, optionally re-sampling
+    // writable-executable JIT-cache mappings to distinguish ART's single-view
+    // RX -> RWX -> RX code-update transition from persistent RWX.
+    // Name alone never suppresses a finding: persistent RWX, non-JIT mappings,
+    // hook libraries, suspicious targets, or failed re-samples remain flagged.
+    std::uint32_t resolve_target_anomaly_flags(
+            std::uintptr_t initial_address,
+            const CodeAddressInfo &initial_info,
+            bool is_entry,
+            const WritableExecResampler &resampler = {},
+            CodeAddressInfo *resolved_target_info = nullptr,
+            bool *resample_partial = nullptr
+    );
+
     // Track A: verifies that an owned external JNI method keeps kAccNative, matches
     // expected_fn_addr (or own .so / libart lazy dlsym stub when allowed), and uses
     // a non-rwx, non-hook, non-suspicious quick entry point.
@@ -190,7 +222,8 @@ namespace duckdetector::common {
             const std::uint8_t *art_method_bytes,
             std::uintptr_t expected_fn_addr,
             const AddressClassifier &classifier,
-            bool allow_uninvoked_libart_stub = false
+            bool allow_uninvoked_libart_stub = false,
+            const WritableExecResampler &resampler = {}
     );
 
     // Verifies a framework @FastNative / native method (such as Field.set) without
@@ -198,7 +231,8 @@ namespace duckdetector::common {
     MethodCheckResult verify_framework_native_method(
             const ArtMethodLayout &layout,
             const std::uint8_t *art_method_bytes,
-            const AddressClassifier &classifier
+            const AddressClassifier &classifier,
+            const WritableExecResampler &resampler = {}
     );
 
     // Track B: collect observations for a method expected to be managed.
@@ -209,14 +243,19 @@ namespace duckdetector::common {
             const ArtMethodLayout &layout,
             const std::uint8_t *art_method_bytes,
             const AddressClassifier &classifier,
-            int api_level = 0
+            int api_level = 0,
+            const WritableExecResampler &resampler = {}
     );
 
     // Compiler state can contextualize an observation but cannot produce one by itself.
     std::uint32_t finalize_audit_flags(std::uint32_t observations, int total_weak_score);
 
 #if defined(__ANDROID__) || defined(DUCKDETECTOR_ENABLE_JNI)
-    // Runs the full Track A + Track B ArtMethod integrity audit in the live ART process.
+    // Runs the full Track A + Track B audit keeping shared/baseline and card-specific flags separate.
+    ScopedArtAuditResult audit_self_art_methods_scoped(
+            JNIEnv *env, jobjectArray shared_classes, jobjectArray card_classes);
+
+    // Runs the full Track A + Track B ArtMethod integrity audit and returns combined flags.
     std::uint32_t audit_self_art_methods(JNIEnv *env, jobjectArray extra_card_model_classes);
 #endif
 

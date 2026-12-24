@@ -42,6 +42,7 @@ data class DashboardExport(
     val topFindings: List<DashboardFindingModel>,
     val detectors: List<DetectorReport>,
     val device: DeviceReport,
+    val sharedAudit: ReportBlock.Rows? = null,
 )
 
 /**
@@ -56,6 +57,7 @@ object DashboardReportRenderer {
         appendBanner(export)
         appendExecutiveSummary(export.overview)
         appendTopFindings(export.topFindings)
+        export.sharedAudit?.let { appendRows(it.title, it.rows) }
         export.detectors.forEach { appendDetectorReport(it) }
         appendLine()
         appendDeviceReport(export.device)
