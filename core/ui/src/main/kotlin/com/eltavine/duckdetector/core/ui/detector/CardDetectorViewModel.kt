@@ -70,14 +70,6 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         .map { it.summary() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, state.value.summary())
 
-    val auditReview: StateFlow<ReportBlock.Rows?> = state
-        .map { it.audit?.takeIf(CardAuditResult::needsReview)?.block }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    val sharedAuditReview: StateFlow<SharedAuditReport?> = state
-        .map { it.audit?.takeIf(CardAuditResult::sharedNeedsReview)?.sharedReport }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
     private val scans = ScanSessionRunner(viewModelScope)
 
     init {

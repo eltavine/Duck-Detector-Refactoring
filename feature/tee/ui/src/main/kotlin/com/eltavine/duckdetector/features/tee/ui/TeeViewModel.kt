@@ -92,14 +92,6 @@ class TeeViewModel(
             _combined.value.uiState.cardModel.summarize(TeeDetector.id, ready = _combined.value.uiState.stage != TeeUiStage.LOADING),
         )
 
-    val auditReview: StateFlow<ReportBlock.Rows?> = _combined
-        .map { it.audit?.takeIf(CardAuditResult::needsReview)?.block }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    val sharedAuditReview: StateFlow<SharedAuditReport?> = _combined
-        .map { it.audit?.takeIf(CardAuditResult::sharedNeedsReview)?.sharedReport }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
     private val scans = ScanSessionRunner(viewModelScope)
 
     init {

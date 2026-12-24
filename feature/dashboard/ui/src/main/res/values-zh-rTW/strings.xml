@@ -54,6 +54,4 @@ limitations under the License.
     <string name="dashboard_finding_overview_title">概覽</string>
     <string name="dashboard_finding_overview_headline">已就緒的模組中沒有需要緊急處理的發現</string>
     <string name="dashboard_finding_overview_detail">打開下方偵測器卡片，查看詳細的本機證據和輔助檢查。</string>
-    <string name="dashboard_audit_review_title">執行時期完整性觀測需複核（%1$d）</string>
-    <string name="dashboard_audit_review_body">本次掃描記錄到方法或呼叫堆疊完整性觀測，請結合匯出報告中的卡片詳情進行複核。</string>
 </resources>

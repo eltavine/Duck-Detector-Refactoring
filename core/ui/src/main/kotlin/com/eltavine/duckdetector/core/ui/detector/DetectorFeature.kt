@@ -26,15 +26,7 @@ import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.DetectorSummary
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
-private val EmptyAuditReview: StateFlow<ReportBlock.Rows?> =
-    MutableStateFlow<ReportBlock.Rows?>(null).asStateFlow()
-
-private val EmptySharedAudit: StateFlow<SharedAuditReport?> =
-    MutableStateFlow<SharedAuditReport?>(null).asStateFlow()
 
 /** Typed ranking for merging shared scan-level audit rows without string matching. */
 public enum class AuditRowSeverity {
@@ -121,12 +113,6 @@ public interface DetectorSession {
 
     /** Published summary of the current scan, observed by the scan coordinator. */
     public val summary: StateFlow<DetectorSummary>
-
-    /** Non-null when this card's own model audit recorded observations requiring review. */
-    public val auditReview: StateFlow<ReportBlock.Rows?> get() = EmptyAuditReview
-
-    /** Non-null when the shared runtime audit recorded observations requiring review. */
-    public val sharedAuditReview: StateFlow<SharedAuditReport?> get() = EmptySharedAudit
 
     /** Latest shared runtime audit report recorded during this session's scan, for export rendering. */
     public fun sharedAudit(): SharedAuditReport? = null

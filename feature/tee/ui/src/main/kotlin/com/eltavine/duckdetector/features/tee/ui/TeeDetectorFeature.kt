@@ -28,7 +28,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
-import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import com.eltavine.duckdetector.core.ui.detector.ConsentCard
@@ -100,10 +99,6 @@ private class TeeDetectorSession(
     override val id: DetectorId = TeeDetector.id
 
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
-
-    override val auditReview: StateFlow<ReportBlock.Rows?> = viewModel.auditReview
-
-    override val sharedAuditReview: StateFlow<SharedAuditReport?> = viewModel.sharedAuditReview
 
     override fun sharedAudit(): SharedAuditReport? = viewModel.sharedAudit()
 

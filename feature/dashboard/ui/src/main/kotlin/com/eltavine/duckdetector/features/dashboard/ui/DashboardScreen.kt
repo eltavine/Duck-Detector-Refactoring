@@ -177,7 +177,6 @@ fun DashboardScreen(
                 DashboardSummarySection(
                     overview = uiState.overview,
                     findings = uiState.topFindings,
-                    detectors = orderedDetectors,
                     showLoadingOverlay = uiState.isLoading,
                     onExportReport = exportReport,
                     onFindingClick = { finding ->
@@ -249,7 +248,6 @@ private data class DashboardExpansionRequest(
 private fun DashboardSummarySection(
     overview: DashboardOverviewModel,
     findings: List<DashboardFindingModel>,
-    detectors: List<DetectorSession>,
     showLoadingOverlay: Boolean,
     onExportReport: () -> Unit,
     onFindingClick: (DashboardFindingModel) -> Unit,
@@ -258,7 +256,6 @@ private fun DashboardSummarySection(
         DashboardLoadingOverlay()
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
-            DashboardAuditReviewCard(detectors = detectors)
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
             DashboardFindingsCard(
                 findings = findings,

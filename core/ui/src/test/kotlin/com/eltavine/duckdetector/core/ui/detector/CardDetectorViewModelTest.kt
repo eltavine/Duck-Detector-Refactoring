@@ -120,9 +120,11 @@ class CardDetectorViewModelTest {
         scannerA.finish(1)
         scannerB.finish(2)
 
-        assertNull(cardA.auditReview.value)
-        assertNull(cardB.auditReview.value)
-        val mergedShared = mergeSharedAuditReports(listOfNotNull(cardA.sharedAuditReview.value, cardB.sharedAuditReview.value))
+        assertEquals(cleanCardBlock, cardA.state.value.audit?.block)
+        assertEquals(cleanCardBlock, cardB.state.value.audit?.block)
+        assertEquals(false, cardA.state.value.audit?.needsReview)
+        assertEquals(false, cardB.state.value.audit?.needsReview)
+        val mergedShared = mergeSharedAuditReports(listOfNotNull(cardA.sharedAudit(), cardB.sharedAudit()))
         assertNotNull(mergedShared)
         assertEquals(1, mergedShared?.rows?.size)
 
@@ -141,10 +143,10 @@ class CardDetectorViewModelTest {
         val cardD = CardDetectorViewModel(OtherProbeDetector(DetectorId("card_d")), scannerD, batch, modelOnlyA)
         scannerC.finish(1)
         scannerD.finish(2)
-        assertNotNull(cardC.auditReview.value)
-        assertNull(cardD.auditReview.value)
-        assertNull(cardC.sharedAuditReview.value)
-        assertNull(cardD.sharedAuditReview.value)
+        assertEquals(true, cardC.state.value.audit?.needsReview)
+        assertEquals(false, cardD.state.value.audit?.needsReview)
+        assertNull(cardC.sharedAudit())
+        assertNull(cardD.sharedAudit())
     }
 
     @Test
