@@ -70,7 +70,7 @@ public fun interface CardAudit {
      */
     public suspend fun inspect(
         auditedClasses: List<Class<*>>,
-        sharedClasses: List<Class<*>> = emptyList(),
+        sharedClasses: List<Class<*>>,
     ): CardAuditResult
 }
 

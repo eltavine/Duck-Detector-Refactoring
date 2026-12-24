@@ -77,7 +77,7 @@ class CardIntegrityAuditTest {
             StandardTestDispatcher(testScheduler),
             scopedMethods = { _, _ -> cleanScoped(shared = flags, card = Art.FLAG_NONE) },
             stack = { StackAuditResult(unverifiedOutside = 1, unresolved = 2, emptyStacks = 1, truncated = true) },
-        ).inspect(listOf(ModelA::class.java))
+        ).inspect(listOf(ModelA::class.java), emptyList())
         assertFalse(result.needsReview)
         assertTrue(result.sharedNeedsReview)
         val sharedRows = requireNotNull(result.sharedReport?.block).rows
@@ -91,7 +91,7 @@ class CardIntegrityAuditTest {
             StandardTestDispatcher(testScheduler),
             scopedMethods = { _, _ -> cleanScoped() },
             stack = { StackAuditResult(unverifiedOutside = 1) },
-        ).inspect(listOf(ModelA::class.java))
+        ).inspect(listOf(ModelA::class.java), emptyList())
         assertFalse(unverifiedOnly.sharedNeedsReview)
         assertEquals("Inconclusive", unverifiedOnly.sharedReport?.block?.rows?.get(1)?.value)
     }
@@ -125,8 +125,8 @@ class CardIntegrityAuditTest {
             },
             stack = { StackAuditResult(resolved = 2) },
         )
-        val cardA = withContext(epoch) { modelOnlyAudit.inspect(listOf(ModelA::class.java)) }
-        val cardB = withContext(epoch) { modelOnlyAudit.inspect(listOf(ModelB::class.java)) }
+        val cardA = withContext(epoch) { modelOnlyAudit.inspect(listOf(ModelA::class.java), emptyList()) }
+        val cardB = withContext(epoch) { modelOnlyAudit.inspect(listOf(ModelB::class.java), emptyList()) }
         assertTrue(cardA.needsReview)
         assertEquals("writable executable target", cardA.block.rows.single().detail)
         assertFalse(cardB.needsReview)
@@ -145,7 +145,7 @@ class CardIntegrityAuditTest {
         )
         for ((flag, detail) in flagCases) {
             val rows = CardIntegrityAudit(worker, { _, _ -> cleanScoped(card = flag) }, { StackAuditResult(resolved = 1) })
-                .inspect(listOf(ModelA::class.java)).block.rows
+                .inspect(listOf(ModelA::class.java), emptyList()).block.rows
             assertEquals("Review", rows[0].value)
             assertEquals(detail, rows[0].detail)
         }
@@ -153,7 +153,7 @@ class CardIntegrityAuditTest {
             worker,
             scopedMethods = { _, _ -> cleanScoped() },
             stack = { StackAuditResult(resolved = 2, unexpectedNativeFrames = 2) },
-        ).inspect(listOf(ModelA::class.java))
+        ).inspect(listOf(ModelA::class.java), emptyList())
         assertFalse(nativeStack.needsReview)
         assertTrue(nativeStack.sharedNeedsReview)
         assertEquals("Unexpected native frame", nativeStack.sharedReport?.block?.rows?.get(1)?.value)
@@ -165,7 +165,7 @@ class CardIntegrityAuditTest {
         val worker = StandardTestDispatcher(testScheduler)
         val epoch = ScanEpoch.begin(200_000_001L)
         val linkErr = CardIntegrityAudit(worker, { _, _ -> throw UnsatisfiedLinkError() }, { StackAuditResult(foreign = 1) })
-        val firstFail = withContext(epoch) { linkErr.inspect(listOf(ModelA::class.java)) }
+        val firstFail = withContext(epoch) { linkErr.inspect(listOf(ModelA::class.java), emptyList()) }
         assertEquals("Unavailable", firstFail.block.rows.single().value)
         assertEquals(listOf("Unavailable", "Resolution outside loader chain"), firstFail.sharedReport?.block?.rows?.map { it.value })
         assertFalse(firstFail.needsReview)
@@ -175,7 +175,7 @@ class CardIntegrityAuditTest {
             worker,
             { _, _ -> cleanScoped(shared = Art.FLAG_UNSUPPORTED, card = Art.FLAG_UNSUPPORTED) },
             { throw SecurityException() },
-        ).inspect(listOf(ModelA::class.java))
+        ).inspect(listOf(ModelA::class.java), emptyList())
         assertEquals("Unsupported runtime or layout", restricted.block.rows.single().value)
         assertEquals(listOf("Unsupported runtime or layout", "Access restricted"), restricted.sharedReport?.block?.rows?.map { it.value })
         assertFalse(restricted.needsReview)
@@ -186,7 +186,7 @@ class CardIntegrityAuditTest {
             CardIntegrityAudit(worker, { _, _ -> throw CancellationException("cancelled") }, {
                 stackCalled = true
                 StackAuditResult()
-            }).inspect(listOf(ModelA::class.java))
+            }).inspect(listOf(ModelA::class.java), emptyList())
         }
         assertTrue(cancelled.exceptionOrNull() is CancellationException)
         assertFalse(stackCalled)
