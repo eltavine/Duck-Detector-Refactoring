@@ -42,6 +42,14 @@ class LSPosedHeapCardModelMapperTest {
 
     private val mapper = LSPosedCardModelMapper()
 
+    @Test fun heapActionsAreAvailableEvenWithoutHits() {
+        val model = mapper.map(LSPosedReport.loading().copy(stage = LSPosedStage.READY))
+        assertEquals(
+            setOf("Native heap", "Early heap", "Heap assessment"),
+            model.scanRows.filter { it.canExportHeap }.map { it.label }.toSet(),
+        )
+    }
+
     @Test
     fun `both positive stages without independent evidence remain warning throughout UI`() {
         val observation = LSPosedHeapEvidence(

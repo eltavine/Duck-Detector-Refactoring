@@ -1341,4 +1341,10 @@ limitations under the License.
     <string name="detector_copy_detail_playintegrityfix_native_unavailable">As verificações do lado Java estavam limpas, mas a cobertura de propriedade nativa e rastro de runtime estava indisponível nesta build.</string>
     <string name="detector_copy_detail_heap_no_target_trace">Nenhum rastro alvo foi observado neste snapshot. GC, USAP, caminhos de fork nativo e outras instâncias de zygote podem ocultar rastros; o histórico de inicialização está incompleto.</string>
     <string name="detector_copy_card_rootmanagers_partial">Nenhum gerenciador de root correspondeu, mas %1$s, então a ausência de correspondências não é prova.</string>
+    <string name="heap_export_action">Exportar heap do ART</string>
+    <string name="heap_export_started">Salvando em Downloads. O heap pode conter dados pessoais.</string>
+    <string name="heap_export_busy">Exportação do heap em andamento</string>
+    <string name="heap_export_saved">Salvo em Download/%1$s</string>
+    <string name="heap_export_failed">Falha ao salvar. Verifique o espaço e as permissões.</string>
+    <string name="export_share_failed">Arquivo salvo, mas não foi possível abrir o compartilhamento</string>
 </resources>

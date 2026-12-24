@@ -21,10 +21,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import io.github.xiaotong6666.uihelper.chrome.hasAdaptiveGlasmioLargeTitle
 import io.github.xiaotong6666.uihelper.chrome.AdaptiveGlasmioLargeTitle
 import io.github.xiaotong6666.uihelper.chrome.BindAdaptivePageScroll
-import android.os.Build
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,9 +55,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -75,20 +69,11 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardExpansionSignal
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
-import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
-import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardExport
-import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardReportRenderer
-import com.eltavine.duckdetector.features.dashboard.presentation.export.ExportHeader
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCircularProgressIndicator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -141,55 +126,11 @@ fun DashboardScreen(
         glasmio = scaffoldPadding == null,
     )
     val layoutDirection = LocalLayoutDirection.current
-    val context = LocalContext.current
-    val resources = LocalResources.current
-    val buildInfo = LocalAppBuildInfo.current
     val orderedDetectors = remember(uiState.cardOrder, detectors) {
         val detectorsById = detectors.associateBy { it.id }
         uiState.cardOrder.mapNotNull { detectorsById[it] }
     }
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain"),
-    ) { uri ->
-        if (uri != null) {
-            try {
-                val text = DashboardReportRenderer.render(
-                    DashboardExport(
-                        header = ExportHeader(
-                            versionName = buildInfo.versionName,
-                            versionCode = buildInfo.versionCode,
-                            buildHash = buildInfo.buildHash,
-                            buildTime = formatBuildTimeUtc(buildInfo.buildTimeUtc),
-                            reportTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss (z)", Locale.US).format(Date()),
-                        ),
-                        overview = uiState.overview,
-                        topFindings = uiState.topFindings,
-                        detectors = orderedDetectors.map { it.report() },
-                        device = deviceProfile.report(),
-                    ),
-                )
-                context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(text.toByteArray(Charsets.UTF_8))
-                }
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.dashboard_report_saved),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            } catch (e: Exception) {
-                Toast.makeText(
-                    context,
-                    e.message
-                        ?.takeIf(String::isNotBlank)
-                        ?.let { message ->
-                            resources.getString(R.string.dashboard_report_save_failed, message)
-                        }
-                        ?: resources.getString(R.string.dashboard_report_save_failed_unknown),
-                    Toast.LENGTH_SHORT,
-                ).show()
-            }
-        }
-    }
+    val exportReport = rememberReportExporter(uiState, orderedDetectors, deviceProfile)
 
     Box(
         modifier = modifier
@@ -238,7 +179,7 @@ fun DashboardScreen(
                     findings = uiState.topFindings,
                     detectors = orderedDetectors,
                     showLoadingOverlay = uiState.isLoading,
-                    onExportReport = { exportLauncher.launch(generateExportReportFileName()) },
+                    onExportReport = exportReport,
                     onFindingClick = { finding ->
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
                         val detectorIndex = orderedDetectors.indexOfFirst { it.id == detectorId }
@@ -369,18 +310,4 @@ private fun DashboardLoadingOverlay(
             )
         }
     }
-}
-
-internal fun generateExportReportFileName(
-    model: String = Build.MODEL,
-    nowEpochMillis: Long = System.currentTimeMillis(),
-): String {
-    val sanitizedModel = model.trim().ifBlank { "unknown" }
-        .replace(Regex("[^a-zA-Z0-9._-]"), "_")
-    // Filenames are machine-readable and must not vary with the device language/locale.
-    val timestampFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
-    val timestamp = timestampFormat.format(Date(nowEpochMillis))
-    return "duck_detector_report_${sanitizedModel}_$timestamp.txt"
 }

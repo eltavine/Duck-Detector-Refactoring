@@ -42,6 +42,15 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Ensure ImageMagick can encode contributor avatars
+      shell: bash
+      run: |
+        if ! convert -size 1x1 xc:none webp:- >/dev/null; then
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          convert -size 1x1 xc:none webp:- >/dev/null
+        fi
+
     - name: Read Android toolchain settings
       id: toolchain
       shell: bash

@@ -100,6 +100,7 @@ private fun signalRow(signal: LSPosedSignal): LSPosedDetailRowModel {
         detail = signal.detail,
         detailMonospace = signal.detailMonospace,
         icon = signal.probe.rowIcon(),
+        canExportHeap = signal.heapEvidence != null,
     )
 }
 
@@ -140,6 +141,7 @@ internal fun buildMethodRows(report: LSPosedReport): List<LSPosedDetailRowModel>
                 detail = method.detail,
                 detailMonospace = false,
                 icon = method.method.rowIcon(),
+                canExportHeap = method.method == LSPosedMethod.NATIVE_HEAP,
             )
         }
     }

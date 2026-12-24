@@ -21,10 +21,8 @@ namespace {
         std::uintptr_t data = 0U;
         std::uintptr_t entry_point = 0U;
     };
-
     static_assert(sizeof(FakeArtMethod) >= kMinArtMethodStride);
     static_assert(sizeof(FakeArtMethod) <= kMaxArtMethodStride);
-
     constexpr std::uintptr_t kLibArtTrampoline = 0x70001000ULL;
     constexpr std::uintptr_t kValidJitCache = 0x70002000ULL;
     constexpr std::uintptr_t kAppOdexCode = 0x70003000ULL;

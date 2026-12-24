@@ -24,7 +24,6 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.Dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScanProgressNotificationFormatterTest {
@@ -64,7 +63,7 @@ class ScanProgressNotificationFormatterTest {
         assertEquals("OK", model.title)
         assertEquals("Use the detector cards below.", model.text)
         assertEquals("Scan time 4.2s", model.subText)
-        assertEquals("OK", model.shortCriticalText)
+        assertNull(model.shortCriticalText)
         assertEquals(100, model.progressPercent)
     }
 
@@ -83,7 +82,8 @@ class ScanProgressNotificationFormatterTest {
             scanningTitle = { ready, total -> "Scanning $ready/$total" },
         )
         assertNull(warning.subText)
-        assertEquals("Warning", warning.shortCriticalText)
+        assertEquals("Warning", warning.title)
+        assertNull(warning.shortCriticalText)
     }
 
     @Test

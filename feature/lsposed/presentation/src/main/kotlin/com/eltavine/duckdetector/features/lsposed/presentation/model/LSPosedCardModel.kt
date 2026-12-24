@@ -70,6 +70,7 @@ data class LSPosedDetailRowModel(
     val detail: String? = null,
     val detailMonospace: Boolean = false,
     val icon: LSPosedRowIcon? = null,
+    val canExportHeap: Boolean = false,
 )
 
 data class LSPosedImpactItemModel(

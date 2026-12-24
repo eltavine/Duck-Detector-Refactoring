@@ -4,8 +4,10 @@ project("duckdetector" LANGUAGES C CXX ASM)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(CheckIPOSupported)
-check_ipo_supported(RESULT ipo_supported)
+# AGP uses RelWithDebInfo for release. Set IPO before creating the object libraries
+# and both shared libraries so compilation and linking use the same LTO mode.
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON)
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 
 # Every native unit, in link order, with the module that owns it. A unit lives in its owner's
 # src/main/cpp/<unit> directory with a CMakeLists.txt that lists its sources, and
@@ -57,9 +59,6 @@ list(REMOVE_DUPLICATES DUCKDETECTOR_NATIVE_INCLUDE_DIRS)
 function(duckdetector_native_unit target)
     add_library(${target} OBJECT ${ARGN})
     set_property(TARGET ${target} PROPERTY POSITION_INDEPENDENT_CODE ON)
-    if(ipo_supported)
-        set_property(TARGET ${target} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
-    endif()
     # Warnings stay warnings rather than errors: the probes deliberately do unusual things with
     # syscalls and raw memory, so a blanket -Werror would block builds on diagnostics that need
     # to be judged case by case. Surfacing them is the point.
@@ -79,9 +78,6 @@ endforeach()
 
 add_library(duckdetector SHARED)
 set_property(TARGET duckdetector PROPERTY LINKER_LANGUAGE CXX)
-if(ipo_supported)
-    set_property(TARGET duckdetector PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
-endif()
 
 target_link_options(duckdetector PRIVATE
     $<$<CONFIG:Release>:-Wl,--gc-sections>

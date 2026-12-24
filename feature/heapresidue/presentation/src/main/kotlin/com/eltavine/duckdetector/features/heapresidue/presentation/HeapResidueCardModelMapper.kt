@@ -87,7 +87,7 @@ class HeapResidueCardModelMapper {
                     "A developer preview reports the previous release's API level, but its sources were not audited. $unaudited"))
                 HeapResidueRelease.UNKNOWN -> Unit
             }
-            add(HeapResidueDetailRowModel("Dump bytes parsed", report.bytesRead.toString(), status))
+            add(HeapResidueDetailRowModel("Dump bytes parsed", report.bytesRead.toString(), status, canExportHeap = report.outcome != HeapResidueOutcome.UNSUPPORTED))
             add(HeapResidueDetailRowModel("Startup argument strings", report.candidateCount.toString(), status,
                 "Excludes this app's own arguments, which every fresh child carries."))
             report.captureAgeMillis?.let { add(HeapResidueDetailRowModel("Age at dump entry", "$it ms", status,
@@ -95,13 +95,16 @@ class HeapResidueCardModelMapper {
             report.dumpDurationMillis?.let { add(HeapResidueDetailRowModel("Dump call duration", "$it ms", status)) }
             report.gcCountBefore?.let { add(HeapResidueDetailRowModel("GC count before dump", it.toString(), status,
                 "Diagnostic counter; neither collector generation nor retained historical coverage is established.")) }
-            add(HeapResidueDetailRowModel("Local debug retention", when (report.retention) {
-                HeapResidueRetention.UNKNOWN -> "Not reported"
-                HeapResidueRetention.DISABLED -> "Disabled"
+            val retentionLabel = when (report.retention) {
+                HeapResidueRetention.UNKNOWN, HeapResidueRetention.DISABLED -> null
                 HeapResidueRetention.SAVED -> "Saved locally"
                 HeapResidueRetention.TOO_LARGE -> "Size limit exceeded"
                 HeapResidueRetention.FAILED -> "Retention failed"
-            }, status, "Debuggable builds only; recent dumps are kept in app-private no-backup storage under a fixed count and size budget. Raw heaps are never included in reports."))
+            }
+            if (retentionLabel != null) {
+                add(HeapResidueDetailRowModel("Local debug retention", retentionLabel, status,
+                    "This scan's heap is cached privately on successful retention. Double-tap export captures a fresh isolated process."))
+            }
             report.probeFailure?.let { failure -> add(HeapResidueDetailRowModel("Unavailable stage", when (failure) {
                 HeapResidueProbeFailure.BINDING -> "Service binding"
                 HeapResidueProbeFailure.HIDDEN_API -> "Hidden dump API"

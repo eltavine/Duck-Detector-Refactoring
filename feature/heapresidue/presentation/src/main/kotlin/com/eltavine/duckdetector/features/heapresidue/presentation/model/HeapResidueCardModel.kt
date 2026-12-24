@@ -38,4 +38,5 @@ data class HeapResidueDetailRowModel(
     val value: String,
     val status: DetectorStatus,
     val detail: String? = null,
+    val canExportHeap: Boolean = false,
 )

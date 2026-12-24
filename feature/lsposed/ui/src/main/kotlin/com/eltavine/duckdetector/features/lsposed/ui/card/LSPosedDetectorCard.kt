@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorActionButton
+import com.eltavine.duckdetector.core.ui.heapExportOnDoubleTap
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -255,6 +256,7 @@ private fun LSPosedDetailRow(
 ) {
     val appearance = rememberStatusAppearance(row.status)
     DetectorDetailRowBlock(
+        modifier = if (row.canExportHeap) Modifier.heapExportOnDoubleTap() else Modifier,
         label = row.label,
         value = row.value,
         status = row.status,

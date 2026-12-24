@@ -17,6 +17,9 @@
 
 package com.eltavine.duckdetector.features.heapresidue.data
 
+import java.io.InputStream
+import java.io.OutputStream
+
 /**
  * Byte and count budgets shared by the streaming parser and the local retention tee.
  *
@@ -41,4 +44,22 @@ internal object HeapDumpBudgets {
 
     /** Worst case of [RETAINED_DUMP_COUNT] full spools. */
     const val DIRECTORY_BUDGET_BYTES: Long = SPOOL_CAPACITY_BYTES * RETAINED_DUMP_COUNT
+}
+
+/** Keep the same bounded stream for manual captures without materializing the heap in RAM. */
+internal fun copyHeapSnapshot(
+    input: InputStream,
+    output: OutputStream,
+    limit: Long = HeapDumpBudgets.PARSE_BUDGET_BYTES,
+) {
+    val buffer = ByteArray(64 * 1024)
+    var total = 0L
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        check(total <= limit)
+        output.write(buffer, 0, count)
+    }
+    check(total > 0)
 }
