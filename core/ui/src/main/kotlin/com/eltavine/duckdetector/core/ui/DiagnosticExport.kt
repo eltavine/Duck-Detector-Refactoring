@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -85,27 +86,28 @@ public fun Modifier.heapExportOnDoubleTap(
 ): Modifier {
     val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val version = LocalAppBuildInfo.current.versionCode
     val actionLabel = stringResource(R.string.heap_export_action)
     val action = rememberUpdatedState<() -> Unit> {
         owner.lifecycleScope.launch {
             if (!exporting.tryLock()) {
-                context.notifyExport(context.getString(R.string.heap_export_busy))
+                context.notifyExport(resources.getString(R.string.heap_export_busy))
                 return@launch
             }
             try {
-                context.notifyExport(context.getString(R.string.heap_export_started))
+                context.notifyExport(resources.getString(R.string.heap_export_started))
                 val saved = withContext(Dispatchers.IO) {
                     context.applicationContext.saveHeap(version, isolatedCapture)
                 }
                 owner.lifecycle.withResumed {
-                    context.notifyExport(context.getString(R.string.heap_export_saved, saved.name))
+                    context.notifyExport(resources.getString(R.string.heap_export_saved, saved.name))
                     context.shareExport(saved.uri, HEAP_MIME)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                context.notifyExport(context.getString(R.string.heap_export_failed))
+                context.notifyExport(resources.getString(R.string.heap_export_failed))
             } finally {
                 exporting.unlock()
             }

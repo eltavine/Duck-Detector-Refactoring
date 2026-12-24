@@ -28,7 +28,9 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import androidx.annotation.RequiresApi
 import com.eltavine.duckdetector.core.evidence.NamedFailure
+import com.eltavine.duckdetector.features.heapresidue.data.HeapResidueReleases
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -65,6 +67,7 @@ internal class HeapCaptureSession(private val context: Context) {
     var connected = false
         private set
 
+    @RequiresApi(HeapResidueReleases.FIRST_AUDITED_API)
     suspend fun openStream(): DeadlinePipeInput {
         val service = connect()
         connected = true

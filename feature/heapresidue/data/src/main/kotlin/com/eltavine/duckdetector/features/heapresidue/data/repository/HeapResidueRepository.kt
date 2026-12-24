@@ -125,7 +125,10 @@ class HeapResidueRepository(context: Context) : DetectorScanner<HeapResidueRepor
 
     /** A user request always gets a fresh child. The debug scan cache stays private. */
     suspend fun exportSnapshot(output: OutputStream) = scanMutex.withLock {
-        check(Build.VERSION.SDK_INT >= HeapResidueReleases.FIRST_AUDITED_API)
+        // Lint's API check does not recognize check(Build.VERSION.SDK_INT >= ...).
+        if (Build.VERSION.SDK_INT < HeapResidueReleases.FIRST_AUDITED_API) {
+            throw IllegalStateException("Heap snapshot export requires API ${HeapResidueReleases.FIRST_AUDITED_API}")
+        }
         withContext(Dispatchers.IO) {
             checkNotNull(withTimeoutOrNull(30_000) {
                 val session = HeapCaptureSession(context)
