@@ -176,46 +176,6 @@ fun buildDashboardOverview(
     )
 }
 
-/** Only check the three visible summary cards once their loading overlay is gone. */
-fun DashboardUiState.enforceVerdictConsistency(summaries: List<DetectorSummary>, onMismatch: () -> Nothing) {
-    if (isLoading || summaries.isEmpty()) return
-
-    val danger = summaries.count { it.effectiveSeverity() == DetectionSeverity.DANGER }
-    val warning = summaries.count { it.effectiveSeverity() == DetectionSeverity.WARNING }
-    val errors = summaries.count { it.effectiveInfoKind() == InfoKind.ERROR }
-    val expected = when {
-        danger > 0 -> OverviewVerdict.DANGER
-        warning > 0 -> OverviewVerdict.WARNING
-        errors > 0 -> OverviewVerdict.INFO
-        else -> OverviewVerdict.OK
-    }
-    if (overview.verdict != expected || overview.status.severity != expected.severity ||
-        overview.status.infoKind != expected.infoKind
-    ) onMismatch()
-
-    val counts = intArrayOf(danger, warning, summaries.size, 0)
-    if (overview.metrics.size != counts.size) onMismatch()
-    overview.metrics.forEachIndexed { index, metric ->
-        val count = counts[index]
-        if (metric.metric != DashboardOverviewMetric.entries[index] ||
-            metric.value != count.toString() || metric.isHighlighted != (count > 0)
-        ) onMismatch()
-    }
-
-    val sources = topContributions(summaries)
-    if (topFindings.size != maxOf(1, sources.size)) onMismatch()
-    topFindings.forEachIndexed { index, finding ->
-        val source = sources.getOrNull(index)
-        val severity = source?.effectiveSeverity() ?: DetectionSeverity.ALL_CLEAR
-        val kind = source?.effectiveInfoKind()
-        val type = if (source == null) DashboardFindingKind.OVERVIEW else DashboardFindingKind.DETECTOR
-        if (finding.kind != type || finding.detectorId != source?.id ||
-            finding.displaySeverity != severity || finding.status.severity != severity ||
-            finding.displayInfoKind != kind || finding.status.infoKind != kind
-        ) onMismatch()
-    }
-}
-
 private fun formatDetectedTimeLocal(epochMillis: Long): String {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)
     return Instant.ofEpochMilli(epochMillis)

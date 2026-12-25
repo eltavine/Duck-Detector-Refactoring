@@ -25,6 +25,7 @@ import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import android.os.Process
 import android.system.Os
 import android.system.OsConstants
+import java.io.RandomAccessFile
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -254,13 +255,27 @@ class LegacyNativeTestRuntimeTest {
             assertTrue("Heap snapshot unavailable: $heap", heap.javaClass.getMethod("getHeapAvailable").invoke(heap) == true)
             assertTrue("No heap regions sampled: $heap",
                 (heap.javaClass.getMethod("getHeapScannedRegions").invoke(heap) as Int) > 0)
-            Thread.sleep(1_500)
+            Thread.sleep(750)
             val afterHeap = snapshot()
-            val active = afterHeap.findings.single { it.label == "Continuous AntiDebug monitor" }
-            assertTrue(active.detail, active.detail.contains("inotify armed=1"))
-            assertTrue(active.detail, active.detail.contains("initialized this snapshot=0"))
-            assertTrue(active.detail, active.detail.contains("dumpability restore errno=0"))
             assertTrue("Heap self-read triggered mem monitor", afterHeap.findings.none { it.label == "Observed proc mem access" })
+            val address = File("/proc/self/maps").useLines { lines ->
+                lines.first { it.split(' ', limit = 3)[1].startsWith("r") }
+                    .substringBefore('-').toLong(16)
+            }
+            setDumpable(1)
+            try {
+                RandomAccessFile("/proc/self/mem", "r").use { file ->
+                    file.seek(address)
+                    assertTrue("Controlled read failed", file.read() >= 0)
+                }
+            } finally {
+                setDumpable(0)
+            }
+            Thread.sleep(750)
+            val positive = snapshot()
+            val finding = positive.findings.firstOrNull { it.label == "Observed proc mem access" }
+            Log.i("NativeTestRuntime", "Controlled mem access: " + finding?.detail)
+            assertTrue("IN_ACCESS positive control missing", finding != null)
             assertTrue("Dumpability changed after watch refresh", getDumpable() == 0)
         } finally {
             setDumpable(original)
@@ -276,6 +291,8 @@ class LegacyNativeTestRuntimeTest {
         fun monitorValue(key: String): Int = snapshot().findings
             .single { it.label == "Continuous AntiDebug monitor" }.detail
             .substringAfter("$key=").substringBefore(';').toInt()
+        fun hits(): Int = snapshot().findings.firstOrNull { it.label == "Observed proc mem access" }
+            ?.detail?.substringAfter("since first scan=")?.substringBefore('.')?.toInt() ?: 0
         fun await(message: String, predicate: () -> Boolean) {
             val end = android.os.SystemClock.elapsedRealtime() + 6000
             while (android.os.SystemClock.elapsedRealtime() < end) {
@@ -285,10 +302,12 @@ class LegacyNativeTestRuntimeTest {
             assertTrue(message, predicate())
         }
         val before = monitorValue("watches added")
-        val invalidations: Int
+        val invalidations = monitorValue("watch invalidations")
         val ready = java.util.concurrent.CountDownLatch(1)
         val release = java.util.concurrent.CountDownLatch(1)
+        var tid = 0
         val thread = Thread {
+            tid = Process.myTid()
             ready.countDown()
             release.await()
         }
@@ -296,13 +315,27 @@ class LegacyNativeTestRuntimeTest {
         try {
             assertTrue(ready.await(5, java.util.concurrent.TimeUnit.SECONDS))
             await("New thread was not watched") { monitorValue("watches added") > before }
-            invalidations = monitorValue("watch invalidations")
+            val previousHits = hits()
+            val address = File("/proc/self/maps").useLines { lines ->
+                lines.first { it.split(' ', limit = 3)[1].startsWith("r") }
+                    .substringBefore('-').toLong(16)
+            }
+            val dumpable = Os.prctl(OsConstants.PR_GET_DUMPABLE, 0, 0, 0, 0)
+            try {
+                Os.prctl(OsConstants.PR_SET_DUMPABLE, 1, 0, 0, 0)
+                RandomAccessFile("/proc/self/task/$tid/mem", "r").use {
+                    it.seek(address)
+                    assertTrue(it.read() >= 0)
+                }
+            } finally {
+                Os.prctl(OsConstants.PR_SET_DUMPABLE, dumpable.toLong(), 0, 0, 0)
+            }
+            await("New thread mem access was not observed") { hits() > previousHits }
         } finally {
             release.countDown()
             thread.join(5000)
         }
-        assertTrue("Test thread did not exit", !thread.isAlive)
-        await("No watch invalidation after thread exit") { monitorValue("watch invalidations") > invalidations }
+        await("Exited thread watch was not invalidated") { monitorValue("watch invalidations") > invalidations }
     }
 
     @Test fun ptyBinderReportsExplicitState() {

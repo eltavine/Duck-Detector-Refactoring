@@ -22,7 +22,6 @@
 #include "memory/detectors/watch_dumpability.h"
 #include "memory/detectors/runtime_watch_registry.h"
 #include "memory/detectors/hwdebug_observation.h"
-#include "common/fail_stop.h"
 
 #include <algorithm>
 #include <atomic>
@@ -221,13 +220,6 @@ private:
             hw_status.store(value, std::memory_order_relaxed);
     }
 
-    // NativeTest's worker calls Crash() when any continuous integrity check fails.
-    void enforce_fail_stop() const {
-        if (checksum_state.load(std::memory_order_relaxed) == 2 || text_status.load(std::memory_order_relaxed) == 2 ||
-            hw_status.load(std::memory_order_relaxed) == 2 || tracer_pid.load(std::memory_order_relaxed) > 0 ||
-            accesses.load(std::memory_order_relaxed) > 0) common::fail_stop();
-    }
-
     void loop() {
         const auto now = std::chrono::steady_clock::now();
         auto next = now + std::chrono::seconds(1);
@@ -236,7 +228,6 @@ private:
         auto next_hardware = now + std::chrono::seconds(1);
 #endif
         while (!stop.load(std::memory_order_relaxed)) {
-            enforce_fail_stop();
             pollfd item{fd, POLLIN, 0};
             const int ready = poll(&item, 1, 500);
             if (ready > 0 && (item.revents & POLLIN)) {

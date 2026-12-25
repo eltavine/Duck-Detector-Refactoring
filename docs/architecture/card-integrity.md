@@ -2,11 +2,9 @@
 
 The app adds an **ART methods** row and a **Stack class resolution** row to the export of every completed card (including TEE). Both describe diagnostic observations about the process that produced the card. A match merits review; it does not establish who changed a method or whether a detector verdict is right. Individual detector severities, findings and quick facts remain unchanged. Headless SDK scans do not run the app's `CardAudit` callback.
 
-## Dashboard verdict consistency
+## Dashboard verdicts
 
-After loading, the app checks the hero verdict, the four counts and highlights, and the identities and severities of the visible summary findings against the same scan. A mismatch calls `NativeFailStop.terminate()` and the existing `common::fail_stop()`. Detector detail cards, their list order and localized copy are outside this check. A consistent danger result remains visible.
-
-This check cannot identify the cause of a mismatch or detect coordinated changes to both the inputs and outputs.
+The dashboard derives its overview, counts and summary findings from the scan's detector summaries, preferring each detector's packed domain verdict when one is available. Inconsistent or hook-affected presentation is reported as ordinary diagnostic output; it never terminates the process. Detector detail cards, their list order and localized copy are built independently of the summary.
 
 ## Why there is no Java-layer witness pipeline
 
