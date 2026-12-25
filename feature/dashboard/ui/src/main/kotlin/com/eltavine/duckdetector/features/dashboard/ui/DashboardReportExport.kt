@@ -25,10 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
+import com.eltavine.duckdetector.core.ui.detector.mergeSharedAuditReports
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
 import com.eltavine.duckdetector.core.ui.shareExport
 import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardExport
@@ -49,7 +49,6 @@ internal fun rememberReportExporter(
     uiState: DashboardUiState,
     orderedDetectors: List<DetectorSession>,
     deviceProfile: DeviceProfileSession,
-    onSealExport: ((ByteArray, ConsistencyReport) -> ByteArray)?,
 ): () -> Unit {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -73,11 +72,10 @@ internal fun rememberReportExporter(
                         topFindings = uiState.topFindings,
                         detectors = orderedDetectors.map { it.report() },
                         device = deviceProfile.report(),
-                        integrity = uiState.overview.integrity,
+                        sharedAudit = mergeSharedAuditReports(orderedDetectors.mapNotNull { it.sharedAudit() }),
                     ),
                 )
-                val renderedBytes = text.toByteArray(Charsets.UTF_8)
-                val bytesToWrite = onSealExport?.invoke(renderedBytes, uiState.overview.integrity) ?: renderedBytes
+                val bytesToWrite = text.toByteArray(Charsets.UTF_8)
                 withContext(Dispatchers.IO) {
                     checkNotNull(context.contentResolver.openOutputStream(uri)).use { stream ->
                         stream.write(bytesToWrite)

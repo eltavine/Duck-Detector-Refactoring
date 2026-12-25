@@ -32,14 +32,6 @@ fun NetworkRiskReport.toDetectorStatus(): DetectorStatus = when {
     else -> DetectorStatus.info(InfoKind.SUPPORT)
 }
 
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun NetworkRiskReport.toPackedDomainVerdict(): Int = when {
-    stage == NetworkRiskStage.FAILED -> 2
-    hasWarningEvidence() -> 4
-    stage == NetworkRiskStage.READY && hasProbeErrors() -> 2
-    else -> 1
-}
-
 /** Warning identifies configuration or installation evidence, never service activity or traffic use. */
 fun NetworkRiskReport.hasWarningEvidence(): Boolean = stage == NetworkRiskStage.READY && (
     network?.hasWarningEvidence() == true ||

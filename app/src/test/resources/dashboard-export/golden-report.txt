@@ -216,37 +216,46 @@ Line two 0
     • Unicode ✓ détail 7: key = value 8
         A long detail line that deliberately exceeds sixty characters in length 9
 
-  [Package]
+  [Binder]
     • Value 10: Padded value 11
         A long detail line that deliberately exceeds sixty characters in length 12
 
-  [Native]
+  [Package]
     • Value 13: Padded value 14
         key = value 15
-    • A long detail line that deliberately exceeds sixty characters in length 16: Line one 17
-Line two 17
+    • Line one 16
+Line two 16
+
+  Line three  : A long detail line that deliberately exceeds sixty characters in length 17
+        Line one 18
+        Line two 18
+          Line three
+    • : left | right 20 (Padded value 21)
+
+  [SELinux policy]
+    •    : Line one 23
+Line two 23
 
   Line three
-        left | right 18
-    • Value 19: Value 20
-        left | right 21
+    • Line one 25
+Line two 25
+
+  Line three  : Line one 26
+Line two 26
+
+  Line three
+        A long detail line that deliberately exceeds sixty characters in length 27
+
+  [Native]
+    • Unicode ✓ détail 28: Padded value 29
 
   [Methods]
-    •    : Line one 24
-Line two 24
-
-  Line three
-    •   Padded value 26  : Line one 27
-Line two 27
-
-  Line three
-
-  [Scan]
-    • key = value 29
-        Padded value 31
+    • : Padded value 33 (Unicode ✓ détail 34)
+    •   Padded value 35  : left | right 36
+        left | right 37
 
   [Impact & Guidance]
-    • Padded value 22
+    • key = value 31
 
 --------------------------------------------------------------------------------
   [ℹ INFO] Value 0
@@ -964,62 +973,70 @@ Line two 41
   [Runtime]
     •    : A long detail line that deliberately exceeds sixty characters in length 8
         left | right 9
-    • Unicode ✓ détail 10: key = value 11
-        A long detail line that deliberately exceeds sixty characters in length 12
-    • A long detail line that deliberately exceeds sixty characters in length 13: key = value 14
+    • key = value 10: A long detail line that deliberately exceeds sixty characters in length 11
+    • Unicode ✓ détail 13
+        A long detail line that deliberately exceeds sixty characters in length 15
 
   [Binder]
-    • Value 16: Unicode ✓ détail 17
-        A long detail line that deliberately exceeds sixty characters in length 18
-    • Line one 19
-Line two 19
-
-  Line three  : Unicode ✓ détail 20 (Unicode ✓ détail 21)
+    • A long detail line that deliberately exceeds sixty characters in length 16: A long detail line that deliberately exceeds sixty characters in length 17
+        Line one 18
+        Line two 18
+          Line three
+    •    : Value 20
+        A long detail line that deliberately exceeds sixty characters in length 21
 
   [Package]
-    • A long detail line that deliberately exceeds sixty characters in length 22: key = value 23
+    • key = value 22: Unicode ✓ détail 23
         key = value 24
-    • Unicode ✓ détail 25: Padded value 26
     •    
-        Unicode ✓ détail 30
+        Unicode ✓ détail 27
+    • Unicode ✓ détail 28: Line one 29
+Line two 29
+
+  Line three (Unicode ✓ détail 30)
 
   [SELinux policy]
-    • Unicode ✓ détail 31: Line one 32
-Line two 32
+    • left | right 31: Padded value 32
+        left | right 33
+    • : Line one 35
+Line two 35
 
-  Line three (Unicode ✓ détail 33)
-    • key = value 34: Unicode ✓ détail 35 (Padded value 36)
-    • : Value 38
+  Line three
+        Line one 36
+        Line two 36
+          Line three
 
   [Native]
-    • A long detail line that deliberately exceeds sixty characters in length 40
-        Unicode ✓ détail 42
-    • key = value 43: A long detail line that deliberately exceeds sixty characters in length 44
+    •   Padded value 37  : Unicode ✓ détail 38
+        A long detail line that deliberately exceeds sixty characters in length 39
+    • Unicode ✓ détail 40: Line one 41
+Line two 41
+
+  Line three
+        Line one 42
+        Line two 42
+          Line three
 
   [Methods]
-    • Line one 48
-Line two 48
-
-  Line three  : Line one 49
-Line two 49
-
-  Line three
+    • Unicode ✓ détail 45: key = value 46 (Unicode ✓ détail 47)
+    • key = value 48
         key = value 50
-    • Unicode ✓ détail 51: key = value 52 (Unicode ✓ détail 53)
-    • left | right 54: key = value 55
 
   [Scan]
-    • left | right 57: Line one 58
-Line two 58
+    • A long detail line that deliberately exceeds sixty characters in length 51: A long detail line that deliberately exceeds sixty characters in length 52 (Padded value 53)
+    • A long detail line that deliberately exceeds sixty characters in length 54: Line one 55
+Line two 55
 
   Line three
-        A long detail line that deliberately exceeds sixty characters in length 59
-    • Unicode ✓ détail 60: Value 61
-        A long detail line that deliberately exceeds sixty characters in length 62
+        A long detail line that deliberately exceeds sixty characters in length 56
+    • 
+        left | right 59
 
   [Impact & Guidance]
-    • Unicode ✓ détail 46
-    • A long detail line that deliberately exceeds sixty characters in length 47
+    • Line one 43
+      Line two 43
+        Line three
+    • key = value 44
 
 --------------------------------------------------------------------------------
   [▲ WARNING] Value 0
@@ -1889,53 +1906,61 @@ Line two 20
         key = value 9
 
   [Binder]
-    •    : left | right 11
-    • : Unicode ✓ détail 14
-        left | right 15
-    • A long detail line that deliberately exceeds sixty characters in length 16: A long detail line that deliberately exceeds sixty characters in length 17
-        Line one 18
-        Line two 18
+    • left | right 10: Padded value 11
+        Line one 12
+        Line two 12
           Line three
+    • Line one 13
+Line two 13
 
-  [SELinux policy]
-    • A long detail line that deliberately exceeds sixty characters in length 19: key = value 20
-        key = value 21
-    • left | right 22
-        left | right 24
+  Line three  : left | right 14 (Value 15)
 
-  [Native]
-    • left | right 25
-        Line one 27
-        Line two 27
-          Line three
-    • Line one 28
-Line two 28
-
-  Line three  
-
-  [Methods]
-    • Line one 34
-Line two 34
-
-  Line three  : Value 35
-    •    
-
-  [Scan]
-    • Line one 40
-Line two 40
-
-  Line three  : Line one 41
-Line two 41
+  [Package]
+    • left | right 16: Padded value 17
+    • key = value 19: A long detail line that deliberately exceeds sixty characters in length 20
+        left | right 21
+    •   Padded value 22  : Line one 23
+Line two 23
 
   Line three
-        left | right 42
+        left | right 24
+
+  [SELinux policy]
+    • : Line one 26
+Line two 26
+
+  Line three
+    •    : Padded value 29
+        left | right 30
+
+  [Native]
+    • Line one 31
+Line two 31
+
+  Line three  : Value 32
+    •    : key = value 35
+        Line one 36
+        Line two 36
+          Line three
+
+  [Methods]
+    • 
+        Padded value 42
+    • left | right 43: Unicode ✓ détail 44
+    •   Padded value 46  : left | right 47
+        A long detail line that deliberately exceeds sixty characters in length 48
+
+  [Scan]
+    •    : Value 50 (Unicode ✓ détail 51)
+    • Line one 52
+Line two 52
+
+  Line three  : Value 53
 
   [Impact & Guidance]
-    • Padded value 31
-    • left | right 32
-    • Line one 33
-      Line two 33
-        Line three
+    • Unicode ✓ détail 37
+    • A long detail line that deliberately exceeds sixty characters in length 38
+    • Padded value 39
 
 --------------------------------------------------------------------------------
   [▲ WARNING]    
@@ -2645,58 +2670,57 @@ Line two 0
   [Runtime]
     • left | right 6: Unicode ✓ détail 7
         A long detail line that deliberately exceeds sixty characters in length 8
-    • Value 9
-        left | right 11
-    • 
-        Unicode ✓ détail 14
+    •    : A long detail line that deliberately exceeds sixty characters in length 10
+    • Unicode ✓ détail 12: Unicode ✓ détail 13
 
   [Binder]
-    • Unicode ✓ détail 15: left | right 16 (Padded value 17)
-    • Line one 18
-Line two 18
-
-  Line three  : Line one 19
-Line two 19
-
-  Line three (Unicode ✓ détail 20)
+    •   Padded value 15  : key = value 16
+        Line one 17
+        Line two 17
+          Line three
+    •   Padded value 18  
+        Value 20
 
   [Package]
-    • Value 21: Padded value 22
-    • Value 24: Unicode ✓ détail 25 (Value 26)
-    • A long detail line that deliberately exceeds sixty characters in length 27
-        Value 29
+    • key = value 21: Value 22 (Unicode ✓ détail 23)
+    • A long detail line that deliberately exceeds sixty characters in length 24
+        Value 26
 
   [SELinux policy]
-    • key = value 30: Line one 31
-Line two 31
+    • Line one 27
+Line two 27
+
+  Line three  : Line one 28
+Line two 28
 
   Line three
-    •   Padded value 33  : key = value 34 (Unicode ✓ détail 35)
-    •   Padded value 36  
+    •    : Unicode ✓ détail 31 (Unicode ✓ détail 32)
 
   [Native]
-    • Value 39
-        Line one 41
-        Line two 41
-          Line three
-    • Line one 42
-Line two 42
-
-  Line three  : A long detail line that deliberately exceeds sixty characters in length 43
+    • : Padded value 34 (Value 35)
+    • key = value 36
+        A long detail line that deliberately exceeds sixty characters in length 38
 
   [Methods]
-    • 
-        key = value 50
-    • A long detail line that deliberately exceeds sixty characters in length 51: Padded value 52
-        A long detail line that deliberately exceeds sixty characters in length 53
+    •   Padded value 42  
+        left | right 44
+    • A long detail line that deliberately exceeds sixty characters in length 45: Padded value 46
+        A long detail line that deliberately exceeds sixty characters in length 47
+    • Value 48
 
   [Scan]
-    • Value 54
-    • A long detail line that deliberately exceeds sixty characters in length 57: Unicode ✓ détail 58
+    • Line one 51
+Line two 51
+
+  Line three  
+        A long detail line that deliberately exceeds sixty characters in length 53
+    • key = value 54: Unicode ✓ détail 55 (Unicode ✓ détail 56)
 
   [Impact & Guidance]
-    • key = value 45
-    • A long detail line that deliberately exceeds sixty characters in length 47
+    • Line one 39
+      Line two 39
+        Line three
+    • Unicode ✓ détail 40
 
 --------------------------------------------------------------------------------
   [✖ DANGER] 

@@ -35,18 +35,6 @@ fun CustomRomReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun CustomRomReport.toPackedDomainVerdict(): Int = when (stage) {
-    CustomRomStage.LOADING -> 1
-    CustomRomStage.FAILED -> 2
-    CustomRomStage.READY -> when {
-        hasIndicators -> 4
-        propertyAreaOverlapContexts.isNotEmpty() -> 2
-        hasReducedCoverage() -> 1
-        else -> 3
-    }
-}
-
 fun CustomRomReport.hasReducedCoverage(): Boolean {
     return !nativeAvailable ||
             !propertyAreaAvailable ||

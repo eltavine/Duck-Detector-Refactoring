@@ -36,20 +36,5 @@ fun LocationRiskReport.toDetectorStatus(): DetectorStatus = when {
     else -> DetectorStatus.info(InfoKind.SUPPORT)
 }
 
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun LocationRiskReport.toPackedDomainVerdict(): Int = when {
-    stage == LocationRiskStage.FAILED -> 2
-    stage == LocationRiskStage.LOADING -> 1
-    contracts.any { it.state == LocationState.OBSERVED } ||
-        cache?.samples.orEmpty().any { it.hasMockEvidence() } ||
-        installedPackage?.state == LocationState.OBSERVED -> 4
-    contracts.any { it.failure == LocationFailure.PLATFORM_FAILURE } ||
-        cache?.failure == LocationFailure.PLATFORM_FAILURE || cache?.samples.orEmpty().any {
-            it.failure == LocationFailure.PLATFORM_FAILURE || it.ageFailure == LocationFailure.PLATFORM_FAILURE
-        } ||
-        installedPackage?.failure == LocationFailure.PLATFORM_FAILURE -> 2
-    else -> 1
-}
-
 /** A cached mark warrants review even when its age is unknown; it does not establish current spoofing. */
 fun CachedLocationCheck.hasMockEvidence(): Boolean = state == LocationState.OBSERVED && mockMarked == true

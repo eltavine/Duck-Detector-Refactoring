@@ -17,7 +17,6 @@
 
 #include "memory/snapshot_builder.h"
 
-#include "common/witness_ledger.h"
 #include "memory/common/maps_reader.h"
 #include "memory/detectors/external_elf_integrity_detector.h"
 #include "memory/detectors/fd_detector.h"
@@ -65,15 +64,8 @@ namespace duckdetector::memory {
             );
         }
         snapshot.maps = detect_maps_anomalies(maps, smaps, install_dir, sdk);
-        SelfTextVerification self_text_status = SelfTextVerification::kUnavailable;
-        const auto self_text = inspect_self_text(maps, &self_text_status);
+        const auto self_text = inspect_self_text(maps);
         snapshot.maps.findings.insert(snapshot.maps.findings.end(), self_text.begin(), self_text.end());
-        if (self_text_status == SelfTextVerification::kModified ||
-            snapshot.integrity.elf_text_modified ||
-            snapshot.integrity.external_view_modified) {
-            common::witness_record("memory", common::kWitnessSeverityDanger);
-            common::witness_record_self_text_status(true);
-        }
         const auto argv = inspect_legacy_argv_stack(maps);
         snapshot.maps.findings.insert(snapshot.maps.findings.end(), argv.begin(), argv.end());
         snapshot.copies = detect_system_copies(smaps);

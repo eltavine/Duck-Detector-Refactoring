@@ -345,7 +345,7 @@
       "uses": [
         "operations"
       ],
-      "reason": "Resolves unique sampled frame names without initialization and compares loader identity with the app loader chain."
+      "reason": "Resolves unique sampled frame names without initialization and compares loader identity against the app loader chain and accessible BaseDexClassLoader shared-library loader fields."
     },
     {
       "path": "app/src/test/java/com/eltavine/duckdetector/integrity/StackIntegrityGuardTest.kt",

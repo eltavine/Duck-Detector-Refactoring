@@ -26,7 +26,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.tee.data.repository.TeeRepository
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
-import com.eltavine.duckdetector.features.tee.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.tee.presentation.TeeCardModelMapper
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeCardModel
 import com.eltavine.duckdetector.features.tee.presentation.toDetectorReport
@@ -54,6 +53,4 @@ public object TeeDetector : Detector<TeeReport, TeeCardModel> {
     override fun describe(report: TeeReport): TeeCardModel = TeeCardModelMapper().map(report, isExpanded = false)
 
     override fun export(model: TeeCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: TeeReport): Int = report.toPackedDomainVerdict()
 }

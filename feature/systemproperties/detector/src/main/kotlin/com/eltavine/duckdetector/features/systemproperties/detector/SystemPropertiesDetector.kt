@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.systemproperties.data.repository.SystemPropertiesRepository
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesReport
-import com.eltavine.duckdetector.features.systemproperties.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.systemproperties.presentation.SystemPropertiesCardModelMapper
 import com.eltavine.duckdetector.features.systemproperties.presentation.model.SystemPropertiesCardModel
 import com.eltavine.duckdetector.features.systemproperties.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object SystemPropertiesDetector : Detector<SystemPropertiesReport, System
     override fun describe(report: SystemPropertiesReport): SystemPropertiesCardModel = SystemPropertiesCardModelMapper().map(report)
 
     override fun export(model: SystemPropertiesCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: SystemPropertiesReport): Int = report.toPackedDomainVerdict()
 }

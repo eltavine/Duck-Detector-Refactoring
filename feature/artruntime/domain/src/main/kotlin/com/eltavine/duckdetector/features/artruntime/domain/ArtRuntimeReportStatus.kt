@@ -37,15 +37,3 @@ fun ArtRuntimeReport.toDetectorStatus(): DetectorStatus = when (stage) {
         else -> DetectorStatus.allClear()
     }
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun ArtRuntimeReport.toPackedDomainVerdict(): Int = when (stage) {
-    ArtRuntimeStage.LOADING -> 1
-    ArtRuntimeStage.FAILED -> 2
-    ArtRuntimeStage.READY -> when {
-        dangerCount > 0 -> 5
-        warningCount > 0 -> 4
-        hasReducedCoverage -> 1
-        else -> 3
-    }
-}

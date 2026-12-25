@@ -66,6 +66,7 @@ import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
+import com.eltavine.duckdetector.integrity.CardIntegrityAudit
 import com.eltavine.duckdetector.core.navigation.DuckNavHost
 import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
@@ -137,9 +138,9 @@ internal fun AppReadyShell(
     // Every detector session starts scanning when it is created, so the catalog order is the order
     // in which detector scans begin.
     val initialScan = remember { ScanEpoch.begin(SystemClock.elapsedRealtimeNanos()) }
-    val integrityWiring = rememberAppIntegrityWiring(initialScan)
+    val audit = remember { CardIntegrityAudit() }
     val detectorSessions = DetectorFeatures.all.map { feature ->
-        key(feature.id) { feature.rememberSession(initialScan, integrityWiring.audit, integrityWiring.sealPort) }
+        key(feature.id) { feature.rememberSession(initialScan, audit) }
     }
     val deviceProfile = DetectorFeatures.deviceProfile.rememberSession()
     // The scan coordinator, the dashboard and the export list detectors by id.
@@ -181,14 +182,12 @@ internal fun AppReadyShell(
         dashboardScanDurationMillis,
         dashboardScanCompletedAtEpochMillis,
         isDashboardLoading,
-        integrityWiring.sealPort,
     ) {
         DashboardUiState(
             overview = buildDashboardOverview(
                 contributions = detectorSummaries,
                 scanDurationMillis = dashboardScanDurationMillis,
                 scanCompletedAtEpochMillis = dashboardScanCompletedAtEpochMillis,
-                sealPort = integrityWiring.sealPort,
             ),
             topFindings = buildDashboardFindings(detectorSummaries),
             cardOrder = dashboardCardOrder(detectorSummaries),
@@ -273,9 +272,6 @@ internal fun AppReadyShell(
                             deviceProfile = deviceProfile,
                             scaffoldPadding = padding,
                             pageModifier = pageModifier,
-                            onSealExport = { utf8, integrity ->
-                                integrityWiring.sealExport(utf8, initialScan.id, integrity)
-                            },
                         )
                         else -> SettingsScreen(
                             uiState = settingsState,

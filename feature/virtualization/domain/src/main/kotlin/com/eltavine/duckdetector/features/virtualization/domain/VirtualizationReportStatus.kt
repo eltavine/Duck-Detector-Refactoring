@@ -35,19 +35,6 @@ fun VirtualizationReport.toDetectorStatus(): DetectorStatus {
     }
 }
 
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun VirtualizationReport.toPackedDomainVerdict(): Int = when (stage) {
-    VirtualizationStage.LOADING -> 1
-    VirtualizationStage.FAILED -> 2
-    VirtualizationStage.READY -> when {
-        dangerSignals.isNotEmpty() -> 5
-        warningSignals.isNotEmpty() -> 4
-        onlyHostAppCorroboration -> 1
-        hasReducedCoverage() -> 1
-        else -> 3
-    }
-}
-
 fun VirtualizationReport.hasReducedCoverage(): Boolean {
     return !nativeAvailable ||
             !startupPreloadAvailable ||

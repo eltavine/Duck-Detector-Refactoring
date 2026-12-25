@@ -28,7 +28,6 @@ import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.nativeroot.data.repository.NativeRootRepository
 import com.eltavine.duckdetector.features.nativeroot.data.service.ThroneHuntWatchInstaller
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
-import com.eltavine.duckdetector.features.nativeroot.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.nativeroot.presentation.NativeRootCardModelMapper
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootCardModel
 import com.eltavine.duckdetector.features.nativeroot.presentation.toDetectorReport
@@ -55,8 +54,6 @@ public object NativeRootDetector : Detector<NativeRootReport, NativeRootCardMode
     override fun describe(report: NativeRootReport): NativeRootCardModel = NativeRootCardModelMapper().map(report)
 
     override fun export(model: NativeRootCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: NativeRootReport): Int = report.toPackedDomainVerdict()
 
     /**
      * KernelSU's pkg_observer reacts to a /data/system/packages.list rewrite by running

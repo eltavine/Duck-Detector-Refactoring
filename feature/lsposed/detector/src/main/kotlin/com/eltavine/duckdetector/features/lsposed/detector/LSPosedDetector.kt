@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.lsposed.data.repository.LSPosedRepository
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
-import com.eltavine.duckdetector.features.lsposed.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.lsposed.presentation.LSPosedCardModelMapper
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedCardModel
 import com.eltavine.duckdetector.features.lsposed.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object LSPosedDetector : Detector<LSPosedReport, LSPosedCardModel> {
     override fun describe(report: LSPosedReport): LSPosedCardModel = LSPosedCardModelMapper().map(report)
 
     override fun export(model: LSPosedCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: LSPosedReport): Int = report.toPackedDomainVerdict()
 }

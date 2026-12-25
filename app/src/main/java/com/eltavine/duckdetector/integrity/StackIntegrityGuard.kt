@@ -17,11 +17,21 @@
 
 package com.eltavine.duckdetector.integrity
 
+import dalvik.system.BaseDexClassLoader
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.concurrent.CancellationException
 
-/** Frame names are observations. Resolving a name cannot identify the original frame's loader. */
+/**
+ * Frame names are observations. Resolving a name cannot identify the original frame's loader.
+ * [sharedLibrary] counts resolutions satisfied by a verified `BaseDexClassLoader` shared library
+ * loader; [unverifiedOutside] counts resolutions outside the parent chain when shared-library
+ * delegation could not be inspected.
+ */
 internal data class StackAuditResult(
     val resolved: Int = 0,
+    val sharedLibrary: Int = 0,
+    val unverifiedOutside: Int = 0,
     val foreign: Int = 0,
     val unresolved: Int = 0,
     val restricted: Int = 0,
@@ -31,12 +41,19 @@ internal data class StackAuditResult(
     val unexpectedNativeFrames: Int = 0,
 )
 
+internal sealed interface SharedLibraryLookup {
+    data object NotApplicable : SharedLibraryLookup
+    data class Available(val loaders: List<ClassLoader>) : SharedLibraryLookup
+    data object Unavailable : SharedLibraryLookup
+}
+
 internal object StackIntegrityGuard {
     // Bound the number of class-loader calls, independently of the number of live threads.
     private const val MAX_NAMES = 512
     private const val MAIN_THREAD_NAME = "main"
     private const val CLASS_LOADER_NAME = "java.lang.ClassLoader"
     private const val LOAD_CLASS_METHOD = "loadClass"
+    private val sharedLibraryFields = listOf("sharedLibraryLoaders", "sharedLibraryLoadersAfter")
 
     private val ignoredPrefixes = listOf(
         "java.", "javax.", "kotlin.", "kotlinx.", "android.", "androidx.", "com.android.",
@@ -59,21 +76,30 @@ internal object StackIntegrityGuard {
         "com.eltavine.duckdetector.integrity.",
     )
 
+    private data class DelegationGraph(
+        val parentChain: Set<ClassLoader>,
+        val sharedLibraryLoaders: Set<ClassLoader>,
+        val complete: Boolean,
+    )
+
     fun inspectCurrentStack(appClassLoader: ClassLoader): StackAuditResult =
         inspectAllThreadStacks(Thread.getAllStackTraces(), appClassLoader)
 
     internal fun inspectAllThreadStacks(
         threadStacks: Map<Thread, Array<StackTraceElement>>,
         appClassLoader: ClassLoader,
+        sharedLibraryResolver: (ClassLoader) -> SharedLibraryLookup = ::resolveBaseDexSharedLibraryLoaders,
     ): StackAuditResult {
-        val allowed = generateSequence(appClassLoader) { it.parent }.toList()
+        val delegation = buildDelegationGraph(appClassLoader, sharedLibraryResolver)
         val names = mutableSetOf<String>()
         val seenUnexpectedNative = mutableSetOf<Pair<String, String>>()
+        var resolved = 0
+        var sharedLibrary = 0
+        var unverifiedOutside = 0
         var foreign = 0
         var unresolved = 0
         var restricted = 0
         var unavailable = 0
-        var resolved = 0
         var unexpectedNativeFrames = 0
 
         // Inspect non-system/unknown threads first so injected threads cannot be pushed past MAX_NAMES.
@@ -98,7 +124,12 @@ internal object StackIntegrityGuard {
                 }
                 try {
                     val loader = Class.forName(name, false, appClassLoader).classLoader
-                    if (loader != null && allowed.none { it === loader }) foreign++ else resolved++
+                    when {
+                        loader == null || loader in delegation.parentChain -> resolved++
+                        loader in delegation.sharedLibraryLoaders -> sharedLibrary++
+                        delegation.complete -> foreign++
+                        else -> unverifiedOutside++
+                    }
                 } catch (_: ClassNotFoundException) {
                     unresolved++
                 } catch (_: SecurityException) {
@@ -114,6 +145,8 @@ internal object StackIntegrityGuard {
         }
         return StackAuditResult(
             resolved = resolved,
+            sharedLibrary = sharedLibrary,
+            unverifiedOutside = unverifiedOutside,
             foreign = foreign,
             unresolved = unresolved,
             restricted = restricted,
@@ -123,6 +156,67 @@ internal object StackIntegrityGuard {
             unexpectedNativeFrames = unexpectedNativeFrames,
         )
     }
+
+    private fun buildDelegationGraph(
+        appClassLoader: ClassLoader,
+        sharedLibraryResolver: (ClassLoader) -> SharedLibraryLookup,
+    ): DelegationGraph {
+        val parentChain = identitySet()
+        val sharedLoaders = identitySet()
+        val visited = identitySet()
+        val queue = ArrayDeque<ClassLoader>()
+        var complete = true
+
+        generateSequence(appClassLoader) { it.parent }.forEach { loader ->
+            parentChain.add(loader)
+            if (visited.add(loader)) queue.addLast(loader)
+        }
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            when (val lookup = sharedLibraryResolver(current)) {
+                SharedLibraryLookup.NotApplicable -> Unit
+                SharedLibraryLookup.Unavailable -> complete = false
+                is SharedLibraryLookup.Available -> {
+                    for (sibling in lookup.loaders) {
+                        generateSequence(sibling) { it.parent }.forEach { candidate ->
+                            if (candidate !in parentChain) sharedLoaders.add(candidate)
+                            if (visited.add(candidate)) queue.addLast(candidate)
+                        }
+                    }
+                }
+            }
+        }
+        return DelegationGraph(parentChain, sharedLoaders, complete)
+    }
+
+    /**
+     * Reads `BaseDexClassLoader.sharedLibraryLoaders` and `sharedLibraryLoadersAfter` (AOSP
+     * `libcore/dalvik/src/main/java/dalvik/system/BaseDexClassLoader.java`) when accessible.
+     * Hidden-API restrictions return [SharedLibraryLookup.Unavailable] so ambiguous sibling
+     * resolutions stay separate from unexpected loaders.
+     */
+    private fun resolveBaseDexSharedLibraryLoaders(loader: ClassLoader): SharedLibraryLookup {
+        if (loader !is BaseDexClassLoader) return SharedLibraryLookup.NotApplicable
+        val discovered = mutableListOf<ClassLoader>()
+        return try {
+            val baseType = BaseDexClassLoader::class.java
+            for (fieldName in sharedLibraryFields) {
+                val field = baseType.getDeclaredField(fieldName).apply { isAccessible = true }
+                val value = field.get(loader) as? Array<*> ?: continue
+                for (entry in value) {
+                    if (entry is ClassLoader) discovered += entry
+                }
+            }
+            SharedLibraryLookup.Available(discovered)
+        } catch (_: ReflectiveOperationException) {
+            SharedLibraryLookup.Unavailable
+        } catch (_: SecurityException) {
+            SharedLibraryLookup.Unavailable
+        }
+    }
+
+    private fun identitySet(): MutableSet<ClassLoader> =
+        Collections.newSetFromMap(IdentityHashMap())
 
     private fun isNonSystemThread(threadName: String): Boolean =
         threadName != MAIN_THREAD_NAME && knownSystemThreadPrefixes.none(threadName::startsWith)

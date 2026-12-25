@@ -23,13 +23,9 @@ import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportFact
 import com.eltavine.duckdetector.core.report.ReportRow
-import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
-import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
-import com.eltavine.duckdetector.core.scan.integrity.VerdictConsistencyVerifier
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
-import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 
 /** Values the report banner shows, already formatted for display by the caller. */
 data class ExportHeader(
@@ -46,7 +42,7 @@ data class DashboardExport(
     val topFindings: List<DashboardFindingModel>,
     val detectors: List<DetectorReport>,
     val device: DeviceReport,
-    val integrity: ConsistencyReport? = null,
+    val sharedAudit: ReportBlock.Rows? = null,
 )
 
 /**
@@ -57,76 +53,15 @@ data class DashboardExport(
  */
 object DashboardReportRenderer {
 
-    fun render(export: DashboardExport): String = render(
-        export = export,
-        statusConstructorConsistent = VerdictConsistencyVerifier.isCoreContractsConsistent(),
-    )
-
-    internal fun render(
-        export: DashboardExport,
-        statusConstructorConsistent: Boolean,
-    ): String = buildString {
+    fun render(export: DashboardExport): String = buildString {
         appendBanner(export)
         appendExecutiveSummary(export.overview)
-        val hasOverviewSplitBrain = export.overview.verdict == OverviewVerdict.OK &&
-            export.detectors.any { report ->
-                report.severity == DetectionSeverity.DANGER || report.severity == DetectionSeverity.WARNING
-            }
-        appendIntegrityVerification(export.integrity, hasOverviewSplitBrain, !statusConstructorConsistent)
         appendTopFindings(export.topFindings)
+        export.sharedAudit?.let { appendRows(it.title, it.rows) }
         export.detectors.forEach { appendDetectorReport(it) }
         appendLine()
         appendDeviceReport(export.device)
         appendFooter()
-    }
-
-    private fun StringBuilder.appendIntegrityVerification(
-        integrity: ConsistencyReport?,
-        hasOverviewSplitBrain: Boolean,
-        statusConstructorTampered: Boolean,
-    ) {
-        if (!hasOverviewSplitBrain && !statusConstructorTampered && integrity?.hasTamperEvidence != true) return
-        appendLine("--------------------------------------------------------------------------------")
-        appendLine("  [INTEGRITY VERIFICATION]")
-        appendLine("--------------------------------------------------------------------------------")
-        appendLine("  Status           : Inconsistent runtime or verdict state observed")
-        if (integrity != null) {
-            appendLine("  Outcome          : ${integrityOutcomeLabel(integrity.outcome)}")
-            if (integrity.flaggedDetectorKeys.isNotEmpty()) {
-                appendLine("  Flagged Detectors: ${integrity.flaggedDetectorKeys.joinToString(", ")}")
-            }
-            if (integrity.nativeDowngradeCount > 0) {
-                appendLine("  Native Floor     : ${integrity.nativeDowngradeCount} inconsistent")
-            }
-            if (integrity.artAuditFlaggedCount > 0) {
-                appendLine("  ART Observations : ${integrity.artAuditFlaggedCount} flagged")
-            }
-            if (integrity.stackMismatchCount > 0) {
-                appendLine("  Stack Resolution : ${integrity.stackMismatchCount} mismatch")
-            }
-            if (integrity.unavailableCount > 0) {
-                appendLine("  Unavailable      : ${integrity.unavailableCount}")
-            }
-        }
-        if (statusConstructorTampered) {
-            appendLine("  Status Contract  : Inconsistent state observed (DetectorStatus constructor mismatch)")
-        }
-        if (hasOverviewSplitBrain) {
-            appendLine("  Overview Check   : Inconsistent state observed (overview OK with non-clean detector report)")
-        }
-        appendLine()
-    }
-
-    private fun integrityOutcomeLabel(outcome: IntegrityCheckOutcome): String = when (outcome) {
-        IntegrityCheckOutcome.VERIFIED -> "VERIFIED"
-        IntegrityCheckOutcome.MISMATCH_STATUS -> "MISMATCH_STATUS"
-        IntegrityCheckOutcome.MISMATCH_REPORT -> "MISMATCH_REPORT"
-        IntegrityCheckOutcome.MISMATCH_EPOCH -> "MISMATCH_EPOCH"
-        IntegrityCheckOutcome.MISMATCH_WITNESS -> "MISMATCH_WITNESS"
-        IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR -> "MISMATCH_NATIVE_FLOOR"
-        IntegrityCheckOutcome.AUDIT_REVIEW -> "AUDIT_REVIEW"
-        IntegrityCheckOutcome.UNAVAILABLE -> "UNAVAILABLE"
-        IntegrityCheckOutcome.NOT_EVALUATED -> "NOT_EVALUATED"
     }
 
     private fun StringBuilder.appendBanner(export: DashboardExport) {

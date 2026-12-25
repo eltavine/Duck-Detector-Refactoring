@@ -66,7 +66,6 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectorId
-import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
 import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardExpansionSignal
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
@@ -98,7 +97,6 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     scaffoldPadding: PaddingValues? = null,
     pageModifier: Modifier = Modifier,
-    onSealExport: ((ByteArray, ConsistencyReport) -> ByteArray)? = null,
 ) {
     val pageOverscrollEffect = rememberOverscrollEffect()
     val listState = rememberLazyListState()
@@ -132,7 +130,7 @@ fun DashboardScreen(
         val detectorsById = detectors.associateBy { it.id }
         uiState.cardOrder.mapNotNull { detectorsById[it] }
     }
-    val exportReport = rememberReportExporter(uiState, orderedDetectors, deviceProfile, onSealExport)
+    val exportReport = rememberReportExporter(uiState, orderedDetectors, deviceProfile)
 
     Box(
         modifier = modifier
@@ -255,13 +253,8 @@ private fun DashboardSummarySection(
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
     if (showLoadingOverlay) {
-        // Do not draw the finished Danger card behind an opaque loading overlay. Its independent
-        // Material radius leaked through the MIUIX squircle corners, and made the placeholder
-        // inherit the combined height of cards that are not ready yet.
         DashboardLoadingOverlay()
     } else {
-        // The status hero and finding queue already have their own internal spacing.
-        // An additional 24dp here produced the empty band between the two cards.
         Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
             DashboardOverviewCard(model = overview, onExportReport = onExportReport)
             DashboardFindingsCard(

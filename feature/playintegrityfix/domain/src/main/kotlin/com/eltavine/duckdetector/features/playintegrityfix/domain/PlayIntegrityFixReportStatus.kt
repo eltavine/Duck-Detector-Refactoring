@@ -32,15 +32,3 @@ fun PlayIntegrityFixReport.toDetectorStatus(): DetectorStatus {
         }
     }
 }
-
-/** Primitive verdict code (`1..5`) computed directly from domain fields without `DetectorStatus`. */
-fun PlayIntegrityFixReport.toPackedDomainVerdict(): Int = when (stage) {
-    PlayIntegrityFixStage.LOADING -> 1
-    PlayIntegrityFixStage.FAILED -> 2
-    PlayIntegrityFixStage.READY -> when {
-        dangerSignalCount > 0 -> 5
-        warningSignalCount > 0 -> 4
-        !nativeAvailable -> 1
-        else -> 3
-    }
-}

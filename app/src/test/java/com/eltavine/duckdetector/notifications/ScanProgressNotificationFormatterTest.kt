@@ -18,8 +18,6 @@
 package com.eltavine.duckdetector.notifications
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
-import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
@@ -89,34 +87,17 @@ class ScanProgressNotificationFormatterTest {
     }
 
     @Test
-    fun `integrity mismatch and audit review surface proportional review notes`() {
-        val mismatch = ConsistencyReport(IntegrityCheckOutcome.MISMATCH_NATIVE_FLOOR, listOf("d1"), 0, 0, 1, 0, 14)
-        val finished = formatter.format(
+    fun `overview verdict drives headline even if status field disagrees`() {
+        val model = formatter.format(
             ScanProgressNotificationSnapshot(
                 15, 15,
-                overview("Scan time 2.0s", "OK", "Inspect details.", OverviewVerdict.OK, true, mismatch),
+                overview("Scan time 2.0s", "OK", "Start with TEE.", OverviewVerdict.DANGER, true),
                 scanning = false,
             ),
             scanningTitle = { ready, total -> "Scanning $ready/$total" },
         )
-        assertEquals("OK \u00b7 Integrity review", finished.title)
-        assertEquals("Inspect details. Integrity review: inconsistent state observed.", finished.text)
-        assertNull(finished.shortCriticalText)
-
-        val review = ConsistencyReport(IntegrityCheckOutcome.AUDIT_REVIEW, listOf("d1"), 1, 0, 0, 0, 14)
-        val scanning = formatter.format(
-            ScanProgressNotificationSnapshot(
-                15, 5,
-                overview("Security overview", "OK", "Collecting evidence.", OverviewVerdict.PENDING, false, review),
-                scanning = true,
-            ),
-            scanningTitle = { ready, total -> "Scanning $ready/$total" },
-        )
-        assertEquals(
-            "Pending \u00b7 Collecting evidence. Integrity review: runtime audit observations require review.",
-            scanning.text,
-        )
-        assertEquals("5/15", scanning.shortCriticalText)
+        assertEquals("Danger", model.title)
+        assertNull(model.shortCriticalText)
     }
 
     private fun overview(
@@ -125,7 +106,6 @@ class ScanProgressNotificationFormatterTest {
         summary: String,
         verdict: OverviewVerdict,
         completedScan: Boolean,
-        integrity: ConsistencyReport = ConsistencyReport.notEvaluated(),
     ) = DashboardOverviewModel(
         title = title,
         headline = headline,
@@ -134,6 +114,5 @@ class ScanProgressNotificationFormatterTest {
         verdict = verdict,
         titleDescribesCompletedScan = completedScan,
         metrics = listOf(DashboardOverviewMetricModel(DashboardOverviewMetric.READY, "15", isHighlighted = true)),
-        integrity = integrity,
     )
 }

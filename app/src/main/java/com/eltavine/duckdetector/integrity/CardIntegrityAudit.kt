@@ -17,11 +17,14 @@
 
 package com.eltavine.duckdetector.integrity
 
+import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.native.NativeArtMethodIntegrityBridge as Art
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
-import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
+import com.eltavine.duckdetector.core.ui.detector.AuditRowSeverity
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
+import com.eltavine.duckdetector.core.ui.detector.CardAuditResult
+import com.eltavine.duckdetector.core.ui.detector.SharedAuditReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,102 +32,148 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/** One worker per dashboard. Keep blocking JNI and thread sampling out of the UI dispatcher. */
+/**
+ * One worker per dashboard. Keep blocking JNI and thread sampling out of the UI dispatcher.
+ * Shared runtime ART checks and thread-stack sampling are cached per [ScanEpoch] so each
+ * scan reports shared observations once instead of attributing them to whichever card finishes.
+ */
 internal class CardIntegrityAudit(
     private val worker: CoroutineDispatcher = Dispatchers.Default.limitedParallelism(1),
-    private val methods: (Array<Class<*>>) -> Int = { Art.auditSelfArtMethods(it) },
+    private val scopedMethods: (Array<Class<*>>, Array<Class<*>>) -> Art.ScopedArtAuditFlags =
+        { cards, shared -> Art.auditSelfArtMethodsScoped(cards, shared) },
     private val stack: (ClassLoader) -> StackAuditResult = StackIntegrityGuard::inspectCurrentStack,
 ) : CardAudit {
-    override suspend fun inspect(auditedClasses: List<Class<*>>): CardAuditOutcome = withContext(worker) {
-        val targetClasses = (auditedClasses + listOf(
-            CardIntegrityAudit::class.java,
-            StackIntegrityGuard::class.java,
-        )).distinct().toTypedArray()
 
-        val artResult = observeArt {
-            val flags = methods(targetClasses)
-            methodObservation(flags)
+    private data class CachedSharedAudit(
+        val auditedShared: MutableSet<Class<*>>,
+        var sharedArtFlags: Int?,
+        var sharedArtRow: ReportRow,
+        var sharedArtSeverity: AuditRowSeverity,
+        val framesRow: ReportRow,
+        val framesSeverity: AuditRowSeverity,
+    )
+
+    private val sharedCache = object : LinkedHashMap<Long, CachedSharedAudit>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, CachedSharedAudit>?): Boolean =
+            size > MAX_CACHED_EPOCHS
+    }
+
+    override suspend fun inspect(
+        auditedClasses: List<Class<*>>,
+        sharedClasses: List<Class<*>>,
+    ): CardAuditResult = withContext(worker) {
+        val epochId = currentCoroutineContext()[ScanEpoch]?.id
+        val cardTargets = auditedClasses.distinct().toTypedArray()
+        val effectiveShared = (sharedClasses + defaultSharedClasses).distinct()
+        val cached = epochId?.let(sharedCache::get)
+
+        val sharedToSend = when {
+            cached == null -> effectiveShared.toTypedArray()
+            effectiveShared.any { it !in cached.auditedShared } -> effectiveShared.toTypedArray()
+            else -> emptyArray()
         }
+
+        val artPair = observeScopedArt(cardTargets, sharedToSend, cached)
         currentCoroutineContext().ensureActive()
-        val stackObservation = observeStack {
-            val loader = auditedClasses.firstNotNullOfOrNull { it.classLoader }
-                ?: CardIntegrityAudit::class.java.classLoader
-                ?: return@observeStack StackObservation(
-                    row = ReportRow("Stack class resolution", "Unavailable"),
-                    hasMismatch = false,
-                    hasInconclusive = true,
-                )
-            val result = stack(loader)
-            StackObservation(
-                row = stackRow(result),
-                hasMismatch = result.foreign > 0 || result.unexpectedNativeFrames > 0,
-                hasInconclusive = result.truncated ||
-                    result.unavailable > 0 ||
-                    result.unresolved > 0 ||
-                    result.emptyStacks > 0,
-            )
+
+        val (framesRow, framesSeverity) = if (cached != null) {
+            cached.framesRow to cached.framesSeverity
+        } else {
+            observeStack {
+                val loader = auditedClasses.firstNotNullOfOrNull { it.classLoader }
+                    ?: sharedClasses.firstNotNullOfOrNull { it.classLoader }
+                    ?: CardIntegrityAudit::class.java.classLoader
+                    ?: return@observeStack ReportRow("Stack class resolution", "Unavailable") to AuditRowSeverity.UNAVAILABLE
+                stackRow(stack(loader))
+            }
         }
-        CardAuditOutcome(
-            reportBlock = ReportBlock.Rows(
-                "Card integrity observations",
-                listOf(artResult.row, stackObservation.row),
+
+        if (epochId != null) {
+            if (cached == null) {
+                sharedCache[epochId] = CachedSharedAudit(
+                    auditedShared = if (artPair.rawSharedFlags != null) effectiveShared.toMutableSet() else mutableSetOf(),
+                    sharedArtFlags = artPair.rawSharedFlags,
+                    sharedArtRow = artPair.sharedRow,
+                    sharedArtSeverity = artPair.sharedSeverity,
+                    framesRow = framesRow,
+                    framesSeverity = framesSeverity,
+                )
+            } else if (artPair.rawSharedFlags != null) {
+                cached.auditedShared.addAll(effectiveShared)
+                cached.sharedArtFlags = artPair.rawSharedFlags
+                cached.sharedArtRow = artPair.sharedRow
+                cached.sharedArtSeverity = artPair.sharedSeverity
+            }
+        }
+
+        CardAuditResult(
+            block = ReportBlock.Rows("Card integrity observations", listOf(artPair.cardRow)),
+            needsReview = artPair.cardSeverity == AuditRowSeverity.REVIEW,
+            sharedReport = SharedAuditReport(
+                block = ReportBlock.Rows(
+                    "Shared runtime integrity observations",
+                    listOf(artPair.sharedRow, framesRow),
+                ),
+                severities = mapOf(
+                    artPair.sharedRow.label to artPair.sharedSeverity,
+                    framesRow.label to framesSeverity,
+                ),
             ),
-            artFlags = artResult.flags,
-            hasArtObservation = artResult.hasObservation,
-            hasStackMismatch = stackObservation.hasMismatch,
-            hasStackInconclusive = stackObservation.hasInconclusive,
+            sharedNeedsReview = artPair.sharedSeverity == AuditRowSeverity.REVIEW ||
+                framesSeverity == AuditRowSeverity.REVIEW,
         )
     }
 
-    private inline fun observeArt(collect: () -> ArtObservation): ArtObservation = try {
+    private data class ArtObservationPair(
+        val cardRow: ReportRow,
+        val cardSeverity: AuditRowSeverity,
+        val sharedRow: ReportRow,
+        val sharedSeverity: AuditRowSeverity,
+        val rawSharedFlags: Int?,
+    )
+
+    private fun observeScopedArt(
+        cardTargets: Array<Class<*>>,
+        sharedToSend: Array<Class<*>>,
+        cached: CachedSharedAudit?,
+    ): ArtObservationPair = try {
+        val scoped = scopedMethods(cardTargets, sharedToSend)
+        val mergedSharedFlags = (cached?.sharedArtFlags ?: Art.FLAG_NONE) or scoped.sharedFlags
+        val cardObs = methodRow(scoped.targetFlags)
+        val sharedObs = methodRow(mergedSharedFlags)
+        ArtObservationPair(cardObs.first, cardObs.second, sharedObs.first, sharedObs.second, mergedSharedFlags)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: SecurityException) {
+        artFailurePair("Access restricted", cached)
+    } catch (_: LinkageError) {
+        artFailurePair("Unavailable", cached)
+    } catch (_: RuntimeException) {
+        artFailurePair("Unavailable", cached)
+    }
+
+    private fun artFailurePair(status: String, cached: CachedSharedAudit?): ArtObservationPair =
+        ArtObservationPair(
+            cardRow = ReportRow("ART methods", status),
+            cardSeverity = AuditRowSeverity.UNAVAILABLE,
+            sharedRow = cached?.sharedArtRow ?: ReportRow("ART methods", status),
+            sharedSeverity = cached?.sharedArtSeverity ?: AuditRowSeverity.UNAVAILABLE,
+            rawSharedFlags = cached?.sharedArtFlags,
+        )
+
+    private inline fun observeStack(collect: () -> Pair<ReportRow, AuditRowSeverity>): Pair<ReportRow, AuditRowSeverity> = try {
         collect()
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: SecurityException) {
-        ArtObservation(
-            row = ReportRow("ART methods", "Access restricted"),
-            flags = Art.FLAG_UNAVAILABLE,
-            hasObservation = false,
-        )
+        ReportRow("Stack class resolution", "Access restricted") to AuditRowSeverity.UNAVAILABLE
     } catch (_: LinkageError) {
-        ArtObservation(
-            row = ReportRow("ART methods", "Unavailable"),
-            flags = Art.FLAG_UNAVAILABLE,
-            hasObservation = false,
-        )
+        ReportRow("Stack class resolution", "Unavailable") to AuditRowSeverity.UNAVAILABLE
     } catch (_: RuntimeException) {
-        ArtObservation(
-            row = ReportRow("ART methods", "Unavailable"),
-            flags = Art.FLAG_UNAVAILABLE,
-            hasObservation = false,
-        )
+        ReportRow("Stack class resolution", "Unavailable") to AuditRowSeverity.UNAVAILABLE
     }
 
-    private inline fun observeStack(collect: () -> StackObservation): StackObservation = try {
-        collect()
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (_: SecurityException) {
-        StackObservation(
-            row = ReportRow("Stack class resolution", "Access restricted"),
-            hasMismatch = false,
-            hasInconclusive = true,
-        )
-    } catch (_: LinkageError) {
-        StackObservation(
-            row = ReportRow("Stack class resolution", "Unavailable"),
-            hasMismatch = false,
-            hasInconclusive = true,
-        )
-    } catch (_: RuntimeException) {
-        StackObservation(
-            row = ReportRow("Stack class resolution", "Unavailable"),
-            hasMismatch = false,
-            hasInconclusive = true,
-        )
-    }
-
-    private fun methodObservation(flags: Int): ArtObservation {
+    private fun methodRow(flags: Int): Pair<ReportRow, AuditRowSeverity> {
         val observations = buildList {
             if (flags and Art.FLAG_NATIVE_JNI_REDIRECT != 0) add("JNI target mismatch")
             if (flags and Art.FLAG_UNEXPECTED_NATIVE != 0) add("unexpected native modifier")
@@ -137,35 +186,29 @@ internal class CardIntegrityAudit(
             if (flags and Art.FLAG_WRITABLE_EXEC_MAPPING != 0) add("writable executable target")
             if (flags and Art.FLAG_JIT_COMPILER_CONTRADICTION != 0) add("JIT compiler flag contradiction")
         }
-        val coverage = when {
-            flags and Art.FLAG_UNAVAILABLE != 0 -> "Unavailable"
-            flags and Art.FLAG_UNSUPPORTED != 0 -> "Unsupported runtime or layout"
-            observations.isNotEmpty() -> if (flags and Art.FLAG_PARTIAL != 0) {
-                "Review (partial coverage)"
-            } else {
-                "Review"
-            }
-            flags and Art.FLAG_PARTIAL != 0 -> "Partial coverage"
-            flags == Art.FLAG_NONE -> "No indicators observed"
-            else -> "Inconclusive"
+        val (coverage, severity) = when {
+            flags and Art.FLAG_UNAVAILABLE != 0 -> "Unavailable" to AuditRowSeverity.UNAVAILABLE
+            flags and Art.FLAG_UNSUPPORTED != 0 -> "Unsupported runtime or layout" to AuditRowSeverity.UNAVAILABLE
+            observations.isNotEmpty() -> (if (flags and Art.FLAG_PARTIAL != 0) "Review (partial coverage)" else "Review") to
+                AuditRowSeverity.REVIEW
+            flags and Art.FLAG_PARTIAL != 0 -> "Partial coverage" to AuditRowSeverity.INCONCLUSIVE
+            flags == Art.FLAG_NONE -> "No indicators observed" to AuditRowSeverity.CLEAN
+            else -> "Inconclusive" to AuditRowSeverity.INCONCLUSIVE
         }
-        return ArtObservation(
-            row = ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString()),
-            flags = flags,
-            hasObservation = observations.isNotEmpty(),
-        )
+        return ReportRow("ART methods", coverage, observations.takeIf { it.isNotEmpty() }?.joinToString()) to severity
     }
 
-    private fun stackRow(result: StackAuditResult): ReportRow = with(result) {
-        val coverage = when {
+    private fun stackRow(result: StackAuditResult): Pair<ReportRow, AuditRowSeverity> = with(result) {
+        val (coverage, severity) = when {
             foreign > 0 && unexpectedNativeFrames > 0 ->
-                "Resolution outside loader chain and unexpected native frame"
-            foreign > 0 -> "Resolution outside loader chain"
-            unexpectedNativeFrames > 0 -> "Unexpected native frame"
-            restricted > 0 -> "Access restricted"
-            truncated || unavailable > 0 || unresolved > 0 || emptyStacks > 0 -> "Inconclusive"
-            resolved == 0 -> "No eligible frames"
-            else -> "No loader mismatch observed"
+                "Resolution outside loader chain and unexpected native frame" to AuditRowSeverity.REVIEW
+            foreign > 0 -> "Resolution outside loader chain" to AuditRowSeverity.REVIEW
+            unexpectedNativeFrames > 0 -> "Unexpected native frame" to AuditRowSeverity.REVIEW
+            restricted > 0 -> "Access restricted" to AuditRowSeverity.UNAVAILABLE
+            truncated || unavailable > 0 || unresolved > 0 || emptyStacks > 0 || unverifiedOutside > 0 ->
+                "Inconclusive" to AuditRowSeverity.INCONCLUSIVE
+            resolved == 0 && sharedLibrary == 0 -> "No eligible frames" to AuditRowSeverity.CLEAN
+            else -> "No loader mismatch observed" to AuditRowSeverity.CLEAN
         }
         val nativeSuffix = if (unexpectedNativeFrames > 0) {
             " $unexpectedNativeFrames unexpected native frames."
@@ -174,24 +217,21 @@ internal class CardIntegrityAudit(
         }
         val truncatedSuffix = if (truncated) " Sampling limit reached." else ""
         // Do not include stack traces, runtime class names or thread names in shared exports.
-        ReportRow(
+        return ReportRow(
             "Stack class resolution",
             coverage,
-            "Of the sampled names, $resolved resolved in chain, $foreign outside, $unresolved unresolved, " +
+            "Of the sampled names, $resolved resolved in chain, $sharedLibrary shared-library, " +
+                "$unverifiedOutside unverified outside, $foreign outside, $unresolved unresolved, " +
                 "$restricted restricted, $unavailable unavailable. $emptyStacks empty stacks." +
                 nativeSuffix + truncatedSuffix,
-        )
+        ) to severity
     }
 
-    private class ArtObservation(
-        val row: ReportRow,
-        val flags: Int,
-        val hasObservation: Boolean,
-    )
-
-    private class StackObservation(
-        val row: ReportRow,
-        val hasMismatch: Boolean,
-        val hasInconclusive: Boolean,
-    )
+    private companion object {
+        const val MAX_CACHED_EPOCHS = 4
+        val defaultSharedClasses: List<Class<*>> = listOf(
+            CardIntegrityAudit::class.java,
+            StackIntegrityGuard::class.java,
+        )
+    }
 }

@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.playintegrityfix.data.repository.PlayIntegrityFixRepository
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixReport
-import com.eltavine.duckdetector.features.playintegrityfix.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.PlayIntegrityFixCardModelMapper
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixCardModel
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object PlayIntegrityFixDetector : Detector<PlayIntegrityFixReport, PlayIn
     override fun describe(report: PlayIntegrityFixReport): PlayIntegrityFixCardModel = PlayIntegrityFixCardModelMapper().map(report)
 
     override fun export(model: PlayIntegrityFixCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: PlayIntegrityFixReport): Int = report.toPackedDomainVerdict()
 }

@@ -29,13 +29,13 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.scan.DetectorSummary
-import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
 import com.eltavine.duckdetector.core.ui.detector.CardAudit
 import com.eltavine.duckdetector.core.ui.detector.ConsentCard
 import com.eltavine.duckdetector.core.ui.detector.ConsentPrompt
 import com.eltavine.duckdetector.core.ui.detector.ConsentSetting
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
+import com.eltavine.duckdetector.core.ui.detector.SharedAuditReport
 import com.eltavine.duckdetector.features.tee.detector.TeeDetector
 import com.eltavine.duckdetector.features.tee.detector.TeeRevocationNetworkConsent
 import com.eltavine.duckdetector.features.tee.ui.card.TeeDetectorCard
@@ -77,18 +77,13 @@ internal object TeeDetectorFeature : DetectorFeature {
     )
 
     @Composable
-    override fun rememberSession(
-        initialScan: ScanEpoch,
-        auditCard: CardAudit,
-        sealPort: VerdictSealPort,
-    ): DetectorSession {
+    override fun rememberSession(initialScan: ScanEpoch, auditCard: CardAudit): DetectorSession {
         val context = LocalContext.current
         val viewModel: TeeViewModel = viewModel(
-            factory = remember(context, initialScan, auditCard, sealPort) {
+            factory = remember(context, initialScan, auditCard) {
                 TeeViewModel.factory(
                     initialScan = initialScan,
                     auditCard = auditCard,
-                    sealPort = sealPort,
                 ) {
                     TeeDetector.createScanner(context.applicationContext)
                 }
@@ -104,6 +99,8 @@ private class TeeDetectorSession(
     override val id: DetectorId = TeeDetector.id
 
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
+
+    override fun sharedAudit(): SharedAuditReport? = viewModel.sharedAudit()
 
     override fun report(): DetectorReport = viewModel.exportReport()
 

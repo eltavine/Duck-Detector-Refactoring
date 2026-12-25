@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.selinux.data.repository.SelinuxRepository
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxReport
-import com.eltavine.duckdetector.features.selinux.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.selinux.presentation.SelinuxCardModelMapper
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxCardModel
 import com.eltavine.duckdetector.features.selinux.presentation.toDetectorReport
@@ -48,6 +47,4 @@ public object SelinuxDetector : Detector<SelinuxReport, SelinuxCardModel> {
     override fun describe(report: SelinuxReport): SelinuxCardModel = SelinuxCardModelMapper().map(report)
 
     override fun export(model: SelinuxCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: SelinuxReport): Int = report.toPackedDomainVerdict()
 }

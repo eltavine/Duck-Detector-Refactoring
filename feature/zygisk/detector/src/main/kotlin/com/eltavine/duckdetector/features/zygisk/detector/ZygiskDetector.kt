@@ -25,7 +25,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.zygisk.data.repository.ZygiskRepository
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
-import com.eltavine.duckdetector.features.zygisk.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.zygisk.presentation.ZygiskCardModelMapper
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskCardModel
 import com.eltavine.duckdetector.features.zygisk.presentation.toDetectorReport
@@ -49,6 +48,4 @@ public object ZygiskDetector : Detector<ZygiskReport, ZygiskCardModel> {
     override fun describe(report: ZygiskReport): ZygiskCardModel = ZygiskCardModelMapper().map(report)
 
     override fun export(model: ZygiskCardModel): DetectorReport = model.toDetectorReport()
-
-    override fun packedDomainVerdict(report: ZygiskReport): Int = report.toPackedDomainVerdict()
 }

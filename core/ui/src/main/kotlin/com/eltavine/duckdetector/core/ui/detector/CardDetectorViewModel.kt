@@ -26,15 +26,9 @@ import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
+import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import com.eltavine.duckdetector.core.scan.ScanSessionRunner
-import com.eltavine.duckdetector.core.scan.integrity.CardAuditOutcome
-import com.eltavine.duckdetector.core.scan.integrity.IntegrityCheckOutcome
-import com.eltavine.duckdetector.core.scan.integrity.PackedVerdict
-import com.eltavine.duckdetector.core.scan.integrity.VerdictClaim
-import com.eltavine.duckdetector.core.scan.integrity.VerdictConsistencyVerifier
-import com.eltavine.duckdetector.core.scan.integrity.VerdictSealPort
-import com.eltavine.duckdetector.core.scan.integrity.isMismatch
 import com.eltavine.duckdetector.core.scan.summarize
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,8 +42,7 @@ import kotlinx.coroutines.withContext
 internal data class CardDetectorState<M : DetectorHeadline>(
     val ready: Boolean,
     val cardModel: M,
-    val claim: VerdictClaim? = null,
-    val audit: CardAuditOutcome? = null,
+    val audit: CardAuditResult? = null,
 )
 
 /**
@@ -63,7 +56,6 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     private val scanner: DetectorScanner<R>,
     initialScan: ScanEpoch,
     private val auditCard: CardAudit,
-    private val sealPort: VerdictSealPort = VerdictSealPort.Unavailable,
     private val clockNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
 ) : ViewModel() {
 
@@ -93,106 +85,52 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
                 _state.value = CardDetectorState(ready = false, cardModel = detector.describe(loading))
             },
             collect = {
-                sealPort.beginEpoch(epoch.id)
                 val report = withContext(epoch) { scanner.scan() }
-                val domainPacked = detector.packedDomainVerdict(report)
                 val model = detector.describe(report)
-                val exported = detector.export(model)
-                val claim = VerdictConsistencyVerifier.sealAndBuildClaim(
-                    detectorKey = detector.id.value,
-                    epoch = epoch,
-                    status = model.status,
-                    exportedReport = exported,
-                    sealPort = sealPort,
-                    expectedPackedVerdict = domainPacked,
-                )
-                val auditOutcome = auditCard.inspect(
-                    listOf(
-                        model.javaClass,
-                        CardDetectorViewModel::class.java,
-                        DetectorSummary::class.java,
-                        DetectorReport::class.java,
-                    ),
-                )
-                CardDetectorState(ready = true, cardModel = model, claim = claim, audit = auditOutcome)
+                val audit = withContext(epoch) {
+                    auditCard.inspect(
+                        auditedClasses = listOf(model.javaClass),
+                        sharedClasses = listOf(
+                            CardDetectorViewModel::class.java,
+                            DetectorSummary::class.java,
+                            DetectorReport::class.java,
+                        ),
+                    )
+                }
+                CardDetectorState(ready = true, cardModel = model, audit = audit)
             },
             publish = { _state.value = it },
         )
     }
 
+    fun sharedAudit(): SharedAuditReport? = state.value.audit?.sharedReport
+
     fun report(): DetectorReport {
         val snapshot = state.value
         val exported = detector.export(snapshot.cardModel)
-        val claim = snapshot.claim
-        val mismatchBlock = if (claim != null) {
-            val statusMismatch =
-                !VerdictConsistencyVerifier.isCoreContractsConsistent() ||
-                    PackedVerdict.fromStatus(snapshot.cardModel.status) != claim.packedVerdict
-            val exportOutcome = VerdictConsistencyVerifier.verifyExport(
-                claim = claim,
-                exportedReport = exported,
-                sealPort = sealPort,
-                excludeBlock = null,
-            )
-            val effectiveMismatch = when {
-                statusMismatch -> IntegrityCheckOutcome.MISMATCH_STATUS
-                exportOutcome.isMismatch() -> exportOutcome
-                else -> null
-            }
-            effectiveMismatch?.let(::integrityMismatchBlock)
-        } else {
-            null
-        }
-        val auditBlock = snapshot.audit?.reportBlock
-        val extraBlocks = buildList {
-            if (auditBlock != null) add(auditBlock)
-            if (mismatchBlock != null) add(mismatchBlock)
-        }
-        if (extraBlocks.isEmpty()) return exported
+        val audit = snapshot.audit?.block ?: return exported
         return DetectorReport(
             title = exported.title,
             verdict = exported.verdict,
             severity = exported.severity,
             quickFacts = exported.quickFacts,
-            blocks = exported.blocks + extraBlocks,
+            blocks = exported.blocks + audit,
         )
     }
 
-    private fun CardDetectorState<M>.summary(): DetectorSummary {
-        val auditFlagged = audit?.hasArtObservation == true
-        val stackMismatch = audit?.hasStackMismatch == true
-        val base = cardModel.summarize(detector.id, ready)
-        if (!ready || claim == null) {
-            return if (auditFlagged || stackMismatch) {
-                base.copy(
-                    integrityOutcome = IntegrityCheckOutcome.AUDIT_REVIEW,
-                    auditFlagged = auditFlagged,
-                    stackMismatch = stackMismatch,
-                )
-            } else {
-                base
-            }
-        }
-        val candidate = base.copy(
-            claim = claim,
-            auditFlagged = auditFlagged,
-            stackMismatch = stackMismatch,
-        )
-        val outcome = VerdictConsistencyVerifier.verifySummary(candidate, sealPort)
-        return candidate.copy(integrityOutcome = outcome)
-    }
+    private fun CardDetectorState<M>.summary(): DetectorSummary =
+        cardModel.summarize(detector.id, ready)
 
     companion object {
         fun <R : Any, M : DetectorHeadline> factory(
             detector: Detector<R, M>,
             initialScan: ScanEpoch,
             auditCard: CardAudit,
-            sealPort: VerdictSealPort = VerdictSealPort.Unavailable,
             createScanner: () -> DetectorScanner<R>,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                CardDetectorViewModel(detector, createScanner(), initialScan, auditCard, sealPort) as T
+                CardDetectorViewModel(detector, createScanner(), initialScan, auditCard) as T
         }
     }
 }

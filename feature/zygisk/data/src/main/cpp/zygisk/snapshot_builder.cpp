@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-#include "common/witness_ledger.h"
 #include "zygisk/snapshot_builder.h"
 #include "zygisk/heuristic_evidence.h"
 
@@ -112,9 +111,6 @@ namespace duckdetector::zygisk {
                 &solist.signals, &environment, &vmap, &atexit.signals, &pthread_keys.signals,
                 &smaps, &namespace_probe, &linker_hook, &heap, &threads, &fd,
         });
-        if (snapshot.tracer_pid > 0 || snapshot.strong_hits > 0) {
-            common::witness_record("zygisk", common::kWitnessSeverityDanger);
-        }
 
         return snapshot;
     }

@@ -17,8 +17,6 @@
 
 package com.eltavine.duckdetector.notifications
 
-import com.eltavine.duckdetector.core.scan.integrity.ConsistencyReport
-import com.eltavine.duckdetector.core.scan.integrity.isMismatch
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import kotlin.math.roundToInt
 
@@ -49,39 +47,25 @@ class ScanProgressNotificationFormatter {
             .roundToInt()
             .coerceIn(0, 100)
         val overview = snapshot.dashboardOverview
-        // Drive headline and integrity notes from OverviewVerdict and ConsistencyReport rather
-        // than overview.status so DetectorStatus.<init> interception cannot mask review states.
-        val baseHeadline = overview.verdict.englishHeadline
-        val summary = integrityReviewNote(overview.integrity)
-            ?.let { "${overview.summary} $it" }
-            ?: overview.summary
+        // Drive notification headline from OverviewVerdict rather than overview.status so
+        // DetectorStatus.<init> interception cannot turn a DANGER/WARNING notification green.
+        val headline = overview.verdict.englishHeadline
         return if (snapshot.scanning) {
             ScanProgressNotificationModel(
                 title = scanningTitle(clampedReady, clampedTotal),
-                text = "$baseHeadline \u00b7 $summary",
+                text = "$headline \u00b7 ${overview.summary}",
                 subText = "Duck Detector",
                 shortCriticalText = "$clampedReady/$clampedTotal",
                 progressPercent = progressPercent,
             )
         } else {
-            val title = if (overview.integrity.hasTamperEvidence) {
-                "$baseHeadline \u00b7 Integrity review"
-            } else {
-                baseHeadline
-            }
             ScanProgressNotificationModel(
-                title = title,
-                text = summary,
+                title = headline,
+                text = overview.summary,
                 subText = overview.title.takeIf { overview.titleDescribesCompletedScan },
                 shortCriticalText = null,
                 progressPercent = progressPercent,
             )
         }
-    }
-
-    private fun integrityReviewNote(integrity: ConsistencyReport): String? = when {
-        integrity.outcome.isMismatch() -> "Integrity review: inconsistent state observed."
-        integrity.hasTamperEvidence -> "Integrity review: runtime audit observations require review."
-        else -> null
     }
 }
