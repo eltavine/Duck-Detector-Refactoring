@@ -44,3 +44,6 @@
     private static native int nativeAuditSelfArtMethods(java.lang.Class[]);
     private static native long nativeAuditSelfArtMethodsScoped(java.lang.Class[], java.lang.Class[]);
 }
+-keep class com.eltavine.duckdetector.core.native.NativeFailStop {
+    private static native void nativeFailStop();
+}

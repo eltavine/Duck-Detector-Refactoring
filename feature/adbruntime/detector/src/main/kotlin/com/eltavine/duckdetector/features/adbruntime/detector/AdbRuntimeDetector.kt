@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.adbruntime.data.repository.AdbRuntimeRepository
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeReport
+import com.eltavine.duckdetector.features.adbruntime.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.adbruntime.presentation.AdbRuntimeCardModelMapper
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeCardModel
 import com.eltavine.duckdetector.features.adbruntime.presentation.toDetectorReport
@@ -46,4 +47,6 @@ public object AdbRuntimeDetector : Detector<AdbRuntimeReport, AdbRuntimeCardMode
     override fun describe(report: AdbRuntimeReport): AdbRuntimeCardModel = AdbRuntimeCardModelMapper().map(report)
 
     override fun export(model: AdbRuntimeCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: AdbRuntimeReport): Int = report.toPackedDomainVerdict()
 }

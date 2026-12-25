@@ -29,11 +29,13 @@ public abstract interface class com/eltavine/duckdetector/core/detector/Detector
 	public fun getConsents ()Ljava/util/List;
 	public abstract fun getId-YyyATdw ()Ljava/lang/String;
 	public abstract fun loadingReport ()Ljava/lang/Object;
+	public fun packedDomainVerdict (Ljava/lang/Object;)I
 }
 
 public final class com/eltavine/duckdetector/core/detector/Detector$DefaultImpls {
 	public static fun appZygotePreload (Lcom/eltavine/duckdetector/core/detector/Detector;Landroid/content/pm/ApplicationInfo;)V
 	public static fun getConsents (Lcom/eltavine/duckdetector/core/detector/Detector;)Ljava/util/List;
+	public static fun packedDomainVerdict (Lcom/eltavine/duckdetector/core/detector/Detector;Ljava/lang/Object;)I
 }
 
 public abstract interface class com/eltavine/duckdetector/core/detector/DetectorConsent {

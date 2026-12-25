@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.dashboard.presentation.model
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.scan.DetectorSummary
 import java.time.Instant
@@ -44,13 +45,17 @@ data class DashboardOverviewMetricModel(
 }
 
 /** The overall outcome that [DashboardOverviewModel.headline] describes in words. */
-enum class OverviewVerdict(val englishHeadline: String) {
-    DANGER("Danger"),
-    WARNING("Warning"),
-    INFO("Info"),
-    READY("Ready"),
-    PENDING("Pending"),
-    OK("OK"),
+enum class OverviewVerdict(
+    val englishHeadline: String,
+    val severity: DetectionSeverity,
+    val infoKind: InfoKind? = null,
+) {
+    DANGER("Danger", DetectionSeverity.DANGER),
+    WARNING("Warning", DetectionSeverity.WARNING),
+    INFO("Info", DetectionSeverity.INFO, InfoKind.ERROR),
+    READY("Ready", DetectionSeverity.INFO, InfoKind.SUPPORT),
+    PENDING("Pending", DetectionSeverity.INFO, InfoKind.SUPPORT),
+    OK("OK", DetectionSeverity.ALL_CLEAR),
 }
 
 data class DashboardOverviewModel(
@@ -75,6 +80,8 @@ data class DashboardFindingModel(
     val detail: String,
     val status: DetectorStatus,
     val kind: DashboardFindingKind = DashboardFindingKind.DETECTOR,
+    val displaySeverity: DetectionSeverity = status.severity,
+    val displayInfoKind: InfoKind? = status.infoKind,
 )
 
 enum class DashboardFindingKind {
@@ -99,10 +106,10 @@ fun buildDashboardOverview(
     val total = contributions.size
     val readyCount = contributions.count { it.ready }
     val pendingCount = total - readyCount
-    val dangerCount = contributions.count { it.status.severity == DetectionSeverity.DANGER }
-    val warningCount = contributions.count { it.status.severity == DetectionSeverity.WARNING }
+    val dangerCount = contributions.count { it.effectiveSeverity() == DetectionSeverity.DANGER }
+    val warningCount = contributions.count { it.effectiveSeverity() == DetectionSeverity.WARNING }
     val infoErrorCount = contributions.count {
-        it.status.severity == DetectionSeverity.INFO && it.status.infoKind == InfoKind.ERROR
+        it.effectiveSeverity() == DetectionSeverity.INFO && it.effectiveInfoKind() == InfoKind.ERROR
     }
 
     val focus = prioritizedContributions(contributions).take(2)
@@ -115,16 +122,6 @@ fun buildDashboardOverview(
         readyCount == 0 -> OverviewVerdict.READY
         pendingCount > 0 -> OverviewVerdict.PENDING
         else -> OverviewVerdict.OK
-    }
-
-    val overviewStatus = when (verdict) {
-        OverviewVerdict.DANGER -> DetectorStatus.danger()
-        OverviewVerdict.WARNING -> DetectorStatus.warning()
-        OverviewVerdict.INFO -> DetectorStatus.info(InfoKind.ERROR)
-        OverviewVerdict.READY,
-        OverviewVerdict.PENDING -> DetectorStatus.info(InfoKind.SUPPORT)
-
-        OverviewVerdict.OK -> DetectorStatus.allClear()
     }
 
     val summary = when (verdict) {
@@ -147,7 +144,7 @@ fun buildDashboardOverview(
         },
         headline = verdict.englishHeadline,
         summary = summary,
-        status = overviewStatus,
+        status = DetectorStatus(verdict.severity, verdict.infoKind),
         verdict = verdict,
         focusTitles = focusTitles,
         scanDurationMillis = scanDurationMillis,
@@ -179,6 +176,46 @@ fun buildDashboardOverview(
     )
 }
 
+/** Only check the three visible summary cards once their loading overlay is gone. */
+fun DashboardUiState.enforceVerdictConsistency(summaries: List<DetectorSummary>, onMismatch: () -> Nothing) {
+    if (isLoading || summaries.isEmpty()) return
+
+    val danger = summaries.count { it.effectiveSeverity() == DetectionSeverity.DANGER }
+    val warning = summaries.count { it.effectiveSeverity() == DetectionSeverity.WARNING }
+    val errors = summaries.count { it.effectiveInfoKind() == InfoKind.ERROR }
+    val expected = when {
+        danger > 0 -> OverviewVerdict.DANGER
+        warning > 0 -> OverviewVerdict.WARNING
+        errors > 0 -> OverviewVerdict.INFO
+        else -> OverviewVerdict.OK
+    }
+    if (overview.verdict != expected || overview.status.severity != expected.severity ||
+        overview.status.infoKind != expected.infoKind
+    ) onMismatch()
+
+    val counts = intArrayOf(danger, warning, summaries.size, 0)
+    if (overview.metrics.size != counts.size) onMismatch()
+    overview.metrics.forEachIndexed { index, metric ->
+        val count = counts[index]
+        if (metric.metric != DashboardOverviewMetric.entries[index] ||
+            metric.value != count.toString() || metric.isHighlighted != (count > 0)
+        ) onMismatch()
+    }
+
+    val sources = topContributions(summaries)
+    if (topFindings.size != maxOf(1, sources.size)) onMismatch()
+    topFindings.forEachIndexed { index, finding ->
+        val source = sources.getOrNull(index)
+        val severity = source?.effectiveSeverity() ?: DetectionSeverity.ALL_CLEAR
+        val kind = source?.effectiveInfoKind()
+        val type = if (source == null) DashboardFindingKind.OVERVIEW else DashboardFindingKind.DETECTOR
+        if (finding.kind != type || finding.detectorId != source?.id ||
+            finding.displaySeverity != severity || finding.status.severity != severity ||
+            finding.displayInfoKind != kind || finding.status.infoKind != kind
+        ) onMismatch()
+    }
+}
+
 private fun formatDetectedTimeLocal(epochMillis: Long): String {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)
     return Instant.ofEpochMilli(epochMillis)
@@ -196,27 +233,29 @@ private fun formatScanDuration(
     }
 }
 
-fun buildDashboardFindings(
-    contributions: List<DetectorSummary>,
-): List<DashboardFindingModel> {
-    val prioritized = prioritizedContributions(contributions)
-    val attentionFindings = prioritized.filter { contribution ->
-        when (contribution.status.severity) {
-            DetectionSeverity.DANGER,
-            DetectionSeverity.WARNING -> true
-
-            DetectionSeverity.INFO -> contribution.status.infoKind == InfoKind.ERROR
+private fun topContributions(contributions: List<DetectorSummary>): List<DetectorSummary> =
+    prioritizedContributions(contributions).take(3).filter {
+        when (it.effectiveSeverity()) {
+            DetectionSeverity.DANGER, DetectionSeverity.WARNING -> true
+            DetectionSeverity.INFO -> it.effectiveInfoKind() == InfoKind.ERROR
             DetectionSeverity.ALL_CLEAR -> false
         }
     }
+
+fun buildDashboardFindings(
+    contributions: List<DetectorSummary>,
+): List<DashboardFindingModel> {
+    val attentionFindings = topContributions(contributions)
     if (attentionFindings.isNotEmpty()) {
-        return attentionFindings.take(3).map { contribution ->
+        return attentionFindings.map { contribution ->
             DashboardFindingModel(
                 detectorId = contribution.id,
                 detectorTitle = contribution.title,
                 headline = contribution.headline,
                 detail = contribution.findingDetail ?: contribution.summary,
                 status = contribution.status,
+                displaySeverity = contribution.effectiveSeverity(),
+                displayInfoKind = contribution.effectiveInfoKind(),
             )
         }
     }
@@ -244,12 +283,23 @@ fun buildDashboardFindings(
     )
 }
 
+/**
+ * Severity used for the dashboard's top cards. The packed domain verdict is a primitive computed
+ * from the raw report before presentation, so a `DetectorStatus` constructor hook cannot rewrite
+ * it. Detectors without a domain verdict fall back to their published status.
+ */
+private fun DetectorSummary.effectiveSeverity(): DetectionSeverity =
+    DomainVerdict.severity(domainVerdict) ?: status.severity
+
+private fun DetectorSummary.effectiveInfoKind(): InfoKind? =
+    if (DomainVerdict.severity(domainVerdict) == null) status.infoKind else DomainVerdict.infoKind(domainVerdict)
+
 private fun prioritizedContributions(
     contributions: List<DetectorSummary>,
 ): List<DetectorSummary> {
     return contributions.sortedWith(
         compareBy<DetectorSummary> { contribution ->
-            detectorPriority(contribution.status)
+            detectorPriority(contribution)
         }.thenBy { if (it.ready) 0 else 1 }
             .thenBy { it.title },
     )
@@ -260,18 +310,18 @@ fun dashboardCardOrder(
 ): List<DetectorId> {
     return summaries.sortedWith(
         compareBy<DetectorSummary> { summary ->
-            detectorPriority(summary.status)
+            detectorPriority(summary)
         }.thenBy { summary -> summary.title },
     ).map { it.id }
 }
 
 private fun detectorPriority(
-    status: DetectorStatus,
+    summary: DetectorSummary,
 ): Int {
-    return when (status.severity) {
+    return when (summary.effectiveSeverity()) {
         DetectionSeverity.DANGER -> 0
         DetectionSeverity.WARNING -> 1
-        DetectionSeverity.INFO -> if (status.infoKind == InfoKind.ERROR) 2 else 3
+        DetectionSeverity.INFO -> if (summary.effectiveInfoKind() == InfoKind.ERROR) 2 else 3
         DetectionSeverity.ALL_CLEAR -> 4
     }
 }

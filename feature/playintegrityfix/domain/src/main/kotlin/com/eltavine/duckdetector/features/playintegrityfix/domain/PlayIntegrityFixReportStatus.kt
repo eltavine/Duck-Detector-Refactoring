@@ -18,17 +18,17 @@
 package com.eltavine.duckdetector.features.playintegrityfix.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun PlayIntegrityFixReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        PlayIntegrityFixStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        PlayIntegrityFixStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        PlayIntegrityFixStage.READY -> when {
-            dangerSignalCount > 0 -> DetectorStatus.danger()
-            warningSignalCount > 0 -> DetectorStatus.warning()
-            !nativeAvailable -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun PlayIntegrityFixReport.toPackedDomainVerdict(): Int = when (stage) {
+    PlayIntegrityFixStage.LOADING -> DomainVerdict.SUPPORT
+    PlayIntegrityFixStage.FAILED -> DomainVerdict.ERROR
+    PlayIntegrityFixStage.READY -> when {
+        dangerSignalCount > 0 -> DomainVerdict.DANGER
+        warningSignalCount > 0 -> DomainVerdict.WARNING
+        !nativeAvailable -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun PlayIntegrityFixReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

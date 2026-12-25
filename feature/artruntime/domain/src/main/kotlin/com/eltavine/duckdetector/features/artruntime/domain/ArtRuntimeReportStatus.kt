@@ -18,7 +18,7 @@
 package com.eltavine.duckdetector.features.artruntime.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
 /**
  * The verdict of an ART Runtime scan.
@@ -27,13 +27,15 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
  * `TracerPid`, JDWP attached on a non-debuggable build, or a specific agent event loop). Reduced
  * probe visibility stays informational rather than reading as clean.
  */
-fun ArtRuntimeReport.toDetectorStatus(): DetectorStatus = when (stage) {
-    ArtRuntimeStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-    ArtRuntimeStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
+fun ArtRuntimeReport.toPackedDomainVerdict(): Int = when (stage) {
+    ArtRuntimeStage.LOADING -> DomainVerdict.SUPPORT
+    ArtRuntimeStage.FAILED -> DomainVerdict.ERROR
     ArtRuntimeStage.READY -> when {
-        dangerCount > 0 -> DetectorStatus.danger()
-        warningCount > 0 -> DetectorStatus.warning()
-        hasReducedCoverage -> DetectorStatus.info(InfoKind.SUPPORT)
-        else -> DetectorStatus.allClear()
+        dangerCount > 0 -> DomainVerdict.DANGER
+        warningCount > 0 -> DomainVerdict.WARNING
+        hasReducedCoverage -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun ArtRuntimeReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

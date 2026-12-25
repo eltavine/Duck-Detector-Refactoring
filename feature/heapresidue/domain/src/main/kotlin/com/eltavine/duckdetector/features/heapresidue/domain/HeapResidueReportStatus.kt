@@ -18,16 +18,18 @@
 package com.eltavine.duckdetector.features.heapresidue.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
 /** Even a complete dump has unknown historical coverage; a negative scan is never all-clear. */
-fun HeapResidueReport.toDetectorStatus(): DetectorStatus = when {
-    stage == HeapResidueStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-    stage == HeapResidueStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-    outcome == HeapResidueOutcome.OBSERVED && signals.isNotEmpty() -> DetectorStatus.warning()
-    outcome == HeapResidueOutcome.UNAVAILABLE -> DetectorStatus.info(InfoKind.ERROR)
-    else -> DetectorStatus.info(InfoKind.SUPPORT)
+fun HeapResidueReport.toPackedDomainVerdict(): Int = when {
+    stage == HeapResidueStage.FAILED -> DomainVerdict.ERROR
+    stage == HeapResidueStage.LOADING -> DomainVerdict.SUPPORT
+    outcome == HeapResidueOutcome.OBSERVED && signals.isNotEmpty() -> DomainVerdict.WARNING
+    outcome == HeapResidueOutcome.UNAVAILABLE -> DomainVerdict.ERROR
+    else -> DomainVerdict.SUPPORT
 }
+
+fun HeapResidueReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 /** Snapshot completion and candidate visibility are required even for the narrow not-observed state. */
 fun heapResidueOutcome(complete: Boolean, candidates: Int, signals: List<HeapResidueSignal>): HeapResidueOutcome = when {

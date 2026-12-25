@@ -18,17 +18,17 @@
 package com.eltavine.duckdetector.features.bootloader.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun BootloaderReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        BootloaderStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        BootloaderStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        BootloaderStage.READY -> when {
-            dangerFindings.isNotEmpty() -> DetectorStatus.danger()
-            warningFindings.isNotEmpty() -> DetectorStatus.warning()
-            evidenceMode == BootloaderEvidenceMode.UNAVAILABLE -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun BootloaderReport.toPackedDomainVerdict(): Int = when (stage) {
+    BootloaderStage.LOADING -> DomainVerdict.SUPPORT
+    BootloaderStage.FAILED -> DomainVerdict.ERROR
+    BootloaderStage.READY -> when {
+        dangerFindings.isNotEmpty() -> DomainVerdict.DANGER
+        warningFindings.isNotEmpty() -> DomainVerdict.WARNING
+        evidenceMode == BootloaderEvidenceMode.UNAVAILABLE -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun BootloaderReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

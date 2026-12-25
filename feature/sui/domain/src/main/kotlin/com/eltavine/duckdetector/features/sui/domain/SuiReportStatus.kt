@@ -18,7 +18,7 @@
 package com.eltavine.duckdetector.features.sui.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
 /**
  * The verdict of a Sui scan.
@@ -26,14 +26,16 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
  * A scan whose probes could not observe the device is informational, never clean: an empty list of
  * signals is evidence of absence only when a probe actually looked.
  */
-fun SuiReport.toDetectorStatus(): DetectorStatus = when (stage) {
-    SuiStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-    SuiStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
+fun SuiReport.toPackedDomainVerdict(): Int = when (stage) {
+    SuiStage.LOADING -> DomainVerdict.SUPPORT
+    SuiStage.FAILED -> DomainVerdict.ERROR
     SuiStage.READY -> when {
-        signals.any { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY } -> DetectorStatus.danger()
-        signals.any { it.state == SuiSignalState.ARTIFACT } -> DetectorStatus.warning()
-        signals.any { it.state == SuiSignalState.UNAVAILABLE } -> DetectorStatus.info(InfoKind.SUPPORT)
-        !probed -> DetectorStatus.info(InfoKind.SUPPORT)
-        else -> DetectorStatus.allClear()
+        signals.any { it.state == SuiSignalState.DETECTED || it.state == SuiSignalState.TIMING_ANOMALY } -> DomainVerdict.DANGER
+        signals.any { it.state == SuiSignalState.ARTIFACT } -> DomainVerdict.WARNING
+        signals.any { it.state == SuiSignalState.UNAVAILABLE } -> DomainVerdict.SUPPORT
+        !probed -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun SuiReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

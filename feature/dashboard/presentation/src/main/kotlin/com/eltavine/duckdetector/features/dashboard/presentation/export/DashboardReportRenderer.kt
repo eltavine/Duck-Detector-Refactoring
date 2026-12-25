@@ -89,7 +89,7 @@ object DashboardReportRenderer {
         appendLine("--------------------------------------------------------------------------------")
         appendLine("  EXECUTIVE SUMMARY")
         appendLine("--------------------------------------------------------------------------------")
-        val badge = severityBadge(overview.status.severity)
+        val badge = severityBadge(overview.verdict.severity)
         appendLine("  Overall Status : $badge ${overview.headline}")
         appendLine("  Summary        : ${overview.summary}")
         appendLine()
@@ -114,7 +114,7 @@ object DashboardReportRenderer {
             appendLine("  (No security threats or warnings detected)")
         } else {
             findings.forEach { finding ->
-                val badge = severityBadge(finding.status.severity)
+                val badge = severityBadge(finding.displaySeverity)
                 appendLine("  $badge ${finding.detectorTitle}")
                 appendLine("    Headline : ${finding.headline}")
                 if (finding.detail.isNotBlank() && finding.detail != finding.headline) {

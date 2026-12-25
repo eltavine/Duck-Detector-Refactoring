@@ -54,11 +54,16 @@ public data class StatusAppearance(
 }
 
 @Composable
-public fun fluentStatusBackground(status: DetectorStatus): Color = when (status.severity) {
+public fun fluentStatusBackground(status: DetectorStatus): Color =
+    fluentStatusBackground(status.severity, status.infoKind)
+
+/** Typed counterpart for callers whose verdict was computed outside [DetectorStatus]. */
+@Composable
+private fun fluentStatusBackground(severity: DetectionSeverity, infoKind: InfoKind?): Color = when (severity) {
     DetectionSeverity.DANGER -> FluentStatusBackgrounds.critical
     DetectionSeverity.WARNING -> FluentStatusBackgrounds.caution
     DetectionSeverity.ALL_CLEAR -> FluentStatusBackgrounds.success
-    DetectionSeverity.INFO -> if (status.infoKind == InfoKind.ERROR) {
+    DetectionSeverity.INFO -> if (infoKind == InfoKind.ERROR) {
         FluentStatusBackgrounds.critical
     } else {
         FluentStatusBackgrounds.neutral
@@ -66,9 +71,18 @@ public fun fluentStatusBackground(status: DetectorStatus): Color = when (status.
 }
 
 @Composable
-public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
+public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance =
+    rememberStatusAppearance(status.severity, status.infoKind)
+
+/** Typed counterpart for a verdict computed directly from domain values. */
+@Composable
+internal fun rememberStatusAppearance(severity: DetectionSeverity, infoKind: InfoKind?): StatusAppearance {
     val palette = DuckTheme.palette
-    val backgroundTint = if (LocalUiMode.current == UiMode.Fluent) fluentStatusBackground(status) else Color.Unspecified
+    val backgroundTint = if (LocalUiMode.current == UiMode.Fluent) {
+        fluentStatusBackground(severity, infoKind)
+    } else {
+        Color.Unspecified
+    }
     val infoLabel = stringResource(R.string.status_info)
     val infoErrorLabel = stringResource(R.string.status_info_error)
     val infoSupportLabel = stringResource(R.string.status_info_support)
@@ -76,9 +90,9 @@ public fun rememberStatusAppearance(status: DetectorStatus): StatusAppearance {
     val warningLabel = stringResource(R.string.status_warning)
     val dangerLabel = stringResource(R.string.status_danger)
 
-    return when (status.severity) {
+    return when (severity) {
         DetectionSeverity.INFO -> {
-            val isError = status.infoKind == InfoKind.ERROR
+            val isError = infoKind == InfoKind.ERROR
 
             StatusAppearance(
                 label = infoLabel,

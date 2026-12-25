@@ -43,6 +43,18 @@ public final class com/eltavine/duckdetector/core/evidence/DetectorStatus$Compan
 	public final fun warning ()Lcom/eltavine/duckdetector/core/evidence/DetectorStatus;
 }
 
+public final class com/eltavine/duckdetector/core/evidence/DomainVerdict {
+	public static final field ALL_CLEAR I
+	public static final field DANGER I
+	public static final field ERROR I
+	public static final field INSTANCE Lcom/eltavine/duckdetector/core/evidence/DomainVerdict;
+	public static final field SUPPORT I
+	public static final field WARNING I
+	public final fun infoKind (I)Lcom/eltavine/duckdetector/core/evidence/InfoKind;
+	public final fun severity (I)Lcom/eltavine/duckdetector/core/evidence/DetectionSeverity;
+	public final fun toStatus (I)Lcom/eltavine/duckdetector/core/evidence/DetectorStatus;
+}
+
 public final class com/eltavine/duckdetector/core/evidence/FailureName {
 	public static final field INSTANCE Lcom/eltavine/duckdetector/core/evidence/FailureName;
 	public final fun describe (Ljava/lang/Throwable;)Ljava/lang/String;

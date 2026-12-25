@@ -18,18 +18,20 @@
 package com.eltavine.duckdetector.features.adbruntime.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun AdbRuntimeReport.toDetectorStatus(): DetectorStatus = when (stage) {
-    AdbRuntimeStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-    AdbRuntimeStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
+fun AdbRuntimeReport.toPackedDomainVerdict(): Int = when (stage) {
+    AdbRuntimeStage.LOADING -> DomainVerdict.SUPPORT
+    AdbRuntimeStage.FAILED -> DomainVerdict.ERROR
     AdbRuntimeStage.READY -> {
         val findings = findings()
         when {
-            findings.isNotEmpty() -> DetectorStatus.danger()
-            isAdbActive() -> DetectorStatus.warning()
-            !probed -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
+            findings.isNotEmpty() -> DomainVerdict.DANGER
+            isAdbActive() -> DomainVerdict.WARNING
+            !probed -> DomainVerdict.SUPPORT
+            else -> DomainVerdict.ALL_CLEAR
         }
     }
 }
+
+fun AdbRuntimeReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

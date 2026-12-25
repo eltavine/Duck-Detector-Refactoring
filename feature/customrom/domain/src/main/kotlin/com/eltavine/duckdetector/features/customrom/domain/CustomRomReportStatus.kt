@@ -18,22 +18,22 @@
 package com.eltavine.duckdetector.features.customrom.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun CustomRomReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        CustomRomStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        CustomRomStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        CustomRomStage.READY -> when {
-            hasIndicators -> DetectorStatus.warning()
-            // NativeTest records overlapping allocations separately as error 810.
-            // This is an evaluated format error, not a property-modification signal.
-            propertyAreaOverlapContexts.isNotEmpty() -> DetectorStatus.info(InfoKind.ERROR)
-            hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun CustomRomReport.toPackedDomainVerdict(): Int = when (stage) {
+    CustomRomStage.LOADING -> DomainVerdict.SUPPORT
+    CustomRomStage.FAILED -> DomainVerdict.ERROR
+    CustomRomStage.READY -> when {
+        hasIndicators -> DomainVerdict.WARNING
+        // NativeTest records overlapping allocations separately as error 810.
+        // This is an evaluated format error, not a property-modification signal.
+        propertyAreaOverlapContexts.isNotEmpty() -> DomainVerdict.ERROR
+        hasReducedCoverage() -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun CustomRomReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 fun CustomRomReport.hasReducedCoverage(): Boolean {
     return !nativeAvailable ||

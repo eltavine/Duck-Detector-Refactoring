@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.heapresidue.data.repository.HeapResidueRepository
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueReport
+import com.eltavine.duckdetector.features.heapresidue.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.heapresidue.presentation.HeapResidueCardModelMapper
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueCardModel
 import com.eltavine.duckdetector.features.heapresidue.presentation.toDetectorReport
@@ -50,4 +51,6 @@ public object HeapResidueDetector : Detector<HeapResidueReport, HeapResidueCardM
     override fun describe(report: HeapResidueReport): HeapResidueCardModel = HeapResidueCardModelMapper().map(report)
 
     override fun export(model: HeapResidueCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: HeapResidueReport): Int = report.toPackedDomainVerdict()
 }

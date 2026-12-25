@@ -23,6 +23,17 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class DetectorStatusTest {
+    @Test
+    fun `domain codes preserve severity and distinguish support from errors`() {
+        assertEquals(DetectorStatus.info(InfoKind.SUPPORT), DomainVerdict.toStatus(1))
+        assertEquals(DetectorStatus.info(InfoKind.ERROR), DomainVerdict.toStatus(2))
+        assertEquals(DetectorStatus.allClear(), DomainVerdict.toStatus(3))
+        assertEquals(DetectorStatus.warning(), DomainVerdict.toStatus(4))
+        assertEquals(DetectorStatus.danger(), DomainVerdict.toStatus(5))
+        assertNull(DomainVerdict.severity(0))
+        assertThrows(IllegalArgumentException::class.java) { DomainVerdict.toStatus(0) }
+    }
+
 
     @Test
     fun `factories produce the matching severity`() {

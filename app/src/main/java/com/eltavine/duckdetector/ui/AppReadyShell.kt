@@ -66,6 +66,7 @@ import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
+import com.eltavine.duckdetector.core.native.NativeFailStop
 import com.eltavine.duckdetector.integrity.CardIntegrityAudit
 import com.eltavine.duckdetector.core.navigation.DuckNavHost
 import com.eltavine.duckdetector.core.navigation.DuckRoute
@@ -76,6 +77,7 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.Dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardFindings
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardOverview
 import com.eltavine.duckdetector.features.dashboard.presentation.model.dashboardCardOrder
+import com.eltavine.duckdetector.features.dashboard.presentation.model.enforceVerdictConsistency
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardScreen
 import com.eltavine.duckdetector.features.settings.presentation.model.SettingsUiState
 import com.eltavine.duckdetector.features.settings.ui.ConsentToggle
@@ -192,7 +194,7 @@ internal fun AppReadyShell(
             topFindings = buildDashboardFindings(detectorSummaries),
             cardOrder = dashboardCardOrder(detectorSummaries),
             isLoading = isDashboardLoading,
-        )
+        ).also { it.enforceVerdictConsistency(detectorSummaries, NativeFailStop::terminate) }
     }
     val settingsState = remember(updateUiState.status, gitHubAcceleration) {
         SettingsUiState(

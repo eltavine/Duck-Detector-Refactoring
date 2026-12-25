@@ -18,18 +18,17 @@
 package com.eltavine.duckdetector.features.memory.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun MemoryReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        MemoryStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        MemoryStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        MemoryStage.READY -> when {
-            dangerFindingCount > 0 -> DetectorStatus.danger()
-            reviewFindingCount > 0 -> DetectorStatus.warning()
-            !nativeAvailable || methods.any { it.outcome == MemoryMethodOutcome.SUPPORT } ->
-                DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun MemoryReport.toPackedDomainVerdict(): Int = when (stage) {
+    MemoryStage.LOADING -> DomainVerdict.SUPPORT
+    MemoryStage.FAILED -> DomainVerdict.ERROR
+    MemoryStage.READY -> when {
+        dangerFindingCount > 0 -> DomainVerdict.DANGER
+        reviewFindingCount > 0 -> DomainVerdict.WARNING
+        !nativeAvailable || methods.any { it.outcome == MemoryMethodOutcome.SUPPORT } -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun MemoryReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

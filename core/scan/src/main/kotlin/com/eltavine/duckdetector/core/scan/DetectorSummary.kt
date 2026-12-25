@@ -36,6 +36,11 @@ public data class DetectorSummary(
     val ready: Boolean,
     /** Optional shorter text for the overview's findings; the detector card keeps its full detail. */
     val findingDetail: String? = null,
+    /**
+     * Pure domain verdict code (`0` unspecified, `1` info/support, `2` info/error, `3` all clear,
+     * `4` warning, `5` danger) computed from the raw domain report without `DetectorStatus`.
+     */
+    val domainVerdict: Int = 0,
 )
 
 /** The summary a detector publishes for a card stating this headline; [ready] once a scan has finished. */

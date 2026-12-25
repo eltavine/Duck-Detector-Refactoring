@@ -18,16 +18,16 @@
 package com.eltavine.duckdetector.features.su.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun SuReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        SuStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        SuStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        SuStage.READY -> when {
-            hasRootIndicators -> DetectorStatus.danger()
-            !nativeAvailable || unobservablePathCount > 0 -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun SuReport.toPackedDomainVerdict(): Int = when (stage) {
+    SuStage.LOADING -> DomainVerdict.SUPPORT
+    SuStage.FAILED -> DomainVerdict.ERROR
+    SuStage.READY -> when {
+        hasRootIndicators -> DomainVerdict.DANGER
+        !nativeAvailable || unobservablePathCount > 0 -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun SuReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

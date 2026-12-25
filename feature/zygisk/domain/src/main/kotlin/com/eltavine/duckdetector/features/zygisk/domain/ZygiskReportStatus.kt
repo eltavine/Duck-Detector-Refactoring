@@ -18,18 +18,18 @@
 package com.eltavine.duckdetector.features.zygisk.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun ZygiskReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        ZygiskStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        ZygiskStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        ZygiskStage.READY -> when {
-            strongHitCount > 0 -> DetectorStatus.danger()
-            effectiveHeuristicHitCount >= 2 -> DetectorStatus.danger()
-            effectiveHeuristicHitCount == 1 -> DetectorStatus.warning()
-            fullyClean -> DetectorStatus.allClear()
-            else -> DetectorStatus.info(InfoKind.SUPPORT)
-        }
+fun ZygiskReport.toPackedDomainVerdict(): Int = when (stage) {
+    ZygiskStage.LOADING -> DomainVerdict.SUPPORT
+    ZygiskStage.FAILED -> DomainVerdict.ERROR
+    ZygiskStage.READY -> when {
+        strongHitCount > 0 -> DomainVerdict.DANGER
+        effectiveHeuristicHitCount >= 2 -> DomainVerdict.DANGER
+        effectiveHeuristicHitCount == 1 -> DomainVerdict.WARNING
+        fullyClean -> DomainVerdict.ALL_CLEAR
+        else -> DomainVerdict.SUPPORT
     }
 }
+
+fun ZygiskReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

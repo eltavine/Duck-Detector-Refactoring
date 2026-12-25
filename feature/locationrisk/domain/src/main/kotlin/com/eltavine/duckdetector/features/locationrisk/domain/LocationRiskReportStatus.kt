@@ -18,23 +18,23 @@
 package com.eltavine.duckdetector.features.locationrisk.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun LocationRiskReport.toDetectorStatus(): DetectorStatus = when {
-    stage == LocationRiskStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-    stage == LocationRiskStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
+fun LocationRiskReport.toPackedDomainVerdict(): Int = when {
+    stage == LocationRiskStage.FAILED -> DomainVerdict.ERROR
+    stage == LocationRiskStage.LOADING -> DomainVerdict.SUPPORT
     contracts.any { it.state == LocationState.OBSERVED } ||
         cache?.samples.orEmpty().any { it.hasMockEvidence() } ||
-        installedPackage?.state == LocationState.OBSERVED -> DetectorStatus.warning()
+        installedPackage?.state == LocationState.OBSERVED -> DomainVerdict.WARNING
     contracts.any { it.failure == LocationFailure.PLATFORM_FAILURE } ||
         cache?.failure == LocationFailure.PLATFORM_FAILURE || cache?.samples.orEmpty().any {
             it.failure == LocationFailure.PLATFORM_FAILURE || it.ageFailure == LocationFailure.PLATFORM_FAILURE
         } ||
-        installedPackage?.failure == LocationFailure.PLATFORM_FAILURE -> DetectorStatus.info(InfoKind.ERROR)
-    contracts.isEmpty() || contracts.any { it.state == LocationState.UNAVAILABLE || it.state == LocationState.PERMISSION_LIMITED } ->
-        DetectorStatus.info(InfoKind.SUPPORT)
-    else -> DetectorStatus.info(InfoKind.SUPPORT)
+        installedPackage?.failure == LocationFailure.PLATFORM_FAILURE -> DomainVerdict.ERROR
+    else -> DomainVerdict.SUPPORT
 }
+
+fun LocationRiskReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 /** A cached mark warrants review even when its age is unknown; it does not establish current spoofing. */
 fun CachedLocationCheck.hasMockEvidence(): Boolean = state == LocationState.OBSERVED && mockMarked == true

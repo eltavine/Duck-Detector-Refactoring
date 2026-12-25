@@ -2,6 +2,12 @@
 
 The app adds an **ART methods** row and a **Stack class resolution** row to the export of every completed card (including TEE). Both describe diagnostic observations about the process that produced the card. A match merits review; it does not establish who changed a method or whether a detector verdict is right. Individual detector severities, findings and quick facts remain unchanged. Headless SDK scans do not run the app's `CardAudit` callback.
 
+## Dashboard verdict consistency
+
+After loading, the app checks the hero verdict, the four counts and highlights, and the identities and severities of the visible summary findings against the same scan. A mismatch calls `NativeFailStop.terminate()` and the existing `common::fail_stop()`. Detector detail cards, their list order and localized copy are outside this check. A consistent danger result remains visible.
+
+This check cannot identify the cause of a mismatch or detect coordinated changes to both the inputs and outputs.
+
 ## Why there is no Java-layer witness pipeline
 
 Client-side Kotlin integrity models (such as a `VerdictClaim` or `ConsistencyReport` object) still converge on hookable Java constructors inside the same ART process. In-process Xposed modules can rewrite those wrapper objects structurally just as cheaply as `DetectorStatus` or `DetectorHeadline` (e.g., `DuckAllPass_3.1` intercepts `ConsistencyReport.<init>` directly). Rather than maintain thousands of lines of Java-model anti-tamper boilerplate, Duck Detector keeps only high-signal native/runtime diagnostics and explicit proportional wording (`AGENTS.md §19`).

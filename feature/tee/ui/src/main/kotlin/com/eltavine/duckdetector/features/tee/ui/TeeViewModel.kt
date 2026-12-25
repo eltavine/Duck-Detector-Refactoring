@@ -61,11 +61,13 @@ class TeeViewModel(
     private data class TeeCombinedState(
         val uiState: TeeUiState,
         val audit: CardAuditResult? = null,
+        val domainVerdict: Int = 0,
     )
 
     private data class TeeScanPublication(
         val report: TeeReport,
         val audit: CardAuditResult?,
+        val domainVerdict: Int,
     )
 
     private var nextEpoch: ScanEpoch? = initialScan
@@ -85,11 +87,17 @@ class TeeViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, _combined.value.uiState)
 
     val summary: StateFlow<DetectorSummary> = _combined
-        .map { it.uiState.cardModel.summarize(TeeDetector.id, ready = it.uiState.stage != TeeUiStage.LOADING) }
+        .map {
+            it.uiState.cardModel
+                .summarize(TeeDetector.id, ready = it.uiState.stage != TeeUiStage.LOADING)
+                .copy(domainVerdict = it.domainVerdict)
+        }
         .stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            _combined.value.uiState.cardModel.summarize(TeeDetector.id, ready = _combined.value.uiState.stage != TeeUiStage.LOADING),
+            _combined.value.uiState.cardModel
+                .summarize(TeeDetector.id, ready = _combined.value.uiState.stage != TeeUiStage.LOADING)
+                .copy(domainVerdict = _combined.value.domainVerdict),
         )
 
     private val scans = ScanSessionRunner(viewModelScope)
@@ -137,11 +145,13 @@ class TeeViewModel(
                             cardModel = mapCard(loading, expanded),
                         ),
                         audit = null,
+                        domainVerdict = 0,
                     )
                 }
             },
             collect = {
                 val report = withContext(epoch) { repository.scan() }
+                val domainVerdict = TeeDetector.packedDomainVerdict(report)
                 val expanded = _combined.value.uiState.cardModel.isExpanded
                 val cardModel = mapCard(report, expanded)
                 val audit = withContext(epoch) {
@@ -154,7 +164,7 @@ class TeeViewModel(
                         ),
                     )
                 }
-                TeeScanPublication(report = report, audit = audit)
+                TeeScanPublication(report = report, audit = audit, domainVerdict = domainVerdict)
             },
             publish = { publication ->
                 val stage = when {
@@ -169,6 +179,7 @@ class TeeViewModel(
                             cardModel = mapCard(publication.report, current.uiState.cardModel.isExpanded),
                         ),
                         audit = publication.audit,
+                        domainVerdict = publication.domainVerdict,
                     )
                 }
             },
