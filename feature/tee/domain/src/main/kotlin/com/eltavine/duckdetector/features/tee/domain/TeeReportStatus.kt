@@ -18,23 +18,23 @@
 package com.eltavine.duckdetector.features.tee.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun TeeReport.toDetectorStatus(): DetectorStatus = when (verdict) {
-    TeeVerdict.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
+fun TeeReport.toPackedDomainVerdict(): Int = when (verdict) {
+    TeeVerdict.LOADING -> DomainVerdict.SUPPORT
     TeeVerdict.CONSISTENT,
     TeeVerdict.SUSPICIOUS -> when {
-        // Dashboard aggregates only TeeCardModel.status; consume reducer structure, not prose or row titles.
-        // Dashboard 只聚合 TeeCardModel.status；这里消费 reducer 的结构化级别，不解析文案或行标题。
-        supplementaryReviewLevel == TeeSignalLevel.FAIL -> DetectorStatus.danger()
-        supplementaryReviewLevel == TeeSignalLevel.WARN -> DetectorStatus.warning()
-        verdict == TeeVerdict.SUSPICIOUS -> DetectorStatus.warning()
-        supplementaryIndicatorCount > 0 -> DetectorStatus.warning()
-        !nativeProbesAvailable || keystoreCoverageLimited -> DetectorStatus.info(InfoKind.SUPPORT)
-        else -> DetectorStatus.allClear()
+        // Consume reducer structure, not prose or row titles.
+        // 这里消费 reducer 的结构化级别，不解析文案或行标题。
+        supplementaryReviewLevel == TeeSignalLevel.FAIL -> DomainVerdict.DANGER
+        supplementaryReviewLevel == TeeSignalLevel.WARN -> DomainVerdict.WARNING
+        verdict == TeeVerdict.SUSPICIOUS -> DomainVerdict.WARNING
+        supplementaryIndicatorCount > 0 -> DomainVerdict.WARNING
+        !nativeProbesAvailable || keystoreCoverageLimited -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
-    TeeVerdict.TAMPERED, TeeVerdict.BROKEN -> DetectorStatus.danger()
-    TeeVerdict.INCONCLUSIVE -> if (supplementaryReviewLevel == TeeSignalLevel.FAIL) {
-        DetectorStatus.danger()
-    } else DetectorStatus.info(InfoKind.ERROR)
+    TeeVerdict.TAMPERED, TeeVerdict.BROKEN -> DomainVerdict.DANGER
+    TeeVerdict.INCONCLUSIVE -> if (supplementaryReviewLevel == TeeSignalLevel.FAIL) DomainVerdict.DANGER else DomainVerdict.ERROR
 }
+
+fun TeeReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

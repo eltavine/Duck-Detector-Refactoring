@@ -18,20 +18,20 @@
 package com.eltavine.duckdetector.features.lsposed.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun LSPosedReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        LSPosedStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        LSPosedStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        LSPosedStage.READY -> when {
-            hasDangerSignals -> DetectorStatus.danger()
-            hasWarningSignals -> DetectorStatus.warning()
-            hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun LSPosedReport.toPackedDomainVerdict(): Int = when (stage) {
+    LSPosedStage.LOADING -> DomainVerdict.SUPPORT
+    LSPosedStage.FAILED -> DomainVerdict.ERROR
+    LSPosedStage.READY -> when {
+        hasDangerSignals -> DomainVerdict.DANGER
+        hasWarningSignals -> DomainVerdict.WARNING
+        hasReducedCoverage() -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun LSPosedReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 fun LSPosedReport.hasReducedCoverage(): Boolean {
     return startupIo?.coverageLimited == true || legacyServerCoverageLimited || legacyTimingCoverageLimited ||

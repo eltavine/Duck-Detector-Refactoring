@@ -19,21 +19,21 @@ package com.eltavine.duckdetector.features.virtualization.domain
 
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun VirtualizationReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        VirtualizationStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        VirtualizationStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        VirtualizationStage.READY -> when {
-            dangerSignals.isNotEmpty() -> DetectorStatus.danger()
-            warningSignals.isNotEmpty() -> DetectorStatus.warning()
-            onlyHostAppCorroboration -> DetectorStatus.info(InfoKind.SUPPORT)
-            hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun VirtualizationReport.toPackedDomainVerdict(): Int = when (stage) {
+    VirtualizationStage.LOADING -> DomainVerdict.SUPPORT
+    VirtualizationStage.FAILED -> DomainVerdict.ERROR
+    VirtualizationStage.READY -> when {
+        dangerSignals.isNotEmpty() -> DomainVerdict.DANGER
+        warningSignals.isNotEmpty() -> DomainVerdict.WARNING
+        onlyHostAppCorroboration -> DomainVerdict.SUPPORT
+        hasReducedCoverage() -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun VirtualizationReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 fun VirtualizationReport.hasReducedCoverage(): Boolean {
     return !nativeAvailable ||

@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.bootloader.data.repository.BootloaderRepository
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderReport
+import com.eltavine.duckdetector.features.bootloader.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.bootloader.presentation.BootloaderCardModelMapper
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardModel
 import com.eltavine.duckdetector.features.bootloader.presentation.toDetectorReport
@@ -47,4 +48,6 @@ public object BootloaderDetector : Detector<BootloaderReport, BootloaderCardMode
     override fun describe(report: BootloaderReport): BootloaderCardModel = BootloaderCardModelMapper().map(report)
 
     override fun export(model: BootloaderCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: BootloaderReport): Int = report.toPackedDomainVerdict()
 }

@@ -18,7 +18,7 @@
 package com.eltavine.duckdetector.features.rootmanagers.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
 /** The single reading of a report; status and wording both derive from it, so they cannot disagree. */
 enum class RootManagersOutcome {
@@ -59,14 +59,16 @@ fun RootManagersReport.outcome(): RootManagersOutcome = when (stage) {
  * a weak-only hit, a scan that never enumerated the profiles and a partial evaluation are all
  * informational, because none of them is evidence of absence.
  */
-fun RootManagersReport.toDetectorStatus(): DetectorStatus = when (outcome()) {
-    RootManagersOutcome.SCANNING -> DetectorStatus.info(InfoKind.SUPPORT)
-    RootManagersOutcome.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-    RootManagersOutcome.CONCEALED_MANAGER -> DetectorStatus.danger()
-    RootManagersOutcome.MANAGER_FOUND -> DetectorStatus.warning()
-    RootManagersOutcome.WEAK_MATCH, RootManagersOutcome.PERMISSION_ANCHOR -> DetectorStatus.info(InfoKind.SUPPORT)
-    RootManagersOutcome.ENUMERATION_UNAVAILABLE -> DetectorStatus.info(InfoKind.ERROR)
-    RootManagersOutcome.PROFILES_NOT_ENUMERATED -> DetectorStatus.info(InfoKind.SUPPORT)
-    RootManagersOutcome.PARTIAL -> DetectorStatus.info(InfoKind.SUPPORT)
-    RootManagersOutcome.CLEAN -> DetectorStatus.allClear()
+fun RootManagersReport.toPackedDomainVerdict(): Int = when (outcome()) {
+    RootManagersOutcome.SCANNING -> DomainVerdict.SUPPORT
+    RootManagersOutcome.FAILED -> DomainVerdict.ERROR
+    RootManagersOutcome.CONCEALED_MANAGER -> DomainVerdict.DANGER
+    RootManagersOutcome.MANAGER_FOUND -> DomainVerdict.WARNING
+    RootManagersOutcome.WEAK_MATCH, RootManagersOutcome.PERMISSION_ANCHOR -> DomainVerdict.SUPPORT
+    RootManagersOutcome.ENUMERATION_UNAVAILABLE -> DomainVerdict.ERROR
+    RootManagersOutcome.PROFILES_NOT_ENUMERATED -> DomainVerdict.SUPPORT
+    RootManagersOutcome.PARTIAL -> DomainVerdict.SUPPORT
+    RootManagersOutcome.CLEAN -> DomainVerdict.ALL_CLEAR
 }
+
+fun RootManagersReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

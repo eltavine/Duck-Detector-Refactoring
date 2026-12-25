@@ -17,6 +17,30 @@
 
 package com.eltavine.duckdetector.core.evidence
 
+public object DomainVerdict {
+    public const val SUPPORT: Int = 1
+    public const val ERROR: Int = 2
+    public const val ALL_CLEAR: Int = 3
+    public const val WARNING: Int = 4
+    public const val DANGER: Int = 5
+
+    public fun severity(code: Int): DetectionSeverity? = when (code) {
+        SUPPORT, ERROR -> DetectionSeverity.INFO
+        ALL_CLEAR -> DetectionSeverity.ALL_CLEAR
+        WARNING -> DetectionSeverity.WARNING
+        DANGER -> DetectionSeverity.DANGER
+        else -> null
+    }
+
+    public fun infoKind(code: Int): InfoKind? = when (code) {
+        SUPPORT -> InfoKind.SUPPORT
+        ERROR -> InfoKind.ERROR
+        else -> null
+    }
+
+    public fun toStatus(code: Int): DetectorStatus = DetectorStatus(requireNotNull(severity(code)), infoKind(code))
+}
+
 @ContractValue
 public class DetectorStatus(
     public val severity: DetectionSeverity,

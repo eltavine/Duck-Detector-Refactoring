@@ -40,6 +40,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.common.StatusTag
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
@@ -57,12 +58,22 @@ public fun MiuixStatusLabel(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    val appearance = rememberStatusAppearance(status)
-    val background = when (status.severity) {
+    MiuixStatusLabel(status.severity, status.infoKind, label, modifier)
+}
+
+@Composable
+private fun MiuixStatusLabel(
+    severity: DetectionSeverity,
+    infoKind: InfoKind?,
+    label: String,
+    modifier: Modifier,
+) {
+    val appearance = rememberStatusAppearance(severity, infoKind)
+    val background = when (severity) {
         DetectionSeverity.DANGER -> adaptiveErrorColor()
         DetectionSeverity.WARNING, DetectionSeverity.ALL_CLEAR -> appearance.iconTint
         // A failed probe keeps its critical tint so it cannot pass for supporting information.
-        DetectionSeverity.INFO -> if (status.infoKind == InfoKind.ERROR) appearance.iconTint else adaptivePrimaryColor()
+        DetectionSeverity.INFO -> if (infoKind == InfoKind.ERROR) appearance.iconTint else adaptivePrimaryColor()
     }
     // Keep severity-specific fills; every MIUIX status label uses opaque white text.
     val foreground = homeStatusLabelTextColor()
@@ -218,7 +229,7 @@ public fun CompactStatusBadge(
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = fluentStatusLabelColor(status, appearance.iconTint),
+                    color = fluentStatusLabelColor(status.severity, status.infoKind, appearance.iconTint),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
@@ -256,18 +267,32 @@ public fun AdaptiveSeverityTag(
     label: String,
     modifier: Modifier = Modifier,
 ) {
+    AdaptiveSeverityTag(status.severity, status.infoKind, label, modifier)
+}
+
+/**
+ * Renders a severity tag from typed domain values. Used where the verdict cannot be carried by a
+ * [DetectorStatus] instance because its constructor may be intercepted.
+ */
+@Composable
+public fun AdaptiveSeverityTag(
+    severity: DetectionSeverity,
+    infoKind: InfoKind?,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
     AdaptiveContent(
-        miuix = { MiuixStatusLabel(status = status, label = label, modifier = modifier) },
+        miuix = { MiuixStatusLabel(severity, infoKind, label, modifier) },
         glasmio = {
             GlasmioContentText(
                 text = label,
                 role = IosTextStyle.Caption1,
                 modifier = modifier,
-                color = rememberStatusAppearance(status).iconTint,
+                color = rememberStatusAppearance(severity, infoKind).iconTint,
             )
         },
         fluent = {
-            val appearance = rememberStatusAppearance(status)
+            val appearance = rememberStatusAppearance(severity, infoKind)
             val shape = RoundedCornerShape(3.dp)
             Box(
                 modifier = modifier
@@ -276,7 +301,7 @@ public fun AdaptiveSeverityTag(
             ) {
                 Text(
                     text = label,
-                    color = fluentStatusLabelColor(status, appearance.iconTint),
+                    color = fluentStatusLabelColor(severity, infoKind, appearance.iconTint),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -286,19 +311,13 @@ public fun AdaptiveSeverityTag(
                 )
             }
         },
-        material = {
-            MaterialSeverityTag(
-                status = status,
-                label = label,
-                modifier = modifier,
-            )
-        },
+        material = { MaterialSeverityTag(rememberStatusAppearance(severity, infoKind), label, modifier) },
     )
 }
 
 @Composable
-private fun fluentStatusLabelColor(status: DetectorStatus, iconTint: Color): Color =
-    if (status.severity == DetectionSeverity.INFO && status.infoKind != InfoKind.ERROR) {
+private fun fluentStatusLabelColor(severity: DetectionSeverity, infoKind: InfoKind?, iconTint: Color): Color =
+    if (severity == DetectionSeverity.INFO && infoKind != InfoKind.ERROR) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
         iconTint
@@ -311,7 +330,11 @@ public fun MaterialSeverityTag(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    val appearance = rememberStatusAppearance(status)
+    MaterialSeverityTag(rememberStatusAppearance(status), label, modifier)
+}
+
+@Composable
+private fun MaterialSeverityTag(appearance: StatusAppearance, label: String, modifier: Modifier) {
     val containerColor = appearance.tintWash
     val contentColor = appearance.iconTint
     Box(

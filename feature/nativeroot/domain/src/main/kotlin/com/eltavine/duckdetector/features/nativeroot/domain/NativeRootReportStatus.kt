@@ -18,21 +18,21 @@
 package com.eltavine.duckdetector.features.nativeroot.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun NativeRootReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        NativeRootStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        NativeRootStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        NativeRootStage.READY -> when {
-            hasDangerFindings -> DetectorStatus.danger()
-            hasWarningFindings -> DetectorStatus.warning()
-            !nativeAvailable -> DetectorStatus.info(InfoKind.SUPPORT)
-            hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun NativeRootReport.toPackedDomainVerdict(): Int = when (stage) {
+    NativeRootStage.LOADING -> DomainVerdict.SUPPORT
+    NativeRootStage.FAILED -> DomainVerdict.ERROR
+    NativeRootStage.READY -> when {
+        hasDangerFindings -> DomainVerdict.DANGER
+        hasWarningFindings -> DomainVerdict.WARNING
+        !nativeAvailable -> DomainVerdict.SUPPORT
+        hasReducedCoverage() -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun NativeRootReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 // Distinguish core availability for the detailed summary; the overall verdict
 // still includes all applicable methods, with positive findings taking priority.

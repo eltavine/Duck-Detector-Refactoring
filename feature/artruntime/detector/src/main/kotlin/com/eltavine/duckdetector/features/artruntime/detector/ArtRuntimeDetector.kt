@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.artruntime.data.repository.ArtRuntimeRepository
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeReport
+import com.eltavine.duckdetector.features.artruntime.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.artruntime.presentation.ArtRuntimeCardModelMapper
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeCardModel
 import com.eltavine.duckdetector.features.artruntime.presentation.toDetectorReport
@@ -50,4 +51,6 @@ public object ArtRuntimeDetector : Detector<ArtRuntimeReport, ArtRuntimeCardMode
     override fun describe(report: ArtRuntimeReport): ArtRuntimeCardModel = ArtRuntimeCardModelMapper().map(report)
 
     override fun export(model: ArtRuntimeCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun packedDomainVerdict(report: ArtRuntimeReport): Int = report.toPackedDomainVerdict()
 }

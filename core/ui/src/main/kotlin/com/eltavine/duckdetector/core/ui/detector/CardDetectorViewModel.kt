@@ -43,6 +43,7 @@ internal data class CardDetectorState<M : DetectorHeadline>(
     val ready: Boolean,
     val cardModel: M,
     val audit: CardAuditResult? = null,
+    val domainVerdict: Int = 0,
 )
 
 /**
@@ -82,10 +83,11 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
         scans.launch(
             begin = {
                 val loading = detector.loadingReport()
-                _state.value = CardDetectorState(ready = false, cardModel = detector.describe(loading))
+                _state.value = CardDetectorState(ready = false, cardModel = detector.describe(loading), domainVerdict = 0)
             },
             collect = {
                 val report = withContext(epoch) { scanner.scan() }
+                val domainVerdict = detector.packedDomainVerdict(report)
                 val model = detector.describe(report)
                 val audit = withContext(epoch) {
                     auditCard.inspect(
@@ -97,7 +99,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
                         ),
                     )
                 }
-                CardDetectorState(ready = true, cardModel = model, audit = audit)
+                CardDetectorState(ready = true, cardModel = model, audit = audit, domainVerdict = domainVerdict)
             },
             publish = { _state.value = it },
         )
@@ -119,7 +121,7 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
     }
 
     private fun CardDetectorState<M>.summary(): DetectorSummary =
-        cardModel.summarize(detector.id, ready)
+        cardModel.summarize(detector.id, ready).copy(domainVerdict = domainVerdict)
 
     companion object {
         fun <R : Any, M : DetectorHeadline> factory(

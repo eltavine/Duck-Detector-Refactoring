@@ -18,9 +18,9 @@
 package com.eltavine.duckdetector.features.selinux.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun SelinuxReport.toDetectorStatus(): DetectorStatus {
+fun SelinuxReport.toPackedDomainVerdict(): Int {
     val unexpectedProcessContext = methods.any { it.method == "proc/self/attr" && it.isSecure == false }
     val contextValidity = contextValidityResult(this)
     val procAttrCurrent = procAttrCurrentResult(this)
@@ -28,18 +28,18 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
     val dirtyPolicyHit = firstTrustedPolicyRuleHit(this)
     val appZygoteCarrierState = contextValiditySupportState(contextValidity)
     return when (stage) {
-        SelinuxStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        SelinuxStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
+        SelinuxStage.LOADING -> DomainVerdict.SUPPORT
+        SelinuxStage.FAILED -> DomainVerdict.ERROR
         SelinuxStage.READY -> when (mode) {
             SelinuxMode.ENFORCING -> when {
-                unexpectedProcessContext -> DetectorStatus.danger()
-                auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED -> DetectorStatus.danger()
-                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } -> DetectorStatus.danger()
-                policyloadSeqno?.isSecure == false -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.STATUS_MMAP_ABI && it.isSecure == false } -> DetectorStatus.danger()
+                unexpectedProcessContext -> DomainVerdict.DANGER
+                auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED -> DomainVerdict.DANGER
+                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } -> DomainVerdict.DANGER
+                policyloadSeqno?.isSecure == false -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.STATUS_MMAP_ABI && it.isSecure == false } -> DomainVerdict.DANGER
                 // EN: Please fucking do NOT downgrade this to WARNING. I reproduced the
                 // ordinary-app A/B timing gap (~1 us) with Hide ON/OFF/ON controls and
                 // verified the extra pre-denial parsing path. DANGER means strong evidence
@@ -47,57 +47,56 @@ fun SelinuxReport.toDetectorStatus(): DetectorStatus {
                 // 中文：他妈的请不要把它改回 WARNING！我用 Hide 开/关/开对照稳定复现了
                 // 约 1 微秒的 A/B 时序差异，并验证了拒绝前的额外解析路径。
                 // DANGER 表示强异常证据，不代表仅凭侧信道就能在所有设备上确认 KernelSU 或 Root。
-                methods.any { it.oracle == SelinuxOracle.ATTR_CURRENT_TIMING && it.isSecure == false } -> DetectorStatus.danger()
+                methods.any { it.oracle == SelinuxOracle.ATTR_CURRENT_TIMING && it.isSecure == false } -> DomainVerdict.DANGER
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_ATTR_TIMING &&
-                    it.avcLookup?.timingVerdict == SelinuxAppZygoteTimingVerdict.POSITIVE } -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } -> DetectorStatus.danger()
-                ksuContextTimingDetected() -> DetectorStatus.danger()
-                methods.any { it.isRootSocketFinding() } -> DetectorStatus.danger()
-                methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } -> DetectorStatus.warning()
-                procAttrCurrent?.isSecure == false -> DetectorStatus.warning()
-                dirtyPolicyHit != null -> DetectorStatus.warning()
-                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false } -> DetectorStatus.warning()
-                appZygoteCarrierState == AppZygoteCarrierSupportState.UNTRUSTED -> DetectorStatus.warning()
+                    it.avcLookup?.timingVerdict == SelinuxAppZygoteTimingVerdict.POSITIVE } -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } -> DomainVerdict.DANGER
+                ksuContextTimingDetected() -> DomainVerdict.DANGER
+                methods.any { it.isRootSocketFinding() } -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } -> DomainVerdict.WARNING
+                procAttrCurrent?.isSecure == false -> DomainVerdict.WARNING
+                dirtyPolicyHit != null -> DomainVerdict.WARNING
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false } -> DomainVerdict.WARNING
+                appZygoteCarrierState == AppZygoteCarrierSupportState.UNTRUSTED -> DomainVerdict.WARNING
                 // After the trusted oracle and carrier checks; before the info-level coverage state, which would mask it.
-                sidtabReading(this)?.verdict == SelinuxSidtabVerdict.DISCREPANCY_OBSERVED -> DetectorStatus.warning()
+                sidtabReading(this)?.verdict == SelinuxSidtabVerdict.DISCREPANCY_OBSERVED -> DomainVerdict.WARNING
                 // DirtySepolicy treats an App Zygote service that cannot start or connect as a
                 // warning. This is a failed detection environment, not proof of SELinux tampering.
-                appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED -> DetectorStatus.warning()
-                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.SELF_TEST_FAILED -> DetectorStatus.warning()
-                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.AMBIGUOUS -> DetectorStatus.warning()
+                appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED -> DomainVerdict.WARNING
+                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.SELF_TEST_FAILED -> DomainVerdict.WARNING
+                contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.AMBIGUOUS -> DomainVerdict.WARNING
                 policyAnalysis?.weakness == SelinuxPolicyWeakness.SEVERE ||
-                        policyAnalysis?.weakness == SelinuxPolicyWeakness.MODERATE ||
-                        auditIntegrity?.state == SelinuxAuditIntegrityState.EXPOSED ||
-                        auditIntegrity?.state == SelinuxAuditIntegrityState.RESIDUE -> DetectorStatus.warning()
-                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == null } -> DetectorStatus.info(InfoKind.SUPPORT)
-
-                else -> DetectorStatus.allClear()
+                    policyAnalysis?.weakness == SelinuxPolicyWeakness.MODERATE ||
+                    auditIntegrity?.state == SelinuxAuditIntegrityState.EXPOSED ||
+                    auditIntegrity?.state == SelinuxAuditIntegrityState.RESIDUE -> DomainVerdict.WARNING
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == null } -> DomainVerdict.SUPPORT
+                else -> DomainVerdict.ALL_CLEAR
             }
 
-            SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> DetectorStatus.danger()
+            SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> DomainVerdict.DANGER
             SelinuxMode.UNKNOWN -> if (unexpectedProcessContext || ksuContextTimingDetected() ||
                 methods.any { it.isRootSocketFinding() } ||
-                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } || methods.any {
-                it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger
-            } || methods.any {
-                it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false
-            } || methods.any {
-                it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false
-            } || methods.any {
-                it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false
-            }) {
-                DetectorStatus.danger()
+                methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } ||
+                methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false }
+            ) {
+                DomainVerdict.DANGER
             } else if (methods.any { it.oracle == SelinuxOracle.SOCKET_CONTEXT && it.isSecure == false } ||
                 appZygoteCarrierState == AppZygoteCarrierSupportState.FAILED ||
-                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false }) {
-                DetectorStatus.warning()
+                methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.isSecure == false }
+            ) {
+                DomainVerdict.WARNING
             } else {
-                DetectorStatus.info(InfoKind.ERROR)
+                DomainVerdict.ERROR
             }
         }
     }
 }
+
+fun SelinuxReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 fun SelinuxReport.ksuContextTimingDetected(): Boolean =
     methods.any {

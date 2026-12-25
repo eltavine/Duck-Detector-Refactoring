@@ -18,36 +18,28 @@
 package com.eltavine.duckdetector.features.dangerousapps.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun DangerousAppsReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        DangerousAppsStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        DangerousAppsStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        DangerousAppsStage.READY -> when {
-            hiddenCount > 0 -> DetectorStatus.danger()
-            behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } -> DetectorStatus.warning()
-            behaviorChecks.any { it.state == HmaCheckState.TIMING_ANOMALY } -> DetectorStatus.warning()
-            behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> DetectorStatus.warning()
-            detectedCount > 0 -> DetectorStatus.warning()
-            thanoxIpc.state == ThanoxIpcState.MATCHED -> DetectorStatus.warning()
-            suspiciousSharedStorageDenied -> DetectorStatus.warning()
-            suspiciousLowPmInventory -> DetectorStatus.warning()
-            packageVisibility == DangerousPackageVisibility.RESTRICTED -> DetectorStatus.info(
-                InfoKind.ERROR
-            )
-
-            packageVisibility == DangerousPackageVisibility.UNKNOWN -> DetectorStatus.info(
-                InfoKind.SUPPORT
-            )
-
-            behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> DetectorStatus.info(InfoKind.SUPPORT)
-            !thanoxIpc.complete -> DetectorStatus.info(InfoKind.SUPPORT)
-
-            packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> DetectorStatus.info(InfoKind.SUPPORT)
-            packageChangeHistory.matchedTargets.isNotEmpty() -> DetectorStatus.info(InfoKind.SUPPORT)
-
-            else -> DetectorStatus.allClear()
-        }
+fun DangerousAppsReport.toPackedDomainVerdict(): Int = when (stage) {
+    DangerousAppsStage.LOADING -> DomainVerdict.SUPPORT
+    DangerousAppsStage.FAILED -> DomainVerdict.ERROR
+    DangerousAppsStage.READY -> when {
+        hiddenCount > 0 -> DomainVerdict.DANGER
+        behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } -> DomainVerdict.WARNING
+        behaviorChecks.any { it.state == HmaCheckState.TIMING_ANOMALY } -> DomainVerdict.WARNING
+        behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> DomainVerdict.WARNING
+        detectedCount > 0 -> DomainVerdict.WARNING
+        thanoxIpc.state == ThanoxIpcState.MATCHED -> DomainVerdict.WARNING
+        suspiciousSharedStorageDenied -> DomainVerdict.WARNING
+        suspiciousLowPmInventory -> DomainVerdict.WARNING
+        packageVisibility == DangerousPackageVisibility.RESTRICTED -> DomainVerdict.ERROR
+        packageVisibility == DangerousPackageVisibility.UNKNOWN -> DomainVerdict.SUPPORT
+        behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> DomainVerdict.SUPPORT
+        !thanoxIpc.complete -> DomainVerdict.SUPPORT
+        packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> DomainVerdict.SUPPORT
+        packageChangeHistory.matchedTargets.isNotEmpty() -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun DangerousAppsReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

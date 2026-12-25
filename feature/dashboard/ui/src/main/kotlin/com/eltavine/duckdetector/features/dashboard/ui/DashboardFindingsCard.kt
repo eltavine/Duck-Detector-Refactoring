@@ -66,7 +66,7 @@ internal fun DashboardFindingsCard(
                         showTopSeparator = index > 0,
                         showDisclosure = finding.detectorId != null,
                         trailing = {
-                            AdaptiveSeverityTag(status = finding.status, label = findingSeverityLabel(finding))
+                            DashboardFindingSeverityTag(finding = finding)
                         },
                     )
                 }
@@ -198,10 +198,7 @@ private fun DashboardFindingContent(
                 style = DuckTypography.FindingEyebrow,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AdaptiveSeverityTag(
-                status = finding.status,
-                label = findingSeverityLabel(finding),
-            )
+            DashboardFindingSeverityTag(finding = finding)
         }
         WrapSafeText(
             text = dashboardFindingHeadline(finding),
@@ -222,10 +219,21 @@ private fun DashboardFindingContent(
 }
 
 @Composable
-private fun findingSeverityLabel(
+private fun DashboardFindingSeverityTag(
     finding: DashboardFindingModel,
+) {
+    AdaptiveSeverityTag(
+        severity = finding.displaySeverity,
+        infoKind = finding.displayInfoKind,
+        label = findingSeverityLabel(finding.displaySeverity),
+    )
+}
+
+@Composable
+private fun findingSeverityLabel(
+    severity: DetectionSeverity,
 ): String {
-    return when (finding.status.severity) {
+    return when (severity) {
         DetectionSeverity.DANGER -> stringResource(R.string.dashboard_severity_high)
         DetectionSeverity.WARNING -> stringResource(R.string.dashboard_severity_medium)
         DetectionSeverity.INFO -> stringResource(R.string.dashboard_severity_check)

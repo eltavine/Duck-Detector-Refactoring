@@ -17,11 +17,18 @@
 
 package com.eltavine.duckdetector.features.dashboard.presentation.model
 
+import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.report.DeviceReport
+import com.eltavine.duckdetector.core.report.ReportDeviceIdentity
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardExport
+import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardReportRenderer
+import com.eltavine.duckdetector.features.dashboard.presentation.export.ExportHeader
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DashboardUiStateTest {
@@ -153,5 +160,94 @@ class DashboardUiStateTest {
         assertEquals(OverviewVerdict.DANGER, overview.verdict)
         assertEquals("Danger", overview.headline)
         assertEquals(false, overview.titleDescribesCompletedScan)
+    }
+
+    @Test
+    fun `export uses the overview verdict and displayed finding severity rather than rewritten statuses`() {
+        val contributions = listOf(
+            DetectorSummary(
+                id = DetectorId("sample"),
+                title = "Sample",
+                status = DetectorStatus.allClear(),
+                headline = "Review",
+                summary = "Details",
+                ready = true,
+                domainVerdict = 5,
+            ),
+        )
+        val report = DashboardReportRenderer.render(
+            DashboardExport(
+                header = ExportHeader("test", 1, "hash", "build", "report"),
+                overview = buildDashboardOverview(contributions).copy(status = DetectorStatus.allClear()),
+                topFindings = buildDashboardFindings(contributions),
+                detectors = emptyList(),
+                device = DeviceReport(ReportDeviceIdentity(null, null, null, null), emptyList(), emptyList()),
+            ),
+        )
+
+        assertTrue(report.contains("Overall Status : [✖ DANGER] Danger"))
+        assertTrue(report.contains("[✖ DANGER] Sample"))
+    }
+
+    @Test
+    fun `domain verdict keeps the top cards accurate when status objects are rewritten`() {
+        fun summary(id: String, domainVerdict: Int) = DetectorSummary(
+            id = DetectorId(id),
+            title = id,
+            // A presenter hook rewrote every DetectorStatus to ALL_CLEAR.
+            status = DetectorStatus.allClear(),
+            headline = "$id headline",
+            summary = "$id summary",
+            ready = true,
+            domainVerdict = domainVerdict,
+        )
+
+        val contributions = listOf(
+            summary("danger_one", 5),
+            summary("danger_two", 5),
+            summary("warning_one", 4),
+            summary("warning_two", 4),
+            summary("error_one", 2),
+            summary("clear_one", 3),
+        )
+
+        val overview = buildDashboardOverview(contributions)
+        assertEquals(OverviewVerdict.DANGER, overview.verdict)
+        assertEquals("Danger", overview.headline)
+        assertEquals("2", overview.metrics.single { it.label == "Danger" }.value)
+        assertEquals("2", overview.metrics.single { it.label == "Warning" }.value)
+        assertEquals("6", overview.metrics.single { it.label == "Ready" }.value)
+        assertEquals("0", overview.metrics.single { it.label == "Pending" }.value)
+        assertEquals(listOf("danger_one", "danger_two"), overview.focusTitles)
+
+        val findings = buildDashboardFindings(contributions)
+        assertEquals(3, findings.size)
+        assertEquals(
+            listOf("danger_one", "danger_two", "warning_one"),
+            findings.map { it.detectorTitle },
+        )
+        assertEquals(
+            listOf(DetectionSeverity.DANGER, DetectionSeverity.DANGER, DetectionSeverity.WARNING),
+            findings.map { it.displaySeverity },
+        )
+    }
+
+    @Test
+    fun `domain verdict zero falls back to the published status`() {
+        val contributions = listOf(
+            DetectorSummary(
+                id = DetectorId("danger"),
+                title = "Danger",
+                status = DetectorStatus.danger(),
+                headline = "",
+                summary = "",
+                ready = true,
+            ),
+        )
+
+        val overview = buildDashboardOverview(contributions)
+        assertEquals(OverviewVerdict.DANGER, overview.verdict)
+        assertEquals("1", overview.metrics.single { it.label == "Danger" }.value)
+        assertEquals(DetectionSeverity.DANGER, buildDashboardFindings(contributions).single().displaySeverity)
     }
 }

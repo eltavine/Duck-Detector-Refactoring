@@ -18,21 +18,21 @@
 package com.eltavine.duckdetector.features.systemproperties.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun SystemPropertiesReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        SystemPropertiesStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        SystemPropertiesStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        SystemPropertiesStage.READY -> when {
-            hasDangerSignals -> DetectorStatus.danger()
-            hasWarningSignals -> DetectorStatus.warning()
-            propAreaOverlapContexts.isNotEmpty() -> DetectorStatus.info(InfoKind.ERROR)
-            hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun SystemPropertiesReport.toPackedDomainVerdict(): Int = when (stage) {
+    SystemPropertiesStage.LOADING -> DomainVerdict.SUPPORT
+    SystemPropertiesStage.FAILED -> DomainVerdict.ERROR
+    SystemPropertiesStage.READY -> when {
+        hasDangerSignals -> DomainVerdict.DANGER
+        hasWarningSignals -> DomainVerdict.WARNING
+        propAreaOverlapContexts.isNotEmpty() -> DomainVerdict.ERROR
+        hasReducedCoverage() -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun SystemPropertiesReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 fun SystemPropertiesReport.hasReducedCoverage(): Boolean {
     return propAreaOverlapContexts.isNotEmpty() || !propAreaAvailable ||

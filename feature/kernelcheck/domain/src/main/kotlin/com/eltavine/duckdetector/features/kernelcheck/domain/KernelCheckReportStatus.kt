@@ -18,22 +18,19 @@
 package com.eltavine.duckdetector.features.kernelcheck.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 
-fun KernelCheckReport.toDetectorStatus(): DetectorStatus {
-    return when (stage) {
-        KernelCheckStage.LOADING -> DetectorStatus.info(InfoKind.SUPPORT)
-        KernelCheckStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-        KernelCheckStage.READY -> when {
-            hasHardIndicators -> DetectorStatus.danger()
-            hasReviewInfoIndicators -> DetectorStatus.warning()
-            hasInformationalCveState -> DetectorStatus.info(InfoKind.SUPPORT)
-            cvePatchState == KernelCheckCvePatchState.INCONCLUSIVE -> DetectorStatus.info(
-                InfoKind.SUPPORT
-            )
-
-            !nativeAvailable -> DetectorStatus.info(InfoKind.SUPPORT)
-            else -> DetectorStatus.allClear()
-        }
+fun KernelCheckReport.toPackedDomainVerdict(): Int = when (stage) {
+    KernelCheckStage.LOADING -> DomainVerdict.SUPPORT
+    KernelCheckStage.FAILED -> DomainVerdict.ERROR
+    KernelCheckStage.READY -> when {
+        hasHardIndicators -> DomainVerdict.DANGER
+        hasReviewInfoIndicators -> DomainVerdict.WARNING
+        hasInformationalCveState -> DomainVerdict.SUPPORT
+        cvePatchState == KernelCheckCvePatchState.INCONCLUSIVE -> DomainVerdict.SUPPORT
+        !nativeAvailable -> DomainVerdict.SUPPORT
+        else -> DomainVerdict.ALL_CLEAR
     }
 }
+
+fun KernelCheckReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())

@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.networkrisk.domain
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.DomainVerdict
 import com.eltavine.duckdetector.core.evidence.InfoKind
 
 /** Observation state alone describes coverage; severity also needs the signal's meaning. */
@@ -25,12 +26,14 @@ fun ObservationState.toDetectorStatus(failure: ProbeFailure? = null): DetectorSt
     if (failure.isProbeError()) InfoKind.ERROR else InfoKind.SUPPORT,
 )
 
-fun NetworkRiskReport.toDetectorStatus(): DetectorStatus = when {
-    stage == NetworkRiskStage.FAILED -> DetectorStatus.info(InfoKind.ERROR)
-    hasWarningEvidence() -> DetectorStatus.warning()
-    stage == NetworkRiskStage.READY && hasProbeErrors() -> DetectorStatus.info(InfoKind.ERROR)
-    else -> DetectorStatus.info(InfoKind.SUPPORT)
+fun NetworkRiskReport.toPackedDomainVerdict(): Int = when {
+    stage == NetworkRiskStage.FAILED -> DomainVerdict.ERROR
+    hasWarningEvidence() -> DomainVerdict.WARNING
+    stage == NetworkRiskStage.READY && hasProbeErrors() -> DomainVerdict.ERROR
+    else -> DomainVerdict.SUPPORT
 }
+
+fun NetworkRiskReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 /** Warning identifies configuration or installation evidence, never service activity or traffic use. */
 fun NetworkRiskReport.hasWarningEvidence(): Boolean = stage == NetworkRiskStage.READY && (
