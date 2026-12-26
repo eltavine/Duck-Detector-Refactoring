@@ -59,6 +59,7 @@ import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
 import com.eltavine.duckdetector.core.ui.components.AlphaBuildBanner
 import com.eltavine.duckdetector.core.ui.components.ScreenshotWatermarkOverlay
+import com.eltavine.duckdetector.integrity.FailStopPreference
 import com.eltavine.duckdetector.ui.shell.AppDestination
 import com.eltavine.duckdetector.ui.shell.StartupGateState
 import com.eltavine.duckdetector.ui.shell.StartupPolicyScreen
@@ -93,6 +94,10 @@ internal fun DuckDetectorApp(
     val onDecideDetectorConsent = rememberConsentDecisionHandler()
     val context = LocalContext.current
     val appContext = context.applicationContext
+    val failStopPreference = remember(appContext) { FailStopPreference.getInstance(appContext) }
+    val failStopEnabled by failStopPreference.enabled.collectAsStateWithLifecycle(
+        initialValue = failStopPreference.currentEnabled,
+    )
     val scanHistoryJournal = remember(appContext) {
         AppScanHistory.get(File(appContext.noBackupFilesDir, "scan-history/records.bin"))
     }
@@ -347,7 +352,7 @@ internal fun DuckDetectorApp(
                 }
             }
 
-            ScreenshotWatermarkOverlay()
+            ScreenshotWatermarkOverlay(trailingCode = if (failStopEnabled) null else "39C5BB")
 
             if (agreementAccepted && startupPoliciesReady) {
                 AlphaBuildBanner()

@@ -72,6 +72,8 @@ limitations under the License.
     <string name="licenses_screen_subtitle">此建置內含的第三方元件</string>
     <string name="licenses_screen_title">開源授權</string>
     <string name="settings_section_detection">檢測選項</string>
+    <string name="native_fail_stop_title">完整性異常時終止應用程式</string>
+    <string name="native_fail_stop_summary">預設開啟。關閉後仍會報告偵測結果，但不會觸發 fail-stop 終止。</string>
     <string name="settings_section_network">網路</string>
     <string name="settings_title">設定</string>
     <string name="update_settings_label">檢查更新</string>

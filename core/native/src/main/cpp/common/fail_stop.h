@@ -17,7 +17,20 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace duckdetector::common {
+
+// Process-local policy; a persisted app preference initializes it before detector scans start.
+inline std::atomic<bool> g_fail_stop_enabled{true};
+
+inline bool fail_stop_enabled() {
+    return g_fail_stop_enabled.load(std::memory_order_relaxed);
+}
+
+inline void set_fail_stop_enabled(bool enabled) {
+    g_fail_stop_enabled.store(enabled, std::memory_order_relaxed);
+}
 
 /**
  * Voluntary fail-stop for continuous self-integrity checks.

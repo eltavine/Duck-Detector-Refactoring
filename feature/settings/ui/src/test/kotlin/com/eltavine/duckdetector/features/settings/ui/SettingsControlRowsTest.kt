@@ -35,7 +35,7 @@ class SettingsControlRowsTest {
         val second = consent(3, true, onManagePermissions = { progress.add(3) })
         val last = consent(5, false, onManagePermissions = { progress.add(5) })
 
-        val rows = settingsControlRows(listOf(first, second, last), false, {})
+        val rows = settingsControlRows(listOf(first, second, last), true, {}, false, {})
 
         assertEquals(listOf(1, 3, 5), rows.detection.map { it.titleRes })
         assertEquals(listOf(2, 4, 6), rows.detection.map { it.summaryRes })
@@ -49,10 +49,17 @@ class SettingsControlRowsTest {
 
     @Test
     fun usesCurrentAccelerationStateAndCallbackEvenWithoutDetectionRows() {
-        val prior = settingsControlRows(emptyList(), false) { error("Stale callback") }
+        val prior = settingsControlRows(emptyList(), true, {}, false) { error("Stale callback") }
         val switches = mutableListOf<Boolean>()
-        val current = settingsControlRows(emptyList(), true) { switches.add(it) }
+        val failStopChanges = mutableListOf<Boolean>()
+        val current = settingsControlRows(emptyList(), false, { failStopChanges.add(it) }, true) {
+            switches.add(it)
+        }
 
+        assertEquals(true, prior.failStop.checked)
+        assertEquals(false, current.failStop.checked)
+        current.failStop.onCheckedChange(true)
+        assertEquals(listOf(true), failStopChanges)
         assertEquals(false, prior.gitHubAcceleration.checked)
         assertEquals(true, current.gitHubAcceleration.checked)
         assertEquals(emptyList<SettingsSwitchRow>(), current.detection)

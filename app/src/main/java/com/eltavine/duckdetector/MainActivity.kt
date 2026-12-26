@@ -37,6 +37,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.core.ui.AppBuildInfo
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.sdk.DuckDetector
+import com.eltavine.duckdetector.integrity.FailStopPreference
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
 import com.eltavine.duckdetector.ui.appearance.UiAppearance
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FailStopPreference.getInstance(applicationContext)
         updateFluentNavigationPreview(intent)
         DuckDetector.captureLaunchEvidence(intent)
         enableEdgeToEdge()

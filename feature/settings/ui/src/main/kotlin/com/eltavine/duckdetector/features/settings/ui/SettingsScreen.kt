@@ -65,6 +65,7 @@ fun SettingsScreen(
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
+    onFailStopChange: (Boolean) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
     miuixStyle: DuckMiuixStyle,
     onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
@@ -76,6 +77,8 @@ fun SettingsScreen(
     val uiMode = LocalUiMode.current
     val controlRows = settingsControlRows(
         consentToggles = consentToggles,
+        failStopEnabled = uiState.failStopEnabled,
+        onFailStopChange = onFailStopChange,
         gitHubAccelerationEnabled = uiState.gitHubAccelerationEnabled,
         onGitHubAccelerationChange = onGitHubAccelerationChange,
     )
@@ -138,6 +141,7 @@ private fun SettingsPage(
     val detection: @Composable () -> Unit = {
         SettingsSection(title = stringResource(R.string.settings_section_detection)) {
             NativeSettingsSegmentedGroup {
+                item(key = "native-fail-stop") { SettingsSwitchItem(controlRows.failStop) }
                 controlRows.detection.forEach { row ->
                     item(key = row.titleRes) { SettingsSwitchItem(row) }
                 }
@@ -164,7 +168,7 @@ private fun SettingsPage(
     if (glass) {
         GlasmioLazyPage(contentPadding = scaffoldPadding, modifier = modifier, sectionSpacing = spacing.settingsGlasmioSectionGap) {
             boundedItem(key = "appearance", maxWidth = 720.dp) { appearance() }
-            if (controlRows.detection.isNotEmpty()) boundedItem(key = "detection", maxWidth = 720.dp) { detection() }
+            boundedItem(key = "detection", maxWidth = 720.dp) { detection() }
             boundedItem(key = "network", maxWidth = 720.dp) { network() }
             boundedItem(key = "important", maxWidth = 720.dp) { ImportantSection() }
             boundedItem(key = "about", maxWidth = 720.dp) { about() }
@@ -187,7 +191,7 @@ private fun SettingsPage(
                     verticalArrangement = Arrangement.spacedBy(spacing.settingsMaterialSectionGap),
                 ) {
                     appearance()
-                    if (controlRows.detection.isNotEmpty()) detection()
+                    detection()
                     network()
                     ImportantSection()
                     about()

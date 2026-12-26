@@ -86,14 +86,13 @@ internal fun SettingsMiuixPage(
                 }
             }
         }
-        if (controlRows.detection.isNotEmpty()) {
-            item(key = "detection-options") {
-                SettingsSection(title = stringResource(R.string.settings_section_detection)) {
-                    SettingsGroup {
-                        controlRows.detection.forEach { row -> SettingsSwitchItem(row) }
-                        controlRows.managePermissions?.let {
-                            ConsentPermissionButton(onClick = it)
-                        }
+        item(key = "detection-options") {
+            SettingsSection(title = stringResource(R.string.settings_section_detection)) {
+                SettingsGroup {
+                    SettingsSwitchItem(controlRows.failStop)
+                    controlRows.detection.forEach { row -> SettingsSwitchItem(row) }
+                    controlRows.managePermissions?.let {
+                        ConsentPermissionButton(onClick = it)
                     }
                 }
             }

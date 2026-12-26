@@ -184,7 +184,7 @@ namespace duckdetector::common {
                     const auto result = verify_managed_method(layout, s.data(), classify, api_level, resampler_for(addr));
                     // Only app-owned classes passed to the scoped audit reach this path.
                     // Their managed methods cannot legitimately become JNI methods.
-                    if (enforce_managed_hook_fail_stop &&
+                    if (enforce_managed_hook_fail_stop && fail_stop_enabled() &&
                         (result.observations & (kIntegrityFlagUnexpectedNative | kIntegrityFlagGenericJniTrampoline)) != 0U) {
                         fail_stop();
                     }

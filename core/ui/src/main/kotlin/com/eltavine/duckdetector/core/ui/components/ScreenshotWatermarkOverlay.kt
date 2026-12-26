@@ -46,6 +46,7 @@ import java.util.Locale
 @Composable
 public fun ScreenshotWatermarkOverlay(
     modifier: Modifier = Modifier,
+    trailingCode: String? = null,
     alpha: Float = 0.05f,
     textSizeSp: Float = 11f,
     spacingDp: Float = 180f,
@@ -71,7 +72,8 @@ public fun ScreenshotWatermarkOverlay(
         dateFormat.format(Date(currentTimeMillis))
     }
     val buildInfo = LocalAppBuildInfo.current
-    val versionLine = "${buildInfo.versionName}(${buildInfo.versionCode})"
+    val versionLine = "${buildInfo.versionName}(${buildInfo.versionCode})" +
+        trailingCode.orEmpty()
 
     val isDarkTheme = isSystemInDarkTheme()
     val isFluent = LocalUiMode.current == UiMode.Fluent
