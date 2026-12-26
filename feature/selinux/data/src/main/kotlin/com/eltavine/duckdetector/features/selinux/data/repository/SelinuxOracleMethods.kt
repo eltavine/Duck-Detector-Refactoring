@@ -105,7 +105,16 @@ internal fun buildContextValidityMethod(
                 add("The two KSU-specific contexts split across live policy checks.\n")
 
             SelinuxContextValidityState.INCONSISTENT ->
-                add("Context validity oracle self-test or repeatability failed, so the KSU verdict was not trusted.\n")
+                add(
+                    when {
+                        !result.oracleControlsPassed && !result.ksuResultsStable ->
+                            "Context validity oracle self-test and repeatability failed, so the KSU verdict was not trusted.\n"
+                        !result.oracleControlsPassed ->
+                            "Context validity oracle self-test failed, so the KSU verdict was not trusted.\n"
+                        else ->
+                            "Context validity oracle repeatability failed, so the KSU verdict was not trusted.\n"
+                    },
+                )
         }
         result.notes.forEach { note ->
             add(note)
@@ -128,7 +137,9 @@ internal fun buildContextValidityMethod(
         contextValidity = SelinuxContextValidityReading(
             verdict = verdict,
             carrier = carrier,
-            repeatabilityFailed = result.state == SelinuxContextValidityState.INCONSISTENT,
+            repeatabilityFailed = result.state == SelinuxContextValidityState.INCONSISTENT &&
+                result.oracleControlsPassed &&
+                !result.ksuResultsStable,
         ),
     )
 }

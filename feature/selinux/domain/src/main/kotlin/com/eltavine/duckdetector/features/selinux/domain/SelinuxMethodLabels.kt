@@ -79,8 +79,8 @@ data class SelinuxContextValidityReading(
     val verdict: SelinuxContextValidityVerdict,
     val carrier: AppZygoteCarrierSupportState,
     /**
-     * Whether the oracle's repeated writes may have disagreed. The oracle reports a failed self-test
-     * and unstable repeats as one untrusted state, so every self-test failure sets this.
+     * Whether the oracle's repeated writes disagreed after its self-test controls passed.
+     * False when oracle controls themselves failed so control failures stay distinct from instability.
      */
     val repeatabilityFailed: Boolean = false,
 )
