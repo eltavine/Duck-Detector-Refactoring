@@ -32,11 +32,12 @@ import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
 private const val MAX_VISIBLE_HOOK_FINDINGS = 3
 
 /**
- * Alerts the user when the Memory detector's completed domain report contains hook traces.
+ * Alerts the user when the Memory detector's completed domain report contains hook traces, or
+ * when its display projection no longer preserves synthetic hook evidence.
  *
  * The alert is produced from the raw Memory report before card projection, so hooks that
- * rewrite presentation fields cannot suppress this dialog. Only HOOK-section findings arm it;
- * other findings may still affect the card's verdict but do not claim that this process is hooked.
+ * rewrite presentation fields cannot suppress this dialog. A projection integrity mismatch is
+ * reported as its own alert item; other detector findings do not claim that this process is hooked.
  */
 @Composable
 internal fun MemoryHookDetectedDialog(
