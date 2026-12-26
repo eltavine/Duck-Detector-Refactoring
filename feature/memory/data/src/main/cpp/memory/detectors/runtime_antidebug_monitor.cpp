@@ -211,7 +211,7 @@ private:
                           result == SelfTextVerification::kMatched ? 1 : -1;
         if (libart_text_status.load(std::memory_order_relaxed) != 2)
             libart_text_status.store(value, std::memory_order_relaxed);
-        if (result == SelfTextVerification::kModified) common::fail_stop();
+        if (result == SelfTextVerification::kModified && common::fail_stop_enabled()) common::fail_stop();
     }
 
     void sample_build_checksum() {
@@ -234,6 +234,7 @@ private:
 
     // NativeTest's worker calls Crash() when any continuous integrity check fails.
     void enforce_fail_stop() const {
+        if (!common::fail_stop_enabled()) return;
         if (checksum_state.load(std::memory_order_relaxed) == 2 || text_status.load(std::memory_order_relaxed) == 2 ||
             libart_text_status.load(std::memory_order_relaxed) == 2 ||
             hw_status.load(std::memory_order_relaxed) == 2 || tracer_pid.load(std::memory_order_relaxed) > 0 ||

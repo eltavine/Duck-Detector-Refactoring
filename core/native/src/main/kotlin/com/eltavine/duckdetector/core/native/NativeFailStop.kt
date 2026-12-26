@@ -19,6 +19,10 @@ package com.eltavine.duckdetector.core.native
 
 /** Terminal response to an already established invariant failure. Never returns to the caller. */
 public object NativeFailStop {
+    public fun setEnabled(enabled: Boolean) {
+        if (DuckDetectorNativeLibrary.isLoaded) nativeSetEnabled(enabled)
+    }
+
     public fun terminate(): Nothing {
         if (DuckDetectorNativeLibrary.isLoaded) nativeFailStop()
         error("Integrity invariant violated")
@@ -26,4 +30,7 @@ public object NativeFailStop {
 
     @JvmStatic
     private external fun nativeFailStop()
+
+    @JvmStatic
+    private external fun nativeSetEnabled(enabled: Boolean)
 }

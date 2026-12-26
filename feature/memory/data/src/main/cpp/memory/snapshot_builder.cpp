@@ -91,8 +91,9 @@ namespace duckdetector::memory {
         snapshot.linker.findings.insert(snapshot.linker.findings.end(), debugger.begin(), debugger.end());
         // Match MemoryReport's DANGER verdict before the snapshot crosses JNI.
         // The anonymous-executable rule excludes known ART JIT code-cache mappings.
-        if (count_findings_by_severity(snapshot, FindingSeverity::kCritical) > 0 ||
-            count_findings_by_severity(snapshot, FindingSeverity::kHigh) > 0) {
+        if (common::fail_stop_enabled() &&
+            (count_findings_by_severity(snapshot, FindingSeverity::kCritical) > 0 ||
+             count_findings_by_severity(snapshot, FindingSeverity::kHigh) > 0)) {
             common::fail_stop();
         }
         return snapshot;

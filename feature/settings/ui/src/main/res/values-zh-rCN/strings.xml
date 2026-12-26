@@ -77,6 +77,8 @@ limitations under the License.
     <string name="licenses_screen_subtitle">此构建内置的第三方组件</string>
     <string name="licenses_screen_title">开源许可证</string>
     <string name="settings_section_detection">检测选项</string>
+    <string name="native_fail_stop_title">完整性异常时终止应用</string>
+    <string name="native_fail_stop_summary">默认开启。关闭后仍报告检测结果，但不触发 fail-stop 终止。</string>
     <string name="settings_section_network">网络</string>
     <string name="settings_title">设置</string>
     <string name="update_settings_label">检查更新</string>

@@ -68,6 +68,7 @@ import android.os.SystemClock
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.native.NativeFailStop
 import com.eltavine.duckdetector.integrity.CardIntegrityAudit
+import com.eltavine.duckdetector.integrity.FailStopPreference
 import com.eltavine.duckdetector.core.navigation.DuckNavHost
 import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
@@ -119,6 +120,10 @@ internal fun AppReadyShell(
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
+    val failStopPreference = remember(appContext) { FailStopPreference.getInstance(appContext) }
+    val failStopEnabled by failStopPreference.enabled.collectAsStateWithLifecycle(
+        initialValue = failStopPreference.currentEnabled,
+    )
     val updateOpenFailedMessage = stringResource(R.string.update_open_failed)
     val updateInstallPermissionMessage = stringResource(R.string.update_install_permission_required)
     val updateApkUnavailableMessage = stringResource(R.string.update_apk_unavailable)
@@ -184,6 +189,7 @@ internal fun AppReadyShell(
         dashboardScanDurationMillis,
         dashboardScanCompletedAtEpochMillis,
         isDashboardLoading,
+        failStopEnabled,
     ) {
         DashboardUiState(
             overview = buildDashboardOverview(
@@ -194,9 +200,13 @@ internal fun AppReadyShell(
             topFindings = buildDashboardFindings(detectorSummaries),
             cardOrder = dashboardCardOrder(detectorSummaries),
             isLoading = isDashboardLoading,
-        ).also { it.enforceVerdictConsistency(detectorSummaries, NativeFailStop::terminate) }
+        ).also {
+            if (failStopEnabled && failStopPreference.currentEnabled) {
+                it.enforceVerdictConsistency(detectorSummaries, NativeFailStop::terminate)
+            }
+        }
     }
-    val settingsState = remember(updateUiState.status, gitHubAcceleration) {
+    val settingsState = remember(updateUiState.status, gitHubAcceleration, failStopEnabled) {
         SettingsUiState(
             versionName = BuildConfig.VERSION_NAME,
             versionCode = BuildConfig.VERSION_CODE,
@@ -204,6 +214,7 @@ internal fun AppReadyShell(
             buildHash = BuildConfig.BUILD_HASH,
             updateStatus = updateUiState.status.toSettingsUpdateStatus(),
             gitHubAccelerationEnabled = gitHubAcceleration == GitHubAcceleration.ENABLED,
+            failStopEnabled = failStopEnabled,
         )
     }
     val onDecideDetectorConsent = rememberConsentDecisionHandler { id ->
@@ -285,6 +296,7 @@ internal fun AppReadyShell(
                             onGitHubAccelerationChange = { enabled ->
                                 scope.launch { accelerationStore.setEnabled(enabled) }
                             },
+                            onFailStopChange = failStopPreference::setEnabled,
                             onOpenLicenses = openLicenses,
                             scaffoldPadding = padding,
                             pageModifier = pageModifier,

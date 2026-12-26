@@ -24,6 +24,7 @@ data class SettingsUiState(
     val buildHash: String,
     val updateStatus: SettingsUpdateStatus,
     val gitHubAccelerationEnabled: Boolean,
+    val failStopEnabled: Boolean,
 )
 
 enum class SettingsUpdateStatus {

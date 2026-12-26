@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.settings.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -33,6 +34,7 @@ internal class SettingsSwitchRow(
 
 /** Duck settings copy, state and actions shared by both native page layouts. */
 internal class SettingsControlRows(
+    val failStop: SettingsSwitchRow,
     val detection: List<SettingsSwitchRow>,
     val managePermissions: (() -> Unit)?,
     val gitHubAcceleration: SettingsSwitchRow,
@@ -40,9 +42,18 @@ internal class SettingsControlRows(
 
 internal fun settingsControlRows(
     consentToggles: List<ConsentToggle>,
+    failStopEnabled: Boolean,
+    onFailStopChange: (Boolean) -> Unit,
     gitHubAccelerationEnabled: Boolean,
     onGitHubAccelerationChange: (Boolean) -> Unit,
 ): SettingsControlRows = SettingsControlRows(
+    failStop = SettingsSwitchRow(
+        titleRes = R.string.native_fail_stop_title,
+        summaryRes = R.string.native_fail_stop_summary,
+        icon = Icons.Rounded.Security,
+        checked = failStopEnabled,
+        onCheckedChange = onFailStopChange,
+    ),
     detection = consentToggles.map { toggle ->
         SettingsSwitchRow(
             titleRes = toggle.setting.title,

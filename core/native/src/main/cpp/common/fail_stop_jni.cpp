@@ -21,5 +21,11 @@
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_eltavine_duckdetector_core_native_NativeFailStop_nativeFailStop(JNIEnv*, jclass) {
-    duckdetector::common::fail_stop();
+    if (duckdetector::common::fail_stop_enabled()) duckdetector::common::fail_stop();
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_eltavine_duckdetector_core_native_NativeFailStop_nativeSetEnabled(
+        JNIEnv*, jclass, jboolean enabled) {
+    duckdetector::common::set_fail_stop_enabled(enabled == JNI_TRUE);
 }
