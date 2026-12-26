@@ -18,7 +18,6 @@
 package com.eltavine.duckdetector.capability.selinuxpolicy.data
 
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
-import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 
 /** struct selinux_kernel_status, as the status page holds it. */
@@ -112,7 +111,13 @@ internal class SelinuxStatusPageProbe(
     )
 
     internal fun parse(raw: String): SelinuxStatusPageResult {
-        NativePayloadContract.requireKeys(raw, "OUTCOME")
+        if (SelinuxPayloadEvidence.hasNoPayload(raw)) {
+            return SelinuxStatusPageResult.Inconclusive(
+                reason = SelinuxPayloadEvidence.NO_PAYLOAD_REASON,
+                attempted = false,
+            )
+        }
+        SelinuxPayloadEvidence.requireOutcome(raw)
         val values = mutableMapOf<String, String>()
         val notes = mutableListOf<String>()
         raw.lineSequence()
