@@ -6,6 +6,123 @@ The Memory detector asks whether this process's own code and mappings show signs
 
 ## Signals
 
+### Procfs zero-length read timing
+
+- Observable signal: the median per-call difference between paired batches of
+  zero-length reads from this process's maps and status descriptors. The native
+  arm64 probe uses 48 warm-up pairs and 192 retained AB/BA pairs of 64 reads.
+- Producing subsystem: VFS/procfs and the seq_file read path.
+- References: ACK android13-5.15
+  `32477eb3fa085993d5cfa50fb9ec6a6d18186a35`
+  [maps operations](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/fs/proc/task_mmu.c#371)
+  and [status operations](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/fs/proc/base.c#826)
+  both reach [seq_read_iter](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/fs/seq_file.c#179),
+  which returns for zero count before seq locking or VMA iteration.
+- Mechanism: a wrapper doing selective state/lock/probe work before that return
+  can add measurable cost compared with the status control.
+- Threshold: 800 ns/read is an empirical cutoff, not an Android timing guarantee.
+  Duck measures the within-state paired median; it does not measure an ON/OFF
+  increment by switching modules.
+- Applicability: arm64 only. Memory owns the collector and its finding. One
+  joined native worker pins only itself to an allowed CPU and uses
+  CLOCK_MONOTONIC_RAW; descriptors close and the pinned thread exits before the
+  result returns. Non-arm64 ABIs report not applicable for this timing profile.
+  All read results, clock/CPU errors, affinity changes and the 250 ms cooperative
+  sampling budget are checked. The budget cannot interrupt a blocked syscall.
+- Interpretation: a complete paired median >=800 ns/read is MEDIUM / Review,
+  rendered as yellow WARNING in the UI. Higher-severity findings retain priority
+  in the Maps method and card summary. Below the cutoff is a LOW observation.
+  Collection failures are LOW with incomplete coverage. Timing alone never sets
+  an injection/root flag or triggers fail-stop. Existing mapping and code-integrity
+  verdicts keep their meanings.
+- Result states: cutoff exceeded, below cutoff, unavailable/incomplete, unsupported ABI.
+- Visibility limits: OEM instrumentation, other hooks, scheduling, CPU frequency and thermal
+  effects can alter the difference. Common overhead on both arms can cancel out.
+  Filtering that adds no cost to zero-length reads can remain unobserved;
+  this probe does not cover all filtering implementations or certify their absence.
+
+### Mappings absent from the proc maps view
+
+- Observable signal: an address range absent from three complete `/proc/self/maps`
+  snapshots is located by per-page `mincore` or `MAP_FIXED_NOREPLACE` collisions
+  and passes repeated full-range `mincore`. NOREPLACE collisions are rechecked
+  when supported; a mincore-discovered candidate does not require NOREPLACE to
+  be available. Self `process_vm_readv` records requested/returned byte
+  counts, read errors, a structurally plausible ELF header, and bounded,
+  NUL-terminated Zygisk entry-string observations. None establish `VM_EXEC`.
+- Producing subsystem: ACK android13-5.15 VMA management and procfs presentation.
+  [`mm/mmap.c:do_mmap`](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/mm/mmap.c#1467)
+  returns `EEXIST` when `find_vma_intersection` finds any overlap, before inserting
+  the new VMA. [`mm/mincore.c:do_mincore`](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/mm/mincore.c#185)
+  uses `find_vma(current->mm, addr)` and returns `ENOMEM` for holes. Success only
+  establishes mapping coverage; residency bits can be restricted or stale.
+  [`fs/proc/task_mmu.c:show_map_vma`](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/fs/proc/task_mmu.c#273)
+  produces the textual maps view. These are different observation paths into the
+  same VMA state, not independent evidence of root or of a particular hook engine.
+- References: self reads follow
+  [`mm/process_vm_access.c`](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/mm/process_vm_access.c#202)
+  through `mm_access` and `pin_user_pages_remote`. In
+  [`kernel/fork.c:mm_access`](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/kernel/fork.c#1383),
+  the same `mm` skips the cross-process ptrace check; seccomp and OEM restrictions
+  can still limit access. No ptrace attach, dumpability change or `/proc/self/mem`
+  read is used. Short reads never authorize examining the unread buffer tail.
+- Applicability: Android API 29+, using the actual page size (4–64 KiB), with
+  runtime calibration of both occupied and freed owned pages. NOREPLACE must
+  return `EEXIST` on the owned page and the exact requested address on the freed
+  page. The occupied/freed mincore calibration is separate: older kernels that
+  ignore NOREPLACE still run mincore discovery and report incomplete mmap coverage.
+  Android 14 Bionic
+  [`SYSCALLS.TXT`](https://android.googlesource.com/platform/bionic/+/android-14.0.0_r1/libc/SYSCALLS.TXT)
+  supplies `mincore` and `process_vm_readv` on all supported ABIs;
+  [`mmap.cpp`](https://android.googlesource.com/platform/bionic/+/android-14.0.0_r1/libc/bionic/mmap.cpp)
+  limits 32-bit requests to `PTRDIFF_MAX`, so larger gaps are split first.
+- Mechanism: `maps_gap_*` belongs to Memory and uses the existing
+  disposable native child supervisor (1 s run / 250 ms reap deadlines). ACK
+  [`dup_mmap`](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/kernel/fork.c#538)
+  duplicates VMAs under the parent mm lock. The child uses preallocated storage,
+  no heap allocation or stdio, and no Java/JNI callback. Temporary `PROT_NONE`
+  reservations are released immediately at the actual returned address. Never
+  pass `MAP_FIXED`, touch reservation contents, or reserve the app's own gaps.
+  Both locators run with separate budgets against the same initial snapshot.
+  Mincore walks every page of gaps up to 16 MiB and the first/last 8 MiB of larger
+  gaps. NOREPLACE collision bisection also searches their interiors; it does not
+  depend on COW. Overlapping candidates are merged into one ordered inventory,
+  retaining discovery-source flags. Both share maps revalidation, content reads
+  and severity rules; their observations are not counted as independent findings.
+- Visibility limits: scan gaps from 64 KiB through the last visible user mapping,
+  excluding the x86_64 high-half vsyscall entry. Do not infer a fixed Arm VA width.
+  Mincore discovery has a 262,144-page / 200 ms budget; NOREPLACE discovery has a
+  separate 16,384-request / 200 ms budget. Report each locator's work, calibration
+  and exhaustion separately. At most 64 candidate ranges of 16 MiB each are
+  retained. Content reads are capped at 4 MiB per range and 16 MiB
+  total. Snapshot parsing rejects malformed, unordered, truncated or excessive
+  input (16,384 entries / 8 MiB). Maps errors, calibration failure, unexpected
+  returned addresses, other mmap/mincore errors, cleanup errors, budget exhaustion
+  and child failure are explicit incomplete/unavailable observations, never clean.
+  Low/tail addresses outside the stated bounds, `MADV_DONTFORK`, mappings created
+  after fork, and filters targeting only the parent PID are outside coverage.
+  The middle of a large gap is outside mincore's coverage; when NOREPLACE is
+  unavailable, a negative edge scan cannot clear that middle interval.
+  Parent mapping churn does not change the child's VMA tree; repeated snapshots
+  still reject candidates that become visible. Fork hooks or a kernel falsifying
+  every observation path can defeat the probe. Candidate byte contents can change
+  through shared mappings even when the child's VMA layout is stable.
+- Result states: no mismatch observed within the stated scan bounds, repeated
+  maps/VMA disagreement, incomplete coverage, unsupported calibration, unavailable
+  child/probe, readable/partially readable/unreadable candidate content.
+- Interpretation: a candidate surviving all three maps snapshots and repeated
+  full-range mincore checks is `HIGH` / Danger only when both probe calibrations
+  passed and its NOREPLACE recheck confirmed a collision, with successful probe
+  cleanup. The [ACK maps guarantee](https://android.googlesource.com/kernel/common/+/32477eb3fa085993d5cfa50fb9ec6a6d18186a35/Documentation/filesystems/proc.rst#569)
+  requires an address mapped throughout a maps walk to appear in its output.
+  High describes the corroborated VMA visibility mismatch. A candidate without
+  both calibrated confirmations remains `MEDIUM` / Review; coverage limitations
+  elsewhere do not erase a confirmed candidate. Readability, ELF headers and
+  entry strings are supporting content observations, not prerequisites or proof
+  of executable injection/library identity. High enters the existing native
+  fail-stop gate when enabled, before JNI returns; the disabled switch still
+  suppresses termination. Kotlin mirrors High/Review in the existing Maps method.
+
 ### Symbol resolution and entry prologues
 
 - Observable signal: where dlsym resolves sensitive libc and linker symbols, the first bytes at those entry points, where a direct branch there lands, and whether a loaded ELF object's `PT_GNU_RELRO` segment was replaced in-place by an unnamed anonymous VMA while its displaced file-backed VMA remains stashed outside all `dl_iterate_phdr` `PT_LOAD` ranges.

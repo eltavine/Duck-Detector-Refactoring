@@ -24,6 +24,13 @@ import com.eltavine.duckdetector.features.memory.domain.MemoryMethodOutcome
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodResult
 
 internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMethodResult> {
+    val mapsGapDetected = snapshot.findings.any {
+        it.section == "MAPS" && it.category == "MAPS_GAP" && it.severity == "HIGH"
+    }
+    val nativeMapsReview = snapshot.findings.any {
+        it.section == "MAPS" && it.category in setOf("MAPS_GAP", "PROCFS_READ_TIMING") &&
+            it.severity == "MEDIUM"
+    }
     val legacyMapsDetected = snapshot.findings.any {
         it.label == "Framework JAR mapped inode differs" ||
             it.label == "Executable system mapping inode differs" ||
@@ -164,19 +171,19 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
             method = MemoryMethod.MAPS_SMAPS,
             summary = when {
                 snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                    snapshot.systemCopyModified || legacyMapsDetected -> "Anomaly"
-                snapshot.swappedExec || snapshot.systemCopyUnverified -> "Review"
+                    snapshot.systemCopyModified || legacyMapsDetected || mapsGapDetected -> "Anomaly"
+                snapshot.swappedExec || snapshot.systemCopyUnverified || nativeMapsReview -> "Review"
                 legacyMapsSupport -> "Observation / partial coverage"
                 else -> "Clean"
             },
             outcome = when {
                 snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                    snapshot.systemCopyModified || legacyMapsDetected -> MemoryMethodOutcome.DETECTED
-                snapshot.swappedExec || snapshot.systemCopyUnverified -> MemoryMethodOutcome.REVIEW
+                    snapshot.systemCopyModified || legacyMapsDetected || mapsGapDetected -> MemoryMethodOutcome.DETECTED
+                snapshot.swappedExec || snapshot.systemCopyUnverified || nativeMapsReview -> MemoryMethodOutcome.REVIEW
                 legacyMapsSupport -> MemoryMethodOutcome.SUPPORT
                 else -> MemoryMethodOutcome.CLEAN
             },
-            detail = "Scans non-ART executable mappings for writable or anonymous code, shared-dirty system code and swapped pages, and compares each privately copied page of system code with its file.",
+            detail = "Scans non-ART executable mappings for writable or anonymous code, shared-dirty system code and swapped pages, compares privately copied system code with its file, cross-checks inherited maps gaps with native VMA probes in a disposable child, and observes paired procfs read timing.",
         ),
         MemoryMethodResult(
             method = MemoryMethod.FD_BACKED_CODE,

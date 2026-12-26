@@ -8,6 +8,10 @@ duckdetector_native_unit(duckdetector_memory
     detectors/inline_jump_detector.cpp
     detectors/relro_stash_detector.cpp
     detectors/maps_anomaly_detector.cpp
+    detectors/maps_gap_detector.cpp
+    detectors/maps_gap_probe.cpp
+    detectors/maps_gap_io.cpp
+    detectors/procfs_read_timing.cpp
     detectors/legacy_map_identity_detector.cpp
     detectors/legacy_runtime_detector.cpp
     detectors/debug_link_map_detector.cpp

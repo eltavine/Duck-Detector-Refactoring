@@ -35,6 +35,8 @@
 #include "memory/detectors/self_text_detector.h"
 #include "memory/detectors/legacy_stack_argv_observation.h"
 #include "memory/detectors/maps_anomaly_detector.h"
+#include "memory/detectors/maps_gap_detector.h"
+#include "memory/detectors/procfs_read_timing.h"
 #include "memory/detectors/signal_detector.h"
 #include "memory/detectors/system_copy_detector.h"
 #include "memory/detectors/vdso_detector.h"
@@ -66,6 +68,10 @@ namespace duckdetector::memory {
             );
         }
         snapshot.maps = detect_maps_anomalies(maps, smaps, install_dir, sdk);
+        const auto maps_gaps = inspect_maps_gaps();
+        snapshot.maps.findings.insert(snapshot.maps.findings.end(), maps_gaps.begin(), maps_gaps.end());
+        const auto procfs_timing = inspect_procfs_read_timing();
+        snapshot.maps.findings.insert(snapshot.maps.findings.end(), procfs_timing.begin(), procfs_timing.end());
         const auto self_text = inspect_self_text(maps);
         snapshot.maps.findings.insert(snapshot.maps.findings.end(), self_text.begin(), self_text.end());
         const auto argv = inspect_legacy_argv_stack(maps);
