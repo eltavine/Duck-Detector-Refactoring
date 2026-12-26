@@ -125,7 +125,8 @@ namespace duckdetector::common {
 
     CodeAddressInfo classify_mapping_and_symbol(
             std::string_view mapping_name, std::string_view symbol_name,
-            bool is_executable, bool in_self_so, bool is_writable) {
+            bool is_executable, bool in_self_so, bool is_writable,
+            std::uintptr_t mapping_offset) {
         CodeAddressInfo info;
         info.valid_exec = is_executable;
         info.is_writable_exec = is_executable && is_writable;
@@ -135,6 +136,10 @@ namespace duckdetector::common {
         const auto slash = path.find_last_of('/');
         const auto file = slash == std::string_view::npos ? path : path.substr(slash + 1U);
         info.in_libart = is_executable && !is_writable && file == "libart.so";
+        // Primary boot image oat file; "system@framework@boot.oat" is its legacy dalvik-cache name.
+        info.is_boot_oat_jni_lookup_trampoline = is_executable && !is_writable &&
+                (file == "boot.oat" || file.ends_with("@boot.oat")) &&
+                is_boot_oat_jni_lookup_trampoline_offset(mapping_offset);
         info.is_jit_cache_name = is_jit_cache_name(path);
         info.in_valid_jit_cache = is_executable && !is_writable && info.is_jit_cache_name;
         info.is_memfd = path.starts_with("/memfd:");
@@ -291,7 +296,10 @@ namespace duckdetector::common {
             const CodeAddressInfo info = classifier(data_ptr);
             if (!info.valid_exec && expected_fn_addr == 0U) result.partial = true;
             else if (expected_fn_addr == 0U && info.in_self_so) {}
-            else if (allow_uninvoked_libart_stub && info.in_libart && !info.is_writable_exec) {}
+            // An uninvoked native holds libart's art_jni_dlsym_lookup_stub, or, in a class loaded from an
+            // app image, the primary boot image's JNI dlsym lookup trampoline in boot.oat.
+            else if (allow_uninvoked_libart_stub && !info.is_writable_exec &&
+                     (info.in_libart || info.is_boot_oat_jni_lookup_trampoline)) {}
             else result.observations |= kIntegrityFlagNativeJniRedirect |
                     resolve_target_anomaly_flags(data_ptr, info, false, resampler, nullptr, &result.partial);
         }
