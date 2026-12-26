@@ -19,11 +19,16 @@
 
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
+#include <android/log.h>
 
 namespace duckdetector::virtualization {
 
     RendererSnapshot collect_renderer_snapshot() {
         RendererSnapshot snapshot;
+        const EGLDisplay previousDisplay = eglGetCurrentDisplay();
+        const EGLContext previousContext = eglGetCurrentContext();
+        const EGLSurface previousDraw = eglGetCurrentSurface(EGL_DRAW);
+        const EGLSurface previousRead = eglGetCurrentSurface(EGL_READ);
 
         // EGL_DEFAULT_DISPLAY is a single, process-wide connection that hwui's RenderThread also
         // uses (frameworks/base libs/hwui renderthread/EglManager.cpp calls the same
@@ -90,10 +95,18 @@ namespace duckdetector::virtualization {
         if (renderer != nullptr) snapshot.renderer = renderer;
         if (version != nullptr) snapshot.version = version;
 
-        // Release only what this probe created. The current binding is per-thread, so unbinding
-        // here affects only the startup thread, not hwui's RenderThread. The shared display is
-        // deliberately left initialized (no eglTerminate).
-        eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        // eglMakeCurrent replaces this thread's binding (EGL 1.5; AOSP Android 15
+        // opengl/libs/EGL/egl_platform_entries.cpp, eglMakeCurrentImpl). Restore the caller's
+        // display, context and both surfaces before destroying only our objects. With no previous
+        // context, use our valid display to unbind; EGL_NO_DISPLAY is not portable here.
+        const EGLDisplay restoreDisplay = previousDisplay == EGL_NO_DISPLAY ? display : previousDisplay;
+        if (eglMakeCurrent(restoreDisplay, previousDraw, previousRead, previousContext) != EGL_TRUE) {
+            __android_log_print(ANDROID_LOG_WARN, "DuckEglProbe",
+                                "Failed to restore EGL binding: 0x%x", eglGetError());
+            if (previousContext != EGL_NO_CONTEXT) {
+                eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+            }
+        }
         eglDestroyContext(display, context);
         eglDestroySurface(display, surface);
         return snapshot;

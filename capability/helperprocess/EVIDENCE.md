@@ -50,6 +50,14 @@ The helper process capability runs probes in a separate helper process and in an
 - Result states: collected, blocked, unavailable.
 - Interpretation: consumers treat these as corroboration.
 
+The EGL collector preserves the calling thread's display, context and distinct draw/read surfaces
+around its temporary context, then releases only its own objects. See the
+[Khronos binding contract](https://github.com/KhronosGroup/EGL-Registry/blob/main/sdk/docs/man/eglMakeCurrent.xml)
+and [Android 15 eglMakeCurrentImpl](https://android.googlesource.com/platform/frameworks/native/+/android-15.0.0_r1/opengl/libs/EGL/egl_platform_entries.cpp#977).
+Restoration failure is logged and the probe attempts to release its own binding; the already-read
+renderer evidence is retained. Startup/runtime call sites, sampling frequency and classification
+remain unchanged. This fixes caller-state loss; it does not establish the cause of Samsung #550.
+
 ### Native isolated mount snapshot
 
 - Observable signal: mount records, process UID, mount namespace inode and mount anchors from the native isolated service.
