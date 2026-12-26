@@ -218,7 +218,7 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 ## Known gaps
 
 - Oversized challenge rejection is confirmed only with the internal KeyMint INVALID_INPUT_LENGTH (-21) code after a successful normal-length control. Where the code is inaccessible or other errors occur, the result is inconclusive; the public numeric error category alone does not identify this error.
-- The update subcomponent probe matches exception message text to recognise key-not-found style failures.
+- The update subcomponent probe classifies `setKeyEntry` failures on Android 13+ (API 33+) via `android.security.KeyStoreException.getNumericErrorCode()` (`ERROR_KEY_DOES_NOT_EXIST`); pre-API 33 or untyped failures report the probe as not completed instead of matching message text.
 - TeeCardModelMapper chooses the dashboard's top finding by matching report text; see docs/architecture/follow-ups.md.
 
 ### Isolated boot hash and SOTER safety follow-up
