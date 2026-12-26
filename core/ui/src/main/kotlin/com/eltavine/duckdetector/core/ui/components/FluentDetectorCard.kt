@@ -25,6 +25,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -41,7 +42,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -69,9 +70,6 @@ import io.github.xiaotong6666.uihelper.adaptive.adaptiveHeadlineStyle
 import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
 import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
 import io.github.xiaotong6666.uihelper.fluent.fluentDisclosureFeedback
-
-private val FluentBannerShape = RoundedCornerShape(4.dp)
-private val FluentChevronButtonShape = RoundedCornerShape(3.dp)
 
 @Composable
 internal fun FluentDetectorCardHeader(
@@ -95,10 +93,11 @@ internal fun FluentDetectorCardHeader(
     } else {
         Color.Transparent
     }
+    val leadingTint = scheme.onSurfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 66.dp)
             .fluentDisclosureFeedback(
                 interactionSource = headerInteraction,
                 expanded = isExpanded,
@@ -111,15 +110,15 @@ internal fun FluentDetectorCardHeader(
                 onClickLabel = toggleDescription,
                 onClick = toggleExpanded,
             )
-            .padding(end = 8.dp, top = 9.dp, bottom = 9.dp),
+            .padding(start = 4.dp, end = 12.dp, top = 13.dp, bottom = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.width(50.dp), contentAlignment = Alignment.Center) {
             AdaptiveIcon(
                 imageVector = leadingIcon,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = scheme.onSurfaceVariant,
+                modifier = Modifier.size(21.dp),
+                tint = leadingTint,
             )
             if (leadingBadgeIcon != null) {
                 Box(
@@ -173,11 +172,11 @@ internal fun FluentDetectorCardHeader(
             }
         }
         CompactStatusBadge(status = status)
-        Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(10.dp))
         Box(
             modifier = Modifier
                 .size(30.dp)
-                .clip(FluentChevronButtonShape)
+                .clip(MaterialTheme.shapes.small)
                 .background(chevronHighlight),
             contentAlignment = Alignment.Center,
         ) {
@@ -223,13 +222,17 @@ internal fun FluentDetectorCardBody(
             )
             return@AnimatedContent
         }
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(DuckTheme.palette.groupedInset),
+        ) {
             AdaptiveHorizontalDivider()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val headline = verdict.ifBlank { subtitle }
                 val supporting = subtitle.takeIf {
@@ -264,16 +267,7 @@ private fun fluentSemanticBannerColor(status: DetectorStatus): Color = when (sta
     DetectionSeverity.DANGER -> FluentStatusBackgrounds.critical
     DetectionSeverity.WARNING -> FluentStatusBackgrounds.caution
     DetectionSeverity.ALL_CLEAR -> FluentStatusBackgrounds.success
-    DetectionSeverity.INFO -> DuckTheme.palette.groupedInset
-}
-
-@Composable
-private fun fluentSemanticNoteTextColor(status: DetectorStatus): Color {
-    return when {
-        status.severity != DetectionSeverity.INFO -> MaterialTheme.colorScheme.onSurface
-        status.infoKind == InfoKind.ERROR -> DuckTheme.palette.critical
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    DetectionSeverity.INFO -> DuckTheme.palette.groupedSurface
 }
 
 @Composable
@@ -281,20 +275,18 @@ private fun FluentSummaryNoteBox(
     status: DetectorStatus,
     summary: String,
 ) {
-    val modifier = if (status.severity == DetectionSeverity.INFO && status.infoKind != InfoKind.ERROR) {
-        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+    val textColor = if (status.severity == DetectionSeverity.INFO && status.infoKind == InfoKind.ERROR) {
+        DuckTheme.palette.critical
     } else {
-        Modifier
-            .fillMaxWidth()
-            .clip(FluentBannerShape)
-            .background(fluentSemanticBannerColor(status))
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     WrapSafeText(
         text = localizeDetectorCopy(summary),
-        modifier = modifier,
-        style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
-        color = fluentSemanticNoteTextColor(status),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp, vertical = 4.dp),
+        style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium).copy(lineHeight = 20.sp),
+        color = textColor,
     )
 }
 
@@ -306,11 +298,17 @@ private fun FluentVerdictBanner(
 ) {
     val scheme = MaterialTheme.colorScheme
     val bgColor = fluentSemanticBannerColor(status)
+    val neutralBorder = if (status.severity == DetectionSeverity.INFO) {
+        Modifier.border(1.dp, scheme.outline, MaterialTheme.shapes.small)
+    } else {
+        Modifier
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(FluentBannerShape)
+            .clip(MaterialTheme.shapes.small)
             .background(bgColor)
+            .then(neutralBorder)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {

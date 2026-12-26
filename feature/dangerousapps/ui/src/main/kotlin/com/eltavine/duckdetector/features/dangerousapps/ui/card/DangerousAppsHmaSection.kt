@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.dangerousapps.ui.card
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,8 +44,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHiddenPackageItemModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHmaAlertModel
-import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
-import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
@@ -54,8 +53,50 @@ internal fun DangerousAppsHmaSection(
 ) {
     val critical = DuckTheme.palette.critical
     val isFluent = LocalUiMode.current == UiMode.Fluent
-    val container = if (isFluent) FluentStatusBackgrounds.critical else critical.copy(alpha = 0.08f)
-    val iconBackground = if (isFluent) FluentControlColors.subtleHighlight else critical.copy(alpha = 0.14f)
+    if (isFluent) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DuckIcon(
+                        imageVector = Icons.Rounded.VisibilityOff,
+                        contentDescription = null,
+                        tint = critical,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    WrapSafeText(
+                        text = alert.title,
+                        style = DuckTypography.Headline,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                WrapSafeText(
+                    text = alert.summary,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DuckTypography.Footnote,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                alert.hiddenPackages.forEach { item ->
+                    DangerousAppsHiddenPackageRow(item = item, isFluent = true)
+                }
+            }
+        }
+        return
+    }
+    val container = critical.copy(alpha = 0.08f)
+    val iconBackground = critical.copy(alpha = 0.14f)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -96,7 +137,7 @@ internal fun DangerousAppsHmaSection(
 
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             alert.hiddenPackages.forEachIndexed { index, item ->
-                DangerousAppsHiddenPackageRow(item = item)
+                DangerousAppsHiddenPackageRow(item = item, isFluent = false)
                 if (index < alert.hiddenPackages.lastIndex) {
                     DetectorHairline()
                 }
@@ -109,11 +150,22 @@ internal fun DangerousAppsHmaSection(
 @Composable
 private fun DangerousAppsHiddenPackageRow(
     item: DangerousAppsHiddenPackageItemModel,
+    isFluent: Boolean,
 ) {
-    Column(
-        modifier = Modifier
+    val subCardShape = AdaptiveShapeTokens.CornerMedium
+    val rowModifier = if (isFluent) {
+        Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .background(color = MaterialTheme.colorScheme.surfaceContainer, shape = subCardShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, subCardShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp)
+    }
+    Column(
+        modifier = rowModifier,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         WrapSafeText(
@@ -126,16 +178,33 @@ private fun DangerousAppsHiddenPackageRow(
             style = DuckTypography.Footnote.copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(
-            modifier = Modifier.padding(top = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            item.methods.forEach { method ->
-                DangerousAppsMethodChip(
-                    label = method,
-                    warningTone = true,
-                )
+        if (isFluent) {
+            if (item.methods.isNotEmpty()) {
+                DetectorHairline(modifier = Modifier.padding(top = 2.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    item.methods.forEachIndexed { index, method ->
+                        DangerousAppsMethodChip(
+                            label = method,
+                            warningTone = true,
+                        )
+                        if (index < item.methods.lastIndex) {
+                            DetectorHairline()
+                        }
+                    }
+                }
+            }
+        } else {
+            FlowRow(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item.methods.forEach { method ->
+                    DangerousAppsMethodChip(
+                        label = method,
+                        warningTone = true,
+                    )
+                }
             }
         }
     }

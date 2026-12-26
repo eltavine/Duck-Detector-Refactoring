@@ -20,7 +20,6 @@ package com.eltavine.duckdetector.features.dashboard.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Badge
@@ -53,13 +53,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.fluent.FluentControlColors
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
@@ -70,7 +70,6 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.Dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveStatusHeroCard
@@ -125,7 +124,7 @@ internal fun DashboardOverviewCard(
     val fluent = LocalUiMode.current == UiMode.Fluent
     val title = dashboardOverviewHeadline(model)
     val summary = dashboardOverviewSummary(model)
-    Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 6.dp else 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 8.dp else 12.dp)) {
         AdaptiveStatusHeroCard(
             title = if (glass) localizeDetectorCopy(title) else title,
             summary = if (glass) localizeDetectorCopy(summary) else summary,
@@ -156,8 +155,8 @@ internal fun DashboardOverviewCard(
             },
         )
         DuckPanel(
-            contentPadding = PaddingValues(if (fluent) 12.dp else 16.dp),
-            verticalArrangement = Arrangement.spacedBy(if (fluent) 8.dp else 12.dp),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (fluent) 10.dp else 12.dp),
         ) {
             OverviewTitle(model = model)
             DetectorHairline()
@@ -184,59 +183,78 @@ private fun ReportHeroMetadata(
 
 @Composable
 private fun ReportHeroAction(contentColor: Color) {
-    val isFluent = LocalUiMode.current == UiMode.Fluent
-    val endDividerPadding = adaptiveValue(material = 16.dp, miuix = 108.dp)
-    val endContentPadding = adaptiveValue(material = 16.dp, miuix = 106.dp)
-    val actionTint = if (isFluent) MaterialTheme.colorScheme.onSurfaceVariant else contentColor
-    val arrowTint = if (isFluent) FluentControlColors.tertiaryText else contentColor.copy(alpha = 0.78f)
-    Box(modifier = Modifier.fillMaxWidth()) {
-        if (isFluent) {
-            AdaptiveHorizontalDivider(modifier = Modifier.absolutePadding(left = 14.dp, right = endDividerPadding))
-        }
+    if (LocalUiMode.current == UiMode.Fluent) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = if (isFluent) 40.dp else 48.dp)
-                .then(
-                    if (isFluent) Modifier else Modifier.drawBehind {
-                        val startX = 20.dp.toPx()
-                        val endX = size.width - endDividerPadding.toPx()
-                        drawLine(
-                            color = contentColor.copy(alpha = 0.16f),
-                            start = Offset(startX, 0f),
-                            end = Offset(endX.coerceAtLeast(startX), 0f),
-                            strokeWidth = 1f,
-                        )
-                    },
-                )
-                .padding(
-                    start = if (isFluent) 12.dp else 16.dp,
-                    end = endContentPadding,
-                    top = if (isFluent) 6.dp else 8.dp,
-                    bottom = if (isFluent) 6.dp else 8.dp,
-                ),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (isFluent) 8.dp else 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             DuckIcon(
-                Icons.Rounded.FileDownload,
+                imageVector = Icons.Rounded.FileDownload,
                 contentDescription = null,
-                modifier = Modifier.size(if (isFluent) 16.dp else 19.dp),
-                tint = actionTint,
+                modifier = Modifier.size(16.dp),
+                tint = contentColor,
             )
             WrapSafeText(
                 text = stringResource(R.string.dashboard_export_report_hint),
                 modifier = Modifier.weight(1f),
-                style = if (isFluent) MaterialTheme.typography.bodySmall else DuckTypography.ReportAction,
-                color = actionTint,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = contentColor,
+            )
+            DuckIcon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
+    val endDividerPadding = adaptiveValue(material = 16.dp, miuix = 108.dp)
+    val endContentPadding = adaptiveValue(material = 16.dp, miuix = 106.dp)
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .drawBehind {
+                    val startX = 20.dp.toPx()
+                    val endX = size.width - endDividerPadding.toPx()
+                    drawLine(
+                        color = contentColor.copy(alpha = 0.16f),
+                        start = Offset(startX, 0f),
+                        end = Offset(endX.coerceAtLeast(startX), 0f),
+                        strokeWidth = 1f,
+                    )
+                }
+                .padding(
+                    start = 16.dp,
+                    end = endContentPadding,
+                    top = 8.dp,
+                    bottom = 8.dp,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            DuckIcon(
+                Icons.Rounded.FileDownload,
+                contentDescription = null,
+                modifier = Modifier.size(19.dp),
+                tint = contentColor,
+            )
+            WrapSafeText(
+                text = stringResource(R.string.dashboard_export_report_hint),
+                modifier = Modifier.weight(1f),
+                style = DuckTypography.ReportAction,
+                color = contentColor,
             )
             AdaptiveContent(
                 material = {
                     DuckIcon(
                         Icons.Rounded.ArrowForward,
                         contentDescription = null,
-                        modifier = Modifier.size(if (isFluent) 15.dp else 18.dp),
-                        tint = arrowTint,
+                        modifier = Modifier.size(18.dp),
+                        tint = contentColor.copy(alpha = 0.78f),
                     )
                 },
                 miuix = {},

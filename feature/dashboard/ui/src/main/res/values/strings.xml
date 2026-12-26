@@ -15,7 +15,7 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="dashboard_export_report_hint">Tap to export full report</string>
+    <string name="dashboard_export_report_hint">Export full report</string>
     <string name="dashboard_report_saved">Report saved</string>
     <string name="dashboard_report_save_failed">Save failed: %1$s</string>
     <string name="dashboard_report_save_failed_unknown">Save failed</string>

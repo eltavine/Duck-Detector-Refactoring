@@ -17,6 +17,7 @@
 package com.eltavine.duckdetector.features.tee.ui.card
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,9 +26,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,8 +55,8 @@ import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
 import io.github.xiaotong6666.uihelper.fluent.FluentFactGrid
-import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
 
 internal enum class TeeStatusValuePlacement { Inline, Below, BelowScrollable, WrapInline }
 
@@ -78,13 +79,14 @@ internal fun FluentTeeSummaryGrid(
     tier: TeeHeaderFactModel,
     score: TeeHeaderFactModel,
     trust: TeeHeaderFactModel,
+    rkpBadge: (@Composable () -> Unit)? = null,
 ) {
     FluentFactGrid(
-        containerColor = DuckTheme.palette.groupedInset,
+        containerColor = DuckTheme.palette.groupedSurface,
         topStart = { FluentTeeSummaryCell(fact = verdict, modifier = it) },
         topEnd = { FluentTeeSummaryCell(fact = tier, modifier = it) },
         bottomStart = { FluentTeeSummaryCell(fact = score, modifier = it) },
-        bottomEnd = { FluentTeeSummaryCell(fact = trust, modifier = it) },
+        bottomEnd = { FluentTeeSummaryCell(fact = trust, trailingBadge = rkpBadge, modifier = it) },
         rowSeparator = { DetectorHairline() },
     )
 }
@@ -93,12 +95,13 @@ internal fun FluentTeeSummaryGrid(
 private fun FluentTeeSummaryCell(
     fact: TeeHeaderFactModel,
     modifier: Modifier = Modifier,
+    trailingBadge: (@Composable () -> Unit)? = null,
 ) {
+    val appearance = rememberStatusAppearance(fact.status)
     val valueColor = when (fact.status.severity) {
-        DetectionSeverity.DANGER -> rememberStatusAppearance(fact.status).iconTint
-        DetectionSeverity.WARNING -> rememberStatusAppearance(fact.status).iconTint
+        DetectionSeverity.DANGER, DetectionSeverity.WARNING -> appearance.iconTint
         DetectionSeverity.INFO -> if (fact.status.infoKind == InfoKind.ERROR) {
-            rememberStatusAppearance(fact.status).iconTint
+            appearance.iconTint
         } else {
             MaterialTheme.colorScheme.onSurface
         }
@@ -108,13 +111,32 @@ private fun FluentTeeSummaryCell(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        WrapSafeText(
-            text = localizeDetectorCopy(fact.label),
-            style = DuckTypography.PanelCaption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                AdaptiveIcon(
+                    imageVector = appearance.icon,
+                    contentDescription = null,
+                    tint = appearance.iconTint,
+                    modifier = Modifier.size(13.dp),
+                )
+                WrapSafeText(
+                    text = localizeDetectorCopy(fact.label),
+                    style = DuckTypography.PanelCaption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            trailingBadge?.invoke()
+        }
         WrapSafeText(
             text = localizeDetectorCopy(fact.value),
             style = DuckTypography.PanelTitle,
@@ -128,14 +150,15 @@ internal fun FluentTeeStatusTable(
     rows: List<TeeHighlightSignalModel>,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(4.dp)
+    val shape = MaterialTheme.shapes.large
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(DuckTheme.palette.groupedInset, shape),
+            .background(DuckTheme.palette.groupedSurface, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape),
     ) {
         rows.forEachIndexed { index, row ->
             val appearance = rememberStatusAppearance(row.status)
@@ -144,17 +167,7 @@ internal fun FluentTeeStatusTable(
             val isWarning = row.status.severity == DetectionSeverity.WARNING
             val isAllClear = row.status.severity == DetectionSeverity.ALL_CLEAR
             val hasSemanticTint = isDanger || isWarning || isAllClear
-            val rowBg = when {
-                isDanger -> FluentStatusBackgrounds.critical
-                isWarning -> FluentStatusBackgrounds.caution
-                isAllClear -> FluentStatusBackgrounds.success
-                else -> Color.Transparent
-            }
-            val labelColor = if (hasSemanticTint) {
-                appearance.iconTint
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
+            val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
             val valueColor = if (hasSemanticTint) {
                 appearance.iconTint
             } else {
@@ -163,7 +176,7 @@ internal fun FluentTeeStatusTable(
             val label = localizeDetectorCopy(row.label)
             val labelStyle = MaterialTheme.typography.bodySmall.copy(
                 fontSize = 12.5.sp,
-                fontWeight = if (hasSemanticTint) FontWeight.Medium else FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
             )
             val valueStyle = MaterialTheme.typography.bodySmall.copy(
                 fontSize = 12.5.sp,
@@ -172,13 +185,13 @@ internal fun FluentTeeStatusTable(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(rowBg)
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 val gap = 8.dp
+                val iconSlotPx = with(density) { (15.dp + 8.dp).roundToPx() }
                 val labelMaxWidth = maxWidth * 0.38f
                 val labelWidth = textMeasurer.measure(AnnotatedString(label), style = labelStyle, softWrap = false)
-                    .size.width.coerceAtMost(with(density) { labelMaxWidth.roundToPx() })
+                    .size.width.coerceAtMost(with(density) { labelMaxWidth.roundToPx() }) + iconSlotPx
                 val value = AnnotatedString(row.value)
                 val valueLayout = textMeasurer.measure(value, style = valueStyle, softWrap = false)
                 val singleLineWidth = valueLayout.size.width.takeIf { valueLayout.lineCount == 1 }
@@ -207,13 +220,24 @@ internal fun FluentTeeStatusTable(
                     fitsTypicalWidth = fitsTypicalWidth,
                 )
                 val renderLabel: @Composable (Modifier) -> Unit = { labelModifier ->
-                    WrapSafeText(
-                        text = label,
+                    Row(
                         modifier = labelModifier,
-                        style = labelStyle,
-                        color = labelColor,
-                        localize = false,
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AdaptiveIcon(
+                            imageVector = appearance.icon,
+                            contentDescription = null,
+                            tint = appearance.iconTint,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        WrapSafeText(
+                            text = label,
+                            style = labelStyle,
+                            color = labelColor,
+                            localize = false,
+                        )
+                    }
                 }
                 val renderSingleLineValue: @Composable (Modifier) -> Unit = { valueModifier ->
                     Text(

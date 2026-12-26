@@ -15,7 +15,7 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="dashboard_export_report_hint">點選以匯出完整報告</string>
+    <string name="dashboard_export_report_hint">匯出完整報告</string>
     <string name="dashboard_report_saved">報告已儲存</string>
     <string name="dashboard_report_save_failed">儲存失敗：%1$s</string>
     <string name="dashboard_report_save_failed_unknown">儲存失敗</string>

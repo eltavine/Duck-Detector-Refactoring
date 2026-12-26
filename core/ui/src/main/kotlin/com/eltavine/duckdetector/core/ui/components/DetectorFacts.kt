@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -81,25 +81,25 @@ public fun DetectorFactPairsRow(
     if (LocalUiMode.current == UiMode.Fluent) {
         FluentFactGrid(
             modifier = modifier,
-            containerColor = DuckTheme.palette.groupedInset,
+            containerColor = DuckTheme.palette.groupedSurface,
             topStart = {
                 Box(modifier = it) {
-                    DetectorFactLine(fact = topStart, showStatusIcon = false, highlightRiskValueColor = true)
+                    DetectorFactLine(fact = topStart, showStatusIcon = true, highlightRiskValueColor = true)
                 }
             },
             topEnd = {
                 Box(modifier = it) {
-                    DetectorFactLine(fact = topEnd, showStatusIcon = false, highlightRiskValueColor = true)
+                    DetectorFactLine(fact = topEnd, showStatusIcon = true, highlightRiskValueColor = true)
                 }
             },
             bottomStart = {
                 Box(modifier = it) {
-                    DetectorFactLine(fact = bottomStart, showStatusIcon = false, highlightRiskValueColor = true)
+                    DetectorFactLine(fact = bottomStart, showStatusIcon = true, highlightRiskValueColor = true)
                 }
             },
             bottomEnd = {
                 Box(modifier = it) {
-                    DetectorFactLine(fact = bottomEnd, showStatusIcon = false, highlightRiskValueColor = true)
+                    DetectorFactLine(fact = bottomEnd, showStatusIcon = true, highlightRiskValueColor = true)
                 }
             },
             rowSeparator = { DetectorHairline() },
@@ -159,18 +159,19 @@ public fun DetectorFactPair(
             )
         }
         UiMode.Fluent -> {
-            val shape = RoundedCornerShape(4.dp)
+            val shape = MaterialTheme.shapes.large
             Column(
                 modifier = modifier
                     .fillMaxHeight()
                     .clip(shape)
-                    .background(color = DuckTheme.palette.groupedInset, shape = shape)
+                    .background(color = DuckTheme.palette.groupedSurface, shape = shape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, shape)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DetectorFactLine(fact = primary, showStatusIcon = false, highlightRiskValueColor = true)
+                DetectorFactLine(fact = primary, showStatusIcon = true, highlightRiskValueColor = true)
                 DetectorHairline()
-                DetectorFactLine(fact = secondary, showStatusIcon = false, highlightRiskValueColor = true)
+                DetectorFactLine(fact = secondary, showStatusIcon = true, highlightRiskValueColor = true)
             }
         }
     }
