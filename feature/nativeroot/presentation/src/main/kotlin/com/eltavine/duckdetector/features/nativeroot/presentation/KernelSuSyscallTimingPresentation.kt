@@ -29,15 +29,18 @@ internal fun kernelSuSyscallTimingRow(observation: KernelSuSyscallTimingObservat
         observation.state == KernelSuSyscallTimingState.MEASURED ->
             if (observation.affinityRestored) "Below threshold ${observation.anomalies}/10000"
             else "Inconclusive: CPU affinity cleanup"
+        observation.state == KernelSuSyscallTimingState.INCONCLUSIVE ->
+            "Inconclusive: unstable CPU frequency/control"
         observation.state == KernelSuSyscallTimingState.UNSUPPORTED -> "Unsupported ABI"
         observation.state == KernelSuSyscallTimingState.NOT_REQUESTED -> "Not run"
         else -> "Unavailable"
     }
     val detail = buildString {
         appendLine("Independent faccessat(48) / fchownat(54) CNTVCT_EL0 timing probe; not the prctl timing test.")
-        appendLine("10000 samples per syscall, two consecutive loops, independent unsigned sort.")
+        appendLine("10000 samples per syscall, bracketed by a same-syscall fchownat control and scaling_cur_freq check.")
         appendLine("Rule: count(sorted_faccessat[i] > sorted_fchownat[i] + 1) > 7000 (strict).")
         appendLine("status=${observation.state}; anomalies=${observation.anomalies}/10000; threshold=7000")
+        appendLine("controlAnomalies=${observation.controlAnomalies}/10000; maxControl=1000; attempts=${observation.attempts}; freqStepped=${observation.frequencyStepped}")
         appendLine("cpu=${observation.cpu}; bound=${observation.affinityBound}; restored=${observation.affinityRestored}")
         appendLine("counterFrequencyHz=${observation.frequencyHz}; unit=CNTVCT ticks")
         appendLine("syscallErrors: faccessat=${observation.faccessatFailures}/10000; fchownat=${observation.fchownatFailures}/10000")

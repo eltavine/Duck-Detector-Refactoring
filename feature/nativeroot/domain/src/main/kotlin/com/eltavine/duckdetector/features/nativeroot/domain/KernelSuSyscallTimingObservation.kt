@@ -22,6 +22,7 @@ enum class KernelSuSyscallTimingState {
     UNSUPPORTED,
     MEASURED,
     UNAVAILABLE,
+    INCONCLUSIVE,
 }
 
 /** Standalone decompiled-style faccessat/fchownat comparator; not a root-family identity. */
@@ -34,11 +35,16 @@ data class KernelSuSyscallTimingObservation(
     val frequencyHz: ULong = 0u,
     val faccessatFailures: Int = 0,
     val fchownatFailures: Int = 0,
+    val controlAnomalies: Int = 0,
+    val attempts: Int = 0,
+    val frequencyStepped: Boolean = false,
     val detail: String = "",
 ) {
     companion object {
         const val SAMPLE_COUNT = 10_000
         const val THRESHOLD = 7_000
+        const val MAX_CONTROL_ANOMALIES = 1_000
+        const val MAX_ATTEMPTS = 3
     }
 
     // Strict > 7000 on two independently sorted 10,000-element arrays.
