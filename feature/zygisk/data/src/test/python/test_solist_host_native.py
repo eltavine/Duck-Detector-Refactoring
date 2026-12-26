@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[6]
 
 
 class SoListCounterTest(unittest.TestCase):
-    def test_solist_linker_counters(self):
+    def run_native(self, test_source):
         compiler = shutil.which("c++")
         self.assertIsNotNone(compiler)
         cpp = OWNER / "src/main/cpp"
@@ -24,9 +24,15 @@ class SoListCounterTest(unittest.TestCase):
                 "-I", str(cpp), "-I", str(ROOT / "core/native/src/main/cpp"),
                 str(cpp / "zygisk/probes/solist_analysis.cpp"),
                 str(cpp / "zygisk/probes/solist_probe.cpp"),
-                str(OWNER / "src/test/native/solist_probe_test.cpp"), "-o", str(binary),
+                str(OWNER / "src/test/native" / test_source), "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True)
+
+    def test_solist_linker_counters(self):
+        self.run_native("solist_probe_test.cpp")
+
+    def test_solist_allocator_backed_solinker(self):
+        self.run_native("solist_solinker_test.cpp")
 
 
 if __name__ == "__main__":

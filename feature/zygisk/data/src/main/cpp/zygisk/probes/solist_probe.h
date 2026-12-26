@@ -39,6 +39,7 @@ struct MatchedLinkMapNode {
 struct SoInfoBlockAccounting {
     bool resolved = false;
     bool static_solinker_excluded = false;
+    bool allocator_solinker_excluded = false;
     uintptr_t stride = 0;
     size_t matched_blocks = 0;
     uint64_t unfilled_holes = 0;
