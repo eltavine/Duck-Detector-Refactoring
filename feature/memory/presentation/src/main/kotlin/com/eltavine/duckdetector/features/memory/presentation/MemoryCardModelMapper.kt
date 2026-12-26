@@ -46,6 +46,7 @@ class MemoryCardModelMapper {
             summary = buildSummary(report),
             headerFacts = buildHeaderFacts(report),
             hookRows = buildSectionRows(report, setOf(MemoryFindingSection.HOOK), "Function hooks"),
+            hookFindingCount = report.hookFindingCount,
             mappingRows = buildSectionRows(
                 report,
                 setOf(MemoryFindingSection.MAPS, MemoryFindingSection.FD),

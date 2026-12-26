@@ -376,5 +376,10 @@ internal fun AppReadyShell(
             content = scene,
             dialogs = dialogs,
         )
+        // The scene dialog host only composes its slot for active glass dialogs. Detector alerts
+        // are independent app-level dialogs, so mount them directly under the backdrop host.
+        detectorSessions.forEach { session ->
+            key(session.id) { session.Dialogs() }
+        }
     }
 }

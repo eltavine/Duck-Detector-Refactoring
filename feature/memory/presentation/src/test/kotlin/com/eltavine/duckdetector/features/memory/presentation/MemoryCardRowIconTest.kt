@@ -189,10 +189,32 @@ class MemoryCardRowIconTest {
         assertEquals(com.eltavine.duckdetector.core.evidence.DetectionSeverity.DANGER, criticalFact.status.severity)
         assertEquals("Clean", hooksFact.value)
         assertEquals("Clean", model.hookRows.single().value)
+        assertEquals(0, model.hookFindingCount)
         assertEquals(2, model.integrityOverview.findingRows.size)
         assertEquals(
             listOf(MemoryRowIcon.CODE_INTEGRITY, MemoryRowIcon.TRAMPOLINE_JUMP),
             model.integrityOverview.findingRows.map { it.icon },
+        )
+    }
+
+    @Test
+    fun `only hook section findings arm the hook alert count`() {
+        val model = mapper.map(
+            MemoryReport.loading().copy(
+                stage = MemoryStage.READY,
+                findings = listOf(
+                    finding(MemoryFindingSection.HOOK, "Function entry redirection (libc.so)"),
+                    finding(MemoryFindingSection.INTEGRITY, "Cross-segment jump to untrusted exec memory"),
+                    finding(MemoryFindingSection.MAPS, "Anonymous executable mapping"),
+                    finding(MemoryFindingSection.SIGNAL, "Anonymous signal handler"),
+                ),
+            ),
+        )
+
+        assertEquals(1, model.hookFindingCount)
+        assertEquals(
+            listOf("Function entry redirection (libc.so)"),
+            model.hookRows.map { it.label },
         )
     }
 

@@ -122,9 +122,17 @@ public interface DetectorSession {
 
     public fun rescan()
 
-    /** The detector's own dashboard card, including any dialogs it owns. */
+    /** The detector's own dashboard card. */
     @Composable
     public fun Card()
+
+    /**
+     * App-level dialogs owned by the detector, such as an alert after a scan finds a targeted
+     * condition. They are shown independently of [Card] so they still appear when another page
+     * is open; a detector without such dialogs keeps the empty default.
+     */
+    @Composable
+    public fun Dialogs() {}
 }
 
 /** The device specification shown under the detector cards and appended to exports. */

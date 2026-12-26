@@ -1,0 +1,92 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.features.memory.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CrisisAlert
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.features.memory.presentation.model.MemoryCardModel
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
+
+private const val MAX_VISIBLE_HOOK_FINDINGS = 3
+
+/**
+ * Alerts the user after the Memory scan completed with hook traces in this app process.
+ *
+ * Only the Memory detector's HOOK-section findings arm this dialog; other findings may still
+ * affect the card's verdict, but they do not claim that the current process is hooked.
+ */
+@Composable
+internal fun MemoryHookDetectedDialog(
+    model: MemoryCardModel,
+    onDismiss: () -> Unit,
+) {
+    if (model.hookFindingCount <= 0) return
+    val visibleRows = model.hookRows.take(MAX_VISIBLE_HOOK_FINDINGS)
+    val remainingCount = (model.hookFindingCount - visibleRows.size).coerceAtLeast(0)
+
+    AdaptiveDetailsDialog(
+        show = true,
+        title = stringResource(R.string.memory_hook_detected_title),
+        summary = stringResource(R.string.memory_hook_detected_summary),
+        icon = Icons.Rounded.CrisisAlert,
+        closeLabel = stringResource(R.string.memory_hook_detected_close),
+        onDismiss = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.memory_hook_detected_count, model.hookFindingCount),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            visibleRows.forEach { row ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = row.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    row.detail?.takeIf { it.isNotBlank() }?.let { detail ->
+                        Text(
+                            text = detail,
+                            style = if (row.detailMonospace) {
+                                MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+                            } else {
+                                MaterialTheme.typography.bodySmall
+                            },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (remainingCount > 0) {
+                Text(
+                    text = stringResource(R.string.memory_hook_detected_more, remainingCount),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

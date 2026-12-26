@@ -28,6 +28,7 @@ data class MemoryCardModel(
     override val summary: String,
     val headerFacts: List<MemoryHeaderFactModel>,
     val hookRows: List<MemoryDetailRowModel>,
+    val hookFindingCount: Int,
     val mappingRows: List<MemoryDetailRowModel>,
     val loaderRows: List<MemoryDetailRowModel>,
     val impactItems: List<MemoryImpactItemModel>,

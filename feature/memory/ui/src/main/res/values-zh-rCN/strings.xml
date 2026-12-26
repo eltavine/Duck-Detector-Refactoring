@@ -39,4 +39,10 @@ limitations under the License.
     <string name="memory_inspector_jit_caches">JIT 缓存</string>
     <string name="memory_inspector_empty_title">未采集到可执行区段条目</string>
     <string name="memory_inspector_empty_summary">当前环境无法读取 /proc/self/maps 可执行区段。</string>
+
+    <string name="memory_hook_detected_title">内存中发现 Hook 痕迹</string>
+    <string name="memory_hook_detected_summary">Memory 扫描在当前应用进程中发现 Hook 痕迹。这是一条诊断提示，不代表设备已被入侵。</string>
+    <string name="memory_hook_detected_count">Hook 检测命中：%1$d 项</string>
+    <string name="memory_hook_detected_more">另有 %1$d 项 Hook 命中，可在 Memory 卡片中查看。</string>
+    <string name="memory_hook_detected_close">知道了</string>
 </resources>

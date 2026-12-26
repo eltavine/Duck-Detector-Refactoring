@@ -44,6 +44,7 @@ internal data class CardDetectorState<M : DetectorHeadline>(
     val cardModel: M,
     val audit: CardAuditResult? = null,
     val domainVerdict: Int = 0,
+    val dialogDismissed: Boolean = false,
 )
 
 /**
@@ -103,6 +104,11 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             },
             publish = { _state.value = it },
         )
+    }
+
+    /** Hides the detector's app-level alert for the current scan result. */
+    fun dismissDialogs() {
+        _state.value = _state.value.copy(dialogDismissed = true)
     }
 
     fun sharedAudit(): SharedAuditReport? = state.value.audit?.sharedReport

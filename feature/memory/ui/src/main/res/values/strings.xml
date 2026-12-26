@@ -40,4 +40,10 @@ limitations under the License.
     <string name="memory_inspector_jit_caches">JIT caches</string>
     <string name="memory_inspector_empty_title">No executable region entries captured</string>
     <string name="memory_inspector_empty_summary">Executable /proc/self/maps segments were unavailable in this environment.</string>
+
+    <string name="memory_hook_detected_title">Hook traces found in memory</string>
+    <string name="memory_hook_detected_summary">The Memory scan found hook traces in this app\'s process. This is a diagnostic warning, not proof that the device is compromised.</string>
+    <string name="memory_hook_detected_count">Hook findings: %1$d</string>
+    <string name="memory_hook_detected_more">And %1$d more hook findings are listed in the Memory card.</string>
+    <string name="memory_hook_detected_close">Got it</string>
 </resources>

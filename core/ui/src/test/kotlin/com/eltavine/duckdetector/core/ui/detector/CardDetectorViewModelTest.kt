@@ -38,9 +38,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -172,6 +174,30 @@ class CardDetectorViewModelTest {
         assertEquals(CardDetectorState(ready = false, cardModel = Card(0)), viewModel.state.value)
         scanner.finish(2)
         assertEquals(cleanAudit, viewModel.state.value.audit)
+    }
+
+    @Test
+    fun `dismissing dialogs hides them for the current result until the next scan`() = runTest(dispatcher) {
+        val scanner = GatedScanner()
+        val viewModel = CardDetectorViewModel(
+            ProbeDetector(DetectorId("probe")), scanner, ScanEpoch.begin(10_000_001L),
+            auditCard = { _, _ -> cleanAudit },
+            clockNanos = { 20_000_001L },
+        )
+        assertFalse(viewModel.state.value.ready)
+        scanner.finish(1)
+        assertTrue(viewModel.state.value.ready)
+        assertFalse(viewModel.state.value.dialogDismissed)
+
+        viewModel.dismissDialogs()
+        assertTrue(viewModel.state.value.dialogDismissed)
+
+        viewModel.rescan()
+        assertFalse(viewModel.state.value.ready)
+        assertFalse(viewModel.state.value.dialogDismissed)
+        scanner.finish(2)
+        assertTrue(viewModel.state.value.ready)
+        assertFalse(viewModel.state.value.dialogDismissed)
     }
 
     private data class Card(

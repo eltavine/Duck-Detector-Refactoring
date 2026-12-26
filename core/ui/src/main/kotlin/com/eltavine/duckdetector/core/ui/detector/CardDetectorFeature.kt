@@ -37,10 +37,13 @@ import kotlinx.coroutines.flow.StateFlow
  * This is the whole UI integration of a detector whose card only renders its model, which is
  * every detector except those whose card keeps state of its own. The session scans through the
  * detector's scanner, and it summarizes and exports from the card model that is currently shown.
+ * Optional [dialogs] render detector-owned app-level alerts once a scan is ready; they receive
+ * the current card model and a dismiss callback that keeps an alert hidden until the next scan.
  */
 public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
     private val detector: Detector<R, M>,
     override val consentCards: List<ConsentCard> = emptyList(),
+    private val dialogs: @Composable (M, onDismiss: () -> Unit) -> Unit = { _, _ -> },
     private val card: @Composable (M) -> Unit,
 ) : DetectorFeature {
     override val id: DetectorId = detector.id
@@ -57,7 +60,7 @@ public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
                 }
             },
         )
-        return remember(viewModel) { CardDetectorSession(id, viewModel, card) }
+        return remember(viewModel) { CardDetectorSession(id, viewModel, card, dialogs) }
     }
 }
 
@@ -65,6 +68,7 @@ private class CardDetectorSession<R : Any, M : DetectorHeadline>(
     override val id: DetectorId,
     private val viewModel: CardDetectorViewModel<R, M>,
     private val card: @Composable (M) -> Unit,
+    private val dialogs: @Composable (M, onDismiss: () -> Unit) -> Unit,
 ) : DetectorSession {
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
 
@@ -80,5 +84,13 @@ private class CardDetectorSession<R : Any, M : DetectorHeadline>(
     override fun Card() {
         val state by viewModel.state.collectAsStateWithLifecycle()
         card(state.cardModel)
+    }
+
+    @Composable
+    override fun Dialogs() {
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        if (state.ready && !state.dialogDismissed) {
+            dialogs(state.cardModel) { viewModel.dismissDialogs() }
+        }
     }
 }
