@@ -90,6 +90,8 @@ data class TeeSoterState(
     val available: Boolean = false,
     val damaged: Boolean = false,
     val abnormalEnvironment: Boolean = false,
+    val environmentCheckUnavailable: Boolean = false,
+    val environmentCheckFailure: String? = null,
     val anomalies: List<TeeSoterAnomaly> = emptyList(),
     val summary: String = "Soter check skipped",
     val coverageLimited: Boolean = false,

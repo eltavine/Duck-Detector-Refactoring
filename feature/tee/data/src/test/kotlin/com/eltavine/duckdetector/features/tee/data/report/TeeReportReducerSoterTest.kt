@@ -94,6 +94,26 @@ class TeeReportReducerSoterTest {
         assertEquals(TeeSignalLevel.PASS, soterRowLevel(report))
     }
 
+    @Test
+    fun `unavailable soter environment check stays info with limited coverage`() {
+        val baseline = reducer.reduce(baseArtifacts())
+        val report = reducer.reduce(
+            baseArtifacts(
+                soter = TeeSoterState(
+                    serviceReachable = false,
+                    environmentCheckUnavailable = true,
+                    environmentCheckFailure = "SecurityException",
+                    coverageLimited = true,
+                    summary = "Soter check skipped because the Treble service was not reachable; environment check unavailable (SecurityException).",
+                ),
+            ),
+        )
+
+        assertTrue(report.keystoreCoverageLimited)
+        assertEquals(baseline.tamperScore, report.tamperScore)
+        assertEquals(TeeSignalLevel.INFO, soterRowLevel(report))
+    }
+
     private fun availableSoter(vararg anomalies: TeeSoterAnomaly) = TeeSoterState(
         serviceReachable = true,
         keyPrepared = true,

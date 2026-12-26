@@ -57,6 +57,7 @@ class SoterCapabilityProbe internal constructor(
             signSessionAvailable = result.signSessionOk,
             errorMessage = result.uiSummary,
             abnormalEnvironment = result.abnormalEnvironment,
+            environmentCheckFailure = result.environmentCheckFailure,
             anomalies = abuseAnalyzer.analyze(result.keys, result.service),
             preparationUnavailable = result.preparationUnavailable,
             cleanupUnavailable = result.cleanupUnavailable,
@@ -66,7 +67,9 @@ class SoterCapabilityProbe internal constructor(
     private fun runProbe(): ProbeResult {
         // Keep UUID uniqueness without a long alias that may exceed vendor TA limits.
         val testAlias = UUID.randomUUID().toString().replace("-", "")
-        val environment = runCatching { environmentInspector.inspect() }.getOrDefault(SoterEnvironmentSnapshot())
+        val environmentResult = runCatching { environmentInspector.inspect() }
+        val environment = environmentResult.getOrNull()
+        val environmentCheckFailure = environmentResult.exceptionOrNull()?.let { PlatformFailureName.of(it) }
         val requestedUid = currentUid()
 
         var nativeSupport = false
@@ -167,7 +170,8 @@ class SoterCapabilityProbe internal constructor(
             cleanupUnavailable = cleanupUnavailable,
             keyPrepareOk = keyPrepareOk,
             signSessionOk = signSessionOk,
-            abnormalEnvironment = environment.abnormalEnvironment,
+            abnormalEnvironment = environment?.abnormalEnvironment == true,
+            environmentCheckFailure = environmentCheckFailure,
             keys = keyEvidence,
             // An on-demand HAL reads stopped until the first call starts it, so only a HAL that is
             // stopped both before the calls and after the signing session opened cannot have answered.
@@ -295,6 +299,7 @@ class SoterCapabilityProbe internal constructor(
         val keyPrepareOk: Boolean,
         val signSessionOk: Boolean,
         val abnormalEnvironment: Boolean,
+        val environmentCheckFailure: String?,
         val keys: List<SoterKeyEvidence>,
         val service: SoterServiceEvidence,
         val uiSummary: String,
