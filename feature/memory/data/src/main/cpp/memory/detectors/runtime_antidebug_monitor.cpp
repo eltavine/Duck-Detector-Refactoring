@@ -24,16 +24,13 @@
 #include "memory/detectors/hwdebug_observation.h"
 #include "common/fail_stop.h"
 
-#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <dirent.h>
-#include <fcntl.h>
 #include <mutex>
 #include <poll.h>
 #include <set>
-#include <map>
 #include <sys/stat.h>
 #include <string>
 #include <sys/inotify.h>
@@ -41,13 +38,14 @@
 #include <thread>
 #include <vector>
 #include <unistd.h>
+#include <utility>
 
 namespace duckdetector::memory {
 namespace {
 
 constexpr std::size_t kMaxWatches = 1024; // includes /proc/self/mem, as in NativeTest
 constexpr std::size_t kEventBuffer = 1024 * (sizeof(inotify_event) + 16);
-// Preserve the event after a scan; do not reset when a new check starts.
+// Events persist across scans.
 class RuntimeMonitor {
 public:
     RuntimeMonitor() = default;
@@ -79,9 +77,7 @@ public:
                     self_armed.store(true, std::memory_order_relaxed);
                 }
             }
-            // NativeTest AntiDebug performs the initial checks synchronously.
-            // Finish the first monitor sample before publishing its coverage,
-            // including when inotify is unavailable.
+            // Publish coverage only after the first sample, even without inotify.
             refresh_thread_watches();
             sample_tracer();
             sample_executable_text();
@@ -149,8 +145,7 @@ private:
             }
             const std::string path = "/proc/" + std::to_string(pid) + "/task/" + name + "/mem";
             current.insert(path);
-            // procfs creates a distinct inode for a reused TID. Check identity,
-            // not only the path, and also consume IN_IGNORED in the event loop.
+            // Reused TIDs have distinct procfs inodes. IN_IGNORED is handled in the loop.
             struct stat before{};
             if (stat(path.c_str(), &before) != 0) {
                 if (errno != ENOENT) ++failures;
@@ -174,12 +169,11 @@ private:
                 known.emplace(path, RuntimeWatch{wd, after.st_dev, after.st_ino});
                 watches.fetch_add(1, std::memory_order_relaxed);
             } else if (errno != ENOENT) {
-                // Threads can disappear between enumeration and watch creation.
                 ++failures;
             }
         }
         closedir(directory);
-        // Only a complete listing can prove a previously watched thread is gone.
+        // Only a complete listing proves a watched thread is gone.
         if (enumerated) {
             for (auto it = known.begin(); it != known.end();) {
                 if (!current.contains(it->first)) it = remove_thread_watch(it);
@@ -195,7 +189,6 @@ private:
         if (sample.pid > 0) tracer_pid.store(sample.pid, std::memory_order_relaxed);
         tracer_status.store(sample.complete ? 1 : -1, std::memory_order_relaxed);
     }
-
     void sample_executable_text() {
         SelfTextVerification status{};
         (void)inspect_self_text(read_self_maps(), &status);
@@ -204,7 +197,6 @@ private:
         if (text_status.load(std::memory_order_relaxed) != 2)
             text_status.store(value, std::memory_order_relaxed);
     }
-
     void sample_libart_text() {
         const auto result = verify_libart_text(read_self_maps());
         const int value = result == SelfTextVerification::kModified ? 2 :
@@ -213,7 +205,6 @@ private:
             libart_text_status.store(value, std::memory_order_relaxed);
         if (result == SelfTextVerification::kModified && common::fail_stop_enabled()) common::fail_stop();
     }
-
     void sample_build_checksum() {
         const auto result = verify_build_text_checksum();
         const int value = result == SelfTextVerification::kModified ? 2 :
@@ -221,7 +212,6 @@ private:
         if (checksum_state.load(std::memory_order_relaxed) != 2)
             checksum_state.store(value, std::memory_order_relaxed);
     }
-
     void sample_hardware() {
         HardwareDebugVerification status{};
         (void)inspect_child_hwdebug(&status);
@@ -232,7 +222,6 @@ private:
             hw_status.store(value, std::memory_order_relaxed);
     }
 
-    // NativeTest's worker calls Crash() when any continuous integrity check fails.
     void enforce_fail_stop() const {
         if (!common::fail_stop_enabled()) return;
         if (checksum_state.load(std::memory_order_relaxed) == 2 || text_status.load(std::memory_order_relaxed) == 2 ||
@@ -266,8 +255,7 @@ private:
                         if (event->mask & IN_ACCESS) accesses.fetch_add(1, std::memory_order_relaxed);
                         if (event->mask & IN_Q_OVERFLOW) {
                             overflows.fetch_add(1, std::memory_order_relaxed);
-                            // An ignored notification may have been lost. Clear
-                            // registrations and rebuild, preserving positive evidence.
+                            // Lost IN_IGNORED events require a rebuild. Keep prior evidence.
                             while (!known.empty()) remove_thread_watch(known.begin());
                             if (self_watch >= 0) inotify_rm_watch(fd, self_watch);
                             self_watch = -1;
@@ -291,9 +279,7 @@ private:
                 sample_build_checksum();
                 next = std::chrono::steady_clock::now() + std::chrono::seconds(1);
             }
-            // Backing-file comparison is IO-heavy; retain the extra 5s check.
-            // Active PTRACE_SETREGSET runs only in a watchdog-bounded child
-            // every 1s, as in NativeTest. Never write debug registers in the parent app.
+            // Check backing files every 5s to limit I/O. Register writes stay in the bounded child.
             if (std::chrono::steady_clock::now() >= next_text) {
                 sample_executable_text();
                 sample_libart_text();
@@ -322,8 +308,7 @@ private:
     int self_watch = -1;
     std::atomic<bool> self_armed{false};
     int fd = -1;
-    // Published by call_once before any caller reads the initial state.
-    int initial_dumpable = -1;
+    int initial_dumpable = -1;  // Published by call_once.
 };
 
 RuntimeMonitor& monitor() {
