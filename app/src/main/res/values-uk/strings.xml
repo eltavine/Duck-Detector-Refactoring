@@ -123,4 +123,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">Перебіг сканування</string>
     <string name="notification_scan_progress_channel_description">Загальний перебіг сканування Duck Detector й остаточний висновок панелі.</string>
     <string name="notification_scanning_title">Сканування %1$d/%2$d</string>
+    <string name="integrity_seal_label">Печатка цілісності</string>
+    <string name="integrity_seal_unavailable">Недоступно</string>
 </resources>

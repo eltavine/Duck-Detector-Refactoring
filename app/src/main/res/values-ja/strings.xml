@@ -122,4 +122,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">スキャンの進行状況</string>
     <string name="notification_scan_progress_channel_description">Duck Detector のスキャン全体の進捗とダッシュボードの最終判定。</string>
     <string name="notification_scanning_title">スキャン中 %1$d/%2$d</string>
+    <string name="integrity_seal_label">整合性シール</string>
+    <string name="integrity_seal_unavailable">利用不可</string>
 </resources>

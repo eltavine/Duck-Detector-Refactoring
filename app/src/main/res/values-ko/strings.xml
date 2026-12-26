@@ -122,4 +122,6 @@ limitations under the License.
     <string name="notification_scan_progress_channel_name">검사 진행 상황</string>
     <string name="notification_scan_progress_channel_description">Duck Detector 전체 검사 진행 상황 및 대시보드 최종 판정입니다.</string>
     <string name="notification_scanning_title">검사 중 %1$d/%2$d</string>
+    <string name="integrity_seal_label">무결성 인장</string>
+    <string name="integrity_seal_unavailable">사용 불가</string>
 </resources>
