@@ -18,8 +18,8 @@
 package com.eltavine.duckdetector.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioHighlightRow
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -65,16 +65,19 @@ public fun HighlightRow(
     }
 
     if (LocalUiMode.current == UiMode.Fluent) {
-        val shape = RoundedCornerShape(4.dp)
-        val bgColor = if (item.status.severity == DetectionSeverity.INFO && item.status.infoKind != InfoKind.ERROR) {
-            DuckTheme.palette.groupedInset
+        val shape = MaterialTheme.shapes.small
+        val isNeutralInfo = item.status.severity == DetectionSeverity.INFO && item.status.infoKind != InfoKind.ERROR
+        val bgColor = if (isNeutralInfo) DuckTheme.palette.groupedSurface else appearance.tintWash
+        val borderModifier = if (isNeutralInfo) {
+            Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape)
         } else {
-            appearance.tintWash
+            Modifier
         }
         Row(
             modifier = modifier
                 .fillMaxWidth()
                 .background(color = bgColor, shape = shape)
+                .then(borderModifier)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

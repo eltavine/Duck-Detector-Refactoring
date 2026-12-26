@@ -17,6 +17,9 @@
 
 package com.eltavine.duckdetector.core.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
@@ -27,6 +30,8 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveDetailValueRow
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 public fun DetectorDetailRowBlock(
@@ -41,6 +46,31 @@ public fun DetectorDetailRowBlock(
     verticalPadding: Dp = 8.dp,
 ) {
     val appearance = rememberStatusAppearance(status)
+    val useFluentEvidenceBlock = LocalUiMode.current == UiMode.Fluent &&
+        detail != null &&
+        isRawEvidenceText(detail)
+    if (useFluentEvidenceBlock) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            AdaptiveDetailValueRow(
+                label = localizeDetectorCopy(label),
+                value = localizeDetectorCopy(value),
+                icon = statusIcon ?: appearance.icon,
+                iconTint = appearance.iconTint,
+                valueModifier = valueModifier,
+                detail = null,
+                detailMonospace = detailMonospace,
+                materialVerticalPadding = verticalPadding,
+                materialLabelStyle = MaterialTheme.typography.labelMedium,
+                materialValueStyle = MaterialTheme.typography.bodyMedium,
+                materialDetailStyle = MaterialTheme.typography.bodySmall,
+            )
+            EvidenceBlock(
+                rawText = detail,
+                modifier = Modifier.padding(start = 30.dp, bottom = 10.dp),
+            )
+        }
+        return
+    }
     AdaptiveDetailValueRow(
         label = localizeDetectorCopy(label),
         value = localizeDetectorCopy(value),

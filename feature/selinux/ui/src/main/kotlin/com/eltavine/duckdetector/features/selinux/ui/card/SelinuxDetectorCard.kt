@@ -47,6 +47,7 @@ import com.eltavine.duckdetector.core.ui.components.DetectorFact
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
+import com.eltavine.duckdetector.core.ui.components.DetectorImpactRow
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
@@ -301,23 +302,8 @@ private fun SelinuxImpactSection(
 private fun SelinuxImpactRow(
     item: SelinuxImpactItemModel,
 ) {
-    val appearance = rememberStatusAppearance(item.status)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        DuckIcon(
-            imageVector = appearance.icon,
-            contentDescription = null,
-            tint = appearance.iconTint,
-            modifier = Modifier.size(16.dp),
-        )
-        WrapSafeText(
-            text = item.text,
-            modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    DetectorImpactRow(
+        status = item.status,
+        text = item.text,
+    )
 }

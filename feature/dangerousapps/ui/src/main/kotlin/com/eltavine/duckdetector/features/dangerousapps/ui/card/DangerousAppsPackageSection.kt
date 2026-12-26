@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.dangerousapps.ui.card
 
 import com.eltavine.duckdetector.features.dangerousapps.ui.R
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -47,6 +48,8 @@ import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsPackageItemModel
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun DangerousAppsPackageSection(
@@ -76,11 +79,20 @@ internal fun DangerousAppsPackageSection(
         }
 
         else -> {
-            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                model.packageItems.forEachIndexed { index, item ->
-                    DangerousAppsPackageRow(item = item)
-                    if (index < model.packageItems.lastIndex) {
-                        DetectorHairline()
+            val isFluent = LocalUiMode.current == UiMode.Fluent
+            if (isFluent) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    model.packageItems.forEach { item ->
+                        DangerousAppsPackageRow(item = item, isFluent = true)
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    model.packageItems.forEachIndexed { index, item ->
+                        DangerousAppsPackageRow(item = item, isFluent = false)
+                        if (index < model.packageItems.lastIndex) {
+                            DetectorHairline()
+                        }
                     }
                 }
             }
@@ -92,11 +104,22 @@ internal fun DangerousAppsPackageSection(
 @Composable
 private fun DangerousAppsPackageRow(
     item: DangerousAppsPackageItemModel,
+    isFluent: Boolean,
 ) {
-    Column(
-        modifier = Modifier
+    val subCardShape = AdaptiveShapeTokens.CornerMedium
+    val rowModifier = if (isFluent) {
+        Modifier
             .fillMaxWidth()
-            .padding(vertical = 14.dp),
+            .background(color = MaterialTheme.colorScheme.surfaceContainer, shape = subCardShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, subCardShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 14.dp)
+    }
+    Column(
+        modifier = rowModifier,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         WrapSafeText(
@@ -109,13 +132,27 @@ private fun DangerousAppsPackageRow(
             style = DuckTypography.Footnote.copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(
-            modifier = Modifier.padding(top = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            item.methods.forEach { method ->
-                DangerousAppsMethodChip(label = method)
+        if (isFluent) {
+            if (item.methods.isNotEmpty()) {
+                DetectorHairline(modifier = Modifier.padding(top = 2.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    item.methods.forEachIndexed { index, method ->
+                        DangerousAppsMethodChip(label = method)
+                        if (index < item.methods.lastIndex) {
+                            DetectorHairline()
+                        }
+                    }
+                }
+            }
+        } else {
+            FlowRow(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item.methods.forEach { method ->
+                    DangerousAppsMethodChip(label = method)
+                }
             }
         }
     }
@@ -127,6 +164,29 @@ internal fun DangerousAppsMethodChip(
     warningTone: Boolean = false,
 ) {
     val critical = DuckTheme.palette.critical
+    if (LocalUiMode.current == UiMode.Fluent) {
+        val fluentIconTint = if (warningTone) critical else MaterialTheme.colorScheme.primary
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DuckIcon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = fluentIconTint,
+                modifier = Modifier.padding(top = 2.dp).size(14.dp),
+            )
+            WrapSafeText(
+                text = label,
+                style = DuckTypography.Caption.copy(fontFamily = FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        return
+    }
     val containerColor = adaptiveValue(
         material = if (warningTone) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         miuix = if (warningTone) critical.copy(alpha = 0.12f) else DuckTheme.palette.groupedInset,

@@ -158,7 +158,11 @@ fun DashboardScreen(
                     start = scaffoldPadding.calculateStartPadding(layoutDirection) + hostedHorizontalInset,
                     top = scaffoldPadding.calculateTopPadding() + if (nativeGlassTitle) 0.dp else spacing.pageTop,
                     end = scaffoldPadding.calculateEndPadding(layoutDirection) + hostedHorizontalInset,
-                    bottom = scaffoldPadding.calculateBottomPadding() + if (nativeGlassTitle) 0.dp else spacing.dashboardBottom,
+                    bottom = scaffoldPadding.calculateBottomPadding() + when {
+                        nativeGlassTitle -> 0.dp
+                        isFluent -> spacing.dashboardBottom + 16.dp
+                        else -> spacing.dashboardBottom
+                    },
                 )
             } else {
                 WindowInsets.safeDrawing
@@ -199,7 +203,7 @@ fun DashboardScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 2.dp, end = 2.dp, top = 8.dp, bottom = 2.dp),
+                            .padding(start = 2.dp, end = 2.dp, top = 12.dp, bottom = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

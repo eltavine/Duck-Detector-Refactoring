@@ -178,11 +178,21 @@ private fun TeeCollapsedOverview(
     val trust = model.headerFacts.firstOrNull { it.fact == TeeHeaderFact.TRUST } ?: return
 
     val isFluent = LocalUiMode.current == UiMode.Fluent
+    if (isFluent) {
+        FluentTeeSummaryGrid(
+            verdict = verdict,
+            tier = tier,
+            score = score,
+            trust = trust,
+            rkpBadge = model.rkpBadgeLabel?.let { label ->
+                { TeeRkpBadge(label = label, compact = true) }
+            },
+        )
+        return
+    }
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (isFluent) Modifier.padding(vertical = 10.dp) else Modifier),
-        verticalArrangement = Arrangement.spacedBy(if (isFluent) 8.dp else 10.dp),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         model.rkpBadgeLabel?.let { label ->
             Row(
@@ -193,25 +203,21 @@ private fun TeeCollapsedOverview(
             }
         }
 
-        if (isFluent) {
-            FluentTeeSummaryGrid(verdict = verdict, tier = tier, score = score, trust = trust)
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                TeeFactPairCard(
-                    primary = verdict,
-                    secondary = score,
-                    modifier = Modifier.weight(1f),
-                )
-                TeeFactPairCard(
-                    primary = tier,
-                    secondary = trust,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            TeeFactPairCard(
+                primary = verdict,
+                secondary = score,
+                modifier = Modifier.weight(1f),
+            )
+            TeeFactPairCard(
+                primary = tier,
+                secondary = trust,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -220,25 +226,31 @@ private fun TeeCollapsedOverview(
 private fun TeeRkpBadge(
     label: String,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val appearance = rememberStatusAppearance(DetectorStatus.allClear())
     Row(
         modifier = modifier
             .background(color = appearance.tintWash, shape = ShapeTokens.CornerFull)
-            .padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+            .padding(
+                start = if (compact) 6.dp else 8.dp,
+                end = if (compact) 7.dp else 10.dp,
+                top = if (compact) 2.dp else 4.dp,
+                bottom = if (compact) 2.dp else 4.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
     ) {
         DuckIcon(
             imageVector = Icons.Rounded.Verified,
             contentDescription = null,
             tint = appearance.iconTint,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(if (compact) 12.dp else 14.dp),
         )
         WrapSafeText(
             text = label,
             style = DuckTypography.Caption,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (compact) appearance.iconTint else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
