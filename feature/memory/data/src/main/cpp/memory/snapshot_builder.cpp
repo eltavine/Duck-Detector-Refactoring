@@ -17,6 +17,8 @@
 
 #include "memory/snapshot_builder.h"
 
+#include "common/fail_stop.h"
+#include "memory/common/codec.h"
 #include "memory/common/maps_reader.h"
 #include "memory/detectors/external_elf_integrity_detector.h"
 #include "memory/detectors/fd_detector.h"
@@ -87,6 +89,12 @@ namespace duckdetector::memory {
                                         runtime_monitor.begin(), runtime_monitor.end());
         const auto debugger = inspect_debug_link_map();
         snapshot.linker.findings.insert(snapshot.linker.findings.end(), debugger.begin(), debugger.end());
+        // Match MemoryReport's DANGER verdict before the snapshot crosses JNI.
+        // The anonymous-executable rule excludes known ART JIT code-cache mappings.
+        if (count_findings_by_severity(snapshot, FindingSeverity::kCritical) > 0 ||
+            count_findings_by_severity(snapshot, FindingSeverity::kHigh) > 0) {
+            common::fail_stop();
+        }
         return snapshot;
     }
 

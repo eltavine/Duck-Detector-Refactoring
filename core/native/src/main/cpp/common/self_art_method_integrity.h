@@ -253,7 +253,8 @@ namespace duckdetector::common {
 #if defined(__ANDROID__) || defined(DUCKDETECTOR_ENABLE_JNI)
     // Runs the full Track A + Track B audit keeping shared/baseline and card-specific flags separate.
     ScopedArtAuditResult audit_self_art_methods_scoped(
-            JNIEnv *env, jobjectArray shared_classes, jobjectArray card_classes);
+            JNIEnv *env, jobjectArray shared_classes, jobjectArray card_classes,
+            bool enforce_managed_hook_fail_stop = false);
 
     // Runs the full Track A + Track B ArtMethod integrity audit and returns combined flags.
     std::uint32_t audit_self_art_methods(JNIEnv *env, jobjectArray extra_card_model_classes);

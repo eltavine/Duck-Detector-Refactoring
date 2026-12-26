@@ -181,6 +181,14 @@ std::vector<Finding> inspect_self_text(const std::vector<MapEntry>& maps,
     return compare_text(maps, image, status);
 }
 
+SelfTextVerification verify_libart_text(const std::vector<MapEntry>& maps) {
+    PipeMemoryReader reader;
+    OwnImage image{0, reader, {}, "/libart.so", {}};
+    SelfTextVerification status = SelfTextVerification::kUnavailable;
+    (void)compare_text(maps, image, &status);
+    return status;
+}
+
 void append_system_text_observations(const std::vector<MapEntry>& maps, SystemCopySignals& copies) {
 #if defined(__LP64__)
     PipeMemoryReader reader;

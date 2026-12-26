@@ -20,6 +20,7 @@
 #if defined(__ANDROID__) || defined(DUCKDETECTOR_ENABLE_JNI)
 
 #include "common/pipe_memory_reader.h"
+#include "common/fail_stop.h"
 #include "common/self_art_method_integrity_maps.h"
 
 #include <algorithm>
@@ -85,6 +86,7 @@ namespace duckdetector::common {
             int api_level;
             jmethodID get_declared_constructors;
             jmethodID get_declared_methods;
+            bool enforce_managed_hook_fail_stop;
             std::unordered_set<std::uintptr_t> known_native_addrs{};
             std::vector<ArtCodeMapping> fresh_mappings{};
             AddressClassifier fresh_classify{};
@@ -179,7 +181,14 @@ namespace duckdetector::common {
                     Snapshot s{};
                     if (!reader.read(addr, layout.stride, s)) { dst |= kIntegrityFlagPartial; continue; }
                     if ((read_u32(s, layout.access_flags_offset) & kAccAbstract) != 0U) continue;
-                    merge(verify_managed_method(layout, s.data(), classify, api_level, resampler_for(addr)), card_scope);
+                    const auto result = verify_managed_method(layout, s.data(), classify, api_level, resampler_for(addr));
+                    // Only app-owned classes passed to the scoped audit reach this path.
+                    // Their managed methods cannot legitimately become JNI methods.
+                    if (enforce_managed_hook_fail_stop &&
+                        (result.observations & (kIntegrityFlagUnexpectedNative | kIntegrityFlagGenericJniTrampoline)) != 0U) {
+                        fail_stop();
+                    }
+                    merge(result, card_scope);
                 }
                 env->DeleteLocalRef(array);
                 return count;
@@ -247,7 +256,8 @@ namespace duckdetector::common {
             JNIEnv *env, jclass, jobjectArray shared_classes, jobjectArray card_classes);
 
     ScopedArtAuditResult audit_self_art_methods_scoped(
-            JNIEnv *env, jobjectArray shared_classes, jobjectArray card_classes) {
+            JNIEnv *env, jobjectArray shared_classes, jobjectArray card_classes,
+            bool enforce_managed_hook_fail_stop) {
         const auto both = [](std::uint32_t f) { return ScopedArtAuditResult{f, f}; };
         if (!env) return both(kIntegrityFlagUnavailable);
         const auto executable = env->FindClass("java/lang/reflect/Executable");
@@ -302,7 +312,7 @@ namespace duckdetector::common {
 #else
         const int api_level = 0;
 #endif
-        Audit audit{reader, layout, classify, api_level, ctors_id, methods_id};
+        Audit audit{reader, layout, classify, api_level, ctors_id, methods_id, enforce_managed_hook_fail_stop};
         std::uint32_t refreshed_cal = layout.calibration_observations;
         if ((refreshed_cal & kIntegrityFlagWritableExecMapping) != 0U) {
             refreshed_cal = kIntegrityFlagNone;
@@ -370,7 +380,7 @@ namespace duckdetector::common {
     Java_com_eltavine_duckdetector_core_native_NativeArtMethodIntegrityBridge_nativeAuditSelfArtMethodsScoped(
             JNIEnv *env, jclass, jobjectArray shared_classes, jobjectArray card_classes) {
         try {
-            const auto r = audit_self_art_methods_scoped(env, shared_classes, card_classes);
+            const auto r = audit_self_art_methods_scoped(env, shared_classes, card_classes, true);
             return static_cast<jlong>((static_cast<std::uint64_t>(r.target_flags) << 32U) | r.shared_flags);
         } catch (...) {
             constexpr auto u = static_cast<std::uint64_t>(kIntegrityFlagUnavailable);

@@ -21,5 +21,6 @@ namespace duckdetector::memory {
 enum class SelfTextVerification { kUnavailable, kMatched, kModified };
 std::vector<Finding> inspect_self_text(
     const std::vector<MapEntry>& maps, SelfTextVerification* status = nullptr);
+SelfTextVerification verify_libart_text(const std::vector<MapEntry>& maps);
 void append_system_text_observations(const std::vector<MapEntry>& maps, SystemCopySignals& copies);
 }

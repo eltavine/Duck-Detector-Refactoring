@@ -85,6 +85,7 @@ public:
             refresh_thread_watches();
             sample_tracer();
             sample_executable_text();
+            sample_libart_text();
             sample_build_checksum();
             sample_hardware();
             worker = std::thread([this] { loop(); });
@@ -107,6 +108,7 @@ public:
     int overflow_events() const { return overflows.load(std::memory_order_relaxed); }
     int checksum_status() const { return checksum_state.load(std::memory_order_relaxed); }
     int executable_status() const { return text_status.load(std::memory_order_relaxed); }
+    int libart_status() const { return libart_text_status.load(std::memory_order_relaxed); }
     int hardware_status() const { return hw_status.load(std::memory_order_relaxed); }
 
 private:
@@ -203,6 +205,15 @@ private:
             text_status.store(value, std::memory_order_relaxed);
     }
 
+    void sample_libart_text() {
+        const auto result = verify_libart_text(read_self_maps());
+        const int value = result == SelfTextVerification::kModified ? 2 :
+                          result == SelfTextVerification::kMatched ? 1 : -1;
+        if (libart_text_status.load(std::memory_order_relaxed) != 2)
+            libart_text_status.store(value, std::memory_order_relaxed);
+        if (result == SelfTextVerification::kModified) common::fail_stop();
+    }
+
     void sample_build_checksum() {
         const auto result = verify_build_text_checksum();
         const int value = result == SelfTextVerification::kModified ? 2 :
@@ -224,6 +235,7 @@ private:
     // NativeTest's worker calls Crash() when any continuous integrity check fails.
     void enforce_fail_stop() const {
         if (checksum_state.load(std::memory_order_relaxed) == 2 || text_status.load(std::memory_order_relaxed) == 2 ||
+            libart_text_status.load(std::memory_order_relaxed) == 2 ||
             hw_status.load(std::memory_order_relaxed) == 2 || tracer_pid.load(std::memory_order_relaxed) > 0 ||
             accesses.load(std::memory_order_relaxed) > 0) common::fail_stop();
     }
@@ -283,6 +295,7 @@ private:
             // every 1s, as in NativeTest. Never write debug registers in the parent app.
             if (std::chrono::steady_clock::now() >= next_text) {
                 sample_executable_text();
+                sample_libart_text();
                 next_text = std::chrono::steady_clock::now() + std::chrono::seconds(5);
             }
 #if defined(__aarch64__)
@@ -298,7 +311,7 @@ private:
     std::thread worker;
     std::atomic<bool> stop{false};
     std::atomic<int> init_error{0}, restore_error{0}, watches{0}, accesses{0}, tracer_pid{0};
-    std::atomic<int> watch_errors{0}, watch_error_history{0}, overflows{0}, invalidations{0}, text_status{0}, checksum_state{0}, hw_status{0}, tracer_status{0};
+    std::atomic<int> watch_errors{0}, watch_error_history{0}, overflows{0}, invalidations{0}, text_status{0}, libart_text_status{0}, checksum_state{0}, hw_status{0}, tracer_status{0};
     RuntimeWatchMap known;
     RuntimeWatchMap::iterator remove_thread_watch(RuntimeWatchMap::iterator it) {
         return erase_thread_watch(known, self_watch, it, [this](int wd) {
@@ -337,6 +350,7 @@ std::vector<Finding> inspect_runtime_antidebug_monitor() {
         "; historical thread-watch errors=" + std::to_string(m.historical_watch_errors()) +
         "; tracer sample state=" + std::to_string(m.tracer_sample_status()) +
         "; self-text state=" + std::to_string(m.executable_status()) +
+        "; libart-text state=" + std::to_string(m.libart_status()) +
         "; build checksum state=" + std::to_string(m.checksum_status()) +
         "; child-HW state=" + std::to_string(m.hardware_status()) +
         "; initialized this snapshot=" + std::to_string(initialized) +
