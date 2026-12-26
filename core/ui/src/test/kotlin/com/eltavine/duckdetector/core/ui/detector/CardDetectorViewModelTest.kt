@@ -19,6 +19,8 @@ package com.eltavine.duckdetector.core.ui.detector
 
 import android.content.Context
 import com.eltavine.duckdetector.core.detector.Detector
+import com.eltavine.duckdetector.core.detector.DetectorAlert
+import com.eltavine.duckdetector.core.detector.DetectorAlertItem
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -200,6 +202,34 @@ class CardDetectorViewModelTest {
         assertFalse(viewModel.state.value.dialogDismissed)
     }
 
+    @Test
+    fun `alert is taken from the raw report even when the card model reports no findings`() = runTest(dispatcher) {
+        val scanner = GatedScanner()
+        val viewModel = CardDetectorViewModel(
+            AlertProbeDetector(DetectorId("alert_probe")), scanner, ScanEpoch.begin(10_000_001L),
+            auditCard = { _, _ -> cleanAudit },
+            clockNanos = { 20_000_001L },
+        )
+        assertNull(viewModel.state.value.alert)
+
+        scanner.finish(2)
+        val ready = viewModel.state.value
+        assertTrue(ready.ready)
+        // The described card looks clean here, as it would after a presentation-only rewrite.
+        assertEquals(0, ready.cardModel.report)
+        assertEquals(
+            DetectorAlert(count = 2, items = listOf(DetectorAlertItem(label = "Hook evidence 2"))),
+            ready.alert,
+        )
+
+        viewModel.dismissDialogs()
+        assertTrue(viewModel.state.value.dialogDismissed)
+        viewModel.rescan()
+        assertNull(viewModel.state.value.alert)
+        scanner.finish(0)
+        assertNull(viewModel.state.value.alert)
+    }
+
     private data class Card(
         val report: Int,
         override val status: DetectorStatus = DetectorStatus.info(InfoKind.SUPPORT),
@@ -236,6 +266,22 @@ class CardDetectorViewModelTest {
             model.title, model.verdict, model.status.severity, emptyList(),
             listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
         )
+    }
+
+    private class AlertProbeDetector(override val id: DetectorId) : Detector<Int, Card> {
+        override fun createScanner(context: Context): DetectorScanner<Int> = error("tests pass the scanner")
+        override fun loadingReport(): Int = 0
+        // Simulates a card projection that hides every finding from the presentation model.
+        override fun describe(report: Int): Card = Card(0)
+        override fun export(model: Card): DetectorReport = DetectorReport(
+            model.title, model.verdict, model.status.severity, emptyList(),
+            listOf(ReportBlock.Verbatim("Evidence", listOf(model.summary))),
+        )
+        override fun alert(report: Int): DetectorAlert? = if (report > 0) {
+            DetectorAlert(count = report, items = listOf(DetectorAlertItem(label = "Hook evidence $report")))
+        } else {
+            null
+        }
     }
 
     private class GatedScanner : DetectorScanner<Int> {

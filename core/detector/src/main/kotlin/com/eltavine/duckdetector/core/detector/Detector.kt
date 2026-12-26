@@ -52,6 +52,15 @@ public interface Detector<R : Any, M : DetectorHeadline> {
     public fun export(model: M): DetectorReport
 
     /**
+     * The app-level alert the completed scan's domain [report] requires, or `null` when none does.
+     *
+     * Unlike [describe], this is evaluated directly from the detector's own report before it is
+     * projected into a card model. A detector therefore controls its alert independently of the
+     * presentation fields currently shown on the dashboard.
+     */
+    public fun alert(report: R): DetectorAlert? = null
+
+    /**
      * Primitive verdict code computed directly from domain [report] without invoking
      * `DetectorStatus` constructors (`0` = unspecified, `1` = info/support, `2` = info/error,
      * `3` = all clear, `4` = warning, `5` = danger).

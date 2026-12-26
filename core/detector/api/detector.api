@@ -22,6 +22,7 @@ public final class com/eltavine/duckdetector/core/detector/ConsentId {
 }
 
 public abstract interface class com/eltavine/duckdetector/core/detector/Detector {
+	public fun alert (Ljava/lang/Object;)Lcom/eltavine/duckdetector/core/detector/DetectorAlert;
 	public fun appZygotePreload (Landroid/content/pm/ApplicationInfo;)V
 	public abstract fun createScanner (Landroid/content/Context;)Lcom/eltavine/duckdetector/core/detector/DetectorScanner;
 	public abstract fun describe (Ljava/lang/Object;)Lcom/eltavine/duckdetector/core/report/DetectorHeadline;
@@ -33,9 +34,39 @@ public abstract interface class com/eltavine/duckdetector/core/detector/Detector
 }
 
 public final class com/eltavine/duckdetector/core/detector/Detector$DefaultImpls {
+	public static fun alert (Lcom/eltavine/duckdetector/core/detector/Detector;Ljava/lang/Object;)Lcom/eltavine/duckdetector/core/detector/DetectorAlert;
 	public static fun appZygotePreload (Lcom/eltavine/duckdetector/core/detector/Detector;Landroid/content/pm/ApplicationInfo;)V
 	public static fun getConsents (Lcom/eltavine/duckdetector/core/detector/Detector;)Ljava/util/List;
 	public static fun packedDomainVerdict (Lcom/eltavine/duckdetector/core/detector/Detector;Ljava/lang/Object;)I
+}
+
+public final class com/eltavine/duckdetector/core/detector/DetectorAlert {
+	public fun <init> (ILjava/util/List;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (ILjava/util/List;)Lcom/eltavine/duckdetector/core/detector/DetectorAlert;
+	public static synthetic fun copy$default (Lcom/eltavine/duckdetector/core/detector/DetectorAlert;ILjava/util/List;ILjava/lang/Object;)Lcom/eltavine/duckdetector/core/detector/DetectorAlert;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getItems ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/eltavine/duckdetector/core/detector/DetectorAlertItem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lcom/eltavine/duckdetector/core/detector/DetectorAlertItem;
+	public static synthetic fun copy$default (Lcom/eltavine/duckdetector/core/detector/DetectorAlertItem;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/eltavine/duckdetector/core/detector/DetectorAlertItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getDetailMonospace ()Z
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class com/eltavine/duckdetector/core/detector/DetectorConsent {

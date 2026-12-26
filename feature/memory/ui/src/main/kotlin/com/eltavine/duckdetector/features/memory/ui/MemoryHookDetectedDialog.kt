@@ -26,25 +26,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.eltavine.duckdetector.features.memory.presentation.model.MemoryCardModel
+import com.eltavine.duckdetector.core.detector.DetectorAlert
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveDetailsDialog
 
 private const val MAX_VISIBLE_HOOK_FINDINGS = 3
 
 /**
- * Alerts the user after the Memory scan completed with hook traces in this app process.
+ * Alerts the user when the Memory detector's completed domain report contains hook traces.
  *
- * Only the Memory detector's HOOK-section findings arm this dialog; other findings may still
- * affect the card's verdict, but they do not claim that the current process is hooked.
+ * The alert is produced from the raw Memory report before card projection, so hooks that
+ * rewrite presentation fields cannot suppress this dialog. Only HOOK-section findings arm it;
+ * other findings may still affect the card's verdict but do not claim that this process is hooked.
  */
 @Composable
 internal fun MemoryHookDetectedDialog(
-    model: MemoryCardModel,
+    alert: DetectorAlert,
     onDismiss: () -> Unit,
 ) {
-    if (model.hookFindingCount <= 0) return
-    val visibleRows = model.hookRows.take(MAX_VISIBLE_HOOK_FINDINGS)
-    val remainingCount = (model.hookFindingCount - visibleRows.size).coerceAtLeast(0)
+    if (alert.count <= 0) return
+    val visibleItems = alert.items.take(MAX_VISIBLE_HOOK_FINDINGS)
+    val remainingCount = (alert.count - visibleItems.size).coerceAtLeast(0)
 
     AdaptiveDetailsDialog(
         show = true,
@@ -56,21 +57,21 @@ internal fun MemoryHookDetectedDialog(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = stringResource(R.string.memory_hook_detected_count, model.hookFindingCount),
+                text = stringResource(R.string.memory_hook_detected_count, alert.count),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            visibleRows.forEach { row ->
+            visibleItems.forEach { item ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = row.label,
+                        text = item.label,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    row.detail?.takeIf { it.isNotBlank() }?.let { detail ->
+                    item.detail?.takeIf { it.isNotBlank() }?.let { detail ->
                         Text(
                             text = detail,
-                            style = if (row.detailMonospace) {
+                            style = if (item.detailMonospace) {
                                 MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                             } else {
                                 MaterialTheme.typography.bodySmall

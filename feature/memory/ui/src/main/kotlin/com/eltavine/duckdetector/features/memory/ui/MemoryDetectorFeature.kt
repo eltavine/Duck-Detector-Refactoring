@@ -25,8 +25,8 @@ import com.eltavine.duckdetector.features.memory.ui.card.MemoryDetectorCard
 /** The Memory card on the dashboard and its app-level Hook alert. */
 val detectorFeature: DetectorFeature = CardDetectorFeature(
     detector = MemoryDetector,
-    dialogs = { model, onDismiss ->
-        MemoryHookDetectedDialog(model = model, onDismiss = onDismiss)
+    dialogs = { alert, onDismiss ->
+        MemoryHookDetectedDialog(alert = alert, onDismiss = onDismiss)
     },
 ) { model ->
     MemoryDetectorCard(model = model)

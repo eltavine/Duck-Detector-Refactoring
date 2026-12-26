@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.eltavine.duckdetector.core.detector.Detector
+import com.eltavine.duckdetector.core.detector.DetectorAlert
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
@@ -44,6 +45,7 @@ internal data class CardDetectorState<M : DetectorHeadline>(
     val cardModel: M,
     val audit: CardAuditResult? = null,
     val domainVerdict: Int = 0,
+    val alert: DetectorAlert? = null,
     val dialogDismissed: Boolean = false,
 )
 
@@ -89,6 +91,9 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
             collect = {
                 val report = withContext(epoch) { scanner.scan() }
                 val domainVerdict = detector.packedDomainVerdict(report)
+                // Derive the alert from raw report evidence, never from the presentation model
+                // below: hooks that rewrite card fields must not be able to suppress the alert.
+                val alert = detector.alert(report)
                 val model = detector.describe(report)
                 val audit = withContext(epoch) {
                     auditCard.inspect(
@@ -100,7 +105,13 @@ internal class CardDetectorViewModel<R : Any, M : DetectorHeadline>(
                         ),
                     )
                 }
-                CardDetectorState(ready = true, cardModel = model, audit = audit, domainVerdict = domainVerdict)
+                CardDetectorState(
+                    ready = true,
+                    cardModel = model,
+                    audit = audit,
+                    domainVerdict = domainVerdict,
+                    alert = alert,
+                )
             },
             publish = { _state.value = it },
         )

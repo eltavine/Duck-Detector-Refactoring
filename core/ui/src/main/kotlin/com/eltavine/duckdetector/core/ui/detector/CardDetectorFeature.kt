@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eltavine.duckdetector.core.detector.Detector
+import com.eltavine.duckdetector.core.detector.DetectorAlert
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
@@ -37,13 +38,14 @@ import kotlinx.coroutines.flow.StateFlow
  * This is the whole UI integration of a detector whose card only renders its model, which is
  * every detector except those whose card keeps state of its own. The session scans through the
  * detector's scanner, and it summarizes and exports from the card model that is currently shown.
- * Optional [dialogs] render detector-owned app-level alerts once a scan is ready; they receive
- * the current card model and a dismiss callback that keeps an alert hidden until the next scan.
+ * Optional [dialogs] render detector-owned app-level alerts once a scan is ready. They receive
+ * the alert derived from the detector's domain report, not the presentation card model, and a
+ * dismiss callback that keeps that alert hidden until the next scan.
  */
 public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
     private val detector: Detector<R, M>,
     override val consentCards: List<ConsentCard> = emptyList(),
-    private val dialogs: @Composable (M, onDismiss: () -> Unit) -> Unit = { _, _ -> },
+    private val dialogs: @Composable (DetectorAlert, onDismiss: () -> Unit) -> Unit = { _, _ -> },
     private val card: @Composable (M) -> Unit,
 ) : DetectorFeature {
     override val id: DetectorId = detector.id
@@ -68,7 +70,7 @@ private class CardDetectorSession<R : Any, M : DetectorHeadline>(
     override val id: DetectorId,
     private val viewModel: CardDetectorViewModel<R, M>,
     private val card: @Composable (M) -> Unit,
-    private val dialogs: @Composable (M, onDismiss: () -> Unit) -> Unit,
+    private val dialogs: @Composable (DetectorAlert, onDismiss: () -> Unit) -> Unit,
 ) : DetectorSession {
     override val summary: StateFlow<DetectorSummary> = viewModel.summary
 
@@ -89,8 +91,9 @@ private class CardDetectorSession<R : Any, M : DetectorHeadline>(
     @Composable
     override fun Dialogs() {
         val state by viewModel.state.collectAsStateWithLifecycle()
-        if (state.ready && !state.dialogDismissed) {
-            dialogs(state.cardModel) { viewModel.dismissDialogs() }
+        val alert = state.alert
+        if (state.ready && !state.dialogDismissed && alert != null) {
+            dialogs(alert) { viewModel.dismissDialogs() }
         }
     }
 }

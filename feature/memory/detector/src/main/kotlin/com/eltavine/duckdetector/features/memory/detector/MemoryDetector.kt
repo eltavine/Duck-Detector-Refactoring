@@ -19,12 +19,16 @@ package com.eltavine.duckdetector.features.memory.detector
 
 import android.content.Context
 import com.eltavine.duckdetector.core.detector.Detector
+import com.eltavine.duckdetector.core.detector.DetectorAlert
+import com.eltavine.duckdetector.core.detector.DetectorAlertItem
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.detector.DetectorSpecificApi
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.features.memory.data.repository.MemoryRepository
+import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
+import com.eltavine.duckdetector.features.memory.domain.MemoryStage
 import com.eltavine.duckdetector.features.memory.domain.toPackedDomainVerdict
 import com.eltavine.duckdetector.features.memory.presentation.MemoryCardModelMapper
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryCardModel
@@ -51,6 +55,22 @@ public object MemoryDetector : Detector<MemoryReport, MemoryCardModel> {
     override fun describe(report: MemoryReport): MemoryCardModel = MemoryCardModelMapper().map(report)
 
     override fun export(model: MemoryCardModel): DetectorReport = model.toDetectorReport()
+
+    override fun alert(report: MemoryReport): DetectorAlert? {
+        if (report.stage != MemoryStage.READY) return null
+        val hookFindings = report.findings.filter { it.section == MemoryFindingSection.HOOK }
+        if (hookFindings.isEmpty()) return null
+        return DetectorAlert(
+            count = hookFindings.size,
+            items = hookFindings.map { finding ->
+                DetectorAlertItem(
+                    label = finding.label,
+                    detail = finding.detail,
+                    detailMonospace = finding.detailMonospace,
+                )
+            },
+        )
+    }
 
     override fun packedDomainVerdict(report: MemoryReport): Int = report.toPackedDomainVerdict()
 }
