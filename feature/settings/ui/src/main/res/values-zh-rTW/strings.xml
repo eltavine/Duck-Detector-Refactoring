@@ -98,6 +98,8 @@ limitations under the License.
     <string name="author_summary_zg089">阿拉伯語翻譯</string>
     <string name="settings_ui_style_title">介面風格</string>
     <string name="settings_ui_style_description">選擇 Duck Detector 的外觀</string>
+    <string name="settings_fluent_cool_mica_title">Fluent 冷霧質感</string>
+    <string name="settings_fluent_cool_mica_summary">為 Fluent 介面啟用柔和的冷藍 Mica 質感底色</string>
     <string name="settings_style_miuix">MIUIX</string>
     <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">管理應用程式權限</string>

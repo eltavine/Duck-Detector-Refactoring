@@ -34,7 +34,10 @@ import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.runtime.Composable
+import com.eltavine.duckdetector.core.designsystem.theme.LocalFluentCoolMicaState
 import io.github.xiaotong6666.uihelper.adaptive.UiContentSpacing
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,14 +130,40 @@ private fun SettingsPage(
     val appearance: @Composable () -> Unit = {
         SettingsSection(title = stringResource(R.string.settings_section_appearance)) {
             val styles = availableDuckStyles()
-            SettingsGroup {
-                UiStyleSettingItem(
-                    title = stringResource(R.string.settings_ui_style_title),
-                    description = stringResource(R.string.settings_ui_style_description),
-                    items = styles.map { it.duckStyleLabel },
-                    selectedIndex = styles.indexOf(uiMode),
-                    onItemSelected = { onUiModeChange(styles[it]) },
-                )
+            if (uiMode == UiMode.Fluent) {
+                val coolMicaState = LocalFluentCoolMicaState.current
+                NativeSettingsSegmentedGroup {
+                    item(key = "ui-style") {
+                        UiStyleSettingItem(
+                            title = stringResource(R.string.settings_ui_style_title),
+                            description = stringResource(R.string.settings_ui_style_description),
+                            items = styles.map { it.duckStyleLabel },
+                            selectedIndex = styles.indexOf(uiMode),
+                            onItemSelected = { onUiModeChange(styles[it]) },
+                        )
+                    }
+                    item(key = "fluent-cool-mica") {
+                        SettingsSwitchItem(
+                            SettingsSwitchRow(
+                                titleRes = R.string.settings_fluent_cool_mica_title,
+                                summaryRes = R.string.settings_fluent_cool_mica_summary,
+                                icon = Icons.Rounded.Palette,
+                                checked = coolMicaState.enabled,
+                                onCheckedChange = coolMicaState.onEnabledChange,
+                            ),
+                        )
+                    }
+                }
+            } else {
+                SettingsGroup {
+                    UiStyleSettingItem(
+                        title = stringResource(R.string.settings_ui_style_title),
+                        description = stringResource(R.string.settings_ui_style_description),
+                        items = styles.map { it.duckStyleLabel },
+                        selectedIndex = styles.indexOf(uiMode),
+                        onItemSelected = { onUiModeChange(styles[it]) },
+                    )
+                }
             }
         }
     }

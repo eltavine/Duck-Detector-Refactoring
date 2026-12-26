@@ -21,6 +21,7 @@ import android.os.Build
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -33,10 +34,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-internal data class UiAppearance(val mode: UiMode, val miuixStyle: DuckMiuixStyle)
+internal data class UiAppearance(
+    val mode: UiMode,
+    val miuixStyle: DuckMiuixStyle,
+    val fluentCoolMica: Boolean = false,
+)
 
 private val UiModeKey = stringPreferencesKey("ui_mode")
 private val MiuixStyleKey = stringPreferencesKey("miuix_style")
+private val FluentCoolMicaKey = booleanPreferencesKey("fluent_cool_mica")
 
 private fun Preferences.storedMiuixStyle(): DuckMiuixStyle? =
     DuckMiuixStyle.entries.firstOrNull { it.value == this[MiuixStyleKey] }
@@ -47,7 +53,11 @@ internal fun Preferences.resolveUiAppearance(sdk: Int = Build.VERSION.SDK_INT): 
         UiMode.Miuix.value -> DuckMiuixStyle.Os3
         else -> DuckMiuixStyle.Os4
     }
-    return UiAppearance(resolveDuckStyle(storedMode, sdk), miuixStyle)
+    return UiAppearance(
+        mode = resolveDuckStyle(storedMode, sdk),
+        miuixStyle = miuixStyle,
+        fluentCoolMica = this[FluentCoolMicaKey] ?: false,
+    )
 }
 
 internal fun MutablePreferences.selectUiMode(mode: UiMode) {
@@ -84,6 +94,10 @@ internal class UiAppearanceStore private constructor(context: Context) {
 
     suspend fun setMiuixStyle(style: DuckMiuixStyle) {
         dataStore.edit { it.selectMiuixStyle(style) }
+    }
+
+    suspend fun setFluentCoolMica(enabled: Boolean) {
+        dataStore.edit { it[FluentCoolMicaKey] = enabled }
     }
 
     companion object {

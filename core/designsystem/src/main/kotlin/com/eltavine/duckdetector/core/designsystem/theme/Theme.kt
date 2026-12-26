@@ -88,6 +88,7 @@ public fun DuckDetectorTheme(
     val appGlassScheme = if (style == UiMode.Glasmio) remember(darkTheme) { glassScheme(darkTheme) } else null
     val appGlassTypography = if (style == UiMode.Glasmio) remember { glassTypography() } else null
     val fluentAccent = Color.Unspecified
+    val fluentCoolMica = LocalFluentCoolMicaState.current.enabled
     AdaptiveTheme(
         uiMode = style,
         darkTheme = darkTheme,
@@ -97,7 +98,10 @@ public fun DuckDetectorTheme(
         miuixConfig = MiuixConfig(
             blurEnabled = style == UiMode.Miuix && LocalMiuixVisualStyle.current == MiuixVisualStyle.Os3,
         ),
-        fluentConfig = FluentConfig(accentColor = fluentAccent),
+        fluentConfig = FluentConfig(
+            accentColor = fluentAccent,
+            coolMicaSurface = fluentCoolMica,
+        ),
     ) {
         val colorScheme = when (style) {
             UiMode.Glasmio -> requireNotNull(appGlassScheme)
