@@ -31,7 +31,8 @@ internal fun buildPropertyFindings(
 ): List<BootloaderFinding> {
     return BootloaderCatalog.properties.mapNotNull { spec ->
         val read = readsByProperty[spec.property] ?: return@mapNotNull null
-        val value = read.preferredValue.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        val value = read.preferredValue.takeIf { it.isNotBlank() }
+            ?: if (spec.property == BootloaderCatalog.BOOTLOADER) "" else return@mapNotNull null
         BootloaderFinding(
             id = "prop_${spec.property}",
             label = propertyLabel(spec.property),
@@ -62,6 +63,7 @@ private fun propertyLabel(property: String): String {
         BootloaderCatalog.VBMETA_SIZE -> "ro.boot.vbmeta.size"
         BootloaderCatalog.VBMETA_DIGEST -> "ro.boot.vbmeta.digest"
         BootloaderCatalog.AVB_VERSION -> "ro.boot.avb_version"
+        BootloaderCatalog.BOOTLOADER -> "ro.bootloader"
         BootloaderCatalog.VBMETA_INVALIDATE -> "ro.boot.vbmeta.invalidate_on_error"
         else -> property
     }
@@ -92,6 +94,9 @@ private fun propertyBadgeValue(
 
         BootloaderCatalog.VBMETA_DIGEST ->
             if (emptyInputDigestAlgorithm(value) != null) "Empty-input digest" else value
+
+        BootloaderCatalog.BOOTLOADER ->
+            if (isUnknownBootloaderValue(value)) "Unknown" else value
 
         else -> value
     }
@@ -168,6 +173,7 @@ private fun propertySeverity(
             if (emptyInputDigestAlgorithm(value) != null) BootloaderFindingSeverity.DANGER else BootloaderFindingSeverity.INFO
 
         BootloaderCatalog.AVB_VERSION,
+        BootloaderCatalog.BOOTLOADER,
         BootloaderCatalog.VBMETA_SIZE -> BootloaderFindingSeverity.INFO
 
         else -> BootloaderFindingSeverity.INFO
@@ -202,6 +208,12 @@ private fun buildPropertyDetail(
             }
         }
 
+        BootloaderCatalog.BOOTLOADER -> {
+            if (isUnknownBootloaderValue(read.preferredValue)) {
+                notes += "ro.bootloader is empty or set to \"unknown\" (for example, when ABL omits androidboot.bootloader). Some apps inspect Build.BOOTLOADER / ro.bootloader and treat unknown or empty values as anomalous."
+            }
+        }
+
         BootloaderCatalog.VERITYMODE -> {
             notes += "dm-verity modes usually map to enforcing, logging, or disabled."
         }
@@ -217,14 +229,20 @@ private fun buildPropertyDetail(
     if (read.sourceValues.count { it.value.isNotBlank() } > 1) {
         notes += "Cross-checked across ${read.sourceValues.count { it.value.isNotBlank() }} sources."
     }
-    notes += "Observed value: ${read.preferredValue}"
+    notes += "Observed value: ${read.preferredValue.ifBlank { "(empty)" }}"
     return notes.joinToString(separator = "\n")
 }
 
 private fun propertyDetailMonospace(property: String): Boolean {
     return property == BootloaderCatalog.VBMETA_DIGEST ||
             property == BootloaderCatalog.VBMETA_HASH_ALG ||
-            property == BootloaderCatalog.AVB_VERSION
+            property == BootloaderCatalog.AVB_VERSION ||
+            property == BootloaderCatalog.BOOTLOADER
+}
+
+internal fun isUnknownBootloaderValue(value: String): Boolean {
+    val normalized = value.trim()
+    return normalized.isEmpty() || normalized.equals("unknown", ignoreCase = true)
 }
 
 private fun isLockedValue(value: String): Boolean {
