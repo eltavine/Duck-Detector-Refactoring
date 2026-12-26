@@ -63,7 +63,14 @@ class SelinuxProcAttrCurrentNativePayloadTest {
         assertEquals(1, rows.size)
         assertEquals(SelinuxProcAttrCurrentResult.CONTROL_LABEL, rows.single().label)
         assertEquals(SelinuxProcAttrCurrentResult.OUTCOME_UNAVAILABLE, rows.single().outcomeClass)
+        assertEquals(SelinuxProcAttrCurrentOutcome.UNAVAILABLE, rows.single().outcome)
         assertTrue(rows.single().rawMessage.contains("dlopen failed"))
         assertEquals(rows, SelinuxProcAttrCurrentNativePayload.decode(payload(rows)))
+    }
+
+    @Test fun `outcome enum maps known wire values and falls back to unknown`() {
+        assertEquals(SelinuxProcAttrCurrentOutcome.CONTEXT_RECOGNIZED, targets.first().outcome)
+        assertEquals(SelinuxProcAttrCurrentOutcome.NORMAL_EINVAL, targets[1].outcome)
+        assertEquals(SelinuxProcAttrCurrentOutcome.UNKNOWN, targets.first().copy(outcomeClass = "UNRECOGNIZED").outcome)
     }
 }
