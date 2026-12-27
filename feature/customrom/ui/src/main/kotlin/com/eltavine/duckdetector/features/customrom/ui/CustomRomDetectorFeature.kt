@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.customrom.detector.CustomRomDetector
 import com.eltavine.duckdetector.features.customrom.ui.card.CustomRomDetectorCard
+import com.eltavine.duckdetector.features.customrom.ui.copy.CustomRomCopyCatalog
 
 /** The Custom ROM card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(CustomRomDetector) { model -> CustomRomDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = CustomRomDetector,
+    copyCatalog = CustomRomCopyCatalog,
+) { model -> CustomRomDetectorCard(model = model) }

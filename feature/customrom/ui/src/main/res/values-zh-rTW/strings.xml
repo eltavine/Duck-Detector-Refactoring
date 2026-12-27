@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">構建資訊信號</string>
-    <string name="customrom_section_runtime_signals">執行時信號</string>
-    <string name="customrom_section_framework_traces">Framework 痕跡</string>
-    <string name="customrom_section_impact">影響</string>
-    <string name="customrom_section_detection_methods">偵測方法</string>
-    <string name="customrom_section_scan_summary">掃描摘要</string>
+    <string name="customrom_copy_title">自訂 ROM</string>
+    <string name="customrom_copy_subtitle_ready_full">%1$s 項屬性 · %2$s 項修改屬性 · %3$s 個套件 · %4$s 個具名服務</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">%1$s 項屬性 · 修改屬性無法使用 · %2$s 個套件 · %3$s 個具名服務</string>
+    <string name="customrom_copy_verdict_loading">正在掃描第三方韌體特徵</string>
+    <string name="customrom_copy_verdict_reduced">自訂 ROM 掃描涵蓋範圍不足</string>
+    <string name="customrom_copy_summary_loading">正在透過系統屬性、屬性區域完整性、執行中套件與服務、框架痕跡及資源映射檢查收集本機韌體證據。</string>
+    <string name="customrom_copy_summary_failed">自訂 ROM 掃描在收集證據前失敗。</string>
+    <string name="customrom_copy_summary_detected">建置屬性、屬性區域完整性、開機載入程式狀態、執行中套件或服務、框架痕跡、原生符號痕跡或資源映射異常，可能代表裝置使用第三方韌體、resetprop 式修改或已解鎖的開機鏈。</string>
+    <string name="customrom_copy_summary_native_unavailable">此建置版本不支援原生偵測涵蓋範圍，因此僅使用 Java 端探針。</string>
+    <string name="customrom_copy_summary_reduced_coverage">目前可用的探針未發現異常，但此版本的套件可見性、屬性區域或原生符號涵蓋範圍並不完整。</string>
+    <string name="customrom_copy_summary_clean">本機探針未發現常見的自訂 ROM 標記，也未發現屬性區域、服務、套件、框架痕跡、原生符號痕跡或資源映射異常。</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">建置</string>
+    <string name="customrom_copy_label_runtime">執行階段</string>
+    <string name="customrom_copy_label_native">原生</string>
+    <string name="customrom_copy_value_pending">待處理</string>
+    <string name="customrom_copy_value_none">無</string>
+    <string name="customrom_copy_value_unavailable">無法使用</string>
+    <string name="customrom_copy_value_loaded">已載入</string>
+    <string name="customrom_copy_text_impact_gathering">正在收集本機韌體品牌標記與框架特徵。</string>
+    <string name="customrom_copy_text_impact_aftermarket">第三方韌體可能會合理地修改建置屬性、屬性儲存區、開機載入程式狀態、特權服務及預設安全設定。</string>
+    <string name="customrom_copy_text_impact_attestation">在自訂 ROM 或修改過的 boot chain 上，Attestation、Play Integrity 以及部分銀行或 DRM 應用程式的行為可能有所不同。</string>
+    <string name="customrom_copy_text_impact_not_proof">僅憑此訊號不能證明裝置遭到惡意入侵或目前存在 Root 存取。</string>
+    <string name="customrom_copy_text_impact_native_unavailable">此建置無法進行原生偵測，因此無法確認原生追蹤結果正常。</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">可用探針未發現自訂 ROM 特徵，但套件可見性、服務、屬性區域或原生符號的偵測涵蓋範圍不完整。</string>
+    <string name="customrom_copy_text_impact_no_common_traces">未發現常見的第三方韌體品牌標記、屬性區域或框架痕跡。</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">經過精心修改的 ROM 可以移除明顯特徵，因此未發現相關痕跡並不能證明裝置使用原廠韌體。</string>
+    <string name="customrom_copy_label_system_properties">系統屬性</string>
+    <string name="customrom_copy_label_build_fields">建置欄位</string>
+    <string name="customrom_copy_label_modification">修改痕跡</string>
+    <string name="customrom_copy_label_packages">套件</string>
+    <string name="customrom_copy_label_services">服務</string>
+    <string name="customrom_copy_label_reflection">反射</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">此建置無法進行原生框架追蹤偵測。</string>
+    <string name="customrom_copy_label_properties_checked">已檢查屬性</string>
+    <string name="customrom_copy_label_build_fields_checked">已檢查建置欄位</string>
+    <string name="customrom_copy_label_modification_props_checked">已檢查修改屬性</string>
+    <string name="customrom_copy_label_prop_area_contexts">屬性區域內容</string>
+    <string name="customrom_copy_label_prop_area_anomalies">屬性區域異常</string>
+    <string name="customrom_copy_label_prop_item_anomalies">屬性項目異常</string>
+    <string name="customrom_copy_label_packages_checked">已檢查套件</string>
+    <string name="customrom_copy_label_package_visibility">套件可見性</string>
+    <string name="customrom_copy_label_named_services_checked">已檢查具名服務</string>
+    <string name="customrom_copy_label_services_listed">已列出的服務</string>
+    <string name="customrom_copy_label_native_library">原生程式庫</string>
+    <string name="customrom_copy_value_full">完整</string>
+    <string name="customrom_copy_value_unknown">未知</string>
+    <string name="customrom_copy_label_method_property_scan">屬性掃描</string>
+    <string name="customrom_copy_label_method_build_field_scan">建置欄位掃描</string>
+    <string name="customrom_copy_label_method_modification_scan">修改痕跡掃描</string>
+    <string name="customrom_copy_label_method_package_scan">套件掃描</string>
+    <string name="customrom_copy_label_method_service_scan">服務掃描</string>
+    <string name="customrom_copy_label_method_reflection_scan">反射掃描</string>
+    <string name="customrom_copy_label_method_maps_injection">maps 注入檢查</string>
+    <string name="customrom_copy_label_method_native_files">原生檔案檢查</string>
+    <string name="customrom_copy_label_method_native_policy">原生政策檢查</string>
+    <string name="customrom_copy_label_method_native_symbols">原生符號檢查</string>
+    <string name="customrom_copy_section_build_signals">構建資訊信號</string>
+    <string name="customrom_copy_section_runtime_signals">執行時信號</string>
+    <string name="customrom_copy_section_framework_traces">Framework 痕跡</string>
+    <string name="customrom_copy_section_impact">影響</string>
+    <string name="customrom_copy_section_methods">偵測方法</string>
+    <string name="customrom_copy_section_scan_summary">掃描摘要</string>
 </resources>

@@ -19,9 +19,12 @@ package com.eltavine.duckdetector.features.customrom.presentation
 
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomReport
 import com.eltavine.duckdetector.features.customrom.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomCardCopyMapper
 import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomCardModel
 
 class CustomRomCardModelMapper {
+    private val copyMapper = CustomRomCardCopyMapper()
+
     fun map(
         report: CustomRomReport,
     ): CustomRomCardModel {
@@ -38,6 +41,7 @@ class CustomRomCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            cardCopy = copyMapper.map(report),
         )
     }
 }

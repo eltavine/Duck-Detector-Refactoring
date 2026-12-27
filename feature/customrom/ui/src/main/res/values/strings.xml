@@ -1,25 +1,145 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-
-    <string name="customrom_section_build_signals">Build signals</string>
-    <string name="customrom_section_runtime_signals">Runtime signals</string>
-    <string name="customrom_section_framework_traces">Framework traces</string>
-    <string name="customrom_section_impact">Impact</string>
-    <string name="customrom_section_detection_methods">Detection methods</string>
-    <string name="customrom_section_scan_summary">Scan summary</string>
+    <string name="customrom_copy_title">Custom ROM</string>
+    <string name="customrom_copy_subtitle_loading">properties + prop integrity + packages + services + native traces</string>
+    <string name="customrom_copy_subtitle_failed">local aftermarket firmware probe failed</string>
+    <string name="customrom_copy_subtitle_ready_full">%1$s props · %2$s mod props · %3$s packages · %4$s named services</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">%1$s props · mod props unavailable · %2$s packages · %3$s named services</string>
+    <string name="customrom_copy_verdict_loading">Scanning aftermarket firmware signals</string>
+    <string name="customrom_copy_verdict_failed">Custom ROM scan failed</string>
+    <string name="customrom_copy_verdict_rom_single">%1$s signature</string>
+    <string name="customrom_copy_verdict_rom_multiple">%1$s ROM signatures</string>
+    <string name="customrom_copy_verdict_detected">%1$s detected</string>
+    <string name="customrom_copy_verdict_joined">%1$s + %2$s</string>
+    <string name="customrom_copy_verdict_reduced">Custom ROM scan has reduced coverage</string>
+    <string name="customrom_copy_verdict_no_signatures">No custom ROM signatures</string>
+    <string name="customrom_copy_summary_loading">System properties, prop integrity, runtime packages/services, framework traces, and resource map checks are collecting local firmware evidence.</string>
+    <string name="customrom_copy_summary_failed">Custom ROM scan failed before evidence could be assembled.</string>
+    <string name="customrom_copy_summary_detected">Build properties, property-area integrity, bootloader state, runtime packages or services, framework traces, native symbol traces, or resource map anomalies indicate aftermarket firmware, resetprop-style changes, or an unlocked boot chain.</string>
+    <string name="customrom_copy_summary_native_unavailable">Native coverage was unavailable on this build, so only Java-side probes were used.</string>
+    <string name="customrom_copy_summary_reduced_coverage">Available probes were clean, but package visibility, property-area, or native symbol coverage was incomplete on this build.</string>
+    <string name="customrom_copy_summary_clean">No common custom ROM branding, property-area, service, package, framework trace, native symbol trace, or resource map anomaly surfaced from local probes.</string>
+    <string name="customrom_copy_label_roms">ROMs</string>
+    <string name="customrom_copy_label_build">Build</string>
+    <string name="customrom_copy_label_runtime">Runtime</string>
+    <string name="customrom_copy_label_native">Native</string>
+    <string name="customrom_copy_value_pending">Pending</string>
+    <string name="customrom_copy_value_error">Error</string>
+    <string name="customrom_copy_value_none">None</string>
+    <string name="customrom_copy_value_unavailable">Unavailable</string>
+    <string name="customrom_copy_value_na">N/A</string>
+    <string name="customrom_copy_value_scoped">Scoped</string>
+    <string name="customrom_copy_value_clean">Clean</string>
+    <string name="customrom_copy_value_unsupported">Unsupported</string>
+    <string name="customrom_copy_value_loaded">Loaded</string>
+    <string name="customrom_copy_value_custom_rom">Custom ROM</string>
+    <string name="customrom_copy_value_rom_overflow">+%1$s</string>
+    <string name="customrom_copy_value_layout_error">Layout error (810)</string>
+    <string name="customrom_copy_value_partial_coverage">Partial coverage</string>
+    <string name="customrom_copy_value_constants_found">Constants found</string>
+    <string name="customrom_copy_text_impact_gathering">Gathering local firmware branding and framework evidence.</string>
+    <string name="customrom_copy_text_impact_failed_fallback">Custom ROM scan failed before impact guidance could be assembled.</string>
+    <string name="customrom_copy_text_impact_aftermarket">Aftermarket firmware can legitimately alter build properties, property storage, bootloader state, privileged services, and security defaults.</string>
+    <string name="customrom_copy_text_impact_attestation">Attestation behavior, Play Integrity, and some banking or DRM apps may differ on custom ROMs or modified boot chains.</string>
+    <string name="customrom_copy_text_impact_not_proof">This signal alone does not prove malicious compromise or active root access.</string>
+    <string name="customrom_copy_text_impact_native_unavailable">Native coverage was unavailable on this build, so clean native trace results are not available.</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">No custom ROM signature surfaced from available probes, but package visibility, service, property-area, or native symbol coverage was incomplete.</string>
+    <string name="customrom_copy_text_impact_no_common_traces">No common aftermarket firmware branding, property-area, or framework traces were found.</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">A determined ROM can remove obvious signatures, so absence is not proof of stock firmware.</string>
+    <string name="customrom_copy_text_impact_package_scoped">Package visibility was scoped, so clean app-level evidence may be incomplete.</string>
+    <string name="customrom_copy_text_impact_package_unavailable">Package inventory was unavailable or anomalous, so app-level absence is inconclusive.</string>
+    <string name="customrom_copy_label_system_properties">System properties</string>
+    <string name="customrom_copy_label_build_fields">Build fields</string>
+    <string name="customrom_copy_label_modification">Modification</string>
+    <string name="customrom_copy_label_packages">Packages</string>
+    <string name="customrom_copy_label_services">Services</string>
+    <string name="customrom_copy_label_reflection">Reflection</string>
+    <string name="customrom_copy_label_resource_maps">Resource maps</string>
+    <string name="customrom_copy_label_platform_files">Platform files</string>
+    <string name="customrom_copy_label_recovery_scripts">Recovery scripts</string>
+    <string name="customrom_copy_label_selinux_policy">SELinux policy</string>
+    <string name="customrom_copy_label_native_symbols">Native symbols</string>
+    <string name="customrom_copy_label_product_overlays">Product overlays</string>
+    <string name="customrom_copy_detail_modification_unavailable">Native property-area coverage was unavailable on this build.</string>
+    <string name="customrom_copy_detail_package_scoped">Package visibility was restricted, so clean package results may under-report ROM apps.</string>
+    <string name="customrom_copy_detail_package_unavailable">Package inventory was unavailable or anomalous, so package absence is inconclusive.</string>
+    <string name="customrom_copy_detail_services_listed">Listed %1$s services.</string>
+    <string name="customrom_copy_detail_services_unavailable">ServiceManager could not be fully queried, so service absence is inconclusive.</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">Native framework trace coverage was unavailable on this build.</string>
+    <string name="customrom_copy_detail_symbols_unsupported">Native symbol trace detection only runs on Android 10+.</string>
+    <string name="customrom_copy_detail_clean_modification">Tracked property area, serial, and residual value checks were clean.</string>
+    <string name="customrom_copy_detail_clean_modification_count">Tracked property area, serial, and residual value checks were clean; checked %1$s tracked property name(s).</string>
+    <string name="customrom_copy_detail_clean_modification_names_contexts">Tracked property area, serial, and residual value checks were clean; tracked property names across %1$s property-area context(s).</string>
+    <string name="customrom_copy_detail_clean_modification_count_contexts">Tracked property area, serial, and residual value checks were clean; checked %1$s tracked property name(s) across %2$s property-area context(s).</string>
+    <string name="customrom_copy_detail_method_field_equals">%1$s = %2$s</string>
+    <string name="customrom_copy_detail_method_colon">%1$s: %2$s</string>
+    <string name="customrom_copy_detail_method_script">Script: %1$s</string>
+    <string name="customrom_copy_detail_method_modification_finding">%1$s: %2$s = %3$s (%4$s)</string>
+    <string name="customrom_copy_detail_method_modification_unvalidated">Readable property areas not validated: %1$s.</string>
+    <string name="customrom_copy_detail_method_modification_coverage_error">Readable property areas not validated: %1$s. This is a coverage error, not evidence of property modification.</string>
+    <string name="customrom_copy_detail_method_modification_overlap">NativeTest error 810 (overlapping allocations) at: %1$s</string>
+    <string name="customrom_copy_detail_method_services_listed">Listed services: %1$s</string>
+    <string name="customrom_copy_detail_method_services_unavailable">ServiceManager could not be fully queried from this process.</string>
+    <string name="customrom_copy_detail_method_package_scoped">PackageManager visibility looked restricted on this device profile.</string>
+    <string name="customrom_copy_detail_method_package_unknown">PackageManager inventory was unavailable or failed its caller-package baseline.</string>
+    <string name="customrom_copy_detail_method_native_framework_unavailable">Native framework coverage was unavailable on this build.</string>
+    <string name="customrom_copy_label_properties_checked">Properties checked</string>
+    <string name="customrom_copy_label_build_fields_checked">Build fields checked</string>
+    <string name="customrom_copy_label_modification_props_checked">Modification props checked</string>
+    <string name="customrom_copy_label_prop_area_contexts">Prop area contexts</string>
+    <string name="customrom_copy_label_prop_area_anomalies">Prop area anomalies</string>
+    <string name="customrom_copy_label_prop_item_anomalies">Prop item anomalies</string>
+    <string name="customrom_copy_label_packages_checked">Packages checked</string>
+    <string name="customrom_copy_label_package_visibility">Package visibility</string>
+    <string name="customrom_copy_label_named_services_checked">Named services checked</string>
+    <string name="customrom_copy_label_services_listed">Services listed</string>
+    <string name="customrom_copy_label_native_library">Native library</string>
+    <string name="customrom_copy_value_full">Full</string>
+    <string name="customrom_copy_value_unknown">Unknown</string>
+    <string name="customrom_copy_label_method_property_scan">propertyScan</string>
+    <string name="customrom_copy_label_method_build_field_scan">buildFieldScan</string>
+    <string name="customrom_copy_label_method_modification_scan">modificationScan</string>
+    <string name="customrom_copy_label_method_package_scan">packageScan</string>
+    <string name="customrom_copy_label_method_service_scan">serviceScan</string>
+    <string name="customrom_copy_label_method_reflection_scan">reflectionScan</string>
+    <string name="customrom_copy_label_method_maps_injection">mapsInjection</string>
+    <string name="customrom_copy_label_method_native_files">nativeFiles</string>
+    <string name="customrom_copy_label_method_native_policy">nativePolicy</string>
+    <string name="customrom_copy_label_method_native_symbols">nativeSymbols</string>
+    <string name="customrom_copy_label_method_native_library">nativeLibrary</string>
+    <string name="customrom_copy_section_build_signals">Build signals</string>
+    <string name="customrom_copy_section_runtime_signals">Runtime signals</string>
+    <string name="customrom_copy_section_framework_traces">Framework traces</string>
+    <string name="customrom_copy_section_impact">Impact</string>
+    <string name="customrom_copy_section_methods">Detection methods</string>
+    <string name="customrom_copy_section_scan_summary">Scan summary</string>
+    <plurals name="customrom_copy_plural_verdict_modifications">
+        <item quantity="one">%1$s modification signal</item>
+        <item quantity="other">%1$s modification signals</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_verdict_symbol_traces">
+        <item quantity="one">%1$s native symbol trace</item>
+        <item quantity="other">%1$s native symbol traces</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_hits">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_signals">
+        <item quantity="one">%1$s signal</item>
+        <item quantity="other">%1$s signals</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_packages">
+        <item quantity="one">%1$s package</item>
+        <item quantity="other">%1$s packages</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_services">
+        <item quantity="one">%1$s service</item>
+        <item quantity="other">%1$s services</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_traces">
+        <item quantity="one">%1$s trace</item>
+        <item quantity="other">%1$s traces</item>
+    </plurals>
 </resources>

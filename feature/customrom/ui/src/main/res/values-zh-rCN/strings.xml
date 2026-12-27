@@ -1,24 +1,138 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">构建信息信号</string>
-    <string name="customrom_section_runtime_signals">运行时信号</string>
-    <string name="customrom_section_framework_traces">Framework 痕迹</string>
-    <string name="customrom_section_impact">影响</string>
-    <string name="customrom_section_detection_methods">检测方法</string>
-    <string name="customrom_section_scan_summary">扫描摘要</string>
+    <string name="customrom_copy_title">自定义 ROM</string>
+    <string name="customrom_copy_subtitle_loading">属性 + 属性完整性 + 软件包 + 服务 + 原生痕迹</string>
+    <string name="customrom_copy_subtitle_failed">本地第三方固件探测失败</string>
+    <string name="customrom_copy_subtitle_ready_full">%1$s 个属性 · %2$s 个修改属性 · %3$s 个软件包 · %4$s 个命名服务</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">%1$s 个属性 · 修改属性不可用 · %2$s 个软件包 · %3$s 个命名服务</string>
+    <string name="customrom_copy_verdict_loading">正在扫描第三方固件信号</string>
+    <string name="customrom_copy_verdict_failed">自定义 ROM 扫描失败</string>
+    <string name="customrom_copy_verdict_rom_single">%1$s 签名</string>
+    <string name="customrom_copy_verdict_rom_multiple">%1$s 个 ROM 签名</string>
+    <string name="customrom_copy_verdict_detected">已检测到%1$s</string>
+    <string name="customrom_copy_verdict_joined">%1$s + %2$s</string>
+    <string name="customrom_copy_verdict_reduced">自定义 ROM 扫描覆盖范围已缩减</string>
+    <string name="customrom_copy_verdict_no_signatures">无自定义 ROM 签名</string>
+    <string name="customrom_copy_summary_loading">正在从本地固件收集系统属性、属性完整性、运行时软件包与服务、框架痕迹以及资源映射检查的证据。</string>
+    <string name="customrom_copy_summary_failed">在证据汇总前，自定义 ROM 扫描已失败。</string>
+    <string name="customrom_copy_summary_detected">构建属性、属性区域完整性、引导加载程序状态、运行时软件包或服务、框架痕迹、原生符号痕迹或资源映射异常，均表明存在第三方固件、resetprop 风格的修改或已解锁的启动链。</string>
+    <string name="customrom_copy_summary_native_unavailable">此构建版本无法使用原生覆盖，因此仅使用了 Java 侧探测。</string>
+    <string name="customrom_copy_summary_reduced_coverage">可用探测均未发现问题，但此构建版本上的软件包可见性、属性区域或原生符号覆盖不完整。</string>
+    <string name="customrom_copy_summary_clean">本地探测未发现常见自定义 ROM 品牌、属性区域、服务、软件包、框架痕迹、原生符号痕迹或资源映射异常。</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">构建</string>
+    <string name="customrom_copy_label_runtime">运行时</string>
+    <string name="customrom_copy_label_native">原生</string>
+    <string name="customrom_copy_value_pending">等待中</string>
+    <string name="customrom_copy_value_error">错误</string>
+    <string name="customrom_copy_value_none">无</string>
+    <string name="customrom_copy_value_unavailable">不可用</string>
+    <string name="customrom_copy_value_na">N/A</string>
+    <string name="customrom_copy_value_scoped">受限</string>
+    <string name="customrom_copy_value_clean">干净</string>
+    <string name="customrom_copy_value_unsupported">不支持</string>
+    <string name="customrom_copy_value_loaded">已加载</string>
+    <string name="customrom_copy_value_custom_rom">自定义 ROM</string>
+    <string name="customrom_copy_value_rom_overflow">+%1$s</string>
+    <string name="customrom_copy_value_layout_error">布局错误 (810)</string>
+    <string name="customrom_copy_value_partial_coverage">部分覆盖</string>
+    <string name="customrom_copy_value_constants_found">发现常量</string>
+    <string name="customrom_copy_text_impact_gathering">正在收集本地固件品牌与框架证据。</string>
+    <string name="customrom_copy_text_impact_failed_fallback">在影响指引汇总前，自定义 ROM 扫描已失败。</string>
+    <string name="customrom_copy_text_impact_aftermarket">第三方固件可以合法地修改构建属性、属性存储、引导加载程序状态、特权服务以及安全默认值。</string>
+    <string name="customrom_copy_text_impact_attestation">自定义 ROM 修改后的启动链上的证明行为、Play Integrity 以及部分银行或 DRM 应用可能有所不同。</string>
+    <string name="customrom_copy_text_impact_not_proof">仅凭这一信号不能证明存在恶意入侵或活跃的 root 访问权限。</string>
+    <string name="customrom_copy_text_impact_native_unavailable">此构建版本无法使用原生覆盖，因此无法获得干净的原生痕迹结果。</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">可用探测未发现自定义 ROM 签名，但此构建版本上的软件包可见性、服务、属性区域或原生符号覆盖不完整。</string>
+    <string name="customrom_copy_text_impact_no_common_traces">未发现常见的第三方固件品牌、属性区域或框架痕迹。</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">刻意修改的 ROM 可以移除明显的签名，因此未发现并不能证明是原厂固件。</string>
+    <string name="customrom_copy_text_impact_package_scoped">软件包可见性受到范围限制，因此干净的应用层级证据可能不完整。</string>
+    <string name="customrom_copy_text_impact_package_unavailable">软件包清单不可用或存在异常，因此应用层级未发现并不能得出结论。</string>
+    <string name="customrom_copy_label_system_properties">系统属性</string>
+    <string name="customrom_copy_label_build_fields">构建字段</string>
+    <string name="customrom_copy_label_modification">修改</string>
+    <string name="customrom_copy_label_packages">软件包</string>
+    <string name="customrom_copy_label_services">服务</string>
+    <string name="customrom_copy_label_reflection">反射</string>
+    <string name="customrom_copy_label_resource_maps">资源映射</string>
+    <string name="customrom_copy_label_platform_files">平台文件</string>
+    <string name="customrom_copy_label_recovery_scripts">恢复脚本</string>
+    <string name="customrom_copy_label_selinux_policy">SELinux 策略</string>
+    <string name="customrom_copy_label_native_symbols">原生符号</string>
+    <string name="customrom_copy_label_product_overlays">产品叠加层</string>
+    <string name="customrom_copy_detail_modification_unavailable">此构建版本无法提供原生属性区域覆盖。</string>
+    <string name="customrom_copy_detail_package_scoped">软件包可见性受限，因此干净的软件包结果可能低估 ROM 应用。</string>
+    <string name="customrom_copy_detail_package_unavailable">软件包清单不可用或存在异常，因此无法判断软件包是否不存在。</string>
+    <string name="customrom_copy_detail_services_listed">已列出 %1$s 个服务。</string>
+    <string name="customrom_copy_detail_services_unavailable">无法完整查询 ServiceManager，因此无法判断服务是否不存在。</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">此构建版本无法使用原生框架痕迹覆盖。</string>
+    <string name="customrom_copy_detail_symbols_unsupported">原生符号痕迹检测仅在 Android 10 及以上版本运行。</string>
+    <string name="customrom_copy_detail_clean_modification">受跟踪的属性区域、序列号和残留值检查均未发现问题。</string>
+    <string name="customrom_copy_detail_clean_modification_count">受跟踪的属性区域、序列号和残留值检查均未发现问题；已检查 %1$s 个受跟踪的属性名称。</string>
+    <string name="customrom_copy_detail_clean_modification_names_contexts">受跟踪的属性区域、序列号和残留值检查均未发现问题；已跨 %1$s 个属性区域上下文跟踪属性名称。</string>
+    <string name="customrom_copy_detail_clean_modification_count_contexts">受跟踪的属性区域、序列号和残留值检查均未发现问题；已跨 %2$s 个属性区域上下文检查 %1$s 个受跟踪的属性名称。</string>
+    <string name="customrom_copy_detail_method_field_equals">%1$s = %2$s</string>
+    <string name="customrom_copy_detail_method_colon">%1$s：%2$s</string>
+    <string name="customrom_copy_detail_method_script">脚本：%1$s</string>
+    <string name="customrom_copy_detail_method_modification_finding">%1$s：%2$s = %3$s（%4$s）</string>
+    <string name="customrom_copy_detail_method_modification_unvalidated">可读属性区域未验证：%1$s。</string>
+    <string name="customrom_copy_detail_method_modification_coverage_error">可读属性区域未验证：%1$s。这是覆盖错误，并非属性修改的证据。</string>
+    <string name="customrom_copy_detail_method_modification_overlap">NativeTest 错误 810（分配重叠）位于：%1$s</string>
+    <string name="customrom_copy_detail_method_services_listed">已列出服务：%1$s</string>
+    <string name="customrom_copy_detail_method_services_unavailable">无法从此进程完整查询 ServiceManager。</string>
+    <string name="customrom_copy_detail_method_package_scoped">此设备配置上的 PackageManager 可见性似乎受限。</string>
+    <string name="customrom_copy_detail_method_package_unknown">PackageManager 清单不可用，或未通过其调用方软件包基线检查。</string>
+    <string name="customrom_copy_detail_method_native_framework_unavailable">此构建版本无法使用原生框架覆盖。</string>
+    <string name="customrom_copy_label_properties_checked">已检查属性数</string>
+    <string name="customrom_copy_label_build_fields_checked">已检查构建字段数</string>
+    <string name="customrom_copy_label_modification_props_checked">已检查修改属性数</string>
+    <string name="customrom_copy_label_prop_area_contexts">属性区域上下文数</string>
+    <string name="customrom_copy_label_prop_area_anomalies">属性区域异常数</string>
+    <string name="customrom_copy_label_prop_item_anomalies">属性项异常数</string>
+    <string name="customrom_copy_label_packages_checked">已检查软件包数</string>
+    <string name="customrom_copy_label_package_visibility">软件包可见性</string>
+    <string name="customrom_copy_label_named_services_checked">已检查命名服务数</string>
+    <string name="customrom_copy_label_services_listed">已列出服务数</string>
+    <string name="customrom_copy_label_native_library">原生库</string>
+    <string name="customrom_copy_value_full">完整</string>
+    <string name="customrom_copy_value_unknown">未知</string>
+    <string name="customrom_copy_label_method_property_scan">属性扫描</string>
+    <string name="customrom_copy_label_method_build_field_scan">构建字段扫描</string>
+    <string name="customrom_copy_label_method_modification_scan">修改扫描</string>
+    <string name="customrom_copy_label_method_package_scan">软件包扫描</string>
+    <string name="customrom_copy_label_method_service_scan">服务扫描</string>
+    <string name="customrom_copy_label_method_reflection_scan">反射扫描</string>
+    <string name="customrom_copy_label_method_maps_injection">Maps 注入</string>
+    <string name="customrom_copy_label_method_native_files">原生文件检查</string>
+    <string name="customrom_copy_label_method_native_policy">原生策略检查</string>
+    <string name="customrom_copy_label_method_native_symbols">原生符号检查</string>
+    <string name="customrom_copy_label_method_native_library">原生库</string>
+    <string name="customrom_copy_section_build_signals">构建信号</string>
+    <string name="customrom_copy_section_runtime_signals">运行时信号</string>
+    <string name="customrom_copy_section_framework_traces">框架痕迹</string>
+    <string name="customrom_copy_section_impact">影响</string>
+    <string name="customrom_copy_section_methods">检测方法</string>
+    <string name="customrom_copy_section_scan_summary">扫描摘要</string>
+    <plurals name="customrom_copy_plural_verdict_modifications">
+        <item quantity="other">%1$s 个修改信号</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_verdict_symbol_traces">
+        <item quantity="other">%1$s 条原生符号痕迹</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_hits">
+        <item quantity="other">%1$s 个命中</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_signals">
+        <item quantity="other">%1$s 个信号</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_packages">
+        <item quantity="other">%1$s 个软件包</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_services">
+        <item quantity="other">%1$s 个服务</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_method_traces">
+        <item quantity="other">%1$s 条痕迹</item>
+    </plurals>
 </resources>

@@ -53,6 +53,8 @@ data class CustomRomMethodResult(
     val summary: String,
     val outcome: CustomRomMethodOutcome,
     val detail: String? = null,
+    val kind: CustomRomMethodKind? = null,
+    val summaryCopy: CustomRomMethodSummary? = null,
 )
 
 data class CustomRomReport(

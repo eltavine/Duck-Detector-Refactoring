@@ -17,12 +17,10 @@
 
 package com.eltavine.duckdetector.features.customrom.ui.card
 
-import com.eltavine.duckdetector.features.customrom.ui.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
@@ -31,104 +29,107 @@ import androidx.compose.material.icons.rounded.CrisisAlert
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
+import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
+import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomFactCopy
+import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomImpactCopy
+import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomRowCopy
 import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomCardModel
-import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomDetailRowModel
-import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomHeaderFact
-import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomHeaderFactModel
-import com.eltavine.duckdetector.features.customrom.presentation.model.CustomRomImpactItemModel
 
 @Composable
 internal fun CustomRomDetectorCard(
     model: CustomRomCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Build,
-        modifier = modifier,
-        headerFacts = {
-            CustomRomCollapsedOverview(model = model)
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.buildRows.isNotEmpty()) {
-                CustomRomDetailSection(
-                title = stringResource(R.string.customrom_section_build_signals),
-                icon = Icons.Rounded.Build,
-                rows = model.buildRows,
-                showDivider = model.runtimeRows.isNotEmpty() || model.frameworkRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+    val copy = model.cardCopy
+    val sections = copy.sections
+    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
+        DetectorCardFrame(
+            title = copy.title.resolve(),
+            subtitle = copy.subtitle.resolve(),
+            status = model.status,
+            verdict = copy.verdict.resolve(),
+            summary = copy.summary.resolve(),
+            leadingIcon = Icons.Rounded.Build,
+            modifier = modifier,
+            headerFacts = { CustomRomCollapsedOverview(facts = copy.headerFacts) },
+        ) {
+            DetectorSectionGroup {
+                item(visible = copy.buildRows.isNotEmpty()) {
+                    CustomRomDetailSection(
+                        title = sections.buildSignals.resolve(),
+                        icon = Icons.Rounded.Build,
+                        rows = copy.buildRows,
+                        showDivider = copy.runtimeRows.isNotEmpty() || copy.frameworkRows.isNotEmpty() ||
+                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.runtimeRows.isNotEmpty()) {
-                CustomRomDetailSection(
-                title = stringResource(R.string.customrom_section_runtime_signals),
-                icon = Icons.Rounded.Apps,
-                rows = model.runtimeRows,
-                showDivider = model.frameworkRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.runtimeRows.isNotEmpty()) {
+                    CustomRomDetailSection(
+                        title = sections.runtimeSignals.resolve(),
+                        icon = Icons.Rounded.Apps,
+                        rows = copy.runtimeRows,
+                        showDivider = copy.frameworkRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.frameworkRows.isNotEmpty()) {
-                CustomRomDetailSection(
-                title = stringResource(R.string.customrom_section_framework_traces),
-                icon = Icons.Rounded.Folder,
-                rows = model.frameworkRows,
-                showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.frameworkRows.isNotEmpty()) {
+                    CustomRomDetailSection(
+                        title = sections.frameworkTraces.resolve(),
+                        icon = Icons.Rounded.Folder,
+                        rows = copy.frameworkRows,
+                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                            copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.impactItems.isNotEmpty()) {
-                CustomRomImpactSection(
-                title = stringResource(R.string.customrom_section_impact),
-                icon = Icons.Rounded.CrisisAlert,
-                items = model.impactItems,
-                showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.impactItems.isNotEmpty()) {
+                    CustomRomImpactSection(
+                        title = sections.impact.resolve(),
+                        icon = Icons.Rounded.CrisisAlert,
+                        items = copy.impactItems,
+                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.methodRows.isNotEmpty()) {
-                CustomRomDetailSection(
-                title = stringResource(R.string.customrom_section_detection_methods),
-                icon = Icons.Rounded.Search,
-                rows = model.methodRows,
-                showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.methodRows.isNotEmpty()) {
+                    CustomRomDetailSection(
+                        title = sections.methods.resolve(),
+                        icon = Icons.Rounded.Search,
+                        rows = copy.methodRows,
+                        showDivider = copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.scanRows.isNotEmpty()) {
-                CustomRomDetailSection(
-                title = stringResource(R.string.customrom_section_scan_summary),
-                icon = Icons.Rounded.Info,
-                rows = model.scanRows,
-                showDivider = false,
-                )
+                item(visible = copy.scanRows.isNotEmpty()) {
+                    CustomRomDetailSection(
+                        title = sections.scanSummary.resolve(),
+                        icon = Icons.Rounded.Info,
+                        rows = copy.scanRows,
+                        showDivider = false,
+                    )
+                }
             }
         }
     }
@@ -136,42 +137,26 @@ internal fun CustomRomDetectorCard(
 
 @Composable
 private fun CustomRomCollapsedOverview(
-    model: CustomRomCardModel,
+    facts: List<CustomRomFactCopy>,
 ) {
-    val roms = model.headerFacts.firstOrNull { it.fact == CustomRomHeaderFact.ROMS } ?: return
-    val build = model.headerFacts.firstOrNull { it.fact == CustomRomHeaderFact.BUILD } ?: return
-    val runtime = model.headerFacts.firstOrNull { it.fact == CustomRomHeaderFact.RUNTIME } ?: return
-    val native = model.headerFacts.firstOrNull { it.fact == CustomRomHeaderFact.NATIVE } ?: return
-
+    if (facts.size < 4) return
     DetectorFactPairsRow(
-        topStart = roms.asDetectorFact(),
-        bottomStart = build.asDetectorFact(),
-        topEnd = runtime.asDetectorFact(),
-        bottomEnd = native.asDetectorFact(),
+        topStart = facts[0].asDetectorFact(),
+        bottomStart = facts[1].asDetectorFact(),
+        topEnd = facts[2].asDetectorFact(),
+        bottomEnd = facts[3].asDetectorFact(),
     )
 }
 
 @Composable
-private fun CustomRomFactPairCard(
-    primary: CustomRomHeaderFactModel,
-    secondary: CustomRomHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun CustomRomHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+private fun CustomRomFactCopy.asDetectorFact() =
+    DetectorFact(label = label.resolve(), value = value.resolve(), status = status)
 
 @Composable
 private fun CustomRomDetailSection(
     title: String,
     icon: ImageVector,
-    rows: List<CustomRomDetailRowModel>,
+    rows: List<CustomRomRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -193,13 +178,16 @@ private fun CustomRomDetailSection(
 
 @Composable
 private fun CustomRomDetailRow(
-    row: CustomRomDetailRowModel,
+    row: CustomRomRowCopy,
 ) {
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = row.detail
+            ?.takeIf { it.isNotEmpty() }
+            ?.map { text -> text.resolve() }
+            ?.joinToString(separator = "\n"),
         detailMonospace = row.detailMonospace,
     )
 }
@@ -208,7 +196,7 @@ private fun CustomRomDetailRow(
 private fun CustomRomImpactSection(
     title: String,
     icon: ImageVector,
-    items: List<CustomRomImpactItemModel>,
+    items: List<CustomRomImpactCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -227,7 +215,7 @@ private fun CustomRomImpactSection(
 
 @Composable
 private fun CustomRomImpactRow(
-    item: CustomRomImpactItemModel,
+    item: CustomRomImpactCopy,
 ) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
@@ -242,7 +230,7 @@ private fun CustomRomImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

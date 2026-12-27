@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">สัญญาณจากข้อมูลบิลด์</string>
-    <string name="customrom_section_runtime_signals">สัญญาณขณะทำงาน</string>
-    <string name="customrom_section_framework_traces">ร่องรอยของ Framework</string>
-    <string name="customrom_section_impact">ผลกระทบ</string>
-    <string name="customrom_section_detection_methods">วิธีการตรวจจับ</string>
-    <string name="customrom_section_scan_summary">สรุปการสแกน</string>
+    <string name="customrom_copy_title">Custom ROM</string>
+    <string name="customrom_copy_subtitle_ready_full">คุณสมบัติ %1$s รายการ · คุณสมบัติที่แก้ไข %2$s รายการ · แพ็กเกจ %3$s รายการ · บริการที่ระบุชื่อ %4$s รายการ</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">คุณสมบัติ %1$s รายการ · คุณสมบัติที่แก้ไขไม่พร้อมใช้งาน · แพ็กเกจ %2$s รายการ · บริการที่ระบุชื่อ %3$s รายการ</string>
+    <string name="customrom_copy_verdict_loading">กำลังตรวจสอบสัญญาณ firmware ที่ดัดแปลง</string>
+    <string name="customrom_copy_verdict_reduced">ความครอบคลุมการสแกน Custom ROM มีข้อจำกัด</string>
+    <string name="customrom_copy_summary_loading">กำลังรวบรวมหลักฐาน firmware ในเครื่องจาก system property, ความสมบูรณ์ของ prop area, package/service ที่ทำงานอยู่, framework trace และ resource map</string>
+    <string name="customrom_copy_summary_failed">การสแกน Custom ROM ล้มเหลวก่อนรวบรวมหลักฐาน</string>
+    <string name="customrom_copy_summary_detected">ความผิดปกติของ build property, ความสมบูรณ์ของ prop area, สถานะ bootloader, package/service ที่ทำงานอยู่, framework/native symbol trace หรือ resource map อาจบ่งชี้ firmware ดัดแปลง การเปลี่ยนแบบ resetprop หรือ boot chain ที่ปลดล็อก</string>
+    <string name="customrom_copy_summary_native_unavailable">build นี้ไม่รองรับการตรวจ native จึงใช้เฉพาะ probe ฝั่ง Java</string>
+    <string name="customrom_copy_summary_reduced_coverage">โพรบที่ใช้ได้ไม่พบความผิดปกติ แต่ความครอบคลุมของการมองเห็นแพ็กเกจ พื้นที่คุณสมบัติ หรือสัญลักษณ์เนทีฟในบิลด์นี้ยังไม่สมบูรณ์</string>
+    <string name="customrom_copy_summary_clean">probe ในเครื่องไม่พบชื่อแบรนด์ Custom ROM ที่พบบ่อย หรือความผิดปกติของ prop area, service, package, framework/native symbol trace หรือ resource map</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">บิลด์</string>
+    <string name="customrom_copy_label_runtime">รันไทม์</string>
+    <string name="customrom_copy_label_native">เนทีฟ</string>
+    <string name="customrom_copy_value_pending">รอดำเนินการ</string>
+    <string name="customrom_copy_value_none">ไม่มี</string>
+    <string name="customrom_copy_value_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="customrom_copy_value_loaded">โหลดแล้ว</string>
+    <string name="customrom_copy_text_impact_gathering">กำลังรวบรวมหลักฐานชื่อแบรนด์เฟิร์มแวร์ในเครื่องและ framework</string>
+    <string name="customrom_copy_text_impact_aftermarket">เฟิร์มแวร์ที่ดัดแปลงสามารถเปลี่ยน build property, ที่เก็บ property, สถานะ bootloader, บริการที่มีสิทธิ์สูง และค่าเริ่มต้นด้านความปลอดภัยได้โดยชอบ</string>
+    <string name="customrom_copy_text_impact_attestation">พฤติกรรมของ Attestation, Play Integrity และแอปธนาคารหรือแอปที่ไวต่อ DRM บางแอปอาจแตกต่างไปบน custom ROM หรือ boot chain ที่ถูกแก้ไข</string>
+    <string name="customrom_copy_text_impact_not_proof">สัญญาณนี้เพียงอย่างเดียวไม่ได้พิสูจน์ว่ามีการบุกรุกที่เป็นอันตรายหรือมีการเข้าถึง Root อยู่</string>
+    <string name="customrom_copy_text_impact_native_unavailable">บิลด์นี้ไม่สามารถตรวจสอบแบบ native ได้ จึงไม่มีผล trace native ที่ยืนยันว่าปกติ</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">ไม่พบสัญญาณ custom ROM จากการตรวจสอบที่มี แต่ความครอบคลุมของการมองเห็นแพ็กเกจ บริการ พื้นที่ property หรือ native symbol ยังไม่สมบูรณ์</string>
+    <string name="customrom_copy_text_impact_no_common_traces">ไม่พบร่องรอยทั่วไปของแบรนด์เฟิร์มแวร์ดัดแปลง พื้นที่ property หรือ framework</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">ROM ที่ปรับแต่งมาอย่างดีสามารถลบร่องรอยที่เห็นได้ชัดได้ ดังนั้นการไม่พบร่องรอยจึงไม่ได้พิสูจน์ว่าเป็นเฟิร์มแวร์เดิมจากโรงงาน</string>
+    <string name="customrom_copy_label_system_properties">คุณสมบัติระบบ</string>
+    <string name="customrom_copy_label_build_fields">ฟิลด์บิลด์</string>
+    <string name="customrom_copy_label_modification">การแก้ไข</string>
+    <string name="customrom_copy_label_packages">แพ็กเกจ</string>
+    <string name="customrom_copy_label_services">บริการ</string>
+    <string name="customrom_copy_label_reflection">รีเฟลกชัน</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">บิลด์นี้ไม่สามารถตรวจสอบ trace ของ native framework ได้</string>
+    <string name="customrom_copy_label_properties_checked">คุณสมบัติที่ตรวจสอบแล้ว</string>
+    <string name="customrom_copy_label_build_fields_checked">ฟิลด์บิลด์ที่ตรวจสอบแล้ว</string>
+    <string name="customrom_copy_label_modification_props_checked">คุณสมบัติการแก้ไขที่ตรวจสอบแล้ว</string>
+    <string name="customrom_copy_label_prop_area_contexts">บริบทของพื้นที่คุณสมบัติ</string>
+    <string name="customrom_copy_label_prop_area_anomalies">ความผิดปกติของพื้นที่คุณสมบัติ</string>
+    <string name="customrom_copy_label_prop_item_anomalies">ความผิดปกติของรายการคุณสมบัติ</string>
+    <string name="customrom_copy_label_packages_checked">แพ็กเกจที่ตรวจสอบแล้ว</string>
+    <string name="customrom_copy_label_package_visibility">การมองเห็นแพ็กเกจ</string>
+    <string name="customrom_copy_label_named_services_checked">บริการที่ระบุชื่อซึ่งตรวจสอบแล้ว</string>
+    <string name="customrom_copy_label_services_listed">บริการที่แสดงรายการ</string>
+    <string name="customrom_copy_label_native_library">ไลบรารีเนทีฟ</string>
+    <string name="customrom_copy_value_full">ครบถ้วน</string>
+    <string name="customrom_copy_value_unknown">ไม่ทราบ</string>
+    <string name="customrom_copy_label_method_property_scan">ตรวจสอบ property</string>
+    <string name="customrom_copy_label_method_build_field_scan">ตรวจสอบฟิลด์ build</string>
+    <string name="customrom_copy_label_method_modification_scan">ตรวจสอบการดัดแปลง</string>
+    <string name="customrom_copy_label_method_package_scan">ตรวจสอบแพ็กเกจ</string>
+    <string name="customrom_copy_label_method_service_scan">ตรวจสอบ service</string>
+    <string name="customrom_copy_label_method_reflection_scan">ตรวจสอบ reflection</string>
+    <string name="customrom_copy_label_method_maps_injection">การฉีด maps</string>
+    <string name="customrom_copy_label_method_native_files">ตรวจสอบไฟล์ native</string>
+    <string name="customrom_copy_label_method_native_policy">ตรวจสอบนโยบาย native</string>
+    <string name="customrom_copy_label_method_native_symbols">ตรวจสอบ native symbol</string>
+    <string name="customrom_copy_section_build_signals">สัญญาณจากข้อมูลบิลด์</string>
+    <string name="customrom_copy_section_runtime_signals">สัญญาณขณะทำงาน</string>
+    <string name="customrom_copy_section_framework_traces">ร่องรอยของ Framework</string>
+    <string name="customrom_copy_section_impact">ผลกระทบ</string>
+    <string name="customrom_copy_section_methods">วิธีการตรวจจับ</string>
+    <string name="customrom_copy_section_scan_summary">สรุปการสแกน</string>
 </resources>
