@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">Tác động</string>
     <string name="su_section_detection_methods">Phương pháp phát hiện</string>
     <string name="su_section_scan_summary">Tóm tắt quét</string>
+    <string name="su_copy_verdict_no_indicators">Không phát hiện dấu hiệu Root</string>
+    <string name="su_copy_verdict_no_indicators_limited">Các phép kiểm tra hiện có không phát hiện dấu hiệu Root</string>
+    <string name="su_copy_summary_clean">Không phát hiện dấu vết phổ biến của binary su, daemon adb hoặc phép kiểm tra ngữ cảnh SELinux native.</string>
+    <string name="su_copy_subtitle_ready_native">%1$s đường dẫn SU · %2$s đường dẫn daemon adb · kiểm tra /proc native</string>
+    <string name="su_copy_subtitle_ready_fallback">%1$s đường dẫn SU · %2$s đường dẫn daemon adb · ngữ cảnh tiến trình dự phòng</string>
+    <string name="su_copy_verdict_loading">Đang quét dấu vết Root</string>
+    <string name="su_copy_summary_loading">Đang thu thập bằng chứng cục bộ qua kiểm tra file, PATH, adb daemon, SELinux context và khả năng hiển thị /proc.</string>
+    <string name="su_copy_summary_failed">Quét SU thất bại trước khi thu thập được bằng chứng Root.</string>
+    <string name="su_copy_summary_abnormal_context">Các phép kiểm tra SELinux context phát hiện nhãn ứng dụng bất thường hoặc dấu vết process context phù hợp với môi trường Root.</string>
+    <string name="su_copy_summary_su_binaries">Đã tìm thấy các binary su phổ biến trong vị trí hệ thống hoặc vị trí do adb quản lý.</string>
+    <string name="su_copy_summary_proc_unavailable">Các phép kiểm tra file và daemon đều sạch, nhưng không thể liệt kê tiến trình qua /proc bằng JNI.</string>
+    <string name="su_copy_impact_gathering">Đang thu thập bằng chứng Root cục bộ.</string>
+    <string name="su_copy_impact_privilege_tools">Công cụ leo thang đặc quyền đang hiện diện hoặc có thể nhìn thấy từ ngữ cảnh ứng dụng này.</string>
+    <string name="su_copy_impact_root_manager">Trình quản lý Root có thể ẩn tệp, thay đổi hành vi hệ thống và làm suy yếu tín hiệu tin cậy của ứng dụng.</string>
+    <string name="su_copy_impact_sensitive_apps">Ứng dụng ngân hàng, thanh toán, DRM và ứng dụng nhạy cảm với tính toàn vẹn có thể từ chối chạy.</string>
+    <string name="su_copy_impact_no_common_artifacts">Không phát hiện binary SU phổ biến hoặc daemon Root qua adb.</string>
+    <string name="su_copy_impact_context_normal">Các phép kiểm tra ngữ cảnh SELinux native vẫn nằm trong ranh giới ứng dụng bình thường.</string>
+    <string name="su_copy_impact_heuristic_not_proof">Đây chỉ là bằng chứng heuristic, không chứng minh thiết bị chưa bị chỉnh sửa.</string>
+    <string name="su_copy_impact_file_adb_clean">Các phép kiểm tra tệp và daemon adb đều sạch.</string>
+    <string name="su_copy_impact_proc_unavailable">Bản dựng này không hỗ trợ kiểm tra ngữ cảnh tiến trình qua /proc native.</string>
+    <string name="su_copy_impact_absence_not_proof">Không có artifact SU phổ biến không chứng minh rằng Root là bất khả thi.</string>
+    <string name="su_copy_row_su_binaries">Tệp nhị phân SU</string>
+    <string name="su_copy_scan_su_paths_checked">Đường dẫn SU đã kiểm tra</string>
 </resources>

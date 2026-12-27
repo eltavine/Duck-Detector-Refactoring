@@ -28,6 +28,8 @@ data class NetworkRiskCardModel(
     override val summary: String,
     val headerFacts: List<NetworkRiskDetailRowModel>,
     val sections: List<NetworkRiskSectionModel>,
+    /** Localized presentation of every visible field, rendered by the ui layer. */
+    val copy: NetworkRiskCardCopy,
 ) : DetectorHeadline
 
 data class NetworkRiskSectionModel(val key: String, val title: String, val rows: List<NetworkRiskDetailRowModel>)

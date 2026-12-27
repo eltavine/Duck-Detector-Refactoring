@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">التشخيص المخزّن مؤقتًا متوقف</string>
     <string name="location_cache_declined_detail">تظل الفحوص المحلية الاصطناعية متاحة. يمكنك تفعيل البيانات المخزّنة مؤقتًا لاحقًا من الإعدادات.</string>
     <string name="location_cache_setting_summary">علامات الموقع الوهمي وفئات عمر البيانات المخزّنة مؤقتًا اختيارية؛ يُستخدم إذن الموقع التقريبي في المقدمة فقط، دون إحداثيات أو قياسات موقع جديدة.</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">مخاطر الموقع</string>
+    <string name="locationrisk_copy_subtitle">عقود Location API وبيانات mock المخزنة مؤقتًا اختياريًا</string>
+    <string name="locationrisk_copy_verdict_loading">جارٍ الفحص</string>
+    <string name="locationrisk_copy_verdict_failed">فشل الفحص</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">لم يُلاحظ أي تعارض في العقود المحلية</string>
+    <string name="locationrisk_copy_summary_warning">تسلط التحذيرات الضوء على تعارضات عقود الموقع المحلية أو علامات الموقع الوهمي المخزنة مؤقتًا أو الحزمة المرجعية. قد تكون العلامات المخزنة قديمة أو ناتجة عن اختبارات مشروعة؛ وهوية الحزمة غير مؤكدة ولا يثبت تثبيتها أنها نشطة. لا يتحقق أي فحص من الموقع الحقيقي.</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">عقود Location API المحلية</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">علامات mock المخزنة مؤقتًا</string>
+    <string name="locationrisk_copy_label_fact_reference_package">الحزمة المرجعية</string>
+    <string name="locationrisk_copy_label_fact_cache_access">الوصول إلى ذاكرة التخزين المؤقت</string>
+    <string name="locationrisk_copy_detail_contracts">تستخدم العقود الأربعة واجهة إطار عمل واحدة، لذا فهي ليست مصادر ثقة مستقلة.</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">تتعلق هذه البيانات بإصلاحات مخزنة تاريخيًا فقط؛ والقيمة false لا تثبت صحة الموقع.</string>
+    <string name="locationrisk_copy_detail_reference_package">اسم الحزمة مطابق تمامًا؛ الهوية غير مؤكدة؛ والتثبيت لا يثبت النشاط.</string>
+    <string name="locationrisk_copy_detail_cache_access">يتطلب تفعيلًا اختياريًا وإذنًا أثناء الواجهة الأمامية، مع ما يصل إلى ثلاث قراءات مخزنة مؤقتًا؛ ولا تُطلب بيانات من المستشعرات.</string>
+    <string name="locationrisk_copy_state_observed">تمت ملاحظته</string>
+    <string name="locationrisk_copy_state_not_observed">لم يُرصد</string>
+    <string name="locationrisk_copy_state_unavailable">غير متاح</string>
+    <string name="locationrisk_copy_state_permission_limited">مقيّد بالأذونات</string>
+    <string name="locationrisk_copy_state_unsupported">غير مدعوم</string>
+    <string name="locationrisk_copy_state_inconclusive">غير حاسم</string>
+    <string name="locationrisk_copy_section_contracts">عقود Location API الخاصة بالتطبيق</string>
+    <string name="locationrisk_copy_section_cache">سياق الموقع المخزن مؤقتًا الاختياري</string>
+    <string name="locationrisk_copy_section_package">حزمة المشروع المرجعية</string>
+    <string name="locationrisk_copy_section_scope">نطاق التغطية والخصوصية</string>
+    <string name="locationrisk_copy_label_contract_values">اختبار ذهاب وإياب Setter / getter</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">علامات الحقول الاختيارية</string>
+    <string name="locationrisk_copy_label_contract_reset">دلالات إعادة الضبط</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">اختبار ذهاب وإياب لعلامة synthetic mock</string>
+    <string name="locationrisk_copy_detail_synthetic">بحد أقصى كائنين اصطناعيين؛ لا يتم الحصول على موقع حقيقي. الحقول: %1$s.</string>
+    <string name="locationrisk_copy_detail_setmock">تتطلب واجهة setMock العامة API 31؛ الإصدارات الأقدم غير مدعومة.</string>
+    <string name="locationrisk_copy_label_cache_collection">جمع بيانات التخزين المؤقت</string>
+    <string name="locationrisk_copy_label_virtual_location_package">حزمة VirtualLocation</string>
+    <string name="locationrisk_copy_label_package_visibility">إمكانية رؤية الحزم</string>
+    <string name="locationrisk_copy_label_observation_boundary">حدود الرصد</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">السياقات المشروعة</string>
+    <string name="locationrisk_copy_label_data_budget">نطاق معالجة البيانات</string>
+    <string name="locationrisk_copy_detail_observation_boundary">قد تتجاوز فحوص النظام المحلية عمليات التزييف المعتمدة على خدمات النظام فقط أو hooks الانتقائية أو التطبيقات المستثناة أو البيانات الوصفية المزورة المتسقة. لا توجد مطابقة مع GNSS أو Wi-Fi أو الشبكة الخلوية أو IP أو المسار، ولا تحديد للوحدة المسؤولة.</string>
+    <!-- locationrisk-copy:end -->
 </resources>

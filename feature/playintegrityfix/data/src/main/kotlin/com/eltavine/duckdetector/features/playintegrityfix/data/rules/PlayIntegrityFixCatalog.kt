@@ -18,11 +18,13 @@
 package com.eltavine.duckdetector.features.playintegrityfix.data.rules
 
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixPropertyCategory
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalLabel
 
 data class PlayIntegrityFixPropertyRule(
     val property: String,
     val label: String,
     val category: PlayIntegrityFixPropertyCategory,
+    val labelKind: PlayIntegrityFixSignalLabel? = null,
 )
 
 object PlayIntegrityFixCatalog {
@@ -31,97 +33,116 @@ object PlayIntegrityFixCatalog {
         PlayIntegrityFixPropertyRule(
             "persist.sys.spoof.gms",
             "GMS spoof",
-            PlayIntegrityFixPropertyCategory.CONTROL
+            PlayIntegrityFixPropertyCategory.CONTROL,
+            PlayIntegrityFixSignalLabel.GMS_SPOOF,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks.disable.gms",
             "GMS hook toggle",
-            PlayIntegrityFixPropertyCategory.CONTROL
+            PlayIntegrityFixPropertyCategory.CONTROL,
+            PlayIntegrityFixSignalLabel.GMS_HOOK_TOGGLE,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_ID",
             "Hook profile ID",
-            PlayIntegrityFixPropertyCategory.CONTROL
+            PlayIntegrityFixPropertyCategory.CONTROL,
+            PlayIntegrityFixSignalLabel.HOOK_PROFILE_ID,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_DEVICE_INIT",
             "Device init hook",
-            PlayIntegrityFixPropertyCategory.CONTROL
+            PlayIntegrityFixPropertyCategory.CONTROL,
+            PlayIntegrityFixSignalLabel.DEVICE_INIT_HOOK,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pixelprops.pi",
             "Play Integrity pixel props",
-            PlayIntegrityFixPropertyCategory.PIXEL
+            PlayIntegrityFixPropertyCategory.PIXEL,
+            PlayIntegrityFixSignalLabel.PI_PIXEL_PROPS,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pixelprops.gms",
             "GMS pixel props",
-            PlayIntegrityFixPropertyCategory.PIXEL
+            PlayIntegrityFixPropertyCategory.PIXEL,
+            PlayIntegrityFixSignalLabel.GMS_PIXEL_PROPS,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pixelprops.gapps",
             "GApps pixel props",
-            PlayIntegrityFixPropertyCategory.PIXEL
+            PlayIntegrityFixPropertyCategory.PIXEL,
+            PlayIntegrityFixSignalLabel.GAPPS_PIXEL_PROPS,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pixelprops.google",
             "Google pixel props",
-            PlayIntegrityFixPropertyCategory.PIXEL
+            PlayIntegrityFixPropertyCategory.PIXEL,
+            PlayIntegrityFixSignalLabel.GOOGLE_PIXEL_PROPS,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_BRAND",
             "Spoofed brand",
-            PlayIntegrityFixPropertyCategory.DEVICE
+            PlayIntegrityFixPropertyCategory.DEVICE,
+            PlayIntegrityFixSignalLabel.SPOOFED_BRAND,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_MODEL",
             "Spoofed model",
-            PlayIntegrityFixPropertyCategory.DEVICE
+            PlayIntegrityFixPropertyCategory.DEVICE,
+            PlayIntegrityFixSignalLabel.SPOOFED_MODEL,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_DEVICE",
             "Spoofed device",
-            PlayIntegrityFixPropertyCategory.DEVICE
+            PlayIntegrityFixPropertyCategory.DEVICE,
+            PlayIntegrityFixSignalLabel.SPOOFED_DEVICE,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_PRODUCT",
             "Spoofed product",
-            PlayIntegrityFixPropertyCategory.DEVICE
+            PlayIntegrityFixPropertyCategory.DEVICE,
+            PlayIntegrityFixSignalLabel.SPOOFED_PRODUCT,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_MANUFACTURE",
             "Spoofed manufacture",
-            PlayIntegrityFixPropertyCategory.DEVICE
+            PlayIntegrityFixPropertyCategory.DEVICE,
+            PlayIntegrityFixSignalLabel.SPOOFED_MANUFACTURE,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_MANUFACTURER",
             "Spoofed manufacturer",
-            PlayIntegrityFixPropertyCategory.DEVICE
+            PlayIntegrityFixPropertyCategory.DEVICE,
+            PlayIntegrityFixSignalLabel.SPOOFED_MANUFACTURER,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_RELEASE",
             "Spoofed Android release",
-            PlayIntegrityFixPropertyCategory.SECURITY
+            PlayIntegrityFixPropertyCategory.SECURITY,
+            PlayIntegrityFixSignalLabel.SPOOFED_ANDROID_RELEASE,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_SDK_INT",
             "Spoofed SDK level",
-            PlayIntegrityFixPropertyCategory.SECURITY
+            PlayIntegrityFixPropertyCategory.SECURITY,
+            PlayIntegrityFixSignalLabel.SPOOFED_SDK_LEVEL,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_FINGERPRINT",
             "Spoofed fingerprint",
-            PlayIntegrityFixPropertyCategory.SECURITY
+            PlayIntegrityFixPropertyCategory.SECURITY,
+            PlayIntegrityFixSignalLabel.SPOOFED_FINGERPRINT,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_SECURITY_PA",
             "Spoofed security patch",
-            PlayIntegrityFixPropertyCategory.SECURITY
+            PlayIntegrityFixPropertyCategory.SECURITY,
+            PlayIntegrityFixSignalLabel.SPOOFED_SECURITY_PATCH,
         ),
         PlayIntegrityFixPropertyRule(
             "persist.sys.pihooks_SECURITY_PATCH",
             "Spoofed security patch",
-            PlayIntegrityFixPropertyCategory.SECURITY
+            PlayIntegrityFixPropertyCategory.SECURITY,
+            PlayIntegrityFixSignalLabel.SPOOFED_SECURITY_PATCH,
         ),
     )
 }

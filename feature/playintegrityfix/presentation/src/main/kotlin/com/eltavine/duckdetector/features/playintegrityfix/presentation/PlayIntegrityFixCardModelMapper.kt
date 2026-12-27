@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityF
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalSeverity
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixStage
 import com.eltavine.duckdetector.features.playintegrityfix.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.playintegrityfix.presentation.copy.PlayIntegrityFixCardCopyMapper
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixCardModel
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixDetailRowModel
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixHeaderFact
@@ -50,6 +51,7 @@ class PlayIntegrityFixCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            copy = PlayIntegrityFixCardCopyMapper().map(report),
         )
     }
 

@@ -33,6 +33,7 @@ data class PlayIntegrityFixCardModel(
     val impactItems: List<PlayIntegrityFixImpactItemModel>,
     val methodRows: List<PlayIntegrityFixDetailRowModel>,
     val scanRows: List<PlayIntegrityFixDetailRowModel>,
+    val copy: PlayIntegrityFixCardCopy,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">キャッシュ診断はオフです</string>
     <string name="location_cache_declined_detail">ローカルの合成チェックは引き続き利用できます。キャッシュされたメタデータは後から設定で有効にできます。</string>
     <string name="location_cache_setting_summary">キャッシュ済み模擬位置マーカーと経過時間の区分を任意で使用します。フォアグラウンドのおおよその位置情報の権限のみ使用し、座標や新たな位置測定は取得しません。</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">位置情報リスク</string>
+    <string name="locationrisk_copy_subtitle">位置 API の契約と任意のキャッシュ済みモックメタデータ</string>
+    <string name="locationrisk_copy_verdict_loading">スキャン中</string>
+    <string name="locationrisk_copy_verdict_failed">スキャン失敗</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">ローカル契約の不一致は確認されませんでした</string>
+    <string name="locationrisk_copy_summary_warning">警告は、ローカルの Location API 契約の不一致、キャッシュされたモック位置情報、参照パッケージを示します。キャッシュされたマークは過去のものや正当なテストの場合があります。パッケージの身元は未検証で、インストールだけでは動作中とは言えません。実際の位置を認証する検査はありません。</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">ローカル Location API 契約</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">キャッシュされた mock マーカー</string>
+    <string name="locationrisk_copy_label_fact_reference_package">参照パッケージ</string>
+    <string name="locationrisk_copy_label_fact_cache_access">キャッシュアクセス</string>
+    <string name="locationrisk_copy_detail_contracts">4 つの契約は同じフレームワーク機構を共有しており、独立した信頼ソースではありません。</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">過去にキャッシュされた位置情報のみを対象とします。false であっても位置の真正性は証明されません。</string>
+    <string name="locationrisk_copy_detail_reference_package">パッケージ名の完全一致です。身元は未検証であり、インストールだけでは動作中とは言えません。</string>
+    <string name="locationrisk_copy_detail_cache_access">ユーザーの明示的な有効化とフォアグラウンド権限が必要です。キャッシュの読み取りは最大 3 回で、センサーへの要求は行いません。</string>
+    <string name="locationrisk_copy_state_observed">確認済み</string>
+    <string name="locationrisk_copy_state_not_observed">未検出</string>
+    <string name="locationrisk_copy_state_unavailable">利用不可</string>
+    <string name="locationrisk_copy_state_permission_limited">権限により制限</string>
+    <string name="locationrisk_copy_state_unsupported">非対応</string>
+    <string name="locationrisk_copy_state_inconclusive">判定不能</string>
+    <string name="locationrisk_copy_section_contracts">アプリ所有の Location API 契約</string>
+    <string name="locationrisk_copy_section_cache">任意のキャッシュ位置情報コンテキスト</string>
+    <string name="locationrisk_copy_section_package">参照プロジェクトパッケージ</string>
+    <string name="locationrisk_copy_section_scope">カバレッジとプライバシー</string>
+    <string name="locationrisk_copy_label_contract_values">Setter / getter 往復テスト</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">オプションフィールドフラグ</string>
+    <string name="locationrisk_copy_label_contract_reset">リセットの意味</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">synthetic mock フラグの往復テスト</string>
+    <string name="locationrisk_copy_detail_synthetic">合成オブジェクトは最大 2 件です。実際の位置情報は取得しません。フィールド: %1$s。</string>
+    <string name="locationrisk_copy_detail_setmock">公開 API の setMock には API 31 が必要です。それ以前のリリースはサポートされません。</string>
+    <string name="locationrisk_copy_label_cache_collection">キャッシュ収集</string>
+    <string name="locationrisk_copy_label_virtual_location_package">VirtualLocation パッケージ</string>
+    <string name="locationrisk_copy_label_package_visibility">パッケージの可視性</string>
+    <string name="locationrisk_copy_label_observation_boundary">観測範囲</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">正当な利用状況</string>
+    <string name="locationrisk_copy_label_data_budget">データ取り扱い範囲</string>
+    <string name="locationrisk_copy_detail_observation_boundary">システムサービスのみの偽装、選択的フック、除外アプリ、一貫性のある偽造メタデータはローカル検査を通過する可能性があります。GNSS、Wi-Fi、セルラー、IP、移動経路との照合やモジュールの特定は行いません。</string>
+    <!-- locationrisk-copy:end -->
 </resources>

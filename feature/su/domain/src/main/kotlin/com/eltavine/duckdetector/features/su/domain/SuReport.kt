@@ -29,6 +29,50 @@ enum class SuMethodOutcome {
     SUPPORT,
 }
 
+/** Presentation-neutral identity of a method row; [UNKNOWN] keeps legacy raw labels displayable. */
+enum class SuMethodKind {
+    DAEMON_SCAN,
+    FILE_SCAN,
+    NATIVE_SYSCALL,
+    NATIVE_LIBRARY,
+    UNKNOWN,
+}
+
+/** Presentation-neutral meaning of a method summary; [UNKNOWN] keeps legacy raw summaries displayable. */
+enum class SuMethodSummaryKind {
+    DAEMON_NAMES,
+    CLEAN,
+    PARTIAL,
+    SU_FOUND,
+    ROOT_CONTEXT,
+    FALLBACK_ABNORMAL,
+    FALLBACK_CONTEXT,
+    UNAVAILABLE,
+    NORMAL,
+    LOADED,
+    UNKNOWN,
+}
+
+/**
+ * Structured evidence behind a method detail line. Raw paths, contexts and process lines stay
+ * verbatim; only the fixed sentence framing is localized.
+ */
+sealed interface SuMethodDetail {
+    data object None : SuMethodDetail
+
+    data class RawLines(val lines: List<String>) : SuMethodDetail
+
+    data class UnobservedPaths(val unobservableCount: Int, val totalCount: Int) : SuMethodDetail
+
+    data class Native(
+        val selfContext: String? = null,
+        val nativeAvailable: Boolean = false,
+        val checkedProcessCount: Int = 0,
+        val deniedProcessCount: Int = 0,
+        val suspiciousProcesses: List<String> = emptyList(),
+    ) : SuMethodDetail
+}
+
 data class SuDaemonFinding(
     val name: String,
     val path: String,
@@ -39,6 +83,9 @@ data class SuMethodResult(
     val summary: String,
     val outcome: SuMethodOutcome,
     val detail: String? = null,
+    val kind: SuMethodKind = SuMethodKind.UNKNOWN,
+    val summaryKind: SuMethodSummaryKind = SuMethodSummaryKind.UNKNOWN,
+    val detailFacts: SuMethodDetail = SuMethodDetail.None,
 )
 
 data class SuReport(

@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">التأثير</string>
     <string name="su_section_detection_methods">طرق الكشف</string>
     <string name="su_section_scan_summary">ملخص الفحص</string>
+    <string name="su_copy_verdict_no_indicators">لا توجد مؤشرات على Root</string>
+    <string name="su_copy_verdict_no_indicators_limited">لم تظهر مؤشرات Root في الفحوص المتاحة</string>
+    <string name="su_copy_summary_clean">لم تظهر أي آثار شائعة لملفات su الثنائية أو خدمات adb أو فحوص سياق SELinux الأصلية.</string>
+    <string name="su_copy_subtitle_ready_native">%1$s مسار SU · %2$s مسارًا لخدمات adb · فحص native /proc</string>
+    <string name="su_copy_subtitle_ready_fallback">%1$s مسار SU · %2$s مسارًا لخدمات adb · سياق ذاتي احتياطي</string>
+    <string name="su_copy_verdict_loading">جارٍ فحص آثار Root</string>
+    <string name="su_copy_summary_loading">تجمع فحوص الملفات وPATH وخدمات adb وسياق SELinux وإمكانية رؤية /proc الأدلة المحلية.</string>
+    <string name="su_copy_summary_failed">فشل فحص SU قبل تجميع أدلة Root.</string>
+    <string name="su_copy_summary_abnormal_context">كشفت فحوص سياق SELinux عن تسميات تطبيقات غير طبيعية أو آثار سياق عمليات تدعم وجود بيئة شبيهة بـ Root.</string>
+    <string name="su_copy_summary_su_binaries">عُثر على ملفات su الشائعة في مواقع النظام أو المواقع التي تديرها adb.</string>
+    <string name="su_copy_summary_proc_unavailable">كانت فحوص الملفات والخدمات سليمة، لكن تعداد العمليات عبر /proc المدعوم بـ JNI لم يكن متاحًا.</string>
+    <string name="su_copy_impact_gathering">جارٍ جمع أدلة Root المحلية.</string>
+    <string name="su_copy_impact_privilege_tools">أدوات تصعيد الامتيازات موجودة أو مرئية من سياق هذا التطبيق.</string>
+    <string name="su_copy_impact_root_manager">يمكن لمديري Root إخفاء الملفات وتغيير سلوك النظام وإضعاف مؤشرات الثقة التي تعتمد عليها التطبيقات.</string>
+    <string name="su_copy_impact_sensitive_apps">قد ترفض تطبيقات البنوك والدفع وDRM والتطبيقات الحساسة لسلامة النظام العمل.</string>
+    <string name="su_copy_impact_no_common_artifacts">لم تظهر ملفات SU الثنائية الشائعة أو خدمات Root عبر adb.</string>
+    <string name="su_copy_impact_context_normal">ظلت فحوص سياق SELinux الأصلية ضمن حدود التطبيق الطبيعية.</string>
+    <string name="su_copy_impact_heuristic_not_proof">تظل هذه أدلة استدلالية وليست إثباتًا بأن الجهاز غير معدّل.</string>
+    <string name="su_copy_impact_file_adb_clean">كانت فحوص الملفات وخدمات adb نظيفة.</string>
+    <string name="su_copy_impact_proc_unavailable">لم تتوفر تغطية سياق العمليات عبر /proc الأصلي في هذا الإصدار.</string>
+    <string name="su_copy_impact_absence_not_proof">لا يثبت غياب ملفات SU الشائعة أن الوصول إلى Root مستحيل.</string>
+    <string name="su_copy_row_su_binaries">ملفات SU التنفيذية</string>
+    <string name="su_copy_scan_su_paths_checked">مسارات SU التي تم فحصها</string>
 </resources>

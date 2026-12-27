@@ -19,8 +19,11 @@ package com.eltavine.duckdetector.features.playintegrityfix.data.utils
 
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixGroup
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignal
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalDetailKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalSeverity
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSource
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSourceReading
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixValueKind
 
 class PlayIntegrityConsistencyUtils {
 
@@ -56,6 +59,13 @@ class PlayIntegrityConsistencyUtils {
                     }
                 }.trim(),
                 detailMonospace = true,
+                mismatchLabelKind = read.rule.labelKind,
+                valueKind = PlayIntegrityFixValueKind.MISMATCH,
+                detailKind = PlayIntegrityFixSignalDetailKind.SOURCE_VALUES,
+                propertyName = read.rule.property,
+                sourceReadings = nonBlankValues.map { (source, value) ->
+                    PlayIntegrityFixSourceReading(source, value)
+                },
             )
         }
     }

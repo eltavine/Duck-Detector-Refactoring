@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.networkrisk.detector.NetworkRiskDetector
 import com.eltavine.duckdetector.features.networkrisk.ui.card.NetworkRiskDetectorCard
+import com.eltavine.duckdetector.features.networkrisk.ui.copy.NetworkRiskCopyCatalog
 
 /** The Network Risk card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(NetworkRiskDetector) { model -> NetworkRiskDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = NetworkRiskDetector,
+    copyCatalog = NetworkRiskCopyCatalog,
+) { model -> NetworkRiskDetectorCard(model = model) }

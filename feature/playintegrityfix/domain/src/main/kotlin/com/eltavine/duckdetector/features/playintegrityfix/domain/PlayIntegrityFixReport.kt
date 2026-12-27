@@ -73,6 +73,15 @@ data class PlayIntegrityFixSignal(
     val source: PlayIntegrityFixSource,
     val detail: String,
     val detailMonospace: Boolean = false,
+    val labelKind: PlayIntegrityFixSignalLabel? = null,
+    /** Set on cross-source mismatch rows; the row label wraps this catalogued property label. */
+    val mismatchLabelKind: PlayIntegrityFixSignalLabel? = null,
+    val valueKind: PlayIntegrityFixValueKind = PlayIntegrityFixValueKind.RAW,
+    val detailKind: PlayIntegrityFixSignalDetailKind = PlayIntegrityFixSignalDetailKind.RAW,
+    val propertyName: String? = null,
+    val rawValue: String? = null,
+    val nonEmptySourceCount: Int = 0,
+    val sourceReadings: List<PlayIntegrityFixSourceReading> = emptyList(),
 )
 
 data class PlayIntegrityFixMethodResult(
@@ -80,6 +89,7 @@ data class PlayIntegrityFixMethodResult(
     val summary: String,
     val outcome: PlayIntegrityFixMethodOutcome,
     val detail: String,
+    val kind: PlayIntegrityFixMethodKind? = null,
 )
 
 data class PlayIntegrityFixReport(

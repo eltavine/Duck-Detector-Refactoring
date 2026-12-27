@@ -24,10 +24,12 @@ import com.eltavine.duckdetector.core.ui.detector.*
 import com.eltavine.duckdetector.features.locationrisk.detector.LocationRiskDetector
 import com.eltavine.duckdetector.features.locationrisk.detector.LocationCacheConsent
 import com.eltavine.duckdetector.features.locationrisk.ui.card.LocationRiskDetectorCard
+import com.eltavine.duckdetector.features.locationrisk.ui.copy.LocationRiskCopyCatalog
 
 val detectorFeature: DetectorFeature = CardDetectorFeature(
-    LocationRiskDetector,
+    detector = LocationRiskDetector,
     consentCards = listOf(locationCacheConsentCard()),
+    copyCatalog = LocationRiskCopyCatalog,
 ) { model -> LocationRiskDetectorCard(model = model) }
 
 private fun locationCacheConsentCard() = ConsentCard(

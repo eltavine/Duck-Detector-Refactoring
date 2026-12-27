@@ -28,6 +28,7 @@ data class LocationRiskCardModel(
     override val summary: String,
     val headerFacts: List<LocationRiskDetailRowModel>,
     val sections: List<LocationRiskSectionModel>,
+    val copy: LocationRiskCardCopy,
 ) : DetectorHeadline
 
 data class LocationRiskSectionModel(val key: String, val title: String, val rows: List<LocationRiskDetailRowModel>)

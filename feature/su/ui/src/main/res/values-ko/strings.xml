@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">영향</string>
     <string name="su_section_detection_methods">탐지 방법</string>
     <string name="su_section_scan_summary">검사 요약</string>
+    <string name="su_copy_verdict_no_indicators">Root 징후가 없습니다</string>
+    <string name="su_copy_verdict_no_indicators_limited">사용 가능한 검사에서 Root 징후가 발견되지 않았습니다</string>
+    <string name="su_copy_summary_clean">일반적인 su 바이너리, adb 데몬 및 네이티브 SELinux 컨텍스트 검사에서 이상이 발견되지 않았습니다.</string>
+    <string name="su_copy_subtitle_ready_native">SU 경로 %1$s개 · adb 데몬 경로 %2$s개 · native /proc 검사</string>
+    <string name="su_copy_subtitle_ready_fallback">SU 경로 %1$s개 · adb 데몬 경로 %2$s개 · 대체 자체 컨텍스트</string>
+    <string name="su_copy_verdict_loading">Root 흔적을 검사하는 중입니다</string>
+    <string name="su_copy_summary_loading">파일, PATH, adb 데몬, SELinux 컨텍스트 및 /proc 가시성 프로브로 로컬 증거를 수집합니다.</string>
+    <string name="su_copy_summary_failed">Root 증거를 수집하기 전에 SU 검사가 실패했습니다.</string>
+    <string name="su_copy_summary_abnormal_context">SELinux 컨텍스트 검사에서 비정상 앱 레이블 또는 Root 관련 프로세스 컨텍스트 잔여 흔적이 확인되었습니다.</string>
+    <string name="su_copy_summary_su_binaries">일반적인 su 바이너리가 시스템 또는 adb 관리 위치에서 발견되었습니다.</string>
+    <string name="su_copy_summary_proc_unavailable">파일 및 데몬 프로브는 정상이었지만 JNI 기반 /proc 프로세스 열거를 사용할 수 없었습니다.</string>
+    <string name="su_copy_impact_gathering">로컬 Root 증거를 수집하고 있습니다.</string>
+    <string name="su_copy_impact_privilege_tools">권한 상승 도구가 존재하거나 이 앱 컨텍스트에서 보입니다.</string>
+    <string name="su_copy_impact_root_manager">Root 관리자는 파일을 숨기고 시스템 동작을 바꾸며 앱 신뢰 신호를 약화할 수 있습니다.</string>
+    <string name="su_copy_impact_sensitive_apps">은행, 결제, DRM 및 무결성에 민감한 앱이 실행을 거부할 수 있습니다.</string>
+    <string name="su_copy_impact_no_common_artifacts">일반적인 SU 바이너리나 adb Root 데몬이 발견되지 않았습니다.</string>
+    <string name="su_copy_impact_context_normal">네이티브 SELinux 컨텍스트 검사는 정상적인 앱 경계 내에 머물렀습니다.</string>
+    <string name="su_copy_impact_heuristic_not_proof">이는 휴리스틱 증거일 뿐이며 기기가 수정되지 않았음을 입증하지 않습니다.</string>
+    <string name="su_copy_impact_file_adb_clean">파일 및 adb 데몬 검사에서 이상이 발견되지 않았습니다.</string>
+    <string name="su_copy_impact_proc_unavailable">이 빌드에서는 네이티브 /proc 프로세스 컨텍스트 검사 범위를 사용할 수 없었습니다.</string>
+    <string name="su_copy_impact_absence_not_proof">일반적인 SU 아티팩트가 없다고 Root가 불가능하다는 뜻은 아닙니다.</string>
+    <string name="su_copy_row_su_binaries">SU 바이너리</string>
+    <string name="su_copy_scan_su_paths_checked">검사한 SU 경로</string>
 </resources>

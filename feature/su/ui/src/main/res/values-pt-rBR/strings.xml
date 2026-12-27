@@ -21,4 +21,27 @@ limitations under the License.
     <string name="su_section_impact">Impacto</string>
     <string name="su_section_detection_methods">Métodos de detecção</string>
     <string name="su_section_scan_summary">Resumo da verificação</string>
+    <string name="su_copy_verdict_no_indicators">Nenhum indicador de root</string>
+    <string name="su_copy_verdict_no_indicators_limited">Nenhum indicador de root nas sondas disponíveis</string>
+    <string name="su_copy_summary_clean">Os binários su comuns, os daemons adb e as sondas nativas de contexto SELinux permaneceram limpos.</string>
+    <string name="su_copy_subtitle_ready_native">%1$s caminhos SU · %2$s caminhos de daemon adb · varredura nativa de /proc</string>
+    <string name="su_copy_subtitle_ready_fallback">%1$s caminhos SU · %2$s caminhos de daemon adb · contexto próprio de fallback</string>
+    <string name="su_copy_verdict_loading">Verificando artefatos de root</string>
+    <string name="su_copy_summary_loading">As sondas de arquivo, PATH, daemon adb, contexto SELinux e visibilidade de /proc estão coletando evidências locais.</string>
+    <string name="su_copy_summary_failed">A varredura de SU falhou antes de as evidências de root poderem ser reunidas.</string>
+    <string name="su_copy_summary_abnormal_context">As sondas de contexto SELinux revelaram rótulos de app anormais ou resíduo corroborante de contexto de processo semelhante a root.</string>
+    <string name="su_copy_summary_su_binaries">Binários su comuns foram encontrados em locais de sistema ou gerenciados por adb.</string>
+    <string name="su_copy_summary_proc_unavailable">As sondas de arquivo e daemon estavam limpas, mas a enumeração de processos /proc apoiada em JNI estava indisponível.</string>
+    <string name="su_copy_impact_gathering">Coletando evidências locais de root.</string>
+    <string name="su_copy_impact_privilege_tools">Ferramentas de escalonamento de privilégios estão presentes ou visíveis a partir deste contexto do app.</string>
+    <string name="su_copy_impact_root_manager">Gerenciadores de root podem ocultar arquivos, alterar o comportamento do sistema e enfraquecer os sinais de confiança do app.</string>
+    <string name="su_copy_impact_sensitive_apps">Apps de banco, pagamento, DRM e sensíveis à integridade podem se recusar a funcionar.</string>
+    <string name="su_copy_impact_no_common_artifacts">Nenhum binário SU comum ou daemon adb root surgiu.</string>
+    <string name="su_copy_impact_context_normal">As sondas nativas de contexto SELinux permaneceram dentro dos limites normais do app.</string>
+    <string name="su_copy_impact_heuristic_not_proof">Isto continua sendo evidência heurística, não prova de um dispositivo não modificado.</string>
+    <string name="su_copy_impact_file_adb_clean">As sondas de arquivo e de daemon adb estavam limpas.</string>
+    <string name="su_copy_impact_proc_unavailable">A cobertura nativa de contexto de processo /proc estava indisponível nesta build.</string>
+    <string name="su_copy_impact_absence_not_proof">A ausência de artefatos SU comuns não é prova de que o root seja impossível.</string>
+    <string name="su_copy_row_su_binaries">Binários su</string>
+    <string name="su_copy_scan_su_paths_checked">Caminhos de su verificados</string>
 </resources>

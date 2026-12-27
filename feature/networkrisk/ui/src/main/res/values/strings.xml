@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="networkrisk_copy_title">Network Risk</string>
+    <string name="networkrisk_copy_subtitle">Network context, proxy configuration and client evidence</string>
+    <string name="networkrisk_copy_verdict_loading">Scanning</string>
+    <string name="networkrisk_copy_verdict_failed">Scan failed</string>
+    <string name="networkrisk_copy_verdict_warning_incomplete">Network risk indicators observed; context incomplete</string>
+    <string name="networkrisk_copy_verdict_warning_changed">Network risk indicators observed; network changed during scan</string>
+    <string name="networkrisk_copy_verdict_warning">Network risk indicators observed</string>
+    <string name="networkrisk_copy_verdict_incomplete">Network context incomplete</string>
+    <string name="networkrisk_copy_verdict_changed">Network changed during scan</string>
+    <string name="networkrisk_copy_verdict_collected">Network context collected</string>
+    <string name="networkrisk_copy_summary_loading">Collecting caller-visible evidence.</string>
+    <string name="networkrisk_copy_summary_failed">Collection failed.</string>
+    <string name="networkrisk_copy_summary_ready">Warnings highlight observed VPN/proxy configuration, client packages or module deployment traces for review. Legitimate VPNs and tests can trigger them; service activity and request routing remain unevaluated.</string>
+    <string name="networkrisk_copy_summary_ready_incomplete">Some probes failed; available observations are retained. Warnings highlight observed VPN/proxy configuration, client packages or module deployment traces for review. Legitimate VPNs and tests can trigger them; service activity and request routing remain unevaluated.</string>
+
+    <string name="networkrisk_copy_state_observed">Observed</string>
+    <string name="networkrisk_copy_state_not_observed">Not observed</string>
+    <string name="networkrisk_copy_state_unavailable">Unavailable</string>
+    <string name="networkrisk_copy_state_permission_limited">Permission limited</string>
+    <string name="networkrisk_copy_state_unsupported">Unsupported</string>
+    <string name="networkrisk_copy_state_inconclusive">Inconclusive</string>
+    <string name="networkrisk_copy_value_unknown">Unknown</string>
+    <string name="networkrisk_copy_value_unknown_lower">unknown</string>
+    <string name="networkrisk_copy_value_disabled">Disabled</string>
+    <string name="networkrisk_copy_value_repeated_sample">Repeated sample</string>
+    <string name="networkrisk_copy_value_unnamed_interface">unnamed</string>
+    <string name="networkrisk_copy_value_aligned">Aligned</string>
+    <string name="networkrisk_copy_value_views_differ">Inconclusive: views differ</string>
+    <string name="networkrisk_copy_value_not_comparable_pac">Not comparable: PAC</string>
+    <string name="networkrisk_copy_value_not_comparable_source">Not comparable: source unavailable</string>
+
+    <string name="networkrisk_copy_failure_access_denied">Access denied.</string>
+    <string name="networkrisk_copy_failure_platform_failure">Platform query or read failed.</string>
+    <string name="networkrisk_copy_failure_disappeared">Network disappeared or its properties became inaccessible.</string>
+    <string name="networkrisk_copy_failure_read_limit">Collection budget exceeded.</string>
+    <string name="networkrisk_copy_failure_invalid_metadata">Metadata is malformed, ambiguous or not a regular file.</string>
+    <string name="networkrisk_copy_failure_not_evaluated">Not evaluated.</string>
+
+    <string name="networkrisk_copy_proxy_pac">PAC configured; URL omitted; request-level proxy selection not evaluated.</string>
+    <string name="networkrisk_copy_proxy_static">HTTP proxy configured; port %1$s; %2$s; host omitted.</string>
+    <plurals name="networkrisk_copy_exclusion_count">
+        <item quantity="one">%1$s exclusion</item>
+        <item quantity="other">%1$s exclusions</item>
+    </plurals>
+    <plurals name="networkrisk_copy_route_summary">
+        <item quantity="one">%1$s route (IPv4 %2$s, IPv6 %3$s, default %4$s)</item>
+        <item quantity="other">%1$s routes (IPv4 %2$s, IPv6 %3$s, default %4$s)</item>
+    </plurals>
+    <plurals name="networkrisk_copy_client_package_match_count">
+        <item quantity="one">%1$s</item>
+        <item quantity="other">%1$s</item>
+    </plurals>
+    <plurals name="networkrisk_copy_visible_networks_value">
+        <item quantity="one">%1$s; %2$s returned</item>
+        <item quantity="other">%1$s; %2$s returned</item>
+    </plurals>
+    <string name="networkrisk_copy_value_with_local_handle">%1$s (local handle %2$s)</string>
+    <string name="networkrisk_copy_transports_value">%1$s; %2$s</string>
+    <string name="networkrisk_copy_interface_value">%1$s; %2$s; %3$s</string>
+    <string name="networkrisk_copy_jvm_proxy_value">%1$s; port %2$s</string>
+
+    <string name="networkrisk_copy_role_caller_default">caller default</string>
+    <string name="networkrisk_copy_role_process_bound">process bound</string>
+    <string name="networkrisk_copy_role_other_visible">other visible</string>
+    <string name="networkrisk_copy_roles_caller_default_process_bound">caller default, process bound</string>
+
+    <string name="networkrisk_copy_section_networks">Network context</string>
+    <string name="networkrisk_copy_section_proxy">Proxy and DNS context</string>
+    <string name="networkrisk_copy_section_clients">Client packages</string>
+    <string name="networkrisk_copy_section_modules">Proxy module coverage</string>
+    <string name="networkrisk_copy_section_scan">Scan summary</string>
+
+    <string name="networkrisk_copy_fact_vpn_transport">VPN transport</string>
+    <string name="networkrisk_copy_fact_vpn_transport_detail">Visible networks only; this does not establish this app\'s request path.</string>
+    <string name="networkrisk_copy_fact_http_proxy">HTTP proxy</string>
+    <string name="networkrisk_copy_fact_http_proxy_detail">Configuration only.</string>
+    <string name="networkrisk_copy_fact_client_packages">Client packages</string>
+    <string name="networkrisk_copy_fact_client_packages_detail">Exact package matches; installation does not establish service activity.</string>
+    <string name="networkrisk_copy_fact_active_tests">Active tests</string>
+    <string name="networkrisk_copy_fact_active_tests_detail">Disabled; zero requests and zero bytes sent.</string>
+
+    <string name="networkrisk_copy_row_caller_default_network">Caller default network</string>
+    <string name="networkrisk_copy_row_process_binding">Process binding</string>
+    <string name="networkrisk_copy_row_visible_networks">Visible networks</string>
+    <string name="networkrisk_copy_row_network_transports">Network %1$s transports</string>
+    <string name="networkrisk_copy_row_network_interface">Network %1$s interface / routes</string>
+    <string name="networkrisk_copy_row_default_http_proxy">Default HTTP proxy</string>
+    <string name="networkrisk_copy_row_jvm_http_proxy">JVM HTTP proxy</string>
+    <string name="networkrisk_copy_row_proxy_source_cross_check">Proxy source cross-check</string>
+    <string name="networkrisk_copy_row_network_link_proxy">Network %1$s link proxy / PAC</string>
+    <string name="networkrisk_copy_row_network_private_dns">Network %1$s Private DNS</string>
+    <string name="networkrisk_copy_row_package_visibility">Package visibility</string>
+    <string name="networkrisk_copy_module_name_box4magisk">Box4Magisk</string>
+    <string name="networkrisk_copy_module_name_box_for_root">Box for Root</string>
+    <string name="networkrisk_copy_row_module_deployment_trace">%1$s deployment trace</string>
+    <string name="networkrisk_copy_row_module_service_response">%1$s service response</string>
+    <string name="networkrisk_copy_row_module_traffic_effect">%1$s traffic effect</string>
+    <string name="networkrisk_copy_row_sample_consistency">Sample consistency</string>
+    <string name="networkrisk_copy_row_active_tests">Active protocol / DNS / egress tests</string>
+    <string name="networkrisk_copy_row_routing_coverage">Routing coverage</string>
+    <string name="networkrisk_copy_row_export_privacy">Export privacy</string>
+
+    <string name="networkrisk_copy_detail_caller_default_network">Calling UID scope. A null result can mean disconnected or blocked. %1$s</string>
+    <string name="networkrisk_copy_detail_process_binding">Explicit process binding only; unbound does not mean offline. %1$s</string>
+    <string name="networkrisk_copy_detail_visible_networks">Framework-visible handles only; not every UID, profile, socket or kernel routing table. %1$s</string>
+    <string name="networkrisk_copy_detail_network_transports">%1$s; %2$s VPN transport does not establish proxying of this app\'s requests.</string>
+    <string name="networkrisk_copy_detail_network_interface">%1$s; LinkProperties routes only; addresses and gateways omitted. %2$s</string>
+    <string name="networkrisk_copy_detail_default_http_proxy">Global proxy takes precedence, then the process-bound network, otherwise the calling UID\'s network. Configuration is not actual request use. %1$s</string>
+    <string name="networkrisk_copy_detail_jvm_http_proxy">Process-local http.proxyHost/http.proxyPort only; host omitted. Partial or invalid pairs are inconclusive; exclusions, HTTPS/SOCKS and custom ProxySelectors are outside this check. %1$s</string>
+    <string name="networkrisk_copy_detail_proxy_source_cross_check">ConnectivityManager and JVM static HTTP endpoint views; correlated sources, not independent evidence of traffic use. Process overrides and asynchronous updates can differ.</string>
+    <string name="networkrisk_copy_detail_network_link_proxy">Network-specific configuration only; no PAC fetch or request performed. %1$s</string>
+    <string name="networkrisk_copy_detail_private_dns">Context only; not proxy evidence. Strict name configured: %1$s; DNS servers: %2$s; names and addresses omitted.</string>
+    <string name="networkrisk_copy_detail_package_visibility">%1$s; calling user/profile only. Other users and work profiles are not queried. Not observed never means globally uninstalled.</string>
+    <string name="networkrisk_copy_identity_signature_verified">Signature verified against sampled upstream release key</string>
+    <string name="networkrisk_copy_identity_unverified">Identity unverified</string>
+    <string name="networkrisk_copy_detail_client">%1$s; %2$s; signature read: %3$s; %4$s version code: %5$s. Installed does not mean running.</string>
+    <string name="networkrisk_copy_detail_module_deployment">Exact module.prop ID only; version %1$s. %2$s Protected or renamed paths are outside coverage; metadata can be modified. Does not identify the running core or mechanism.</string>
+    <string name="networkrisk_copy_detail_module_service">Not probed. No ports scanned; changed ports and disabled control interfaces are outside coverage.</string>
+    <string name="networkrisk_copy_detail_module_traffic">Not evaluated. App exclusions and direct rules cannot be inferred from installation, TUN interfaces or service responses.</string>
+    <plurals name="networkrisk_copy_sample_consistency_detail">
+        <item quantity="one">%1$s adjacent comparison; %2$s ms; sample epoch %3$s. Repeated reads are not atomic and cannot exclude intermediate changes.</item>
+        <item quantity="other">%1$s adjacent comparisons; %2$s ms; sample epoch %3$s. Repeated reads are not atomic and cannot exclude intermediate changes.</item>
+    </plurals>
+    <string name="networkrisk_copy_detail_active_tests">Disabled. No endpoints, payloads, sockets or DNS requests; timeout not applicable; data budget 0 bytes, request budget 0.</string>
+    <string name="networkrisk_copy_detail_routing_coverage">No privileged firewall rules, other-UID process state, module logs or per-request traffic observation. Enterprise VPNs, local filters, DNS64/NAT64 and captive portals are legitimate contexts.</string>
+    <string name="networkrisk_copy_detail_export_privacy">No interface names or network handles in export; no addresses, PAC URLs, DNS hostnames, subscriptions, credentials or connection history retained.</string>
+</resources>

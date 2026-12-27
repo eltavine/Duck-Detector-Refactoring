@@ -32,6 +32,7 @@ data class SuCardModel(
     val impactItems: List<SuImpactItemModel>,
     val methodRows: List<SuDetailRowModel>,
     val scanRows: List<SuDetailRowModel>,
+    val copy: SuCardCopy,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

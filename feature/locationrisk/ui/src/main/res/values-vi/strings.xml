@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">Chẩn đoán dữ liệu đệm đang tắt</string>
     <string name="location_cache_declined_detail">Các phép kiểm tra tổng hợp cục bộ vẫn dùng được. Bạn có thể bật siêu dữ liệu đã lưu sau trong Cài đặt.</string>
     <string name="location_cache_setting_summary">Dấu hiệu vị trí giả và nhóm tuổi dữ liệu đệm là tùy chọn; chỉ dùng quyền vị trí gần đúng ở nền trước. Không dùng tọa độ hay định vị chủ động.</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">Rủi ro vị trí</string>
+    <string name="locationrisk_copy_subtitle">Hợp đồng API vị trí và siêu dữ liệu vị trí giả đã lưu tùy chọn</string>
+    <string name="locationrisk_copy_verdict_loading">Đang quét</string>
+    <string name="locationrisk_copy_verdict_failed">Quét thất bại</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">Không quan sát thấy sai lệch contract cục bộ</string>
+    <string name="locationrisk_copy_summary_warning">Cảnh báo làm nổi bật sai lệch hợp đồng Location API cục bộ, dấu mock location đã lưu đệm hoặc package tham chiếu. Dấu đã lưu đệm có thể là dữ liệu cũ hoặc thử nghiệm hợp lệ; danh tính package chưa được xác minh và việc cài đặt không chứng minh đang hoạt động. Không phép kiểm tra nào xác thực vị trí thực.</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">Các contract Location API cục bộ</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">Dấu mock đã lưu trong cache</string>
+    <string name="locationrisk_copy_label_fact_reference_package">Gói tham chiếu</string>
+    <string name="locationrisk_copy_label_fact_cache_access">Truy cập cache</string>
+    <string name="locationrisk_copy_detail_contracts">Bốn contract dùng chung một bề mặt framework nên không phải các nguồn tin cậy độc lập.</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">Chỉ là vị trí đã lưu đệm trong quá khứ; giá trị false không xác thực vị trí.</string>
+    <string name="locationrisk_copy_detail_reference_package">Tên package khớp chính xác; danh tính chưa được xác minh và việc cài đặt không chứng minh đang hoạt động.</string>
+    <string name="locationrisk_copy_detail_cache_access">Cần người dùng chủ động bật và quyền foreground; đọc cache tối đa ba lần, không yêu cầu cảm biến.</string>
+    <string name="locationrisk_copy_state_observed">Đã ghi nhận</string>
+    <string name="locationrisk_copy_state_not_observed">Không quan sát thấy</string>
+    <string name="locationrisk_copy_state_unavailable">Không khả dụng</string>
+    <string name="locationrisk_copy_state_permission_limited">Bị giới hạn quyền</string>
+    <string name="locationrisk_copy_state_unsupported">Không được hỗ trợ</string>
+    <string name="locationrisk_copy_state_inconclusive">Chưa thể kết luận</string>
+    <string name="locationrisk_copy_section_contracts">Các contract Location API do ứng dụng sở hữu</string>
+    <string name="locationrisk_copy_section_cache">Ngữ cảnh vị trí đã lưu cache tùy chọn</string>
+    <string name="locationrisk_copy_section_package">Gói dự án tham chiếu</string>
+    <string name="locationrisk_copy_section_scope">Phạm vi kiểm tra và quyền riêng tư</string>
+    <string name="locationrisk_copy_label_contract_values">Kiểm tra vòng lặp Setter / getter</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">Cờ trường tùy chọn</string>
+    <string name="locationrisk_copy_label_contract_reset">Ngữ nghĩa đặt lại</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">Kiểm tra vòng lặp cờ synthetic mock</string>
+    <string name="locationrisk_copy_detail_synthetic">Tối đa hai đối tượng tổng hợp; không lấy vị trí thực. Trường: %1$s.</string>
+    <string name="locationrisk_copy_detail_setmock">setMock công khai yêu cầu API 31; các phiên bản cũ hơn không được hỗ trợ.</string>
+    <string name="locationrisk_copy_label_cache_collection">Thu thập cache</string>
+    <string name="locationrisk_copy_label_virtual_location_package">Gói VirtualLocation</string>
+    <string name="locationrisk_copy_label_package_visibility">Khả năng hiển thị gói</string>
+    <string name="locationrisk_copy_label_observation_boundary">Giới hạn quan sát</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">Ngữ cảnh hợp lệ</string>
+    <string name="locationrisk_copy_label_data_budget">Phạm vi xử lý dữ liệu</string>
+    <string name="locationrisk_copy_detail_observation_boundary">Giả mạo chỉ qua system service, hook chọn lọc, ứng dụng bị loại trừ hoặc metadata giả nhất quán có thể vượt qua kiểm tra cục bộ. Không đối chiếu GNSS, Wi-Fi, mạng di động, IP hay quỹ đạo; không quy kết module.</string>
+    <!-- locationrisk-copy:end -->
 </resources>

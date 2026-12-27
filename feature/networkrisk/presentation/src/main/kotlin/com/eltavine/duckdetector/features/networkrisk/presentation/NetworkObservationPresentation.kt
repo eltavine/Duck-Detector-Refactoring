@@ -30,9 +30,11 @@ internal val ObservationState.label: String get() = when (this) {
     ObservationState.INCONCLUSIVE -> "Inconclusive"
 }
 
+internal fun observationStatus(state: ObservationState, failure: ProbeFailure? = null, warning: Boolean = false): DetectorStatus =
+    if (warning && state == ObservationState.OBSERVED) DetectorStatus.warning() else state.toDetectorStatus(failure)
+
 internal fun row(label: String, state: ObservationState, detail: String, value: String = state.label, failure: ProbeFailure? = null, warning: Boolean = false): NetworkRiskDetailRowModel =
-    NetworkRiskDetailRowModel(label, value,
-        if (warning && state == ObservationState.OBSERVED) DetectorStatus.warning() else state.toDetectorStatus(failure), detail)
+    NetworkRiskDetailRowModel(label, value, observationStatus(state, failure, warning), detail)
 
 internal fun ProxyConfiguration.describe(): String = when (kind) {
     ProxyKind.PAC -> "PAC configured; URL omitted; request-level proxy selection not evaluated."
