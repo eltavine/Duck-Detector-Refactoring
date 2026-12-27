@@ -158,6 +158,15 @@ resource name instead of dropping them. Do not machine-translate new copy into u
 as part of a migration. Keep placeholders positional and identical in every translation; use
 `plurals` for counts.
 
+Before carrying a legacy translation, check that its text actually belongs to the target language.
+Historically some old locale tables contained values shifted from another language (for example
+Chinese text in `values-ar`, or Arabic and Chinese values under other locales). Such values must not
+be copied into a new catalog. Re-translate the row for that locale, or omit that optional locale and
+let it fall back to English; never delete an entire valid locale file or borrow a different
+language's value. Technical English tokens inside a translation are normal and must not be treated
+as a problem by themselves. A green placeholder/parity test proves format compatibility only, not
+that the wording is in the right language.
+
 Android string resources have their own escaping rules. In particular, an apostrophe inside a
 `<string>` or `<item>` value must be written as `\'` (so a contraction or a quoted token becomes
 `\'…\'`), even though the XML file itself is UTF-8 and the apostrophe is valid XML. A raw `'` can
@@ -201,6 +210,11 @@ Simplified Chinese resources exist, placeholders/format arguments match between 
 resources cover the required quantities, and translations are nonblank. Existing canonical model,
 mapper and golden tests must continue to pass; add fixture fields with defaults rather than
 rewriting expected English outputs.
+
+Write catalog assertions without reflection (`Class.forName`, `KClass.members`, `javaClass.fields`
+and similar lookups). The repository's reflection-boundary guard rejects them even in tests. Assert
+the enum-to-catalog coverage, resource kind, nonzero ids and uniqueness directly; inspect the parsed
+XML resources for names, placeholders and plural quantities.
 
 Run focused tests while iterating, then before committing run:
 
