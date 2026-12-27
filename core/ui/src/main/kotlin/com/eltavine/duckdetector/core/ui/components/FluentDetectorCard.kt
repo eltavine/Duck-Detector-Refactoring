@@ -223,9 +223,7 @@ internal fun FluentDetectorCardBody(
             return@AnimatedContent
         }
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(DuckTheme.palette.groupedInset),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             AdaptiveHorizontalDivider()
             Column(

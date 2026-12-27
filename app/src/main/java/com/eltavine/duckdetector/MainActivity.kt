@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import com.eltavine.duckdetector.core.designsystem.theme.DuckDetectorTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
+import com.eltavine.duckdetector.core.designsystem.theme.FluentCoolMicaState
+import com.eltavine.duckdetector.core.designsystem.theme.LocalFluentCoolMicaState
 import com.eltavine.duckdetector.core.ui.AppBuildInfo
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.sdk.DuckDetector
@@ -94,6 +96,12 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalAppBuildInfo provides appBuildInfo,
                 LocalMiuixVisualStyle provides visualStyle,
+                LocalFluentCoolMicaState provides FluentCoolMicaState(
+                    enabled = resolvedAppearance?.fluentCoolMica == true,
+                    onEnabledChange = { enabled ->
+                        scope.launch { appearanceStore.setFluentCoolMica(enabled) }
+                    },
+                ),
             ) {
                 if (resolvedAppearance == null) {
                     StartupBootstrapLoadingScreen()

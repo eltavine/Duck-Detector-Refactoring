@@ -96,6 +96,8 @@ limitations under the License.
     <string name="settings_ui_style_miuix_value" translatable="false">%1$s · %2$s</string>
     <string name="settings_ui_style_title">UI style</string>
     <string name="settings_ui_style_description">Choose the look of Duck Detector</string>
+    <string name="settings_fluent_cool_mica_title">Fluent cool Mica</string>
+    <string name="settings_fluent_cool_mica_summary">Apply a subtle cool-blue Mica tint to Fluent surfaces</string>
     <string name="settings_style_miuix">MIUIX</string>
     <string name="settings_style_material">Material</string>
     <string name="settings_title">Settings</string>

@@ -25,6 +25,8 @@ limitations under the License.
     <string name="settings_important_evidence">我们提供检测结果与相关证据，而非替第三方应用判断您的设备是否值得信任。</string>
     <string name="settings_ui_style_title">UI 风格</string>
     <string name="settings_ui_style_description">选择 Duck Detector 的界面风格</string>
+    <string name="settings_fluent_cool_mica_title">Fluent 冷雾质感</string>
+    <string name="settings_fluent_cool_mica_summary">为 Fluent 界面启用柔和的冷蓝 Mica 质感底色</string>
     <string name="settings_style_miuix">MIUIX</string>
     <string name="settings_style_material">Material</string>
     <string name="author_wall_title">贡献者</string>
