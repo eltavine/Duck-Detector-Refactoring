@@ -101,6 +101,7 @@ internal fun SettingsMiuixPage(
             SettingsSection(title = stringResource(R.string.settings_section_network)) {
                 SettingsGroup {
                     SettingsSwitchItem(controlRows.gitHubAcceleration)
+                    SettingsSwitchItem(controlRows.automaticUpdateChecks)
                 }
             }
         }

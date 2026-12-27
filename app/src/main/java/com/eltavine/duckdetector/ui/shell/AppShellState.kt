@@ -32,6 +32,10 @@ enum class StartupGateState {
     READY,
 }
 
+/** Loading preferences or revisiting a runtime permission does not reopen initial setup. */
+internal fun shouldShowInitialConfiguration(reviewCompleted: Boolean?, gateState: StartupGateState): Boolean =
+    reviewCompleted == false && gateState != StartupGateState.LOADING
+
 /** Detector consents never block the first scan; the gate only waits for their decisions to load. */
 fun resolveStartupGateState(
     consentDecisionsLoaded: Boolean,

@@ -43,7 +43,7 @@ limitations under the License.
     <string name="about_label_privacy">الخصوصية / استخدام البيانات</string>
     <string name="about_label_version">الإصدار</string>
     <string name="about_label_website">الموقع الإلكتروني</string>
-    <string name="about_privacy_summary">تعمل الفحوصات محليًا ولا تُرفع نتائج الكشف. يتصل التطبيق بـ GitHub مرة واحدة عند كل تشغيل بارد لجلب بيانات تحديث Nightly (عبر gh-proxy.com عند تفعيل تسريع GitHub). يظل تحديث CRL عبر الإنترنت اختياريًا.</string>
+    <string name="about_privacy_summary">تعمل الفحوصات محليًا ولا تُرفع نتائج الكشف. عند الطلب أو عند بدء التشغيل إذا كان البحث التلقائي مفعّلًا، يتصل التطبيق بـ GitHub لجلب بيانات تحديث Nightly (عبر gh-proxy.com عند تفعيل تسريع GitHub). يظل تحديث CRL عبر الإنترنت اختياريًا.</string>
     <string name="about_subtitle">روابط المشروع وبيانات البناء.</string>
     <string name="about_title">حول</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -81,7 +81,9 @@ limitations under the License.
     <string name="update_status_checking">جارٍ التحقق من GitHub…</string>
     <string name="update_status_current">لديك أحدث إصدار Nightly</string>
     <string name="update_status_failed">تعذر التحقق من GitHub؛ اضغط لإعادة المحاولة</string>
-    <string name="update_status_idle">يتم فحص GitHub Main Nightly بعد التشغيل البارد؛ اضغط للفحص الآن</string>
+    <string name="automatic_update_checks_title">البحث عن تحديثات تلقائيًا</string>
+    <string name="automatic_update_checks_summary">ابحث عن تحديثات Nightly على GitHub تلقائيًا عند بدء التشغيل أو يدويًا فقط من الإعدادات. يتطلب التنزيل تأكيدك دائمًا.</string>
+    <string name="update_status_idle">اضغط للبحث عن تحديثات Main Nightly على GitHub</string>
     <string name="settings_section_appearance">المظهر</string>
     <string name="author_summary_5ec1cff">اكتشاف نتائج إيجابية كاذبة في SELinux وLSPosed</string>
     <string name="author_summary_947409161">الترجمة الأوكرانية</string>

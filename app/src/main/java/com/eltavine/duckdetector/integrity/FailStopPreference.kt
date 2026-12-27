@@ -12,24 +12,30 @@ import android.content.Context
 import com.eltavine.duckdetector.core.native.NativeFailStop
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 
 /** Restores the process-local native policy before the app creates detector sessions. */
 internal class FailStopPreference private constructor(context: Context) {
     private val preferences = context.getSharedPreferences("native_fail_stop", Context.MODE_PRIVATE)
-    private val state = MutableStateFlow(preferences.getBoolean(KEY_ENABLED, true))
+    private val state = MutableStateFlow(
+        if (preferences.contains(KEY_ENABLED)) preferences.getBoolean(KEY_ENABLED, true) else null,
+    )
 
-    val enabled: StateFlow<Boolean> = state
-    val currentEnabled: Boolean get() = state.value
+    // An unset preference still enforces fail-stop, but isn't a completed first-run choice.
+    val choice: StateFlow<Boolean?> = state
+    val enabled = state.map { it ?: true }
+    val currentEnabled: Boolean get() = state.value ?: true
 
     init {
-        NativeFailStop.setEnabled(state.value)
+        NativeFailStop.setEnabled(currentEnabled)
     }
 
-    fun setEnabled(enabled: Boolean) {
+    fun setEnabled(enabled: Boolean): Boolean {
         // A disabled policy must survive a process restart before the UI reports it as saved.
-        if (!preferences.edit().putBoolean(KEY_ENABLED, enabled).commit()) return
+        if (!preferences.edit().putBoolean(KEY_ENABLED, enabled).commit()) return false
         NativeFailStop.setEnabled(enabled)
         state.value = enabled
+        return true
     }
 
     companion object {

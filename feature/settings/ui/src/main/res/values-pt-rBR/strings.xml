@@ -43,7 +43,7 @@ limitations under the License.
     <string name="about_label_privacy">Privacidade / Uso de dados</string>
     <string name="about_label_version">Versão</string>
     <string name="about_label_website">Site</string>
-    <string name="about_privacy_summary">As verificações são executadas localmente no dispositivo e as descobertas não são enviadas. O app contata o GitHub uma vez por inicialização a frio para obter metadados de atualização Nightly, através do gh-proxy.com enquanto a aceleração do GitHub estiver ativada. A atualização de CRL on-line permanece opcional.</string>
+    <string name="about_privacy_summary">As verificações são executadas localmente no dispositivo e as descobertas não são enviadas. O app contata o GitHub quando solicitado ou ao iniciar, se a verificação automática estiver ativada, para obter metadados de atualização Nightly, através do gh-proxy.com enquanto a aceleração do GitHub estiver ativada. A atualização de CRL on-line permanece opcional.</string>
     <string name="about_subtitle">Links do projeto e metadados de build.</string>
     <string name="about_title">Sobre</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -97,6 +97,8 @@ limitations under the License.
     <string name="update_status_checking">Verificando o GitHub…</string>
     <string name="update_status_current">Você tem o build Nightly mais recente</string>
     <string name="update_status_failed">Não foi possível verificar o GitHub, toque para tentar novamente</string>
-    <string name="update_status_idle">Verifica o Main Nightly no GitHub após uma inicialização a frio, toque para verificar agora</string>
+    <string name="automatic_update_checks_title">Verificar atualizações automaticamente</string>
+    <string name="automatic_update_checks_summary">Verifique atualizações Nightly no GitHub ao iniciar ou só quando solicitar nos ajustes. O download exige confirmação.</string>
+    <string name="update_status_idle">Toque para verificar atualizações do Main Nightly no GitHub</string>
     <string name="settings_manage_permissions">Gerenciar permissões do app</string>
 </resources>

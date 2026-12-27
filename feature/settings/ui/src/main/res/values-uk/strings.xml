@@ -43,7 +43,7 @@ limitations under the License.
     <string name="about_label_privacy">Конфіденційність / Використання даних</string>
     <string name="about_label_version">Версія</string>
     <string name="about_label_website">Веб-сайт</string>
-    <string name="about_privacy_summary">Перевірки виконуються локально, результати не надсилаються. Застосунок один раз за холодного запуску звертається до GitHub по метадані Nightly (через gh-proxy.com, коли ввімкнено прискорення GitHub). Онлайн-оновлення CRL залишається необов’язковим.</string>
+    <string name="about_privacy_summary">Перевірки виконуються локально, результати не надсилаються. За запитом або під час запуску, якщо ввімкнено автоматичну перевірку, застосунок звертається до GitHub по метадані Nightly (через gh-proxy.com, коли ввімкнено прискорення GitHub). Онлайн-оновлення CRL залишається необов’язковим.</string>
     <string name="about_subtitle">Посилання на проект та метадані збірки.</string>
     <string name="about_title">Про програму</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -81,7 +81,9 @@ limitations under the License.
     <string name="update_status_checking">Перевірка GitHub…</string>
     <string name="update_status_current">У вас найновіша збірка Nightly</string>
     <string name="update_status_failed">Не вдалося перевірити GitHub; торкніться, щоб повторити</string>
-    <string name="update_status_idle">GitHub Main Nightly перевіряється після холодного запуску; торкніться, щоб перевірити зараз</string>
+    <string name="automatic_update_checks_title">Автоматично перевіряти оновлення</string>
+    <string name="automatic_update_checks_summary">Перевіряти оновлення Nightly на GitHub під час запуску або лише вручну в налаштуваннях. Завантаження потребує підтвердження.</string>
+    <string name="update_status_idle">Торкніться, щоб перевірити оновлення Main Nightly на GitHub</string>
     <string name="settings_section_appearance">Вигляд</string>
     <string name="author_summary_5ec1cff">Виявлення хибних спрацювань SELinux і LSPosed</string>
     <string name="author_summary_947409161">Український переклад</string>

@@ -325,7 +325,7 @@ class HttpUpdateApkDownloaderTest {
 
     private fun downloader(
         apk: NightlyUpdateApk,
-        trustedApk: (NightlyUpdateApk) -> NightlyUpdateApk = { apk },
+        trustedApk: suspend (NightlyUpdateApk) -> NightlyUpdateApk = { apk },
         nanoTime: () -> Long = System::nanoTime,
         openOutput: (File) -> OutputStream = File::outputStream,
     ) = HttpUpdateApkDownloader(

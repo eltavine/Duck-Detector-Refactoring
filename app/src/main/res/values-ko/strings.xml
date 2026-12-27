@@ -28,7 +28,7 @@ limitations under the License.
     <string name="disclaimer_title">면책 고지</string>
     <string name="disclaimer_content" formatted="false">중요 고지:\n\n1. 탐지 한계\nDuck Detector는 기기 보안 상태를 판단하기 위해 여러 방법을 사용하지만, 어느 방법도 100&#37; 정확하지는 않습니다. 결과는 최종 판정이 아니라 참고 신호로 보아야 합니다.\n\n2. 오탐과 미탐\n이 앱은 오탐 또는 미탐을 낼 수 있습니다. 보다 완전한 판단을 위해서는 전문 보안 도구와 사용자의 자체 검증을 함께 활용해 주세요.\n\n3. 책임 제한\nDuck Detector의 개발자, 기여자 및 배포자는 이 앱의 사용 또는 사용 불가로 인해 발생하는 직접적, 간접적, 부수적, 특별 또는 결과적 손해에 대해 책임을 지지 않습니다.\n\n4. 제3자 서비스\nTEE 폐기 확인은 기본적으로 앱 내장 스냅샷을 사용합니다. 온라인 폐기 데이터 업데이트를 허용하면 앱이 Google Attestation revocation endpoint에 접근할 수 있습니다. 보안 스캔 자체는 여전히 사용자의 기기에서 로컬로 수행되며, 탐지 결과가 스캔 텔레메트리로 의도적으로 업로드되지는 않습니다.</string>
     <string name="privacy_notice_title">개인정보 안내</string>
-    <string name="privacy_notice_content" formatted="false">개인정보 요약: 보안 검사는 기기에서 로컬로 실행되며 탐지 결과는 스캔 텔레메트리로 업로드되지 않습니다. TEE 폐기 확인은 기본적으로 내장 스냅샷을 사용합니다. 온라인 폐기 정보 업데이트를 허용하면 앱이 Google Attestation revocation endpoint에 연결할 수 있습니다. 시작 선택을 마치면 앱은 콜드 스타트마다 GitHub에 한 번 연결하여 Nightly 업데이트 메타데이터를 확인합니다. GitHub 가속을 켜면 이 요청은 서드파티 서비스인 gh-proxy.com을 거칩니다.</string>
+    <string name="privacy_notice_content" formatted="false">개인정보 요약: 보안 검사는 기기에서 로컬로 실행되며 탐지 결과는 스캔 텔레메트리로 업로드되지 않습니다. TEE 폐기 확인은 기본적으로 내장 스냅샷을 사용합니다. 온라인 폐기 정보 업데이트를 허용하면 앱이 Google Attestation revocation endpoint에 연결할 수 있습니다. 초기 설정 후 자동 확인을 켠 경우에만 앱이 콜드 스타트마다 GitHub에 한 번 연결하여 Nightly 업데이트 메타데이터를 확인합니다. GitHub 가속을 켜면 이 요청은 서드파티 서비스인 gh-proxy.com을 거칩니다.</string>
     <string name="timer_elapsed">30초 경과</string>
     <string name="timer_waiting">%1$d초 기다려 주세요</string>
     <string name="fully_reviewed">모두 확인함</string>
@@ -37,10 +37,17 @@ limitations under the License.
     <string name="complete_all_conditions">모든 조건 완료</string>
     <string name="agreement_acknowledgement">계속하면 이 약관을 읽고 동의했음을 인정하는 것입니다.</string>
     <string name="update_open_failed">GitHub를 열 수 있는 브라우저가 없습니다</string>
+    <string name="update_choice_save_failed">업데이트 설정을 저장하지 못했습니다</string>
     <string name="startup_review_label">시작 정책 검토</string>
     <string name="startup_preparing_title">시작 준비 중</string>
     <string name="startup_before_scan_title">스캔 전</string>
     <string name="startup_loading_detail">설정값과 PackageManager 가시성을 아직 불러오는 중입니다. 이 작업이 끝날 때까지 detector ViewModel은 일시 중지됩니다.</string>
+    <string name="startup_initial_intro_detail">아래 항목을 확인한 후 ‘스캔 시작’을 누르세요. 선택하지 않은 선택 항목은 기본값을 유지합니다.</string>
+    <string name="startup_start_scan">스캔 시작</string>
+    <string name="native_fail_stop_disable_title">무결성 이상 감지 시 자동 종료를 끌까요?</string>
+    <string name="native_fail_stop_disable_message">무결성 이상을 계속 감지하고 보고하지만 앱이 자동으로 종료되지는 않습니다. 설정에서 언제든지 다시 켤 수 있습니다.</string>
+    <string name="native_fail_stop_confirm_disable">끄기</string>
+    <string name="native_fail_stop_keep_enabled">켜진 상태 유지</string>
     <string name="startup_intro_detail">detector 스캔이 시작되기 전에 필요한 선택을 완료하세요. 알림, Live Update 경로, CRL 온라인 새로고침, PackageManager 가시성을 한 곳에서 검토합니다. 아래의 필수 카드가 모두 정리될 때까지 detector 파이프라인은 차단됩니다.</string>
     <string name="startup_loading_state">시작 상태를 불러오는 중…</string>
     <string name="startup_progress_resolved">시작 카드 %1$d / %2$d개 해결됨</string>
@@ -59,7 +66,7 @@ limitations under the License.
     <string name="startup_notifications_ready_headline">스캔 알림이 활성화되었습니다.</string>
     <string name="startup_notifications_ready_detail">detector 카드가 증거를 수집하는 동안 Duck Detector가 스캔 진행 알림을 게시할 수 있습니다.</string>
     <string name="startup_notifications_prompt_headline">스캔 진행 상황을 알림으로 게시할지 선택하세요.</string>
-    <string name="startup_notifications_prompt_detail_api33">Android %1$d에서는 런타임 알림 권한이 필요합니다. 허용하거나 명시적으로 비활성 상태로 계속하기 전까지 시작 스캔은 차단된 상태로 유지됩니다.</string>
+    <string name="startup_notifications_prompt_detail_api33">Android %1$s에서는 런타임 알림 권한이 필요합니다. 허용하거나 명시적으로 비활성 상태로 계속하기 전까지 시작 스캔은 차단된 상태로 유지됩니다.</string>
     <string name="startup_notifications_prompt_detail_legacy">이 Android 버전에서는 런타임 알림 프롬프트가 필요하지 않지만, 시작 정책에는 여전히 선택 내용이 기록되어야 합니다.</string>
     <string name="startup_notifications_allow">알림 허용</string>
     <string name="startup_notifications_skip">건너뛰기</string>
@@ -103,6 +110,19 @@ limitations under the License.
     <string name="scan_history_recovered">손상된 기록 %1$d개를 제외했습니다. 원본 파일은 비공개 검사 기록 디렉터리에 %2$s 이름으로 보존했습니다. 유효한 항목은 복원되었습니다.</string>
     <string name="scan_history_failed">검사 기록을 불러오거나 저장하지 못했습니다(%1$s). 기존 파일은 삭제하지 않았습니다. 저장소 접근이 복구될 때까지 새 기록이 저장되지 않을 수 있습니다.</string>
     <string name="startup_preparing_detail">시작 정책을 검토하기 전에 동의 상태를 불러오는 중입니다.</string>
+    <string name="preference_save_failed">설정을 저장하지 못했습니다. 다시 시도하세요.</string>
+    <string name="startup_choice_saved_detail">설정에서 언제든지 변경할 수 있습니다.</string>
+    <string name="startup_fail_stop_prompt">무결성 이상이 감지되면 앱을 종료할까요?</string>
+    <string name="startup_fail_stop_enabled">무결성 이상이 감지되면 앱이 종료됩니다.</string>
+    <string name="startup_fail_stop_disabled">무결성 이상을 보고하고 앱은 계속 실행됩니다.</string>
+    <string name="startup_update_checks_prompt">기본적으로 시작할 때 업데이트를 자동으로 확인합니다.</string>
+    <string name="startup_update_checks_enabled">시작할 때 GitHub에서 Nightly 업데이트를 확인합니다.</string>
+    <string name="startup_update_checks_disabled">설정에서 직접 요청할 때만 업데이트를 확인합니다.</string>
+    <string name="startup_fail_stop_on">켜기</string>
+    <string name="startup_fail_stop_off">끄기</string>
+    <string name="startup_update_checks_title">온라인 업데이트 확인</string>
+    <string name="startup_update_checks_auto">자동 확인</string>
+    <string name="startup_update_checks_manual">수동으로만</string>
     <string name="startup_ui_style_title">UI 스타일</string>
     <string name="startup_ui_style_detail">Duck Detector에서 사용할 UI 엔진을 선택하세요. 나중에 설정에서 변경할 수 있습니다.</string>
     <string name="startup_ui_style_material">Material</string>

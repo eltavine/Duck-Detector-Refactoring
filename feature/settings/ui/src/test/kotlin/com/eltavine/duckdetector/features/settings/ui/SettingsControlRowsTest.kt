@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.settings.ui
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SystemUpdate
 import com.eltavine.duckdetector.core.ui.detector.ConsentSetting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,7 +36,7 @@ class SettingsControlRowsTest {
         val second = consent(3, true, onManagePermissions = { progress.add(3) })
         val last = consent(5, false, onManagePermissions = { progress.add(5) })
 
-        val rows = settingsControlRows(listOf(first, second, last), true, {}, false, {})
+        val rows = settingsControlRows(listOf(first, second, last), true, {}, false, {}, true, {})
 
         assertEquals(listOf(1, 3, 5), rows.detection.map { it.titleRes })
         assertEquals(listOf(2, 4, 6), rows.detection.map { it.summaryRes })
@@ -48,13 +49,20 @@ class SettingsControlRowsTest {
     }
 
     @Test
-    fun usesCurrentAccelerationStateAndCallbackEvenWithoutDetectionRows() {
-        val prior = settingsControlRows(emptyList(), true, {}, false) { error("Stale callback") }
-        val switches = mutableListOf<Boolean>()
+    fun keepsNetworkSwitchesIndependentEvenWithoutDetectionRows() {
+        val prior = settingsControlRows(emptyList(), true, {}, false, {}, true, {})
+        val accelerationChanges = mutableListOf<Boolean>()
+        val updateChanges = mutableListOf<Boolean>()
         val failStopChanges = mutableListOf<Boolean>()
-        val current = settingsControlRows(emptyList(), false, { failStopChanges.add(it) }, true) {
-            switches.add(it)
-        }
+        val current = settingsControlRows(
+            consentToggles = emptyList(),
+            failStopEnabled = false,
+            onFailStopChange = { failStopChanges.add(it) },
+            gitHubAccelerationEnabled = true,
+            onGitHubAccelerationChange = { accelerationChanges.add(it) },
+            automaticUpdateChecksEnabled = false,
+            onAutomaticUpdateChecksChange = { updateChanges.add(it) },
+        )
 
         assertEquals(true, prior.failStop.checked)
         assertEquals(false, current.failStop.checked)
@@ -67,8 +75,16 @@ class SettingsControlRowsTest {
         assertEquals(R.string.github_acceleration_title, current.gitHubAcceleration.titleRes)
         assertEquals(R.string.github_acceleration_summary, current.gitHubAcceleration.summaryRes)
         assertEquals(Icons.Rounded.Speed, current.gitHubAcceleration.icon)
+        assertEquals(true, prior.automaticUpdateChecks.checked)
+        assertEquals(false, current.automaticUpdateChecks.checked)
+        assertEquals(R.string.automatic_update_checks_title, current.automaticUpdateChecks.titleRes)
+        assertEquals(R.string.automatic_update_checks_summary, current.automaticUpdateChecks.summaryRes)
+        assertEquals(Icons.Rounded.SystemUpdate, current.automaticUpdateChecks.icon)
         current.gitHubAcceleration.onCheckedChange(false)
-        assertEquals(listOf(false), switches)
+        current.automaticUpdateChecks.onCheckedChange(true)
+        assertEquals(listOf(false), accelerationChanges)
+        assertEquals(listOf(true), updateChanges)
+        assertEquals(listOf(true), failStopChanges)
     }
 
     private fun consent(

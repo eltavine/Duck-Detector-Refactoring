@@ -5,6 +5,7 @@
  */
 package com.eltavine.duckdetector.features.update.data
 
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -64,7 +65,7 @@ class NightlyArchiveManifestTest {
     }
 
     @Test
-    fun `independent verification reads the selected archive instead of the rolling channel`() {
+    fun `independent verification reads the selected archive instead of the rolling channel`() = runBlocking {
         val requests = mutableListOf<String>()
         val expected = parser.parse(channel().toString()).apk
         val source = NightlyManifestSource(UpdateHttpClient { url, _ ->
@@ -80,7 +81,7 @@ class NightlyArchiveManifestTest {
         var requests = 0
         val source = NightlyManifestSource(UpdateHttpClient { _, _ -> requests++; error("unexpected request") })
         val apk = parser.parse(validUpdateManifestJson()).apk.copy(downloadUrl = "https://evil.example/build.apk")
-        assertThrows(IllegalArgumentException::class.java) { source.forApk(apk) }
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { source.forApk(apk) } }
         assertEquals(0, requests)
     }
 

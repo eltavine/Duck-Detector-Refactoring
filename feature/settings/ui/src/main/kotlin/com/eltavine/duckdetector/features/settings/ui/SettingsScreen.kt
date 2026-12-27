@@ -64,6 +64,7 @@ fun SettingsScreen(
     uiState: SettingsUiState,
     consentToggles: List<ConsentToggle>,
     onCheckForUpdates: () -> Unit,
+    onAutomaticUpdateChecksChange: (Boolean) -> Unit,
     onGitHubAccelerationChange: (Boolean) -> Unit,
     onFailStopChange: (Boolean) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
@@ -81,6 +82,8 @@ fun SettingsScreen(
         onFailStopChange = onFailStopChange,
         gitHubAccelerationEnabled = uiState.gitHubAccelerationEnabled,
         onGitHubAccelerationChange = onGitHubAccelerationChange,
+        automaticUpdateChecksEnabled = uiState.automaticUpdateChecksEnabled,
+        onAutomaticUpdateChecksChange = onAutomaticUpdateChecksChange,
     )
     AdaptiveContent(
         miuix = {
@@ -153,8 +156,9 @@ private fun SettingsPage(
     }
     val network: @Composable () -> Unit = {
         SettingsSection(title = stringResource(R.string.settings_section_network)) {
-            SettingsGroup {
-                SettingsSwitchItem(controlRows.gitHubAcceleration)
+            NativeSettingsSegmentedGroup {
+                item(key = "github-acceleration") { SettingsSwitchItem(controlRows.gitHubAcceleration) }
+                item(key = "automatic-update-checks") { SettingsSwitchItem(controlRows.automaticUpdateChecks) }
             }
         }
     }

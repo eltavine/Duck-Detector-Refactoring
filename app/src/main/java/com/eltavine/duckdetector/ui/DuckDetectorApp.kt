@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.ui
 import android.Manifest
 import android.os.Build
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Surface
@@ -59,6 +60,7 @@ import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.detector.ConsentId
 import com.eltavine.duckdetector.core.ui.components.AlphaBuildBanner
 import com.eltavine.duckdetector.core.ui.components.ScreenshotWatermarkOverlay
+import com.eltavine.duckdetector.features.update.data.AutomaticUpdateCheckStore
 import com.eltavine.duckdetector.integrity.FailStopPreference
 import com.eltavine.duckdetector.ui.shell.AppDestination
 import com.eltavine.duckdetector.ui.shell.StartupGateState
@@ -66,6 +68,11 @@ import com.eltavine.duckdetector.ui.shell.StartupPolicyScreen
 import com.eltavine.duckdetector.ui.shell.combineConsentDecisions
 import com.eltavine.duckdetector.ui.shell.resolveStartupGateState
 import com.eltavine.duckdetector.ui.shell.shouldCreateDetectorViewModels
+import com.eltavine.duckdetector.ui.shell.shouldShowInitialConfiguration
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDecisionDialog
+import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDialogHost
+import io.github.xiaotong6666.uihelper.dialog.rememberAdaptiveSceneDecisionState
+import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
 import java.io.File
 import java.io.IOException
@@ -95,9 +102,22 @@ internal fun DuckDetectorApp(
     val context = LocalContext.current
     val appContext = context.applicationContext
     val failStopPreference = remember(appContext) { FailStopPreference.getInstance(appContext) }
-    val failStopEnabled by failStopPreference.enabled.collectAsStateWithLifecycle(
-        initialValue = failStopPreference.currentEnabled,
-    )
+    val failStopChoice by failStopPreference.choice.collectAsStateWithLifecycle()
+    var showDisableFailStopConfirmation by rememberSaveable { mutableStateOf(false) }
+    val failStopDialogState = rememberAdaptiveSceneDecisionState(showDisableFailStopConfirmation)
+    val failStopDialogActive = showDisableFailStopConfirmation || failStopDialogState.isPresented
+    fun saveFailStopChoice(enabled: Boolean) {
+        if (!failStopPreference.setEnabled(enabled)) {
+            Toast.makeText(context, R.string.preference_save_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val onFailStopChange: (Boolean) -> Unit = { enabled ->
+        if (enabled) {
+            saveFailStopChoice(true)
+        } else {
+            showDisableFailStopConfirmation = true
+        }
+    }
     val scanHistoryJournal = remember(appContext) {
         AppScanHistory.get(File(appContext.noBackupFilesDir, "scan-history/records.bin"))
     }
@@ -218,8 +238,27 @@ internal fun DuckDetectorApp(
         )
     }
     val startupPolicyReviewCompleted = startupPolicyReviewPrefs?.completed == true
-    val startupPoliciesReady = shouldCreateDetectorViewModels(gateState)
+    // Creating the shell starts detector sessions; first-run choices must be confirmed first.
+    val startupPoliciesReady = startupPolicyReviewCompleted && shouldCreateDetectorViewModels(gateState)
     val scope = rememberCoroutineScope()
+    val updateCheckStore = remember(appContext) { AutomaticUpdateCheckStore(appContext) }
+    val updateCheckPrefs by updateCheckStore.prefs.collectAsStateWithLifecycle(initialValue = null)
+    var savingUpdateChoice by remember { mutableStateOf(false) }
+    val onAutomaticUpdateChecksChange: (Boolean) -> Unit = { enabled ->
+        if (!savingUpdateChoice && enabled != updateCheckPrefs?.choice) {
+            savingUpdateChoice = true
+            scope.launch {
+                try {
+                    updateCheckStore.setEnabled(enabled)
+                } catch (error: IOException) {
+                    Log.e("UpdateChecks", "Unable to save automatic update preference", error)
+                    Toast.makeText(context, R.string.update_choice_save_failed, Toast.LENGTH_SHORT).show()
+                } finally {
+                    savingUpdateChoice = false
+                }
+            }
+        }
+    }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) {
@@ -249,25 +288,32 @@ internal fun DuckDetectorApp(
         }
     }
 
-    LaunchedEffect(
-        agreementAccepted,
-        startupPolicyReviewPrefs,
-        gateState,
-    ) {
-        if (
-            agreementAccepted &&
-            startupPolicyReviewPrefs != null &&
-            !startupPolicyReviewCompleted &&
-            gateState == StartupGateState.READY
-        ) {
-            startupPolicyReviewStore.complete()
-        }
+    val failStopDialog: @Composable () -> Unit = {
+        AdaptiveSceneDecisionDialog(
+            show = showDisableFailStopConfirmation,
+            state = failStopDialogState,
+            title = stringResource(R.string.native_fail_stop_disable_title),
+            message = stringResource(R.string.native_fail_stop_disable_message),
+            confirmLabel = stringResource(R.string.native_fail_stop_keep_enabled),
+            dismissLabel = stringResource(R.string.native_fail_stop_confirm_disable),
+            onConfirm = { showDisableFailStopConfirmation = false },
+            onDismissButton = {
+                saveFailStopChoice(false)
+                showDisableFailStopConfirmation = false
+            },
+            onDismissRequest = { showDisableFailStopConfirmation = false },
+        )
     }
 
     Surface {
-        Box(modifier = Modifier.fillMaxSize()) {
+        StartupPolicyDialogHost(
+            startupPoliciesReady = startupPoliciesReady,
+            dialogActive = failStopDialogActive,
+            dialog = failStopDialog,
+        ) {
             when {
-                agreementPrefs == null -> {
+                agreementPrefs == null || updateCheckPrefs == null ||
+                    (agreementAccepted && startupPolicyReviewPrefs == null) -> {
                     StartupBootstrapLoadingScreen(modifier = Modifier.fillMaxSize())
                 }
 
@@ -293,6 +339,11 @@ internal fun DuckDetectorApp(
                         onMiuixStyleChange = onMiuixStyleChange,
                         consentDecisions = requireNotNull(consentDecisions),
                         notificationPermissionState = notificationPermissionState,
+                        automaticUpdateChecksEnabled = updateCheckPrefs?.enabled == true,
+                        onAutomaticUpdateChecksChange = onAutomaticUpdateChecksChange,
+                        onFailStopChange = onFailStopChange,
+                        failStopDialog = failStopDialog,
+                        failStopDialogActive = failStopDialogActive,
                     )
                 }
 
@@ -307,6 +358,11 @@ internal fun DuckDetectorApp(
                         packageVisibilityState = packageVisibilityState,
                         packageVisibilityReviewAcknowledged =
                             packageVisibilityReviewPrefs?.restrictedInventoryAcknowledged == true,
+                        failStopChoice = failStopChoice,
+                        onFailStopChange = onFailStopChange,
+                        updateCheckChoice = updateCheckPrefs?.choice,
+                        onAutomaticUpdateChecksChange = onAutomaticUpdateChecksChange,
+                        savingUpdateChoice = savingUpdateChoice,
                         onAllowNotifications = {
                             if (Build.VERSION.SDK_INT >= 33) {
                                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -345,14 +401,26 @@ internal fun DuckDetectorApp(
                                 packageVisibilityReviewStore.acknowledgeRestrictedInventory()
                             }
                         },
-                        showUiStyleSelection = startupPolicyReviewPrefs?.completed == false,
+                        showInitialConfiguration = shouldShowInitialConfiguration(startupPolicyReviewPrefs?.completed, gateState),
+                        onCompleteInitialConfiguration = {
+                            if (gateState == StartupGateState.READY && !savingUpdateChoice) {
+                                scope.launch {
+                                    try {
+                                        startupPolicyReviewStore.complete()
+                                    } catch (error: IOException) {
+                                        Log.e("StartupPolicy", "Unable to save startup review", error)
+                                        Toast.makeText(context, R.string.preference_save_failed, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        },
                         onUiModeChange = onUiModeChange,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
 
-            ScreenshotWatermarkOverlay(trailingCode = if (failStopEnabled) null else "39C5BB")
+            ScreenshotWatermarkOverlay(trailingCode = if (failStopChoice == false) "39C5BB" else null)
 
             if (agreementAccepted && startupPoliciesReady) {
                 AlphaBuildBanner()
@@ -386,6 +454,23 @@ internal fun DuckDetectorApp(
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun StartupPolicyDialogHost(
+    startupPoliciesReady: Boolean,
+    dialogActive: Boolean,
+    dialog: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    if (startupPoliciesReady) {
+        // The navigation shell owns the backdrop and dialog once scanning is allowed.
+        Box(Modifier.fillMaxSize()) { content() }
+    } else {
+        AdaptiveBackdropHost {
+            AdaptiveSceneDialogHost(active = dialogActive, content = content, dialogs = dialog)
         }
     }
 }

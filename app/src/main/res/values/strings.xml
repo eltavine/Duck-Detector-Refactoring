@@ -33,7 +33,7 @@ limitations under the License.
     <string name="disclaimer_title">Disclaimer</string>
     <string name="disclaimer_content" formatted="false">IMPORTANT NOTICE:\n\n1. Detection limitations\nDuck Detector uses various methods to detect device security status, but no detection method is 100&#37; accurate. Results should be considered indicators rather than definitive assessments.\n\n2. False positives and false negatives\nThe application may produce false positives or false negatives. Always use professional security tools and your own verification for comprehensive assessment.\n\n3. No liability\nThe developers, contributors, and distributors of Duck Detector shall not be held liable for any direct, indirect, incidental, special, or consequential damages arising from the use or inability to use this application.\n\n4. Third-party services\nTEE revocation checks use a built-in snapshot by default. If you allow online revocation refresh, the app may contact the Google Attestation revocation endpoint. Security scans themselves still run locally on your device, and detector findings are not intentionally uploaded as scan telemetry.</string>
     <string name="privacy_notice_title">Privacy Notice</string>
-    <string name="privacy_notice_content" formatted="false">Privacy summary: Security checks run locally on your device. Detector findings are not intentionally uploaded as scan telemetry. TEE revocation checks use a built-in snapshot by default; if you allow online revocation refresh, the app may contact the Google Attestation revocation endpoint. After startup choices are complete, the app contacts GitHub once per cold start to check Nightly update metadata. If you turn on GitHub acceleration, these requests go through the third-party gh-proxy.com service instead.</string>
+    <string name="privacy_notice_content" formatted="false">Privacy summary: Security checks run locally on your device. Detector findings are not intentionally uploaded as scan telemetry. TEE revocation checks use a built-in snapshot by default; if you allow online revocation refresh, the app may contact the Google Attestation revocation endpoint. If automatic checks are enabled, the app contacts GitHub once per cold start after setup to check Nightly update metadata. If you turn on GitHub acceleration, these requests go through the third-party gh-proxy.com service instead.</string>
     <string name="timer_elapsed">30 seconds elapsed</string>
     <string name="timer_waiting">Please wait %1$ds</string>
     <string name="fully_reviewed">Fully reviewed</string>
@@ -42,6 +42,7 @@ limitations under the License.
     <string name="complete_all_conditions">Complete all conditions</string>
     <string name="agreement_acknowledgement">By continuing, you acknowledge that you have read and agree to these terms.</string>
     <string name="update_open_failed">No browser is available to open GitHub</string>
+    <string name="update_choice_save_failed">Could not save your update preference</string>
     <string name="update_install_permission_required">Allow installs from Duck Detector, then tap Install again</string>
     <string name="update_install_failed">Could not open the package installer</string>
     <string name="update_install_fallback_copied_opened">Local installation failed. The APK URL was copied and opened in the browser.</string>
@@ -53,7 +54,13 @@ limitations under the License.
     <string name="startup_preparing_detail">Loading agreement state before startup policy review.</string>
     <string name="startup_before_scan_title">Before the scan</string>
     <string name="startup_loading_detail">Preferences and PackageManager visibility are still being loaded. Detector ViewModels stay paused until this completes.</string>
+    <string name="startup_initial_intro_detail">Review the options below, then tap Start scanning. Unanswered optional items keep their defaults.</string>
     <string name="startup_intro_detail">Review notifications, optional detector permissions and package visibility before scanning. Optional diagnostics can stay off. You can change these choices later in Settings.</string>
+    <string name="startup_start_scan">Start scanning</string>
+    <string name="native_fail_stop_disable_title">Turn off stopping on integrity danger?</string>
+    <string name="native_fail_stop_disable_message">Findings will still be detected and reported, but integrity findings will no longer stop the app. You can turn this back on in Settings.</string>
+    <string name="native_fail_stop_confirm_disable">Confirm turn off</string>
+    <string name="native_fail_stop_keep_enabled">Keep on</string>
     <string name="startup_loading_state">Loading startup state…</string>
     <string name="startup_progress_resolved">%1$d of %2$d startup cards resolved</string>
     <string name="startup_loading_dependencies_title">Loading startup dependencies</string>
@@ -67,6 +74,19 @@ limitations under the License.
     <string name="startup_status_optional">Optional</string>
     <string name="startup_status_acknowledged">Acknowledged</string>
     <string name="startup_status_review_later">Review later</string>
+    <string name="preference_save_failed">Could not save this setting. Please try again.</string>
+    <string name="startup_choice_saved_detail">You can change this choice in Settings.</string>
+    <string name="startup_fail_stop_prompt">Should the app stop if it detects an integrity issue?</string>
+    <string name="startup_fail_stop_enabled">The app will stop if it detects an integrity issue.</string>
+    <string name="startup_fail_stop_disabled">The app will report integrity issues and keep running.</string>
+    <string name="startup_update_checks_prompt">By default, the app checks for updates on startup.</string>
+    <string name="startup_update_checks_enabled">The app will check GitHub for Nightly updates on startup.</string>
+    <string name="startup_update_checks_disabled">The app will only check for updates when you ask in Settings.</string>
+    <string name="startup_fail_stop_on">On</string>
+    <string name="startup_fail_stop_off">Off</string>
+    <string name="startup_update_checks_title">Check for updates online</string>
+    <string name="startup_update_checks_auto">On startup</string>
+    <string name="startup_update_checks_manual">Manual only</string>
     <string name="startup_ui_style_title">UI style</string>
     <string name="startup_ui_style_detail">Choose the interface engine used by Duck Detector. You can switch it later in Settings.</string>
     <string name="startup_ui_style_material">Material</string>
@@ -75,7 +95,7 @@ limitations under the License.
     <string name="startup_notifications_ready_headline">Scan notifications are enabled.</string>
     <string name="startup_notifications_ready_detail">Duck Detector can publish scan-progress notifications while detector cards collect evidence.</string>
     <string name="startup_notifications_prompt_headline">Choose whether scan progress may post notifications.</string>
-    <string name="startup_notifications_prompt_detail_api33">Android %1$d requires runtime notification permission. Startup scanning stays blocked until you allow it or explicitly continue without it.</string>
+    <string name="startup_notifications_prompt_detail_api33">Android %1$s requires runtime notification permission. Startup scanning stays blocked until you allow it or explicitly continue without it.</string>
     <string name="startup_notifications_prompt_detail_legacy">This Android version does not require a runtime notification prompt, but the startup policy still needs to record your choice.</string>
     <string name="startup_notifications_allow">Allow notifications</string>
     <string name="startup_notifications_skip">Skip</string>

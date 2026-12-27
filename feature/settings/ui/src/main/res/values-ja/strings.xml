@@ -43,7 +43,7 @@ limitations under the License.
     <string name="about_label_privacy">プライバシー / データ利用</string>
     <string name="about_label_version">バージョン</string>
     <string name="about_label_website">ウェブサイト</string>
-    <string name="about_privacy_summary">チェックは端末上で実行され、検出結果はアップロードされません。コールドスタートごとに GitHub へ一度接続して Nightly 更新メタデータを取得します（GitHub 高速化がオンの間は gh-proxy.com 経由）。オンライン CRL 更新は任意です。</string>
+    <string name="about_privacy_summary">チェックは端末上で実行され、検出結果はアップロードされません。手動確認時、または自動確認が有効な場合は起動時に GitHub へ接続して Nightly 更新メタデータを取得します（GitHub 高速化がオンの間は gh-proxy.com 経由）。オンライン CRL 更新は任意です。</string>
     <string name="about_subtitle">プロジェクトリンクとビルドメタデータです。</string>
     <string name="about_title">このアプリについて</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -76,7 +76,9 @@ limitations under the License.
     <string name="update_status_checking">GitHub を確認しています…</string>
     <string name="update_status_current">最新の Nightly ビルドです</string>
     <string name="update_status_failed">GitHub を確認できませんでした。タップして再試行</string>
-    <string name="update_status_idle">コールドスタート後に GitHub Main Nightly を確認します。タップして今すぐ確認</string>
+    <string name="automatic_update_checks_title">アップデートを自動で確認</string>
+    <string name="automatic_update_checks_summary">起動時に GitHub で Nightly の更新を自動確認するか、設定から手動でのみ確認するかを選べます。ダウンロードには確認が必要です。</string>
+    <string name="update_status_idle">タップして GitHub で Main Nightly の更新を確認</string>
     <string name="settings_section_appearance">外観</string>
     <string name="author_summary_5ec1cff">SELinux と LSPosed の誤検出を発見</string>
     <string name="author_summary_947409161">ウクライナ語翻訳</string>

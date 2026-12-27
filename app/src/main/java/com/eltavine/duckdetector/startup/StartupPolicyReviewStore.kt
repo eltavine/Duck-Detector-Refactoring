@@ -18,14 +18,17 @@
 package com.eltavine.duckdetector.startup
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 
 data class StartupPolicyReviewPrefs(
@@ -36,34 +39,27 @@ data class StartupPolicyReviewPrefs(
  * Persists whether the initial startup policy review has been completed.
  *
  * The startup policy screen itself can still appear on later launches while runtime state is being
- * resolved. This flag only distinguishes first-run-only content, such as the UI style selector,
- * from policy/loading content that remains useful on subsequent launches.
+ * resolved. On first run, detector sessions wait until the user confirms the configuration,
+ * including the fail-stop policy. Later launches retain the existing policy/loading gate.
  */
-class StartupPolicyReviewStore private constructor(
-    context: Context,
+class StartupPolicyReviewStore internal constructor(
+    private val dataStore: DataStore<Preferences>,
 ) {
-    private val dataStore = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile("startup_policy_review_prefs") },
-    )
+    private val completedAfterReadFailure = MutableStateFlow(StartupPolicyReviewPrefs(completed = false))
 
     val prefs: Flow<StartupPolicyReviewPrefs> = dataStore.data
-        .catch { throwable ->
-            if (throwable is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw throwable
-            }
-        }
-        .map { prefs ->
-            StartupPolicyReviewPrefs(
-                completed = prefs[KEY_COMPLETED] ?: false,
-            )
+        .map { StartupPolicyReviewPrefs(completed = it[KEY_COMPLETED] ?: false) }
+        .catch { error ->
+            if (error !is IOException) throw error
+            // A failed read ends the DataStore flow. This flag only moves to true after a durable edit.
+            emitAll(completedAfterReadFailure)
         }
 
     suspend fun complete() {
         dataStore.edit { prefs ->
             prefs[KEY_COMPLETED] = true
         }
+        completedAfterReadFailure.value = StartupPolicyReviewPrefs(completed = true)
     }
 
     companion object {
@@ -74,10 +70,14 @@ class StartupPolicyReviewStore private constructor(
 
         fun getInstance(context: Context): StartupPolicyReviewStore {
             return instance ?: synchronized(this) {
-                instance ?: StartupPolicyReviewStore(context.applicationContext).also { created ->
-                    instance = created
-                }
+                instance ?: create(context.applicationContext).also { instance = it }
             }
         }
+
+        private fun create(context: Context) = StartupPolicyReviewStore(
+            PreferenceDataStoreFactory.create {
+                context.preferencesDataStoreFile("startup_policy_review_prefs")
+            },
+        )
     }
 }

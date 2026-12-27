@@ -20,13 +20,23 @@ package com.eltavine.duckdetector.features.update.data
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpHandler
 import com.sun.net.httpserver.HttpServer
-import java.net.HttpURLConnection
-import java.net.URL
+import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateHttpClientTest {
@@ -43,7 +53,8 @@ class UpdateHttpClientTest {
                 }
             },
         ) { url ->
-            val body = HttpUrlConnectionUpdateClient(openConnection = { URL(url).openConnection() as HttpURLConnection }).get("https://github.com/update.json", "application/json")
+            val client = HttpUrlConnectionUpdateClient { URL(url).openConnection() as HttpURLConnection }
+            val body = runBlocking { client.get("https://github.com/update.json", "application/json") }
 
             assertEquals("{\"ok\":true}", body)
             assertEquals(2, attempts.get())
@@ -59,11 +70,54 @@ class UpdateHttpClientTest {
                 exchange.respond(statusCode = 403)
             },
         ) { url ->
+            val client = HttpUrlConnectionUpdateClient { URL(url).openConnection() as HttpURLConnection }
             assertThrows(UpdateHttpException::class.java) {
-                HttpUrlConnectionUpdateClient(openConnection = { URL(url).openConnection() as HttpURLConnection }).get("https://github.com/update.json", "application/json")
+                runBlocking { client.get("https://github.com/update.json", "application/json") }
             }
             assertEquals(1, attempts.get())
         }
+    }
+
+    @Test
+    fun `cancellation during a failing connection prevents further attempts`() = runBlocking {
+        val attempts = AtomicInteger()
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val client = HttpUrlConnectionUpdateClient {
+            attempts.incrementAndGet()
+            started.countDown()
+            try {
+                release.await(5, TimeUnit.SECONDS)
+            } catch (interrupted: InterruptedException) {
+                throw IOException("Interrupted connection", interrupted)
+            }
+            throw IOException("Offline")
+        }
+        val job = launch(Dispatchers.IO) { client.get("https://github.com/update.json", "application/json") }
+        try {
+            assertTrue(started.await(5, TimeUnit.SECONDS))
+            job.cancel()
+        } finally {
+            release.countDown()
+        }
+        job.join()
+        assertTrue(job.isCancelled)
+        assertEquals(1, attempts.get())
+    }
+
+    @Test
+    fun `cancelling the retry delay prevents a second request`() = runTest {
+        var attempts = 0
+        val client = HttpUrlConnectionUpdateClient {
+            attempts++
+            throw IOException("Offline")
+        }
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            client.get("https://github.com/update.json", "application/json")
+        }
+        assertTrue(job.isActive)
+        job.cancelAndJoin()
+        assertEquals(1, attempts)
     }
 
     private fun withServer(

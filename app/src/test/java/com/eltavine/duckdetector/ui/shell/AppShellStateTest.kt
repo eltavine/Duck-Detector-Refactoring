@@ -28,6 +28,21 @@ import org.junit.Test
 class AppShellStateTest {
 
     @Test
+    fun `initial choices stay hidden while loading and after completion even during permission review`() {
+        for (gateState in StartupGateState.entries) {
+            assertFalse(shouldShowInitialConfiguration(null, gateState))
+            assertFalse(shouldShowInitialConfiguration(true, gateState))
+        }
+        assertFalse(shouldShowInitialConfiguration(false, StartupGateState.LOADING))
+    }
+
+    @Test
+    fun `first launch keeps showing configuration after permission review until start is pressed`() {
+        assertTrue(shouldShowInitialConfiguration(false, StartupGateState.REQUIRES_POLICY_REVIEW))
+        assertTrue(shouldShowInitialConfiguration(false, StartupGateState.READY))
+    }
+
+    @Test
     fun `null prefs stay in loading gate`() {
         val gateState = resolveStartupGateState(
             consentDecisionsLoaded = false,

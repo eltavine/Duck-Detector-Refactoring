@@ -28,7 +28,7 @@ limitations under the License.
     <string name="disclaimer_title">Відмова від відповідальності</string>
     <string name="disclaimer_content" formatted="false">ВАЖЛИВЕ ПОВІДОМЛЕННЯ:\n\n1. Обмеження виявлення\nDuck Detector використовує різні методи для виявлення стану безпеки пристрою, але жоден метод виявлення не є на 100&#37; точним. Результати слід вважати індикаторами, а не остаточними оцінками.\n\n2. Помилкові спрацьовування та помилкові негативи\nПрограма може давати хибно-позитивні або хибно-негативні результати. Завжди використовуйте професійні інструменти безпеки та власну перевірку для комплексної оцінки.\n\n3. Жодної відповідальності\nРозробники, учасники та розповсюджувачі Duck Detector не несуть відповідальності за будь-які прямі, непрямі, випадкові, спеціальні чи непрямі збитки, спричинені використанням або неможливістю використання цієї програми.\n\n4. Сторонні послуги\nПеревірки відкликання TEE за замовчуванням використовують вбудований у застосунок знімок. Якщо ви дозволите онлайн-оновлення даних відкликання, програма може зв’язатися з Google Attestation revocation endpoint. Самі сканування безпеки все ще виконуються локально на вашому пристрої, а результати детектора навмисно не завантажуються як телеметрія сканування.</string>
     <string name="privacy_notice_title">Повідомлення про конфіденційність</string>
-    <string name="privacy_notice_content" formatted="false">Короткий опис конфіденційності: перевірки безпеки виконуються локально, а результати не надсилаються як телеметрія. Перевірки відкликання TEE за замовчуванням використовують вбудований знімок. Якщо ви дозволите онлайн-оновлення даних відкликання, застосунок може звертатися до Google Attestation revocation endpoint. Після завершення початкових налаштувань застосунок один раз за кожного холодного запуску звертається до GitHub для перевірки метаданих Nightly. Якщо ввімкнути прискорення GitHub, ці запити йтимуть через сторонній сервіс gh-proxy.com.</string>
+    <string name="privacy_notice_content" formatted="false">Короткий опис конфіденційності: перевірки безпеки виконуються локально, а результати не надсилаються як телеметрія. Перевірки відкликання TEE за замовчуванням використовують вбудований знімок. Якщо ви дозволите онлайн-оновлення даних відкликання, застосунок може звертатися до Google Attestation revocation endpoint. Після початкового налаштування, якщо автоматичну перевірку ввімкнено, застосунок один раз за кожного холодного запуску звертається до GitHub для перевірки метаданих Nightly. Якщо ввімкнути прискорення GitHub, ці запити йтимуть через сторонній сервіс gh-proxy.com.</string>
     <string name="timer_elapsed">Минуло 30 секунд</string>
     <string name="timer_waiting">Будь ласка, зачекайте %1$ds</string>
     <string name="fully_reviewed">Повністю переглянуто</string>
@@ -37,6 +37,7 @@ limitations under the License.
     <string name="complete_all_conditions">Виконайте всі умови</string>
     <string name="agreement_acknowledgement">Продовжуючи, ви підтверджуєте, що прочитали ці умови та погоджуєтеся з ними.</string>
     <string name="update_open_failed">Немає браузера для відкриття GitHub</string>
+    <string name="update_choice_save_failed">Не вдалося зберегти налаштування оновлень</string>
 
 
 
@@ -45,6 +46,12 @@ limitations under the License.
     <string name="startup_preparing_title">Підготовка до запуску</string>
     <string name="startup_before_scan_title">Перед скануванням</string>
     <string name="startup_loading_detail">Налаштування та видимість PackageManager все ще завантажуються. ViewModels детектора призупинено до завершення цього процесу.</string>
+    <string name="startup_initial_intro_detail">Перегляньте параметри нижче й натисніть «Почати сканування». Для необов’язкових пунктів без відповіді діятимуть типові налаштування.</string>
+    <string name="startup_start_scan">Почати сканування</string>
+    <string name="native_fail_stop_disable_title">Вимкнути автоматичне завершення роботи в разі порушення цілісності?</string>
+    <string name="native_fail_stop_disable_message">Застосунок і далі виявлятиме порушення цілісності й повідомлятиме про них, але не завершуватиме роботу автоматично. Цю опцію можна знову ввімкнути в налаштуваннях.</string>
+    <string name="native_fail_stop_confirm_disable">Вимкнути</string>
+    <string name="native_fail_stop_keep_enabled">Залишити ввімкненим</string>
     <string name="startup_intro_detail">Зробіть необхідний вибір перед початком сканування. Сповіщення, маршрутизація Live Update, онлайн-оновлення CRL та видимість PackageManager перевіряються тут в одному місці. Робота детектора заблокована, доки кожна картка нижче не буде опрацьована.</string>
     <string name="startup_loading_state">Завантаження стану запуску…</string>
     <string name="startup_progress_resolved">Вирішено %1$d з %2$d карток запуску</string>
@@ -64,7 +71,7 @@ limitations under the License.
     <string name="startup_notifications_ready_headline">Сповіщення сканування увімкнено.</string>
     <string name="startup_notifications_ready_detail">Duck Detector може публікувати сповіщення про хід сканування, поки картки детектора збирають докази.</string>
     <string name="startup_notifications_prompt_headline">Виберіть, чи може хід сканування надсилати сповіщення.</string>
-    <string name="startup_notifications_prompt_detail_api33">Android %1$d вимагає дозвіл на сповіщення під час виконання. Сканування при запуску заблоковано, доки ви не дозволите це або явно не продовжите без нього.</string>
+    <string name="startup_notifications_prompt_detail_api33">Android %1$s вимагає дозвіл на сповіщення під час виконання. Сканування при запуску заблоковано, доки ви не дозволите це або явно не продовжите без нього.</string>
     <string name="startup_notifications_prompt_detail_legacy">Ця версія Android не вимагає запиту на дозвіл сповіщень, але політика запуску все одно має зафіксувати ваш вибір.</string>
     <string name="startup_notifications_allow">Дозволити сповіщення</string>
     <string name="startup_notifications_skip">Пропустити</string>
@@ -111,6 +118,19 @@ limitations under the License.
     <string name="scan_history_recovered">Виключено %1$d пошкоджених записів історії. Оригінальний файл збережено як %2$s у приватному каталозі історії сканувань. Коректні записи відновлено.</string>
     <string name="scan_history_failed">Не вдалося завантажити або зберегти історію сканувань (%1$s). Наявний файл не видалено. Нові сканування можуть не записуватися, доки доступ до сховища не буде відновлено.</string>
     <string name="startup_preparing_detail">Завантаження стану згоди перед перевіркою політики запуску.</string>
+    <string name="preference_save_failed">Не вдалося зберегти налаштування. Спробуйте ще раз.</string>
+    <string name="startup_choice_saved_detail">Цей вибір можна змінити в налаштуваннях будь-коли.</string>
+    <string name="startup_fail_stop_prompt">Завершувати роботу застосунку в разі виявлення порушення цілісності?</string>
+    <string name="startup_fail_stop_enabled">У разі порушення цілісності застосунок завершить роботу.</string>
+    <string name="startup_fail_stop_disabled">Застосунок повідомить про порушення цілісності й продовжить роботу.</string>
+    <string name="startup_update_checks_prompt">За замовчуванням оновлення перевіряються під час запуску.</string>
+    <string name="startup_update_checks_enabled">Під час запуску застосунок перевірятиме оновлення Nightly на GitHub.</string>
+    <string name="startup_update_checks_disabled">Оновлення перевірятимуться лише за вашим запитом у налаштуваннях.</string>
+    <string name="startup_fail_stop_on">Увімкнути</string>
+    <string name="startup_fail_stop_off">Вимкнути</string>
+    <string name="startup_update_checks_title">Перевірка оновлень онлайн</string>
+    <string name="startup_update_checks_auto">Автоматично</string>
+    <string name="startup_update_checks_manual">Лише вручну</string>
     <string name="startup_ui_style_title">Стиль інтерфейсу</string>
     <string name="startup_ui_style_detail">Виберіть рушій інтерфейсу Duck Detector. Його можна змінити пізніше в налаштуваннях.</string>
     <string name="startup_ui_style_material">Material</string>

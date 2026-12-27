@@ -52,6 +52,7 @@ internal fun openUpdateConnection(
             if (url.host.equals("api.github.com", ignoreCase = true)) {
                 connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             }
+            checkActive()
             if (connection.responseCode !in setOf(301, 302, 303, 307, 308)) {
                 retained = true
                 return connection

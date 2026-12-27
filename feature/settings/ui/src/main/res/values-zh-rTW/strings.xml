@@ -43,7 +43,7 @@ limitations under the License.
     <string name="about_label_privacy">隱私 / 資料使用</string>
     <string name="about_label_version">版本</string>
     <string name="about_label_website">網站</string>
-    <string name="about_privacy_summary">檢查在裝置本地執行，不會上傳檢測結果。應用會在每次冷啟動時存取一次 GitHub 取得 Nightly 更新中繼資料（開啟 GitHub 加速後經由 gh-proxy.com）；線上 CRL 重新整理仍為可選功能。</string>
+    <string name="about_privacy_summary">檢查在裝置本地執行，不會上傳檢測結果。手動檢查更新或開啟啟動時自動檢查後，應用會存取 GitHub 取得 Nightly 更新中繼資料（開啟 GitHub 加速後經由 gh-proxy.com）；線上 CRL 重新整理仍為可選功能。</string>
     <string name="about_subtitle">專案連結與建置中繼資料。</string>
     <string name="about_title">關於</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -73,7 +73,7 @@ limitations under the License.
     <string name="licenses_screen_title">開源授權</string>
     <string name="settings_section_detection">檢測選項</string>
     <string name="native_fail_stop_title">完整性異常時終止應用程式</string>
-    <string name="native_fail_stop_summary">預設開啟。關閉後仍會報告偵測結果，但不會觸發 fail-stop 終止。</string>
+    <string name="native_fail_stop_summary">預設開啟。關閉後仍會回報異常，但不會主動終止應用程式。</string>
     <string name="settings_section_network">網路</string>
     <string name="settings_title">設定</string>
     <string name="update_settings_label">檢查更新</string>
@@ -81,7 +81,9 @@ limitations under the License.
     <string name="update_status_checking">正在檢查 GitHub…</string>
     <string name="update_status_current">目前已是最新 Nightly 建置</string>
     <string name="update_status_failed">無法檢查 GitHub，輕觸重試</string>
-    <string name="update_status_idle">冷啟動後會檢查 GitHub Main Nightly，輕觸可立即檢查</string>
+    <string name="automatic_update_checks_title">自動檢查更新</string>
+    <string name="automatic_update_checks_summary">可在啟動時自動連線至 GitHub 檢查 Nightly 更新，也可僅在設定中手動檢查。下載前會先請你確認。</string>
+    <string name="update_status_idle">輕觸以檢查 GitHub 上的 Main Nightly 更新</string>
     <string name="settings_section_appearance">外觀</string>
     <string name="author_summary_947409161">烏克蘭語翻譯</string>
     <string name="author_summary_alex">SELinux(C++, Kotlin)</string>

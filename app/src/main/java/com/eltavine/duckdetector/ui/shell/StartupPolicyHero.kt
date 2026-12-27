@@ -55,11 +55,19 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun StartupPolicyHero(
     gateState: StartupGateState,
+    showInitialConfiguration: Boolean,
     resolvedCount: Int,
     totalCount: Int,
     progress: Float,
 ) {
     val loading = gateState == StartupGateState.LOADING
+    val description = stringResource(
+        when {
+            loading -> R.string.startup_loading_detail
+            showInitialConfiguration -> R.string.startup_initial_intro_detail
+            else -> R.string.startup_intro_detail
+        },
+    )
     val materialHero: @Composable () -> Unit = {
         val colorScheme = MaterialTheme.colorScheme
         Column(
@@ -80,9 +88,7 @@ internal fun StartupPolicyHero(
                 textAlign = TextAlign.Center,
             )
             WrapSafeText(
-                text = stringResource(
-                    if (loading) R.string.startup_loading_detail else R.string.startup_intro_detail,
-                ),
+                text = description,
                 style = DuckTypography.Callout,
                 color = colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -116,9 +122,7 @@ internal fun StartupPolicyHero(
                     title = stringResource(
                         if (loading) R.string.startup_preparing_title else R.string.startup_before_scan_title,
                     ),
-                    summary = stringResource(
-                        if (loading) R.string.startup_loading_detail else R.string.startup_intro_detail,
-                    ),
+                    summary = description,
                     startAction = {
                         DuckIcon(
                             imageVector = Icons.Rounded.VerifiedUser,
@@ -184,9 +188,7 @@ internal fun StartupPolicyHero(
                             color = adaptiveContainerContentColor(),
                         )
                         WrapSafeText(
-                            text = stringResource(
-                                if (loading) R.string.startup_loading_detail else R.string.startup_intro_detail,
-                            ),
+                            text = description,
                             style = adaptiveBodyStyle(DuckTypography.Footnote),
                             color = adaptiveSecondaryTextColor(),
                         )

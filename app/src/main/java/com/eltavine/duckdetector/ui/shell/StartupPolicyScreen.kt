@@ -55,6 +55,7 @@ import com.eltavine.duckdetector.notifications.ScanNotificationPermissionState
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
 import com.eltavine.duckdetector.sdk.PackageVisibility
 import com.eltavine.duckdetector.ui.rememberAppPermissionSettings
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.chrome.FluentPageScaffold
@@ -81,13 +82,19 @@ internal fun StartupPolicyScreen(
     consentDecisions: Map<ConsentId, ConsentDecision>?,
     packageVisibilityState: PackageVisibility?,
     packageVisibilityReviewAcknowledged: Boolean,
+    failStopChoice: Boolean?,
+    onFailStopChange: (Boolean) -> Unit,
+    updateCheckChoice: Boolean?,
+    onAutomaticUpdateChecksChange: (Boolean) -> Unit,
+    savingUpdateChoice: Boolean,
     onAllowNotifications: () -> Unit,
     onSkipNotifications: () -> Unit,
     onOpenLiveUpdateSettings: () -> Unit,
     onUseRegularNotifications: () -> Unit,
     onDecideConsent: (DetectorConsentCard, granted: Boolean) -> Unit,
     onAcknowledgePackageVisibility: () -> Unit,
-    showUiStyleSelection: Boolean,
+    showInitialConfiguration: Boolean,
+    onCompleteInitialConfiguration: () -> Unit,
     onUiModeChange: (UiMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -101,7 +108,8 @@ internal fun StartupPolicyScreen(
     ) {
         emptyList()
     } else {
-        listOf(
+        listOfNotNull(
+            if (showInitialConfiguration) failStopPolicyCard(failStopChoice, onFailStopChange) else null,
             notificationPolicyCard(
                 notificationPrefs = notificationPrefs,
                 permissionState = notificationPermissionState,
@@ -121,12 +129,13 @@ internal fun StartupPolicyScreen(
                 decision = consentDecisions.getValue(consentCard.consent.id),
                 onDecide = { granted -> onDecideConsent(consentCard, granted) },
             )
-        } + listOf(
+        } + listOfNotNull(
             packageManagerPolicyCard(
                 packageVisibilityState = packageVisibilityState,
                 packageVisibilityReviewAcknowledged = packageVisibilityReviewAcknowledged,
                 onAcknowledgePackageVisibility = onAcknowledgePackageVisibility,
             ),
+            if (showInitialConfiguration) updateCheckPolicyCard(updateCheckChoice, onAutomaticUpdateChecksChange) else null,
         )
     }
     val resolvedCount = cards.count { !it.requiresAction }
@@ -137,12 +146,13 @@ internal fun StartupPolicyScreen(
         add(StartupPolicySection("startup-hero") {
             StartupPolicyHero(
                 gateState = gateState,
+                showInitialConfiguration = showInitialConfiguration,
                 resolvedCount = resolvedCount,
                 totalCount = totalCount,
                 progress = progress,
             )
         })
-        if (showUiStyleSelection) {
+        if (showInitialConfiguration) {
             add(StartupPolicySection("startup-ui-style") {
                 StartupUiStyleCard(uiMode = uiMode, onUiModeChange = onUiModeChange)
             })
@@ -151,8 +161,20 @@ internal fun StartupPolicyScreen(
             add(StartupPolicySection("startup-loading") { LoadingPolicyCard() })
         } else {
             cards.forEachIndexed { index, card ->
-                add(StartupPolicySection("startup-policy-$index") { StartupPolicyCard(card = card) })
+                add(StartupPolicySection("startup-policy-$index") { StartupPolicyCard(card) })
             }
+        }
+        if (showInitialConfiguration) {
+            add(StartupPolicySection("startup-confirm") {
+                AdaptiveButton(
+                    onClick = onCompleteInitialConfiguration,
+                    enabled = gateState == StartupGateState.READY && !savingUpdateChoice,
+                    prominent = true,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.startup_start_scan))
+                }
+            })
         }
     }
     val sectionContent: @Composable () -> Unit = {

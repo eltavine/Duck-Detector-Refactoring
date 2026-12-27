@@ -21,28 +21,22 @@ import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
 import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import androidx.compose.animation.animateContentSize
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
-import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
@@ -61,9 +55,7 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun StartupPolicyCard(
-    card: StartupPolicyCardUi,
-) {
+internal fun StartupPolicyCard(card: StartupPolicyCardUi) {
     AdaptiveContent(
         miuix = { StartupPolicyCardMiuix(card) },
         material = { StartupPolicyCardMaterial(card) },
@@ -91,14 +83,7 @@ internal fun StartupUiStyleCard(
                 labels = labels,
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { onUiModeChange(styles[it]) },
-                leadingContent = {
-                    DuckIcon(
-                        imageVector = Icons.Rounded.DisplaySettings,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                },
+                leadingContent = { StartupPolicyIcon(Icons.Rounded.DisplaySettings) },
             )
         },
         miuix = {
@@ -111,66 +96,12 @@ internal fun StartupUiStyleCard(
             )
         },
         material = {
-            DuckPanel(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    MaterialPolicyIcon(Icons.Rounded.DisplaySettings)
-                    WrapSafeText(
-                        text = title,
-                        style = DuckTypography.Headline,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                WrapSafeText(
-                    text = description,
-                    style = DuckTypography.Footnote,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            StartupChoicePanel(Icons.Rounded.DisplaySettings, title, description) {
                 AdaptiveSingleChoiceButtonGroup(
                     labels = labels,
                     selectedIndex = selectedIndex,
                     onSelectedIndexChange = { onUiModeChange(styles[it]) },
                     presentation = AdaptiveSingleChoicePresentation.Tabs,
-                )
-            }
-        },
-        fluent = {
-            DuckPanel(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    DuckIcon(
-                        imageVector = Icons.Rounded.DisplaySettings,
-                        contentDescription = null,
-                        tint = adaptiveContainerContentColor(),
-                        modifier = Modifier.size(20.dp),
-                    )
-                    WrapSafeText(
-                        text = title,
-                        style = adaptiveTitleStyle(DuckTypography.Headline),
-                        color = adaptiveContainerContentColor(),
-                    )
-                }
-                WrapSafeText(
-                    text = description,
-                    style = adaptiveBodyStyle(DuckTypography.Footnote),
-                    color = adaptiveSecondaryTextColor(),
-                )
-                AdaptiveSingleChoiceButtonGroup(
-                    labels = labels,
-                    selectedIndex = selectedIndex,
-                    onSelectedIndexChange = { onUiModeChange(styles[it]) },
                 )
             }
         },
@@ -186,14 +117,7 @@ private fun StartupPolicyCardMiuix(card: StartupPolicyCardUi) {
         BasicComponent(
             title = card.title,
             summary = card.headline,
-            startAction = {
-                DuckIcon(
-                    imageVector = card.icon,
-                    contentDescription = null,
-                    tint = MiuixTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(end = 12.dp).size(22.dp),
-                )
-            },
+            startAction = { StartupPolicyIcon(card.icon) },
             endActions = {
                 MiuixText(
                     text = card.statusLabel,
@@ -212,22 +136,7 @@ private fun StartupPolicyCardMiuix(card: StartupPolicyCardUi) {
             style = MiuixTheme.textStyles.body2,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
-        PolicyActionsMiuix(card)
-    }
-}
-
-@Composable
-private fun MaterialPolicyIcon(icon: ImageVector) {
-    Box(
-        modifier = Modifier.size(40.dp).background(DuckTheme.palette.groupedInset, MaterialTheme.shapes.medium),
-        contentAlignment = Alignment.Center,
-    ) {
-        DuckIcon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(22.dp),
-        )
+        PolicyActions(card)
     }
 }
 
@@ -243,7 +152,7 @@ private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MaterialPolicyIcon(card.icon)
+            StartupPolicyIcon(card.icon)
             WrapSafeText(
                 text = card.title,
                 modifier = Modifier.weight(1f),
@@ -271,7 +180,7 @@ private fun StartupPolicyCardMaterial(card: StartupPolicyCardUi) {
             )
         }
 
-        PolicyActions(card = card)
+        PolicyActions(card)
     }
 }
 
@@ -287,12 +196,7 @@ private fun StartupPolicyCardFluent(card: StartupPolicyCardUi) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            DuckIcon(
-                imageVector = card.icon,
-                contentDescription = null,
-                tint = adaptiveContainerContentColor(),
-                modifier = Modifier.size(20.dp),
-            )
+            StartupPolicyIcon(card.icon)
             WrapSafeText(
                 text = card.title,
                 modifier = Modifier.weight(1f),
@@ -320,6 +224,6 @@ private fun StartupPolicyCardFluent(card: StartupPolicyCardUi) {
             )
         }
 
-        PolicyActions(card = card)
+        PolicyActions(card)
     }
 }

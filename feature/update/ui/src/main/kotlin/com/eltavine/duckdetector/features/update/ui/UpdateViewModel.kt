@@ -68,15 +68,25 @@ class UpdateViewModel internal constructor(
     private val _uiState = MutableStateFlow(UpdateUiState())
     val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
     private var checkJob: Job? = null
+    private var automaticCheckJob: Job? = null
     private var downloadJob: Job? = null
     private val downloadGeneration = AtomicLong()
     private var checkGeneration = 0L
 
     fun checkAutomatically() {
-        if (!automaticCheckGate.tryAcquire()) {
+        if (_uiState.value.status != UpdateCheckStatus.IDLE || !automaticCheckGate.tryAcquire()) {
             return
         }
         check(manual = false)
+        automaticCheckJob = checkJob
+    }
+
+    fun cancelAutomaticCheck() {
+        val job = automaticCheckJob ?: return
+        if (job !== checkJob || !job.isActive) return
+        ++checkGeneration
+        job.cancel()
+        _uiState.value = UpdateUiState()
     }
 
     fun onSettingsUpdateAction() {

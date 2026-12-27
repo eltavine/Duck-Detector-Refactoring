@@ -18,8 +18,9 @@
 package com.eltavine.duckdetector.features.settings.ui
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -38,6 +39,7 @@ internal class SettingsControlRows(
     val detection: List<SettingsSwitchRow>,
     val managePermissions: (() -> Unit)?,
     val gitHubAcceleration: SettingsSwitchRow,
+    val automaticUpdateChecks: SettingsSwitchRow,
 )
 
 internal fun settingsControlRows(
@@ -46,6 +48,8 @@ internal fun settingsControlRows(
     onFailStopChange: (Boolean) -> Unit,
     gitHubAccelerationEnabled: Boolean,
     onGitHubAccelerationChange: (Boolean) -> Unit,
+    automaticUpdateChecksEnabled: Boolean,
+    onAutomaticUpdateChecksChange: (Boolean) -> Unit,
 ): SettingsControlRows = SettingsControlRows(
     failStop = SettingsSwitchRow(
         titleRes = R.string.native_fail_stop_title,
@@ -70,5 +74,12 @@ internal fun settingsControlRows(
         icon = Icons.Rounded.Speed,
         checked = gitHubAccelerationEnabled,
         onCheckedChange = onGitHubAccelerationChange,
+    ),
+    automaticUpdateChecks = SettingsSwitchRow(
+        titleRes = R.string.automatic_update_checks_title,
+        summaryRes = R.string.automatic_update_checks_summary,
+        icon = Icons.Rounded.SystemUpdate,
+        checked = automaticUpdateChecksEnabled,
+        onCheckedChange = onAutomaticUpdateChecksChange,
     ),
 )

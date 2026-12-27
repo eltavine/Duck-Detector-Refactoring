@@ -19,11 +19,13 @@ package com.eltavine.duckdetector.features.update.data
 
 import com.eltavine.duckdetector.features.update.domain.UpdateCheckResult
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -161,6 +163,19 @@ class UpdateRepositoryTest {
         val result = repository.check(400, TEST_BASE_SHA)
 
         assertTrue(result is UpdateCheckResult.Available)
+    }
+
+    @Test
+    fun `cancellation while comparing commits is not an available update`() {
+        val repository = repository(
+            client = UpdateHttpClient { url, _ ->
+                if (url == UpdateRepository.MANIFEST_URL) validUpdateManifestJson()
+                else throw CancellationException("Automatic check cancelled")
+            },
+        )
+        assertThrows(CancellationException::class.java) {
+            runBlocking { repository.check(400, TEST_BASE_SHA) }
+        }
     }
 
     @Test

@@ -43,7 +43,7 @@ limitations under the License.
     <string name="about_label_privacy">ความเป็นส่วนตัว / การใช้ข้อมูล</string>
     <string name="about_label_version">เวอร์ชัน</string>
     <string name="about_label_website">เว็บไซต์</string>
-    <string name="about_privacy_summary">การตรวจสอบทำงานภายในอุปกรณ์และไม่อัปโหลดผลลัพธ์ แอปเชื่อมต่อ GitHub หนึ่งครั้งต่อ cold start เพื่อรับข้อมูล Nightly (ผ่าน gh-proxy.com เมื่อเปิดเร่งความเร็ว GitHub) ส่วนการรีเฟรช CRL ออนไลน์ยังเป็นทางเลือก</string>
+    <string name="about_privacy_summary">การตรวจสอบทำงานภายในอุปกรณ์และไม่อัปโหลดผลลัพธ์ แอปเชื่อมต่อ GitHub เมื่อคุณร้องขอ หรือเมื่อเปิดแอปหากเปิดการตรวจสอบอัตโนมัติ เพื่อรับข้อมูล Nightly (ผ่าน gh-proxy.com เมื่อเปิดเร่งความเร็ว GitHub) ส่วนการรีเฟรช CRL ออนไลน์ยังเป็นทางเลือก</string>
     <string name="about_subtitle">ลิงก์โปรเจกต์และข้อมูลเมตาของบิลด์</string>
     <string name="about_title">เกี่ยวกับ</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -76,7 +76,9 @@ limitations under the License.
     <string name="update_status_checking">กำลังตรวจสอบ GitHub…</string>
     <string name="update_status_current">คุณใช้ Nightly รุ่นล่าสุดแล้ว</string>
     <string name="update_status_failed">ตรวจสอบ GitHub ไม่สำเร็จ; แตะเพื่อลองใหม่</string>
-    <string name="update_status_idle">ตรวจสอบ GitHub Main Nightly หลัง cold start; แตะเพื่อตรวจตอนนี้</string>
+    <string name="automatic_update_checks_title">ตรวจสอบอัปเดตโดยอัตโนมัติ</string>
+    <string name="automatic_update_checks_summary">ตรวจสอบอัปเดต Nightly บน GitHub โดยอัตโนมัติเมื่อเปิดแอป หรือเฉพาะเมื่อกดตรวจสอบในการตั้งค่า ต้องยืนยันก่อนดาวน์โหลดเสมอ</string>
+    <string name="update_status_idle">แตะเพื่อตรวจสอบอัปเดต Main Nightly บน GitHub</string>
     <string name="settings_section_appearance">รูปลักษณ์</string>
     <string name="author_summary_5ec1cff">พบผลบวกลวงของ SELinux และ LSPosed</string>
     <string name="author_summary_947409161">การแปลภาษายูเครน</string>

@@ -23,6 +23,7 @@ data class SettingsUiState(
     val buildTimeUtc: String,
     val buildHash: String,
     val updateStatus: SettingsUpdateStatus,
+    val automaticUpdateChecksEnabled: Boolean,
     val gitHubAccelerationEnabled: Boolean,
     val failStopEnabled: Boolean,
 )

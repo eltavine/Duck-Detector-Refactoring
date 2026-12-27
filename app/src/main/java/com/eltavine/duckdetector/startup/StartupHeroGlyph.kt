@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.startup
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -42,5 +43,6 @@ internal fun StartupHeroGlyph(
         surfaceColor = if (miuix) Color.Unspecified else DuckTheme.palette.groupedSurface,
         shape = if (miuix) null else HeroGlyphShape,
         iconSize = if (miuix) 40.dp else 42.dp,
+        tint = if (LocalUiMode.current == UiMode.Glasmio) MaterialTheme.colorScheme.primary else Color.Unspecified,
     )
 }

@@ -22,51 +22,60 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runInterruptible
 
 internal class UpdateHttpException(
     val statusCode: Int,
 ) : IOException("GitHub update request failed with HTTP $statusCode")
 
 internal fun interface UpdateHttpClient {
-    fun get(url: String, accept: String): String
+    suspend fun get(url: String, accept: String): String
 }
 
 internal class HttpUrlConnectionUpdateClient(
     private val openConnection: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) : UpdateHttpClient {
 
-    override fun get(url: String, accept: String): String {
-        var lastFailure: IOException? = null
-        repeat(MAX_ATTEMPTS) { attempt ->
+    override suspend fun get(url: String, accept: String): String {
+        val context = currentCoroutineContext()
+        var attempt = 0
+        while (true) {
+            context.ensureActive()
             try {
-                return executeGet(url, accept)
-            } catch (failure: IOException) {
-                lastFailure = failure
-                if (attempt == MAX_ATTEMPTS - 1 || !failure.isRetryable()) {
-                    throw failure
+                return runInterruptible {
+                    executeGet(url, accept) { context.ensureActive() }
                 }
-                waitBeforeRetry(attempt)
+            } catch (failure: IOException) {
+                // A cancelled blocking read can surface as an IOException. Never retry it.
+                context.ensureActive()
+                if (!failure.isRetryable() || attempt >= RETRY_DELAYS_MILLIS.size) throw failure
+                delay(RETRY_DELAYS_MILLIS[attempt++])
             }
         }
-        throw checkNotNull(lastFailure)
     }
 
-    private fun executeGet(url: String, accept: String): String {
+    private fun executeGet(url: String, accept: String, checkActive: () -> Unit): String {
         val connection = openUpdateConnection(
             initialUrl = URL(url),
             accept = accept,
             connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS,
             readTimeoutMillis = READ_TIMEOUT_MILLIS,
             openConnection = openConnection,
+            checkActive = checkActive,
         )
         return try {
+            checkActive()
             val statusCode = connection.responseCode
             val stream = if (statusCode in 200..299) {
                 connection.inputStream
             } else {
                 connection.errorStream
             }
-            val body = stream?.use { it.readUtf8(MAX_RESPONSE_BYTES) }.orEmpty()
+            val body = stream?.use { it.readUtf8(MAX_RESPONSE_BYTES, checkActive) }.orEmpty()
+            checkActive()
             if (statusCode !in 200..299) {
                 throw UpdateHttpException(statusCode)
             }
@@ -81,19 +90,9 @@ internal class HttpUrlConnectionUpdateClient(
             (this !is UpdateHttpException || statusCode in RETRYABLE_STATUS_CODES || statusCode >= 500)
     }
 
-    private fun waitBeforeRetry(attempt: Int) {
-        try {
-            Thread.sleep(RETRY_DELAYS_MILLIS[attempt])
-        } catch (interrupted: InterruptedException) {
-            Thread.currentThread().interrupt()
-            throw IOException("GitHub update request retry was interrupted.", interrupted)
-        }
-    }
-
     private companion object {
         private const val CONNECT_TIMEOUT_MILLIS = 5_000
         private const val READ_TIMEOUT_MILLIS = 10_000
-        private const val MAX_ATTEMPTS = 3
         private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
         private val RETRY_DELAYS_MILLIS = longArrayOf(250L, 750L)
         private val RETRYABLE_STATUS_CODES = setOf(404, 408, 425, 429)
@@ -103,11 +102,12 @@ internal class HttpUrlConnectionUpdateClient(
 private class UpdateResponseTooLargeException(limitBytes: Int) :
     IOException("GitHub update response exceeds $limitBytes bytes.")
 
-private fun InputStream.readUtf8(limitBytes: Int): String {
+private fun InputStream.readUtf8(limitBytes: Int, checkActive: () -> Unit): String {
     val output = ByteArrayOutputStream(minOf(limitBytes, DEFAULT_BUFFER_SIZE))
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var totalBytes = 0
     while (true) {
+        checkActive()
         val count = read(buffer)
         if (count < 0) {
             break

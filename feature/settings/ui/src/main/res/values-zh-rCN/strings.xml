@@ -47,7 +47,7 @@ limitations under the License.
     <string name="about_label_privacy">隐私 / 数据使用</string>
     <string name="about_label_version">版本</string>
     <string name="about_label_website">网站</string>
-    <string name="about_privacy_summary">检查在设备本地运行，不会上传检测结果。应用会在每次冷启动时访问一次 GitHub 获取 Nightly 更新元数据（开启 GitHub 加速后经由 gh-proxy.com）；在线 CRL 刷新仍为可选功能。</string>
+    <string name="about_privacy_summary">检查在设备本地运行，不会上传检测结果。手动检查更新或开启启动时自动检查后，应用会访问 GitHub 获取 Nightly 更新元数据（开启 GitHub 加速后经由 gh-proxy.com）；在线 CRL 刷新仍为可选功能。</string>
     <string name="about_subtitle">项目链接与构建元数据。</string>
     <string name="about_title">关于</string>
     <string name="about_value_build_time">%1$s UTC</string>
@@ -78,7 +78,7 @@ limitations under the License.
     <string name="licenses_screen_title">开源许可证</string>
     <string name="settings_section_detection">检测选项</string>
     <string name="native_fail_stop_title">完整性异常时终止应用</string>
-    <string name="native_fail_stop_summary">默认开启。关闭后仍报告检测结果，但不触发 fail-stop 终止。</string>
+    <string name="native_fail_stop_summary">默认开启。关闭后仍会报告异常，但不会主动终止应用。</string>
     <string name="settings_section_network">网络</string>
     <string name="settings_title">设置</string>
     <string name="update_settings_label">检查更新</string>
@@ -86,7 +86,9 @@ limitations under the License.
     <string name="update_status_checking">正在检查 GitHub…</string>
     <string name="update_status_current">当前已是最新 Nightly 构建</string>
     <string name="update_status_failed">无法检查 GitHub，点按重试</string>
-    <string name="update_status_idle">冷启动后会检查 GitHub Main Nightly，点按可立即检查</string>
+    <string name="automatic_update_checks_title">自动检查更新</string>
+    <string name="automatic_update_checks_summary">可在启动时自动连接 GitHub 检查 Nightly 更新，也可仅在设置中手动检查。下载前会征求你的确认。</string>
+    <string name="update_status_idle">点按检查 GitHub 上的 Main Nightly 更新</string>
     <string name="settings_section_appearance">外观</string>
     <string name="settings_manage_permissions">管理应用权限</string>
     <string name="author_summary_947409161">乌克兰语翻译</string>

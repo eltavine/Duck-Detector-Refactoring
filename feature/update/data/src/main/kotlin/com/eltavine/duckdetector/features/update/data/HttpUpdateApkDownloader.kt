@@ -44,7 +44,7 @@ import kotlinx.coroutines.withContext
 internal class HttpUpdateApkDownloader(
     private val downloadDirectory: File,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val trustedApk: (NightlyUpdateApk) -> NightlyUpdateApk = { apk ->
+    private val trustedApk: suspend (NightlyUpdateApk) -> NightlyUpdateApk = { apk ->
         NightlyManifestSource(HttpUrlConnectionUpdateClient()).forApk(apk)
     },
     private val openConnection: (URL) -> HttpURLConnection = {

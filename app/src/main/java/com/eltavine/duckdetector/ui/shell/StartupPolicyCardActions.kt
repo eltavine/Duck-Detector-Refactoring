@@ -19,9 +19,12 @@ package com.eltavine.duckdetector.ui.shell
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -32,22 +35,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCardActionGroup
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
 import io.github.xiaotong6666.uihelper.fluent.FluentStatusBackgrounds
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
-import top.yukonga.miuix.kmp.basic.Button as MiuixButton
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private class PolicyAction(
     val label: String,
@@ -63,44 +68,6 @@ private fun StartupPolicyCardUi.policyActions(): List<PolicyAction> = listOfNotN
         onSecondaryAction?.let { onClick -> PolicyAction(label, onClick, primary = false) }
     },
 )
-
-@Composable
-internal fun PolicyActionsMiuix(card: StartupPolicyCardUi) {
-    val actions = card.policyActions()
-    if (actions.isEmpty()) return
-
-    if (actions.size == 1) {
-        val action = actions.single()
-        MiuixButton(
-            onClick = action.onClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            colors = MiuixButtonDefaults.buttonColorsPrimary(),
-        ) {
-            MiuixText(text = action.label, style = MiuixTheme.textStyles.button)
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            actions.forEachIndexed { index, action ->
-                MiuixButton(
-                    onClick = action.onClick,
-                    modifier = Modifier.weight(1f),
-                    colors = if (index == 0) {
-                        MiuixButtonDefaults.buttonColorsPrimary()
-                    } else {
-                        MiuixButtonDefaults.buttonColors()
-                    },
-                ) {
-                    MiuixText(text = action.label, style = MiuixTheme.textStyles.button)
-                }
-            }
-        }
-    }
-}
 
 /** A card's state. One that still needs a decision is inverted, so it reads first in either theme. */
 @Composable
@@ -139,94 +106,84 @@ internal fun PolicyStatusCapsule(
     )
 }
 
-/**
- * The card's choices. A required card leads with its recommended action above a quieter way out.
- * An optional consent gives both answers the same weight, so neither is nudged.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun PolicyActions(
-    card: StartupPolicyCardUi,
-) {
+internal fun PolicyActions(card: StartupPolicyCardUi) {
     val actions = card.policyActions()
     if (actions.isEmpty()) return
-
-    if (LocalUiMode.current == UiMode.Fluent) {
-        val labelStyle = adaptiveBodyStyle(materialStyle = MaterialTheme.typography.bodyMedium)
-        AdaptiveCardActionGroup(
-            labels = actions.map { it.label },
-            weights = List(actions.size) { 1f },
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            spacing = 8.dp,
-            labelStyle = labelStyle,
-        ) { index, modifier ->
-            val action = actions[index]
-            val prominent = index == 0
-            AdaptiveButton(
-                onClick = action.onClick,
-                modifier = modifier,
-                prominent = prominent,
-                fluentSubtle = false,
-            ) {
-                Text(
-                    text = action.label,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    style = labelStyle,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-        return
+    val mode = LocalUiMode.current
+    val spacing = if (mode == UiMode.Fluent) 8.dp else 10.dp
+    val padding = when (mode) {
+        UiMode.Miuix -> Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        UiMode.Material, UiMode.Fluent -> Modifier.padding(top = 4.dp)
+        UiMode.Glasmio -> Modifier
     }
-    if (LocalUiMode.current == UiMode.Glasmio) {
-        actions.forEach { action ->
-            AdaptiveButton(action.onClick, Modifier.fillMaxWidth(), prominent = action.primary) { Text(action.label) }
-        }
-        return
-    }
-    if (actions.size == 1) {
-        val action = actions.single()
-        Button(
-            onClick = action.onClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = ButtonDefaults.MinHeight)
-                .padding(top = 4.dp),
-            shapes = ButtonDefaults.shapes(),
+    val buttons: @Composable (Modifier) -> Unit = { height ->
+        Row(
+            modifier = padding.fillMaxWidth().then(height),
+            horizontalArrangement = Arrangement.spacedBy(spacing),
         ) {
-            Text(text = action.label, maxLines = 1)
+            actions.forEach { action ->
+                PolicyButton(action, Modifier.weight(1f).fillMaxHeight())
+            }
         }
+    }
+    if (mode != UiMode.Glasmio) {
+        buttons(Modifier.height(IntrinsicSize.Min))
         return
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        actions.forEachIndexed { index, action ->
-            if (index == 0) {
-                Button(
-                    onClick = action.onClick,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = ButtonDefaults.MinHeight),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(text = action.label, maxLines = 1)
-                }
-            } else {
-                FilledTonalButton(
-                    onClick = action.onClick,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = ButtonDefaults.MinHeight),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(text = action.label, maxLines = 1)
-                }
+    // Glasmio 0.1.7 fixes Large at 50 dp. Grow both buttons together for wrapped labels.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val measurer = rememberTextMeasurer()
+        val style = MaterialTheme.typography.labelLarge.copy(
+            fontSize = 17.sp,
+            lineHeight = 18.sp,
+            letterSpacing = GlasmioTheme.letterSpacing(0.sp),
+            fontWeight = FontWeight(510),
+        )
+        val labelWidth = with(density) {
+            val buttonWidth = (constraints.maxWidth - spacing.roundToPx() * (actions.size - 1)) / actions.size
+            (buttonWidth - 2 * 20.dp.roundToPx()).coerceAtLeast(1)
+        }
+        val labelHeight = actions.maxOf { action ->
+            measurer.measure(action.label, style, constraints = Constraints(maxWidth = labelWidth)).size.height
+        }
+        buttons(Modifier.height(maxOf(50.dp, with(density) { labelHeight.toDp() } + 16.dp)))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PolicyButton(action: PolicyAction, modifier: Modifier) {
+    val mode = LocalUiMode.current
+    if (mode == UiMode.Material) {
+        if (action.primary) {
+            Button(onClick = action.onClick, modifier = modifier, shapes = ButtonDefaults.shapes()) {
+                Text(action.label, textAlign = TextAlign.Center)
             }
+        } else {
+            FilledTonalButton(onClick = action.onClick, modifier = modifier, shapes = ButtonDefaults.shapes()) {
+                Text(action.label, textAlign = TextAlign.Center)
+            }
+        }
+        return
+    }
+    AdaptiveButton(
+        onClick = action.onClick,
+        modifier = modifier,
+        prominent = action.primary,
+        fluentSubtle = false,
+    ) {
+        when (mode) {
+            UiMode.Miuix -> MiuixText(action.label, style = DuckTypography.ActionLabel, textAlign = TextAlign.Center)
+            UiMode.Fluent -> Text(
+                text = action.label,
+                modifier = Modifier.padding(vertical = 4.dp),
+                style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
+                textAlign = TextAlign.Center,
+            )
+            else -> Text(action.label, textAlign = TextAlign.Center)
         }
     }
 }

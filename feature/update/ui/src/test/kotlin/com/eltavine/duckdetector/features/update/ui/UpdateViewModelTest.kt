@@ -28,8 +28,10 @@ import com.eltavine.duckdetector.features.update.domain.UpdateInstallResult
 import com.eltavine.duckdetector.features.update.presentation.UpdateCheckStatus
 import com.eltavine.duckdetector.features.update.presentation.UpdateDownloadResolution
 import com.eltavine.duckdetector.features.update.presentation.UpdateDownloadState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -76,6 +78,48 @@ class UpdateViewModelTest {
         viewModel.onSettingsUpdateAction()
         advanceUntilIdle()
         assertEquals(2, calls)
+    }
+
+    @Test
+    fun `disabling automatic updates cancels the active check and leaves manual checks available`() = runTest(dispatcher) {
+        var checks = 0
+        var cancelled = false
+        val viewModel = viewModel(
+            checker = NightlyUpdateChecker { _, _ ->
+                if (++checks == 1) {
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        cancelled = true
+                    }
+                }
+                UpdateCheckResult.Current(testManifest)
+            },
+        )
+        viewModel.checkAutomatically()
+        advanceUntilIdle()
+        viewModel.cancelAutomaticCheck()
+        advanceUntilIdle()
+        assertTrue(cancelled)
+        assertEquals(UpdateCheckStatus.IDLE, viewModel.uiState.value.status)
+
+        viewModel.onSettingsUpdateAction()
+        advanceUntilIdle()
+        assertEquals(UpdateCheckStatus.CURRENT, viewModel.uiState.value.status)
+    }
+
+    @Test
+    fun `disabling automatic checks does not cancel a replacement manual request`() = runTest(dispatcher) {
+        val result = CompletableDeferred<UpdateCheckResult>()
+        val viewModel = viewModel(checker = NightlyUpdateChecker { _, _ -> result.await() })
+        viewModel.checkAutomatically()
+        advanceUntilIdle()
+        viewModel.onSettingsUpdateAction()
+        advanceUntilIdle()
+        viewModel.cancelAutomaticCheck()
+        result.complete(UpdateCheckResult.Current(testManifest))
+        advanceUntilIdle()
+        assertEquals(UpdateCheckStatus.CURRENT, viewModel.uiState.value.status)
     }
 
     @Test

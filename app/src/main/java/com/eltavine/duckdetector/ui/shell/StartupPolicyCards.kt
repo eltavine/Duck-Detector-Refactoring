@@ -18,9 +18,12 @@
 package com.eltavine.duckdetector.ui.shell
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,9 +31,84 @@ import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.ui.detector.ConsentPrompt
+import com.eltavine.duckdetector.features.settings.ui.R as SettingsR
 import com.eltavine.duckdetector.notifications.ScanNotificationPermissionState
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
 import com.eltavine.duckdetector.sdk.PackageVisibility
+
+@Composable
+internal fun failStopPolicyCard(
+    choice: Boolean?,
+    onChange: (Boolean) -> Unit,
+): StartupPolicyCardUi = preferencePolicyCard(
+    icon = Icons.Rounded.Security,
+    title = SettingsR.string.native_fail_stop_title,
+    choice = choice,
+    prompt = R.string.startup_fail_stop_prompt,
+    detail = SettingsR.string.native_fail_stop_summary,
+    enable = R.string.startup_fail_stop_on,
+    disable = R.string.startup_fail_stop_off,
+    enabledResult = R.string.startup_fail_stop_enabled,
+    disabledResult = R.string.startup_fail_stop_disabled,
+    onChange = onChange,
+)
+
+@Composable
+internal fun updateCheckPolicyCard(
+    choice: Boolean?,
+    onChange: (Boolean) -> Unit,
+): StartupPolicyCardUi = preferencePolicyCard(
+    icon = Icons.Rounded.SystemUpdate,
+    title = R.string.startup_update_checks_title,
+    choice = choice,
+    prompt = R.string.startup_update_checks_prompt,
+    detail = SettingsR.string.automatic_update_checks_summary,
+    enable = R.string.startup_update_checks_auto,
+    disable = R.string.startup_update_checks_manual,
+    enabledResult = R.string.startup_update_checks_enabled,
+    disabledResult = R.string.startup_update_checks_disabled,
+    onChange = onChange,
+)
+
+@Composable
+private fun preferencePolicyCard(
+    icon: ImageVector,
+    @StringRes title: Int,
+    choice: Boolean?,
+    @StringRes prompt: Int,
+    @StringRes detail: Int,
+    @StringRes enable: Int,
+    @StringRes disable: Int,
+    @StringRes enabledResult: Int,
+    @StringRes disabledResult: Int,
+    onChange: (Boolean) -> Unit,
+): StartupPolicyCardUi {
+    if (choice == null) {
+        return StartupPolicyCardUi(
+            icon = icon,
+            title = stringResource(title),
+            statusLabel = stringResource(R.string.startup_status_optional),
+            headline = stringResource(prompt),
+            detail = stringResource(detail),
+            tone = StartupPolicyTone.SUPPORT,
+            requiresAction = false,
+            primaryActionLabel = stringResource(enable),
+            secondaryActionLabel = stringResource(disable),
+            onPrimaryAction = { onChange(true) },
+            onSecondaryAction = { onChange(false) },
+        )
+    }
+    return StartupPolicyCardUi(
+        icon = icon,
+        title = stringResource(title),
+        statusLabel = stringResource(R.string.startup_status_acknowledged),
+        headline = stringResource(if (choice) enabledResult else disabledResult),
+        detail = stringResource(R.string.startup_choice_saved_detail),
+        tone = StartupPolicyTone.ACKNOWLEDGED,
+        requiresAction = false,
+    )
+}
+
 @Composable
 internal fun notificationPolicyCard(
     notificationPrefs: ScanNotificationPrefs,
@@ -57,7 +135,7 @@ internal fun notificationPolicyCard(
             detail = if (Build.VERSION.SDK_INT >= 33) {
                 stringResource(
                     R.string.startup_notifications_prompt_detail_api33,
-                    Build.VERSION.SDK_INT,
+                    Build.VERSION.RELEASE,
                 )
             } else {
                 stringResource(R.string.startup_notifications_prompt_detail_legacy)

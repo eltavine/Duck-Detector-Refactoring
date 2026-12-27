@@ -28,7 +28,7 @@ limitations under the License.
     <string name="disclaimer_title">免責聲明</string>
     <string name="disclaimer_content" formatted="false">重要提示：\n\n1. 檢測侷限性\nDuck Detector 使用多種方法檢測裝置安全狀態，但沒有任何檢測方法能做到 100&#37; 準確。結果應視為提示資訊，而非最終定論。\n\n2. 誤報與漏報\n本應用可能出現誤報或漏報。請務必結合專業安全工具與您自己的核驗進行全面判斷。\n\n3. 免責條款\n對於因使用或無法使用本應用而導致的任何直接、間接、附帶、特殊或後果性損失，Duck Detector 的開發者、貢獻者和散佈者概不承擔責任。\n\n4. 第三方服務\nTEE 吊銷檢查預設使用應用內建快照。如果您允許線上吊銷庫更新，應用可能會存取 Google 的 Attestation revocation endpoint。安全掃描本身仍在您的裝置本地執行，檢測結果也不會被刻意上傳為掃描遙測。</string>
     <string name="privacy_notice_title">隱私說明</string>
-    <string name="privacy_notice_content" formatted="false">隱私摘要：安全檢查在您的裝置本地執行，檢測結果不會被刻意上傳為掃描遙測。TEE 吊銷檢查預設使用應用內建快照；如果您允許線上重新整理，應用可能會存取 Google 的 Attestation revocation endpoint。完成啟動選項後，應用會在每次冷啟動時存取一次 GitHub，以檢查 Nightly 更新中繼資料。如果您開啟 GitHub 加速，這些請求將改由第三方服務 gh-proxy.com 轉送。</string>
+    <string name="privacy_notice_content" formatted="false">隱私摘要：安全檢查在您的裝置本地執行，檢測結果不會被刻意上傳為掃描遙測。TEE 吊銷檢查預設使用應用內建快照；如果您允許線上重新整理，應用可能會存取 Google 的 Attestation revocation endpoint。完成啟動設定後，如果開啟自動檢查，應用會在每次冷啟動時存取一次 GitHub，以檢查 Nightly 更新中繼資料。如果您開啟 GitHub 加速，這些請求將改由第三方服務 gh-proxy.com 轉送。</string>
     <string name="timer_elapsed">已等待 30 秒</string>
     <string name="timer_waiting">請等待 %1$d 秒</string>
     <string name="fully_reviewed">已完整閱讀</string>
@@ -37,11 +37,18 @@ limitations under the License.
     <string name="complete_all_conditions">完成所有條件</string>
     <string name="agreement_acknowledgement">繼續即表示您已閱讀並同意這些條款。</string>
     <string name="update_open_failed">沒有可用來開啟 GitHub 的瀏覽器</string>
+    <string name="update_choice_save_failed">無法儲存更新檢查選項</string>
     <string name="startup_review_label">啟動策略檢查</string>
     <string name="startup_preparing_title">正在準備啟動</string>
     <string name="startup_before_scan_title">掃描之前</string>
     <string name="startup_loading_detail">偏好設定與 PackageManager 可見性仍在載入中。在此完成前，偵測器 ViewModel 會保持暫停。</string>
+    <string name="startup_initial_intro_detail">查看下方選項後，點選「開始掃描」。未選取的選用項目將保留預設值。</string>
     <string name="startup_intro_detail">請在偵測開始前完成必要選項。通知、Live Update 路由、CRL 線上重新整理與 PackageManager 可見性會在這裡一併檢查。在下方所有必要卡片都處理完成前，偵測流程會持續被阻擋。</string>
+    <string name="startup_start_scan">開始掃描</string>
+    <string name="native_fail_stop_disable_title">關閉完整性異常時終止應用程式？</string>
+    <string name="native_fail_stop_disable_message">關閉後仍會偵測並顯示異常，但不會因這些異常主動終止應用程式。可隨時在設定中重新開啟。</string>
+    <string name="native_fail_stop_confirm_disable">確認關閉</string>
+    <string name="native_fail_stop_keep_enabled">保持開啟</string>
     <string name="startup_loading_state">正在載入啟動狀態…</string>
     <string name="startup_progress_resolved">已完成 %1$d / %2$d 個啟動卡片</string>
     <string name="startup_loading_dependencies_title">正在載入啟動相依項</string>
@@ -59,7 +66,7 @@ limitations under the License.
     <string name="startup_notifications_ready_headline">掃描通知已啟用。</string>
     <string name="startup_notifications_ready_detail">Duck Detector 可在偵測卡片蒐集證據時發佈掃描進度通知。</string>
     <string name="startup_notifications_prompt_headline">請選擇是否允許掃描進度發送通知。</string>
-    <string name="startup_notifications_prompt_detail_api33">Android %1$d 需要執行時通知權限。在您允許或明確選擇不啟用之前，啟動掃描會保持阻擋。</string>
+    <string name="startup_notifications_prompt_detail_api33">Android %1$s 需要執行時通知權限。在您允許或明確選擇不啟用之前，啟動掃描會保持阻擋。</string>
     <string name="startup_notifications_prompt_detail_legacy">目前 Android 版本不需要執行時通知提示，但啟動策略仍需記錄您的選擇。</string>
     <string name="startup_notifications_allow">允許通知</string>
     <string name="startup_notifications_skip">跳過</string>
@@ -103,6 +110,19 @@ limitations under the License.
     <string name="scan_history_recovered">已排除 %1$d 條損壞的歷史記錄。原始檔案已保留在私人掃描歷史目錄中，檔名為 %2$s。有效記錄已恢復。</string>
     <string name="scan_history_failed">無法載入或儲存掃描歷史記錄（%1$s）。現有檔案未被丟棄。在儲存空間存取恢復前，可能無法記錄新的歷史記錄。</string>
     <string name="startup_preparing_detail">正在載入用戶協議狀態，以便檢查啓動策略。</string>
+    <string name="preference_save_failed">無法儲存此設定，請再試一次。</string>
+    <string name="startup_choice_saved_detail">你可以隨時在設定中變更此選項。</string>
+    <string name="startup_fail_stop_prompt">偵測到完整性異常時，是否自動終止應用程式？</string>
+    <string name="startup_fail_stop_enabled">已開啟。偵測到完整性異常時，應用程式會主動終止。</string>
+    <string name="startup_fail_stop_disabled">已關閉。應用程式仍會回報完整性異常，並繼續執行。</string>
+    <string name="startup_update_checks_prompt">預設在啟動時自動檢查更新。</string>
+    <string name="startup_update_checks_enabled">已開啟自動檢查。應用程式會在啟動時連線至 GitHub 檢查 Nightly 更新。</string>
+    <string name="startup_update_checks_disabled">已設為僅手動檢查。啟動時不會連網檢查更新。</string>
+    <string name="startup_fail_stop_on">開啟</string>
+    <string name="startup_fail_stop_off">關閉</string>
+    <string name="startup_update_checks_title">連網檢查更新</string>
+    <string name="startup_update_checks_auto">自動檢查</string>
+    <string name="startup_update_checks_manual">僅手動</string>
     <string name="startup_ui_style_title">介面風格</string>
     <string name="startup_ui_style_detail">選擇 Duck Detector 使用的介面引擎。之後可在設定中切換。</string>
     <string name="startup_ui_style_material">Material</string>

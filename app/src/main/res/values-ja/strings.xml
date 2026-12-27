@@ -28,7 +28,7 @@ limitations under the License.
     <string name="disclaimer_title">免責事項</string>
     <string name="disclaimer_content" formatted="false">重要なお知らせ:\n\n1. 検出の限界\nDuck Detector は端末のセキュリティ状態を検出するために複数の方法を使用しますが、どの方法も 100&#37; 正確ではありません。結果は最終判定ではなく、参考情報として扱ってください。\n\n2. 誤検出と見逃し\nこのアプリは誤検出または見逃しを起こす可能性があります。より包括的な判断のために、専門的なセキュリティツールとご自身の確認を必ず併用してください。\n\n3. 責任の制限\nDuck Detector の開発者、貢献者、および配布者は、このアプリの使用または使用不能によって生じる直接的、間接的、付随的、特別、または結果的損害について責任を負いません。\n\n4. 第三者サービス\nTEE の失効確認は既定でアプリ内蔵スナップショットを使用します。オンライン失効データ更新を許可すると、アプリが Google Attestation revocation endpoint に接続する場合があります。セキュリティスキャン自体は引き続き端末上でローカルに実行され、検出結果がスキャンテレメトリとして意図的にアップロードされることはありません。</string>
     <string name="privacy_notice_title">プライバシー通知</string>
-    <string name="privacy_notice_content" formatted="false">プライバシー概要: セキュリティチェックは端末上でローカルに実行され、検出結果がスキャンテレメトリとしてアップロードされることはありません。TEE の失効確認は既定で内蔵スナップショットを使用します。 オンラインでの失効情報の更新を許可すると、アプリは Google Attestation revocation endpoint に接続する場合があります。起動時の選択完了後、アプリはコールドスタートごとに GitHub へ一度接続し、Nightly 更新メタデータを確認します。GitHub 高速化をオンにすると、これらのリクエストはサードパーティの gh-proxy.com を経由します。</string>
+    <string name="privacy_notice_content" formatted="false">プライバシー概要: セキュリティチェックは端末上でローカルに実行され、検出結果がスキャンテレメトリとしてアップロードされることはありません。TEE の失効確認は既定で内蔵スナップショットを使用します。 オンラインでの失効情報の更新を許可すると、アプリは Google Attestation revocation endpoint に接続する場合があります。初期設定後、自動確認が有効な場合はコールドスタートごとに GitHub へ一度接続し、Nightly 更新メタデータを確認します。GitHub 高速化をオンにすると、これらのリクエストはサードパーティの gh-proxy.com を経由します。</string>
     <string name="timer_elapsed">30 秒経過</string>
     <string name="timer_waiting">%1$d 秒お待ちください</string>
     <string name="fully_reviewed">全文確認済み</string>
@@ -37,10 +37,17 @@ limitations under the License.
     <string name="complete_all_conditions">すべての条件を完了</string>
     <string name="agreement_acknowledgement">続行すると、これらの条件を読み同意したものとみなされます。</string>
     <string name="update_open_failed">GitHub を開けるブラウザがありません</string>
+    <string name="update_choice_save_failed">更新の設定を保存できませんでした</string>
     <string name="startup_review_label">起動ポリシー確認</string>
     <string name="startup_preparing_title">起動を準備中</string>
     <string name="startup_before_scan_title">スキャン前</string>
     <string name="startup_loading_detail">設定内容と PackageManager 可視性をまだ読み込んでいます。完了するまで detector ViewModel は一時停止されたままです。</string>
+    <string name="startup_initial_intro_detail">下の項目を確認し、「スキャンを開始」をタップしてください。選択していない任意項目は既定の設定のままです。</string>
+    <string name="startup_start_scan">スキャンを開始</string>
+    <string name="native_fail_stop_disable_title">整合性の問題を検出したときの自動終了をオフにしますか？</string>
+    <string name="native_fail_stop_disable_message">整合性の問題は引き続き検出して報告しますが、アプリは自動で終了しません。設定からいつでもオンに戻せます。</string>
+    <string name="native_fail_stop_confirm_disable">オフにする</string>
+    <string name="native_fail_stop_keep_enabled">オンのままにする</string>
     <string name="startup_intro_detail">detector のスキャンが始まる前に、必要な選択を完了してください。通知、Live Update ルーティング、CRL オンライン更新、PackageManager 可視性をここでまとめて確認します。下の必須カードがすべて処理されるまで detector パイプラインはブロックされます。</string>
     <string name="startup_loading_state">起動状態を読み込み中…</string>
     <string name="startup_progress_resolved">起動カード %1$d / %2$d 件を解決済み</string>
@@ -59,7 +66,7 @@ limitations under the License.
     <string name="startup_notifications_ready_headline">スキャン通知は有効です。</string>
     <string name="startup_notifications_ready_detail">detector カードが証拠を収集している間、Duck Detector はスキャン進行通知を公開できます。</string>
     <string name="startup_notifications_prompt_headline">スキャン進行を通知として送信するか選択してください。</string>
-    <string name="startup_notifications_prompt_detail_api33">Android %1$d ではランタイム通知権限が必要です。許可するか、明示的に無効のまま続行するまで、起動時のスキャンはブロックされたままです。</string>
+    <string name="startup_notifications_prompt_detail_api33">Android %1$s ではランタイム通知権限が必要です。許可するか、明示的に無効のまま続行するまで、起動時のスキャンはブロックされたままです。</string>
     <string name="startup_notifications_prompt_detail_legacy">この Android バージョンではランタイム通知ダイアログは不要ですが、起動ポリシーでは引き続き選択内容の記録が必要です。</string>
     <string name="startup_notifications_allow">通知を許可</string>
     <string name="startup_notifications_skip">スキップ</string>
@@ -103,6 +110,19 @@ limitations under the License.
     <string name="scan_history_recovered">破損した履歴レコード %1$d 件を除外しました。元のファイルはプライベートなスキャン履歴ディレクトリに %2$s として保存されています。有効なエントリは復元されました。</string>
     <string name="scan_history_failed">スキャン履歴を読み込み、または保存できませんでした（%1$s）。既存のファイルは削除していません。ストレージへのアクセスが回復するまで、新しい履歴が記録されない可能性があります。</string>
     <string name="startup_preparing_detail">起動ポリシーを確認する前に、同意の状態を読み込んでいます。</string>
+    <string name="preference_save_failed">設定を保存できませんでした。もう一度お試しください。</string>
+    <string name="startup_choice_saved_detail">この選択は設定でいつでも変更できます。</string>
+    <string name="startup_fail_stop_prompt">整合性の問題を検出したときにアプリを終了しますか？</string>
+    <string name="startup_fail_stop_enabled">整合性の問題を検出するとアプリが終了します。</string>
+    <string name="startup_fail_stop_disabled">整合性の問題を報告して、アプリの実行を続けます。</string>
+    <string name="startup_update_checks_prompt">既定では起動時に更新を自動で確認します。</string>
+    <string name="startup_update_checks_enabled">起動時に GitHub で Nightly の更新を確認します。</string>
+    <string name="startup_update_checks_disabled">設定から手動で操作したときのみ更新を確認します。</string>
+    <string name="startup_fail_stop_on">オン</string>
+    <string name="startup_fail_stop_off">オフ</string>
+    <string name="startup_update_checks_title">オンラインで更新を確認</string>
+    <string name="startup_update_checks_auto">自動で確認</string>
+    <string name="startup_update_checks_manual">手動のみ</string>
     <string name="startup_ui_style_title">UI スタイル</string>
     <string name="startup_ui_style_detail">Duck Detector の UI エンジンを選択します。後から設定で変更できます。</string>
     <string name="startup_ui_style_material">Material</string>

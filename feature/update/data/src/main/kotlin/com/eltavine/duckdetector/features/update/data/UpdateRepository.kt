@@ -63,9 +63,13 @@ class UpdateRepository internal constructor(
         route: GitHubRoute,
     ): AvailableNightlyUpdate {
         val compareUrl = buildCompareWebUrl(currentCommitSha, manifest.commit.sha)
-        val comparePage = runCatching {
+        val comparePage = try {
             loadComparePage(currentCommitSha, manifest.commit.sha, route)
-        }.getOrNull()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            null
+        }
         val visibleCommits = comparePage?.commits
             .orEmpty()
             .asReversed()
