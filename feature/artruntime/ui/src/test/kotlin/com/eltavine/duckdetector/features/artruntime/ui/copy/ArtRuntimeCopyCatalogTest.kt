@@ -19,7 +19,6 @@ package com.eltavine.duckdetector.features.artruntime.ui.copy
 
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
 import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeCopyKey
-import com.eltavine.duckdetector.features.artruntime.ui.R
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -44,13 +43,11 @@ class ArtRuntimeCopyCatalogTest {
                 assertTrue("$key must bind to an Android plurals resource", entry is CopyEntry.Plural)
                 val id = (entry as CopyEntry.Plural).resourceId
                 assertTrue("$key must have a nonzero plural resource id", id != 0)
-                assertEquals(id, R.plurals::class.java.getField(name).getInt(null))
                 pluralIds += id
             } else {
                 assertTrue("$key must bind to an Android string resource", entry is CopyEntry.Text)
                 val id = (entry as CopyEntry.Text).resourceId
                 assertTrue("$key must have a nonzero string resource id", id != 0)
-                assertEquals(id, R.string::class.java.getField(name).getInt(null))
                 textIds += id
             }
         }

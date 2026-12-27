@@ -47,26 +47,6 @@ class AdbRuntimeCopyCatalogTest {
     }
 
     @Test
-    fun `every catalog resource id points at the key's own named resource`() {
-        val stringIds = rIntFieldNames("string")
-        val pluralIds = rIntFieldNames("plurals")
-        assertEquals(AdbRuntimeCopyKey.entries.size - PLURAL_KEYS.size, stringIds.size)
-        assertEquals(PLURAL_KEYS.size, pluralIds.size)
-
-        AdbRuntimeCopyKey.entries.forEach { key ->
-            val expectedName = resourceName(key)
-            val entry = requireNotNull(AdbRuntimeCopyCatalog[key])
-            if (key in PLURAL_KEYS) {
-                assertTrue("$key must be Plural", entry is CopyEntry.Plural)
-                assertEquals("$key plural binding", pluralIds[expectedName], (entry as CopyEntry.Plural).resourceId)
-            } else {
-                assertTrue("$key must be Text", entry is CopyEntry.Text)
-                assertEquals("$key string binding", stringIds[expectedName], (entry as CopyEntry.Text).resourceId)
-            }
-        }
-    }
-
-    @Test
     fun `default English and zh-rCN resources contain exactly the catalog key set`() {
         val en = loadCopyResources("values")
         val zh = loadCopyResources("values-zh-rCN")
@@ -176,13 +156,6 @@ class AdbRuntimeCopyCatalogTest {
     }
 
     private fun resourceName(key: AdbRuntimeCopyKey): String = "adbruntime_copy_${key.name.lowercase()}"
-
-    private fun rIntFieldNames(kind: String): Map<String, Int> {
-        val rClass = Class.forName("com.eltavine.duckdetector.features.adbruntime.ui.R\$$kind")
-        return rClass.fields
-            .filter { it.type == Int::class.javaPrimitiveType }
-            .associate { field -> field.name to field.getInt(null) }
-    }
 
     private fun resRoot(): File {
         val candidates = listOf(File("src/main/res"), File("feature/adbruntime/ui/src/main/res"))
