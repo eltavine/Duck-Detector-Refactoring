@@ -55,7 +55,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -75,24 +74,18 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 /**
  * The bar pinned below the agreement: the countdown, the arithmetic check and the button that
  * becomes active once the reader has scrolled to the end, waited and answered.
- *
- * [onContentHeightChanged] reports the bar's height without the navigation bar or keyboard
- * beneath it, which is the part of the document the bar covers.
  */
 @Composable
 internal fun AgreementConsentPanel(
     countdown: Int,
     timerComplete: Boolean,
-    num1: Int,
-    num2: Int,
-    isAddition: Boolean,
+    question: String,
     answerState: TextFieldState,
     mathCorrect: Boolean,
     isScrolledToBottom: Boolean,
     canProceed: Boolean,
     buttonScale: Float,
     onAgree: () -> Unit,
-    onContentHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AdaptiveContent(
@@ -104,7 +97,6 @@ internal fun AgreementConsentPanel(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onSizeChanged { size -> onContentHeightChanged(size.height) }
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -136,7 +128,7 @@ internal fun AgreementConsentPanel(
 
                         ConditionRow(
                             icon = Icons.Outlined.Calculate,
-                            text = "$num1 ${if (isAddition) "+" else "-"} $num2 =",
+                            text = question,
                             isComplete = mathCorrect,
                             showTopSeparator = true,
                         ) {
@@ -174,9 +166,7 @@ internal fun AgreementConsentPanel(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onSizeChanged { size -> onContentHeightChanged(size.height) },
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     DetectorHairline()
@@ -218,7 +208,7 @@ internal fun AgreementConsentPanel(
 
                             ConditionRow(
                                 icon = Icons.Outlined.Calculate,
-                                text = "$num1 ${if (isAddition) "+" else "-"} $num2 =",
+                                text = question,
                                 isComplete = mathCorrect,
                                 showTopSeparator = true,
                             ) {

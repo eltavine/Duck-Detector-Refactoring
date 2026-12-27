@@ -104,20 +104,12 @@ private fun AgreementScreenBody(
 ) {
     var countdown by remember { mutableIntStateOf(30) }
     val timerComplete = countdown <= 0
-    val (num1, num2, isAddition) = remember {
-        val a = (10..99).random()
-        val b = (1..minOf(a, 99 - a)).random()
-        val add = listOf(true, false).random()
-        Triple(a, b, add)
-    }
-    val correctAnswer = remember(num1, num2, isAddition) {
-        if (isAddition) num1 + num2 else num1 - num2
-    }
+    val question = remember { generateAgreementQuestion() }
     // Kept only for the lifetime of the composition, like the numbers and the countdown it goes with.
     val answerState = remember { TextFieldState() }
     val userAnswer = answerState.text.toString()
     val isCheatCode = userAnswer == "196912"
-    val mathCorrect = userAnswer.toIntOrNull() == correctAnswer || isCheatCode
+    val mathCorrect = userAnswer.toIntOrNull() == question.answer || isCheatCode
     val scrollState = rememberScrollState()
     val isScrolledToBottom by remember {
         derivedStateOf {
@@ -146,6 +138,19 @@ private fun AgreementScreenBody(
         }
     }
 
+    val consentPanel: @Composable () -> Unit = {
+        AgreementConsentPanel(
+            countdown = countdown,
+            timerComplete = timerComplete,
+            question = question.prompt,
+            answerState = answerState,
+            mathCorrect = mathCorrect,
+            isScrolledToBottom = isScrolledToBottom,
+            canProceed = canProceed,
+            buttonScale = buttonScale,
+            onAgree = onAgree,
+        )
+    }
     AdaptiveContent(
         miuix = {
             val scrollBehavior = MiuixScrollBehavior()
@@ -162,22 +167,7 @@ private fun AgreementScreenBody(
                         history = history,
                     )
                 },
-                bottomBar = {
-                    AgreementConsentPanel(
-                        countdown = countdown,
-                        timerComplete = timerComplete,
-                        num1 = num1,
-                        num2 = num2,
-                        isAddition = isAddition,
-                        answerState = answerState,
-                        mathCorrect = mathCorrect,
-                        isScrolledToBottom = isScrolledToBottom,
-                        canProceed = canProceed,
-                        buttonScale = buttonScale,
-                        onAgree = onAgree,
-                        onContentHeightChanged = {},
-                    )
-                },
+                bottomBar = { consentPanel() },
             ) { innerPadding ->
                 AgreementDocument(
                     showContent = showContent,
@@ -214,22 +204,7 @@ private fun AgreementScreenBody(
                         windowInsets = materialTopBarEdgeToEdgeInsets(),
                     )
                 },
-                bottomBar = {
-                    AgreementConsentPanel(
-                        countdown = countdown,
-                        timerComplete = timerComplete,
-                        num1 = num1,
-                        num2 = num2,
-                        isAddition = isAddition,
-                        answerState = answerState,
-                        mathCorrect = mathCorrect,
-                        isScrolledToBottom = isScrolledToBottom,
-                        canProceed = canProceed,
-                        buttonScale = buttonScale,
-                        onAgree = onAgree,
-                        onContentHeightChanged = {},
-                    )
-                },
+                bottomBar = { consentPanel() },
             ) { innerPadding ->
                 AgreementDocument(
                     showContent = showContent,
@@ -250,22 +225,7 @@ private fun AgreementScreenBody(
                 state = scrollState,
                 modifier = modifier.fillMaxSize(),
                 leadingContent = { DashboardTopBarBrandIcon(history) },
-                bottomBar = {
-                    AgreementConsentPanel(
-                        countdown = countdown,
-                        timerComplete = timerComplete,
-                        num1 = num1,
-                        num2 = num2,
-                        isAddition = isAddition,
-                        answerState = answerState,
-                        mathCorrect = mathCorrect,
-                        isScrolledToBottom = isScrolledToBottom,
-                        canProceed = canProceed,
-                        buttonScale = buttonScale,
-                        onAgree = onAgree,
-                        onContentHeightChanged = {},
-                    )
-                },
+                bottomBar = { consentPanel() },
             ) { innerPadding ->
                 AgreementDocument(
                     showContent = showContent,
