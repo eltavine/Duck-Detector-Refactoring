@@ -20,22 +20,18 @@ package com.eltavine.duckdetector.features.settings.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.features.settings.ui.SettingsSwitchRow
 import io.github.xiaotong6666.uihelper.adaptive.NativeSettingsToggleItem
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun SettingsSwitchItem(
     row: SettingsSwitchRow,
     modifier: Modifier = Modifier,
 ) {
-    val summary = stringResource(row.summaryRes)
     NativeSettingsToggleItem(
         checked = row.checked,
         title = stringResource(row.titleRes),
-        description = if (LocalUiMode.current == UiMode.Material) localizeDetectorCopy(summary) else summary,
+        description = stringResource(row.summaryRes),
         icon = row.icon,
         onCheckedChange = row.onCheckedChange,
         modifier = modifier,

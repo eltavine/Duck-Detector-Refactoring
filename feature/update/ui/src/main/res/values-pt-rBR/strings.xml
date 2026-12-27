@@ -39,4 +39,8 @@ limitations under the License.
     <string name="update_download_failed_network">Não foi possível baixar o APK pela rede.</string>
     <string name="update_download_failed_storage">Não foi possível salvar o APK neste dispositivo.</string>
     <string name="update_install">Instalar</string>
+    <string name="github_acceleration_dialog_title">Ativar aceleração do GitHub?</string>
+    <string name="github_acceleration_dialog_message">O GitHub pode ser difícil de acessar de onde você está. O Duck Detector pode verificar e baixar atualizações Nightly através do gh-proxy.com, um serviço de aceleração de terceiros. Você pode alterar isso mais tarde nas Configurações.</string>
+    <string name="github_acceleration_dialog_enable">Ativar</string>
+    <string name="github_acceleration_dialog_decline">Agora não</string>
 </resources>
