@@ -21,16 +21,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.add
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -57,19 +51,14 @@ import com.eltavine.duckdetector.sdk.PackageVisibility
 import com.eltavine.duckdetector.ui.rememberAppPermissionSettings
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveButton
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.chrome.FluentPageScaffold
 import io.github.xiaotong6666.uihelper.chrome.GlasmioCollapsingLazyPage
-import io.github.xiaotong6666.uihelper.chrome.MiuixGlassBackdropHost
 import io.github.xiaotong6666.uihelper.common.boundedItem
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -185,42 +174,24 @@ internal fun StartupPolicyScreen(
 
     AdaptiveContent(
         miuix = {
-            val scrollState = rememberScrollState()
-            val scrollBehavior = MiuixScrollBehavior()
-            MiuixGlassBackdropHost { viewportBackdrop ->
-                MiuixScaffold(
-                    modifier = modifier.fillMaxSize(),
-                    containerColor = MiuixTheme.colorScheme.surface,
-                    contentWindowInsets = WindowInsets.systemBars
-                        .add(WindowInsets.displayCutout)
-                        .only(WindowInsetsSides.Horizontal),
-                    topBar = {
-                        StartupMiuixTopBar(
-                            title = stringResource(R.string.startup_review_label),
-                            scrollBehavior = scrollBehavior,
-                            history = history,
-                        )
-                    },
-                ) { innerPadding ->
+            StartupMiuixScaffold(
+                title = stringResource(R.string.startup_review_label),
+                history = history,
+                modifier = modifier,
+            ) { viewport, innerPadding ->
+                Column(
+                    modifier = viewport,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Column(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .then(viewportBackdrop)
-                            .nestedScroll(scrollBehavior.nestedScrollConnection)
-                            .adaptiveVerticalScrollFeedback()
-                            .verticalScroll(scrollState, overscrollEffect = null),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .padding(innerPadding)
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .widthIn(max = 560.dp)
-                                .fillMaxWidth()
-                                .padding(innerPadding)
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            sectionContent()
-                        }
+                        sectionContent()
                     }
                 }
             }

@@ -18,45 +18,41 @@
 package com.eltavine.duckdetector.startup.legal
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 
 data class AgreementAcceptancePrefs(
-    val accepted: Boolean,
+    /** A failed read cannot establish either consent or a fresh install. */
+    val accepted: Boolean?,
 )
 
-class AgreementAcceptanceStore private constructor(
-    context: Context,
+class AgreementAcceptanceStore internal constructor(
+    private val dataStore: DataStore<Preferences>,
 ) {
-    private val dataStore = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile("startup_agreement_prefs") },
-    )
+    private val acceptedAfterReadFailure = MutableStateFlow(AgreementAcceptancePrefs(accepted = null))
 
     val prefs: Flow<AgreementAcceptancePrefs> = dataStore.data
-        .catch { throwable ->
-            if (throwable is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw throwable
-            }
-        }
-        .map { prefs ->
-            AgreementAcceptancePrefs(
-                accepted = prefs[KEY_ACCEPTED] ?: false,
-            )
+        .map { AgreementAcceptancePrefs(accepted = it[KEY_ACCEPTED] ?: false) }
+        .catch { error ->
+            if (error !is IOException) throw error
+            emitAll(acceptedAfterReadFailure)
         }
 
     suspend fun accept() {
         dataStore.edit { prefs ->
             prefs[KEY_ACCEPTED] = true
         }
+        acceptedAfterReadFailure.value = AgreementAcceptancePrefs(accepted = true)
     }
 
     companion object {
@@ -67,10 +63,14 @@ class AgreementAcceptanceStore private constructor(
 
         fun getInstance(context: Context): AgreementAcceptanceStore {
             return instance ?: synchronized(this) {
-                instance ?: AgreementAcceptanceStore(context.applicationContext).also { created ->
-                    instance = created
-                }
+                instance ?: create(context.applicationContext).also { instance = it }
             }
         }
+
+        private fun create(context: Context) = AgreementAcceptanceStore(
+            PreferenceDataStoreFactory.create {
+                context.preferencesDataStoreFile("startup_agreement_prefs")
+            },
+        )
     }
 }

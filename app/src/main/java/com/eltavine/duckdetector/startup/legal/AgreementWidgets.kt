@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.designsystem.theme.ContinuousCornerShape
@@ -63,10 +64,14 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveChecklistRow
+import io.github.xiaotong6666.uihelper.adaptive.SettingsGroupDivider
+import io.github.xiaotong6666.uihelper.mode.LocalUiMode
+import io.github.xiaotong6666.uihelper.mode.UiMode
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
+import top.yukonga.miuix.kmp.basic.TextFieldDefaults as MiuixTextFieldDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val AnswerFieldShape = ContinuousCornerShape(10.dp)
@@ -162,15 +167,25 @@ internal fun ConditionRow(
     showTopSeparator: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    AdaptiveChecklistRow(
-        icon = icon,
-        text = text,
-        isComplete = isComplete,
-        labelStyle = DuckTypography.Callout,
-        completedLabelStyle = DuckTypography.CalloutEmphasized,
-        showTopSeparator = showTopSeparator,
-        trailing = trailing,
-    )
+    val miuix = LocalUiMode.current == UiMode.Miuix
+    if (miuix && showTopSeparator) SettingsGroupDivider()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AdaptiveChecklistRow(
+            icon = icon,
+            text = text,
+            isComplete = isComplete,
+            modifier = Modifier.weight(1f),
+            labelStyle = DuckTypography.Callout,
+            completedLabelStyle = DuckTypography.CalloutEmphasized,
+            showTopSeparator = showTopSeparator && !miuix,
+            trailing = if (miuix) null else trailing,
+        )
+        // MIUIX BasicComponent adds 16 dp above and below its endActions. Let the field
+        // share the label's row height without inheriting that padding.
+        if (miuix && trailing != null) {
+            Box(Modifier.padding(end = 16.dp)) { trailing() }
+        }
+    }
 }
 
 /** A compact field for the arithmetic answer, outlined in the text color once the answer is right. */
@@ -191,8 +206,15 @@ internal fun AgreementAnswerField(
             MiuixTextField(
                 state = state,
                 modifier = Modifier.width(88.dp),
+                insideMargin = DpSize(10.dp, 8.dp),
+                colors = MiuixTextFieldDefaults.textFieldColors(
+                    backgroundColor = MiuixTheme.colorScheme.tertiaryContainer,
+                ),
                 inputTransformation = AnswerInputTransformation,
-                textStyle = MiuixTheme.textStyles.headline2.copy(textAlign = TextAlign.Center),
+                textStyle = MiuixTheme.textStyles.headline2.copy(
+                    color = MiuixTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done,

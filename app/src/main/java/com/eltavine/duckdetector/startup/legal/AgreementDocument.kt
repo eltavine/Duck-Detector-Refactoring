@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Gavel
@@ -40,7 +39,6 @@ import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,11 +50,9 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.startup.StartupHeroGlyph
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveText
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -116,84 +112,57 @@ internal fun AgreementDocument(
 private fun AgreementHeader(
     showContent: Boolean,
 ) {
-    AdaptiveContent(
-        miuix = {
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                insideMargin = androidx.compose.foundation.layout.PaddingValues(0.dp),
-            ) {
-                BasicComponent(
-                    title = stringResource(R.string.disclaimer),
-                    summary = stringResource(R.string.please_read_carefully),
-                    startAction = {
-                        com.eltavine.duckdetector.core.ui.components.DuckIcon(
-                            imageVector = Icons.Outlined.Security,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 12.dp).size(22.dp),
-                            tint = MiuixTheme.colorScheme.onSurface,
-                        )
-                    },
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
-        },
-        material = {
-            val colorScheme = MaterialTheme.colorScheme
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 36.dp, bottom = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                AnimatedVisibility(
-                    visible = showContent,
-                    enter = scaleIn(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                    ) + fadeIn(),
-                ) {
-                    StartupHeroGlyph(
-                        icon = if (LocalUiMode.current == UiMode.Glasmio) {
-                            Icons.Rounded.VerifiedUser
-                        } else {
-                            Icons.Outlined.Security
-                        },
-                    )
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-                AnimatedVisibility(
-                    visible = showContent,
-                    enter = slideInVertically(
-                        initialOffsetY = { it / 2 },
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                    ) + fadeIn(),
-                ) {
-                    Text(
-                        text = stringResource(R.string.disclaimer),
-                        modifier = Modifier.semantics { heading() },
-                        style = DuckTypography.Title3,
-                        textAlign = TextAlign.Center,
-                        color = colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                AnimatedVisibility(
-                    visible = showContent,
-                    enter = fadeIn(animationSpec = tween(delayMillis = 200)),
-                ) {
-                    Text(
-                        text = stringResource(R.string.please_read_carefully),
-                        style = DuckTypography.CalloutEmphasized,
-                        color = colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        },
-    )
+    val mode = LocalUiMode.current
+    val miuix = mode == UiMode.Miuix
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 36.dp, bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AnimatedVisibility(
+            visible = showContent,
+            enter = scaleIn(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow,
+                ),
+            ) + fadeIn(),
+        ) {
+            StartupHeroGlyph(
+                icon = if (mode == UiMode.Glasmio) Icons.Rounded.VerifiedUser else Icons.Outlined.Security,
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        AnimatedVisibility(
+            visible = showContent,
+            enter = slideInVertically(
+                initialOffsetY = { it / 2 },
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessLow,
+                ),
+            ) + fadeIn(),
+        ) {
+            val titleStyle = if (miuix) MiuixTheme.textStyles.title3 else DuckTypography.Title3
+            AdaptiveText(
+                text = stringResource(R.string.disclaimer),
+                modifier = Modifier.semantics { heading() },
+                style = titleStyle.copy(textAlign = TextAlign.Center),
+                color = if (miuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        AnimatedVisibility(
+            visible = showContent,
+            enter = fadeIn(animationSpec = tween(delayMillis = 200)),
+        ) {
+            val subtitleStyle = if (miuix) MiuixTheme.textStyles.body2 else DuckTypography.CalloutEmphasized
+            AdaptiveText(
+                text = stringResource(R.string.please_read_carefully),
+                style = subtitleStyle.copy(textAlign = TextAlign.Center),
+                color = if (miuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
 }

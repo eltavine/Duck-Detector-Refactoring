@@ -20,23 +20,20 @@ package com.eltavine.duckdetector.startup.legal
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.add
-import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -53,53 +50,23 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.R
-import com.eltavine.duckdetector.core.designsystem.theme.DuckDetectorTheme
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardTopBarBrandIcon
-import com.eltavine.duckdetector.ui.shell.StartupMiuixTopBar
+import com.eltavine.duckdetector.ui.shell.StartupMiuixScaffold
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
-import io.github.xiaotong6666.uihelper.adaptive.adaptiveVerticalScrollFeedback
 import io.github.xiaotong6666.uihelper.chrome.AdaptiveGlasmioLargeTitle
+import io.github.xiaotong6666.uihelper.chrome.FluentPageScaffold
 import io.github.xiaotong6666.uihelper.chrome.GlasmioCollapsingPage
 import io.github.xiaotong6666.uihelper.material.scaffold.ExpressiveScaffold
 import io.github.xiaotong6666.uihelper.material.scaffold.expressiveTopAppBarColors
 import io.github.xiaotong6666.uihelper.material.scaffold.materialTopBarEdgeToEdgeInsets
-import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AgreementScreen(
     onAgree: () -> Unit,
     history: ScanHistoryCounts = ScanHistoryCounts(),
-    modifier: Modifier = Modifier,
-) {
-    val body: @Composable (Modifier) -> Unit = { bodyModifier ->
-        AgreementScreenBody(
-            onAgree = onAgree,
-            history = history,
-            modifier = bodyModifier,
-        )
-    }
-    if (LocalUiMode.current == UiMode.Fluent) {
-        DuckDetectorTheme(uiMode = UiMode.Glasmio.supportedOrFallback()) {
-            Surface(modifier = modifier.fillMaxSize()) {
-                body(Modifier.fillMaxSize())
-            }
-        }
-    } else {
-        body(modifier)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun AgreementScreenBody(
-    onAgree: () -> Unit,
-    history: ScanHistoryCounts,
     modifier: Modifier = Modifier,
 ) {
     var countdown by remember { mutableIntStateOf(30) }
@@ -153,29 +120,16 @@ private fun AgreementScreenBody(
     }
     AdaptiveContent(
         miuix = {
-            val scrollBehavior = MiuixScrollBehavior()
-            MiuixScaffold(
-                modifier = modifier.fillMaxSize(),
-                containerColor = MiuixTheme.colorScheme.surface,
-                contentWindowInsets = WindowInsets.systemBars
-                    .add(WindowInsets.displayCutout)
-                    .only(WindowInsetsSides.Horizontal),
-                topBar = {
-                    StartupMiuixTopBar(
-                        title = stringResource(R.string.user_agreement),
-                        scrollBehavior = scrollBehavior,
-                        history = history,
-                    )
-                },
-                bottomBar = { consentPanel() },
-            ) { innerPadding ->
+            StartupMiuixScaffold(
+                title = stringResource(R.string.user_agreement),
+                history = history,
+                modifier = modifier,
+                scrollState = scrollState,
+                bottomBar = consentPanel,
+            ) { viewport, innerPadding ->
                 AgreementDocument(
                     showContent = showContent,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(scrollBehavior.nestedScrollConnection)
-                        .adaptiveVerticalScrollFeedback()
-                        .verticalScroll(scrollState, overscrollEffect = null),
+                    modifier = viewport,
                     contentPadding = innerPadding,
                     horizontalPadding = 12.dp,
                     topPadding = 12.dp,
@@ -238,6 +192,27 @@ private fun AgreementScreenBody(
                     spacing = 16.dp,
                     largeTitle = { AdaptiveGlasmioLargeTitle() },
                 )
+            }
+        },
+        fluent = {
+            FluentPageScaffold(
+                title = stringResource(R.string.user_agreement),
+                modifier = modifier.fillMaxSize(),
+                leadingContent = { DashboardTopBarBrandIcon(history) },
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding),
+                ) {
+                    AgreementDocument(
+                        showContent = showContent,
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
+                        horizontalPadding = 16.dp,
+                        topPadding = 12.dp,
+                        bottomPadding = 12.dp,
+                        spacing = 10.dp,
+                    )
+                    consentPanel()
+                }
             }
         },
     )

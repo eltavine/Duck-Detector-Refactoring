@@ -322,7 +322,12 @@ internal fun DuckDetectorApp(
                         history = scanHistory,
                         onAgree = {
                             scope.launch {
-                                agreementStore.accept()
+                                try {
+                                    agreementStore.accept()
+                                } catch (error: IOException) {
+                                    Log.e("StartupPolicy", "Unable to save agreement acceptance", error)
+                                    Toast.makeText(context, R.string.preference_save_failed, Toast.LENGTH_SHORT).show()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxSize(),
