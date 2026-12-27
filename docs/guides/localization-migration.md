@@ -158,6 +158,16 @@ resource name instead of dropping them. Do not machine-translate new copy into u
 as part of a migration. Keep placeholders positional and identical in every translation; use
 `plurals` for counts.
 
+Android string resources have their own escaping rules. In particular, an apostrophe inside a
+`<string>` or `<item>` value must be written as `\'` (so a contraction or a quoted token becomes
+`\'…\'`), even though the XML file itself is UTF-8 and the apostrophe is valid XML. A raw `'` can
+compile during Kotlin tests yet fail AAPT resource flattening when the app is built; XML entities
+such as `&apos;` are not sufficient either. Run `:app:assembleDebug` after adding resources and
+keep the catalog test's comparison against the compiled value honest: tests that read the raw XML
+must decode Android backslash escapes (`\'`, `\"`, `\\`, `\n`, `\t`) before comparing them with
+`UiText` arguments. A green set of presentation/UI unit tests alone does not prove the resource
+table compiles.
+
 Update the card Composable so every visible string resolves through `UiText.resolve()` or a new
 feature-owned `R.string`/`R.plurals`. The root of a fully migrated card must declare
 `DetectorCopyScope.Resolved` with `LocalDetectorCopyScope` so shared components do not send already
