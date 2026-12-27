@@ -21,6 +21,8 @@ import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFinding
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingGroup
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingSeverity
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderImpact
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderImpactKind
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodKind
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodOutcome
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodResult
 
@@ -60,11 +62,25 @@ internal class WidevineCredentialRepository(
                     BootloaderImpact(
                         text = impact.detail,
                         severity = impact.severity.toFindingSeverity(),
+                        kind = when {
+                            assessment.findings.any { finding ->
+                                finding.id == "widevine_credential" &&
+                                    finding.severity == WidevineAssessmentSeverity.WARNING
+                            } -> BootloaderImpactKind.WIDEVINE_CREDENTIAL
+
+                            assessment.findings.any { finding ->
+                                finding.id == "widevine_property_parity" &&
+                                    finding.severity == WidevineAssessmentSeverity.WARNING
+                            } -> BootloaderImpactKind.WIDEVINE_PARITY
+
+                            else -> null
+                        },
                     ),
                 )
             }.orEmpty(),
             method = BootloaderMethodResult(
                 label = "Widevine credential",
+                kind = BootloaderMethodKind.WIDEVINE_CREDENTIAL,
                 summary = assessment.methodSummary,
                 outcome = assessment.methodSeverity.toMethodOutcome(),
                 detail = assessment.methodDetail,

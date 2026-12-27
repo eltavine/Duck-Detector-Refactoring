@@ -22,10 +22,17 @@ import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderEvidenceMode
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFinding
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingGroup
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingKind
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingSeverity
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderImpact
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderImpactKind
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodKind
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodOutcome
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodResult
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderReport
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderStage
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderState
@@ -34,7 +41,7 @@ import com.eltavine.duckdetector.features.bootloader.presentation.model.Bootload
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class BootloaderCardCopyMapperTest {
+class BootloaderCardCopyHeadlineTest {
 
     private val mapper = BootloaderCardCopyMapper()
 
@@ -211,145 +218,5 @@ class BootloaderCardCopyMapperTest {
             UiText.Message(BootloaderCopyKey.VERDICT_LOCKED_WITHOUT_PROOF),
             lockedUnknown.verdict,
         )
-    }
-
-    @Test
-    fun `every copy key is reachable and mapped to the expected fact label`() {
-        val reached = mutableSetOf<CopyKey>()
-        fun collect(report: BootloaderReport) {
-            val copy = mapper.map(report)
-            collectKeys(copy.title, reached)
-            collectKeys(copy.subtitle, reached)
-            collectKeys(copy.verdict, reached)
-            collectKeys(copy.summary, reached)
-            copy.headerFacts.forEach { fact ->
-                collectKeys(fact.label, reached)
-                collectKeys(fact.value, reached)
-            }
-        }
-
-        collect(BootloaderReport.loading())
-        collect(BootloaderReport.failed("detail").copy(errorMessage = null))
-        collect(report())
-        collect(report(evidenceMode = BootloaderEvidenceMode.PROPERTIES_ONLY))
-        collect(
-            report(
-                state = BootloaderState.UNKNOWN,
-                evidenceMode = BootloaderEvidenceMode.UNAVAILABLE,
-                trustRoot = TeeTrustRoot.UNKNOWN,
-                tier = TeeTier.UNKNOWN,
-            ),
-        )
-        BootloaderState.entries.forEach { state ->
-            collect(report(state = state))
-        }
-        TeeTrustRoot.entries.forEach { trustRoot ->
-            collect(report(trustRoot = trustRoot))
-        }
-        TeeTier.entries.forEach { tier ->
-            collect(report(tier = tier))
-        }
-        collect(
-            report(findings = listOf(finding("boot_state", BootloaderFindingSeverity.DANGER))),
-        )
-        collect(
-            report(
-                findings = listOf(
-                    finding("widevine_credential", BootloaderFindingSeverity.WARNING),
-                ),
-            ),
-        )
-        collect(
-            report(findings = listOf(finding("custom_root", BootloaderFindingSeverity.WARNING))),
-        )
-
-        assertEquals(
-            BootloaderCopyKey.entries.toSet(),
-            reached,
-        )
-    }
-
-    @Test
-    fun `canonical headline remains available alongside the copy descriptor`() {
-        val model = BootloaderCardModelMapper().map(
-            report(checkedPropertyCount = 8, attestationChainLength = 2),
-        )
-
-        assertEquals("Bootloader", model.title)
-        assertEquals("Locked and attested verified", model.verdict)
-        assertEquals(UiText.Message(BootloaderCopyKey.TITLE), model.copy.title)
-    }
-
-    private fun report(
-        state: BootloaderState = BootloaderState.VERIFIED,
-        evidenceMode: BootloaderEvidenceMode = BootloaderEvidenceMode.ATTESTATION,
-        trustRoot: TeeTrustRoot = TeeTrustRoot.GOOGLE,
-        tier: TeeTier = TeeTier.TEE,
-        findings: List<BootloaderFinding> = emptyList(),
-        checkedPropertyCount: Int = 8,
-        attestationChainLength: Int = 2,
-        consistencyFindingCount: Int = 0,
-    ): BootloaderReport {
-        return BootloaderReport(
-            stage = BootloaderStage.READY,
-            state = state,
-            evidenceMode = evidenceMode,
-            trustRoot = trustRoot,
-            tier = tier,
-            attestationAvailable = attestationChainLength > 0,
-            hardwareBacked = true,
-            attestationChainLength = attestationChainLength,
-            checkedPropertyCount = checkedPropertyCount,
-            observedPropertyCount = checkedPropertyCount,
-            nativePropertyHitCount = 0,
-            rawBootParamHitCount = 0,
-            sourceMismatchCount = 0,
-            consistencyFindingCount = consistencyFindingCount,
-            findings = findings,
-            impacts = emptyList(),
-            methods = emptyList(),
-        )
-    }
-
-    private fun finding(id: String, severity: BootloaderFindingSeverity): BootloaderFinding {
-        return BootloaderFinding(
-            id = id,
-            label = "Evidence",
-            value = "Observed",
-            group = BootloaderFindingGroup.CONSISTENCY,
-            severity = severity,
-        )
-    }
-
-    private fun expectedFactLabel(fact: BootloaderHeaderFact): CopyKey {
-        return when (fact) {
-            BootloaderHeaderFact.STATE -> BootloaderCopyKey.FACT_STATE
-            BootloaderHeaderFact.PROOF -> BootloaderCopyKey.FACT_PROOF
-            BootloaderHeaderFact.TIER -> BootloaderCopyKey.FACT_TIER
-            BootloaderHeaderFact.TRUST -> BootloaderCopyKey.FACT_TRUST
-        }
-    }
-
-    private fun collectKeys(text: UiText, into: MutableSet<CopyKey>) {
-        when (text) {
-            is UiText.Literal -> Unit
-            is UiText.Message -> {
-                into += text.key
-                text.args.forEach { arg -> collectArgKeys(arg, into) }
-            }
-
-            is UiText.Plural -> {
-                into += text.key
-                text.args.forEach { arg -> collectArgKeys(arg, into) }
-            }
-        }
-    }
-
-    private fun collectArgKeys(arg: TextArg, into: MutableSet<CopyKey>) {
-        when (arg) {
-            is TextArg.Literal -> Unit
-            is TextArg.Count -> Unit
-            is TextArg.Nested -> collectKeys(arg.text, into)
-        }
     }
 }

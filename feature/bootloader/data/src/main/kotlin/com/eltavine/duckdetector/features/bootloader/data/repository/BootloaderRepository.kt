@@ -37,6 +37,7 @@ import com.eltavine.duckdetector.features.bootloader.data.widevine.WidevineBootC
 import com.eltavine.duckdetector.features.bootloader.data.widevine.WidevineBootloaderEvidence
 import com.eltavine.duckdetector.features.bootloader.data.widevine.WidevineCredentialRepository
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderEvidenceMode
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingKind
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderReport
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderStage
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderState
@@ -108,6 +109,10 @@ class BootloaderRepository(
                     widevineEvidence,
                 ),
             )
+        }.map { finding ->
+            finding.copy(
+                kind = finding.kind ?: BootloaderFindingKind.fromId(finding.id),
+            )
         }
         val impacts = buildImpacts(
             state = state,
@@ -177,6 +182,10 @@ class BootloaderRepository(
             impacts = impacts,
             methods = methods,
             errorMessage = attestation.errorMessage,
+            deviceLocked = attestation.rootOfTrust?.deviceLocked ?: propertyContext.isLocked,
+            certificateChainValid = trust.chainSignatureValid,
+            keyPairGenerationFailure =
+                BootloaderSeverityRules.isKeyPairGenerationFailure(attestation.errorMessage),
         )
     }
 

@@ -18,18 +18,39 @@
 package com.eltavine.duckdetector.features.bootloader.presentation.model
 
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
-/** Locale-independent card copy for the headline and the collapsed header facts. */
+/** Locale-independent card copy for every section rendered by the Bootloader card. */
 data class BootloaderCardCopy(
     val title: UiText,
     val subtitle: UiText,
     val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<BootloaderHeaderFactCopy>,
+    val stateRows: List<BootloaderDetailRowCopy>,
+    val attestationRows: List<BootloaderDetailRowCopy>,
+    val propertyRows: List<BootloaderDetailRowCopy>,
+    val consistencyRows: List<BootloaderDetailRowCopy>,
+    val impactItems: List<BootloaderImpactCopy>,
+    val methodRows: List<BootloaderDetailRowCopy>,
+    val scanRows: List<BootloaderDetailRowCopy>,
 )
 
 data class BootloaderHeaderFactCopy(
     val fact: BootloaderHeaderFact,
     val label: UiText,
     val value: UiText,
+)
+
+data class BootloaderDetailRowCopy(
+    val label: UiText,
+    val value: UiText,
+    val status: DetectorStatus,
+    val detail: UiText? = null,
+    val detailMonospace: Boolean = false,
+)
+
+data class BootloaderImpactCopy(
+    val text: UiText,
+    val status: DetectorStatus,
 )

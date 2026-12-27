@@ -58,11 +58,11 @@ import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardAssessment
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardModel
-import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderDetailRowModel
+import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderDetailRowCopy
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderHeaderFact
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderHeaderFactCopy
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderHeaderFactModel
-import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderImpactItemModel
+import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderImpactCopy
 import com.eltavine.duckdetector.features.bootloader.ui.R
 
 @Composable
@@ -75,6 +75,13 @@ internal fun BootloaderDetectorCard(
     val subtitle = copy.subtitle.resolve()
     val verdict = copy.verdict.resolve()
     val summary = copy.summary.resolve()
+    val stateRows = copy.stateRows
+    val attestationRows = copy.attestationRows
+    val propertyRows = copy.propertyRows
+    val consistencyRows = copy.consistencyRows
+    val impactItems = copy.impactItems
+    val methodRows = copy.methodRows
+    val scanRows = copy.scanRows
     val consistencyDescription = when (model.assessment) {
         BootloaderCardAssessment.AUTHORITATIVE -> null
         BootloaderCardAssessment.CONSISTENCY_REVIEW ->
@@ -103,80 +110,80 @@ internal fun BootloaderDetectorCard(
             },
         ) {
             DetectorSectionGroup {
-                item(visible = model.stateRows.isNotEmpty()) {
+                item(visible = stateRows.isNotEmpty()) {
                     BootloaderDetailSection(
                         title = stringResource(R.string.bootloader_section_boot_state),
                         icon = Icons.Rounded.VerifiedUser,
-                        rows = model.stateRows,
-                        showDivider = model.attestationRows.isNotEmpty() ||
-                            model.propertyRows.isNotEmpty() ||
-                            model.consistencyRows.isNotEmpty() ||
-                            model.impactItems.isNotEmpty() ||
-                            model.methodRows.isNotEmpty() ||
-                            model.scanRows.isNotEmpty(),
+                        rows = stateRows,
+                        showDivider = attestationRows.isNotEmpty() ||
+                            propertyRows.isNotEmpty() ||
+                            consistencyRows.isNotEmpty() ||
+                            impactItems.isNotEmpty() ||
+                            methodRows.isNotEmpty() ||
+                            scanRows.isNotEmpty(),
                     )
                 }
 
-                item(visible = model.attestationRows.isNotEmpty()) {
+                item(visible = attestationRows.isNotEmpty()) {
                     BootloaderDetailSection(
                         title = stringResource(R.string.bootloader_section_attestation),
                         icon = Icons.Rounded.Key,
-                        rows = model.attestationRows,
-                        showDivider = model.propertyRows.isNotEmpty() ||
-                            model.consistencyRows.isNotEmpty() ||
-                            model.impactItems.isNotEmpty() ||
-                            model.methodRows.isNotEmpty() ||
-                            model.scanRows.isNotEmpty(),
+                        rows = attestationRows,
+                        showDivider = propertyRows.isNotEmpty() ||
+                            consistencyRows.isNotEmpty() ||
+                            impactItems.isNotEmpty() ||
+                            methodRows.isNotEmpty() ||
+                            scanRows.isNotEmpty(),
                     )
                 }
 
-                item(visible = model.propertyRows.isNotEmpty()) {
+                item(visible = propertyRows.isNotEmpty()) {
                     BootloaderDetailSection(
                         title = stringResource(R.string.bootloader_section_boot_properties),
                         icon = Icons.Rounded.Settings,
-                        rows = model.propertyRows,
-                        showDivider = model.consistencyRows.isNotEmpty() ||
-                            model.impactItems.isNotEmpty() ||
-                            model.methodRows.isNotEmpty() ||
-                            model.scanRows.isNotEmpty(),
+                        rows = propertyRows,
+                        showDivider = consistencyRows.isNotEmpty() ||
+                            impactItems.isNotEmpty() ||
+                            methodRows.isNotEmpty() ||
+                            scanRows.isNotEmpty(),
                     )
                 }
 
-                item(visible = model.consistencyRows.isNotEmpty()) {
+                item(visible = consistencyRows.isNotEmpty()) {
                     BootloaderDetailSection(
                         title = stringResource(R.string.bootloader_section_consistency),
                         icon = Icons.AutoMirrored.Rounded.FactCheck,
-                        rows = model.consistencyRows,
-                        showDivider = model.impactItems.isNotEmpty() ||
-                            model.methodRows.isNotEmpty() ||
-                            model.scanRows.isNotEmpty(),
+                        rows = consistencyRows,
+                        showDivider = impactItems.isNotEmpty() ||
+                            methodRows.isNotEmpty() ||
+                            scanRows.isNotEmpty(),
                     )
                 }
 
-                item(visible = model.impactItems.isNotEmpty()) {
+                item(visible = impactItems.isNotEmpty()) {
                     BootloaderImpactSection(
                         title = stringResource(R.string.bootloader_section_impact),
                         icon = Icons.Rounded.CrisisAlert,
-                        items = model.impactItems,
-                        showDivider = model.methodRows.isNotEmpty() ||
-                            model.scanRows.isNotEmpty(),
+                        items = impactItems,
+                        showDivider = methodRows.isNotEmpty() ||
+                            scanRows.isNotEmpty(),
                     )
                 }
 
-                item(visible = model.methodRows.isNotEmpty()) {
+                item(visible = methodRows.isNotEmpty()) {
                     BootloaderDetailSection(
                         title = stringResource(R.string.bootloader_section_detection_methods),
                         icon = Icons.Rounded.Search,
-                        rows = model.methodRows,
-                        showDivider = model.scanRows.isNotEmpty(),
+                        rows = methodRows,
+                        showDivider = scanRows.isNotEmpty(),
                     )
                 }
 
-                item(visible = model.scanRows.isNotEmpty()) {
+                item(visible = scanRows.isNotEmpty()) {
                     BootloaderDetailSection(
                         title = stringResource(R.string.bootloader_section_scan_summary),
                         icon = Icons.Rounded.Info,
-                        rows = model.scanRows,
+                        rows = scanRows,
                         showDivider = false,
                     )
                 }
@@ -214,7 +221,7 @@ private fun BootloaderHeaderFactModel.asDetectorFact(copy: BootloaderHeaderFactC
 private fun BootloaderDetailSection(
     title: String,
     icon: ImageVector,
-    rows: List<BootloaderDetailRowModel>,
+    rows: List<BootloaderDetailRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -223,17 +230,11 @@ private fun BootloaderDetailSection(
         severity = highestSectionSeverity(rows.map { it.status }),
         showDivider = showDivider,
     ) {
-        // Detail rows are the next migration slice. Keep their existing legacy localization until
-        // they are rebuilt from typed presentation models.
-        CompositionLocalProvider(
-            LocalDetectorCopyScope provides DetectorCopyScope.Legacy,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                rows.forEachIndexed { index, row ->
-                    BootloaderDetailRow(row = row)
-                    if (index < rows.lastIndex) {
-                        DetectorHairline()
-                    }
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            rows.forEachIndexed { index, row ->
+                BootloaderDetailRow(row = row)
+                if (index < rows.lastIndex) {
+                    DetectorHairline()
                 }
             }
         }
@@ -242,13 +243,13 @@ private fun BootloaderDetailSection(
 
 @Composable
 private fun BootloaderDetailRow(
-    row: BootloaderDetailRowModel,
+    row: BootloaderDetailRowCopy,
 ) {
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = row.detail?.resolve(),
         detailMonospace = row.detailMonospace,
     )
 }
@@ -257,7 +258,7 @@ private fun BootloaderDetailRow(
 private fun BootloaderImpactSection(
     title: String,
     icon: ImageVector,
-    items: List<BootloaderImpactItemModel>,
+    items: List<BootloaderImpactCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -266,13 +267,9 @@ private fun BootloaderImpactSection(
         severity = highestSectionSeverity(items.map { it.status }),
         showDivider = showDivider,
     ) {
-        CompositionLocalProvider(
-            LocalDetectorCopyScope provides DetectorCopyScope.Legacy,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items.forEach { item ->
-                    BootloaderImpactRow(item = item)
-                }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items.forEach { item ->
+                BootloaderImpactRow(item = item)
             }
         }
     }
@@ -280,7 +277,7 @@ private fun BootloaderImpactSection(
 
 @Composable
 private fun BootloaderImpactRow(
-    item: BootloaderImpactItemModel,
+    item: BootloaderImpactCopy,
 ) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
@@ -295,7 +292,7 @@ private fun BootloaderImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

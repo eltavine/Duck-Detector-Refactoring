@@ -17,28 +17,28 @@
 
 package com.eltavine.duckdetector.features.bootloader.presentation
 
-import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
-import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderEvidenceMode
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFinding
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingGroup
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderReport
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderStage
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderState
 import com.eltavine.duckdetector.features.bootloader.presentation.copy.BootloaderCopyKey
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardCopy
-import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardModel
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderHeaderFact
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderHeaderFactCopy
 
 /**
- * Maps the Bootloader card's headline and header facts to locale-independent [UiText].
+ * Maps every fixed, user-visible string on the Bootloader card to locale-independent [UiText].
  *
  * The card keeps the canonical English fields because summaries and reports still consume them.
- * The pilot header and collapsed overview render [BootloaderCardModel.copy] instead. Decisions
- * about what to say stay here with the typed report; choosing words for a locale happens in the
- * feature's UI resources.
+ * The app renders [com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardModel.copy]
+ * instead. Decisions about what to say stay here with typed findings and report fields; choosing
+ * words for a locale happens in the feature's UI resources. Hashes, property identifiers, dynamic
+ * diagnostic details, and raw evidence remain [UiText.Literal] values.
+ * Fixed summaries with runtime counts are [UiText.Message] values with count arguments.
  */
 internal class BootloaderCardCopyMapper {
 
@@ -49,6 +49,25 @@ internal class BootloaderCardCopyMapper {
             verdict = buildVerdict(report),
             summary = buildSummary(report),
             headerFacts = buildHeaderFacts(report),
+            stateRows = buildRows(report, BootloaderFindingGroup.STATE, statePlaceholderLabels()),
+            attestationRows = buildRows(
+                report,
+                BootloaderFindingGroup.ATTESTATION,
+                attestationPlaceholderLabels(),
+            ),
+            propertyRows = buildRows(
+                report,
+                BootloaderFindingGroup.PROPERTIES,
+                propertyPlaceholderLabels(),
+            ),
+            consistencyRows = buildRows(
+                report,
+                BootloaderFindingGroup.CONSISTENCY,
+                consistencyPlaceholderLabels(),
+            ),
+            impactItems = buildImpactItems(report),
+            methodRows = buildMethodRows(report),
+            scanRows = buildCopyScanRows(report),
         )
     }
 
@@ -139,7 +158,10 @@ internal class BootloaderCardCopyMapper {
             BootloaderStage.LOADING -> placeholderFacts(BootloaderCopyKey.VALUE_PENDING)
             BootloaderStage.FAILED -> placeholderFacts(BootloaderCopyKey.VALUE_ERROR)
             BootloaderStage.READY -> listOf(
-                headerFact(BootloaderHeaderFact.STATE, stateValue(report.state)),
+                headerFact(
+                    BootloaderHeaderFact.STATE,
+                    stateValue(report.state),
+                ),
                 headerFact(BootloaderHeaderFact.PROOF, proofValue(report.evidenceMode)),
                 headerFact(BootloaderHeaderFact.TIER, tierValue(report.tier)),
                 headerFact(BootloaderHeaderFact.TRUST, trustValue(report.trustRoot)),
@@ -174,49 +196,7 @@ internal class BootloaderCardCopyMapper {
         )
     }
 
-    private fun stateValue(state: BootloaderState): UiText {
-        val key = when (state) {
-            BootloaderState.VERIFIED -> BootloaderCopyKey.STATE_VERIFIED
-            BootloaderState.SELF_SIGNED -> BootloaderCopyKey.STATE_CUSTOM
-            BootloaderState.UNLOCKED -> BootloaderCopyKey.STATE_UNLOCKED
-            BootloaderState.FAILED_VERIFICATION -> BootloaderCopyKey.STATE_FAILED
-            BootloaderState.LOCKED_UNKNOWN -> BootloaderCopyKey.STATE_LOCKED_UNKNOWN
-            BootloaderState.UNKNOWN -> BootloaderCopyKey.STATE_UNKNOWN
-        }
-        return UiText.Message(key)
+    private fun List<BootloaderFinding>.areWidevineOnly(): Boolean {
+        return isNotEmpty() && all { finding -> finding.id.startsWith(WIDEVINE_FINDING_PREFIX) }
     }
-
-    private fun proofValue(mode: BootloaderEvidenceMode): UiText {
-        val key = when (mode) {
-            BootloaderEvidenceMode.ATTESTATION -> BootloaderCopyKey.PROOF_ATTESTATION
-            BootloaderEvidenceMode.PROPERTIES_ONLY -> BootloaderCopyKey.PROOF_PROPERTIES
-            BootloaderEvidenceMode.UNAVAILABLE -> BootloaderCopyKey.PROOF_UNAVAILABLE
-        }
-        return UiText.Message(key)
-    }
-
-    private fun tierValue(tier: TeeTier): UiText {
-        val key = when (tier) {
-            TeeTier.STRONGBOX -> BootloaderCopyKey.TIER_STRONGBOX
-            TeeTier.TEE -> BootloaderCopyKey.TIER_TEE
-            TeeTier.SOFTWARE -> BootloaderCopyKey.TIER_SOFTWARE
-            TeeTier.NONE -> BootloaderCopyKey.TIER_NONE
-            TeeTier.UNKNOWN -> BootloaderCopyKey.TIER_UNKNOWN
-        }
-        return UiText.Message(key)
-    }
-
-    private fun trustValue(trustRoot: TeeTrustRoot): UiText {
-        val key = when (trustRoot) {
-            TeeTrustRoot.GOOGLE -> BootloaderCopyKey.TRUST_GOOGLE
-            TeeTrustRoot.GOOGLE_RKP -> BootloaderCopyKey.TRUST_RKP
-            TeeTrustRoot.AOSP -> BootloaderCopyKey.TRUST_AOSP
-            TeeTrustRoot.FACTORY -> BootloaderCopyKey.TRUST_FACTORY
-            TeeTrustRoot.UNKNOWN -> BootloaderCopyKey.TRUST_UNKNOWN
-        }
-        return UiText.Message(key)
-    }
-
-    private fun List<BootloaderFinding>.areWidevineOnly(): Boolean =
-        isNotEmpty() && all { finding -> finding.id.startsWith(WIDEVINE_FINDING_PREFIX) }
 }
