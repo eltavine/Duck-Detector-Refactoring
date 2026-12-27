@@ -20,7 +20,9 @@ package com.eltavine.duckdetector.features.sui.data.repository
 
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import android.content.Context
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
 
@@ -31,32 +33,36 @@ internal object SuiArtifactProbes {
 
     fun collect(context: Context, onRow: (SuiSignal) -> Unit = {}): List<SuiSignal> {
         val rows = mutableListOf<SuiSignal>()
-        fun emit(group: SuiSignalGroup, label: String, block: () -> SuiSignal) {
-            val row = safely(label, block).copy(label = label, group = group)
+        fun emit(group: SuiSignalGroup, label: SuiSignalLabel, block: () -> SuiSignal) {
+            val row = safely(label, block).copy(
+                label = label.canonical(),
+                labelSemantics = label,
+                group = group,
+            )
             rows += row
             onRow(row)
         }
-        emit(SuiSignalGroup.MOUNTS, "Mountinfo") { SuiProbes.mount() }
+        emit(SuiSignalGroup.MOUNTS, fixedLabel(SuiFixedLabel.MOUNTINFO)) { SuiProbes.mount() }
         for (rule in SuiRules.fixedPaths) {
-            emit(SuiSignalGroup.FILES, rule.path) {
+            emit(SuiSignalGroup.FILES, SuiSignalLabel.RulePath(rule.path)) {
                 SuiRules.classifyPath(rule, NativePathProbe.sample(rule.path),
                     NativePathProbe.sample(rule.control)).toSignal()
             }
         }
-        emit(SuiSignalGroup.PROCESS, "Process mappings") { ExtendedCollector.ownMaps().toSignal() }
-        emit(SuiSignalGroup.PROCESS, "File descriptors") { ExtendedCollector.ownFdLinks().toSignal() }
-        emit(SuiSignalGroup.MOUNTS, "Mount table") { ExtendedCollector.ownMounts().toSignal() }
-        emit(SuiSignalGroup.ENVIRONMENT, "SELinux context") { ExtendedCollector.ownSelinuxContext().toSignal() }
-        emit(SuiSignalGroup.PACKAGES, "Sui manager") { ExtendedCollector.managerPackage(context).toSignal() }
+        emit(SuiSignalGroup.PROCESS, fixedLabel(SuiFixedLabel.PROCESS_MAPPINGS)) { ExtendedCollector.ownMaps().toSignal() }
+        emit(SuiSignalGroup.PROCESS, fixedLabel(SuiFixedLabel.FILE_DESCRIPTORS)) { ExtendedCollector.ownFdLinks().toSignal() }
+        emit(SuiSignalGroup.MOUNTS, fixedLabel(SuiFixedLabel.MOUNT_TABLE)) { ExtendedCollector.ownMounts().toSignal() }
+        emit(SuiSignalGroup.ENVIRONMENT, fixedLabel(SuiFixedLabel.SELINUX_CONTEXT)) { ExtendedCollector.ownSelinuxContext().toSignal() }
+        emit(SuiSignalGroup.PACKAGES, fixedLabel(SuiFixedLabel.SUI_MANAGER)) { ExtendedCollector.managerPackage(context).toSignal() }
         return rows
     }
 
-    private fun safely(label: String, block: () -> SuiSignal): SuiSignal = try {
+    private fun safely(label: SuiSignalLabel, block: () -> SuiSignal): SuiSignal = try {
         block()
     } catch (failure: Exception) {
-        SuiSignal(label, PlatformFailureName.of(failure), SuiSignalState.UNAVAILABLE)
+        typedSignal(label, rawDetail(PlatformFailureName.of(failure)), SuiSignalState.UNAVAILABLE)
     } catch (failure: LinkageError) {
-        SuiSignal(label, PlatformFailureName.of(failure), SuiSignalState.UNAVAILABLE)
+        typedSignal(label, rawDetail(PlatformFailureName.of(failure)), SuiSignalState.UNAVAILABLE)
     }
 
 }

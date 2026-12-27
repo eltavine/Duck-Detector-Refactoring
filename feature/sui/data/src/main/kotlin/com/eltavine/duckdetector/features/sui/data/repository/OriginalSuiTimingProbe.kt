@@ -26,7 +26,10 @@ import java.util.Random
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.core.platform.TimingWorkerGate
+import com.eltavine.duckdetector.features.sui.domain.SuiDetailKind
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalDetail
 import com.eltavine.duckdetector.features.sui.domain.SuiTimingKernelStatistics
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 
@@ -44,6 +47,7 @@ internal object OriginalSuiTimingProbe {
     const val INVALID_AFTER = SUI + 1
     private const val DESCRIPTOR = "android.app.IActivityManager"
     private const val ACTION_GET_BINDER = 2
+    private val LABEL_SEMANTICS = fixedLabel(SuiFixedLabel.PAIRED_KERNEL_TIMING)
 
     data class TransactionOutcome(val code: Int, val transacted: Boolean?, val binderReturned: Boolean?,
                                   val error: String?) {
@@ -59,7 +63,7 @@ internal object OriginalSuiTimingProbe {
         HiddenServiceManager.getService("activity").getOrThrow() ?: error("ActivityManager Binder unavailable")
 
     private val worker = BoundedBinderCall<SuiSignal>(
-        unavailable = { reason -> SuiSignal(LABEL, reason, SuiSignalState.DIAGNOSTIC_UNAVAILABLE) },
+        unavailable = { reason -> typedSignal(LABEL_SEMANTICS, rawDetail(reason), SuiSignalState.DIAGNOSTIC_UNAVAILABLE) },
         timeoutMillis = 8000,
     )
 
@@ -67,21 +71,33 @@ internal object OriginalSuiTimingProbe {
         val start = System.nanoTime()
         val row = worker.run { expired ->
             TimingWorkerGate.Default.run(
-                onBusy = { SuiSignal(LABEL, "Previous timing worker is still running", SuiSignalState.DIAGNOSTIC_UNAVAILABLE) },
+                onBusy = {
+                    typedSignal(
+                        LABEL_SEMANTICS,
+                        messageDetail(SuiDetailKind.PREVIOUS_TIMING_WORKER_RUNNING),
+                        SuiSignalState.DIAGNOSTIC_UNAVAILABLE,
+                    )
+                },
             ) {
-                if (expired()) SuiSignal(LABEL, "Timing deadline exceeded", SuiSignalState.DIAGNOSTIC_UNAVAILABLE)
+                if (expired()) typedSignal(
+                    LABEL_SEMANTICS,
+                    messageDetail(SuiDetailKind.TIMING_DEADLINE_EXCEEDED),
+                    SuiSignalState.DIAGNOSTIC_UNAVAILABLE,
+                )
                 else {
                     val timing = run(expired)
                     // Not Sui-specific proof. An exact-build candidate can at most
                     // produce an EXPERIMENTAL warning, never a Danger verdict.
                     val state = if (timing.calibrated && timing.kernel.candidateExceeded)
                         SuiSignalState.EXPERIMENTAL_TIMING_ANOMALY else SuiSignalState.CONTEXT
-                    SuiSignal(LABEL, timing.summary, state)
+                    typedSignal(LABEL_SEMANTICS, rawDetail(timing.summary), state)
                 }
             }
         }
         val elapsedMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
-        return row.copy(detail = row.detail + "; elapsedMs=$elapsedMs")
+        val base = row.detailSemantics ?: rawDetail(row.detail)
+        val combined = SuiSignalDetail.AppendElapsed(base, elapsedMs)
+        return row.copy(detail = combined.canonical(), detailSemantics = combined)
     }
 
     private class Prepared(val code: Int) {

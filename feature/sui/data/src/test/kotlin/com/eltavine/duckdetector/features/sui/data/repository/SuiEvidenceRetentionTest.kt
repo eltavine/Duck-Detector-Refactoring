@@ -20,6 +20,8 @@ package com.eltavine.duckdetector.features.sui.data.repository
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeResult
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextSuiMountSnapshot
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalDetail
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -33,17 +35,20 @@ class SuiEvidenceRetentionTest {
         assertEquals(SuiSignalState.DETECTED, failed.state)
         assertTrue(failed.detail.contains("SecurityException"))
         assertEquals(SuiSignalState.DETECTED,
-            SuiProbes.withDescriptorEvidence(positive) { "Unexpected descriptor" }.state)
+            SuiProbes.withDescriptorEvidence(positive) { SuiSignalDetail.Raw("Unexpected descriptor") }.state)
         assertEquals(SuiSignalState.UNAVAILABLE, SuiProbes.directResult(true, false).state)
         assertEquals(SuiSignalState.NOT_OBSERVED, SuiProbes.directResult(false, false).state)
     }
 
     @Test fun completedPositiveSurvivesLaterCarrierFailure() = runBlocking {
-        val positive = SuiSignal("Isolated legacy raw Binder", "callback", SuiSignalState.DETECTED)
+        val label = SuiSignalLabel.Isolated(SuiSignalLabel.Raw("Legacy raw Binder"))
+        val positive = typedSignal(label, SuiSignalDetail.Raw("callback"), SuiSignalState.DETECTED)
         val rows = collectIndependent(
-            positive.label to { listOf(positive) },
-            "Isolated passive coverage" to { throw java.util.concurrent.TimeoutException() },
-            "Later probe" to { listOf(SuiSignal("Later probe", "ok", SuiSignalState.NOT_OBSERVED)) },
+            label to { listOf(positive) },
+            typedLabel("Isolated passive coverage") to { throw java.util.concurrent.TimeoutException() },
+            typedLabel("Later probe") to {
+                listOf(typedSignal(typedLabel("Later probe"), SuiSignalDetail.Raw("ok"), SuiSignalState.NOT_OBSERVED))
+            },
         )
         assertEquals(positive, rows[0])
         assertEquals(SuiSignalState.UNAVAILABLE, rows[1].state)
@@ -62,21 +67,33 @@ class SuiEvidenceRetentionTest {
 
     @Test fun passiveStreamRetainsCompletedRowsOnTimeoutAndRejectsLateRows() {
         val buffer = IsolatedEvidenceBuffer()
-        val positive = SuiSignal("Isolated: Sui mount artifacts", "fixture", SuiSignalState.ARTIFACT)
-        val later = SuiSignal("Isolated: own_fd", "fixture", SuiSignalState.NOT_OBSERVED)
+        val positiveLabel = SuiSignalLabel.Isolated(typedLabel("Sui mount artifacts"))
+        val laterLabel = SuiSignalLabel.Isolated(typedLabel("own_fd"))
+        val positive = typedSignal(positiveLabel, SuiSignalDetail.Raw("fixture"), SuiSignalState.ARTIFACT)
+        val later = typedSignal(laterLabel, SuiSignalDetail.Raw("fixture"), SuiSignalState.NOT_OBSERVED)
         assertFalse(buffer.add(10482, positive))
         assertTrue(buffer.add(99001, positive))
         assertFalse(buffer.add(99002, later))
         assertFalse(buffer.add(99001, positive))
         assertFalse(buffer.matchesCompletion(99001, 2))
-        assertEquals(listOf(positive.copy(detail = "uid=99001; fixture")), buffer.close())
+        val expected = typedSignal(
+            positiveLabel,
+            SuiSignalDetail.IsolatedUid(99001, SuiSignalDetail.Raw("fixture")),
+            SuiSignalState.ARTIFACT,
+        )
+        assertEquals("uid=99001; fixture", expected.detail)
+        assertEquals(listOf(expected), buffer.close())
         assertFalse(buffer.add(99001, later))
         assertFalse(buffer.matchesCompletion(99001, 1))
     }
 
     @Test fun passiveStreamAcceptsCompletionOnlyForMatchingUidAndCount() {
         val buffer = IsolatedEvidenceBuffer()
-        val row = SuiSignal("Isolated: own_maps", "fixture", SuiSignalState.NOT_OBSERVED)
+        val row = typedSignal(
+            SuiSignalLabel.Isolated(typedLabel("own_maps")),
+            SuiSignalDetail.Raw("fixture"),
+            SuiSignalState.NOT_OBSERVED,
+        )
         assertTrue(buffer.add(99001, row))
         assertFalse(buffer.matchesCompletion(99002, 1))
         assertFalse(buffer.matchesCompletion(99001, 0))
@@ -118,4 +135,5 @@ class SuiEvidenceRetentionTest {
         }
     }
 
+    private fun typedLabel(text: String): SuiSignalLabel = SuiSignalLabel.Raw(text)
 }

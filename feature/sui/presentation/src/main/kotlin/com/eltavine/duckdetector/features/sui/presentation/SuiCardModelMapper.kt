@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.sui.domain.SuiReport
 import com.eltavine.duckdetector.features.sui.domain.SuiStage
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import com.eltavine.duckdetector.features.sui.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.sui.presentation.copy.SuiCardCopyMapper
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiCardModel
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiDetailRowModel
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiHeaderFact
@@ -33,6 +34,7 @@ import com.eltavine.duckdetector.features.sui.presentation.model.SuiSectionModel
 
 /** Words and rows of the Sui card; the verdict itself comes from the domain layer. */
 class SuiCardModelMapper {
+    private val copyMapper = SuiCardCopyMapper()
 
     fun map(report: SuiReport): SuiCardModel = SuiCardModel(
         title = TITLE,
@@ -50,6 +52,7 @@ class SuiCardModelMapper {
                 if (group == SuiSignalGroup.COVERAGE) scanRows(report) else emptyList()
             if (rows.isEmpty()) null else SuiSectionModel(group, rows)
         },
+        copy = copyMapper.map(report),
     )
 
     private fun row(signal: SuiSignal) = SuiDetailRowModel(

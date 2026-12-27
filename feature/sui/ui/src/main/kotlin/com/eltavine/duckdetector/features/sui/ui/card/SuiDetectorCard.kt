@@ -33,11 +33,10 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SyncAlt
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import com.eltavine.duckdetector.features.sui.ui.R
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
@@ -47,42 +46,50 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
+import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
+import com.eltavine.duckdetector.features.sui.presentation.copy.SuiHeaderFactCopy
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiCardModel
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiHeaderFact
-import com.eltavine.duckdetector.features.sui.presentation.model.SuiHeaderFactModel
 
 @Composable
 internal fun SuiDetectorCard(model: SuiCardModel, modifier: Modifier = Modifier) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.AccountTree,
-        modifier = modifier,
-        headerFacts = { SuiCollapsedOverview(model) },
+    val copy = model.copy
+    CompositionLocalProvider(
+        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
     ) {
-        DetectorSectionGroup {
-            model.sections.forEachIndexed { index, section ->
-                item {
-                    DetectorSectionFrame(
-                        title = stringResource(section.group.titleResource()),
-                        icon = section.group.icon(),
-                        severity = highestSectionSeverity(section.rows.map { it.status }),
-                        stateKey = "sui." + section.group.name,
-                        showDivider = index < model.sections.lastIndex,
-                    ) {
-                        section.rows.forEachIndexed { rowIndex, row ->
-                            DetectorDetailRowBlock(
-                                label = row.label,
-                                value = row.value,
-                                status = row.status,
-                                detail = row.detail,
-                                detailMonospace = row.detailMonospace,
-                            )
-                            if (rowIndex < section.rows.lastIndex) DetectorHairline()
+        DetectorCardFrame(
+            title = copy.title.resolve(),
+            subtitle = copy.subtitle.resolve(),
+            status = model.status,
+            verdict = copy.verdict.resolve(),
+            summary = copy.summary.resolve(),
+            leadingIcon = Icons.Rounded.AccountTree,
+            modifier = modifier,
+            headerFacts = { SuiCollapsedOverview(copy.headerFacts) },
+        ) {
+            DetectorSectionGroup {
+                copy.sections.forEachIndexed { index, section ->
+                    item {
+                        DetectorSectionFrame(
+                            title = section.title.resolve(),
+                            icon = section.group.icon(),
+                            severity = highestSectionSeverity(section.rows.map { it.status }),
+                            stateKey = "sui." + section.group.name,
+                            showDivider = index < copy.sections.lastIndex,
+                        ) {
+                            section.rows.forEachIndexed { rowIndex, row ->
+                                DetectorDetailRowBlock(
+                                    label = row.label.resolve(),
+                                    value = row.value.resolve(),
+                                    status = row.status,
+                                    detail = row.detail?.resolve(),
+                                    detailMonospace = row.detailMonospace,
+                                )
+                                if (rowIndex < section.rows.lastIndex) DetectorHairline()
+                            }
                         }
                     }
                 }
@@ -92,8 +99,8 @@ internal fun SuiDetectorCard(model: SuiCardModel, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun SuiCollapsedOverview(model: SuiCardModel) {
-    val facts = model.headerFacts.associateBy { it.fact }
+private fun SuiCollapsedOverview(headerFacts: List<SuiHeaderFactCopy>) {
+    val facts = headerFacts.associateBy { it.fact }
     val critical = facts[SuiHeaderFact.CRITICAL] ?: return
     val review = facts[SuiHeaderFact.REVIEW] ?: return
     val binder = facts[SuiHeaderFact.BINDER] ?: return
@@ -106,7 +113,8 @@ private fun SuiCollapsedOverview(model: SuiCardModel) {
     )
 }
 
-private fun SuiHeaderFactModel.asFact() = DetectorFact(label, value, status)
+@Composable
+private fun SuiHeaderFactCopy.asFact() = DetectorFact(label.resolve(), value.resolve(), status)
 
 private fun SuiSignalGroup.icon(): ImageVector = when (this) {
     SuiSignalGroup.BINDER -> Icons.Rounded.AccountTree
@@ -118,16 +126,4 @@ private fun SuiSignalGroup.icon(): ImageVector = when (this) {
     SuiSignalGroup.ENVIRONMENT -> Icons.Rounded.Security
     SuiSignalGroup.DIAGNOSTICS -> Icons.Rounded.SyncAlt
     SuiSignalGroup.COVERAGE -> Icons.Rounded.Info
-}
-
-private fun SuiSignalGroup.titleResource(): Int = when (this) {
-    SuiSignalGroup.BINDER -> R.string.sui_section_binder
-    SuiSignalGroup.TIMING -> R.string.sui_section_timing
-    SuiSignalGroup.MOUNTS -> R.string.sui_section_mounts
-    SuiSignalGroup.FILES -> R.string.sui_section_files
-    SuiSignalGroup.PROCESS -> R.string.sui_section_process
-    SuiSignalGroup.PACKAGES -> R.string.sui_section_packages
-    SuiSignalGroup.ENVIRONMENT -> R.string.sui_section_environment
-    SuiSignalGroup.DIAGNOSTICS -> R.string.sui_section_diagnostics
-    SuiSignalGroup.COVERAGE -> R.string.sui_section_coverage
 }

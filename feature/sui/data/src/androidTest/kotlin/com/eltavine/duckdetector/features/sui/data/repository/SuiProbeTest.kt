@@ -24,6 +24,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -95,11 +96,11 @@ class SuiProbeTest {
     fun descriptorAndMountAttribution() {
         assertEquals(
             SuiSignalState.DETECTED,
-            SuiProbes.descriptorResult("direct", "moe.shizuku.server.IShizukuService").state,
+            SuiProbes.descriptorResult(SuiSignalLabel.Raw("direct"), "moe.shizuku.server.IShizukuService").state,
         )
         assertEquals(
             SuiSignalState.UNAVAILABLE,
-            SuiProbes.descriptorResult("direct", "android.app.IActivityManager").state,
+            SuiProbes.descriptorResult(SuiSignalLabel.Raw("direct"), "android.app.IActivityManager").state,
         )
         assertTrue(SuiProbes.isSuiMount(
             "41 20 8:1 /adb/modules/zygisk-sui/bin/adbd_wrapper /apex/com.android.adbd/bin/adbd ro - ext4 /dev/block/dm-1 rw",

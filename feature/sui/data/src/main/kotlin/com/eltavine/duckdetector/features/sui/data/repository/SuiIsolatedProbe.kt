@@ -28,9 +28,14 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.Process
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
+import com.eltavine.duckdetector.features.sui.domain.SuiDetailArg
+import com.eltavine.duckdetector.features.sui.domain.SuiDetailKind
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalDetail
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.withLock
@@ -40,11 +45,14 @@ import kotlinx.coroutines.sync.Mutex
 internal object SuiIsolatedProbe {
     const val DESCRIPTOR = "com.eltavine.duckdetector.sui.isolated"
     const val ROW_DESCRIPTOR = "com.eltavine.duckdetector.sui.isolated.row"
-    private enum class Phase(val code: Int, val label: String, val timeout: Long) {
-        DIRECT(IBinder.FIRST_CALL_TRANSACTION, "Isolated Sui Binder", 3000),
-        RAW(IBinder.FIRST_CALL_TRANSACTION + 1, "Isolated legacy raw Binder", 3000),
-        FRAMEWORK(IBinder.FIRST_CALL_TRANSACTION + 3, "Isolated legacy Shizuku broadcast", 3000),
-        PASSIVE(IBinder.FIRST_CALL_TRANSACTION + 2, "Isolated passive coverage", 10000),
+    private enum class Phase(val code: Int, val fixed: SuiFixedLabel, val timeout: Long) {
+        DIRECT(IBinder.FIRST_CALL_TRANSACTION, SuiFixedLabel.ISOLATED_SUI_BINDER, 3000),
+        RAW(IBinder.FIRST_CALL_TRANSACTION + 1, SuiFixedLabel.ISOLATED_LEGACY_RAW_BINDER, 3000),
+        FRAMEWORK(IBinder.FIRST_CALL_TRANSACTION + 3, SuiFixedLabel.ISOLATED_LEGACY_SHIZUKU_BROADCAST, 3000),
+        PASSIVE(IBinder.FIRST_CALL_TRANSACTION + 2, SuiFixedLabel.ISOLATED_PASSIVE_COVERAGE, 10000);
+
+        val semantics: SuiSignalLabel get() = fixedLabel(fixed)
+        val label: String get() = semantics.canonical()
     }
 
     internal const val DIRECT = IBinder.FIRST_CALL_TRANSACTION
@@ -53,7 +61,7 @@ internal object SuiIsolatedProbe {
     internal const val PASSIVE = IBinder.FIRST_CALL_TRANSACTION + 2
 
     private val workers = Phase.entries.associateWith { phase ->
-        BoundedBinderCall({ reason -> unavailable(phase.label, reason) }, timeoutMillis = phase.timeout)
+        BoundedBinderCall({ reason -> unavailable(phase.semantics, reason) }, timeoutMillis = phase.timeout)
     }
 
     private val scanMutex = Mutex()
@@ -77,8 +85,8 @@ internal object SuiIsolatedProbe {
         ) { bound ->
             val binder = if (bound) withTimeoutOrNull(5000) { ready.await() } else null
             collectIndependent(*Phase.entries.map { phase ->
-                phase.label to suspend {
-                    val rows = collectIndependent(phase.label to { collectPhase(binder, phase, canRequest) })
+                phase.semantics to suspend {
+                    val rows = collectIndependent(phase.semantics to { collectPhase(binder, phase, canRequest) })
                     if (phase == Phase.PASSIVE) rows else rows.map { it.copy(group = SuiSignalGroup.BINDER) }
                 }
             }.toTypedArray())
@@ -111,14 +119,23 @@ internal object SuiIsolatedProbe {
     }
 
     private fun collectPhase(binder: IBinder?, phase: Phase, canRequest: Boolean): List<SuiSignal> {
+        val label = phase.semantics
         if (phase == Phase.RAW && VerifiedLegacyBroadcastCarrier.supportedCodes() == null) {
-            return listOf(SuiSignal(phase.label, "Unsupported AIDL transaction layout", SuiSignalState.UNSUPPORTED))
+            return listOf(typedSignal(label, messageDetail(SuiDetailKind.UNSUPPORTED_AIDL_LAYOUT), SuiSignalState.UNSUPPORTED))
         }
         if ((phase == Phase.RAW || phase == Phase.FRAMEWORK) && !canRequest) {
-            return listOf(SuiSignal(phase.label, "Target package absence not verified; request skipped", SuiSignalState.UNSUPPORTED))
+            return listOf(
+                typedSignal(
+                    label,
+                    messageDetail(SuiDetailKind.TARGET_ABSENCE_UNVERIFIED_SKIPPED),
+                    SuiSignalState.UNSUPPORTED,
+                ),
+            )
         }
-        fun unavailable(reason: String) = unavailable(phase.label, reason)
-        if (binder == null || !binder.isBinderAlive) return unavailable("Isolated service connection unavailable")
+        fun unavailable(detail: SuiSignalDetail) = listOf(typedSignal(label, detail, SuiSignalState.UNAVAILABLE))
+        if (binder == null || !binder.isBinderAlive) {
+            return unavailable(messageDetail(SuiDetailKind.ISOLATED_SERVICE_UNAVAILABLE))
+        }
         val passive = phase == Phase.PASSIVE
         val retained = IsolatedEvidenceBuffer()
         // A per-request callback carries only completed evidence rows, not
@@ -132,7 +149,13 @@ internal object SuiIsolatedProbe {
                 val state = SuiSignalState.entries.getOrNull(data.readInt()) ?: return false
                 val group = SuiSignalGroup.entries.getOrNull(data.readInt()) ?: return false
                 if (group !in PASSIVE_GROUPS) return false
-                val accepted = retained.add(uid, SuiSignal(label, data.readString().orEmpty(), state, group))
+                val detail = data.readString().orEmpty()
+                val semantics = data.readSignalLabel() ?: return false
+                val detailSemantics = data.readSignalDetail() ?: return false
+                val accepted = retained.add(
+                    uid,
+                    SuiSignal(label, detail, state, group, semantics, detailSemantics),
+                )
                 reply.writeNoException()
                 reply.writeInt(if (accepted) 1 else 0)
                 return true
@@ -140,7 +163,7 @@ internal object SuiIsolatedProbe {
         } else null
         val result = try {
             workers.getValue(phase).run { expired ->
-                if (expired()) return@run unavailable("Deadline exceeded")
+                if (expired()) return@run unavailable(messageDetail(SuiDetailKind.DEADLINE_EXCEEDED))
                 val data = Parcel.obtain()
                 val reply = Parcel.obtain()
                 try {
@@ -148,36 +171,56 @@ internal object SuiIsolatedProbe {
                     data.writeInt(if (canRequest) 1 else 0)
                     if (passive) data.writeStrongBinder(sink)
                     if (!binder.transact(phase.code, data, reply, 0)) {
-                        return@run unavailable("Isolated service rejected transaction")
+                        return@run unavailable(messageDetail(SuiDetailKind.ISOLATED_TRANSACTION_REJECTED))
                     }
                     reply.readException()
                     val uid = reply.readInt()
                     if (uid == Process.myUid() || uid % 100000 !in 99000..99999) {
-                        return@run unavailable("Unexpected isolated process UID: $uid")
+                        return@run unavailable(
+                            messageDetail(SuiDetailKind.UNEXPECTED_ISOLATED_UID, SuiDetailArg.Raw(uid.toString())),
+                        )
                     }
                     val count = reply.readInt()
                     if (passive) {
-                        if (!retained.matchesCompletion(uid, count)) return@run unavailable("Incomplete passive evidence stream")
+                        if (!retained.matchesCompletion(uid, count)) {
+                            return@run unavailable(messageDetail(SuiDetailKind.INCOMPLETE_PASSIVE_STREAM))
+                        }
                         return@run emptyList()
                     }
-                    if (count != 1) return@run unavailable("Invalid isolated result count: $count")
-                    val label = reply.readString() ?: error("Missing isolated label")
-                    if (label != phase.label) return@run unavailable("Unexpected isolated result label")
+                    if (count != 1) {
+                        return@run unavailable(
+                            messageDetail(
+                                SuiDetailKind.INVALID_ISOLATED_RESULT_COUNT,
+                                SuiDetailArg.Count(count.toLong()),
+                            ),
+                        )
+                    }
+                    val rawLabel = reply.readString() ?: error("Missing isolated label")
+                    if (rawLabel != phase.label) {
+                        return@run unavailable(messageDetail(SuiDetailKind.UNEXPECTED_ISOLATED_RESULT_LABEL))
+                    }
                     val state = SuiSignalState.entries.getOrNull(reply.readInt())
                         ?: error("Unexpected isolated result state")
-                    listOf(SuiSignal(label, "uid=$uid; ${reply.readString().orEmpty()}", state))
+                    val rawDetail = reply.readString().orEmpty()
+                    val semantics = reply.readSignalLabel() ?: error("Missing isolated label semantics")
+                    val innerDetail = reply.readSignalDetail() ?: error("Missing isolated detail semantics")
+                    check(semantics.canonical() == rawLabel) { "Isolated label semantics mismatch" }
+                    check(innerDetail.canonical() == rawDetail) { "Isolated detail semantics mismatch" }
+                    val detail = SuiSignalDetail.IsolatedUid(uid, innerDetail)
+                    listOf(typedSignal(semantics, detail, state))
                 } finally {
                     data.recycle()
                     reply.recycle()
                 }
             }
         } catch (failure: Exception) {
-            unavailable(com.eltavine.duckdetector.core.platform.PlatformFailureName.of(failure))
+            unavailable(rawDetail(com.eltavine.duckdetector.core.platform.PlatformFailureName.of(failure)))
         }
         return retained.close() + result
     }
 
-    private fun unavailable(label: String, reason: String) = listOf(SuiSignal(label, reason, SuiSignalState.UNAVAILABLE))
+    private fun unavailable(label: SuiSignalLabel, reason: String) =
+        listOf(typedSignal(label, rawDetail(reason), SuiSignalState.UNAVAILABLE))
 }
 
 /** Non-exported; package absence is checked by the ordinary parent before binding. */
@@ -196,15 +239,15 @@ class SuiIsolatedService : Service() {
                     val context = this@SuiIsolatedService
                     when (code) {
                         SuiIsolatedProbe.DIRECT -> listOf(SuiProbes.isolatedDirect())
-                        SuiIsolatedProbe.FRAMEWORK -> listOf(
-                            if (canRequest) SuiProbes.legacy(context, { false }, parentVerifiedTargetAbsent = true)
-                                .copy(label = "Isolated legacy Shizuku broadcast")
-                            else SuiSignal("Isolated legacy Shizuku broadcast", "Target absence not verified", SuiSignalState.UNSUPPORTED),
-                        )
+                        SuiIsolatedProbe.FRAMEWORK -> listOf(frameWorkResult(context, canRequest))
                         SuiIsolatedProbe.RAW -> listOf(
                             if (canRequest) OriginalLegacyRequestProbe.describe(
                                 OriginalLegacyRequestProbe.collect(context, requireIsolated = true),
-                            ) else SuiSignal("Isolated legacy raw Binder", "Target absence not verified", SuiSignalState.UNSUPPORTED),
+                            ) else typedSignal(
+                                fixedLabel(SuiFixedLabel.ISOLATED_LEGACY_RAW_BINDER),
+                                messageDetail(SuiDetailKind.TARGET_ABSENCE_UNVERIFIED),
+                                SuiSignalState.UNSUPPORTED,
+                            ),
                         )
                         else -> SuiArtifactProbes.collect(context) { row ->
                             publishRow(requireNotNull(sink), row)
@@ -220,9 +263,25 @@ class SuiIsolatedService : Service() {
                     reply.writeString(it.label)
                     reply.writeInt(it.state.ordinal)
                     reply.writeString(it.detail)
+                    reply.writeSignalLabel(it.labelSemantics ?: SuiSignalLabel.Raw(it.label))
+                    reply.writeSignalDetail(it.detailSemantics ?: SuiSignalDetail.Raw(it.detail))
                 }
                 return true
             }
+        }
+    }
+
+    private fun frameWorkResult(context: Context, canRequest: Boolean): SuiSignal {
+        val label = fixedLabel(SuiFixedLabel.ISOLATED_LEGACY_SHIZUKU_BROADCAST)
+        return if (canRequest) {
+            SuiProbes.legacy(context, { false }, parentVerifiedTargetAbsent = true)
+                .copy(label = label.canonical(), labelSemantics = label)
+        } else {
+            typedSignal(
+                label,
+                messageDetail(SuiDetailKind.TARGET_ABSENCE_UNVERIFIED),
+                SuiSignalState.UNSUPPORTED,
+            )
         }
     }
 
@@ -230,11 +289,20 @@ class SuiIsolatedService : Service() {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
+            val label = SuiSignalLabel.Isolated(row.labelSemantics ?: SuiSignalLabel.Raw(row.label))
+            val detailText = row.detail.take(16000)
+            val detail = if (detailText == row.detail) {
+                row.detailSemantics ?: SuiSignalDetail.Raw(row.detail)
+            } else {
+                SuiSignalDetail.Raw(detailText)
+            }
             data.writeInterfaceToken(SuiIsolatedProbe.ROW_DESCRIPTOR)
-            data.writeString("Isolated: ${row.label}")
+            data.writeString(label.canonical())
             data.writeInt(row.state.ordinal)
             data.writeInt(row.group.ordinal)
-            data.writeString(row.detail.take(16000))
+            data.writeString(detailText)
+            data.writeSignalLabel(label)
+            data.writeSignalDetail(detail)
             check(sink.transact(IBinder.FIRST_CALL_TRANSACTION, data, reply, 0))
             reply.readException()
             check(reply.readInt() == 1) { "Passive evidence receiver closed" }

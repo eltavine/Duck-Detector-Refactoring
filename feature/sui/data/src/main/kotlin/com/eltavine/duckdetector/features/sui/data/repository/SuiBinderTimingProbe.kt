@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.sui.data.repository
 import com.eltavine.duckdetector.capability.bindertiming.data.BinderTimingSnapshot
 import com.eltavine.duckdetector.capability.bindertiming.data.NativeTestBinderTimingSampler
 import com.eltavine.duckdetector.capability.bindertiming.data.LegacyBinderTarget
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 
@@ -37,6 +38,10 @@ internal object SuiBinderTimingProbe {
             verdict -> SuiSignalState.TIMING_ANOMALY
             else -> SuiSignalState.NOT_OBSERVED
         }
-        return SuiSignal("Sui original Binder timing", snapshot.detailFor(setOf(target)), state)
+        return typedSignal(
+            label = fixedLabel(SuiFixedLabel.ORIGINAL_BINDER_TIMING),
+            detail = rawDetail(snapshot.detailFor(setOf(target))),
+            state = state,
+        )
     }
 }

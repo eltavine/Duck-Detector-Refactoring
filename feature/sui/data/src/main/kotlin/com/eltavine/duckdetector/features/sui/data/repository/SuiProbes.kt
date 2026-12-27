@@ -28,43 +28,49 @@ import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
+import com.eltavine.duckdetector.features.sui.domain.SuiDetailKind
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
-import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalDetail
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 internal object SuiProbes {
-    private const val DIRECT = "Sui Binder"
+    private val DIRECT = fixedLabel(SuiFixedLabel.DIRECT_BINDER)
     internal const val LEGACY = "Legacy Shizuku broadcast"
+    private val LEGACY_LABEL = fixedLabel(SuiFixedLabel.LEGACY_BROADCAST)
+    private val RAW_LABEL = fixedLabel(SuiFixedLabel.LEGACY_RAW_BINDER)
     internal const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
     private const val SERVER_DESCRIPTOR = "moe.shizuku.server.IShizukuService"
 
     private data class DirectObservation(val signal: SuiSignal, val binder: IBinder? = null)
-    private val directWorker = BoundedBinderCall({ reason -> DirectObservation(unavailable(DIRECT, reason)) })
-    private val descriptorWorker = BoundedBinderCall({ reason -> reason })
+    private val directWorker = BoundedBinderCall({ reason -> DirectObservation(unavailable(DIRECT, rawDetail(reason))) })
+    private val descriptorWorker = BoundedBinderCall({ reason -> rawDetail(reason) })
 
-    private val rawWorker = BoundedBinderCall({ reason -> unavailable("Legacy raw Binder", reason) }, timeoutMillis = 3000)
-    private val legacyWorker = BoundedBinderCall({ reason -> unavailable(LEGACY, reason) }, timeoutMillis = 3000)
+    private val rawWorker = BoundedBinderCall({ reason -> unavailable(RAW_LABEL, rawDetail(reason)) }, timeoutMillis = 3000)
+    private val legacyWorker = BoundedBinderCall({ reason -> unavailable(LEGACY_LABEL, rawDetail(reason)) }, timeoutMillis = 3000)
 
     suspend fun collect(
         context: Context,
         nativeMount: suspend (Context) -> SuiSignal = SuiNativeMountProbe::collect,
     ): List<SuiSignal> = buildList {
         addAll(collectGrouped(SuiSignalGroup.BINDER, DIRECT) { listOf(collectDirect()) })
-        addAll(collectGrouped(SuiSignalGroup.BINDER, LEGACY) { listOf(legacyWorker.run { expired -> legacy(context, expired) }) })
-        addAll(collectGrouped(SuiSignalGroup.MOUNTS, "Native isolated Sui mounts") { listOf(nativeMount(context)) })
-        addAll(collectGrouped(SuiSignalGroup.BINDER, "Legacy raw Binder") {
+        addAll(collectGrouped(SuiSignalGroup.BINDER, LEGACY_LABEL) { listOf(legacyWorker.run { expired -> legacy(context, expired) }) })
+        addAll(collectGrouped(SuiSignalGroup.MOUNTS, fixedLabel(SuiFixedLabel.NATIVE_ISOLATED_MOUNTS)) { listOf(nativeMount(context)) })
+        addAll(collectGrouped(SuiSignalGroup.BINDER, RAW_LABEL) {
             listOf(rawWorker.run { OriginalLegacyRequestProbe.describe(OriginalLegacyRequestProbe.collect(context, requireIsolated = false)) })
         })
-        addAll(collectIndependent("Isolated coverage" to { SuiIsolatedProbe.collect(context) }))
-        addAll(collectIndependent("Passive coverage" to { SuiArtifactProbes.collect(context) }))
-        addAll(collectGrouped(SuiSignalGroup.TIMING, "Sui original Binder timing") {
+        addAll(collectIndependent(fixedLabel(SuiFixedLabel.ISOLATED_COVERAGE) to { SuiIsolatedProbe.collect(context) }))
+        addAll(collectIndependent(fixedLabel(SuiFixedLabel.PASSIVE_COVERAGE) to { SuiArtifactProbes.collect(context) }))
+        addAll(collectGrouped(SuiSignalGroup.TIMING, fixedLabel(SuiFixedLabel.ORIGINAL_BINDER_TIMING)) {
             listOf(ScanExecutionGate.exclusivePhase { SuiBinderTimingProbe.run() })
         })
-        addAll(collectGrouped(SuiSignalGroup.TIMING, OriginalSuiTimingProbe.LABEL) {
+        addAll(collectGrouped(SuiSignalGroup.TIMING, fixedLabel(SuiFixedLabel.PAIRED_KERNEL_TIMING)) {
             listOf(ScanExecutionGate.exclusivePhase { OriginalSuiTimingProbe.collect() })
         }.map { row ->
             if (row.state == SuiSignalState.UNAVAILABLE)
@@ -75,7 +81,7 @@ internal object SuiProbes {
 
     private suspend fun collectGrouped(
         group: SuiSignalGroup,
-        label: String,
+        label: SuiSignalLabel,
         probe: suspend () -> List<SuiSignal>,
     ): List<SuiSignal> = collectIndependent(label to probe).map { it.copy(group = group) }
 
@@ -86,21 +92,23 @@ internal object SuiProbes {
         // descriptor lookup has a separate worker and cannot revoke it.
         return withDescriptorEvidence(observation.signal) {
             descriptorWorker.run { expired ->
-                if (expired()) "Descriptor deadline exceeded"
-                else "Service descriptor: " + (binder.interfaceDescriptor ?: "null")
+                if (expired()) messageDetail(SuiDetailKind.DESCRIPTOR_DEADLINE_EXCEEDED)
+                else messageDetail(SuiDetailKind.SERVICE_DESCRIPTOR, rawArg(binder.interfaceDescriptor ?: "null"))
             }
         }
     }
 
-    internal fun withDescriptorEvidence(observation: SuiSignal, lookup: () -> String): SuiSignal {
-        val detail = try {
+    internal fun withDescriptorEvidence(observation: SuiSignal, lookup: () -> SuiSignalDetail): SuiSignal {
+        val descriptor = try {
             lookup()
         } catch (failure: Exception) {
-            PlatformFailureName.of(failure)
+            rawDetail(PlatformFailureName.of(failure))
         } catch (failure: LinkageError) {
-            PlatformFailureName.of(failure)
+            rawDetail(PlatformFailureName.of(failure))
         }
-        return observation.copy(detail = observation.detail + "; " + detail)
+        val base = observation.detailSemantics ?: rawDetail(observation.detail)
+        val combined = SuiSignalDetail.AppendDescriptor(base, descriptor)
+        return observation.copy(detail = combined.canonical(), detailSemantics = combined)
     }
 
     internal fun directResult(transacted: Boolean, returnedBinder: Boolean): SuiSignal {
@@ -109,18 +117,20 @@ internal object SuiProbes {
             Verdict.CONFIRMED -> SuiSignalState.DETECTED
             Verdict.NOT_OBSERVED -> SuiSignalState.NOT_OBSERVED
             else -> SuiSignalState.UNAVAILABLE
-        }, finding.evidence)
+        }, rawDetail(finding.evidence))
     }
 
     // Same original non-null return rule, observed in the child UID. Do not
     // send the remote Binder to the parent or invoke any service method.
-    internal fun isolatedDirect(): SuiSignal =
-        direct { false }.signal.copy(label = "Isolated Sui Binder")
+    internal fun isolatedDirect(): SuiSignal {
+        val label = fixedLabel(SuiFixedLabel.ISOLATED_SUI_BINDER)
+        return direct { false }.signal.copy(label = label.canonical(), labelSemantics = label)
+    }
 
     private fun direct(expired: () -> Boolean): DirectObservation {
         val activity = HiddenServiceManager.getService("activity").getOrThrow()
-            ?: return DirectObservation(unavailable(DIRECT, "ActivityManager Binder unavailable"))
-        if (expired()) return DirectObservation(unavailable(DIRECT, "Deadline exceeded"))
+            ?: return DirectObservation(unavailable(DIRECT, messageDetail(SuiDetailKind.ACTIVITY_MANAGER_UNAVAILABLE)))
+        if (expired()) return DirectObservation(unavailable(DIRECT, messageDetail(SuiDetailKind.DEADLINE_EXCEEDED)))
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         try {
@@ -141,9 +151,9 @@ internal object SuiProbes {
         // The manifest query makes the target visible on Android 11+.
         // Never request a Binder from an actually installed Shizuku application.
         if (!parentVerifiedTargetAbsent && shizukuInstalled(context)) {
-            return signal(LEGACY, SuiSignalState.UNSUPPORTED, "Shizuku target installed; request skipped")
+            return signal(LEGACY_LABEL, SuiSignalState.UNSUPPORTED, messageDetail(SuiDetailKind.SHIZUKU_TARGET_INSTALLED))
         }
-        if (expired()) return unavailable(LEGACY, "Deadline exceeded")
+        if (expired()) return unavailable(LEGACY_LABEL, messageDetail(SuiDetailKind.DEADLINE_EXCEEDED))
         val response = AtomicReference<IBinder?>()
         val latch = CountDownLatch(1)
         val callback = object : Binder() {
@@ -169,15 +179,15 @@ internal object SuiProbes {
                 putExtra("data", extras)
             })
         } catch (failure: SecurityException) {
-            return unavailable(LEGACY, "Framework rejected broadcast: " + PlatformFailureName.of(failure))
+            return unavailable(LEGACY_LABEL, messageDetail(SuiDetailKind.BROADCAST_REJECTED, rawArg(PlatformFailureName.of(failure))))
         }
-        if (expired()) return unavailable(LEGACY, "Deadline exceeded")
+        if (expired()) return unavailable(LEGACY_LABEL, messageDetail(SuiDetailKind.DEADLINE_EXCEEDED))
         if (!latch.await(1200, TimeUnit.MILLISECONDS)) {
-            return signal(LEGACY, SuiSignalState.NOT_OBSERVED, "No system-server callback within 1200 ms")
+            return signal(LEGACY_LABEL, SuiSignalState.NOT_OBSERVED, messageDetail(SuiDetailKind.NO_SERVER_CALLBACK))
         }
-        val binder = response.get() ?: return unavailable(LEGACY, "Callback did not contain a Binder")
-        if (expired()) return unavailable(LEGACY, "Deadline exceeded")
-        return descriptorResult(LEGACY, binder.interfaceDescriptor)
+        val binder = response.get() ?: return unavailable(LEGACY_LABEL, messageDetail(SuiDetailKind.CALLBACK_WITHOUT_BINDER))
+        if (expired()) return unavailable(LEGACY_LABEL, messageDetail(SuiDetailKind.DEADLINE_EXCEEDED))
+        return descriptorResult(LEGACY_LABEL, binder.interfaceDescriptor)
     }
 
     internal fun shizukuInstalled(context: Context): Boolean =
@@ -188,15 +198,15 @@ internal object SuiProbes {
             false
         }
 
-    internal fun descriptorResult(label: String, descriptor: String?): SuiSignal =
+    internal fun descriptorResult(label: SuiSignalLabel, descriptor: String?): SuiSignal =
         if (descriptor == SERVER_DESCRIPTOR) {
-            signal(label, SuiSignalState.DETECTED, "Service descriptor: $descriptor")
+            signal(label, SuiSignalState.DETECTED, messageDetail(SuiDetailKind.SERVICE_DESCRIPTOR, rawArg(descriptor)))
         } else {
-            unavailable(label, "Unexpected service descriptor: ${descriptor ?: "null"}")
+            unavailable(label, messageDetail(SuiDetailKind.UNEXPECTED_SERVICE_DESCRIPTOR, rawArg(descriptor ?: "null")))
         }
 
     internal fun mount(): SuiSignal {
-        val label = "Sui mount artifacts"
+        val label = fixedLabel(SuiFixedLabel.SUI_MOUNT_ARTIFACTS)
         val hits = mutableListOf<String>()
         return try {
             var hasRoot = false
@@ -208,15 +218,15 @@ internal object SuiProbes {
                 }
             }
             if (hits.isEmpty() && !hasRoot) {
-                unavailable(label, "No root mount record in current process mountinfo")
+                unavailable(label, messageDetail(SuiDetailKind.NO_ROOT_MOUNT_RECORD))
             } else if (hits.isEmpty()) {
-                signal(label, SuiSignalState.NOT_OBSERVED, "No exact Sui mount marker in the current process")
+                signal(label, SuiSignalState.NOT_OBSERVED, messageDetail(SuiDetailKind.NO_SUI_MOUNT_MARKER))
             } else {
-                signal(label, SuiSignalState.ARTIFACT, hits.joinToString("\n"))
+                signal(label, SuiSignalState.ARTIFACT, rawDetail(hits.joinToString("\n")))
             }
         } catch (_: Exception) {
-            if (hits.isNotEmpty()) signal(label, SuiSignalState.ARTIFACT, hits.joinToString("\n"))
-            else unavailable(label, "Current process mountinfo unavailable")
+            if (hits.isNotEmpty()) signal(label, SuiSignalState.ARTIFACT, rawDetail(hits.joinToString("\n")))
+            else unavailable(label, messageDetail(SuiDetailKind.MOUNTINFO_UNAVAILABLE))
         }
     }
 
@@ -233,9 +243,9 @@ internal object SuiProbes {
         return fields
     }
 
-    private fun unavailable(label: String, reason: String) =
-        signal(label, SuiSignalState.UNAVAILABLE, reason)
+    private fun unavailable(label: SuiSignalLabel, detail: SuiSignalDetail) =
+        signal(label, SuiSignalState.UNAVAILABLE, detail)
 
-    private fun signal(label: String, state: SuiSignalState, detail: String) =
-        SuiSignal(label = label, state = state, detail = detail)
+    private fun signal(label: SuiSignalLabel, state: SuiSignalState, detail: SuiSignalDetail) =
+        typedSignal(label = label, detail = detail, state = state)
 }

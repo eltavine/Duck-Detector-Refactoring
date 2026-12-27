@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.sui.presentation.model
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
+import com.eltavine.duckdetector.features.sui.presentation.copy.SuiCardCopy
 
 data class SuiCardModel(
     override val title: String,
@@ -29,6 +30,7 @@ data class SuiCardModel(
     override val summary: String,
     val headerFacts: List<SuiHeaderFactModel>,
     val sections: List<SuiSectionModel>,
+    val copy: SuiCardCopy,
 ) : DetectorHeadline
 
 enum class SuiHeaderFact(val label: String) {
