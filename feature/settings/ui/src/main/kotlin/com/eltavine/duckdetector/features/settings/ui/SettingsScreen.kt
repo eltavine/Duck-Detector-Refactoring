@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.features.settings.ui
 
-import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
 import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -140,7 +139,7 @@ private fun SettingsPage(
                         UiStyleSettingItem(
                             title = stringResource(R.string.settings_ui_style_title),
                             description = stringResource(R.string.settings_ui_style_description),
-                            items = styles.map { it.duckStyleLabel },
+                            items = styles.map { stringResource(it.settingsStyleLabelRes()) },
                             selectedIndex = styles.indexOf(uiMode),
                             onItemSelected = { onUiModeChange(styles[it]) },
                         )
@@ -162,7 +161,7 @@ private fun SettingsPage(
                     UiStyleSettingItem(
                         title = stringResource(R.string.settings_ui_style_title),
                         description = stringResource(R.string.settings_ui_style_description),
-                        items = styles.map { it.duckStyleLabel },
+                        items = styles.map { stringResource(it.settingsStyleLabelRes()) },
                         selectedIndex = styles.indexOf(uiMode),
                         onItemSelected = { onUiModeChange(styles[it]) },
                     )

@@ -342,7 +342,7 @@ private fun GlasmioAuthorProfile(profile: AuthorProfile) {
 private fun ContributionBadge(contribution: AuthorContribution) {
     AdaptiveIconLabelChip(
         icon = contribution.icon,
-        label = contribution.label,
+        label = stringResource(contribution.labelRes),
         materialShape = ShapeTokens.CornerFull,
         miuixCornerRadius = 12.dp,
         iconTint = contribution.tint,
