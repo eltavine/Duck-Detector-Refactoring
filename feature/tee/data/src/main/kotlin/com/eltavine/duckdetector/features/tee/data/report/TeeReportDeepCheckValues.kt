@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.GcmAadOrder
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationErrorPathResult
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 
@@ -41,17 +43,21 @@ internal fun keyMetadataShapeValue(artifacts: TeeScanArtifacts): String {
 internal fun operationErrorPathValue(artifacts: TeeScanArtifacts): String {
     val result = artifacts.operationErrorPath
     if (!result.executed && result.probeError != null) return notRunValue(result.probeError)
-    val status = when {
-        !result.executed -> "Skipped"
-        result.oversizedUpdateRejected == false -> "Oversized update accepted"
-        result.abortInvalidatedHandle == false -> "Abort left operation alive"
-        result.updateAadRejected == false -> "Signing operation accepted AAD (implementation detail)"
-        result.fallbackCompatParamsUsed -> "Compatibility params required"
-        result.subChecksIncomplete -> "Partially evaluated"
-        else -> "Native-style errors"
-    }
+    val status = operationErrorPathStatus(result)
     val detail = result.detail.takeIf { it.isNotBlank() } ?: return status
     return "$status • $detail"
+}
+
+internal fun operationErrorPathStatus(result: OperationErrorPathResult): String = when {
+    !result.executed -> "Skipped"
+    result.oversizedUpdateRejected == false -> "Oversized update accepted"
+    result.abortInvalidatedHandle == false -> "Update succeeded after abort"
+    result.gcmAadOrder == GcmAadOrder.LATE_AAD_ACCEPTED -> "AES-GCM accepted AAD after data"
+    result.gcmAadOrder == GcmAadOrder.ABORT_ACCEPTED_AFTER_INVALID_TAG -> "AES-GCM abort succeeded after INVALID_TAG"
+    result.subChecksIncomplete -> "Partially evaluated"
+    result.updateAadRejected == false -> "Signing operation accepted AAD (implementation detail)"
+    result.fallbackCompatParamsUsed -> "Compatibility parameters used"
+    else -> "Operation errors matched expectations"
 }
 
 internal fun pruningValue(artifacts: TeeScanArtifacts): String {

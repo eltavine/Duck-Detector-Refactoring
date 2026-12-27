@@ -18,12 +18,16 @@
 package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
 import android.os.Build
+import android.security.keystore.KeyProperties
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
+import java.io.Closeable
+import java.lang.reflect.InvocationTargetException
+import java.security.KeyStore
+import java.util.concurrent.CancellationException
 
 class OperationErrorPathProbe(
     private val binderClient: Keystore2PrivateBinderClient = Keystore2PrivateBinderClient(),
 ) {
-
     fun inspect(): OperationErrorPathResult {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return OperationErrorPathResult(
@@ -31,163 +35,173 @@ class OperationErrorPathProbe(
                 detail = "Operation error-path probe requires Android 12 or newer.",
             )
         }
-        val keyStore = AndroidKeyStoreTools.loadKeyStore()
+        return observe(OperationErrorPathResult::notCompleted) {
+            val service = checkNotNull(binderClient.getKeystoreService()) { "Keystore2 service unavailable." }
+            val keyStore = AndroidKeyStoreTools.loadKeyStore()
+            // Run independently: an inaccessible AES key must not erase an observed EC divergence.
+            val signing = observe({ SigningChecks.unavailable(it) }) { inspectSigning(service, keyStore) }
+            val gcm = observe({ GcmOrderCheck(GcmAadOrder.INCONCLUSIVE, it) }) { inspectGcm(service, keyStore) }
+            signing.result(gcm)
+        }
+    }
+
+    private fun inspectSigning(service: Any, keyStore: KeyStore): SigningChecks {
         val alias = "duck_operation_err_${System.nanoTime()}"
-        return runCatching {
+        try {
             AndroidKeyStoreTools.generateSigningEcKey(
                 keyStore = keyStore,
                 alias = alias,
                 subject = "CN=DuckDetector Operation Error, O=Eltavine",
                 useStrongBox = false,
             )
-            val service = binderClient.getKeystoreService()
-                ?: return OperationErrorPathResult.notCompleted("Keystore2 service interface was unavailable.")
-            val response = binderClient.getKeyEntryResponse(service, binderClient.createKeyDescriptor(alias))
-                ?: return OperationErrorPathResult.notCompleted(
-                    "Keystore2 getKeyEntry() returned null for the probe alias.",
-                )
-            val returnedDescriptor = binderClient.getReturnedDescriptor(response)
-            val descriptor = when {
-                returnedDescriptor == null -> binderClient.createKeyDescriptor(alias)
-                binderClient.getDescriptorDomain(returnedDescriptor) == binderClient.getDomainKeyId() -> returnedDescriptor
-                else -> {
-                    val namespace = binderClient.getDescriptorNamespace(returnedDescriptor)
-                        ?: return OperationErrorPathResult.notCompleted(
-                            "Keystore2 returned a non-KEY_ID descriptor without namespace information.",
-                        )
-                    binderClient.createKeyIdDescriptor(namespace, alias)
-                }
+            val key = resolveKey(service, alias)
+            var params = binderClient.createSigningOperationParameters()
+            var fallbackReason: String? = null
+            val first = try {
+                openOperation(key, params)
+            } catch (failure: Throwable) {
+                failure.rethrowIfFatalOrCancelled()
+                fallbackReason = binderClient.describeThrowable(failure)
+                params = binderClient.createSigningOperationParametersWithAlgorithm()
+                openOperation(key, params)
             }
-            val securityLevel = binderClient.getSecurityLevelBinder(response)
-                ?: binderClient.resolveSecurityLevel(
-                    service,
-                    Keystore2PrivateBinderClient.SECURITY_LEVEL_TRUSTED_ENVIRONMENT,
-                )
-                ?: return OperationErrorPathResult.notCompleted("IKeystoreSecurityLevel binder was unavailable.")
-
-            val minimalParams = binderClient.createSigningOperationParameters()
-            val minimalOperation = createOperation(securityLevel, descriptor, minimalParams)
-            val activeParams = if (minimalOperation.succeeded) {
-                minimalParams
-            } else {
-                val compatParams = binderClient.createSigningOperationParametersWithAlgorithm()
-                val compatOperation = createOperation(securityLevel, descriptor, compatParams)
-                if (!compatOperation.succeeded) {
-                    return OperationErrorPathResult.notCompleted(
-                        compatOperation.detail ?: "createOperation failed for both minimal and compatibility params.",
-                    )
-                }
-                compatParams
+            val aad = first.use(::checkSigningAad)
+            val oversized = observe({ OperationCheck(null, it) }) {
+                openOperation(key, params).use(::checkOversizedUpdate)
             }
-
-            val updateAadRejected = probeUpdateAad(securityLevel, descriptor, activeParams)
-            val oversizedUpdateRejected = probeOversizedUpdate(securityLevel, descriptor, activeParams)
-            val abortInvalidatedHandle = probeAbortInvalidatesHandle(securityLevel, descriptor, activeParams)
-
-            OperationErrorPathResult(
-                executed = true,
-                createOperationSucceeded = true,
-                updateAadRejected = updateAadRejected,
-                oversizedUpdateRejected = oversizedUpdateRejected,
-                abortInvalidatedHandle = abortInvalidatedHandle,
-                fallbackCompatParamsUsed = !minimalOperation.succeeded,
-                detail = "updateAadRejected=$updateAadRejected, oversizedUpdateRejected=$oversizedUpdateRejected, abortInvalidatedHandle=$abortInvalidatedHandle, compatFallback=${!minimalOperation.succeeded}",
-            )
-        }.getOrElse { throwable ->
-            OperationErrorPathResult.notCompleted(throwable.message ?: "Operation error-path probe did not complete.")
-        }.also {
+            val afterAbort = observe({ OperationCheck(null, it) }) {
+                openOperation(key, params).use(::checkUpdateAfterAbort)
+            }
+            return SigningChecks(aad, oversized, afterAbort, fallbackReason = fallbackReason)
+        } finally {
             AndroidKeyStoreTools.safeDelete(keyStore, alias)
         }
     }
 
-    /** True when rejected, false when accepted, null when the call failed outside keystore2's error path. */
-    private fun probeUpdateAad(
-        securityLevel: Any,
-        descriptor: Any,
-        parameters: List<Any>,
-    ): Boolean? {
-        val created = createOperation(securityLevel, descriptor, parameters)
-        val operation = created.operation ?: return null
-        return try {
-            binderClient.updateAadOperation(operation, "aad".encodeToByteArray())
-            false
-        } catch (throwable: Throwable) {
-            if (binderClient.isServiceSpecificException(throwable)) true else null
+    private fun inspectGcm(service: Any, keyStore: KeyStore): GcmOrderCheck {
+        val alias = "duck_operation_gcm_${System.nanoTime()}"
+        try {
+            generateAesKey(alias, useStrongBox = false) {
+                setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            }
+            val key = resolveKey(service, alias)
+            return openOperation(key, binderClient.createGcmEncryptionParameters()).use(::checkGcmAadOrder)
         } finally {
-            runCatching { binderClient.abortOperation(operation) }
+            AndroidKeyStoreTools.safeDelete(keyStore, alias)
         }
     }
 
-    /** keystore2 rejects more than 0x8000 bytes itself (MAX_RECEIVE_DATA), before any vendor code runs. */
-    private fun probeOversizedUpdate(
-        securityLevel: Any,
-        descriptor: Any,
-        parameters: List<Any>,
-    ): Boolean? {
-        val created = createOperation(securityLevel, descriptor, parameters)
-        val operation = created.operation ?: return null
-        return try {
-            binderClient.updateOperation(operation, ByteArray(LARGE_INPUT_SIZE))
-            false
-        } catch (throwable: Throwable) {
-            if (binderClient.isServiceSpecificException(throwable)) true else null
-        } finally {
-            runCatching { binderClient.abortOperation(operation) }
+    private data class OperationKey(val securityLevel: Any, val descriptor: Any)
+
+    private fun resolveKey(service: Any, alias: String): OperationKey {
+        val requested = binderClient.createKeyDescriptor(alias)
+        val response = checkNotNull(binderClient.getKeyEntryResponse(service, requested)) {
+            "Keystore2 getKeyEntry returned no entry."
         }
+        val descriptor = binderClient.resolveFollowUpDescriptor(requested, response)
+        val securityLevel = binderClient.getSecurityLevelBinder(response)
+            ?: binderClient.resolveSecurityLevel(service, Keystore2PrivateBinderClient.SECURITY_LEVEL_TRUSTED_ENVIRONMENT)
+        return OperationKey(checkNotNull(securityLevel) { "IKeystoreSecurityLevel binder was unavailable." }, descriptor)
     }
 
-    /** keystore2 answers every call on a finalized operation with INVALID_OPERATION_HANDLE (check_active). */
-    private fun probeAbortInvalidatesHandle(
-        securityLevel: Any,
-        descriptor: Any,
-        parameters: List<Any>,
-    ): Boolean? {
-        val created = createOperation(securityLevel, descriptor, parameters)
-        val operation = created.operation ?: return null
-        return try {
-            binderClient.abortOperation(operation)
-            binderClient.updateOperation(operation, "after_abort".encodeToByteArray())
-            false
-        } catch (throwable: Throwable) {
-            if (!binderClient.isServiceSpecificException(throwable)) return null
-            val expectedInvalidHandle =
-                binderClient.getKeyMintErrorCodeValue("INVALID_OPERATION_HANDLE") ?: INVALID_OPERATION_HANDLE_FALLBACK
-            binderClient.extractServiceSpecificErrorCode(throwable) == expectedInvalidHandle
-        }
+    private fun openOperation(key: OperationKey, params: List<Any>): ErrorPathBinderOperation {
+        val response = binderClient.createOperation(key.securityLevel, key.descriptor, params)
+        val handle = checkNotNull(binderClient.getOperationHandle(response)) { "Missing operation handle." }
+        return ErrorPathBinderOperation(binderClient, handle)
     }
 
-    private fun createOperation(
-        securityLevel: Any,
-        descriptor: Any,
-        parameters: List<Any>,
-    ): CreatedOperation {
-        return runCatching {
-            val response = binderClient.createOperation(securityLevel, descriptor, parameters)
-            CreatedOperation(
-                succeeded = true,
-                operation = binderClient.getOperationHandle(response),
-            )
-        }.getOrElse { throwable ->
-            CreatedOperation(
-                succeeded = false,
-                detail = binderClient.describeThrowable(throwable),
-            )
-        }
-    }
-
-    private data class CreatedOperation(
-        val succeeded: Boolean,
-        val operation: Any? = null,
-        val detail: String? = null,
-    )
-
-    companion object {
-        private const val LARGE_INPUT_SIZE = 0x8001
-        private const val INVALID_OPERATION_HANDLE_FALLBACK = -28
+    private inline fun <T> observe(onFailure: (String) -> T, block: () -> T): T = try {
+        block()
+    } catch (failure: Throwable) {
+        failure.rethrowIfFatalOrCancelled()
+        onFailure(binderClient.describeThrowable(failure))
     }
 }
 
-/** Each sub-check is null when its operation could not be created or failed outside keystore2's errors. */
+/** The same handle must reach every call, even the check immediately after abort. */
+internal class ErrorPathBinderOperation(
+    private val binderClient: Keystore2PrivateBinderClient,
+    private val handle: Any,
+) : ErrorPathOperation, Closeable {
+    private var finalized = false
+
+    override fun updateAad(input: ByteArray) = call { binderClient.updateAadOperation(handle, input) }
+
+    override fun update(input: ByteArray): OperationReply {
+        val reply = call { binderClient.updateOperation(handle, input) }
+        // An unexpected successful update after abort may have left a live operation to release.
+        if (reply == OperationReply.Accepted) finalized = false
+        return reply
+    }
+
+    override fun abort(): OperationReply {
+        val reply = call { binderClient.abortOperation(handle) }
+        finalized = reply == OperationReply.Accepted || reply == OperationReply.Rejected(INVALID_OPERATION_HANDLE)
+        return reply
+    }
+
+    override fun close() {
+        if (!finalized) abort()
+    }
+
+    private inline fun call(block: () -> Unit): OperationReply = try {
+        block()
+        OperationReply.Accepted
+    } catch (failure: Throwable) {
+        failure.rethrowIfFatalOrCancelled()
+        binderClient.extractServiceSpecificErrorCode(failure)?.let { OperationReply.Rejected(it) }
+            ?: OperationReply.Unavailable(binderClient.describeThrowable(failure))
+    }
+}
+
+// Hidden APIs may be missing on an OEM build. Reflection also wraps exceptions from the target.
+private fun Throwable.rethrowIfFatalOrCancelled() {
+    val cause = if (this is InvocationTargetException) targetException ?: this else this
+    if (cause is CancellationException || (cause !is Exception && cause !is LinkageError)) throw cause
+}
+
+private data class SigningChecks(
+    val aad: OperationCheck,
+    val oversized: OperationCheck,
+    val afterAbort: OperationCheck,
+    val fallbackReason: String?,
+    val setupError: String? = null,
+) {
+    fun result(gcm: GcmOrderCheck): OperationErrorPathResult {
+        val detail = buildString {
+            if (setupError != null) {
+                append("Signing unavailable: $setupError")
+            } else {
+                append("updateAadRejected=${aad.matched} (${aad.detail})")
+                append(", oversizedUpdateRejected=${oversized.matched} (${oversized.detail})")
+                append(", abortInvalidatedHandle=${afterAbort.matched} (${afterAbort.detail})")
+                append(", compatFallback=${fallbackReason != null}")
+                fallbackReason?.let { append(" ($it)") }
+            }
+            append(" • AES-GCM: ${gcm.detail}")
+        }
+        return OperationErrorPathResult(
+            executed = true,
+            createOperationSucceeded = setupError == null,
+            updateAadRejected = aad.matched,
+            oversizedUpdateRejected = oversized.matched,
+            abortInvalidatedHandle = afterAbort.matched,
+            fallbackCompatParamsUsed = fallbackReason != null,
+            gcmAadOrder = gcm.order,
+            detail = detail,
+        )
+    }
+
+    companion object {
+        fun unavailable(reason: String): SigningChecks {
+            val missing = OperationCheck(null, reason)
+            return SigningChecks(missing, missing, missing, fallbackReason = null, setupError = reason)
+        }
+    }
+}
+
+/** Only a confirmed successful call in a forbidden state constitutes a divergence. */
 data class OperationErrorPathResult(
     val executed: Boolean,
     val createOperationSucceeded: Boolean = false,
@@ -195,15 +209,23 @@ data class OperationErrorPathResult(
     val oversizedUpdateRejected: Boolean? = null,
     val abortInvalidatedHandle: Boolean? = null,
     val fallbackCompatParamsUsed: Boolean = false,
+    val gcmAadOrder: GcmAadOrder = GcmAadOrder.INCONCLUSIVE,
     val probeError: String? = null,
     val detail: String,
 ) {
-    /** Both checks are enforced by keystore2 itself, so they hold whatever KeyMint the device ships. */
-    val keystore2SemanticsDiverged: Boolean
-        get() = oversizedUpdateRejected == false || abortInvalidatedHandle == false
+    val semanticsDiverged: Boolean
+        get() = oversizedUpdateRejected == false || abortInvalidatedHandle == false ||
+            gcmAadOrder == GcmAadOrder.LATE_AAD_ACCEPTED ||
+            gcmAadOrder == GcmAadOrder.ABORT_ACCEPTED_AFTER_INVALID_TAG
+
+    // Signing AAD has no mandatory rejection. Missing that observation alone cannot reduce
+    // coverage of the enforceable checks, and skipped scans have no coverage obligation.
+    val coverageLimited: Boolean
+        get() = probeError != null || (executed && (oversizedUpdateRejected == null ||
+            abortInvalidatedHandle == null || gcmAadOrder == GcmAadOrder.INCONCLUSIVE))
 
     val subChecksIncomplete: Boolean
-        get() = updateAadRejected == null || oversizedUpdateRejected == null || abortInvalidatedHandle == null
+        get() = updateAadRejected == null || coverageLimited
 
     companion object {
         fun notCompleted(reason: String) = OperationErrorPathResult(

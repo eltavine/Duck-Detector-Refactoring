@@ -151,6 +151,8 @@ class Keystore2PrivateBinderClientTest {
         assertEquals("setAlgorithm", keyParameterSetterNameForTag(0x10000002))
         assertEquals("setEcCurve", keyParameterSetterNameForTag(0x1000000A))
         assertEquals("setKeyPurpose", keyParameterSetterNameForTag(0x20000001))
+        assertEquals("setBlockMode", keyParameterSetterNameForTag(0x20000004))
+        assertEquals("setInteger", keyParameterSetterNameForTag(0x300003EB)) // MAC_LENGTH
         assertEquals("setDigest", keyParameterSetterNameForTag(0x20000005))
         assertEquals("setPaddingMode", keyParameterSetterNameForTag(0x20000006))
         assertEquals("setLongInteger", keyParameterSetterNameForTag(0x500000C8))

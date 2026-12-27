@@ -58,6 +58,7 @@ class TeeReportReducer(
                 strongBoxCertificatePathUnavailable(artifacts) ||
                 artifacts.isolatedVbmeta.state == IsolatedVbmetaState.UNAVAILABLE ||
                 artifacts.soter.coverageLimited ||
+                artifacts.operationErrorPath.coverageLimited ||
                 (artifacts.binderHookBootstrap.executed && !artifacts.binderHookBootstrap.hookInstalled) ||
                 (artifacts.binderChainConsistency.executed && !artifacts.binderChainConsistency.coverageComplete) ||
                 (artifacts.binderPatchMode.executed && (!artifacts.binderPatchMode.hookInstalled ||

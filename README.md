@@ -85,7 +85,7 @@ The SELinux area also retains an app-zygote SID-table query/registration experim
 
 `Play Integrity Fix` refers to local indicators associated with integrity-spoofing modifications; DuckDetector does not return an official Google Play Integrity API verdict. The TEE area evaluates Android KeyStore and attestation evidence, including certificate chains, security levels, revocation data, and selected KeyMint, StrongBox, and Soter behavior where supported. RKP build metadata is displayed as informational certificate metadata; its approval values do not determine CTS status, including on RKP V3.
 
-On Android 12 and later, the [TEE operation check](./feature/tee/EVIDENCE.md#operation-error-path) records acceptance of additional authenticated data (AAD) during signing as a device implementation detail. It does not affect the tamper score.
+On Android 12 and later, the [TEE operation check](./feature/tee/EVIDENCE.md#operation-error-path) records acceptance of additional authenticated data (AAD) during signing as a device implementation detail. It does not affect the tamper score. The check separately flags AES-GCM operations that accept AAD after plaintext or accept an abort after rejecting late AAD with `INVALID_TAG`.
 
 If an authenticated RKP certificate includes [Verified Boot state](./feature/tee/EVIDENCE.md#rkp-verified-boot) in provisioning key 8, TEE warns when the value differs from `green`. This state was recorded at provisioning and may differ from the current boot state.
 

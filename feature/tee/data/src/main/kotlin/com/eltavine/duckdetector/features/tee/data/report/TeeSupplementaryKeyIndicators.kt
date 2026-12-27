@@ -102,15 +102,8 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             )
         )
     }
-    val operationErrorPath = artifacts.operationErrorPath
-    if (operationErrorPath.executed && operationErrorPath.keystore2SemanticsDiverged) {
-        add(
-            fact(
-                "Operation path",
-                "Keystore2 operation error handling diverged from checks keystore2 itself enforces.",
-                TeeSignalLevel.FAIL
-            )
-        )
+    if (operationErrorPathLevel(artifacts) == TeeSignalLevel.FAIL) {
+        add(fact("Operation path", operationErrorPathStatus(artifacts.operationErrorPath) + ".", TeeSignalLevel.FAIL))
     }
     if (artifacts.biometricIntegration.executed &&
         artifacts.biometricIntegration.strongBiometricAvailable &&

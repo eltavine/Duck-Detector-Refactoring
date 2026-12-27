@@ -140,14 +140,15 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 
 ### Operation error path
 
-- Observable signal: the answers to updateAad on a signing operation, update with 0x8001 bytes, and update after abort, through keystore2's private binder.
-- Producing subsystem: keystore2 for input length and finalized operations; the vendor KeyMint for updateAad.
-- Mechanism: keystore2 rejects more than 0x8000 bytes and answers calls on finalized operations with INVALID_OPERATION_HANDLE itself; updateAad is forwarded to the vendor unchecked.
-- References: system/security keystore2/src/operation.rs; hardware/interfaces IKeyMintOperation.aidl ("only applies to AEAD modes", no mandated error); system/keymint ta/src/operation.rs (the Rust TA rejects it), system/keymaster ng/AndroidKeyMintOperation.cpp and km_openssl/ecdsa_operation.cpp (the ECDSA update ignores additional parameters).
-- Applicability: Android 12 and later, independent of vendor and reported brand.
-- Visibility limits: the private binder path needs hidden API access; setup failures leave the probe incomplete.
-- Result states: native-style errors, keystore2-enforced divergence, updateAad accepted, partially evaluated, did not complete.
-- Interpretation: a keystore2-enforced divergence is a FAIL. Signing AAD acceptance and compatibility parameters are INFO on every device and contribute no review indicator or score.
+- Observable signal: signing AAD, a 32,769-byte update, an update after a successful abort, and the order of AAD and plaintext on one AES-GCM encryption operation. The report retains the observed service codes and use of fallback signing parameters.
+- Producing subsystem: AndroidKeyStore creates disposable EC and AES keys. The private IKeystoreOperation Binder interface exposes the combined behavior of keystore2 and the selected default KeyMint or compatibility backend.
+- Mechanism: use separate EC signing operations for each check. Keystore2 limits input to 32 KiB (TOO_MUCH_DATA, 21) and rejects updates on a finalized handle (INVALID_OPERATION_HANDLE, -28). AAD during signing has no specified rejection. On a new AES-128 GCM operation with a generated nonce and 128-bit tag, require successful initial AAD and 36 bytes of plaintext before testing late AAD (INVALID_TAG, -40) and then abort (-28). Keystore2 also discards the operation on INVALID_TAG, so that final abort cannot establish HAL behavior independently.
+- References: Android tags android-12.0.0_r1 and android-17.0.0_r1, system/hardware/interfaces/keystore2/aidl/android/system/keystore2/{IKeystoreOperation,ResponseCode}.aidl, system/security/keystore2/src/{operation,security_level}.rs, frameworks/base/keystore/java/android/security/keystore2/AndroidKeyStoreAuthenticatedAESCipherSpi.java, hardware/interfaces/security/keymint/aidl/android/hardware/security/keymint/{IKeyMintOperation,Tag,KeyParameterValue,ErrorCode}.aidl and [KeyMint VTS AesGcmAadOutOfOrder](https://android.googlesource.com/platform/hardware/interfaces/+/android-17.0.0_r1/security/keymint/aidl/vts/functional/KeyMintTest.cpp#7291). For signing behavior compare system/keymint/ta/src/operation.rs (Rust TA rejects AAD) with system/keymaster/ng/AndroidKeyMintOperation.cpp and km_openssl/ecdsa_operation.cpp (ECDSA ignores additional parameters) on android-17.0.0_r1.
+- Applicability: Android 12 and later, default AndroidKeyStore route without an explicit StrongBox request. No vendor or bootloader assumptions.
+- Visibility limits: hidden API restrictions, setup errors, missing handles, unsuccessful controls, unrelated service codes, pruning and transport failures leave the affected check inconclusive. EC and GCM are evaluated independently. Skipped or unsupported probes add no finding.
+- Result states: enforced, forbidden call accepted, signing implementation variation, partial, unavailable or skipped.
+- Interpretation: a successful oversized update, update after successful abort, late GCM AAD, or abort after INVALID_TAG produces one supplementary FAIL per operation-path row. Only exact expected codes confirm enforcement. Unknown failures are INFO and missing required checks limit coverage. Signing AAD acceptance and compatibility fallback are INFO with no score or review indicator. These observations alone do not establish modification of a TEE or a bootloader state.
+- Verification: Each run of OperationErrorPathRuntimeTest performed two iterations on an arm64 API 36 Android Emulator (BE2A.250530.026.D1). All iterations accepted signing AAD, returned 21 and -28 for the two EC controls, returned -40 and -28 for GCM, and left no new probe aliases. Physical Pixel behavior remains unverified.
 
 ### Native process-side probes
 

@@ -18,7 +18,7 @@
 package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
 internal fun Keystore2PrivateBinderClient.createSigningOperationParameters(): List<Any> {
-    val purposeTag = getTagValue("PURPOSE") ?: 0x10000001
+    val purposeTag = getTagValue("PURPOSE") ?: 0x20000001
     val digestTag = getTagValue("DIGEST") ?: 0x20000005
     val signPurpose = getKeyPurposeValue("SIGN") ?: 2
     val sha256Digest = getDigestValue("SHA_2_256") ?: 4
@@ -33,6 +33,16 @@ internal fun Keystore2PrivateBinderClient.createSigningOperationParametersWithAl
     val ecAlgorithm = getAlgorithmValue("EC") ?: 3
     return createSigningOperationParameters() + createKeyParameter(algorithmTag, ecAlgorithm)
 }
+
+// AndroidKeyStoreAuthenticatedAESCipherSpi supplies these begin parameters. Leave the nonce
+// to KeyMint for randomized encryption. Tag and enum values match KeyMint AIDL v1 and later.
+internal fun Keystore2PrivateBinderClient.createGcmEncryptionParameters(): List<Any> = listOf(
+    createKeyParameter(getTagValue("PURPOSE") ?: 0x20000001, getKeyPurposeValue("ENCRYPT") ?: 0),
+    createKeyParameter(getTagValue("ALGORITHM") ?: 0x10000002, getAlgorithmValue("AES") ?: 32),
+    createKeyParameter(getTagValue("BLOCK_MODE") ?: 0x20000004, 32), // BlockMode.GCM
+    createKeyParameter(getTagValue("PADDING") ?: 0x20000006, getPaddingModeValue("NONE") ?: 1),
+    createKeyParameter(getTagValue("MAC_LENGTH") ?: 0x300003EB, 128),
+)
 
 internal fun Keystore2PrivateBinderClient.createRsaOaepDecryptOperationParameters(digest: Int, mgfDigest: Int?): List<Any> {
     val purposeTag = getTagValue("PURPOSE") ?: 0x20000001
