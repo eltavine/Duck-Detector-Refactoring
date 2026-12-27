@@ -32,6 +32,7 @@ data class RootManagersCardModel(
     val headerFacts: List<RootManagersDetailRowModel> = emptyList(),
     val impactRows: List<RootManagersDetailRowModel> = emptyList(),
     val methodRows: List<RootManagersDetailRowModel> = emptyList(),
+    val cardCopy: RootManagersCardCopy,
 ) : DetectorHeadline
 
 data class RootManagersDetailRowModel(

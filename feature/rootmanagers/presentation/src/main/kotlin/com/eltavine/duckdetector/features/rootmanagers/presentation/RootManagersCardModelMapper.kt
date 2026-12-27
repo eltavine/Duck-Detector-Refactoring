@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersOutcom
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersReport
 import com.eltavine.duckdetector.features.rootmanagers.domain.outcome
 import com.eltavine.duckdetector.features.rootmanagers.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCardCopyMapper
 import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersCardModel
 
 class RootManagersCardModelMapper {
@@ -34,6 +35,7 @@ class RootManagersCardModelMapper {
 
     fun map(report: RootManagersReport): RootManagersCardModel {
         val outcome = report.outcome()
+        val cardCopy = RootManagersCardCopyMapper().map(report)
         return RootManagersCardModel(
             title = TITLE,
             subtitle = subtitle(report),
@@ -57,6 +59,7 @@ class RootManagersCardModelMapper {
             headerFacts = rootManagersHeaderFacts(report),
             impactRows = rootManagersImpactRows(report),
             methodRows = rootManagersMethodRows(report),
+            cardCopy = cardCopy,
         )
     }
 

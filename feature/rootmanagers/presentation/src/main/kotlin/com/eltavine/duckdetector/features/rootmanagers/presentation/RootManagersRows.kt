@@ -67,13 +67,7 @@ internal class RootManagersRows {
             label = "user ${scan.profileUserId}",
             value = value,
             status = status,
-            hiddenCopyText = buildString {
-                appendLine("Root Managers profile scan")
-                appendLine("Profile user id: ${scan.profileUserId}")
-                appendLine("State: ${scan.state}")
-                appendLine("Launcher activities seen: ${scan.launcherActivitiesSeen}")
-                append("Apps checked: ${scan.appsChecked}")
-            },
+            hiddenCopyText = profileDiagnostics(scan),
         )
     }
 
@@ -184,7 +178,15 @@ internal class RootManagersRows {
     private fun RootManagerEntry.anchorList(): String =
         anchors.sortedBy { anchor -> anchor.ordinal }.joinToString(", ") { anchor -> anchor.displayName }
 
-    private fun entryDiagnostics(entry: RootManagerEntry): String = buildString {
+    fun profileDiagnostics(scan: RootManagersProfileScan): String = buildString {
+        appendLine("Root Managers profile scan")
+        appendLine("Profile user id: ${scan.profileUserId}")
+        appendLine("State: ${scan.state}")
+        appendLine("Launcher activities seen: ${scan.launcherActivitiesSeen}")
+        append("Apps checked: ${scan.appsChecked}")
+    }
+
+    fun entryDiagnostics(entry: RootManagerEntry): String = buildString {
         appendLine("Root manager match")
         appendLine("Family: ${entry.family.displayName}")
         appendLine("Package: ${entry.packageName}")
@@ -202,7 +204,7 @@ internal class RootManagersRows {
         append("First install time: ${entry.firstInstallTime?.toString() ?: "unknown"}")
     }
 
-    private fun enumerationDiagnostics(report: RootManagersReport): String = buildString {
+    fun enumerationDiagnostics(report: RootManagersReport): String = buildString {
         val coverage = report.coverage
         appendLine("Root Managers enumeration")
         appendLine("Stage: ${report.stage}")
