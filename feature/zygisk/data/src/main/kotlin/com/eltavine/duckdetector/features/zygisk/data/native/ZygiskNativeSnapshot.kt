@@ -21,12 +21,14 @@ import com.eltavine.duckdetector.core.native.NativeCollectionStatus
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskNativeTraceKind
 
 data class ZygiskNativeTrace(
     val group: String,
     val severity: String,
     val label: String,
     val detail: String,
+    val kind: ZygiskNativeTraceKind = ZygiskNativeTraceKind.UNKNOWN,
 )
 
 enum class ZygiskSolistAccountingState {

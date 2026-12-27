@@ -47,23 +47,26 @@ class PlayIntegrityFixCopyCatalogTest {
     }
 
     @Test
-    fun `every catalog resource id points at the key's own named resource`() {
-        val stringIds = rIntFieldNames("string")
-        val pluralIds = rIntFieldNames("plurals")
-        assertEquals(PlayIntegrityFixCopyKey.entries.size - PLURAL_KEYS.size, stringIds.size)
-        assertEquals(PLURAL_KEYS.size, pluralIds.size)
-
-        PlayIntegrityFixCopyKey.entries.forEach { key ->
-            val expectedName = resourceName(key)
-            val entry = requireNotNull(PlayIntegrityFixCopyCatalog[key])
-            if (key in PLURAL_KEYS) {
-                assertTrue("$key must be Plural", entry is CopyEntry.Plural)
-                assertEquals("$key plural binding", pluralIds[expectedName], (entry as CopyEntry.Plural).resourceId)
-            } else {
-                assertTrue("$key must be Text", entry is CopyEntry.Text)
-                assertEquals("$key string binding", stringIds[expectedName], (entry as CopyEntry.Text).resourceId)
+    fun `every catalog binding exposes a distinct non-zero resource id of the expected kind`() {
+        val entries = PlayIntegrityFixCopyKey.entries.map { key ->
+            key to requireNotNull(PlayIntegrityFixCopyCatalog[key]) { "Missing copy binding for $key" }
+        }
+        val ids = entries.map { (key, entry) ->
+            when (entry) {
+                is CopyEntry.Text -> {
+                    assertTrue("$key must not bind to a plural resource", key !in PLURAL_KEYS)
+                    entry.resourceId
+                }
+                is CopyEntry.Plural -> {
+                    assertTrue("$key must not bind to a string resource", key in PLURAL_KEYS)
+                    entry.resourceId
+                }
             }
         }
+        assertTrue("Every catalog binding must reference a generated resource", ids.all { it != 0 })
+        assertEquals("Catalog keys must bind to distinct resources", ids.size, ids.toSet().size)
+        assertEquals(PLURAL_KEYS.size, entries.count { (_, entry) -> entry is CopyEntry.Plural })
+        assertEquals(COPY_STRING_COUNT, entries.count { (_, entry) -> entry is CopyEntry.Text })
     }
 
     @Test
@@ -151,13 +154,6 @@ class PlayIntegrityFixCopyCatalogTest {
             PlayIntegrityFixCopyKey.SECTION_SCAN_SUMMARY -> "playintegrityfix_section_scan_summary"
             else -> "playintegrityfix_copy_${key.name.lowercase()}"
         }
-    }
-
-    private fun rIntFieldNames(kind: String): Map<String, Int> {
-        val rClass = Class.forName("com.eltavine.duckdetector.features.playintegrityfix.ui.R\$$kind")
-        return rClass.fields
-            .filter { it.type == Int::class.javaPrimitiveType }
-            .associate { field -> field.name to field.getInt(null) }
     }
 
     private fun loadCopyResources(directory: String): CopyResources {

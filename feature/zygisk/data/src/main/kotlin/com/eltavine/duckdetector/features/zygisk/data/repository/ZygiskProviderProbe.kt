@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSemantic
 import kotlin.coroutines.cancellation.CancellationException
 
 internal suspend fun providerObservation(
@@ -106,4 +107,5 @@ internal fun ZygiskProviderObservation.method() = ZygiskMethodResult(
         else -> ZygiskMethodOutcome.CLEAN
     },
     detail = details(),
+    copySemantic = ZygiskMethodSemantic.ProviderConfiguration(this),
 )

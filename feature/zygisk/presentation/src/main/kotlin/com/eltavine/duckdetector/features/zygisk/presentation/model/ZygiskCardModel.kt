@@ -32,6 +32,7 @@ data class ZygiskCardModel(
     val methodRows: List<ZygiskDetailRowModel>,
     val signalRows: List<ZygiskDetailRowModel>,
     val references: List<String>,
+    val copy: ZygiskCardCopy,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

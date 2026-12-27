@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskNativeTraceKind
 
 class ZygiskNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -60,11 +61,13 @@ class ZygiskNativeBridge(
                     line.startsWith("TRACE=") -> {
                         val parts = line.removePrefix("TRACE=").split('\t', limit = 4)
                         if (parts.size == 4) {
+                            val label = parts[2].decodeValue()
                             traces += ZygiskNativeTrace(
                                 group = parts[0],
                                 severity = parts[1],
-                                label = parts[2].decodeValue(),
+                                label = label,
                                 detail = parts[3].decodeValue(),
+                                kind = ZygiskNativeTraceKind.fromLabel(label),
                             )
                         }
                     }

@@ -16,9 +16,55 @@ limitations under the License.
 
 <resources>
 
-    <string name="zygisk_section_security_state">Estado de segurança</string>
-    <string name="zygisk_section_impact">Impacto</string>
-    <string name="zygisk_section_detection_methods">Métodos de detecção</string>
-    <string name="zygisk_section_signals">Sinais</string>
-    <string name="zygisk_section_references">Referências</string>
+
+    <string name="zygisk_copy_section_security_state">Estado de segurança</string>
+    <string name="zygisk_copy_section_impact">Impacto</string>
+    <string name="zygisk_copy_section_detection_methods">Métodos de detecção</string>
+    <string name="zygisk_copy_section_signals">Sinais</string>
+    <string name="zygisk_copy_section_references">Referências</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">Verificando rastros de runtime do Zygisk</string>
+    <string name="zygisk_copy_verdict_heuristic_one">Uma família heurística precisa de revisão</string>
+    <string name="zygisk_copy_verdict_clean">Nenhum sinal de runtime do Zygisk</string>
+    <string name="zygisk_copy_summary_failed">A detecção do Zygisk falhou antes que as evidências pudessem ser reunidas.</string>
+    <string name="zygisk_copy_summary_danger_strong">A armadilha de FD ou sondagens diretas de runtime expuseram evidências consistentes com vazamento de TMP_PATH, adulteração de especialização, bypass de namespace, redirecionamento de linker, attachment de ptrace ou efeitos colaterais de hook de libc.</string>
+    <string name="zygisk_copy_summary_danger_heuristic">Várias famílias heurísticas apareceram no processo atual. Revise os achados individuais e as causas benignas; essas observações não estabelecem injeção de Zygisk.</string>
+    <string name="zygisk_copy_summary_warning_heuristic">Apenas resíduo heurístico apareceu, então este resultado deve ser lido em conjunto com Memória e Montagem antes de ser tratado como um runtime Zygisk confirmado.</string>
+    <string name="zygisk_copy_summary_clean">A armadilha de FD permaneceu limpa e o snapshot do runtime nativo não expôs rastros de TMP_PATH, linker, maps, heap, thread ou descritores associados a injeção no estilo Zygisk.</string>
+    <string name="zygisk_copy_label_state">Estado</string>
+    <string name="zygisk_copy_label_confidence">Confiança</string>
+    <string name="zygisk_copy_label_strong_signals">Sinais fortes</string>
+    <string name="zygisk_copy_label_heuristic_signals">Sinais heurísticos</string>
+    <string name="zygisk_copy_header_fd_trap">Armadilha de FD</string>
+    <string name="zygisk_copy_header_native">Nativo</string>
+    <string name="zygisk_copy_value_pending">Pendente</string>
+    <string name="zygisk_copy_value_error">Erro</string>
+    <string name="zygisk_copy_value_danger">Perigo</string>
+    <string name="zygisk_copy_value_support">Suporte</string>
+    <string name="zygisk_copy_value_high">Alto</string>
+    <string name="zygisk_copy_value_medium">Médio</string>
+    <string name="zygisk_copy_value_partial">Parcial</string>
+    <string name="zygisk_copy_value_detected">Detectado</string>
+    <string name="zygisk_copy_value_clean">Limpo</string>
+    <string name="zygisk_copy_value_unavailable">Indisponível</string>
+    <string name="zygisk_copy_value_ready">Pronto</string>
+    <string name="zygisk_copy_value_review">Revisão</string>
+    <string name="zygisk_copy_state_detail">Armadilha de FD ou um acerto direto forte em tempo de execução é vermelho. Uma família heurística é amarelo; múltiplas famílias escalam para vermelho. Resíduo de maps e de caminho de carregador de FD conta como uma família.</string>
+    <string name="zygisk_copy_method_summary_clean">Limpo</string>
+    <string name="zygisk_copy_method_summary_unavailable">Indisponível</string>
+    <string name="zygisk_copy_method_summary_anomalies">Anomalias</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">Ignorado</string>
+    <string name="zygisk_copy_method_summary_not_collected">Não coletado</string>
+    <string name="zygisk_copy_method_summary_unsupported">Não suportado</string>
+    <string name="zygisk_copy_method_summary_permission_limited">Limitado por permissão</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">Parcialmente avaliado</string>
+    <string name="zygisk_copy_method_summary_inconclusive">Inconclusivo</string>
+    <string name="zygisk_copy_impact_danger_caution">Leia os achados individuais junto com Memória e Mount; o resíduo em tempo de execução também pode ter causas legítimas.</string>
+    <string name="zygisk_copy_impact_warning_lead">Amarelo significa que apenas rastros de corroboração mais fracos foram encontrados, não uma única primitiva decisiva em tempo de execução por si só.</string>
+    <string name="zygisk_copy_impact_warning_with_memory">Leia isto junto com Memória e Mount, que ainda podem revelar resíduo de carregador e mapeamento em paralelo.</string>
+    <string name="zygisk_copy_impact_clean_lead">Nenhum sinal direto em tempo de execução ou heurístico convergente surgiu no processo atual do app.</string>
+    <string name="zygisk_copy_impact_clean_caution">Um resultado limpo reduz a confiança em adulteração ativa no estilo Zygisk para este processo, mas não prova que o dispositivo inteiro seja de fábrica.</string>
+    <string name="zygisk_copy_signal_fd_trap_label">Armadilha de FD</string>
+    <string name="zygisk_copy_signal_group_runtime">Runtime</string>
+    <string name="zygisk_copy_signal_signals_label">Sinais</string>
 </resources>

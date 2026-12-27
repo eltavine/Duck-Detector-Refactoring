@@ -23,4 +23,5 @@ dependencies {
     api(project(":core:evidence"))
     api(project(":core:report"))
     api(project(":feature:zygisk:domain"))
+    api(project(":core:copy"))
 }

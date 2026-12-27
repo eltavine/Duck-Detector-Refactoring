@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
 import com.eltavine.duckdetector.features.zygisk.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.zygisk.presentation.copy.ZygiskCardCopyMapper
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskCardModel
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskDetailRowModel
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskHeaderFact
@@ -47,6 +48,7 @@ class ZygiskCardModelMapper {
             methodRows = buildMethodRows(report),
             signalRows = buildSignalRows(report),
             references = report.references,
+            copy = ZygiskCardCopyMapper().map(report),
         )
     }
 

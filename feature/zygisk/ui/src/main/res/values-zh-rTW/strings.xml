@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">安全狀態</string>
-    <string name="zygisk_section_impact">影響</string>
-    <string name="zygisk_section_detection_methods">偵測方法</string>
-    <string name="zygisk_section_signals">信號</string>
-    <string name="zygisk_section_references">參考資料</string>
+
+    <string name="zygisk_copy_section_security_state">安全狀態</string>
+    <string name="zygisk_copy_section_impact">影響</string>
+    <string name="zygisk_copy_section_detection_methods">偵測方法</string>
+    <string name="zygisk_copy_section_signals">信號</string>
+    <string name="zygisk_copy_section_references">參考資料</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">正在掃描 Zygisk 執行階段痕跡</string>
+    <string name="zygisk_copy_verdict_heuristic_one">有一類啟發式訊號需要複核</string>
+    <string name="zygisk_copy_verdict_clean">未發現 Zygisk 執行階段訊號</string>
+    <string name="zygisk_copy_summary_failed">Zygisk 偵測在收集證據前失敗。</string>
+    <string name="zygisk_copy_summary_danger_strong">FD 陷阱或直接執行階段探針發現與 TMP_PATH 洩漏、specialization 篡改、namespace 繞過、linker 重新導向、ptrace 附加或 libc Hook 副作用相符的證據。</string>
+    <string name="zygisk_copy_summary_danger_heuristic">目前程序中出現多組啟發式訊號。請逐項檢查發現及其良性原因；這些觀察結果不能證明發生 Zygisk 注入。</string>
+    <string name="zygisk_copy_summary_warning_heuristic">目前僅發現啟發式殘留；在將其視為已確認的 Zygisk 執行階段之前，應結合 Memory 和 Mount 的結果一起判斷。</string>
+    <string name="zygisk_copy_summary_clean">FD 陷阱未發現異常，原生執行階段快照也未暴露與 Zygisk 式注入相關的 TMP_PATH、linker、maps、heap、thread 或 descriptor 痕跡。</string>
+    <string name="zygisk_copy_label_state">狀態</string>
+    <string name="zygisk_copy_label_confidence">信賴度</string>
+    <string name="zygisk_copy_label_strong_signals">強訊號</string>
+    <string name="zygisk_copy_label_heuristic_signals">啟發式訊號</string>
+    <string name="zygisk_copy_header_fd_trap">FD 陷阱</string>
+    <string name="zygisk_copy_header_native">原生</string>
+    <string name="zygisk_copy_value_pending">等待中</string>
+    <string name="zygisk_copy_value_error">錯誤</string>
+    <string name="zygisk_copy_value_danger">危險</string>
+    <string name="zygisk_copy_value_support">支援</string>
+    <string name="zygisk_copy_value_high">高</string>
+    <string name="zygisk_copy_value_medium">中</string>
+    <string name="zygisk_copy_value_partial">部分</string>
+    <string name="zygisk_copy_value_detected">已偵測到</string>
+    <string name="zygisk_copy_value_clean">正常</string>
+    <string name="zygisk_copy_value_unavailable">無法使用</string>
+    <string name="zygisk_copy_value_ready">就緒</string>
+    <string name="zygisk_copy_value_review">複核</string>
+    <string name="zygisk_copy_state_detail">FD 陷阱或直接執行階段強訊號標記為紅色。單一啟發式類別標記為黃色；多個類別同時命中則升級為紅色。maps 與 FD 載入器路徑殘留合併計為一個類別。</string>
+    <string name="zygisk_copy_method_summary_clean">正常</string>
+    <string name="zygisk_copy_method_summary_unavailable">無法使用</string>
+    <string name="zygisk_copy_method_summary_anomalies">異常</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">已略過</string>
+    <string name="zygisk_copy_method_summary_not_collected">未收集</string>
+    <string name="zygisk_copy_method_summary_unsupported">不支援</string>
+    <string name="zygisk_copy_method_summary_permission_limited">權限受限</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">部分已評估</string>
+    <string name="zygisk_copy_method_summary_inconclusive">無法判定</string>
+    <string name="zygisk_copy_impact_danger_caution">請結合 Memory 和 Mount 卡片解讀各項發現；執行階段殘留也可能由正常原因造成。</string>
+    <string name="zygisk_copy_impact_warning_lead">黃色表示只發現較弱的交叉驗證痕跡，並沒有任何單一執行階段原語構成決定性證據。</string>
+    <string name="zygisk_copy_impact_warning_with_memory">請結合 Memory 和 Mount 卡片一起判斷，它們也可能發現載入器和記憶體映射方面的殘留。</string>
+    <string name="zygisk_copy_impact_clean_lead">目前應用程式程序中未發現直接執行階段訊號或相互印證的啟發式訊號。</string>
+    <string name="zygisk_copy_impact_clean_caution">正常結果會降低目前程序正在遭受 Zygisk 類竄改的可能性，但不能證明整台裝置都是原廠狀態。</string>
+    <string name="zygisk_copy_signal_fd_trap_label">FD 陷阱</string>
+    <string name="zygisk_copy_signal_group_runtime">執行階段</string>
+    <string name="zygisk_copy_signal_signals_label">訊號</string>
 </resources>
