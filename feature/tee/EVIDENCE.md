@@ -143,11 +143,11 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 - Observable signal: the answers to updateAad on a signing operation, update with 0x8001 bytes, and update after abort, through keystore2's private binder.
 - Producing subsystem: keystore2 for input length and finalized operations; the vendor KeyMint for updateAad.
 - Mechanism: keystore2 rejects more than 0x8000 bytes and answers calls on finalized operations with INVALID_OPERATION_HANDLE itself; updateAad is forwarded to the vendor unchecked.
-- References: system/security keystore2/src/operation.rs; hardware/interfaces IKeyMintOperation.aidl ("only applies to AEAD modes", no mandated error); system/keymint ta/src/operation.rs (the reference TA rejects it).
-- Applicability: Android 12 and later; the known updateAad vendors are Samsung and Xiaomi on MediaTek.
+- References: system/security keystore2/src/operation.rs; hardware/interfaces IKeyMintOperation.aidl ("only applies to AEAD modes", no mandated error); system/keymint ta/src/operation.rs (the Rust TA rejects it), system/keymaster ng/AndroidKeyMintOperation.cpp and km_openssl/ecdsa_operation.cpp (the ECDSA update ignores additional parameters).
+- Applicability: Android 12 and later, independent of vendor and reported brand.
 - Visibility limits: the private binder path needs hidden API access; setup failures leave the probe incomplete.
 - Result states: native-style errors, keystore2-enforced divergence, updateAad accepted, partially evaluated, did not complete.
-- Interpretation: a keystore2-enforced divergence is a FAIL; updateAad acceptance outside the known vendors is a WARN, because the HAL permits it.
+- Interpretation: a keystore2-enforced divergence is a FAIL. Signing AAD acceptance and compatibility parameters are INFO on every device and contribute no review indicator or score.
 
 ### Native process-side probes
 

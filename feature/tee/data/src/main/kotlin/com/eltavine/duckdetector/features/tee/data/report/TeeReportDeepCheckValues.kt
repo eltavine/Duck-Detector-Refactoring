@@ -45,7 +45,7 @@ internal fun operationErrorPathValue(artifacts: TeeScanArtifacts): String {
         !result.executed -> "Skipped"
         result.oversizedUpdateRejected == false -> "Oversized update accepted"
         result.abortInvalidatedHandle == false -> "Abort left operation alive"
-        result.updateAadUnexpectedlyAccepted -> "updateAad accepted on a signing operation"
+        result.updateAadRejected == false -> "Signing operation accepted AAD (implementation detail)"
         result.fallbackCompatParamsUsed -> "Compatibility params required"
         result.subChecksIncomplete -> "Partially evaluated"
         else -> "Native-style errors"

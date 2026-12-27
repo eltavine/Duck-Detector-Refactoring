@@ -88,7 +88,6 @@ class OperationErrorPathProbe(
                 executed = true,
                 createOperationSucceeded = true,
                 updateAadRejected = updateAadRejected,
-                updateAadAcceptanceExpected = updateAadAcceptanceExpected(KeyMintVendorIdentity.current()),
                 oversizedUpdateRejected = oversizedUpdateRejected,
                 abortInvalidatedHandle = abortInvalidatedHandle,
                 fallbackCompatParamsUsed = !minimalOperation.succeeded,
@@ -193,7 +192,6 @@ data class OperationErrorPathResult(
     val executed: Boolean,
     val createOperationSucceeded: Boolean = false,
     val updateAadRejected: Boolean? = null,
-    val updateAadAcceptanceExpected: Boolean = false,
     val oversizedUpdateRejected: Boolean? = null,
     val abortInvalidatedHandle: Boolean? = null,
     val fallbackCompatParamsUsed: Boolean = false,
@@ -203,10 +201,6 @@ data class OperationErrorPathResult(
     /** Both checks are enforced by keystore2 itself, so they hold whatever KeyMint the device ships. */
     val keystore2SemanticsDiverged: Boolean
         get() = oversizedUpdateRejected == false || abortInvalidatedHandle == false
-
-    /** The KeyMint HAL permits accepting updateAad here, so this is a difference, not a violation. */
-    val updateAadUnexpectedlyAccepted: Boolean
-        get() = updateAadRejected == false && !updateAadAcceptanceExpected
 
     val subChecksIncomplete: Boolean
         get() = updateAadRejected == null || oversizedUpdateRejected == null || abortInvalidatedHandle == null

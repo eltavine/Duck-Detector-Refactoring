@@ -28,14 +28,12 @@ class TeeReportReducerOperationPathTest {
 
     private fun completed(
         updateAadRejected: Boolean? = true,
-        updateAadAcceptanceExpected: Boolean = false,
         oversizedUpdateRejected: Boolean? = true,
         abortInvalidatedHandle: Boolean? = true,
     ) = OperationErrorPathResult(
         executed = true,
         createOperationSucceeded = true,
         updateAadRejected = updateAadRejected,
-        updateAadAcceptanceExpected = updateAadAcceptanceExpected,
         oversizedUpdateRejected = oversizedUpdateRejected,
         abortInvalidatedHandle = abortInvalidatedHandle,
         detail = "probe",
@@ -55,17 +53,21 @@ class TeeReportReducerOperationPathTest {
     }
 
     @Test
-    fun `updateAad accepted outside known vendors is a review, not a fail`() {
-        assertRow(completed(updateAadRejected = false), TeeSignalLevel.WARN, indicators = 1)
+    fun `accepting signing AAD never changes the score or review status`() {
+        val accepted = completed(updateAadRejected = false)
+        assertRow(accepted, TeeSignalLevel.INFO, indicators = 0)
+        val baseline = reducer.reduce(baseArtifacts(operationErrorPath = completed()))
+        val report = reducer.reduce(baseArtifacts(operationErrorPath = accepted))
+        assertEquals(baseline.tamperScore, report.tamperScore)
+        assertEquals(baseline.supplementaryReviewLevel, report.supplementaryReviewLevel)
+        assertEquals(baseline.supplementaryIndicatorCount, report.supplementaryIndicatorCount)
+        assertEquals(baseline.headline, report.headline)
     }
 
     @Test
-    fun `updateAad accepted on a known vendor is expected`() {
-        assertRow(
-            completed(updateAadRejected = false, updateAadAcceptanceExpected = true),
-            TeeSignalLevel.PASS,
-            indicators = 0,
-        )
+    fun `complete checks pass and compatibility fallback is informational`() {
+        assertRow(completed(), TeeSignalLevel.PASS, indicators = 0)
+        assertRow(completed().copy(fallbackCompatParamsUsed = true), TeeSignalLevel.INFO, indicators = 0)
     }
 
     @Test

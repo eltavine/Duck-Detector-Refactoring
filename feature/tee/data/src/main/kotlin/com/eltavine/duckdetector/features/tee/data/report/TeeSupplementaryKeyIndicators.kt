@@ -111,14 +111,6 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
                 TeeSignalLevel.FAIL
             )
         )
-    } else if (operationErrorPath.executed && operationErrorPath.updateAadUnexpectedlyAccepted) {
-        add(
-            fact(
-                "Operation path",
-                "updateAad was accepted on a signing operation. AOSP's reference KeyMint rejects it, but the HAL does not require an error, so this can be vendor behaviour.",
-                TeeSignalLevel.WARN
-            )
-        )
     }
     if (artifacts.biometricIntegration.executed &&
         artifacts.biometricIntegration.strongBiometricAvailable &&
