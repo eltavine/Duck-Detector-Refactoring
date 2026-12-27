@@ -32,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Box
@@ -46,18 +45,10 @@ import com.eltavine.duckdetector.R
 import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.notifications.ScanNotificationPermissions
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationConsentStore
-import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
-import com.eltavine.duckdetector.packagevisibility.preferences.PackageVisibilityReviewPrefs
 import com.eltavine.duckdetector.packagevisibility.preferences.PackageVisibilityReviewStore
-import com.eltavine.duckdetector.sdk.DuckDetector
-import com.eltavine.duckdetector.sdk.PackageVisibility
-import com.eltavine.duckdetector.startup.legal.AgreementAcceptancePrefs
 import com.eltavine.duckdetector.startup.legal.AgreementAcceptanceStore
 import com.eltavine.duckdetector.startup.legal.AgreementScreen
-import com.eltavine.duckdetector.startup.StartupPolicyReviewPrefs
 import com.eltavine.duckdetector.startup.StartupPolicyReviewStore
-import com.eltavine.duckdetector.core.detector.ConsentDecision
-import com.eltavine.duckdetector.core.detector.ConsentId
 import com.eltavine.duckdetector.core.ui.components.AlphaBuildBanner
 import com.eltavine.duckdetector.core.ui.components.ScreenshotWatermarkOverlay
 import com.eltavine.duckdetector.features.update.data.AutomaticUpdateCheckStore
@@ -65,10 +56,6 @@ import com.eltavine.duckdetector.integrity.FailStopPreference
 import com.eltavine.duckdetector.ui.shell.AppDestination
 import com.eltavine.duckdetector.ui.shell.StartupGateState
 import com.eltavine.duckdetector.ui.shell.StartupPolicyScreen
-import com.eltavine.duckdetector.ui.shell.combineConsentDecisions
-import com.eltavine.duckdetector.ui.shell.resolveStartupGateState
-import com.eltavine.duckdetector.ui.shell.shouldCreateDetectorViewModels
-import com.eltavine.duckdetector.ui.shell.shouldShowInitialConfiguration
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDecisionDialog
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDialogHost
 import io.github.xiaotong6666.uihelper.dialog.rememberAdaptiveSceneDecisionState
@@ -141,105 +128,16 @@ internal fun DuckDetectorApp(
     val packageVisibilityReviewStore = remember(appContext) {
         PackageVisibilityReviewStore.getInstance(appContext)
     }
-    val agreementPrefs by produceState<AgreementAcceptancePrefs?>(
-        initialValue = null,
-        key1 = agreementStore,
-    ) {
-        agreementStore.prefs.collect { currentPrefs ->
-            value = currentPrefs
-        }
-    }
-    val agreementAccepted = agreementPrefs?.accepted == true
-    val startupPolicyReviewPrefs by produceState<StartupPolicyReviewPrefs?>(
-        initialValue = null,
-        key1 = startupPolicyReviewStore,
-        key2 = agreementAccepted,
-    ) {
-        if (!agreementAccepted) {
-            value = null
-            return@produceState
-        }
-        startupPolicyReviewStore.prefs.collect { currentPrefs ->
-            value = currentPrefs
-        }
-    }
-    val consentDecisions by produceState<Map<ConsentId, ConsentDecision>?>(
-        initialValue = null,
-        key1 = appContext,
-        key2 = agreementAccepted,
-    ) {
-        if (!agreementAccepted) {
-            value = null
-            return@produceState
-        }
-        combineConsentDecisions(
-            DetectorFeatures.consentCards.associate { it.consent.id to it.consent.decisions(appContext) },
-        ).collect { decisions ->
-            value = decisions
-        }
-    }
-    val notificationPrefs by produceState<ScanNotificationPrefs?>(
-        initialValue = null,
-        key1 = notificationConsentStore,
-        key2 = agreementAccepted,
-    ) {
-        if (!agreementAccepted) {
-            value = null
-            return@produceState
-        }
-        notificationConsentStore.prefs.collect { currentPrefs ->
-            value = currentPrefs
-        }
-    }
-    val packageVisibilityReviewPrefs by produceState<PackageVisibilityReviewPrefs?>(
-        initialValue = null,
-        key1 = packageVisibilityReviewStore,
-        key2 = agreementAccepted,
-    ) {
-        if (!agreementAccepted) {
-            value = null
-            return@produceState
-        }
-        packageVisibilityReviewStore.prefs.collect { currentPrefs ->
-            value = currentPrefs
-        }
-    }
-    val packageVisibilityState by produceState<PackageVisibility?>(
-        initialValue = null,
-        key1 = appContext,
-        key2 = agreementAccepted,
-    ) {
-        if (!agreementAccepted) {
-            value = null
-            return@produceState
-        }
-        value = DuckDetector.packageVisibility(appContext)
-    }
     var notificationPermissionState by remember {
         mutableStateOf(ScanNotificationPermissions.read(appContext))
     }
-    val gateState = remember(
-        consentDecisions,
-        notificationPrefs,
-        notificationPermissionState,
-        packageVisibilityState,
-        packageVisibilityReviewPrefs,
-    ) {
-        resolveStartupGateState(
-            consentDecisionsLoaded = consentDecisions != null,
-            notificationPrefs = notificationPrefs,
-            notificationPermissionState = notificationPermissionState,
-            packageVisibilityLoaded = packageVisibilityState != null &&
-                    packageVisibilityReviewPrefs != null,
-            packageVisibility = packageVisibilityState?.scope
-                ?: PackageVisibility.Scope.UNKNOWN,
-            packageVisibilityReviewAcknowledged =
-                packageVisibilityReviewPrefs?.restrictedInventoryAcknowledged == true,
-        )
-    }
-    val startupPolicyReviewCompleted = startupPolicyReviewPrefs?.completed == true
-    // Creating the shell starts detector sessions; first-run choices must be confirmed first.
-    val startupPoliciesReady = startupPolicyReviewCompleted && shouldCreateDetectorViewModels(gateState)
+    val startup = rememberStartupPolicyState(
+        agreementStore = agreementStore,
+        reviewStore = startupPolicyReviewStore,
+        notificationStore = notificationConsentStore,
+        visibilityReviewStore = packageVisibilityReviewStore,
+        notificationPermissionState = notificationPermissionState,
+    )
     val scope = rememberCoroutineScope()
     val updateCheckStore = remember(appContext) { AutomaticUpdateCheckStore(appContext) }
     val updateCheckPrefs by updateCheckStore.prefs.collectAsStateWithLifecycle(initialValue = null)
@@ -278,8 +176,8 @@ internal fun DuckDetectorApp(
         }
     }
 
-    LaunchedEffect(notificationPrefs, notificationPermissionState) {
-        val prefs = notificationPrefs ?: return@LaunchedEffect
+    LaunchedEffect(startup.notificationPrefs, notificationPermissionState) {
+        val prefs = startup.notificationPrefs ?: return@LaunchedEffect
         if (notificationPermissionState.notificationsGranted && !prefs.notificationsPrompted) {
             notificationConsentStore.markNotificationsPrompted()
         }
@@ -307,17 +205,16 @@ internal fun DuckDetectorApp(
 
     Surface {
         StartupPolicyDialogHost(
-            startupPoliciesReady = startupPoliciesReady,
+            startupPoliciesReady = startup.ready,
             dialogActive = failStopDialogActive,
             dialog = failStopDialog,
         ) {
             when {
-                agreementPrefs == null || updateCheckPrefs == null ||
-                    (agreementAccepted && startupPolicyReviewPrefs == null) -> {
+                startup.isLoading || updateCheckPrefs == null -> {
                     StartupBootstrapLoadingScreen(modifier = Modifier.fillMaxSize())
                 }
 
-                !agreementAccepted -> {
+                !startup.agreementAccepted -> {
                     AgreementScreen(
                         history = scanHistory,
                         onAgree = {
@@ -334,7 +231,7 @@ internal fun DuckDetectorApp(
                     )
                 }
 
-                startupPoliciesReady -> {
+                startup.ready -> {
                     AppReadyShell(
                         history = scanHistoryJournal,
                         destination = destination,
@@ -342,7 +239,7 @@ internal fun DuckDetectorApp(
                         onUiModeChange = onUiModeChange,
                         miuixStyle = miuixStyle,
                         onMiuixStyleChange = onMiuixStyleChange,
-                        consentDecisions = requireNotNull(consentDecisions),
+                        consentDecisions = requireNotNull(startup.consentDecisions),
                         notificationPermissionState = notificationPermissionState,
                         automaticUpdateChecksEnabled = updateCheckPrefs?.enabled == true,
                         onAutomaticUpdateChecksChange = onAutomaticUpdateChecksChange,
@@ -355,14 +252,13 @@ internal fun DuckDetectorApp(
                 else -> {
                     StartupPolicyScreen(
                         history = scanHistory,
-                        gateState = gateState,
-                        notificationPrefs = notificationPrefs,
+                        gateState = startup.gateState,
+                        notificationPrefs = startup.notificationPrefs,
                         notificationPermissionState = notificationPermissionState,
                         consentCards = DetectorFeatures.consentCards,
-                        consentDecisions = consentDecisions,
-                        packageVisibilityState = packageVisibilityState,
-                        packageVisibilityReviewAcknowledged =
-                            packageVisibilityReviewPrefs?.restrictedInventoryAcknowledged == true,
+                        consentDecisions = startup.consentDecisions,
+                        packageVisibilityState = startup.packageVisibility,
+                        packageVisibilityReviewAcknowledged = startup.packageVisibilityReviewAcknowledged,
                         failStopChoice = failStopChoice,
                         onFailStopChange = onFailStopChange,
                         updateCheckChoice = updateCheckPrefs?.choice,
@@ -406,9 +302,9 @@ internal fun DuckDetectorApp(
                                 packageVisibilityReviewStore.acknowledgeRestrictedInventory()
                             }
                         },
-                        showInitialConfiguration = shouldShowInitialConfiguration(startupPolicyReviewPrefs?.completed, gateState),
+                        showInitialConfiguration = startup.showInitialConfiguration,
                         onCompleteInitialConfiguration = {
-                            if (gateState == StartupGateState.READY && !savingUpdateChoice) {
+                            if (startup.gateState == StartupGateState.READY && !savingUpdateChoice) {
                                 scope.launch {
                                     try {
                                         startupPolicyReviewStore.complete()
@@ -427,7 +323,7 @@ internal fun DuckDetectorApp(
 
             ScreenshotWatermarkOverlay(trailingCode = if (failStopChoice == false) "39C5BB" else null)
 
-            if (agreementAccepted && startupPoliciesReady) {
+            if (startup.ready) {
                 AlphaBuildBanner()
             }
 

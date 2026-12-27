@@ -20,12 +20,40 @@ package com.eltavine.duckdetector.ui.shell
 import com.eltavine.duckdetector.notifications.ScanNotificationPermissionState
 import com.eltavine.duckdetector.notifications.preferences.ScanNotificationPrefs
 import com.eltavine.duckdetector.sdk.PackageVisibility
+import com.eltavine.duckdetector.startup.legal.AgreementAcceptancePrefs
+import com.eltavine.duckdetector.ui.StartupPolicyState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppShellStateTest {
+
+    @Test
+    fun `an unreadable agreement returns to the agreement screen after loading`() {
+        assertTrue(StartupPolicyState(agreement = null).isLoading)
+
+        val failedRead = StartupPolicyState(agreement = AgreementAcceptancePrefs(accepted = null))
+        assertFalse(failedRead.isLoading)
+        assertFalse(failedRead.agreementAccepted)
+        assertFalse(failedRead.ready)
+    }
+
+    @Test
+    fun `startup waits for both the first review and the runtime gate`() {
+        val accepted = StartupPolicyState(agreement = AgreementAcceptancePrefs(accepted = true))
+        assertTrue(accepted.isLoading)
+
+        val setup = accepted.copy(reviewCompleted = false, gateState = StartupGateState.READY)
+        assertFalse(setup.isLoading)
+        assertTrue(setup.showInitialConfiguration)
+        assertFalse(setup.ready)
+
+        val completed = setup.copy(reviewCompleted = true)
+        assertTrue(completed.ready)
+        assertFalse(completed.showInitialConfiguration)
+        assertFalse(completed.copy(gateState = StartupGateState.REQUIRES_POLICY_REVIEW).ready)
+    }
 
     @Test
     fun `initial choices stay hidden while loading and after completion even during permission review`() {
