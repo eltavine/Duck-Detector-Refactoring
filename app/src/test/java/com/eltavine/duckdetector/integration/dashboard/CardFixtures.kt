@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.integration.dashboard
 
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.detector.Detector
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -73,6 +74,7 @@ internal class CardFixtures(
         type == Long::class.javaPrimitiveType || type == java.lang.Long::class.java -> next().toLong()
         type == Double::class.javaPrimitiveType || type == java.lang.Double::class.java -> next() / 4.0
         type == Float::class.javaPrimitiveType || type == java.lang.Float::class.java -> next() / 4f
+        type == UiText::class.java -> UiText.Literal(nextString())
         type == DetectorStatus::class.java -> nextStatus()
         type is ParameterizedType && (type.rawType == List::class.java || type.rawType == Collection::class.java) ->
             List(minListSize + random.nextInt(4 - minListSize.coerceAtMost(2))) { build(elementType(type)) }

@@ -124,6 +124,27 @@ an entry of the wrong kind (a message bound to `plurals`, for example) throws
 - Do not add new call sites of `localizeDetectorCopy`; it is the legacy compatibility path for
   cards that have not been migrated yet.
 
+## Migrating part of a card
+
+A card can move one region at a time without changing the cards around it. Shared UI components
+still pass their incoming text through `localizeDetectorCopy` by default, so a migrated card must
+declare that its values have already been resolved. Otherwise a translated value or a raw literal
+that happens to equal an English dictionary entry could be translated a second time.
+
+- `LocalDetectorCopyScope` defaults to `DetectorCopyScope.Legacy`; unmigrated cards and previews
+  keep their existing behavior and need no change.
+- Wrap the root of a migrated card in
+  `CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved)` and resolve
+  every value that crosses a shared component boundary through its `UiText` descriptor first.
+- Rows that still pass canonical English from a legacy field must opt back into
+  `DetectorCopyScope.Legacy` in the smallest composable that owns those rows. The Bootloader card
+  does this for its detail and impact rows while its headline, facts, summaries and section titles
+  use the typed catalog.
+
+The scope only prevents double translation. It does not translate canonical strings, modify export
+models or relax the rule against adding new legacy lookup call sites. Keep deciding what to show
+from typed state; the scope is purely a rendering boundary.
+
 ## Testing
 
 Presentation mapper tests assert descriptors and their arguments, not rendered English. Tests for

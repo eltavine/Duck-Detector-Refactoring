@@ -23,4 +23,39 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">検出方法</string>
     <string name="bootloader_section_scan_summary">スキャンの概要</string>
     <string name="bootloader_widevine_consistency_review">Widevine の整合性を確認する必要があります</string>
+    <string name="bootloader_copy_title">ブートローダー</string>
+    <string name="bootloader_copy_verdict_loading">起動状態と Verified Boot の証拠を確認しています</string>
+    <string name="bootloader_copy_summary_failed">ブートローダーの証拠を収集する前にスキャンが失敗しました。</string>
+    <string name="bootloader_copy_summary_danger">ロック解除状態、Attestation の矛盾、証明書の信頼性の破綻、Verified Boot の失敗は、デバイスの信頼性低下を示します。</string>
+    <string name="bootloader_copy_summary_warning">ブートチェーンに明確な破損は見られませんが、カスタム root、ソフトウェアのみの証拠、Widevine DRM、複数ソース間の整合性に関する兆候は引き続き確認が必要です。</string>
+    <string name="bootloader_copy_summary_properties_only">起動プロパティは保守的に見えますが、Attestation RootOfTrust を取得できなかったため、ソフトウェアから読み取れる信号にフォールバックしています。</string>
+    <string name="bootloader_copy_summary_unavailable">Attestation RootOfTrust と読み取り可能な起動プロパティのどちらからも、bootloader を確実に判定するための十分なデータは得られませんでした。</string>
+    <string name="bootloader_copy_summary_clean">利用可能な起動証拠から、ロック解除や整合性の矛盾は確認されませんでした。各チェック項目で比較範囲を確認できます。</string>
+    <string name="bootloader_copy_fact_state">状態</string>
+    <string name="bootloader_copy_fact_tier">セキュリティレベル</string>
+    <string name="bootloader_copy_fact_trust">信頼性</string>
+    <string name="bootloader_copy_value_pending">保留中</string>
+    <string name="bootloader_copy_value_error">エラー</string>
+    <string name="bootloader_copy_state_verified">検証済み</string>
+    <string name="bootloader_copy_state_failed">失敗</string>
+    <string name="bootloader_copy_state_unknown">不明</string>
+    <string name="bootloader_copy_proof_properties">プロパティ</string>
+    <string name="bootloader_copy_proof_unavailable">該当なし</string>
+    <string name="bootloader_copy_tier_software">ソフトウェア</string>
+    <string name="bootloader_copy_tier_none">なし</string>
+    <string name="bootloader_copy_tier_unknown">不明</string>
+    <string name="bootloader_copy_trust_factory">工場</string>
+    <string name="bootloader_copy_trust_unknown">不明</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="one">%1$s 件の重大なブート整合性シグナル</item>
+        <item quantity="other">%1$s 件の重大なブート整合性シグナル</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="one">%1$s 件のDRM 整合性シグナルを確認してください</item>
+        <item quantity="other">%1$s 件のDRM 整合性シグナルを確認してください</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="one">%1$s 件のブート状態シグナルを確認してください</item>
+        <item quantity="other">%1$s 件のブート状態シグナルを確認してください</item>
+    </plurals>
 </resources>

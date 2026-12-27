@@ -37,6 +37,8 @@ import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 
 class BootloaderCardModelMapper {
 
+    private val copyMapper = BootloaderCardCopyMapper()
+
     fun map(
         report: BootloaderReport,
     ): BootloaderCardModel {
@@ -47,6 +49,7 @@ class BootloaderCardModelMapper {
             assessment = report.toCardAssessment(),
             verdict = buildVerdict(report),
             summary = buildSummary(report),
+            copy = copyMapper.map(report),
             headerFacts = buildHeaderFacts(report),
             stateRows = buildRows(report.stage, report.stateRows, statePlaceholders()),
             attestationRows = buildRows(

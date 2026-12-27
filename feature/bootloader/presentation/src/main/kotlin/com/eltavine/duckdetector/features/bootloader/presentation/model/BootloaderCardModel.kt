@@ -40,6 +40,8 @@ data class BootloaderCardModel(
     val impactItems: List<BootloaderImpactItemModel>,
     val methodRows: List<BootloaderDetailRowModel>,
     val scanRows: List<BootloaderDetailRowModel>,
+    /** Localized presentation of the headline and header facts, rendered by the ui layer. */
+    val copy: BootloaderCardCopy,
 ) : DetectorHeadline {
     val showConsistencyQuestionIcon: Boolean
         get() = assessment != BootloaderCardAssessment.AUTHORITATIVE

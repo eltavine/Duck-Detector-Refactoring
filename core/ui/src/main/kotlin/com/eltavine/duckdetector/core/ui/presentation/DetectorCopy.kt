@@ -27,9 +27,17 @@ import com.eltavine.duckdetector.core.ui.R
  * Detector presentation modules intentionally remain plain Kotlin/JVM and therefore cannot read
  * Android resources. Their stable English copy is used as a lookup key here; raw evidence,
  * package names, property values, paths, and unknown diagnostic text pass through unchanged.
+ *
+ * The lookup is skipped inside [DetectorCopyScope.Resolved], where the caller has already resolved
+ * its copy through the typed catalog. Unmigrated cards keep the default [DetectorCopyScope.Legacy].
  */
 @Composable
 public fun localizeDetectorCopy(text: String): String {
+    // A card using the typed copy catalog has already rendered its values for this locale. Passing
+    // them through the legacy English-key lookup again could match a translated phrase or a raw
+    // literal by accident. Respect the card's explicit scope; unmigrated cards default to Legacy.
+    if (LocalDetectorCopyScope.current == DetectorCopyScope.Resolved) return text
+
     // Preserve machine-facing evidence and diagnostic records verbatim. These strings are often
     // compared with kernel logs, policy rules, probe output, or upstream protocol documentation.
     if (text.contains("Evidence source=") ||

@@ -23,4 +23,45 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">Методи виявлення</string>
     <string name="bootloader_section_scan_summary">Підсумок сканування</string>
     <string name="bootloader_widevine_consistency_review">Потрібно перевірити узгодженість Widevine</string>
+    <string name="bootloader_copy_title">Завантажувач</string>
+    <string name="bootloader_copy_verdict_loading">Перевіряємо стан завантаження та докази Verified Boot</string>
+    <string name="bootloader_copy_summary_failed">Сканування завантажувача завершилося помилкою до збору доказів.</string>
+    <string name="bootloader_copy_summary_danger">Розблокований стан, суперечності Attestation, порушення довіри до сертифіката або помилки Verified Boot свідчать про зниження довіри до пристрою.</string>
+    <string name="bootloader_copy_summary_warning">Ланцюг завантаження не має очевидних пошкоджень, але сигнали custom root, суто програмних доказів, Widevine DRM або узгодженості між джерелами потребують перевірки.</string>
+    <string name="bootloader_copy_summary_properties_only">Властивості завантаження виглядають консервативно, але через недоступність Attestation RootOfTrust результат спирається на сигнали, доступні для програмного читання.</string>
+    <string name="bootloader_copy_summary_unavailable">Ні Attestation RootOfTrust, ні доступні для читання властивості завантаження не надали достатньо даних для впевненого висновку про bootloader.</string>
+    <string name="bootloader_copy_summary_clean">У доступних даних завантаження не виявлено розблокування чи суперечностей цілісності. Окремі перевірки показують охоплення порівняння.</string>
+    <string name="bootloader_copy_fact_state">Стан</string>
+    <string name="bootloader_copy_fact_tier">Рівень</string>
+    <string name="bootloader_copy_fact_trust">Довіра</string>
+    <string name="bootloader_copy_value_pending">Очікується</string>
+    <string name="bootloader_copy_value_error">Помилка</string>
+    <string name="bootloader_copy_state_verified">перевірено</string>
+    <string name="bootloader_copy_state_failed">Не вдалося</string>
+    <string name="bootloader_copy_state_unknown">Невідомо</string>
+    <string name="bootloader_copy_proof_properties">Властивості</string>
+    <string name="bootloader_copy_proof_unavailable">Не застосовується</string>
+    <string name="bootloader_copy_tier_software">Програмний</string>
+    <string name="bootloader_copy_tier_none">Немає</string>
+    <string name="bootloader_copy_tier_unknown">Невідомо</string>
+    <string name="bootloader_copy_trust_factory">Заводський</string>
+    <string name="bootloader_copy_trust_unknown">Невідомо</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="one">%1$s сигнал критичної цілісності завантаження</item>
+        <item quantity="few">%1$s сигнали критичної цілісності завантаження</item>
+        <item quantity="many">%1$s сигналів критичної цілісності завантаження</item>
+        <item quantity="other">%1$s сигналу критичної цілісності завантаження</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="one">%1$s сигнал узгодженості DRM потребує перевірки</item>
+        <item quantity="few">%1$s сигнали узгодженості DRM потребують перевірки</item>
+        <item quantity="many">%1$s сигналів узгодженості DRM потребують перевірки</item>
+        <item quantity="other">%1$s сигналу узгодженості DRM потребують перевірки</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="one">%1$s сигнал стану завантаження потребує перевірки</item>
+        <item quantity="few">%1$s сигнали стану завантаження потребують перевірки</item>
+        <item quantity="many">%1$s сигналів стану завантаження потребують перевірки</item>
+        <item quantity="other">%1$s сигналу стану завантаження потребують перевірки</item>
+    </plurals>
 </resources>
