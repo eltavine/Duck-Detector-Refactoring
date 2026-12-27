@@ -6,6 +6,40 @@ The Native Root detector asks whether kernel-level root solutions (KernelSU and 
 
 ## Signals
 
+### Process credentials and visible privileged package names
+
+- Observable signal: process leader real, effective, saved and filesystem UIDs, the caller's Android UID and native thread credentials. Separately, a visible UID 0 process name may coincide with a visible system package in a priv-app directory.
+- Producing subsystem: Zygote specialization, Linux credentials, procfs and PackageManager.
+- Mechanism: compare the first three Uid values with Process.myUid and getresuid. Preserve any UID 0 or disagreement when the other source is absent. The package check uses positive-statm UID 0 samples, the package-like part of argv[0], an exact current-user package name, nonzero UID, FLAG_SYSTEM and a recognized original APK location. Query at most 24 distinct candidates in a bounded worker.
+- References: frameworks/base core/jni/com_android_internal_os_Zygote.cpp (setresuid), core/java/android/content/pm/ApplicationInfo.java and bionic libc/{include/unistd.h,SYSCALLS.TXT} on android-10.0.0_r1 and android-16.0.0_r2. See [PackagePartitions](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/java/android/content/pm/PackagePartitions.java), services/core/java/com/android/server/pm/{InitAppsHelper,ComputerEngine}.java on android15-release and android16-release, [visibility](https://developer.android.com/training/package-visibility), kernel/common fs/proc/{array,base}.c and kernel/sys.c (android14-6.1, android15-6.6 and android16-6.12).
+- Applicability: Android 10 onward. UID comparison is namespace-relative. The filesystem UID is contextual. The OEM partition is excluded because the reviewed partition table does not designate it a priv-app root.
+- Visibility limits: threads may change credentials independently. Process exit, PID reuse, name aliases, hidepid, SELinux, updated system packages, name reuse and inventory filtering can affect these observations.
+- Result states: consistent within scope, warning for an observed mismatch or overlap, support when data or controls are incomplete. No visible candidates means no package comparison.
+- Interpretation: overlap does not establish APK ownership or impersonation. Neither method independently sets a root-family flag.
+
+### Diagnostic socket creation
+
+- Observable signal: creation and close status for one NETLINK_INET_DIAG socket in a confirmed ordinary untrusted_app domain.
+- Producing subsystem: Android application SELinux policy and the kernel netlink socket class.
+- Mechanism: check creation only, close any returned descriptor immediately. No diagnostic request, connection enumeration, or traffic capture occurs.
+- References: [OsConstants](https://developer.android.com/reference/android/system/OsConstants), system/sepolicy private/app_neverallows.te and private/seapp_contexts (android-10.0.0_r1, android-13.0.0_r1 and android-16.0.0_r2). In kernel/common android11-5.4, android14-6.1, android15-6.6 and android16-6.12, security/selinux/hooks.c maps NETLINK_SOCK_DIAG to netlink_tcpdiag_socket. See also net/netlink/af_netlink.c and net/core/sock_diag.c.
+- Applicability: API 29–37, only the reviewed ordinary app domain names. SDK hosts in other domains retain a support result.
+- Visibility limits: creation denial cannot establish which security layer refused access. A successful open does not establish whether a request would return any records.
+- Result states: denial, allowed, allowed with close failure, unsupported, restricted or unavailable.
+- Interpretation: permission to create the socket warrants review against the AOSP baseline. No claim of leaked connection data is made.
+
+### Isolated page residency comparison
+
+- Observable signal: agreement or divergence in the existing KernelPatch page observation under the host and a separate isolated service.
+- Producing subsystem: Android service isolation, Binder sender identity, process security policy and anonymous memory residency.
+- Mechanism: reuse the host snapshot and run only the same bounded set of page trials in the service. A new reply endpoint checks the sender UID and result shape. Each side requires four complete trials, valid controls and the existing kernel scope. Compare presence of a hit, preserving both counts.
+- References: see KernelPatch supercall probes below. Also [service isolation](https://developer.android.com/guide/topics/manifest/service-element), frameworks/base services/core/java/com/android/server/am/ActiveServices.java, core/java/android/os/{Handler,Process}.java, core/java/android/app/ContextImpl.java, frameworks/native libs/binder/IPCThreadState.cpp and system/sepolicy private/isolated_app.te on android-10.0.0_r1 and android-16.0.0_r2. See kernel/common android11-5.4, android15-6.6 and android16-6.12 drivers/android/binder.c, fs/open.c and mm/mincore.c.
+- Applicability: ordinary ARM64 app, supported host sample through kernel 6.6, non-exported isolated service without app zygote. API 35+ uses Process.isIsolatedUid. Earlier releases require the normal isolated app-ID range.
+- Visibility limits: sequential samples can differ for legitimate policy reasons. A 3.5-second reply deadline bounds the wait, not a synchronous platform call. Unbinding cancels the request lifecycle but cannot interrupt native work already in progress.
+- Result states: agreement, warning on divergence, unavailable for missing controls, unsupported ABI or kernel, invalid reply, service death, binding failure, timeout or seccomp denial.
+- Interpretation: this experimental comparison reuses the host sample and adds no independent attribution to APKey_Hide or another provider. Agreement does not override a standalone positive.
+- Validation: on an ARM64 API 36 emulator with Android 15 kernel 6.6.66 both scans observed ordinary and isolated counts of 0/4. The diagnostic socket returned EACCES and the UID sources agreed. Modified-device positive controls remain unverified.
+
 ### KernelPatch supercall probes
 
 - Observable signal: whether syscall 45 reads its first argument before the truncate body rejects a negative length (superkey residency), and the full/empty latency ratio for a long and an empty key (experimental timing evidence).

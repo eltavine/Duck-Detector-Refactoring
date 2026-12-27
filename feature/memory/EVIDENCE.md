@@ -6,6 +6,18 @@ The Memory detector asks whether this process's own code and mappings show signs
 
 ## Signals
 
+### JNI invocation and native interface tables
+
+- Observable signal: the current JavaVM and thread-local JNIEnv table mappings, their write permissions, function target categories, resolved counts and up to six atypical indices per table.
+- Producing subsystem: ART, the JNI ABI and process VMAs.
+- Mechanism: read both tables twice through the existing pipe reader and re-read their owning pointers. Use the NDK offsets from DestroyJavaVM through AttachCurrentThreadAsDaemon (5) and GetVersion through GetObjectRefType (229). Skip reserved entries. Compare AArch64 data addresses with maps after removing the allocation tag for lookup only.
+- References: [JNI design](https://docs.oracle.com/en/java/javase/21/docs/specs/jni/design.html), [functions](https://docs.oracle.com/en/java/javase/21/docs/specs/jni/functions.html), [invocation](https://docs.oracle.com/en/java/javase/21/docs/specs/jni/invocation.html), [CheckJNI](https://developer.android.com/ndk/guides/jni-tips), art/runtime/jni/{jni_internal,java_vm_ext,jni_env_ext,check_jni}.cc and art/openjdkjvmti/ti_jni.cc (android-10.0.0_r1, android-14.0.0_r1, android-16.0.0_r2). Bionic libc/bionic/malloc_tagged_pointers.h and kernel/common android15-6.6 arch/arm64/include/asm/memory.h, fs/pipe.c and fs/proc/task_mmu.c.
+- Applicability: JNI 1.6 prefix on the four supported Android ABIs. Only the calling thread's environment is sampled.
+- Visibility limits: procfs and table reads are not atomic. Split mappings, unreadable pointers, movement, missing targets or short reads limit coverage. A path is a mapping label, not an authenticated owner.
+- Result states: observed, partial, unavailable or review. A stable app-path, anonymous or non-executable dispatch target merits review. The observation is independent of loader visibility.
+- Interpretation: CheckJNI and JVMTI can legitimately replace dispatch tables. Writable pages, a vendor mapping or an unfamiliar table alone do not identify a hook. A matching path cannot exclude modified code.
+- Validation: run `python3 feature/memory/data/src/test/python/test_jni_table_host_native.py` for origin, boundary, null and split-table fixtures with UBSan. On the API 36 ARM64 emulator the JNI scan resolved 5/5 and 229/229 twice. No modified-runtime device baseline was measured.
+
 ### Procfs zero-length read timing
 
 - Observable signal: the median per-call difference between paired batches of

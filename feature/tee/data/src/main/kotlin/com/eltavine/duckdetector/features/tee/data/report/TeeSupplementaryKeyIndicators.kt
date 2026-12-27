@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PurposeObservation
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PurposeReadback
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
@@ -60,6 +62,12 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
                 TeeSignalLevel.WARN,
             )
         )
+    }
+    if (artifacts.purposeObservation == PurposeObservation.ACCEPTED) {
+        add(purposeFact(PurposeObservation.ACCEPTED))
+    }
+    if (artifacts.keyMetadataShape.purposeReadback == PurposeReadback.MIXED) {
+        add(purposeReadbackFact(PurposeReadback.MIXED))
     }
     val keyMintCryptoFailures = keyMintCryptoFailures(artifacts)
     if (keyMintCryptoFailures.isNotEmpty()) {
@@ -198,5 +206,25 @@ internal fun strongBoxAvailabilityIndicator(artifacts: TeeScanArtifacts): TeeEvi
         strongBoxFact(artifacts)
     } else {
         null
+    }
+}
+
+internal fun purposeFact(observation: PurposeObservation) = fact(
+    "AndroidKeyStore purpose exclusivity",
+    observation.description,
+    when (observation) {
+        PurposeObservation.ACCEPTED -> TeeSignalLevel.WARN
+        PurposeObservation.REJECTED -> TeeSignalLevel.PASS
+        else -> TeeSignalLevel.INFO
+    },
+)
+
+internal fun purposeReadbackFact(state: PurposeReadback): TeeEvidenceItem {
+    val label = "Keystore2 signing key purposes"
+    return when (state) {
+        PurposeReadback.MIXED -> fact(label,
+            "Signing key metadata also reports ATTEST_KEY. Backend attribution is unknown.", TeeSignalLevel.WARN)
+        PurposeReadback.CONSISTENT -> fact(label, "Signing key metadata reports no attestation purpose.", TeeSignalLevel.PASS)
+        PurposeReadback.UNAVAILABLE -> fact(label, "No complete signing key authorization sample.", TeeSignalLevel.INFO)
     }
 }

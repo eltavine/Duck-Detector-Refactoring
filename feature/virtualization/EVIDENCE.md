@@ -6,6 +6,18 @@ The Virtualization detector asks whether this app runs inside an emulator, a tra
 
 ## Signals
 
+### PID and same-UID mount namespace comparison
+
+- Observable signal: the app leader's NStgid and NSpid vectors plus PID and mount namespace links from the app and regular helper.
+- Producing subsystem: Zygote, procfs and namespace filesystems.
+- Mechanism: require matching host UID, declared app UID, helper UID and package, a regular profile, valid namespace labels and nonzero unsigned inode numbers. Check the leader vectors separately. Mount links also require both native snapshots.
+- References: frameworks/base core/jni/com_android_internal_os_Zygote.cpp (android-10.0.0_r1, android-13.0.0_r1 and android-16.0.0_r2) uses unshare(CLONE_NEWNS). See kernel/common fs/proc/{array,namespaces}.c, kernel/{nsproxy,pid_namespace}.c and fs/namespace.c on android11-5.4, android14-6.1, android15-6.6 and android16-6.12.
+- Applicability: the app's own procfs view. CONFIG_PID_NS controls both the link and the visible vectors on the reviewed kernels.
+- Visibility limits: the procfs mount determines the visible levels. A single observed level cannot rule out nesting outside that view. Missing links do not imply equality.
+- Result states: equivalent or different namespace identities, visible nesting, incomplete vectors or unavailable comparisons.
+- Interpretation: a PID namespace difference between verified app peers merits review. Additional visible levels are informational. For confirmed same-UID peers a mount namespace difference alone stays informational even without comparable anchors. Existing mount-content mismatch signals remain separate.
+- Validation: the API 36 ARM64 emulator exposed different mount namespace IDs and neither PID namespace link nor PID vectors. The latter remained unevaluated. NamespaceComparisonTest covers synthetic nested, mismatched, denied and malformed samples.
+
 ### Properties, build fields and guest services
 
 - Observable signal: ro.kernel.qemu and QEMU guest properties, emulator hardware properties, generic build tokens, and qemud or VirtualizationService in ServiceManager.

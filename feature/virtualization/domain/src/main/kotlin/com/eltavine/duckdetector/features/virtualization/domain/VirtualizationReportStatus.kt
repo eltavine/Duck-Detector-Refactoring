@@ -36,7 +36,7 @@ fun VirtualizationReport.toPackedDomainVerdict(): Int = when (stage) {
 fun VirtualizationReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus(toPackedDomainVerdict())
 
 fun VirtualizationReport.hasReducedCoverage(): Boolean {
-    return !nativeAvailable ||
+    return namespaceCoverageLimited || !nativeAvailable ||
             !startupPreloadAvailable ||
             !startupPreloadContextValid ||
             !crossProcessAvailable ||

@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.tee.data.verification.keystore
 
 import android.os.Build
 import com.eltavine.duckdetector.capability.attestation.data.AndroidKeyStoreTools
+import kotlin.coroutines.cancellation.CancellationException
 
 class KeyMetadataShapeProbe(
     private val binderClient: Keystore2PrivateBinderClient = Keystore2PrivateBinderClient(),
@@ -33,7 +34,7 @@ class KeyMetadataShapeProbe(
         }
         val keyStore = AndroidKeyStoreTools.loadKeyStore()
         val alias = "duck_metadata_shape_${System.nanoTime()}"
-        return runCatching {
+        return try {
             AndroidKeyStoreTools.generateSigningEcKey(
                 keyStore = keyStore,
                 alias = alias,
@@ -56,8 +57,12 @@ class KeyMetadataShapeProbe(
                     detail = "Keystore2 response did not contain metadata.",
                 )
             val originTag = binderClient.getTagValue("ORIGIN")
-            val tags = binderClient.getMetadataAuthorizations(metadata).mapNotNull { authorization ->
-                authorization?.let(binderClient::getAuthorizationTag)
+            val authorizations = binderClient.getMetadataAuthorizations(metadata)
+            val tags = authorizations.mapNotNull { it?.let(binderClient::getAuthorizationTag) }
+            val purposeTag = binderClient.getTagValue("PURPOSE")
+            val purposes = if (purposeTag == null || tags.size != authorizations.size) null else {
+                authorizations.filterIndexed { index, _ -> tags[index] == purposeTag }
+                    .map { it?.let(binderClient::readPurpose) }
             }
             val hasOrigin = originTag != null && tags.contains(originTag)
             val modificationTimeMs = binderClient.getMetadataModificationTimeMs(metadata)
@@ -66,14 +71,17 @@ class KeyMetadataShapeProbe(
                 modificationTimeValid = modificationTimeMs?.let { it > 0L } == true,
                 hasOriginTag = hasOrigin,
                 authorizationCount = tags.size,
+                purposeReadback = signingKeyPurposeReadback(purposes),
                 detail = "modificationTimeMs=${modificationTimeMs ?: "unknown"}, authCount=${tags.size}, hasOrigin=$hasOrigin",
             )
-        }.getOrElse { throwable ->
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (throwable: Exception) {
             KeyMetadataShapeResult(
                 executed = false,
                 detail = throwable.message ?: "KeyMetadata shape probe could not complete.",
             )
-        }.also {
+        } finally {
             AndroidKeyStoreTools.safeDelete(keyStore, alias)
         }
     }
@@ -85,4 +93,16 @@ data class KeyMetadataShapeResult(
     val hasOriginTag: Boolean = false,
     val authorizationCount: Int = 0,
     val detail: String,
+    val purposeReadback: PurposeReadback = PurposeReadback.UNAVAILABLE,
 )
+
+enum class PurposeReadback { UNAVAILABLE, CONSISTENT, MIXED }
+
+// KeyPurpose.aidl values, not the public KeyProperties bit mask. The existing
+// metadata probe requests SIGN and VERIFY, never ATTEST_KEY.
+internal fun signingKeyPurposeReadback(values: List<Int?>?): PurposeReadback = when {
+    values.isNullOrEmpty() || null in values -> PurposeReadback.UNAVAILABLE
+    7 in values && (2 in values || 3 in values) -> PurposeReadback.MIXED
+    2 in values && values.all { it == 2 || it == 3 } -> PurposeReadback.CONSISTENT
+    else -> PurposeReadback.UNAVAILABLE
+}

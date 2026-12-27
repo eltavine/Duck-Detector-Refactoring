@@ -3,6 +3,8 @@
 The SDK is Duck Detector without its UI: every detector, the native libraries and the helper services, in one AAR. The app is built from the same modules, so both run the same probes and produce the same reports.
 
 Zygisk's [system ptrace I/O probe](../../feature/zygisk/SYSTEM_PTRACE_IO.md) merges its own non-exported SystemPtraceService into the host manifest. Preserve its isolated process and disabled app-zygote setting. It checks init and the host's parent zygote without reading logcat; unavailable coverage stays informational. No additional host permission or card registration is required.
+Native Root adds a non-exported isolated `PageResidencyService` for an experimental cross-process comparison. Preserve the merged `:duck_page_residency` service with app zygote disabled. The check requires no new permission, skips unsupported host observations and treats bind or reply failures as incomplete coverage.
+
 LSPosed's existing Zygote permissions method checks readproc in the shared IsolatedHelperProbeService. Keep that helper isolated with app zygote disabled as declared in its merged manifest. This adds no host permission or service registration; confirmed missing readproc is a warning, while unavailable group data reduces coverage.
 
 The [LSPosed comparison](../../feature/lsposed/EVIDENCE.md#cold-start-io-comparison) and

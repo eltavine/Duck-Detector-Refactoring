@@ -28,6 +28,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HmaBehaviorPresentationTest {
+    @Test fun controlsExportSeparatelyWithoutAnHmaClaim() {
+        for (kind in listOf(HmaCheckKind.SERVICE_STACK, HmaCheckKind.ABSENT_PACKAGE_CONTROL)) {
+            val model = DangerousAppsCardModelMapper().map(report(
+                HmaBehaviorCheck(kind, HmaCheckState.INCONSISTENT, "repeated observation")))
+            assertEquals(null, model.hmaAlert)
+            assertEquals(DetectionSeverity.WARNING, model.status.severity)
+            val row = model.toDetectorReport().blocks.filterIsInstance<ReportBlock.Rows>()
+                .flatMap { it.rows }.single { it.label == kind.label }
+            assertEquals("repeated observation", row.detail)
+        }
+    }
+
     private fun report(check: HmaBehaviorCheck) = DangerousAppsReport(
         DangerousAppsStage.READY, DangerousPackageVisibility.FULL, 200, false, false,
         emptyList(), emptyList(), emptyList(), emptyList(), behaviorChecks = listOf(check))

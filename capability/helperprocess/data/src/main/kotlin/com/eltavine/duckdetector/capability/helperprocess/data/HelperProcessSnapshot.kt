@@ -69,11 +69,15 @@ public data class HelperProcessSnapshot(
     val errorDetail: String = "",
     val parentPid: Int = -1,
     val supplementaryGids: Set<Int>? = null,
+    val pidNamespace: String = "",
+    val namespaceSourceValid: Boolean = true,
 ) {
     val artifactKeys: Set<String>
         get() = findings.mapTo(linkedSetOf()) { "${it.group}:${it.label}:${it.value}" }
 
     public companion object {
+        private val NAMESPACE_FIELDS = setOf("PROFILE", "UID", "PACKAGE_NAME", "PID_NAMESPACE", "MOUNT_NAMESPACE_INODE")
+
         public fun parse(raw: String): HelperProcessSnapshot {
             if (raw.isBlank()) {
                 return HelperProcessSnapshot()
@@ -90,6 +94,9 @@ public data class HelperProcessSnapshot(
             var classPathEntries = emptyList<String>()
             var sourceDir = ""
             var splitSourceDirs = emptyList<String>()
+            var pidNamespace = ""
+            val namespaceFields = mutableSetOf<String>()
+            var invalidNamespaceSource = false
             var mountNamespaceInode = ""
             var apexMountKey = ""
             var systemMountKey = ""
@@ -135,6 +142,8 @@ public data class HelperProcessSnapshot(
                         line.contains('=') -> {
                             val key = line.substringBefore('=')
                             val value = line.substringAfter('=').decodeValue()
+                            if (key in NAMESPACE_FIELDS && !namespaceFields.add(key)) invalidNamespaceSource = true
+                            if (key == "PROFILE" && value != HelperProcessProfile.REGULAR.name) invalidNamespaceSource = true
                             when (key) {
                                 "AVAILABLE" -> available = value.asBool()
                                 "PROFILE" -> {
@@ -155,6 +164,7 @@ public data class HelperProcessSnapshot(
                                 "CLASS_PATH_ENTRIES" -> classPathEntries = value.decodeList()
                                 "SOURCE_DIR" -> sourceDir = value
                                 "SPLIT_SOURCE_DIRS" -> splitSourceDirs = value.decodeList()
+                                "PID_NAMESPACE" -> pidNamespace = value
                                 "MOUNT_NAMESPACE_INODE" -> mountNamespaceInode = value
                                 "APEX_MOUNT_KEY" -> apexMountKey = value
                                 "SYSTEM_MOUNT_KEY" -> systemMountKey = value
@@ -191,6 +201,8 @@ public data class HelperProcessSnapshot(
                 classPathEntries = classPathEntries,
                 sourceDir = sourceDir,
                 splitSourceDirs = splitSourceDirs,
+                pidNamespace = pidNamespace,
+                namespaceSourceValid = "PROFILE" in namespaceFields && !invalidNamespaceSource,
                 mountNamespaceInode = mountNamespaceInode,
                 apexMountKey = apexMountKey,
                 systemMountKey = systemMountKey,

@@ -148,6 +148,10 @@ internal fun buildConsistencySignals(
     if (remoteSnapshot.available) {
         val regularAnchorResult = compareMountAnchors(
             prefix = "Cross-process",
+            // A separately specialized process can legitimately unshare its mounts. With a
+            // verified same-UID peer the namespace row handles this as context, even when
+            // comparable mount contents are missing. Keep the legacy fallback for other pairs.
+            warnOnNamespaceOnly = !remoteSnapshot.matchesApp(uidIdentityResult),
             mainNamespace = nativeSnapshot.mountNamespaceInode,
             mainApex = nativeSnapshot.apexMountKey,
             mainSystem = nativeSnapshot.systemMountKey,
@@ -214,6 +218,7 @@ private fun compareMountAnchors(
     otherSystem: String,
     otherVendor: String,
     severity: VirtualizationSignalSeverity,
+    warnOnNamespaceOnly: Boolean = true,
 ): ConsistencyComputation {
     if (
         mainNamespace.isBlank() &&
@@ -249,7 +254,7 @@ private fun compareMountAnchors(
             detail = driftLines.joinToString(separator = "\n"),
             detailMonospace = true,
         )
-    } else if (namespaceDrift && comparableAnchorCount == 0) {
+    } else if (warnOnNamespaceOnly && namespaceDrift && comparableAnchorCount == 0) {
         signals += VirtualizationSignal(
             id = "virt_namespace_drift_${prefix.lowercase().replace(" ", "_")}",
             label = "$prefix namespace drift",

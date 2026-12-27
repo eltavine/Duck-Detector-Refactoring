@@ -202,6 +202,20 @@ class NativeRootNativeBridge(
 
     private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)
 
+    internal fun threadUids(): LongArray? = collector.collect(
+        readPayload = ::nativeThreadUids,
+        parse = { it },
+        unavailable = { null },
+    )
+
+    internal fun pageResidency(): IntArray? = collector.collect(
+        readPayload = ::nativePageResidency,
+        parse = { it },
+        unavailable = { null },
+    )
+
+    private external fun nativeThreadUids(): LongArray
+    private external fun nativePageResidency(): IntArray
     private external fun nativeCollectSnapshot(): String
     private external fun nativeCollectSulist(): String
 

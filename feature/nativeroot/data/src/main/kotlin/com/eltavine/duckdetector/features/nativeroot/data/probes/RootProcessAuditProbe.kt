@@ -17,9 +17,13 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
 import java.io.File
 import java.io.IOException
 
@@ -29,6 +33,7 @@ data class RootProcessAuditProbeResult(
     val deniedCount: Int,
     val findings: List<NativeRootFinding>,
     val detail: String,
+    val identity: NativeRootMethodResult? = null,
 ) {
     val hitCount: Int
         get() = findings.size
@@ -44,8 +49,14 @@ internal data class RootProcessSample(
 )
 
 class RootProcessAuditProbe {
+    private val packageAudit = BoundedBinderCall<NativeRootMethodResult>({ reason ->
+        NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY, "Unavailable",
+            NativeRootMethodOutcome.SUPPORT, reason)
+    })
 
-    fun run(): RootProcessAuditProbeResult {
+    fun run(): RootProcessAuditProbeResult = collect(null)
+
+    internal fun collect(lookup: ((String) -> PrivilegedPackage?)?): RootProcessAuditProbeResult {
         val procDir = File(PROC_ROOT)
         val pidDirs =
             procDir.listFiles()?.filter { file -> file.isDirectory && file.name.all(Char::isDigit) }
@@ -85,7 +96,11 @@ class RootProcessAuditProbe {
         return evaluate(
             samples = samples,
             deniedCount = deniedCount,
-        )
+        ).copy(identity = lookup?.let { query ->
+            packageAudit.run { expired ->
+                auditPrivilegedNames(samples, deniedCount) { name -> if (expired()) null else query(name) }
+            }
+        })
     }
 
     internal fun evaluate(

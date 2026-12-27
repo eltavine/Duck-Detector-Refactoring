@@ -8,6 +8,18 @@ The Dangerous Apps detector asks whether root managers, hooking frameworks and s
 
 ## Signals
 
+### Random package controls and optional StrictMode stack evidence
+
+- Observable signal: getPackageInfo replies for the caller before and after two independently generated package names. A separate experimental row counts service-like StrictMode stacks that contain a bridge marker in the same violation.
+- Producing subsystem: PackageManager, application package visibility, Binder reply processing and thread-local StrictMode policy.
+- Mechanism: run ordinary queries on a dedicated bounded worker. Keep no generated names or raw stacks. Apply a direct listener for the duration of those calls and restore the previous policy in finally. Count matching calls separately, so duplicate callbacks in one query do not multiply evidence.
+- References: [package visibility](https://developer.android.com/training/package-visibility), [ThreadPolicy.Builder](https://developer.android.com/reference/android/os/StrictMode.ThreadPolicy.Builder), frameworks/base core/java/android/app/ApplicationPackageManager.java, core/java/android/os/{Parcel,StrictMode}.java and services/core/java/com/android/server/pm/ComputerEngine.java on android-13.0.0_r1 and android-16.0.0_r2. Android 10 uses PackageManagerService.java. API 37 SDK sources confirm the Binder violation and listener paths.
+- Applicability: package controls on API 29–37. Stack observation on API 33–37. No Activity is launched and the application thread policy is unchanged.
+- Visibility limits: NameNotFoundException may reflect filtering. A service may supply no qualifying violation. The listener receives a Violation, not authenticated provenance or every Binder frame. OEM and instrumented builds may add frames.
+- Result states: two matching unexpected return patterns bracketed by valid caller replies warrant review. Denial, failed controls, timeout and a single unexpected reply remain distinct. Stack evidence requires co-occurrence in at least two queries for a warning. Missing stacks stay inconclusive.
+- Interpretation: the bridge names from the comparison catalog are discovery-only heuristics. Neither row establishes installation, proves HMA, or adds a hidden-package result. They share their queries.
+- Validation: two API 36 emulator scans returned the expected package controls with no eligible remote stack. HmaPackageControlTest covers mixed replies, denied and absent controls, unrelated stacks and repeated callbacks.
+
 ### PackageManager inventory
 
 - Observable signal: installed packages from PackageManager, and targets PackageManager omits although other methods find them.

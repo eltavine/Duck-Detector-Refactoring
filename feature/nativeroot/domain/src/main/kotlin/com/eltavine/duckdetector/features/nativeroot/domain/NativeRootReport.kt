@@ -81,6 +81,10 @@ enum class NativeRootMethod(val label: String) {
     NATIVE_LIBRARY("nativeLibrary"),
     SIGNAL_SUMMARY("signalSummary"),
     KSU_WRAPPER_REFERENCE_LEAK("ksuWrapperReferenceLeak"),
+    SELF_UIDS("Process credentials"),
+    PRIVILEGED_IDENTITY("Privileged package identity"),
+    SOCK_DIAG("Netlink diagnostic socket"),
+    PAGE_PAIR("Isolated page residency (experimental)"),
 }
 
 data class NativeRootMethodResult(

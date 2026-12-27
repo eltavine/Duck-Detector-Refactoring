@@ -58,6 +58,8 @@ internal fun checkItems(
         )
     )
     add(fact("Lifecycle", lifecycleValue(artifacts), lifecycleLevel(artifacts)))
+    artifacts.purposeObservation?.let { add(purposeFact(it)) }
+    add(purposeReadbackFact(artifacts.keyMetadataShape.purposeReadback))
     add(
         fact(
             "KeyMint crypto",

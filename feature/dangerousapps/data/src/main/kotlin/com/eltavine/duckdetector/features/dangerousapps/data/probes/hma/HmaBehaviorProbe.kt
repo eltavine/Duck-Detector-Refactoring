@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidEvidenceCor
 
 class HmaBehaviorProbe(context: Context) {
     private val context = context.applicationContext
+    private val control = PackageControl(this.context)
 
     suspend fun run(
         packages: List<String>,
@@ -51,7 +52,8 @@ class HmaBehaviorProbe(context: Context) {
         val callbackTargets = HmaBehaviorPolicy.targetOrder(ordered,
             corroboratedPackages + exceptionResults.flatMap { it.packages }).take(MAX_CALLBACK_TARGETS)
         val uidCalls = HmaPackageManagerBinder()
-        val results = exceptionResults + HmaBroadcastResultProbe(context, platform).run(callbackTargets) +
+        val results = control.run() + exceptionResults +
+            HmaBroadcastResultProbe(context, platform).run(callbackTargets) +
             HmaInputMethodVisibilityProbe(context).run(visibility) +
             HmaUidVisibilityProbe(context, calls = uidCalls).run(visibility) +
             HmaUidPermissionProbe(context, uidCalls).run(visibility) + HmaSeccompUidProbe().run()
@@ -60,7 +62,9 @@ class HmaBehaviorProbe(context: Context) {
                 HmaCheckKind.BROADCAST_RESULT_TO, HmaCheckKind.BROADCAST_RESULT_COMPLETION -> callbackTargets.size
                 else -> selected.size
             }
-            if (result.kind == HmaCheckKind.UID_TASK_VISIBILITY ||
+            if (result.kind == HmaCheckKind.SERVICE_STACK ||
+                result.kind == HmaCheckKind.ABSENT_PACKAGE_CONTROL ||
+                result.kind == HmaCheckKind.UID_TASK_VISIBILITY ||
                 result.kind == HmaCheckKind.SECCOMP_UID_FILTER ||
                 result.kind == HmaCheckKind.INPUT_METHOD_PACKAGE_VISIBILITY ||
                 result.kind == HmaCheckKind.UID_PERMISSION_VISIBILITY) result else result.copy(

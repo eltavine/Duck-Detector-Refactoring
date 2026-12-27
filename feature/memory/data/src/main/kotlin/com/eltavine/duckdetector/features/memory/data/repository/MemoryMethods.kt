@@ -77,7 +77,7 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
     val legacyRuntimeSupport = snapshot.findings.any {
         if (it.coverage != MemoryFindingCoverage.UNSPECIFIED) {
             return@any it.coverage == MemoryFindingCoverage.INCOMPLETE &&
-                it.section in setOf("LINKER", "RUNTIME")
+                it.section in setOf("LINKER", "RUNTIME") && it.category != "JNI_TABLES"
         }
         it.label == "NativeBridge state unavailable" ||
             it.label == "Debugger link map unavailable" ||
@@ -101,6 +101,7 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
             it.label == "Soinfo allocator order gaps"
     }
 
+    val jni = snapshot.findings.singleOrNull { it.section == "LINKER" && it.category == "JNI_TABLES" }
     return listOf(
         MemoryMethodResult(
             method = MemoryMethod.GOT_PLT_RESOLUTION,
@@ -233,6 +234,22 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
             } else {
                 "Compares /proc/self/maps against dl_iterate_phdr. The kernel mapped no vDSO into this process, which is normal for 32-bit processes on kernels built without a compat vDSO, so there was no [vdso] view to check."
             },
+        ),
+        MemoryMethodResult(
+            method = MemoryMethod.JNI_TABLES,
+            summary = when {
+                jni == null -> "Unavailable"
+                jni.severity == "MEDIUM" -> "Review dispatch targets"
+                jni.coverage != MemoryFindingCoverage.UNSPECIFIED || jni.severity != "LOW" -> "Partial observation"
+                else -> "Observed"
+            },
+            outcome = when {
+                jni == null -> MemoryMethodOutcome.SUPPORT
+                jni.severity == "MEDIUM" -> MemoryMethodOutcome.REVIEW
+                jni.coverage != MemoryFindingCoverage.UNSPECIFIED || jni.severity != "LOW" -> MemoryMethodOutcome.SUPPORT
+                else -> MemoryMethodOutcome.CLEAN
+            },
+            detail = jni?.detail ?: "JNI function tables were not sampled.",
         ),
     )
 }

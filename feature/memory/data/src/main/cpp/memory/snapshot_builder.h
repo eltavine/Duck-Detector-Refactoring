@@ -18,11 +18,12 @@
 #ifndef DUCKDETECTOR_MEMORY_SNAPSHOT_BUILDER_H
 #define DUCKDETECTOR_MEMORY_SNAPSHOT_BUILDER_H
 
+#include <jni.h>
 #include "memory/common/types.h"
 
 namespace duckdetector::memory {
 
-Snapshot collect_snapshot(const std::string &install_dir, int sdk);
+Snapshot collect_snapshot(const std::string &install_dir, int sdk, JNIEnv *env, JavaVM *vm);
 
 }  // namespace duckdetector::memory
 

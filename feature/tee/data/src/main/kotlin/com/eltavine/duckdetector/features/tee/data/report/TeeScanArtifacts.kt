@@ -53,6 +53,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.Operati
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OversizedChallengeResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.PureCertificateSecurityLevelResult
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.PurposeObservation
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.TimingAnomalyResult
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.TimingSideChannelResult
@@ -113,4 +114,5 @@ data class TeeScanArtifacts(
     val isolatedVbmeta: IsolatedVbmetaObservation = IsolatedVbmetaObservation(),
     val chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(),
     val mainCrl: CrlStatusResult = crl,
+    val purposeObservation: PurposeObservation? = null,
 )

@@ -70,6 +70,9 @@ internal object HelperProbePayloadBuilder {
                 appendLine("PROFILE=${profile.name}")
                 appendLine("NATIVE_AVAILABLE=${if (snapshot.available) 1 else 0}")
                 appendLine("UID=${uidIdentity.uid}")
+                if (profile == HelperProcessProfile.REGULAR) {
+                    appendLine("PID_NAMESPACE=${environment.pidNamespace.encodeValue()}")
+                }
                 appendLine("PACKAGE_NAME=${environment.packageName.encodeValue()}")
                 appendLine("PROCESS_NAME=${uidIdentity.processName.encodeValue()}")
                 appendLine("UID_NAME=${uidIdentity.uidName.encodeValue()}")
@@ -151,6 +154,7 @@ internal object HelperProbePayloadBuilder {
         val filesDir: String
         val cacheDir: String
         val codePath: String
+        val pidNamespace: String get() = ""
     }
 
     private class AndroidSnapshotEnvironment(
@@ -167,6 +171,7 @@ internal object HelperProbePayloadBuilder {
         override fun observeUidIdentity(): UidIdentityObservation =
             UidIdentityCollector(appContext).collect() ?: UidIdentityObservation()
 
+        override val pidNamespace: String get() = readPidNamespace()
         override val packageName: String get() = appContext.packageName
         override val filesDir: String get() = appContext.filesDir.absolutePath
         override val cacheDir: String get() = appContext.cacheDir.absolutePath

@@ -80,6 +80,7 @@ class MemoryCardRowIconTest {
                     null,
                     MemoryRowIcon.SIGNAL_HANDLER,
                     null,
+                    null,
                 ),
                 model.methodRows.map { it.icon },
             )

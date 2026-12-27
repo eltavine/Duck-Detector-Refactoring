@@ -41,8 +41,14 @@ fun NativeRootReport.hasCoreReducedCoverage(): Boolean =
         findings.any { it.label == "RTM_GETLINK send coverage limited" } ||
         hasRuntimeReducedCoverage()
 
+private val identityAndPolicyChecks = setOf(
+    NativeRootMethod.SELF_UIDS, NativeRootMethod.SOCK_DIAG,
+    NativeRootMethod.PRIVILEGED_IDENTITY, NativeRootMethod.PAGE_PAIR,
+)
+
 fun NativeRootReport.hasReducedCoverage(): Boolean {
     return hasCoreReducedCoverage() ||
+        methods.any { it.outcome == NativeRootMethodOutcome.SUPPORT && it.method in identityAndPolicyChecks } ||
         wrapperLeak.reducesCoverage() || srcuTiming.reducesCoverage() ||
         kernelSuTiming.verdict == KernelSuTimingVerdict.INCONCLUSIVE ||
         kernelSuSyscallTiming.state ==

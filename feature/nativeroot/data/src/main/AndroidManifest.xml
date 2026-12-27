@@ -23,6 +23,12 @@ limitations under the License.
 
     <application>
         <service
+            android:name="com.eltavine.duckdetector.features.nativeroot.data.service.PageResidencyService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:useAppZygote="false"
+            android:process=":duck_page_residency" />
+        <service
             android:name="com.eltavine.duckdetector.features.nativeroot.data.service.KernelSuTimingCarrierService"
             android:exported="false"
             android:process=":ksu_timing" />

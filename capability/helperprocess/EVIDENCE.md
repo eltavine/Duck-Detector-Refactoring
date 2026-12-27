@@ -6,6 +6,17 @@ The helper process capability runs probes in a separate helper process and in an
 
 ## Signals
 
+### Regular helper namespace provenance
+
+- Observable signal: the regular helper's PID namespace link alongside its existing mount link, UID, package name and profile.
+- Producing subsystem: Android process specialization and Linux procfs namespace links.
+- Mechanism: the helper reads its own namespace. A payload with a missing or non-regular profile or duplicated identity or namespace fields is ineligible for pairing. Keep existing isolated payloads independent.
+- References: frameworks/base core/jni/com_android_internal_os_Zygote.cpp (android-10.0.0_r1 through android-16.0.0_r2), kernel/common fs/proc/namespaces.c and fs/nsfs.c (android11-5.4, android15-6.6 and android16-6.12).
+- Applicability: regular helper only, with PID namespace support dependent on kernel configuration.
+- Visibility limits: absence, permission errors and malformed data cannot establish a shared namespace.
+- Result states: observed link, errno, denial or missing input.
+- Interpretation: the capability transports observations. The Virtualization feature owns comparison and grading.
+
 ### Paired startup counters
 
 - Observable signal: three pairs of ordinary and isolated process readings, each with syscr, syscw, optional rchar and wchar, and the byte length of the actual UTF-8 process name.

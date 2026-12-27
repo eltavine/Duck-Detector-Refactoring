@@ -24,6 +24,7 @@
 #include "memory/detectors/fd_detector.h"
 #include "memory/detectors/function_hook_detector.h"
 #include "memory/detectors/inline_jump_detector.h"
+#include "memory/detectors/jni_table_observation.h"
 #include "memory/detectors/relro_stash_detector.h"
 #include "memory/detectors/linker_detector.h"
 #include "memory/detectors/legacy_runtime_detector.h"
@@ -43,7 +44,7 @@
 
 namespace duckdetector::memory {
 
-    Snapshot collect_snapshot(const std::string &install_dir, int sdk) {
+    Snapshot collect_snapshot(const std::string &install_dir, int sdk, JNIEnv *env, JavaVM *vm) {
         Snapshot snapshot;
         const auto maps = read_self_maps();
         if (maps.empty()) {
@@ -82,6 +83,7 @@ namespace duckdetector::memory {
         snapshot.signal = detect_signal_anomalies(maps);
         snapshot.vdso = detect_vdso_anomalies(maps);
         snapshot.linker = detect_linker_anomalies(maps);
+        snapshot.linker.findings.push_back(observe_jni_tables(env, vm, maps));
         const auto legacy = inspect_legacy_runtime_state(maps);
         snapshot.linker.findings.insert(snapshot.linker.findings.end(), legacy.begin(), legacy.end());
         const auto options = inspect_legacy_vm_options(maps);

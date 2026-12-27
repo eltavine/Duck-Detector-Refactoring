@@ -6,6 +6,18 @@ The TEE detector asks whether this device's hardware-backed keystore behaves lik
 
 ## Signals
 
+### Attestation purpose exclusivity
+
+- Observable signal: AndroidKeyStore initialization with SIGN alone, ATTEST_KEY alone and both purposes. Separately, the existing EC signing key probe reads the Keystore2 PURPOSE authorizations when metadata is available.
+- Producing subsystem: AndroidKeyStoreKeyPairGeneratorSpi, Keystore2 and KeyMint authorization metadata.
+- Mechanism: require both individual controls before interpreting mixed initialization. The provider test does not generate a key. The metadata observation reuses the existing SIGN and VERIFY alias and reads only the KeyPurpose union member. Cleanup runs even on early returns.
+- References: [KeyProperties](https://developer.android.com/reference/android/security/keystore/KeyProperties#PURPOSE_ATTEST_KEY), frameworks/base keystore/java/android/security/keystore2/AndroidKeyStoreKeyPairGeneratorSpi.java (checkAttestKeyPurpose, Android 12, 13, 16 and SDK 37), [KeyPurpose.aidl](https://android.googlesource.com/platform/hardware/interfaces/+/android-16.0.0_r2/security/keymint/aidl/android/hardware/security/keymint/KeyPurpose.aidl), hardware/interfaces security/keymint/aidl/vts/functional/KeyMintTest.cpp and system/security keystore2/src/security_level.rs.
+- Applicability: API 31 onward. The public provider test runs independently of the hardware tier. The metadata check follows the existing deep-check eligibility.
+- Visibility limits: the provider may reject before any hardware interaction. The KeyMint VTS import tests note version 1 compatibility exceptions. Missing metadata or an undecodable union is inconclusive. The readback concerns the existing ordinary signing key only.
+- Result states: provider rejected, accepted, control failed, unsupported or unavailable. Authorization metadata is consistent, mixed or unavailable.
+- Interpretation: acceptance or mixed metadata is a supplementary warning. Neither success nor rejection authenticates a TEE. No mixed-purpose key is created, and no child certificate is issued.
+- Validation: API 36 emulator software attestation rejected mixed initialization after both controls on two scans. No hardware metadata was available. Unit fixtures distinguish KeyPurpose from other integer union members.
+
 ### Attestation chain and RootOfTrust
 
 - Observable signal: the attestation certificate chain of a freshly generated key and the fields of its attestation extension. The rows are Local chain, Main/StrongBox issuance authorization, Trust root, Chain layout, Certificate validity (when expired or not-yet-valid certificates are observed), Root fingerprint, RKP, RKP manufacturer, CRL, Tier, Challenge, Verified boot, Boot consistency, Versions (OS, vendor and boot patch levels), Device IDs, Key properties, User auth, Application and Module hash.

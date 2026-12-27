@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.nativeroot.data.repository
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuWrapperLeakProbe
 import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObservation
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.core.scan.ScanExecutionGate
@@ -37,11 +38,18 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.RootProcessAudi
 import com.eltavine.duckdetector.features.nativeroot.data.probes.SrcuTimingProbe
 import com.eltavine.duckdetector.features.nativeroot.data.probes.ShellTmpMetadataProbe
 import com.eltavine.duckdetector.features.nativeroot.data.probes.TempRootArtifactProbe
+import com.eltavine.duckdetector.features.nativeroot.data.probes.diagnosticSocketCheck
+import com.eltavine.duckdetector.features.nativeroot.data.probes.lookupPackageIdentity
+import com.eltavine.duckdetector.features.nativeroot.data.probes.observePagePair
+import com.eltavine.duckdetector.features.nativeroot.data.probes.readSelfCredentials
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -87,7 +95,14 @@ class NativeRootRepository(
         val snapshot = nativeBridge.collectBaseSnapshot()
         val ptyBinder = PtyBinderObservation.run(appContext)
         val shellTmpResult = shellTmpMetadataProbe.run()
-        val rootProcessResult = rootProcessAuditProbe.run()
+        val rootProcessResult = rootProcessAuditProbe.collect(appContext?.let { it::lookupPackageIdentity })
+        val checks = listOf(
+            readSelfCredentials(nativeBridge.threadUids()),
+            observePagePair(appContext, snapshot),
+            diagnosticSocketCheck(snapshot.selfContext, Build.VERSION.SDK_INT),
+            rootProcessResult.identity ?: NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY,
+                "Unavailable", NativeRootMethodOutcome.SUPPORT, "No package context or process enumeration."),
+        )
         val cgroupResult = cgroupProcessLeakProbe.run()
         val mountNamespaceResult = mountNamespaceDriftProbe.run()
         val managerFingerprintResult = kernelSuManagerFingerprintProbe.run()
@@ -117,6 +132,18 @@ class NativeRootRepository(
                     tempRootArtifactResult.findings +
                     throneHuntResult.findings
 
+        val warnings = checks.filter { it.outcome == NativeRootMethodOutcome.WARNING }.map { check ->
+            NativeRootFinding(
+                id = "native_root_${check.method.name.lowercase()}",
+                label = check.label, value = check.summary, detail = check.detail,
+                group = when (check.method) {
+                    NativeRootMethod.SOCK_DIAG, NativeRootMethod.PAGE_PAIR -> NativeRootGroup.SYSCALL
+                    else -> NativeRootGroup.PROCESS
+                },
+                severity = NativeRootFindingSeverity.WARNING,
+            )
+        }
+        val allFindings = findings + warnings
         return NativeRootReport(
             stage = NativeRootStage.READY,
             initRcTiming = initRcTiming,
@@ -124,7 +151,7 @@ class NativeRootRepository(
             srcuTiming = srcuTiming,
             kernelSuTiming = kernelSuTiming,
             kernelSuSyscallTiming = kernelSuSyscallTiming,
-            findings = findings,
+            findings = allFindings,
             rootDetected = snapshot.rootDetected,
             kernelSuDetected = snapshot.kernelSuDetected,
             aPatchDetected = snapshot.aPatchDetected,
@@ -152,7 +179,7 @@ class NativeRootRepository(
             propertyCheckCount = snapshot.propertyCheckCount,
             methods = buildMethods(
                 snapshot = snapshot,
-                findings = findings,
+                findings = allFindings,
                 shellTmpDetail = shellTmpResult.detail,
                 rootProcessDetail = rootProcessResult.detail,
                 cgroupResult = cgroupResult,
@@ -160,7 +187,7 @@ class NativeRootRepository(
                 managerFingerprintResult = managerFingerprintResult,
                 tempRootArtifactResult = tempRootArtifactResult,
                 throneHuntResult = throneHuntResult,
-            ),
+            ) + checks,
             kernelPatchSideChannel = snapshot.kernelPatchSideChannel,
             kernelPatchSuperkey = snapshot.kernelPatchSuperkey,
             kernelPatchSuperkeyAvailable = snapshot.kernelPatchSuperkeyAvailable,

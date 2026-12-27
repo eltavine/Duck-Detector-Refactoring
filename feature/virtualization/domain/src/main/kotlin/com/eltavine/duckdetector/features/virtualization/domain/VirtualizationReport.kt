@@ -102,6 +102,7 @@ data class VirtualizationReport(
     val methods: List<VirtualizationMethodResult>,
     val impacts: List<VirtualizationImpact>,
     val errorMessage: String? = null,
+    val namespaceCoverageLimited: Boolean = false,
 ) {
     val environmentRows: List<VirtualizationSignal>
         get() = signals.filter {

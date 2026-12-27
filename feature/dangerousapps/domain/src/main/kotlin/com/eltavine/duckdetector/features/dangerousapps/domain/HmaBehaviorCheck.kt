@@ -27,6 +27,8 @@ enum class HmaCheckKind(val label: String) {
     UID_TASK_VISIBILITY("getpriority UID visibility"),
     SECCOMP_UID_FILTER("Seccomp getpriority interference"),
     UID_PERMISSION_VISIBILITY("UID permission visibility (experimental)"),
+    ABSENT_PACKAGE_CONTROL("Absent package control"),
+    SERVICE_STACK("StrictMode service stack (experimental)"),
 }
 
 enum class HmaCheckState(val label: String) {

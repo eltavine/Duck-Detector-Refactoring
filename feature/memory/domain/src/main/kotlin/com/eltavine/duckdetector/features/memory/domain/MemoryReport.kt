@@ -75,6 +75,7 @@ enum class MemoryMethod(val label: String) {
     FD_BACKED_CODE("FD-backed code"),
     SIGNAL_HANDLERS("Signal handlers"),
     LOADER_VISIBILITY("Loader visibility"),
+    JNI_TABLES("JNI function tables"),
 }
 
 data class MemoryMethodResult(

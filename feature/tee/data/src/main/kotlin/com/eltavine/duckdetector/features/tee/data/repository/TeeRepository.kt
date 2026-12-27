@@ -42,6 +42,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystor
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PostProcessingResult
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerProbe
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionProbe
+import com.eltavine.duckdetector.features.tee.data.verification.keystore.observeAttestationPurpose
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpExtensionAnalyzer
 import com.eltavine.duckdetector.features.tee.data.verification.strongbox.inspectStrongBoxBinder
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
@@ -173,6 +174,8 @@ class TeeRepository(
                     aesGcm = deepChecks.aesGcm,
                     lifecycle = deepChecks.lifecycle,
                     keyMintCapability = deepChecks.keyMintCapability,
+                    // Provider initialization is independent of the hardware attestation tier.
+                    purposeObservation = observeAttestationPurpose(),
                     timing = deepChecks.timing,
                     timingSideChannel = deepChecks.timingSideChannel,
                     oversizedChallenge = deepChecks.oversizedChallenge,

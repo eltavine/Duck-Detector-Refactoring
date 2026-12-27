@@ -5,6 +5,7 @@ duckdetector_native_unit(duckdetector_memory
     detectors/external_elf_integrity_detector.cpp
     detectors/external_process_crc.cpp
     detectors/function_hook_detector.cpp
+    detectors/jni_table_observation.cpp
     detectors/inline_jump_detector.cpp
     detectors/relro_stash_detector.cpp
     detectors/maps_anomaly_detector.cpp

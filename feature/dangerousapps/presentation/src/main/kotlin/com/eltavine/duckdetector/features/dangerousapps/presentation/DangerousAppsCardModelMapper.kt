@@ -126,6 +126,14 @@ class DangerousAppsCardModelMapper {
                     it.kind == HmaCheckKind.INPUT_METHOD_PACKAGE_VISIBILITY && it.state == HmaCheckState.INCONSISTENT
                 } -> "The current default input method remains registered with the system, but PackageManager reports its package as missing."
 
+                report.behaviorChecks.any {
+                    it.kind == HmaCheckKind.ABSENT_PACKAGE_CONTROL && it.state == HmaCheckState.INCONSISTENT
+                } -> "Two random package queries returned unexpected objects between successful caller controls."
+
+                report.behaviorChecks.any {
+                    it.kind == HmaCheckKind.SERVICE_STACK && it.state == HmaCheckState.INCONSISTENT
+                } -> "StrictMode reported service and bridge frames together. The stack does not authenticate a remote service or identify a module."
+
                 report.behaviorChecks.any { it.state == HmaCheckState.INCONSISTENT } ->
                     "Controlled interface checks observed inconsistent exception, broadcast callback, UID visibility or seccomp getpriority behavior. These signals do not identify a specific hiding module."
 

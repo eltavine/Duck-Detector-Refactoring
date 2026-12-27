@@ -28,6 +28,7 @@
 #include "nativeroot/common/codec.h"
 #include "nativeroot/snapshot_builder.h"
 #include "nativeroot/probes/sulist_atime_probe.h"
+#include "nativeroot/probes/kernelpatch_superkey_probe.h"
 
 namespace {
 
@@ -88,5 +89,31 @@ Java_com_eltavine_duckdetector_features_nativeroot_data_probes_PtyBinderObservat
     if (!result) { close(slave); close(master); return nullptr; }
     env->SetIntArrayRegion(result, 0, 2, fds);
     if (env->ExceptionCheck()) { close(slave); close(master); return nullptr; }
+    return result;
+}
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_com_eltavine_duckdetector_features_nativeroot_data_native_NativeRootNativeBridge_nativeThreadUids(
+        JNIEnv *env, jobject) {
+    uid_t real{}, effective{}, saved{};
+    const int error = getresuid(&real, &effective, &saved) == 0 ? 0 : errno;
+    const jlong fields[] = {error, real, effective, saved};
+    auto result = env->NewLongArray(4);
+    if (result) env->SetLongArrayRegion(result, 0, 4, fields);
+    return result;
+}
+
+// Reuse only the page observation. A full Native Root scan in the isolated service
+// would perform unrelated work and collect evidence in the wrong security domain.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_eltavine_duckdetector_features_nativeroot_data_native_NativeRootNativeBridge_nativePageResidency(
+        JNIEnv *env, jobject) {
+    using namespace duckdetector::nativeroot;
+    const auto probe = run_kernelpatch_superkey_check();
+    const jint fields[] = {static_cast<jint>(probe.checked_count), static_cast<jint>(probe.hit_count),
+                           (probe.aux_flags & kSuperkeyAuxUsable) ? 1 : 0,
+                           probe.denied_count > 0 ? 1 : 0};
+    auto result = env->NewIntArray(4);
+    if (result) env->SetIntArrayRegion(result, 0, 4, fields);
     return result;
 }

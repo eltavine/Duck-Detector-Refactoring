@@ -40,6 +40,8 @@ Java_com_eltavine_duckdetector_features_memory_data_native_MemoryNativeBridge_na
     if (!chars) return nullptr;
     const std::string directory(chars);
     env->ReleaseStringUTFChars(installDir, chars);
+    JavaVM *vm = nullptr;
+    if (env->GetJavaVM(&vm) != JNI_OK) vm = nullptr;
     return to_jstring(env, duckdetector::memory::encode_snapshot(
-            duckdetector::memory::collect_snapshot(directory, sdk)));
+            duckdetector::memory::collect_snapshot(directory, sdk, env, vm)));
 }

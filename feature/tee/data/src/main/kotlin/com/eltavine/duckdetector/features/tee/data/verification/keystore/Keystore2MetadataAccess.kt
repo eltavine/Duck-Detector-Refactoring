@@ -63,6 +63,19 @@ fun Keystore2PrivateBinderClient.getAuthorizationIntValue(authorization: Any): I
     return getKeyParameterIntValue(keyParameter)
 }
 
+// A KeyParameterValue is a tagged union. Never reinterpret another integer member as a purpose.
+internal fun Keystore2PrivateBinderClient.readPurpose(authorization: Any): Int? {
+    val parameter = getFieldValue(authorization, "keyParameter") ?: return null
+    val value = getFieldValue(parameter, "value") ?: return null
+    return try {
+        value.javaClass.getMethod("getKeyPurpose").invoke(value) as? Int
+    } catch (_: ReflectiveOperationException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+}
+
 fun Keystore2PrivateBinderClient.getAuthorizationDigestValue(authorization: Any): Int? {
     val keyParameter = getFieldValue(authorization, "keyParameter") ?: return null
     val value = getFieldValue(keyParameter, "value") ?: return null

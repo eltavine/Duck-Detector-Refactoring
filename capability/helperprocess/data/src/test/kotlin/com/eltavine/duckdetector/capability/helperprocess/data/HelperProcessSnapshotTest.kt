@@ -23,6 +23,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HelperProcessSnapshotTest {
+    @Test fun namespacePairRequiresExplicitUniqueRegularIdentity() {
+        val payload = "AVAILABLE=1\nPROFILE=REGULAR\nUID=10201\nPACKAGE_NAME=org.sample\nPID_NAMESPACE=pid:[43]"
+        val valid = HelperProcessSnapshot.parse(payload)
+        assertEquals("pid:[43]", valid.pidNamespace)
+        assertTrue(valid.namespaceSourceValid)
+        for (invalid in listOf(payload + "\nUID=10201", payload + "\nPID_NAMESPACE=pid:[21]",
+            payload.replace("REGULAR", "unknown"), payload.replace("PROFILE=REGULAR", ""))) {
+            assertFalse(HelperProcessSnapshot.parse(invalid).namespaceSourceValid)
+        }
+    }
+
 
     @Test
     fun `group snapshot keeps the isolated parent and exact groups`() {
