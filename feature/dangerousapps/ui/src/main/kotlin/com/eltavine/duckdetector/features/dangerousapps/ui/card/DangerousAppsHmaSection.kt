@@ -42,14 +42,15 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.AdaptiveShapeTokens
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHiddenPackageItemModel
-import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHmaAlertModel
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHmaAlertCopy
+import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsPackageItemCopy
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun DangerousAppsHmaSection(
-    alert: DangerousAppsHmaAlertModel,
+    alert: DangerousAppsHmaAlertCopy,
 ) {
     val critical = DuckTheme.palette.critical
     val isFluent = LocalUiMode.current == UiMode.Fluent
@@ -75,13 +76,13 @@ internal fun DangerousAppsHmaSection(
                         modifier = Modifier.size(18.dp),
                     )
                     WrapSafeText(
-                        text = alert.title,
+                        text = alert.title.resolve(),
                         style = DuckTypography.Headline,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 WrapSafeText(
-                    text = alert.summary,
+                    text = alert.summary.resolve(),
                     modifier = Modifier.fillMaxWidth(),
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -123,12 +124,12 @@ internal fun DangerousAppsHmaSection(
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 WrapSafeText(
-                    text = alert.title,
+                    text = alert.title.resolve(),
                     style = DuckTypography.Headline,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 WrapSafeText(
-                    text = alert.summary,
+                    text = alert.summary.resolve(),
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -149,7 +150,7 @@ internal fun DangerousAppsHmaSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DangerousAppsHiddenPackageRow(
-    item: DangerousAppsHiddenPackageItemModel,
+    item: DangerousAppsPackageItemCopy,
     isFluent: Boolean,
 ) {
     val subCardShape = AdaptiveShapeTokens.CornerMedium
@@ -169,12 +170,12 @@ private fun DangerousAppsHiddenPackageRow(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         WrapSafeText(
-            text = item.appName,
+            text = item.appName.resolve(),
             style = DuckTypography.CalloutEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
         )
         WrapSafeText(
-            text = item.packageName,
+            text = item.packageName.resolve(),
             style = DuckTypography.Footnote.copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -184,7 +185,7 @@ private fun DangerousAppsHiddenPackageRow(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     item.methods.forEachIndexed { index, method ->
                         DangerousAppsMethodChip(
-                            label = method,
+                            label = method.resolve(),
                             warningTone = true,
                         )
                         if (index < item.methods.lastIndex) {
@@ -201,7 +202,7 @@ private fun DangerousAppsHiddenPackageRow(
             ) {
                 item.methods.forEach { method ->
                     DangerousAppsMethodChip(
-                        label = method,
+                        label = method.resolve(),
                         warningTone = true,
                     )
                 }

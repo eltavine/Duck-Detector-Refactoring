@@ -21,52 +21,55 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
 import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
-import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsTargetAppModel
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsTargetsDialogCopy
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveShellLazyDetailsDialog
 
 @Composable
 internal fun DangerousAppsTargetsDialog(
     show: Boolean,
-    targets: List<DangerousAppsTargetAppModel>,
+    copy: DangerousAppsTargetsDialogCopy,
     onDismiss: () -> Unit,
 ) {
-    val categoryCount = targets.map { it.category }.distinct().size
-    val groupedTargets = remember(targets) { targets.groupBy { it.category } }
-    val targetLabel = stringResource(R.string.target_app_list_targets)
-    val categoryLabel = stringResource(R.string.target_app_list_categories)
-    val overviewLabel = stringResource(R.string.target_app_list_overview)
+    val groups = copy.groups.associate { group ->
+        val label = group.label.resolve()
+        label to group.targets.mapIndexed { index, target ->
+            val packageName = target.packageName.resolve()
+            GroupedDetailRow(
+                title = target.appName.resolve(),
+                summary = packageName,
+                key = "$packageName:$index",
+            )
+        }
+    }
+    val metrics = listOf(
+        GroupedDetailMetric(
+            value = copy.targetsMetricValue.resolve(),
+            label = copy.targetsMetricLabel.resolve(),
+        ),
+        GroupedDetailMetric(
+            value = copy.categoriesMetricValue.resolve(),
+            label = copy.categoriesMetricLabel.resolve(),
+        ),
+    )
+    val overviewTitle = copy.overviewLabel.resolve()
 
     AdaptiveShellLazyDetailsDialog(
         show = show,
-        title = stringResource(R.string.target_app_list_title),
-        summary = stringResource(R.string.target_app_list_summary),
+        title = copy.title.resolve(),
+        summary = copy.summary.resolve(),
         icon = Icons.Rounded.Apps,
-        closeLabel = stringResource(R.string.target_app_list_close),
+        closeLabel = copy.closeLabel.resolve(),
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
         groupedDetailsContent(
-            overviewTitle = overviewLabel,
-            metrics = {
-                listOf(
-                    GroupedDetailMetric(value = targets.size.toString(), label = targetLabel),
-                    GroupedDetailMetric(value = categoryCount.toString(), label = categoryLabel),
-                )
-            },
-            groups = groupedTargets.mapValues { (_, categoryTargets) ->
-                categoryTargets.mapIndexed { index, target ->
-                    GroupedDetailRow(
-                        title = target.appName,
-                        summary = target.packageName,
-                        key = "${target.packageName}:$index",
-                    )
-                }
-            },
+            overviewTitle = overviewTitle,
+            metrics = { metrics },
+            groups = groups,
         )
     }
 }

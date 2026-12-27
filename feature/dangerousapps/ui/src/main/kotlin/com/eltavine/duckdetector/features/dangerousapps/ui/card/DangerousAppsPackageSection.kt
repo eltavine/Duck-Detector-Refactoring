@@ -17,7 +17,6 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.ui.card
 
-import com.eltavine.duckdetector.features.dangerousapps.ui.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.rounded.Search
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -45,18 +43,19 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardModel
-import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsPackageItemModel
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardCopy
+import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsPackageItemCopy
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
 
 @Composable
 internal fun DangerousAppsPackageSection(
-    model: DangerousAppsCardModel,
+    copy: DangerousAppsCardCopy,
 ) {
     when {
-        model.packageItems.isEmpty() -> {
+        copy.packageItems.isEmpty() -> {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -66,12 +65,12 @@ internal fun DangerousAppsPackageSection(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 WrapSafeText(
-                    text = stringResource(R.string.dangerousapps_no_package_hits),
+                    text = copy.noPackageHits.resolve(),
                     style = DuckTypography.CalloutEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 WrapSafeText(
-                    text = model.summary,
+                    text = copy.summary.resolve(),
                     style = DuckTypography.Footnote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -82,15 +81,15 @@ internal fun DangerousAppsPackageSection(
             val isFluent = LocalUiMode.current == UiMode.Fluent
             if (isFluent) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    model.packageItems.forEach { item ->
+                    copy.packageItems.forEach { item ->
                         DangerousAppsPackageRow(item = item, isFluent = true)
                     }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                    model.packageItems.forEachIndexed { index, item ->
+                    copy.packageItems.forEachIndexed { index, item ->
                         DangerousAppsPackageRow(item = item, isFluent = false)
-                        if (index < model.packageItems.lastIndex) {
+                        if (index < copy.packageItems.lastIndex) {
                             DetectorHairline()
                         }
                     }
@@ -103,7 +102,7 @@ internal fun DangerousAppsPackageSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DangerousAppsPackageRow(
-    item: DangerousAppsPackageItemModel,
+    item: DangerousAppsPackageItemCopy,
     isFluent: Boolean,
 ) {
     val subCardShape = AdaptiveShapeTokens.CornerMedium
@@ -123,12 +122,12 @@ private fun DangerousAppsPackageRow(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         WrapSafeText(
-            text = item.appName,
+            text = item.appName.resolve(),
             style = DuckTypography.CalloutEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
         )
         WrapSafeText(
-            text = item.packageName,
+            text = item.packageName.resolve(),
             style = DuckTypography.Footnote.copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -137,7 +136,7 @@ private fun DangerousAppsPackageRow(
                 DetectorHairline(modifier = Modifier.padding(top = 2.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     item.methods.forEachIndexed { index, method ->
-                        DangerousAppsMethodChip(label = method)
+                        DangerousAppsMethodChip(label = method.resolve())
                         if (index < item.methods.lastIndex) {
                             DetectorHairline()
                         }
@@ -151,7 +150,7 @@ private fun DangerousAppsPackageRow(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 item.methods.forEach { method ->
-                    DangerousAppsMethodChip(label = method)
+                    DangerousAppsMethodChip(label = method.resolve())
                 }
             }
         }

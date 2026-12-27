@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
 import com.eltavine.duckdetector.features.dangerousapps.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.dangerousapps.presentation.copy.DangerousAppsCardCopyMapper
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsDetailRowModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsHeaderFact
@@ -63,6 +64,7 @@ class DangerousAppsCardModelMapper {
             },
             packageHistory = report.packageChangeHistory.takeIf { report.stage == DangerousAppsStage.READY }
                 ?.toCardModel(),
+            cardCopy = DangerousAppsCardCopyMapper().map(report),
         )
     }
 

@@ -36,6 +36,7 @@ data class DangerousAppsCardModel(
     val packageHistory: DangerousAppsPackageHistoryModel? = null,
     val impactRows: List<DangerousAppsDetailRowModel> = emptyList(),
     val methodRows: List<DangerousAppsDetailRowModel> = emptyList(),
+    val cardCopy: DangerousAppsCardCopy,
 ) : DetectorHeadline {
     /** Rendering-only severity for the Packages section. */
     val packageSectionSeverity: DetectionSeverity?

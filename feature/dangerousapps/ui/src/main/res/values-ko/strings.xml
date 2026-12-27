@@ -29,4 +29,17 @@ limitations under the License.
     <string name="dangerousapps_section_context">검사 요약</string>
     <string name="dangerousapps_section_impact">영향</string>
     <string name="dangerousapps_section_detection_methods">탐지 방법</string>
+
+    <string name="dangerousapps_copy_dialog_title">대상 앱 목록</string>
+    <string name="dangerousapps_copy_dialog_summary">이 탐지기에서 현재 사용하는 기존 위험 앱 목록입니다.</string>
+    <string name="dangerousapps_copy_fact_targets">대상</string>
+    <string name="dangerousapps_copy_fact_categories">범주</string>
+    <string name="dangerousapps_copy_dialog_close">닫기</string>
+    <string name="dangerousapps_copy_dialog_overview">개요</string>
+    <string name="dangerousapps_copy_section_packages">패키지</string>
+    <string name="dangerousapps_copy_section_scan">검사 요약</string>
+    <string name="dangerousapps_copy_section_history">부팅 이후 패키지 변경 사항</string>
+    <string name="dangerousapps_copy_no_package_hits">일치하는 패키지 없음</string>
+    <string name="dangerousapps_copy_section_impact">영향</string>
+    <string name="dangerousapps_copy_section_methods">탐지 방법</string>
 </resources>

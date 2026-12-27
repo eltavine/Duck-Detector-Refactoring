@@ -30,4 +30,17 @@ limitations under the License.
     <string name="dangerousapps_no_package_hits">Nenhuma ocorrência de pacote</string>
     <string name="dangerousapps_section_impact">Impacto</string>
     <string name="dangerousapps_section_detection_methods">Métodos de detecção</string>
+
+    <string name="dangerousapps_copy_dialog_title">Lista de apps-alvo</string>
+    <string name="dangerousapps_copy_dialog_summary">Inventário legado de apps perigosos atualmente usado por este detector.</string>
+    <string name="dangerousapps_copy_fact_targets">Alvos</string>
+    <string name="dangerousapps_copy_fact_categories">Categorias</string>
+    <string name="dangerousapps_copy_dialog_close">Fechar</string>
+    <string name="dangerousapps_copy_dialog_overview">Visão geral</string>
+    <string name="dangerousapps_copy_section_packages">Pacotes</string>
+    <string name="dangerousapps_copy_section_scan">Resumo da verificação</string>
+    <string name="dangerousapps_copy_section_history">Alterações de pacotes desde a inicialização</string>
+    <string name="dangerousapps_copy_no_package_hits">Nenhuma ocorrência de pacote</string>
+    <string name="dangerousapps_copy_section_impact">Impacto</string>
+    <string name="dangerousapps_copy_section_methods">Métodos de detecção</string>
 </resources>

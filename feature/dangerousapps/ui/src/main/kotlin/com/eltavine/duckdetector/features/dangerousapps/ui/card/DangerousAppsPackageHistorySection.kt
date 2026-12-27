@@ -25,25 +25,26 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsPackageHistoryModel
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsPackageHistoryCopy
 
 @Composable
-internal fun DangerousAppsPackageHistorySection(history: DangerousAppsPackageHistoryModel) {
+internal fun DangerousAppsPackageHistorySection(history: DangerousAppsPackageHistoryCopy) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         WrapSafeText(
-            text = history.summary,
+            text = history.summary.resolve(),
             style = DuckTypography.Footnote,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         history.packages.forEach { item ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 WrapSafeText(
-                    text = item.appName,
+                    text = item.appName.resolve(),
                     style = DuckTypography.CalloutEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 WrapSafeText(
-                    text = item.packageName,
+                    text = item.packageName.resolve(),
                     style = DuckTypography.Footnote.copy(fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
