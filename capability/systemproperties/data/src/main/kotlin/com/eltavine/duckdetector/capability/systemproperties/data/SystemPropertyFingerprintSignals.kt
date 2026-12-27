@@ -17,22 +17,26 @@
 
 package com.eltavine.duckdetector.capability.systemproperties.data
 
-import android.os.Build
 import com.eltavine.duckdetector.capability.systemproperties.domain.MultiSourcePropertyRead
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertyCategory
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySeverity
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.BuildTagsFingerprintTail
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.BuildTypeFingerprintTail
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.PropertyBuildTagsFingerprintTail
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.PropertyBuildTypeFingerprintTail
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 
 internal fun SystemPropertyConsistencyUtils.buildBuildFingerprintTailSignals(
     readsByProperty: Map<String, MultiSourcePropertyRead>,
+    frameworkBuild: FrameworkBuildSnapshot = readFrameworkBuildSnapshot(),
 ): List<SystemPropertySignal> {
-    val parsed = parseBuildFingerprint(Build.FINGERPRINT.orEmpty()) ?: return emptyList()
+    val parsed = parseBuildFingerprint(frameworkBuild.buildFingerprint) ?: return emptyList()
     val findings = mutableListOf<SystemPropertySignal>()
 
     if (normalizeForComparison(
             "Build.TYPE",
-            Build.TYPE.orEmpty()
+            frameworkBuild.buildType
         ) != normalizeForComparison("Build.TYPE", parsed.type)
     ) {
         findings += SystemPropertySignal(
@@ -42,13 +46,17 @@ internal fun SystemPropertyConsistencyUtils.buildBuildFingerprintTailSignals(
             category = SystemPropertyCategory.PROPERTY_CONSISTENCY,
             severity = SystemPropertySeverity.WARNING,
             source = SystemPropertySource.BUILD,
-            detail = "Build.TYPE=${Build.TYPE.orEmpty()}\nFingerprint type=${parsed.type}",
+            detail = "Build.TYPE=${frameworkBuild.buildType}\nFingerprint type=${parsed.type}",
+            semantics = BuildTypeFingerprintTail(
+                buildType = frameworkBuild.buildType,
+                fingerprintType = parsed.type,
+            ),
         )
     }
 
     if (normalizeForComparison(
             "Build.TAGS",
-            Build.TAGS.orEmpty()
+            frameworkBuild.buildTags
         ) != normalizeForComparison("Build.TAGS", parsed.tags)
     ) {
         findings += SystemPropertySignal(
@@ -58,7 +66,11 @@ internal fun SystemPropertyConsistencyUtils.buildBuildFingerprintTailSignals(
             category = SystemPropertyCategory.PROPERTY_CONSISTENCY,
             severity = SystemPropertySeverity.WARNING,
             source = SystemPropertySource.BUILD,
-            detail = "Build.TAGS=${Build.TAGS.orEmpty()}\nFingerprint tags=${parsed.tags}",
+            detail = "Build.TAGS=${frameworkBuild.buildTags}\nFingerprint tags=${parsed.tags}",
+            semantics = BuildTagsFingerprintTail(
+                buildTags = frameworkBuild.buildTags,
+                fingerprintTags = parsed.tags,
+            ),
         )
     }
 
@@ -78,6 +90,10 @@ internal fun SystemPropertyConsistencyUtils.buildBuildFingerprintTailSignals(
             source = readsByProperty["ro.build.type"]?.preferredSource
                 ?: SystemPropertySource.REFLECTION,
             detail = "ro.build.type=$roBuildType\nFingerprint type=${parsed.type}",
+            semantics = PropertyBuildTypeFingerprintTail(
+                propertyValue = roBuildType,
+                fingerprintType = parsed.type,
+            ),
         )
     }
 
@@ -97,6 +113,10 @@ internal fun SystemPropertyConsistencyUtils.buildBuildFingerprintTailSignals(
             source = readsByProperty["ro.build.tags"]?.preferredSource
                 ?: SystemPropertySource.REFLECTION,
             detail = "ro.build.tags=$roBuildTags\nFingerprint tags=${parsed.tags}",
+            semantics = PropertyBuildTagsFingerprintTail(
+                propertyValue = roBuildTags,
+                fingerprintTags = parsed.tags,
+            ),
         )
     }
 
