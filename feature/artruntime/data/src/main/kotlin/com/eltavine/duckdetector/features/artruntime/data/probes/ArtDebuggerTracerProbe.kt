@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.core.platform.ProcStatusParser
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignal
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignalSemantics
 import java.io.File
 
 data class ArtDebuggerTracerProbeResult(
@@ -73,6 +74,7 @@ class ArtDebuggerTracerProbe(
                 severity = ArtRuntimeSeverity.DANGER,
                 detail = "/proc/self/status reports TracerPid=$tracerPid attached to the current app process.",
                 detailMonospace = true,
+                semantics = ArtRuntimeSignalSemantics.TracerPid(tracerPid),
             )
         }
 
@@ -91,6 +93,11 @@ class ArtDebuggerTracerProbe(
                     append(if (isAppDebuggable) " (FLAG_DEBUGGABLE=true)" else " (FLAG_DEBUGGABLE=false)")
                 },
                 detailMonospace = true,
+                semantics = ArtRuntimeSignalSemantics.Jdwp(
+                    connected = debuggerConnected,
+                    waiting = waitingForDebugger,
+                    appDebuggable = isAppDebuggable,
+                ),
             )
         }
 
@@ -103,6 +110,7 @@ class ArtDebuggerTracerProbe(
                 severity = ArtRuntimeSeverity.WARNING,
                 detail = "/proc/self/status reports Seccomp=0; investigate the system policy. This is not proof of an ART hook.",
                 detailMonospace = true,
+                semantics = ArtRuntimeSignalSemantics.SeccompDisabled,
             )
         }
 

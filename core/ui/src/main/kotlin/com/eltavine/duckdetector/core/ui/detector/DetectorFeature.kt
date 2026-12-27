@@ -138,6 +138,14 @@ public interface DetectorSession {
 
 /** The device specification shown under the detector cards and appended to exports. */
 public interface DeviceProfileFeature {
+    /**
+     * Bindings from the device profile's presentation copy keys to its own translated resources.
+     *
+     * The application merges this catalog with the detector catalogs into the one resolver it
+     * provides, so profiles need no separate resolver of their own.
+     */
+    public val copyCatalog: AndroidCopyCatalog get() = AndroidCopyCatalog.Empty
+
     @Composable
     public fun rememberSession(): DeviceProfileSession
 }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">بقايا كومة Zygote</string>
+    <string name="heapresidue_copy_subtitle">لقطة ART تجريبية · ثقة منخفضة</string>
+    <string name="heapresidue_copy_verdict_scanning">جارٍ الفحص</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">الفحص غير متاح</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">لم يُقيّم</string>
+    <string name="heapresidue_copy_verdict_unsupported">غير مدعوم</string>
+    <string name="heapresidue_copy_verdict_inconclusive">غير حاسم</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">لم يُرصد أي أثر مستهدف</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">لوحظت آثار وسيطات مستهدفة</string>
+    <string name="heapresidue_copy_summary_loading">正在捕获新的隔离进程堆快照。</string>
+    <string name="heapresidue_copy_summary_failed">隔离进程堆探针在评估完成前失败。</string>
+    <string name="heapresidue_copy_summary_not_evaluated">尚未完成任何快照评估，历史覆盖范围未知。</string>
+    <string name="heapresidue_copy_summary_unsupported">此版本早于已审计的 Android 12 至 17 基线，因此不受支持。</string>
+    <string name="heapresidue_copy_summary_unavailable">隔离进程堆探针不可用，因此无法得出未发现目标的结论。</string>
+    <string name="heapresidue_copy_summary_inconclusive">快照无法建立可用的启动参数证据，覆盖范围未知。</string>
+    <string name="heapresidue_copy_summary_not_observed">لم يُرصد target trace في هذه اللقطة. قد تخفي GC وUSAP ومسارات native fork ونسخ Zygote الأخرى آثار trace؛ سجل بدء التشغيل غير مكتمل.</string>
+    <string name="heapresidue_copy_value_pending">قيد الانتظار</string>
+    <string name="heapresidue_copy_value_unavailable">غير متاح</string>
+    <string name="heapresidue_copy_value_unsupported">غير مدعوم</string>
+    <string name="heapresidue_copy_value_inconclusive">غير حاسم</string>
+    <string name="heapresidue_copy_value_not_evaluated">لم يُقيّم</string>
+    <string name="heapresidue_copy_value_unknown">غير معروف</string>
+    <string name="heapresidue_copy_value_saved_locally">تم الحفظ محليًا</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">تم تجاوز حد الحجم</string>
+    <string name="heapresidue_copy_value_retention_failed">فشل الاحتفاظ</string>
+    <string name="heapresidue_copy_label_traces">الآثار</string>
+    <string name="heapresidue_copy_label_arguments">الوسائط</string>
+    <string name="heapresidue_copy_label_snapshot">لقطة</string>
+    <string name="heapresidue_copy_label_coverage">التغطية</string>
+    <string name="heapresidue_copy_section_signals">المؤشرات</string>
+    <string name="heapresidue_copy_section_impact">التأثير</string>
+    <string name="heapresidue_copy_section_methods">طرق الكشف</string>
+    <string name="heapresidue_copy_section_scan">ملخص الفحص</string>
+</resources>

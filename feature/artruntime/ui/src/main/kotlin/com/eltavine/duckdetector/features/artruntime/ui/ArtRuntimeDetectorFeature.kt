@@ -21,6 +21,9 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.artruntime.detector.ArtRuntimeDetector
 import com.eltavine.duckdetector.features.artruntime.ui.card.ArtRuntimeDetectorCard
+import com.eltavine.duckdetector.features.artruntime.ui.copy.ArtRuntimeCopyCatalog
 
-/** The ART Runtime card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(ArtRuntimeDetector) { model -> ArtRuntimeDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = ArtRuntimeDetector,
+    copyCatalog = ArtRuntimeCopyCatalog,
+) { model -> ArtRuntimeDetectorCard(model = model) }

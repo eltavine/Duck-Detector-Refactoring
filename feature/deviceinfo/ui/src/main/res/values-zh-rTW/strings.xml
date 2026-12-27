@@ -1,0 +1,57 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">裝置資訊</string>
+    <string name="deviceinfo_copy_verdict_ready">已收集裝置資訊</string>
+    <string name="deviceinfo_copy_placeholder_pending">等待中</string>
+    <string name="deviceinfo_copy_placeholder_error">錯誤</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">無法使用</string>
+    <string name="deviceinfo_copy_loading_label">載入中</string>
+    <string name="deviceinfo_copy_error_reason_label">原因</string>
+    <string name="deviceinfo_copy_section_identity">身分</string>
+    <string name="deviceinfo_copy_section_build">建置</string>
+    <string name="deviceinfo_copy_section_runtime">執行階段</string>
+    <string name="deviceinfo_copy_label_brand">品牌</string>
+    <string name="deviceinfo_copy_label_manufacturer">製造商</string>
+    <string name="deviceinfo_copy_label_model">型號</string>
+    <string name="deviceinfo_copy_label_device">裝置</string>
+    <string name="deviceinfo_copy_label_product">產品</string>
+    <string name="deviceinfo_copy_label_board">主機板</string>
+    <string name="deviceinfo_copy_label_hardware">硬體</string>
+    <string name="deviceinfo_copy_label_bootloader">開機載入程式</string>
+    <string name="deviceinfo_copy_label_fingerprint">系統指紋</string>
+    <string name="deviceinfo_copy_label_build_id">建置 ID</string>
+    <string name="deviceinfo_copy_label_incremental">增量版本</string>
+    <string name="deviceinfo_copy_label_build_type">建置類型</string>
+    <string name="deviceinfo_copy_label_tags">標籤</string>
+    <string name="deviceinfo_copy_label_build_user">建置使用者</string>
+    <string name="deviceinfo_copy_label_build_host">建置主機</string>
+    <string name="deviceinfo_copy_label_release">版本</string>
+    <string name="deviceinfo_copy_label_codename">代號</string>
+    <string name="deviceinfo_copy_label_security_patch">安全性修補程式</string>
+    <string name="deviceinfo_copy_label_preview_sdk">預覽版 SDK</string>
+    <string name="deviceinfo_copy_label_primary_abi">主要 ABI</string>
+    <string name="deviceinfo_copy_label_abi_list">ABI 清單</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">32 位元 ABI</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">64 位元 ABI</string>
+    <string name="deviceinfo_copy_label_kernel">核心</string>
+    <string name="deviceinfo_copy_label_locale">地區設定</string>
+    <string name="deviceinfo_copy_label_time_zone">時區</string>
+    <string name="deviceinfo_copy_label_resolution">解析度</string>
+    <string name="deviceinfo_copy_label_density">螢幕密度</string>
+    <string name="deviceinfo_copy_label_refresh_rate">更新率</string>
+</resources>

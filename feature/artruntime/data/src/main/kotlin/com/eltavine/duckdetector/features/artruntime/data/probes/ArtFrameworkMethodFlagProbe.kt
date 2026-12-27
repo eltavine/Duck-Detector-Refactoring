@@ -26,6 +26,7 @@ import android.os.Bundle
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignal
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignalSemantics
 import java.lang.reflect.Modifier
 
 data class ArtMethodFlagProbeResult(
@@ -94,6 +95,10 @@ class ArtFrameworkMethodFlagProbe(
                     severity = ArtRuntimeSeverity.DANGER,
                     detail = "${sample.displayName} carries kAccNative (modifiers=0x${sample.modifiers.toString(16)}); AOSP implements this lifecycle method in Java bytecode.",
                     detailMonospace = true,
+                    semantics = ArtRuntimeSignalSemantics.NativeMethod(
+                        methodName = sample.displayName,
+                        modifiers = sample.modifiers,
+                    ),
                 )
             }
         }

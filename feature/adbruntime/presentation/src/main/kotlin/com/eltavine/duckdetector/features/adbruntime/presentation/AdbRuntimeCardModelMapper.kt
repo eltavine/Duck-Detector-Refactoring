@@ -36,6 +36,7 @@ import com.eltavine.duckdetector.features.adbruntime.domain.AdbSocketPresence
 import com.eltavine.duckdetector.features.adbruntime.domain.findings
 import com.eltavine.duckdetector.features.adbruntime.domain.isAdbActive
 import com.eltavine.duckdetector.features.adbruntime.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.adbruntime.presentation.copy.AdbRuntimeCardCopyMapper
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeCardModel
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeDetailRowModel
 
@@ -55,6 +56,7 @@ class AdbRuntimeCardModelMapper {
             headerFacts = headerFacts(report),
             impactRows = impactRows(report),
             methodRows = methodRows(report),
+            copy = AdbRuntimeCardCopyMapper().map(report),
         )
     }
 

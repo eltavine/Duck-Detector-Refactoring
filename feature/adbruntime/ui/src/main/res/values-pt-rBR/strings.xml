@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">Inconsistências</string>
+    <string name="adbruntime_copy_section_impact">Impacto</string>
+    <string name="adbruntime_copy_section_detection_methods">Métodos de detecção</string>
+    <string name="adbruntime_copy_section_scan_summary">Resumo da verificação</string>
+    <string name="adbruntime_copy_title">Runtime do ADB</string>
+    <string name="adbruntime_copy_subtitle">Verificar cruzadamente o estado de depuração entre subsistemas independentes do Android</string>
+    <string name="adbruntime_copy_verdict_scanning">Verificando</string>
+    <string name="adbruntime_copy_verdict_scan_failed">Verificação falhou</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB habilitado</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">Não avaliado</string>
+    <string name="adbruntime_copy_verdict_consistent">Estado do ADB consistente</string>
+    <string name="adbruntime_copy_summary_loading">Correlacionando configurações de depuração do Android, runtime USB, propriedades e descoberta de ADB sem fio.</string>
+    <string name="adbruntime_copy_summary_failed">A verificação falhou antes de coletar evidências.</string>
+    <string name="adbruntime_copy_summary_findings">Fontes independentes do estado do ADB divergem. As linhas abaixo mostram as contradições persistentes.</string>
+    <string name="adbruntime_copy_summary_active">O ADB está habilitado ou atividade de runtime foi observada; nenhuma contradição rígida e persistente de runtime foi confirmada.</string>
+    <string name="adbruntime_copy_summary_unprobed">Nenhuma fonte de estado do ADB foi observável a partir deste processo do app.</string>
+    <string name="adbruntime_copy_summary_clean">Nenhuma contradição persistente foi observada entre as fontes de estado do ADB que estavam disponíveis.</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">Rede</string>
+    <string name="adbruntime_copy_value_pending">Pendente</string>
+    <string name="adbruntime_copy_value_unavailable">Indisponível</string>
+    <string name="adbruntime_copy_value_failed">Falhou</string>
+    <string name="adbruntime_copy_value_active">Ativo</string>
+    <string name="adbruntime_copy_value_not_observed">Não observado</string>
+    <string name="adbruntime_copy_value_enabled">Habilitado</string>
+    <string name="adbruntime_copy_value_disabled">Desabilitado</string>
+    <string name="adbruntime_copy_value_absent">Ausente</string>
+    <string name="adbruntime_copy_value_present">Presente</string>
+    <string name="adbruntime_copy_value_not_observable">Não observável</string>
+    <string name="adbruntime_copy_value_permission_required">Permissão necessária</string>
+    <string name="adbruntime_copy_value_not_probed">Não sondado</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">Contradição persistente</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">Nenhuma contradição estabelecida</string>
+    <string name="adbruntime_copy_value_not_established">Não estabelecido</string>
+    <string name="adbruntime_copy_value_present_init_stopped">Presente, init reporta parado</string>
+    <string name="adbruntime_copy_value_present_label_denied">Presente (rótulo negado)</string>
+    <string name="adbruntime_copy_value_local_adb_service">Serviço ADB local</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">Serviço ADB TLS sem fio local</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">Serviço ADB TCP legado local</string>
+    <string name="adbruntime_copy_value_contradiction">Contradição</string>
+    <string name="adbruntime_copy_label_tls_connect">Conexão segura da depuração sem fio</string>
+    <string name="adbruntime_copy_label_response_auth_token">Token ADB AUTH</string>
+    <string name="adbruntime_copy_label_response_connect">Banner ADB CNXN</string>
+    <string name="adbruntime_copy_label_response_start_tls">Requisição ADB STLS</string>
+    <string name="adbruntime_copy_label_finding_protocol">Protocolo ADB vs init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">Socket init do ADB vs init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">Socket JDWP do ADB vs init</string>
+    <string name="adbruntime_copy_row_scan">Verificação</string>
+    <string name="adbruntime_copy_row_usb_runtime">Runtime do USB</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">Protocolo ADB vs init</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">Nenhuma conclusão de runtime concluída está disponível.</string>
+    <string name="adbruntime_copy_detail_impact_findings">Uma superfície de runtime do ADB discorda do ciclo de vida do init. Isso não identifica uma implementação de root ou de ocultação.</string>
+    <string name="adbruntime_copy_detail_impact_active">Configurações de depuração ou atividade de runtime foram observadas. O ADB pode estar habilitado em um dispositivo comum e não estabelece acesso root.</string>
+    <string name="adbruntime_copy_detail_impact_caution">Apenas as fontes disponíveis foram avaliadas. Restrições de permissão, falhas de descoberta e transições de ciclo de vida limitam observações negativas.</string>
+</resources>

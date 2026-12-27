@@ -31,6 +31,7 @@ data class AdbRuntimeCardModel(
     val headerFacts: List<AdbRuntimeDetailRowModel> = emptyList(),
     val impactRows: List<AdbRuntimeDetailRowModel> = emptyList(),
     val methodRows: List<AdbRuntimeDetailRowModel> = emptyList(),
+    val copy: AdbRuntimeCardCopy,
 ) : DetectorHeadline
 
 data class AdbRuntimeDetailRowModel(

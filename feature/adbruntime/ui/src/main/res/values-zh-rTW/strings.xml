@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">不一致項目</string>
+    <string name="adbruntime_copy_section_impact">影響</string>
+    <string name="adbruntime_copy_section_detection_methods">偵測方法</string>
+    <string name="adbruntime_copy_section_scan_summary">掃描摘要</string>
+    <string name="adbruntime_copy_title">ADB 執行階段</string>
+    <string name="adbruntime_copy_subtitle">跨 Android 獨立子系統交叉檢查偵錯狀態</string>
+    <string name="adbruntime_copy_verdict_scanning">正在掃描</string>
+    <string name="adbruntime_copy_verdict_scan_failed">掃描失敗</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB 已啟用</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">未評估</string>
+    <string name="adbruntime_copy_verdict_consistent">ADB 狀態一致</string>
+    <string name="adbruntime_copy_summary_loading">正在關聯 Android 偵錯設定、USB 執行狀態、系統屬性與無線 ADB 偵測結果。</string>
+    <string name="adbruntime_copy_summary_failed">掃描在收集證據前失敗。</string>
+    <string name="adbruntime_copy_summary_findings">獨立的 ADB 狀態來源之間存在分歧。下方列出了持續存在的矛盾。</string>
+    <string name="adbruntime_copy_summary_active">ADB 已啟用或觀察到執行階段活動；未確認存在持續且明確的執行階段矛盾。</string>
+    <string name="adbruntime_copy_summary_unprobed">目前應用程式程序無法觀察到任何 ADB 狀態來源。</string>
+    <string name="adbruntime_copy_summary_clean">在可用的 ADB 狀態來源之間未觀察到持續性矛盾。</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">網路</string>
+    <string name="adbruntime_copy_value_pending">等待中</string>
+    <string name="adbruntime_copy_value_unavailable">無法使用</string>
+    <string name="adbruntime_copy_value_failed">失敗</string>
+    <string name="adbruntime_copy_value_active">已啟用</string>
+    <string name="adbruntime_copy_value_not_observed">未觀察到</string>
+    <string name="adbruntime_copy_value_enabled">已啟用</string>
+    <string name="adbruntime_copy_value_disabled">已停用</string>
+    <string name="adbruntime_copy_value_absent">不存在</string>
+    <string name="adbruntime_copy_value_present">存在</string>
+    <string name="adbruntime_copy_value_not_observable">無法觀察</string>
+    <string name="adbruntime_copy_value_permission_required">需要權限</string>
+    <string name="adbruntime_copy_value_not_probed">未探測</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">持續性矛盾</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">未確認存在矛盾</string>
+    <string name="adbruntime_copy_value_not_established">未證實</string>
+    <string name="adbruntime_copy_value_present_init_stopped">存在，但 init 回報已停止</string>
+    <string name="adbruntime_copy_value_present_label_denied">存在（標籤讀取遭拒）</string>
+    <string name="adbruntime_copy_value_local_adb_service">本機 ADB 服務</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">本機 Wireless ADB TLS 服務</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">本機舊版 ADB TCP 服務</string>
+    <string name="adbruntime_copy_value_contradiction">矛盾</string>
+    <string name="adbruntime_copy_label_tls_connect">無線偵錯安全連線</string>
+    <string name="adbruntime_copy_label_response_auth_token">ADB AUTH 權杖</string>
+    <string name="adbruntime_copy_label_response_connect">ADB CNXN 橫幅</string>
+    <string name="adbruntime_copy_label_response_start_tls">ADB STLS 要求</string>
+    <string name="adbruntime_copy_label_finding_protocol">ADB 協定與 init 比較</string>
+    <string name="adbruntime_copy_label_finding_init_socket">ADB init 通訊端與 init 比較</string>
+    <string name="adbruntime_copy_label_finding_jdwp">ADB JDWP 通訊端與 init 比較</string>
+    <string name="adbruntime_copy_row_scan">掃描</string>
+    <string name="adbruntime_copy_row_usb_runtime">USB 執行階段</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">ADB 協定與 init 比較</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">目前沒有可用的完整執行階段結論。</string>
+    <string name="adbruntime_copy_detail_impact_findings">ADB 執行階段介面與 init 生命週期不一致，但這並不能識別具體的 Root 工具或隱藏實作。</string>
+    <string name="adbruntime_copy_detail_impact_active">觀察到偵錯設定或執行階段活動。一般裝置也可以啟用 ADB，因此這並不能證明具有 Root 權限。</string>
+    <string name="adbruntime_copy_detail_impact_caution">僅評估可用的資料來源。權限限制、偵測失敗與生命週期轉換都會限制陰性觀察結果的意義。</string>
+</resources>

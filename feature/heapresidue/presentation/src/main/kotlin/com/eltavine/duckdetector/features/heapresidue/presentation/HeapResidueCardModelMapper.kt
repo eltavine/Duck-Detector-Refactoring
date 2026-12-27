@@ -56,6 +56,7 @@ class HeapResidueCardModelMapper {
         headerFacts = heapResidueHeaderFacts(report),
         impactRows = heapResidueImpactRows(report),
         methodRows = heapResidueMethodRows(report),
+        cardCopy = HeapResidueCardCopyMapper().map(report),
     )
 
     private fun verdict(report: HeapResidueReport): String = when {

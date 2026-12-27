@@ -32,4 +32,105 @@ limitations under the License.
     <string name="artruntime_inspector_total_threads">Total tasks</string>
     <string name="artruntime_inspector_empty_title">No process thread entries captured</string>
     <string name="artruntime_inspector_empty_summary">/proc/self/task thread names were unavailable in this environment.</string>
+    <!-- artruntime-copy:start -->
+    <string name="artruntime_copy_title">ART Runtime</string>
+    <string name="artruntime_copy_subtitle_loading">ArtMethod flags + JDWP/TracerPid + /proc/self/task</string>
+    <string name="artruntime_copy_subtitle_failed">ART runtime probe failed</string>
+    <string name="artruntime_copy_subtitle_ready">%1$s methods · %2$s threads · current VM</string>
+    <string name="artruntime_copy_verdict_loading">Scanning ART runtime</string>
+    <string name="artruntime_copy_verdict_failed">ART runtime scan failed</string>
+    <plurals name="artruntime_copy_verdict_danger">
+        <item quantity="one">%1$s high-risk ART runtime signal</item>
+        <item quantity="other">%1$s high-risk ART runtime signals</item>
+    </plurals>
+    <string name="artruntime_copy_verdict_review">ART runtime state needs review</string>
+    <string name="artruntime_copy_verdict_not_evaluated">Not evaluated</string>
+    <string name="artruntime_copy_verdict_clean">No ART method-flag or debugger signals</string>
+    <string name="artruntime_copy_summary_loading">Auditing pure-Java framework method modifiers, VM debugger state, TracerPid, and process worker threads.</string>
+    <string name="artruntime_copy_summary_failed_fallback">ART runtime detection failed before evidence was collected.</string>
+    <string name="artruntime_copy_summary_danger">High-risk signals indicate pure-Java framework kAccNative mutation, live ptrace/JDWP attachment, or an active instrumentation worker thread.</string>
+    <string name="artruntime_copy_summary_warning">No high-confidence ArtMethod flag hook surfaced, but developer JDWP, Seccomp state, or GLib loop threads warrant review.</string>
+    <string name="artruntime_copy_summary_unavailable_fallback">One or more ART runtime observations were unavailable, so absence is not complete.</string>
+    <string name="artruntime_copy_summary_unavailable_runtime_files">ART method metadata and /proc/self runtime files could not be observed.</string>
+    <string name="artruntime_copy_summary_clean">Audited framework lifecycle methods stayed non-native, TracerPid was 0, no JDWP session was attached, and no agent loop threads surfaced.</string>
+    <string name="artruntime_copy_fact_methods">Methods</string>
+    <string name="artruntime_copy_fact_debugger">Debugger</string>
+    <string name="artruntime_copy_fact_tracer">TracerPid</string>
+    <string name="artruntime_copy_fact_threads">Threads</string>
+    <string name="artruntime_copy_value_pending">Pending</string>
+    <string name="artruntime_copy_value_error">Error</string>
+    <string name="artruntime_copy_value_not_available">N/A</string>
+    <string name="artruntime_copy_value_clean">Clean</string>
+    <string name="artruntime_copy_value_hooked">%1$s hooked</string>
+    <string name="artruntime_copy_value_method_ratio">%1$s/%2$s</string>
+    <string name="artruntime_copy_value_attached">Attached</string>
+    <string name="artruntime_copy_value_waiting">Waiting</string>
+    <string name="artruntime_copy_value_off">Off</string>
+    <string name="artruntime_copy_value_partial">%1$s partial</string>
+    <string name="artruntime_copy_value_unavailable">Unavailable</string>
+    <string name="artruntime_copy_value_review">Review</string>
+    <string name="artruntime_copy_value_partial_status">Partial</string>
+    <string name="artruntime_copy_value_debuggable">Debuggable</string>
+    <string name="artruntime_copy_value_release">Release</string>
+    <string name="artruntime_copy_value_agent_hit">Agent hit</string>
+    <string name="artruntime_copy_value_glib_pair">GLib pair</string>
+    <string name="artruntime_copy_value_unreadable_tasks">%1$s read · %2$s unreadable</string>
+    <string name="artruntime_copy_value_threads_with_unreadable">%1$s (%2$s unreadable)</string>
+    <string name="artruntime_copy_value_native_flagged">%1$s native-flagged</string>
+    <string name="artruntime_copy_value_clean_count">%1$s clean</string>
+    <string name="artruntime_copy_value_count">%1$s</string>
+    <string name="artruntime_copy_value_seccomp_bpf">BPF (2)</string>
+    <string name="artruntime_copy_value_seccomp_strict">Strict (1)</string>
+    <string name="artruntime_copy_value_seccomp_off">Off (0)</string>
+    <string name="artruntime_copy_value_audited_partial">%1$s/%2$s partial</string>
+    <string name="artruntime_copy_metric_java_methods">Java methods</string>
+    <string name="artruntime_copy_metric_seccomp">Seccomp</string>
+    <string name="artruntime_copy_metric_art_daemons">ART daemons</string>
+    <string name="artruntime_copy_section_telemetry">VM and sandbox telemetry</string>
+    <string name="artruntime_copy_section_signals">Runtime signals</string>
+    <string name="artruntime_copy_section_methods">Detection methods</string>
+    <string name="artruntime_copy_section_scan">Scan summary</string>
+    <string name="artruntime_copy_signal_loading_label">ART signals</string>
+    <string name="artruntime_copy_signal_ready_label">ART runtime signals</string>
+    <string name="artruntime_copy_no_unexpected_signals_detail">No unexpected Modifier.NATIVE flags, active debuggers, or agent loop threads were observed.</string>
+    <string name="artruntime_copy_signal_method_native_value">Modifier.NATIVE</string>
+    <string name="artruntime_copy_signal_method_native_detail">%1$s carries kAccNative (modifiers=%2$s); AOSP implements this lifecycle method in Java bytecode.</string>
+    <string name="artruntime_copy_signal_tracer_label">ptrace TracerPid</string>
+    <string name="artruntime_copy_signal_tracer_value">PID %1$s</string>
+    <string name="artruntime_copy_signal_tracer_detail">/proc/self/status reports TracerPid=%1$s attached to the current app process.</string>
+    <string name="artruntime_copy_signal_jdwp_label">ART JDWP session</string>
+    <string name="artruntime_copy_signal_jdwp_connected">Connected</string>
+    <string name="artruntime_copy_signal_jdwp_detail">Debug.isDebuggerConnected=%1$s, waitingForDebugger=%2$s (%3$s)</string>
+    <string name="artruntime_copy_signal_seccomp_label">App seccomp filter</string>
+    <string name="artruntime_copy_signal_seccomp_value">Disabled</string>
+    <string name="artruntime_copy_signal_seccomp_detail">/proc/self/status reports Seccomp=0; investigate the system policy. This is not proof of an ART hook.</string>
+    <string name="artruntime_copy_signal_agent_label">Agent thread (%1$s)</string>
+    <plurals name="artruntime_copy_signal_agent_value">
+        <item quantity="one">%1$s thread</item>
+        <item quantity="other">%1$s threads</item>
+    </plurals>
+    <string name="artruntime_copy_signal_agent_detail">/proc/self/task exposed instrumentation worker \'%1$s\' (%2$s).</string>
+    <string name="artruntime_copy_signal_glib_label">GLib event loop pair</string>
+    <string name="artruntime_copy_signal_glib_value">%1$s + %2$s</string>
+    <string name="artruntime_copy_signal_glib_detail">Both \'gmain\' and \'gdbus\' threads exist in /proc/self/task; native GLib loops are used by Frida Gum as well as legitimate GLib consumers.</string>
+    <string name="artruntime_copy_probe_method_modifiers">Framework method modifiers</string>
+    <string name="artruntime_copy_probe_debugger_tracer">VM debugger &amp; TracerPid</string>
+    <string name="artruntime_copy_probe_task_threads">Process task threads</string>
+    <string name="artruntime_copy_method_detail_modifiers">Verifies that pure-Java AOSP lifecycle and ClassLoader methods do not carry kAccNative (Modifier.NATIVE) from ArtMethod flag hooks.</string>
+    <string name="artruntime_copy_method_detail_debugger">Correlates Debug.isDebuggerConnected() and waitingForDebugger() with /proc/self/status TracerPid and Seccomp filter state.</string>
+    <string name="artruntime_copy_method_detail_threads">Enumerates /proc/self/task/*/comm across ART-attached and native worker threads for instrumentation event loops.</string>
+    <string name="artruntime_copy_row_scan_debuggable_label">Build debuggable flag</string>
+    <string name="artruntime_copy_row_scan_methods_label">Audited Java methods</string>
+    <string name="artruntime_copy_thread_group_art_daemons">ART runtime daemons</string>
+    <string name="artruntime_copy_thread_group_instrumentation">Instrumentation / agent threads</string>
+    <string name="artruntime_copy_thread_group_app_native">Application &amp; native threads</string>
+    <string name="artruntime_copy_inspector_action">Inspect runtime threads (%1$s)</string>
+    <string name="artruntime_copy_inspector_title">ART runtime thread census</string>
+    <string name="artruntime_copy_inspector_summary">Enumerates /proc/self/task worker and ART daemon thread names in the current VM.</string>
+    <string name="artruntime_copy_inspector_close">Close</string>
+    <string name="artruntime_copy_inspector_overview">Overview</string>
+    <string name="artruntime_copy_inspector_total_threads">Total tasks</string>
+    <string name="artruntime_copy_inspector_empty_title">No process thread entries captured</string>
+    <string name="artruntime_copy_inspector_empty_summary">/proc/self/task thread names were unavailable in this environment.</string>
+    <!-- artruntime-copy:end -->
 </resources>

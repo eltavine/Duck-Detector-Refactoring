@@ -55,6 +55,7 @@ data class ArtRuntimeSignal(
     val severity: ArtRuntimeSeverity,
     val detail: String,
     val detailMonospace: Boolean = false,
+    val semantics: ArtRuntimeSignalSemantics? = null,
 )
 
 data class ArtRuntimeMethodResult(
@@ -62,6 +63,8 @@ data class ArtRuntimeMethodResult(
     val summary: String,
     val outcome: ArtRuntimeMethodOutcome,
     val detail: String,
+    val summaryCopy: ArtRuntimeMethodSummary? = null,
+    val detailCopy: ArtRuntimeMethodDetail? = null,
 ) {
     val label: String get() = probe.label
 }
@@ -93,6 +96,7 @@ data class ArtRuntimeReport(
     val methods: List<ArtRuntimeMethodResult> = emptyList(),
     val threadEntries: List<ArtRuntimeThreadEntry> = emptyList(),
     val unavailableReason: String? = null,
+    val unavailableKind: ArtRuntimeUnavailableReason? = null,
     val errorMessage: String? = null,
 ) {
     val dangerCount: Int

@@ -32,4 +32,20 @@ limitations under the License.
     <string name="artruntime_inspector_total_threads">總執行緒數</string>
     <string name="artruntime_inspector_empty_title">未擷取到行程執行緒項目</string>
     <string name="artruntime_inspector_empty_summary">目前環境無法讀取 /proc/self/task 執行緒清單。</string>
+    <!-- artruntime-copy:start -->
+    <string name="artruntime_copy_metric_java_methods">Java 方法</string>
+    <string name="artruntime_copy_metric_seccomp">Seccomp</string>
+    <string name="artruntime_copy_metric_art_daemons">ART 守護執行緒</string>
+    <string name="artruntime_copy_section_telemetry">VM 與沙盒遙測</string>
+    <string name="artruntime_copy_section_signals">執行時訊號</string>
+    <string name="artruntime_copy_section_methods">偵測方法</string>
+    <string name="artruntime_copy_section_scan">掃描摘要</string>
+    <string name="artruntime_copy_inspector_title">ART 執行時執行緒清冊</string>
+    <string name="artruntime_copy_inspector_summary">盤點目前 VM 之 /proc/self/task 原生與 ART 守護執行緒名稱。</string>
+    <string name="artruntime_copy_inspector_close">關閉</string>
+    <string name="artruntime_copy_inspector_overview">概覽</string>
+    <string name="artruntime_copy_inspector_total_threads">總執行緒數</string>
+    <string name="artruntime_copy_inspector_empty_title">未擷取到行程執行緒項目</string>
+    <string name="artruntime_copy_inspector_empty_summary">目前環境無法讀取 /proc/self/task 執行緒清單。</string>
+    <!-- artruntime-copy:end -->
 </resources>

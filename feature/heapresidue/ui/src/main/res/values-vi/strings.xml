@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Dấu vết heap Zygote</string>
+    <string name="heapresidue_copy_subtitle">Ảnh chụp ART thử nghiệm · độ tin cậy thấp</string>
+    <string name="heapresidue_copy_verdict_scanning">Đang quét</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">Phép dò không khả dụng</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">Chưa đánh giá</string>
+    <string name="heapresidue_copy_verdict_unsupported">Không được hỗ trợ</string>
+    <string name="heapresidue_copy_verdict_inconclusive">Chưa thể kết luận</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">Không quan sát thấy dấu vết mục tiêu</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">Đã quan sát thấy dấu vết đối số mục tiêu</string>
+    <string name="heapresidue_copy_summary_loading">Đang chụp heap mới của tiến trình cô lập.</string>
+    <string name="heapresidue_copy_summary_failed">Phép dò heap của tiến trình cô lập thất bại trước khi đánh giá hoàn tất.</string>
+    <string name="heapresidue_copy_summary_not_evaluated">Chưa hoàn tất đánh giá snapshot. Phạm vi lịch sử chưa xác định.</string>
+    <string name="heapresidue_copy_summary_unsupported">Bản phát hành này cũ hơn các mốc Android 12–17 đã được kiểm toán nên không được hỗ trợ.</string>
+    <string name="heapresidue_copy_summary_unavailable">Không thể sử dụng phép dò heap của tiến trình cô lập. Không thể kết luận là không có dấu vết.</string>
+    <string name="heapresidue_copy_summary_inconclusive">Snapshot không thể xác lập bằng chứng đối số khởi động có thể sử dụng. Phạm vi chưa xác định.</string>
+    <string name="heapresidue_copy_summary_not_observed">Không quan sát thấy target trace trong snapshot này. GC, USAP, đường dẫn native fork và các phiên bản Zygote khác có thể che giấu trace; lịch sử khởi động chưa đầy đủ.</string>
+    <string name="heapresidue_copy_value_pending">Đang chờ</string>
+    <string name="heapresidue_copy_value_unavailable">Không khả dụng</string>
+    <string name="heapresidue_copy_value_unsupported">Không được hỗ trợ</string>
+    <string name="heapresidue_copy_value_inconclusive">Chưa thể kết luận</string>
+    <string name="heapresidue_copy_value_not_evaluated">Chưa đánh giá</string>
+    <string name="heapresidue_copy_value_unknown">Không xác định</string>
+    <string name="heapresidue_copy_value_saved_locally">Đã lưu cục bộ</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">Vượt quá giới hạn kích thước</string>
+    <string name="heapresidue_copy_value_retention_failed">Không thể lưu giữ</string>
+    <string name="heapresidue_copy_label_traces">Dấu vết</string>
+    <string name="heapresidue_copy_label_arguments">Đối số</string>
+    <string name="heapresidue_copy_label_snapshot">Ảnh chụp nhanh</string>
+    <string name="heapresidue_copy_label_coverage">Phạm vi kiểm tra</string>
+    <string name="heapresidue_copy_section_signals">Tín hiệu</string>
+    <string name="heapresidue_copy_section_impact">Tác động</string>
+    <string name="heapresidue_copy_section_methods">Phương pháp phát hiện</string>
+    <string name="heapresidue_copy_section_scan">Tóm tắt quét</string>
+</resources>

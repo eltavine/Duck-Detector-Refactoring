@@ -1,0 +1,115 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">Inconsistencies</string>
+    <string name="adbruntime_copy_section_impact">Impact</string>
+    <string name="adbruntime_copy_section_detection_methods">Detection methods</string>
+    <string name="adbruntime_copy_section_scan_summary">Scan summary</string>
+    <string name="adbruntime_copy_title">ADB Runtime</string>
+    <string name="adbruntime_copy_subtitle">Cross-check debugging state across independent Android subsystems</string>
+    <string name="adbruntime_copy_verdict_scanning">Scanning</string>
+    <string name="adbruntime_copy_verdict_scan_failed">Scan failed</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB enabled</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">Not evaluated</string>
+    <string name="adbruntime_copy_verdict_consistent">ADB state consistent</string>
+    <string name="adbruntime_copy_summary_loading">Correlating Android debugging settings, USB runtime, properties and wireless ADB discovery.</string>
+    <string name="adbruntime_copy_summary_failed">The scan failed before it collected evidence.</string>
+    <string name="adbruntime_copy_summary_findings">Independent ADB state sources disagree. The rows below show the persistent contradictions.</string>
+    <string name="adbruntime_copy_summary_active">ADB is enabled or runtime activity was observed; no persistent hard runtime contradiction was confirmed.</string>
+    <string name="adbruntime_copy_summary_unprobed">No ADB state source was observable from this app process.</string>
+    <string name="adbruntime_copy_summary_clean">No persistent contradiction was observed across the ADB state sources that were available.</string>
+    <string name="adbruntime_copy_fact_adb">ADB</string>
+    <string name="adbruntime_copy_fact_contradictions">Contradictions</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">Network</string>
+    <string name="adbruntime_copy_value_pending">Pending</string>
+    <string name="adbruntime_copy_value_unavailable">Unavailable</string>
+    <string name="adbruntime_copy_value_failed">Failed</string>
+    <string name="adbruntime_copy_value_active">Active</string>
+    <string name="adbruntime_copy_value_not_observed">Not observed</string>
+    <string name="adbruntime_copy_value_enabled">Enabled</string>
+    <string name="adbruntime_copy_value_disabled">Disabled</string>
+    <string name="adbruntime_copy_value_absent">Absent</string>
+    <string name="adbruntime_copy_value_present">Present</string>
+    <string name="adbruntime_copy_value_not_observable">Not observable</string>
+    <string name="adbruntime_copy_value_permission_required">Permission required</string>
+    <string name="adbruntime_copy_value_not_probed">Not probed</string>
+    <string name="adbruntime_copy_value_no_functions">No functions</string>
+    <string name="adbruntime_copy_value_context_collected">Context collected</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">Persistent contradiction</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">No contradiction established</string>
+    <string name="adbruntime_copy_value_not_established">Not established</string>
+    <string name="adbruntime_copy_value_confirmed">confirmed</string>
+    <string name="adbruntime_copy_value_not_confirmed">not confirmed</string>
+    <string name="adbruntime_copy_value_unavailable_lower">unavailable</string>
+    <string name="adbruntime_copy_value_permission_required_lower">permission required</string>
+    <string name="adbruntime_copy_value_not_probed_lower">not probed</string>
+    <string name="adbruntime_copy_value_present_init_stopped">Present, init reports stopped</string>
+    <string name="adbruntime_copy_value_present_label_denied">Present (label denied)</string>
+    <string name="adbruntime_copy_value_local_adb_service">Local ADB service</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">Local Wireless ADB TLS service</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">Local legacy ADB TCP service</string>
+    <string name="adbruntime_copy_value_contradiction">Contradiction</string>
+    <string name="adbruntime_copy_label_legacy_adb">legacy ADB</string>
+    <string name="adbruntime_copy_label_tls_connect">Wireless debugging secure-connect</string>
+    <string name="adbruntime_copy_label_response_auth_token">ADB AUTH token</string>
+    <string name="adbruntime_copy_label_response_connect">ADB CNXN banner</string>
+    <string name="adbruntime_copy_label_response_start_tls">ADB STLS request</string>
+    <string name="adbruntime_copy_label_finding_protocol">ADB protocol vs init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">ADB init socket vs init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">ADB JDWP socket vs init</string>
+    <string name="adbruntime_copy_detail_finding_protocol_endpoint">The local %1$s endpoint %2$s answered with the %3$s in both discovery passes while init.svc.adbd stayed stopped.</string>
+    <string name="adbruntime_copy_detail_finding_protocol_unconfirmed">A confirmed ADB endpoint disagreed with init.svc.adbd.</string>
+    <string name="adbruntime_copy_detail_finding_init_socket">init\'s adbd socket stayed visible in both samples while init.svc.adbd reported stopped. init unlinks that socket before it publishes stopped.</string>
+    <string name="adbruntime_copy_detail_finding_jdwp_socket">adbd\'s JDWP control socket answered in both samples while init.svc.adbd reported stopped. adbd closes that listener when the process init reaps goes away.</string>
+    <string name="adbruntime_copy_row_scan">Scan</string>
+    <string name="adbruntime_copy_row_probe">Probe</string>
+    <string name="adbruntime_copy_row_platform_api">Platform API</string>
+    <string name="adbruntime_copy_row_debugging_restricted">Debugging restricted</string>
+    <string name="adbruntime_copy_row_test_harness_mode">Test harness mode</string>
+    <string name="adbruntime_copy_row_usb_debugging_setting">USB debugging setting</string>
+    <string name="adbruntime_copy_row_wireless_debugging_setting">Wireless debugging setting</string>
+    <string name="adbruntime_copy_row_init_svc_adbd">init.svc.adbd</string>
+    <string name="adbruntime_copy_row_init_socket">init socket</string>
+    <string name="adbruntime_copy_row_jdwp_control_socket">JDWP control socket</string>
+    <string name="adbruntime_copy_row_usb_runtime">USB runtime</string>
+    <string name="adbruntime_copy_row_adb_mdns">ADB mDNS</string>
+    <string name="adbruntime_copy_row_sys_usb_state">sys.usb.state</string>
+    <string name="adbruntime_copy_row_settings_policy">Settings and policy</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">ADB protocol vs init</string>
+    <string name="adbruntime_copy_row_interpretation">Interpretation</string>
+    <string name="adbruntime_copy_detail_setting_qualifier">Settings are context only while policy or Test Harness Mode prevents an ordinary activity interpretation.</string>
+    <string name="adbruntime_copy_detail_init_socket_stopped">init.svc.adbd reads stopped while the socket init creates for that service is still present; init removes the socket before it publishes that value.</string>
+    <string name="adbruntime_copy_detail_usb_runtime">connected=%1$s, configured=%2$s</string>
+    <string name="adbruntime_copy_detail_usb_runtime_with_raw">connected=%1$s, configured=%2$s, %3$s</string>
+    <string name="adbruntime_copy_detail_mdns_endpoint">%1$s; protocol=%2$s</string>
+    <string name="adbruntime_copy_detail_mdns_permission">Android 17 allows silent NsdManager discovery only with the local network permission. Duck Detector never asks for it during a scan; grant it in the app\'s system settings to evaluate network ADB.</string>
+    <string name="adbruntime_copy_detail_protocol_raw">Protocol: %1$s</string>
+    <string name="adbruntime_copy_detail_method_settings">Debugging restrictions and Test Harness Mode qualify settings; settings and USB gadget state are not hard contradictions against init.</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">No completed runtime conclusion is available.</string>
+    <string name="adbruntime_copy_detail_impact_findings">An ADB runtime surface disagrees with the init lifecycle. This does not identify a root or hiding implementation.</string>
+    <string name="adbruntime_copy_detail_impact_active">Debugging settings or runtime activity were observed. ADB can be enabled on an ordinary device and does not establish root access.</string>
+    <string name="adbruntime_copy_detail_impact_caution">Only available sources were evaluated. Permission restrictions, discovery failures and lifecycle transitions limit negative observations.</string>
+    <plurals name="adbruntime_copy_verdict_contradictions">
+        <item quantity="one">%1$s runtime contradiction</item>
+        <item quantity="other">%1$s runtime contradictions</item>
+    </plurals>
+    <plurals name="adbruntime_copy_method_protocol_summary">
+        <item quantity="one">%1$s lifecycle sample(s), %2$s discovery pass(es); latest protocol=%3$s. A contradiction requires the same confirmed listener in repeated passes while init reports stopped.</item>
+        <item quantity="other">%1$s lifecycle sample(s), %2$s discovery pass(es); latest protocol=%3$s. A contradiction requires the same confirmed listener in repeated passes while init reports stopped.</item>
+    </plurals>
+</resources>

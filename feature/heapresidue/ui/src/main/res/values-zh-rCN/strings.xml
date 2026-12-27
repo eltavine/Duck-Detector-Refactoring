@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Zygote 堆残留</string>
+    <string name="heapresidue_copy_subtitle">实验性 ART 快照 · 低置信度</string>
+    <string name="heapresidue_copy_verdict_scanning">正在扫描</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">探针不可用</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">未评估</string>
+    <string name="heapresidue_copy_verdict_unsupported">不支持</string>
+    <string name="heapresidue_copy_verdict_inconclusive">无法确定</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">未观察到目标痕迹</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">观察到目标参数痕迹</string>
+    <string name="heapresidue_copy_summary_loading">正在捕获新的隔离进程堆快照。</string>
+    <string name="heapresidue_copy_summary_failed">隔离进程堆探针在评估完成前失败。</string>
+    <string name="heapresidue_copy_summary_not_evaluated">尚未完成任何快照评估，历史覆盖范围未知。</string>
+    <string name="heapresidue_copy_summary_unsupported">此版本早于已审计的 Android 12 至 17 基线，因此不受支持。</string>
+    <string name="heapresidue_copy_summary_unavailable">隔离进程堆探针不可用，因此无法得出不存在相关痕迹的结论。</string>
+    <string name="heapresidue_copy_summary_inconclusive">快照无法建立可用的启动参数证据，覆盖范围未知。</string>
+    <string name="heapresidue_copy_summary_observed">启动参数字符串中出现了与目录完全一致的目标名称。其来源和启动时间未经验证；这并不能证明当前安装状态或设备已被入侵。</string>
+    <string name="heapresidue_copy_summary_not_observed">此快照中未观察到目标 trace。GC、USAP、native fork 路径和其他 Zygote 实例都可能隐藏相关痕迹；启动历史并不完整。</string>
+    <string name="heapresidue_copy_value_pending">等待中</string>
+    <string name="heapresidue_copy_value_unavailable">不可用</string>
+    <string name="heapresidue_copy_value_unsupported">不支持</string>
+    <string name="heapresidue_copy_value_inconclusive">无法确定</string>
+    <string name="heapresidue_copy_value_not_evaluated">未评估</string>
+    <string name="heapresidue_copy_value_unknown">未知</string>
+    <string name="heapresidue_copy_value_snapshot_collected">已采集快照</string>
+    <string name="heapresidue_copy_value_argument_trace">参数痕迹</string>
+    <string name="heapresidue_copy_value_low_confidence">低置信度的参数残留</string>
+    <string name="heapresidue_copy_value_historical_coverage_unknown">历史覆盖范围未知</string>
+    <string name="heapresidue_copy_value_audited_baseline">已审计基线</string>
+    <string name="heapresidue_copy_value_newer_than_audited">新于已审计版本</string>
+    <string name="heapresidue_copy_value_prerelease_build">预发布版本</string>
+    <string name="heapresidue_copy_value_saved_locally">已保存到本地</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">超出大小限制</string>
+    <string name="heapresidue_copy_value_retention_failed">保留失败</string>
+    <string name="heapresidue_copy_value_stage_binding">服务绑定</string>
+    <string name="heapresidue_copy_value_stage_hidden_api">隐藏的转储 API</string>
+    <string name="heapresidue_copy_value_stage_dump">ART 堆转储</string>
+    <string name="heapresidue_copy_value_stage_timeout">捕获超时</string>
+    <string name="heapresidue_copy_value_stage_malformed_hprof">HPROF 结构或字节上限</string>
+    <string name="heapresidue_copy_value_stage_stream">堆数据流</string>
+    <string name="heapresidue_copy_label_traces">痕迹</string>
+    <string name="heapresidue_copy_label_arguments">参数</string>
+    <string name="heapresidue_copy_label_snapshot">快照</string>
+    <string name="heapresidue_copy_label_coverage">覆盖范围</string>
+    <string name="heapresidue_copy_row_android_release">Android 版本</string>
+    <string name="heapresidue_copy_row_dump_bytes_parsed">已解析的转储字节数</string>
+    <string name="heapresidue_copy_row_startup_argument_strings">启动参数字符串</string>
+    <string name="heapresidue_copy_row_age_at_dump_entry">进入转储时的进程年龄</string>
+    <string name="heapresidue_copy_row_dump_call_duration">转储调用耗时</string>
+    <string name="heapresidue_copy_row_gc_count_before_dump">转储前 GC 次数</string>
+    <string name="heapresidue_copy_row_local_debug_retention">本地调试保留</string>
+    <string name="heapresidue_copy_row_unavailable_stage">不可用阶段</string>
+    <string name="heapresidue_copy_row_probe_detail">探针详情</string>
+    <string name="heapresidue_copy_row_interpretation">解读</string>
+    <string name="heapresidue_copy_row_isolated_art_heap_capture">隔离进程 ART 堆捕获</string>
+    <string name="heapresidue_copy_row_startup_argument_matching">启动参数匹配</string>
+    <string name="heapresidue_copy_detail_coverage">仅限同一 Zygote 的快照；不包含自启动以来的完整历史。软件包名称可能被伪造。OEM 与 GC 时序仍需设备验证。</string>
+    <string name="heapresidue_copy_detail_release_audited">已针对 Android 12 至 17 对启动参数解析、HPROF 格式、转储路径和隔离进程管道策略进行源码审计。</string>
+    <string name="heapresidue_copy_detail_release_newer">仅对 Android 12 至 17 进行了源码审计。此构建仅依赖运行时检查：导致解析失败的格式变更会得出无法确定；转储路径或策略变更会得出不可用。</string>
+    <string name="heapresidue_copy_detail_release_prerelease">开发者预览版报告的是上一发布版本的 API 级别，但其源码尚未经过审计。此构建仅依赖运行时检查：导致解析失败的格式变更会得出无法确定；转储路径或策略变更会得出不可用。</string>
+    <string name="heapresidue_copy_detail_signal_argument_trace">%1$s。这些是来自同一快照的关联字符串，并非独立证据。</string>
+    <string name="heapresidue_copy_detail_startup_argument_strings">不包含本应用自身的参数，因为每个新启动的子进程都会携带这些参数。</string>
+    <string name="heapresidue_copy_detail_age_at_dump_entry">依据 Process.getStartUptimeMillis 测量，并非从 fork 到快照的精确间隔。隐藏 API 的设置在此测量之后进行。</string>
+    <string name="heapresidue_copy_detail_gc_count_before_dump">诊断计数器；既不能确定收集器代数，也不能确定保留的历史覆盖范围。</string>
+    <string name="heapresidue_copy_detail_local_debug_retention">保留成功时，本次扫描的堆会缓存在应用私有目录中。双击导出会捕获新的隔离进程。</string>
+    <string name="heapresidue_copy_detail_interpretation">来自同一快照的字符串属于关联证据。名称可能被伪造；来源和启动时间尚未验证。无论是否匹配，单次快照都不能确定当前安装状态或设备是否已被入侵。</string>
+    <string name="heapresidue_copy_detail_isolated_art_heap_capture">新的隔离进程会以流式方式生成有大小上限的 HPROF 快照。绑定、转储、超时和解析器失败仍可在扫描摘要中区分。</string>
+    <string name="heapresidue_copy_detail_startup_argument_matching">在 package-name、nice-name 和 app-data-dir 参数中匹配目录中的精确名称。本应用自身的参数会被排除；已完成的阴性快照仅作参考信息。</string>
+    <string name="heapresidue_copy_section_signals">信号</string>
+    <string name="heapresidue_copy_section_impact">影响</string>
+    <string name="heapresidue_copy_section_methods">检测方法</string>
+    <string name="heapresidue_copy_section_scan">扫描摘要</string>
+    <plurals name="heapresidue_copy_plural_traces_count">
+        <item quantity="other">%1$s 条痕迹</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_arguments_count">
+        <item quantity="other">%1$s 个参数</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_bytes_count">
+        <item quantity="other">%1$s 字节</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_millis_count">
+        <item quantity="other">%1$s 毫秒</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_gc_runs_count">
+        <item quantity="other">%1$s 次 GC 运行</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_target_traces_count">
+        <item quantity="other">%1$s 条目标痕迹</item>
+    </plurals>
+</resources>

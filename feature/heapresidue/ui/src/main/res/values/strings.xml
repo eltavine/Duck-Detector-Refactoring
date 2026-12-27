@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Zygote heap residue</string>
+    <string name="heapresidue_copy_subtitle">Experimental ART snapshot · low confidence</string>
+    <string name="heapresidue_copy_verdict_scanning">Scanning</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">Probe unavailable</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">Not evaluated</string>
+    <string name="heapresidue_copy_verdict_unsupported">Unsupported</string>
+    <string name="heapresidue_copy_verdict_inconclusive">Inconclusive</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">No target trace observed</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">Target argument traces observed</string>
+    <string name="heapresidue_copy_summary_loading">Capturing a fresh isolated-process heap.</string>
+    <string name="heapresidue_copy_summary_failed">The isolated heap probe failed before evaluation completed.</string>
+    <string name="heapresidue_copy_summary_not_evaluated">No snapshot evaluation has completed. Historical coverage is unknown.</string>
+    <string name="heapresidue_copy_summary_unsupported">This release predates the audited Android 12 to 17 baselines and is unsupported.</string>
+    <string name="heapresidue_copy_summary_unavailable">The isolated heap probe was unavailable. No absence conclusion is possible.</string>
+    <string name="heapresidue_copy_summary_inconclusive">The snapshot could not establish usable startup argument evidence. Coverage is unknown.</string>
+    <string name="heapresidue_copy_summary_observed">Exact target names occurred in startup argument strings. Origin and launch time are unverified; this does not prove current installation or compromise.</string>
+    <string name="heapresidue_copy_summary_not_observed">No target trace was observed in this snapshot. GC, USAP, native fork paths and other zygote instances can hide traces; startup history is incomplete.</string>
+    <string name="heapresidue_copy_value_pending">Pending</string>
+    <string name="heapresidue_copy_value_unavailable">Unavailable</string>
+    <string name="heapresidue_copy_value_unsupported">Unsupported</string>
+    <string name="heapresidue_copy_value_inconclusive">Inconclusive</string>
+    <string name="heapresidue_copy_value_not_evaluated">Not evaluated</string>
+    <string name="heapresidue_copy_value_unknown">Unknown</string>
+    <string name="heapresidue_copy_value_snapshot_collected">Snapshot collected</string>
+    <string name="heapresidue_copy_value_argument_trace">Argument trace</string>
+    <string name="heapresidue_copy_value_low_confidence">Low-confidence argument residue</string>
+    <string name="heapresidue_copy_value_historical_coverage_unknown">Historical coverage unknown</string>
+    <string name="heapresidue_copy_value_audited_baseline">Audited baseline</string>
+    <string name="heapresidue_copy_value_newer_than_audited">Newer than audited</string>
+    <string name="heapresidue_copy_value_prerelease_build">Pre-release build</string>
+    <string name="heapresidue_copy_value_saved_locally">Saved locally</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">Size limit exceeded</string>
+    <string name="heapresidue_copy_value_retention_failed">Retention failed</string>
+    <string name="heapresidue_copy_value_stage_binding">Service binding</string>
+    <string name="heapresidue_copy_value_stage_hidden_api">Hidden dump API</string>
+    <string name="heapresidue_copy_value_stage_dump">ART heap dump</string>
+    <string name="heapresidue_copy_value_stage_timeout">Capture deadline</string>
+    <string name="heapresidue_copy_value_stage_malformed_hprof">HPROF structure or byte limit</string>
+    <string name="heapresidue_copy_value_stage_stream">Heap stream</string>
+    <string name="heapresidue_copy_label_traces">Traces</string>
+    <string name="heapresidue_copy_label_arguments">Arguments</string>
+    <string name="heapresidue_copy_label_snapshot">Snapshot</string>
+    <string name="heapresidue_copy_label_coverage">Coverage</string>
+    <string name="heapresidue_copy_row_android_release">Android release</string>
+    <string name="heapresidue_copy_row_dump_bytes_parsed">Dump bytes parsed</string>
+    <string name="heapresidue_copy_row_startup_argument_strings">Startup argument strings</string>
+    <string name="heapresidue_copy_row_age_at_dump_entry">Age at dump entry</string>
+    <string name="heapresidue_copy_row_dump_call_duration">Dump call duration</string>
+    <string name="heapresidue_copy_row_gc_count_before_dump">GC count before dump</string>
+    <string name="heapresidue_copy_row_local_debug_retention">Local debug retention</string>
+    <string name="heapresidue_copy_row_unavailable_stage">Unavailable stage</string>
+    <string name="heapresidue_copy_row_probe_detail">Probe detail</string>
+    <string name="heapresidue_copy_row_interpretation">Interpretation</string>
+    <string name="heapresidue_copy_row_isolated_art_heap_capture">Isolated ART heap capture</string>
+    <string name="heapresidue_copy_row_startup_argument_matching">Startup argument matching</string>
+    <string name="heapresidue_copy_detail_coverage">Same-zygote snapshot only; no complete history since boot. Package names can be spoofed. OEM and GC timing require device validation.</string>
+    <string name="heapresidue_copy_detail_release_audited">Startup argument parsing, the HPROF format, the dump path and the isolated-process pipe policy were source-audited for Android 12 to 17.</string>
+    <string name="heapresidue_copy_detail_release_newer">Only Android 12 to 17 were source-audited. This build relies on runtime checks alone: a format change that breaks parsing yields inconclusive; a changed dump path or policy yields unavailable.</string>
+    <string name="heapresidue_copy_detail_release_prerelease">A developer preview reports the previous release\'s API level, but its sources were not audited. This build relies on runtime checks alone: a format change that breaks parsing yields inconclusive; a changed dump path or policy yields unavailable.</string>
+    <string name="heapresidue_copy_detail_signal_argument_trace">%1$s. These are correlated strings from one snapshot, not independent evidence.</string>
+    <string name="heapresidue_copy_detail_startup_argument_strings">Excludes this app\'s own arguments, which every fresh child carries.</string>
+    <string name="heapresidue_copy_detail_age_at_dump_entry">Measured from Process.getStartUptimeMillis, not an exact fork-to-snapshot interval. Hidden API setup follows this measurement.</string>
+    <string name="heapresidue_copy_detail_gc_count_before_dump">Diagnostic counter; neither collector generation nor retained historical coverage is established.</string>
+    <string name="heapresidue_copy_detail_local_debug_retention">This scan\'s heap is cached privately on successful retention. Double-tap export captures a fresh isolated process.</string>
+    <string name="heapresidue_copy_detail_interpretation">Strings from one snapshot are correlated evidence. Names can be spoofed; origin and launch time are unverified. Neither a match nor a negative snapshot establishes current installation or compromise.</string>
+    <string name="heapresidue_copy_detail_isolated_art_heap_capture">A fresh isolated process streams a bounded HPROF snapshot. Binding, dump, timeout and parser failures remain distinguishable in the scan summary.</string>
+    <string name="heapresidue_copy_detail_startup_argument_matching">Exact catalog names are matched in package-name, nice-name and app-data-dir arguments. This app\'s own arguments are excluded; a completed negative snapshot is informational.</string>
+    <string name="heapresidue_copy_section_signals">Signals</string>
+    <string name="heapresidue_copy_section_impact">Impact</string>
+    <string name="heapresidue_copy_section_methods">Detection methods</string>
+    <string name="heapresidue_copy_section_scan">Scan summary</string>
+    <plurals name="heapresidue_copy_plural_traces_count">
+        <item quantity="one">%1$s trace</item>
+        <item quantity="other">%1$s traces</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_arguments_count">
+        <item quantity="one">%1$s argument</item>
+        <item quantity="other">%1$s arguments</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_bytes_count">
+        <item quantity="one">%1$s byte</item>
+        <item quantity="other">%1$s bytes</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_millis_count">
+        <item quantity="one">%1$s ms</item>
+        <item quantity="other">%1$s ms</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_gc_runs_count">
+        <item quantity="one">%1$s GC run</item>
+        <item quantity="other">%1$s GC runs</item>
+    </plurals>
+    <plurals name="heapresidue_copy_plural_target_traces_count">
+        <item quantity="one">%1$s target trace</item>
+        <item quantity="other">%1$s target traces</item>
+    </plurals>
+</resources>

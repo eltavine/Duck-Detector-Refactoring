@@ -1,0 +1,73 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">Device Info</string>
+    <string name="deviceinfo_copy_subtitle_loading">identity + build + android + runtime + display</string>
+    <string name="deviceinfo_copy_subtitle_failed">local device profile unavailable</string>
+    <string name="deviceinfo_copy_verdict_loading">Collecting local device profile</string>
+    <string name="deviceinfo_copy_verdict_failed">Device profile unavailable</string>
+    <string name="deviceinfo_copy_verdict_ready">Device profile collected</string>
+    <string name="deviceinfo_copy_summary_loading">This card is purely contextual and does not affect detector severity or ranking.</string>
+    <string name="deviceinfo_copy_summary_ready">This card is informational only. It gives you a fixed local profile snapshot to read alongside the detector cards above.</string>
+    <string name="deviceinfo_copy_error_collection_failed">Device info collection failed.</string>
+    <string name="deviceinfo_copy_error_unknown">Unknown error</string>
+    <string name="deviceinfo_copy_placeholder_pending">Pending</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">Unavailable</string>
+    <string name="deviceinfo_copy_placeholder_error">Error</string>
+    <string name="deviceinfo_copy_loading_label">Loading</string>
+    <string name="deviceinfo_copy_error_reason_label">Reason</string>
+    <string name="deviceinfo_copy_section_identity">Identity</string>
+    <string name="deviceinfo_copy_section_build">Build</string>
+    <string name="deviceinfo_copy_section_android">Android</string>
+    <string name="deviceinfo_copy_section_runtime">Runtime</string>
+    <string name="deviceinfo_copy_section_context">Context</string>
+    <string name="deviceinfo_copy_label_android">Android</string>
+    <string name="deviceinfo_copy_label_brand">Brand</string>
+    <string name="deviceinfo_copy_label_model">Model</string>
+    <string name="deviceinfo_copy_label_sdk">SDK</string>
+    <string name="deviceinfo_copy_label_manufacturer">Manufacturer</string>
+    <string name="deviceinfo_copy_label_device">Device</string>
+    <string name="deviceinfo_copy_label_product">Product</string>
+    <string name="deviceinfo_copy_label_board">Board</string>
+    <string name="deviceinfo_copy_label_hardware">Hardware</string>
+    <string name="deviceinfo_copy_label_bootloader">Bootloader</string>
+    <string name="deviceinfo_copy_label_fingerprint">Fingerprint</string>
+    <string name="deviceinfo_copy_label_build_id">Build ID</string>
+    <string name="deviceinfo_copy_label_incremental">Incremental</string>
+    <string name="deviceinfo_copy_label_build_type">Build type</string>
+    <string name="deviceinfo_copy_label_tags">Tags</string>
+    <string name="deviceinfo_copy_label_build_user">Build user</string>
+    <string name="deviceinfo_copy_label_build_host">Build host</string>
+    <string name="deviceinfo_copy_label_release">Release</string>
+    <string name="deviceinfo_copy_label_codename">Codename</string>
+    <string name="deviceinfo_copy_label_security_patch">Security patch</string>
+    <string name="deviceinfo_copy_label_preview_sdk">Preview SDK</string>
+    <string name="deviceinfo_copy_label_primary_abi">Primary ABI</string>
+    <string name="deviceinfo_copy_label_abi_list">ABI list</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">32-bit ABIs</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">64-bit ABIs</string>
+    <string name="deviceinfo_copy_label_kernel">Kernel</string>
+    <string name="deviceinfo_copy_label_locale">Locale</string>
+    <string name="deviceinfo_copy_label_time_zone">Time zone</string>
+    <string name="deviceinfo_copy_label_resolution">Resolution</string>
+    <string name="deviceinfo_copy_label_density">Density</string>
+    <string name="deviceinfo_copy_label_refresh_rate">Refresh rate</string>
+    <plurals name="deviceinfo_copy_subtitle_ready">
+        <item quantity="one">%1$s local device fact</item>
+        <item quantity="other">%1$s local device facts</item>
+    </plurals>
+</resources>

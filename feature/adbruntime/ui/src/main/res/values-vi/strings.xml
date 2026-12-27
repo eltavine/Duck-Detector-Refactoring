@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">Điểm không nhất quán</string>
+    <string name="adbruntime_copy_section_impact">Tác động</string>
+    <string name="adbruntime_copy_section_detection_methods">Phương pháp phát hiện</string>
+    <string name="adbruntime_copy_section_scan_summary">Tóm tắt quét</string>
+    <string name="adbruntime_copy_title">Thời gian chạy ADB</string>
+    <string name="adbruntime_copy_subtitle">Đối chiếu trạng thái gỡ lỗi giữa các hệ thống con Android độc lập</string>
+    <string name="adbruntime_copy_verdict_scanning">Đang quét</string>
+    <string name="adbruntime_copy_verdict_scan_failed">Quét thất bại</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB đã bật</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">Chưa đánh giá</string>
+    <string name="adbruntime_copy_verdict_consistent">Trạng thái ADB nhất quán</string>
+    <string name="adbruntime_copy_summary_loading">Đang đối chiếu cài đặt gỡ lỗi Android, trạng thái USB, property và phát hiện ADB không dây.</string>
+    <string name="adbruntime_copy_summary_failed">Quét thất bại trước khi thu thập bằng chứng.</string>
+    <string name="adbruntime_copy_summary_findings">Các nguồn trạng thái ADB độc lập không khớp nhau. Các hàng bên dưới hiển thị những mâu thuẫn kéo dài.</string>
+    <string name="adbruntime_copy_summary_active">ADB đã bật hoặc phát hiện hoạt động lúc chạy; chưa xác nhận mâu thuẫn lúc chạy rõ ràng và kéo dài.</string>
+    <string name="adbruntime_copy_summary_unprobed">Không có nguồn trạng thái ADB nào có thể quan sát được từ tiến trình ứng dụng này.</string>
+    <string name="adbruntime_copy_summary_clean">Không quan sát thấy mâu thuẫn kéo dài giữa các nguồn trạng thái ADB hiện có.</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">Mạng</string>
+    <string name="adbruntime_copy_value_pending">Đang chờ</string>
+    <string name="adbruntime_copy_value_unavailable">Không khả dụng</string>
+    <string name="adbruntime_copy_value_failed">Thất bại</string>
+    <string name="adbruntime_copy_value_active">Đang hoạt động</string>
+    <string name="adbruntime_copy_value_not_observed">Không quan sát thấy</string>
+    <string name="adbruntime_copy_value_enabled">Đã bật</string>
+    <string name="adbruntime_copy_value_disabled">Đã tắt</string>
+    <string name="adbruntime_copy_value_absent">Không hiện diện</string>
+    <string name="adbruntime_copy_value_present">Hiện diện</string>
+    <string name="adbruntime_copy_value_not_observable">Không thể quan sát</string>
+    <string name="adbruntime_copy_value_permission_required">Cần quyền</string>
+    <string name="adbruntime_copy_value_not_probed">Chưa được dò</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">Mâu thuẫn kéo dài</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">Chưa xác nhận mâu thuẫn</string>
+    <string name="adbruntime_copy_value_not_established">Chưa được xác nhận</string>
+    <string name="adbruntime_copy_value_present_init_stopped">Có mặt nhưng init báo đã dừng</string>
+    <string name="adbruntime_copy_value_present_label_denied">Hiện diện (bị từ chối đọc nhãn)</string>
+    <string name="adbruntime_copy_value_local_adb_service">Dịch vụ ADB cục bộ</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">Dịch vụ TLS Wireless ADB cục bộ</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">Dịch vụ ADB TCP cũ cục bộ</string>
+    <string name="adbruntime_copy_value_contradiction">Mâu thuẫn</string>
+    <string name="adbruntime_copy_label_tls_connect">Kết nối bảo mật gỡ lỗi không dây</string>
+    <string name="adbruntime_copy_label_response_auth_token">Token ADB AUTH</string>
+    <string name="adbruntime_copy_label_response_connect">Biểu ngữ ADB CNXN</string>
+    <string name="adbruntime_copy_label_response_start_tls">Yêu cầu ADB STLS</string>
+    <string name="adbruntime_copy_label_finding_protocol">Giao thức ADB so với init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">Socket ADB init so với init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">Socket ADB JDWP so với init</string>
+    <string name="adbruntime_copy_row_scan">Quét</string>
+    <string name="adbruntime_copy_row_usb_runtime">Thời gian chạy USB</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">Giao thức ADB so với init</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">Chưa có kết luận runtime hoàn chỉnh.</string>
+    <string name="adbruntime_copy_detail_impact_findings">Một bề mặt ADB runtime không khớp với vòng đời init. Điều này không xác định công cụ Root hay cơ chế ẩn cụ thể.</string>
+    <string name="adbruntime_copy_detail_impact_active">Đã quan sát thấy cài đặt gỡ lỗi hoặc hoạt động runtime. ADB có thể được bật trên thiết bị bình thường và không chứng minh quyền Root.</string>
+    <string name="adbruntime_copy_detail_impact_caution">Chỉ các nguồn khả dụng được đánh giá. Hạn chế quyền, lỗi phát hiện và chuyển đổi vòng đời làm giảm ý nghĩa của việc không phát hiện.</string>
+</resources>

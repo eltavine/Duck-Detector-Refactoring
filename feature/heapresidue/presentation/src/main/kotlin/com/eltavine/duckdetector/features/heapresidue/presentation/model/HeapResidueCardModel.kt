@@ -31,6 +31,7 @@ data class HeapResidueCardModel(
     val headerFacts: List<HeapResidueDetailRowModel> = emptyList(),
     val impactRows: List<HeapResidueDetailRowModel> = emptyList(),
     val methodRows: List<HeapResidueDetailRowModel> = emptyList(),
+    val cardCopy: HeapResidueCardCopy,
 ) : DetectorHeadline
 
 data class HeapResidueDetailRowModel(

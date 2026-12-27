@@ -21,56 +21,61 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
 import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
-import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeThreadRowModel
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeInspectorCopy
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveShellLazyDetailsDialog
 
 @Composable
 internal fun ArtRuntimeInspectorDialog(
     show: Boolean,
-    totalTaskCount: Int,
-    artDaemonCount: Int,
-    threadRows: List<ArtRuntimeThreadRowModel>,
+    copy: ArtRuntimeInspectorCopy,
     onDismiss: () -> Unit,
 ) {
-    val grouped = remember(threadRows) { threadRows.groupBy { it.groupLabel } }
-    val overviewTitle = stringResource(R.string.artruntime_inspector_overview)
-    val totalTasksLabel = stringResource(R.string.artruntime_inspector_total_threads)
-    val daemonsLabel = stringResource(R.string.artruntime_metric_art_daemons)
-    val emptyTitle = stringResource(R.string.artruntime_inspector_empty_title)
-    val emptySummary = stringResource(R.string.artruntime_inspector_empty_summary)
+    val grouped = linkedMapOf<String, List<GroupedDetailRow>>()
+    for (group in copy.groups) {
+        val label = group.label.resolve()
+        val rows = ArrayList<GroupedDetailRow>(group.rows.size)
+        for ((index, row) in group.rows.withIndex()) {
+            rows += GroupedDetailRow(
+                title = row.threadName.resolve(),
+                summary = row.summary.resolve(),
+                key = "${row.category.name}:$index",
+            )
+        }
+        grouped[label] = rows
+    }
+    val overviewTitle = copy.overviewTitle.resolve()
+    val totalTasks = GroupedDetailMetric(
+        value = copy.totalTasksValue.resolve(),
+        label = copy.totalTasksLabel.resolve(),
+    )
+    val daemons = GroupedDetailMetric(
+        value = copy.daemonsValue.resolve(),
+        label = copy.daemonsLabel.resolve(),
+    )
+    val emptyRow = GroupedDetailRow(
+        title = copy.emptyTitle.resolve(),
+        summary = copy.emptySummary.resolve(),
+        key = "empty",
+    )
 
     AdaptiveShellLazyDetailsDialog(
         show = show,
-        title = stringResource(R.string.artruntime_inspector_title),
-        summary = stringResource(R.string.artruntime_inspector_summary),
+        title = copy.title.resolve(),
+        summary = copy.summary.resolve(),
         icon = Icons.Rounded.DeveloperMode,
-        closeLabel = stringResource(R.string.artruntime_inspector_close),
+        closeLabel = copy.closeLabel.resolve(),
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
         groupedDetailsContent(
             overviewTitle = overviewTitle,
-            metrics = {
-                listOf(
-                    GroupedDetailMetric(value = totalTaskCount.toString(), label = totalTasksLabel),
-                    GroupedDetailMetric(value = artDaemonCount.toString(), label = daemonsLabel),
-                )
-            },
-            groups = grouped.mapValues { (_, rows) ->
-                rows.mapIndexed { index, row ->
-                    GroupedDetailRow(
-                        title = row.threadName,
-                        summary = row.summary,
-                        key = "${row.threadName}:$index",
-                    )
-                }
-            },
-            emptyRow = GroupedDetailRow(title = emptyTitle, summary = emptySummary, key = "empty"),
+            metrics = { listOf(totalTasks, daemons) },
+            groups = grouped,
+            emptyRow = emptyRow,
             emptyKeyPrefix = "empty-threads",
         )
     }

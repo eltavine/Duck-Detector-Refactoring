@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.artruntime.data.probes
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignal
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSignalSemantics
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeThreadCategory
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeThreadEntry
 import java.io.File
@@ -91,6 +92,11 @@ class ArtRuntimeThreadAuditProbe(
                             severity = ArtRuntimeSeverity.DANGER,
                             detail = "/proc/self/task exposed instrumentation worker '$comm' ($tidSummary).",
                             detailMonospace = true,
+                            semantics = ArtRuntimeSignalSemantics.AgentThread(
+                                comm = comm,
+                                count = tids.size,
+                                tidSummary = tidSummary,
+                            ),
                         )
                         entries += ArtRuntimeThreadEntry(
                             category = ArtRuntimeThreadCategory.INSTRUMENTATION_SUSPECT,
@@ -141,6 +147,7 @@ class ArtRuntimeThreadAuditProbe(
                 severity = ArtRuntimeSeverity.WARNING,
                 detail = "Both 'gmain' and 'gdbus' threads exist in /proc/self/task; native GLib loops are used by Frida Gum as well as legitimate GLib consumers.",
                 detailMonospace = true,
+                semantics = ArtRuntimeSignalSemantics.GlibPair,
             )
         }
 

@@ -1,0 +1,57 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">기기 정보</string>
+    <string name="deviceinfo_copy_verdict_ready">기기 정보를 수집했습니다</string>
+    <string name="deviceinfo_copy_placeholder_pending">대기 중</string>
+    <string name="deviceinfo_copy_placeholder_error">오류</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">사용할 수 없음</string>
+    <string name="deviceinfo_copy_loading_label">로드 중</string>
+    <string name="deviceinfo_copy_error_reason_label">이유</string>
+    <string name="deviceinfo_copy_section_identity">식별 정보</string>
+    <string name="deviceinfo_copy_section_build">빌드</string>
+    <string name="deviceinfo_copy_section_runtime">런타임</string>
+    <string name="deviceinfo_copy_label_brand">브랜드</string>
+    <string name="deviceinfo_copy_label_manufacturer">제조업체</string>
+    <string name="deviceinfo_copy_label_model">모델</string>
+    <string name="deviceinfo_copy_label_device">기기</string>
+    <string name="deviceinfo_copy_label_product">제품</string>
+    <string name="deviceinfo_copy_label_board">보드</string>
+    <string name="deviceinfo_copy_label_hardware">하드웨어</string>
+    <string name="deviceinfo_copy_label_bootloader">부트로더</string>
+    <string name="deviceinfo_copy_label_fingerprint">빌드 지문</string>
+    <string name="deviceinfo_copy_label_build_id">빌드 ID</string>
+    <string name="deviceinfo_copy_label_incremental">증분 버전</string>
+    <string name="deviceinfo_copy_label_build_type">빌드 유형</string>
+    <string name="deviceinfo_copy_label_tags">태그</string>
+    <string name="deviceinfo_copy_label_build_user">빌드 사용자</string>
+    <string name="deviceinfo_copy_label_build_host">빌드 호스트</string>
+    <string name="deviceinfo_copy_label_release">릴리스</string>
+    <string name="deviceinfo_copy_label_codename">코드명</string>
+    <string name="deviceinfo_copy_label_security_patch">보안 패치</string>
+    <string name="deviceinfo_copy_label_preview_sdk">프리뷰 SDK</string>
+    <string name="deviceinfo_copy_label_primary_abi">기본 ABI</string>
+    <string name="deviceinfo_copy_label_abi_list">ABI 목록</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">32비트 ABI</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">64비트 ABI</string>
+    <string name="deviceinfo_copy_label_kernel">커널</string>
+    <string name="deviceinfo_copy_label_locale">로캘</string>
+    <string name="deviceinfo_copy_label_time_zone">시간대</string>
+    <string name="deviceinfo_copy_label_resolution">해상도</string>
+    <string name="deviceinfo_copy_label_density">밀도</string>
+    <string name="deviceinfo_copy_label_refresh_rate">주사율</string>
+</resources>

@@ -41,15 +41,17 @@ internal object DetectorFeatures {
         checkNotNull(cards[detector.id]) { "${detector.id} is in DetectorCatalog but has no card here" }
     }
 
-    /** Every feature's copy bindings, merged into the catalog the application provides. */
-    val copyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.merge(all.map { it.copyCatalog })
+    val deviceProfile: DeviceProfileFeature = DeviceInfoProfileFeature { context -> DeviceInfoRepository(context) }
+
+    /** Every detector's and the device profile's copy bindings, merged into the app resolver. */
+    val copyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.merge(
+        all.map { it.copyCatalog } + deviceProfile.copyCatalog,
+    )
 
     /** Every detector's consent cards, in catalog order. */
     val consentCards: List<DetectorConsentCard> = all.flatMap { feature ->
         feature.consentCards.map { card -> DetectorConsentCard(feature.id, card) }
     }
-
-    val deviceProfile: DeviceProfileFeature = DeviceInfoProfileFeature { context -> DeviceInfoRepository(context) }
 
     init {
         val uncatalogued = cards.keys - DetectorCatalog.all.map { it.id }.toSet()

@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">Неузгодженості</string>
+    <string name="adbruntime_copy_section_impact">Вплив</string>
+    <string name="adbruntime_copy_section_detection_methods">Методи виявлення</string>
+    <string name="adbruntime_copy_section_scan_summary">Підсумок сканування</string>
+    <string name="adbruntime_copy_title">Середовище виконання ADB</string>
+    <string name="adbruntime_copy_subtitle">Перехресна перевірка стану налагодження між незалежними підсистемами Android</string>
+    <string name="adbruntime_copy_verdict_scanning">Сканування</string>
+    <string name="adbruntime_copy_verdict_scan_failed">Помилка сканування</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB увімкнено</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">Не оцінено</string>
+    <string name="adbruntime_copy_verdict_consistent">Стан ADB узгоджений</string>
+    <string name="adbruntime_copy_summary_loading">Зіставляємо налаштування налагодження Android, стан USB, властивості та виявлення бездротового ADB.</string>
+    <string name="adbruntime_copy_summary_failed">Сканування завершилося помилкою до збору доказів.</string>
+    <string name="adbruntime_copy_summary_findings">Незалежні джерела стану ADB не збігаються. Нижче наведено сталі суперечності.</string>
+    <string name="adbruntime_copy_summary_active">ADB увімкнено або спостерігалася активність під час виконання; постійної явної суперечності середовища виконання не підтверджено.</string>
+    <string name="adbruntime_copy_summary_unprobed">З процесу цього застосунку не вдалося спостерігати жодне джерело стану ADB.</string>
+    <string name="adbruntime_copy_summary_clean">Серед доступних джерел стану ADB не виявлено сталої суперечності.</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">Мережа</string>
+    <string name="adbruntime_copy_value_pending">Очікування</string>
+    <string name="adbruntime_copy_value_unavailable">Недоступно</string>
+    <string name="adbruntime_copy_value_failed">Не вдалося</string>
+    <string name="adbruntime_copy_value_active">Активний</string>
+    <string name="adbruntime_copy_value_not_observed">Не виявлено</string>
+    <string name="adbruntime_copy_value_enabled">Увімкнено</string>
+    <string name="adbruntime_copy_value_disabled">Вимкнено</string>
+    <string name="adbruntime_copy_value_absent">Відсутній</string>
+    <string name="adbruntime_copy_value_present">Наявний</string>
+    <string name="adbruntime_copy_value_not_observable">Не спостерігається</string>
+    <string name="adbruntime_copy_value_permission_required">Потрібен дозвіл</string>
+    <string name="adbruntime_copy_value_not_probed">Не перевірено зондом</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">Стала суперечність</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">Суперечність не підтверджено</string>
+    <string name="adbruntime_copy_value_not_established">Не підтверджено</string>
+    <string name="adbruntime_copy_value_present_init_stopped">Наявний, але init повідомляє про зупинку</string>
+    <string name="adbruntime_copy_value_present_label_denied">Наявний (читання мітки заборонено)</string>
+    <string name="adbruntime_copy_value_local_adb_service">Локальна служба ADB</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">Локальна служба Wireless ADB TLS</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">Локальна застаріла служба ADB TCP</string>
+    <string name="adbruntime_copy_value_contradiction">Суперечність</string>
+    <string name="adbruntime_copy_label_tls_connect">Захищене підключення бездротового налагодження</string>
+    <string name="adbruntime_copy_label_response_auth_token">Токен ADB AUTH</string>
+    <string name="adbruntime_copy_label_response_connect">Банер ADB CNXN</string>
+    <string name="adbruntime_copy_label_response_start_tls">Запит ADB STLS</string>
+    <string name="adbruntime_copy_label_finding_protocol">Протокол ADB проти init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">Сокет ADB init проти init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">Сокет ADB JDWP проти init</string>
+    <string name="adbruntime_copy_row_scan">Сканування</string>
+    <string name="adbruntime_copy_row_usb_runtime">Середовище USB</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">Протокол ADB проти init</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">Завершеного висновку щодо часу виконання немає.</string>
+    <string name="adbruntime_copy_detail_impact_findings">Стан ADB під час виконання не узгоджується з життєвим циклом init. Це не визначає конкретну реалізацію Root або приховування.</string>
+    <string name="adbruntime_copy_detail_impact_active">Виявлено налаштування налагодження або активність під час виконання. ADB можна ввімкнути на звичайному пристрої, і це не доводить наявність Root.</string>
+    <string name="adbruntime_copy_detail_impact_caution">Оцінено лише доступні джерела. Обмеження дозволів, помилки виявлення та переходи життєвого циклу обмежують значення негативних результатів.</string>
+</resources>
