@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.core.ui.copy.AndroidCopyCatalog
 import kotlinx.coroutines.flow.StateFlow
 
 /** Typed ranking for merging shared scan-level audit rows without string matching. */
@@ -98,6 +99,14 @@ public interface DetectorFeature {
 
     /** How the application asks for each of the detector's consents; most detectors have none. */
     public val consentCards: List<ConsentCard> get() = emptyList()
+
+    /**
+     * Bindings from this detector's presentation copy keys to its own translated resources.
+     *
+     * The application merges every feature's catalog into the one resolver it provides. Features
+     * whose presentation still carries text directly have no keys and keep the empty catalog.
+     */
+    public val copyCatalog: AndroidCopyCatalog get() = AndroidCopyCatalog.Empty
 
     /**
      * Binds the detector's state holder to the current composition's owner. Sessions call

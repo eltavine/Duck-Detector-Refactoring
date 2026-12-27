@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.core.evidence.ScanEpoch
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.core.ui.copy.AndroidCopyCatalog
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.StateFlow
 public class CardDetectorFeature<R : Any, M : DetectorHeadline>(
     private val detector: Detector<R, M>,
     override val consentCards: List<ConsentCard> = emptyList(),
+    override val copyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.Empty,
     private val card: @Composable (M) -> Unit,
 ) : DetectorFeature {
     override val id: DetectorId = detector.id

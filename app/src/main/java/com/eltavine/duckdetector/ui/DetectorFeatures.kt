@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.ui
 
 import com.eltavine.duckdetector.core.evidence.DetectorId
+import com.eltavine.duckdetector.core.ui.copy.AndroidCopyCatalog
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileFeature
 import com.eltavine.duckdetector.features.deviceinfo.data.repository.DeviceInfoRepository
@@ -39,6 +40,9 @@ internal object DetectorFeatures {
     val all: List<DetectorFeature> = DetectorCatalog.all.map { detector ->
         checkNotNull(cards[detector.id]) { "${detector.id} is in DetectorCatalog but has no card here" }
     }
+
+    /** Every feature's copy bindings, merged into the catalog the application provides. */
+    val copyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.merge(all.map { it.copyCatalog })
 
     /** Every detector's consent cards, in catalog order. */
     val consentCards: List<DetectorConsentCard> = all.flatMap { feature ->

@@ -28,6 +28,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -38,8 +39,11 @@ import com.eltavine.duckdetector.core.designsystem.theme.FluentCoolMicaState
 import com.eltavine.duckdetector.core.designsystem.theme.LocalFluentCoolMicaState
 import com.eltavine.duckdetector.core.ui.AppBuildInfo
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
+import com.eltavine.duckdetector.core.ui.copy.AndroidCopyResolver
+import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
 import com.eltavine.duckdetector.sdk.DuckDetector
 import com.eltavine.duckdetector.integrity.FailStopPreference
+import com.eltavine.duckdetector.ui.DetectorFeatures
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
 import com.eltavine.duckdetector.ui.appearance.UiAppearance
@@ -102,6 +106,9 @@ class MainActivity : ComponentActivity() {
                         scope.launch { appearanceStore.setFluentCoolMica(enabled) }
                     },
                 ),
+                LocalCopyResolver provides remember {
+                    AndroidCopyResolver(applicationContext, DetectorFeatures.copyCatalog)
+                },
             ) {
                 if (resolvedAppearance == null) {
                     StartupBootstrapLoadingScreen()

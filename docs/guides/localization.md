@@ -1,0 +1,141 @@
+# Localizing detector copy
+
+Detector copy is split into two halves. Pure-JVM presentation code describes what it wants to say
+without choosing a language; each feature's ui module supplies the Android resources for those
+messages; and the app resolves them while rendering with the active locale.
+
+The framework is in place. Existing cards are migrated incrementally and continue to use the
+legacy `localizeDetectorCopy` path until their own messages move to copy keys. Export models
+(`DetectorReport`) and notifications are not part of this layer and stay in English.
+
+## The pieces
+
+| Where | What it owns |
+|---|---|
+| `:core:copy` (pure JVM) | `CopyKey`, `UiText`, `TextArg` and the `CopyResolver` callback. No Android, no resources, no locale. |
+| `:core:ui` (`copy` package) | `CopyEntry`, `AndroidCopyCatalog`, `AndroidCopyResolver`, `LocalCopyResolver` and `UiText.resolve()`. Android resources and number formatting live here. |
+| `feature/<name>/presentation` (pure JVM) | The feature's `CopyKey` enum and card/summary fields typed as `UiText`. |
+| `feature/<name>/ui` (Android) | The catalog binding every key to an `R.string` or `R.plurals` resource in its own module, and the Compose code that calls `resolve()`. |
+| `:app` | `DetectorFeatures.copyCatalog` merges every feature catalog; `MainActivity` provides the single resolver through `LocalCopyResolver`. |
+
+## Describing copy in presentation
+
+Define one enum per feature in presentation. The enum constant names the meaning of a message, never
+its English wording and never a resource name.
+
+```kotlin
+enum class SampleCopyKey : CopyKey {
+    Title,
+    SignalCount,
+    SignalFound,
+}
+```
+
+Use `UiText` for every field the ui will show:
+
+| Descriptor | Meaning |
+|---|---|
+| `UiText.Literal(value)` | A raw value shown exactly as collected: a package name, path, property value, hash or English technical identifier. Never translated or parsed. |
+| `UiText.Message(key, args)` | A `string` resource. `args` fill `%1$s`, `%2$s`, ... in order. |
+| `UiText.Plural(key, count, args)` | A `plurals` resource. `count` selects the plural category; add `TextArg.Count(count)` to `args` when the number should also appear in the sentence. |
+
+`args` are `TextArg.Literal` for raw values, `TextArg.Count` for locale-formatted numbers and
+`TextArg.Nested` for another `UiText`. The mapper builds a complete descriptor from typed values:
+
+```kotlin
+val copy = SampleCardCopy(
+    title = UiText.Message(SampleCopyKey.Title),
+    count = UiText.Plural(
+        key = SampleCopyKey.SignalCount,
+        count = report.signals.size.toLong(),
+        args = listOf(
+            TextArg.Count(report.signals.size.toLong()),
+            TextArg.Literal(report.packageName),
+        ),
+    ),
+)
+```
+
+Keep sentences whole in resources and use positional placeholders. Do not concatenate translated
+fragments in Kotlin, and do not format numbers in presentation: `TextArg.Count` is formatted by the
+resolver for the active locale. `TextArg.Literal` and `UiText.Literal` are passed through verbatim.
+
+## Binding resources in the feature ui module
+
+Put default English resources in `feature/<name>/ui/src/main/res/values/` and translations in the
+matching `values-<locale>/` directories. Bind every key once, with an exhaustive `when`, so adding
+a key without a resource is a compile error:
+
+```kotlin
+internal val sampleCopyCatalog: AndroidCopyCatalog =
+    AndroidCopyCatalog.from(SampleCopyKey.entries) { key ->
+        when (key) {
+            SampleCopyKey.Title -> CopyEntry.Text(R.string.sample_title)
+            SampleCopyKey.SignalCount -> CopyEntry.Plural(R.plurals.sample_signal_count)
+            SampleCopyKey.SignalFound -> CopyEntry.Text(R.string.sample_signal_found)
+        }
+    }
+```
+
+Pass the catalog when creating the feature:
+
+```kotlin
+internal val detectorFeature = CardDetectorFeature(
+    detector = SampleDetector,
+    copyCatalog = sampleCopyCatalog,
+) { model ->
+    SampleDetectorCard(model)
+}
+```
+
+`CardDetectorFeature` and `DetectorFeature` default to `AndroidCopyCatalog.Empty`, so features with
+no keys, including custom `DetectorFeature` implementations, need no change. In Compose, render a
+descriptor by resolving it in the feature's ui:
+
+```kotlin
+Text(model.copy.title.resolve())
+```
+
+The resolver is supplied once by `MainActivity`; feature ui code only reads `LocalCopyResolver`
+through `resolve()` and never builds its own resolver or reaches into another feature's resources.
+Every argument is passed to Android as a string (`%1$s` in resources) because the resolver formats
+counts and nested messages before Android formats the outer sentence. Android selects the
+translation and plural category for the resources' current locale, including the default-English
+fallback for missing translations.
+
+Two catalogs that bind the same key are rejected where `DetectorFeatures` is initialized. Share a
+message through a common catalog or core module rather than binding it twice. A missing binding or
+an entry of the wrong kind (a message bound to `plurals`, for example) throws
+`IllegalStateException` naming the key instead of displaying a raw key.
+
+## Rules
+
+- Presentation stays pure JVM. Keys, descriptors and tests belong there; `R`, `Context`,
+  `Resources` and resource ids belong only in feature ui (and the shared `:core:ui` binding).
+- Use descriptive semantic keys, not English sentences or resource names, as `CopyKey` constants.
+  Rewording or translating a message changes its resource, never the key.
+- Code decides from typed values. Never compare, search or branch on a `UiText` or on resolved text;
+  carry an enum, id or flag from where the evidence is produced. `check-text-protocols.py` enforces
+  this for new code.
+- Raw evidence (paths, package names, property values, hashes, technical identifiers) is literal.
+  Do not invent a copy key for a value that is never translated.
+- Export blocks remain canonical English. Localization is a presentation concern and does not
+  change `DetectorReport`, the headless SDK, or the scan lifecycle.
+- Do not add new call sites of `localizeDetectorCopy`; it is the legacy compatibility path for
+  cards that have not been migrated yet.
+
+## Testing
+
+Presentation mapper tests assert descriptors and their arguments, not rendered English. Tests for
+the Android resolver live in `core/ui/src/test/kotlin/com/eltavine/duckdetector/core/ui/copy/` and
+never start an Android runtime: resource calls sit behind the internal `CopyResourceAccess` port,
+so a fake records the resource id, quantity and arguments passed to it.
+
+Run the focused checks with:
+
+```bash
+./gradlew :core:copy:test :core:ui:testDebugUnitTest
+```
+
+When adding a feature, also verify the card in the target language on a device or emulator, including
+a plural with zero, one and several items.

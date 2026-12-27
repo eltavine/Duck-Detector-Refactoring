@@ -47,6 +47,7 @@
             "domain"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:report",
             ":core:scan",
@@ -163,6 +164,11 @@
         ":core:scan"
       ]
     },
+    ":core:copy": {
+      "kind": "jvm",
+      "ui": false,
+      "allowed_project_dependencies": []
+    },
     ":core:evidence": {
       "kind": "jvm",
       "ui": false,
@@ -201,6 +207,7 @@
       "kind": "android-library",
       "ui": true,
       "allowed_project_dependencies": [
+        ":core:copy",
         ":core:designsystem",
         ":core:detector",
         ":core:evidence",

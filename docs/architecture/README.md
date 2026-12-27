@@ -143,6 +143,10 @@ rescan request -> publish loading state -> wait for the previous scan of the sam
 
 The app supplies the [card integrity audit](card-integrity.md) to standard sessions. Each session exports observations from the same snapshot as its card. Headless SDK results and detector severity remain independent of this app-level diagnostic.
 
+## User-facing copy
+
+Translated detector copy is described, not resolved, in pure-JVM modules. `:core:copy` defines semantic `CopyKey`s, `UiText` descriptors (`Literal`, `Message`, `Plural`) and the `CopyResolver` callback. A feature's presentation layer emits those descriptors; its ui layer binds each key to its own Android `string` or `plurals` resource with `CopyEntry` and exposes an `AndroidCopyCatalog`. `DetectorFeatures` in `:app` merges every feature catalog, and the app provides the single `AndroidCopyResolver` through `LocalCopyResolver`. Feature ui code calls `resolve()` and never reads another feature's resources or assembles sentences from translated fragments. Raw evidence is a literal and is never a lookup key. The [localization guide](../guides/localization.md) describes the descriptor forms, binding rules and testing approach; existing cards migrate incrementally while the legacy `localizeDetectorCopy` path remains in place.
+
 ## Native units
 
 Native code is split into units. Each unit lives in the module that owns it, as `<module>/src/main/cpp/<unit>/`, with a `CMakeLists.txt` listing its sources, so a detector's C++ sits next to its Kotlin JNI bridge. The `DUCKDETECTOR_NATIVE_UNITS` registry in `sdk/runtime/src/main/cpp/CMakeLists.txt` names every unit with its owner, in link order, and links each `duckdetector_<unit>` object library into `libduckdetector.so`. `mount/zygotenext` is the exception: it builds the standalone `libmain.so` that `zygote_next` loads without ART.
@@ -172,3 +176,4 @@ Native code is split into units. Each unit lives in the module that owns it, as 
 8. Keep `:app` a composition root. It may wire adapters and platform entry points but must not acquire detection rules or per-detector branching. Manifest entries a probe needs belong in the manifest of the module that owns the probe.
 9. Split any file that approaches 400 lines along semantic ownership; there is no baseline to hide in. When splitting native timing code, keep each measured path, the timer reads and the calls between them, in one translation unit.
 10. Record every deliberate boundary exception in [follow-ups](./follow-ups.md), together with the reason it is still needed.
+11. For new user-facing text, define semantic `CopyKey`s and return `UiText` descriptors from presentation, then bind those keys to the feature ui module's own `string` or `plurals` resources. Do not pass display English between layers or derive wording from class names; see [Localizing detector copy](../guides/localization.md).
