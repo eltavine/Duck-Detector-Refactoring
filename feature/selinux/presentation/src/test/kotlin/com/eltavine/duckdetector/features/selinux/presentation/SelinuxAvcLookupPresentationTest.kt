@@ -35,7 +35,7 @@ import org.junit.Test
 class SelinuxAvcLookupPresentationTest {
     private val one = List(4) { 4102L }
     private val two = List(4) { 8198L }
-    private val quietSummary = "SELinux is enforcing and the visible policy surface looks internally consistent."
+    private val quietSummary = "SELinux is enforcing."
 
     @Test fun `an extra lookup adds one informational line and never raises the card`() {
         listOf(reading(one, two), reading(two, two)).forEach { reading ->

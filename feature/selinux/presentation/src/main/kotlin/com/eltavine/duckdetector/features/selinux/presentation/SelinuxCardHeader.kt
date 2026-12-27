@@ -77,6 +77,11 @@ internal fun buildVerdict(report: SelinuxReport): String {
         SelinuxStage.READY -> when (report.mode) {
             SelinuxMode.ENFORCING -> when {
                 report.auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED -> "Enforcing with audit rewrite"
+                report.methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false } ->
+                    "Enforcing with TIOCSTI boundary not enforced"
+                report.methods.any {
+                    it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                } -> "Enforcing with isolated app data access"
                 contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT ->
                     "Enforcing with KSU context materialized"
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } ->
@@ -126,6 +131,11 @@ internal fun buildVerdict(report: SelinuxReport): String {
             SelinuxMode.PERMISSIVE -> "Permissive"
             SelinuxMode.DISABLED -> "Disabled"
             SelinuxMode.UNKNOWN -> when {
+                report.methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false } ->
+                    "SELinux mode unknown with TIOCSTI boundary anomaly"
+                report.methods.any {
+                    it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                } -> "SELinux mode unknown with isolated app data access anomaly"
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } ->
                     "SELinux mode unknown with SELinuxFS /access ignored-tail anomaly"
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_CONTEXT_NUL && it.isSecure == false } ->
@@ -195,7 +205,7 @@ internal fun buildSummary(report: SelinuxReport): String {
                         } else if (sidtabDiscrepancy != null) {
                             "SELinux is enforcing, but the SID-table experiment did not match stock registration behavior."
                         } else {
-                            "SELinux is enforcing and the visible policy surface looks internally consistent."
+                            "SELinux is enforcing."
                         }
                 }
                 val extra = buildList {
@@ -213,6 +223,14 @@ internal fun buildSummary(report: SelinuxReport): String {
                     }
                     if (report.ksuContextTimingDetected()) {
                         add("KSU and invalid SELinux contexts had different query timings.")
+                    }
+                    if (report.methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false }) {
+                        add("The ordinary app process observed TIOCSTI on a pty without the expected SELinux EACCES denial.")
+                    }
+                    if (report.methods.any {
+                            it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                        }) {
+                        add("The isolated app process accessed the app data directory while SELinux was enforcing.")
                     }
                     if (report.paradoxDetected) {
                         add("Permission-denied probes also reinforced the enforcing verdict.")
@@ -307,7 +325,13 @@ internal fun buildSummary(report: SelinuxReport): String {
                 "Mandatory access control is off, so SELinux no longer constrains process behavior."
 
             SelinuxMode.UNKNOWN ->
-                if (socketContext != null) {
+                if (report.methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false }) {
+                    "Local probes did not resolve a stable SELinux mode, but the ordinary app process reached TIOCSTI without SELinux EACCES."
+                } else if (report.methods.any {
+                        it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                    }) {
+                    "Local probes did not resolve a stable SELinux mode, but the isolated app process accessed the app data directory."
+                } else if (socketContext != null) {
                     "SELinux mode is unresolved, but controlled Netlink socket relabels recognized: ${socketContext.socketContextDetections.joinToString()}."
                 } else if (report.methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false }) {
                     "Local probes did not resolve a stable SELinux mode, but the app_zygote carrier observed a SELinuxFS /access ignored-tail anomaly."

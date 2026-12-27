@@ -24,6 +24,11 @@ limitations under the License.
             android:exported="false"
             android:isolatedProcess="true"
             android:useAppZygote="true" />
+        <service
+            android:name="com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedProbeService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:useAppZygote="false" />
     </application>
 
 </manifest>

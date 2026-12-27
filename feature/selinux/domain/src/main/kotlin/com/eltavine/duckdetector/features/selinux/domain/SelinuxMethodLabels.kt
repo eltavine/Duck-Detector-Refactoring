@@ -35,7 +35,46 @@ enum class SelinuxOracle(val label: String) {
     STATUS_MMAP_ABI("Status mmap ABI conformance"),
     APP_ZYGOTE_ATTR_TIMING("App Zygote attr/current timing (experimental)"),
     APP_ZYGOTE_MOUNT("App zygote mount permissions and ID comparison"),
+    TIOCSTI_BOUNDARY("TIOCSTI ioctl boundary"),
+    ISOLATED_APP_DATA_BOUNDARY("Isolated app data-dir boundary"),
 }
+
+/**
+ * The ordinary-process TIOCSTI probe's verdict; [label] is the status it is shown with.
+ * Only a non-EACCES errno or a successful ioctl while SELinux is not permissive is evidence.
+ */
+enum class SelinuxTiocstiBoundaryVerdict(val label: String) {
+    DENIED_EACCES("Denied (EACCES)"),
+    NOT_DENIED("Not denied by SELinux"),
+    ALLOWED("TIOCSTI succeeded"),
+    UNAVAILABLE("Unavailable"),
+    INCONCLUSIVE("Inconclusive"),
+}
+
+data class SelinuxTiocstiBoundaryReading(
+    val verdict: SelinuxTiocstiBoundaryVerdict,
+    val tracerPid: Int = 0,
+    val tiocstiErrno: Int = 0,
+)
+
+/**
+ * The isolated-app app-data access probe's verdict; [label] is the status it is shown with.
+ * Only [ALLOWED_ENFORCING] is evidence: the other states cannot exclude modified policy.
+ */
+enum class SelinuxIsolatedBoundaryVerdict(val label: String) {
+    DENIED_EACCES("Denied (EACCES)"),
+    ALLOWED_ENFORCING("Access allowed while enforcing"),
+    ALLOWED_PERMISSIVE("Access allowed (permissive)"),
+    UNSUPPORTED("Unsupported"),
+    UNAVAILABLE("Unavailable"),
+    INCONCLUSIVE("Inconclusive"),
+}
+
+data class SelinuxIsolatedBoundaryReading(
+    val verdict: SelinuxIsolatedBoundaryVerdict,
+    val statErrno: Int = 0,
+    val enforceValue: Int? = null,
+)
 
 /** The status node mmap/mprotect requests the conformance probe sends; [label] is the report text. */
 enum class SelinuxStatusAbiRequest(val label: String) {

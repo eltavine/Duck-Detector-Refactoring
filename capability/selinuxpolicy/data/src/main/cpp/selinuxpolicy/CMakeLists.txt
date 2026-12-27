@@ -39,6 +39,8 @@ duckdetector_native_unit(duckdetector_selinuxpolicy
     selinux_status_page_probe.cpp
     selinux_status_abi_probe.cpp
     selinux_status_abi_native_bridge.cpp
+    isolated_data_boundary_probe.cpp
+    isolated_data_boundary_native_bridge.cpp
 )
 
 # The standalone PoC compiles its timing loop at O2, including in Debug builds.

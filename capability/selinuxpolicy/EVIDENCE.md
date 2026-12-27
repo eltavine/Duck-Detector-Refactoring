@@ -6,6 +6,17 @@ The SELinux policy capability asks the loaded policy questions an ordinary app c
 
 ## Signals
 
+### Isolated app-data boundary carrier
+
+- Observable signal: raw fields from a dedicated `isolatedProcess` service (`useAppZygote=false`): UID, `/proc/self/attr/current`, `TracerPid`, the application data directory path, `fstatat` return value and errno, and after a successful stat the raw `/sys/fs/selinux/enforce` state and value.
+- Producing subsystem: the isolated app domain's SELinux inode `getattr` check on `app_data_file:dir`, the selinuxfs enforce node, and procfs status/attr.
+- Mechanism: the service runs only when `Process.isIsolated()` is true; native collection rejects UIDs outside 90000..99999, traces, and missing paths, then issues a single libc `fstatat(AT_FDCWD, data_dir, &st, 0)` on the service's own `applicationInfo.dataDir` (falling back to `/data/user/<uid/100000>/<packageName>`). The carrier returns raw observations only and never interprets them.
+- References: AOSP `private/app.te` (`app_data_file` access excludes `isolated_app_all`), `private/isolated_app_all.te` (open neverallow and fd-only allow), and kernel/common `security/selinux/selinuxfs.c` enforce node. Discovery only for real-device errno and OEM policy variation.
+- Applicability: API 29+ devices where the isolated service binds; UID remainder 90000..99999; an isolated context readable by the service.
+- Visibility limits: binding uses `bindIsolatedService` with one retry when the service is stopped before connecting; timeout, null Binder, missing context, missing data directory, traces, `ENOENT` and other errno values are carried as explicit states. The service shares the package's manifest and can be stopped by ActivityManager when another process of the package fails to start. The carrier does not verify that the reported UID is an isolated UID beyond the range check; the feature performs the domain check. The synchronous Binder call runs on a dedicated daemon worker; on timeout the binding is unbound and later scans fail fast while an unanswered call remains in flight, instead of occupying shared dispatchers.
+- Result states: complete, unsupported, traced, unavailable (raw snapshot with reason); the feature classifies denied, allowed while enforcing, allowed permissive, unsupported, unavailable and inconclusive.
+- Interpretation: the capability returns raw observations without a verdict; feature/selinux/EVIDENCE.md defines the only danger condition and its limits. No root privilege, policy modification or persistent state is used.
+
 ### Ignored SELinuxFS /access fourth-field scan (xxksu)
 
 - Observable signal: successful `/access` computation on a valid

@@ -23,6 +23,7 @@
 #include "common/payload_codec.h"
 #include "selinux/audit_probe.h"
 #include "selinux/attr_timing_probe.h"
+#include "selinux/tiocsti_boundary_probe.h"
 
 namespace {
 
@@ -71,4 +72,29 @@ Java_com_eltavine_duckdetector_features_selinux_data_native_SelinuxHideTimingNat
         JNIEnv *env, jobject
 ) {
     return to_jstring(env, duckdetector::selinux::collect_attr_timing_probe());
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_eltavine_duckdetector_features_selinux_data_native_SelinuxTiocstiBoundaryNativeBridge_nativeCollectTiocstiBoundary(
+        JNIEnv *env, jobject
+) {
+    try {
+        return to_jstring(env, duckdetector::selinux::collect_tiocsti_boundary_probe());
+    } catch (...) {
+        return to_jstring(
+                env,
+                "STATE=UNAVAILABLE\n"
+                "UID=-1\n"
+                "CONTEXT=\n"
+                "TRACER_PID=-1\n"
+                "PTMX_OPEN_ERRNO=-1\n"
+                "PTN=-1\n"
+                "TIOCGPTN_ERRNO=-1\n"
+                "TIOCSPTLCK_ERRNO=-1\n"
+                "PTS_OPEN_ERRNO=-1\n"
+                "TIOCSTI_RET=-1\n"
+                "TIOCSTI_ERRNO=0\n"
+                "REASON=Native TIOCSTI boundary probe failed.\n"
+        );
+    }
 }

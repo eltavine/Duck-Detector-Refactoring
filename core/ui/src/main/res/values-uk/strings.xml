@@ -578,7 +578,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">Оцінено частково</string>
     <string name="detector_copy_value_enforcing_paradox">Enforcing (суперечність)</string>
     <string name="detector_copy_value_strong">Сильний</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">SELinux працює в режимі enforcing, а видима частина політики є узгодженою.</string>
+    <string name="detector_copy_selinux_summary_enforcing">SELinux працює в режимі enforcing.</string>
     <string name="detector_copy_selinux_summary_paradox">Перевірки з відмовою в доступі також підтвердили режим enforcing.</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">Перевірки переписування журналу аудиту не дали переконливого результату з контексту поточної програми.</string>
     <string name="detector_copy_selinux_summary_context_rejected">Оракул перевірки контексту відхилив обидва специфічні для KSU контексти в активній політиці.</string>

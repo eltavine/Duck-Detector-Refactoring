@@ -141,7 +141,7 @@ class SelinuxCardModelMapperDirtyPolicyRulesTest {
 
         assertEquals(DetectorStatus.allClear(), model.status)
         assertEquals("Enforcing", model.verdict)
-        assertTrue(model.summary.contains("visible policy surface looks internally consistent"))
+        assertTrue(model.summary.contains("SELinux is enforcing."))
         assertTrue(model.impactItems.none { it.text.contains("trusted DirtySepolicy-style access rule was allowed") })
     }
 

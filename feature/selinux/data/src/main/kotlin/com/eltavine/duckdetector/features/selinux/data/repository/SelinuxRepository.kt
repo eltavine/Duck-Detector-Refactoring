@@ -20,9 +20,7 @@ package com.eltavine.duckdetector.features.selinux.data.repository
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
-import com.eltavine.duckdetector.core.platform.PathState
 import com.eltavine.duckdetector.core.evidence.ScanEpoch
-import com.eltavine.duckdetector.core.platform.PathStat
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxContextValidityProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.KsuTypesTimingProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.XxksuFdReuseProbe
@@ -30,15 +28,14 @@ import com.eltavine.duckdetector.features.selinux.data.probes.XxksuAccessTailPro
 import com.eltavine.duckdetector.features.selinux.data.probes.SocketContextProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.XxksuContextNulProbe
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextValidityCarrierManager
+import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedProbeManager
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.isAppZygoteParentTimingKernelEnabled
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxAuditRuntimeProbe
+import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxIsolatedBoundaryProbe
+import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxTiocstiBoundaryProbe
 import com.eltavine.duckdetector.features.selinux.data.probes.buildSelinuxHideTimingMethod
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxHideTimingNativeBridge
-import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditEvidence
-import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditIntegrityAnalysis
-import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditIntegrityState
-import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditNote
-import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditNoteKind
+import com.eltavine.duckdetector.features.selinux.data.native.SelinuxTiocstiBoundaryNativeBridge
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxMode
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
@@ -67,6 +64,10 @@ class SelinuxRepository(
 
     private val hideTimingProbe = SelinuxHideTimingNativeBridge()
 
+    private val tiocstiBoundaryProbe = SelinuxTiocstiBoundaryNativeBridge()
+
+    private val isolatedBoundaryManager = SelinuxIsolatedProbeManager(context?.applicationContext)
+
     override suspend fun scan(): SelinuxReport = withContext(Dispatchers.IO) {
         try {
             scanInternal()
@@ -81,7 +82,7 @@ class SelinuxRepository(
 
         val filesystemResult = checkSelinuxFilesystem()
         methods += filesystemResult
-        val auditIntegrity = analyzeAuditIntegrity()
+        val auditIntegrity = analyzeAuditIntegrity(auditRuntimeProbe)
 
         if (filesystemResult.status == FILESYSTEM_NOT_MOUNTED) {
             methods += XxksuFdReuseProbe.interpret(null)
@@ -90,6 +91,8 @@ class SelinuxRepository(
             methods += SocketContextProbe.interpret(null)
             methods += KsuTypesTimingProbe.interpret(null)
             methods += KsuTypesTimingProbe.interpret(null, SelinuxOracle.KSU_PROC_ATTR_TIMING)
+            methods += SelinuxTiocstiBoundaryProbe.interpret(null, SelinuxMode.DISABLED, expectUntrustedApp)
+            methods += SelinuxIsolatedBoundaryProbe.interpret(null, SelinuxMode.DISABLED)
             return SelinuxReport(
                 stage = SelinuxStage.READY,
                 mode = SelinuxMode.DISABLED,
@@ -108,6 +111,11 @@ class SelinuxRepository(
 
         val sysfsResult = checkViaSysfs()
         methods += sysfsResult
+
+        // Collect both boundary observations before any app_zygote carrier: a carrier start failure
+        // can make ActivityManager stop every service of the package, including the isolated probe.
+        val tiocstiSnapshot = tiocstiBoundaryProbe.collectSnapshot()
+        val isolatedSnapshot = isolatedBoundaryManager.collectSnapshot()
 
         val getenforceResult = checkViaGetenforce()
         methods += getenforceResult
@@ -153,6 +161,12 @@ class SelinuxRepository(
         methods += buildSidtabMethod(carrierSnapshot.sidtab)
 
         val statusResolution = determineStatusWithParadoxLogic(methods)
+        methods += SelinuxTiocstiBoundaryProbe.interpret(
+            tiocstiSnapshot,
+            statusResolution.mode,
+            expectUntrustedApp,
+        )
+        methods += SelinuxIsolatedBoundaryProbe.interpret(isolatedSnapshot, statusResolution.mode)
         val processContext = readProcessContext()
         val contextType = processContext?.split(":")?.getOrNull(2)
         val policyAnalysis = if (statusResolution.mode == SelinuxMode.ENFORCING) {
@@ -179,140 +193,6 @@ class SelinuxRepository(
         )
     }
 
-    private fun analyzeAuditIntegrity(): SelinuxAuditIntegrityAnalysis {
-        val residueObservable = AUDITPATCH_RESIDUE_RULES.none { rule ->
-            PathStat.of(rule.path) == PathState.NOT_OBSERVABLE
-        }
-        val residueHits = findAuditResidueHits()
-        val runtimeProbe = auditRuntimeProbe.inspect()
-        val notes = mutableListOf<SelinuxAuditNote>()
-
-        when {
-            runtimeProbe.hits.isNotEmpty() -> {
-                notes += SelinuxAuditNote(
-                    SelinuxAuditNoteKind.PROBES_EXPOSED_TAMPERING,
-                    "Controlled SELinux audit probes exposed policy or log-surface behavior that should not occur on a stock app path.",
-                )
-            }
-
-            runtimeProbe.sideChannelHits.isNotEmpty() -> {
-                notes += SelinuxAuditNote(
-                    SelinuxAuditNoteKind.SIDE_CHANNEL_LEAK,
-                    if (runtimeProbe.directProbeUsed) {
-                        "A direct libselinux callback probe and app-visible auditd event logs both observed the same nonce-tagged AVC denial. Treat this as audit side-channel leakage, not direct root-process proof."
-                    } else {
-                        "Readable auditd event logs exposed the controlled AVC denial probe. Treat this as audit side-channel leakage, not direct root-process proof."
-                    },
-                )
-            }
-
-            runtimeProbe.logcatChecked -> {
-                notes += if (runtimeProbe.directProbeUsed) {
-                    SelinuxAuditNote(
-                        SelinuxAuditNoteKind.DIRECT_PROBE_NOT_LEAKED,
-                        "A direct libselinux callback probe ran in-process, but readable auditd event logs did not expose the same nonce-tagged AVC denial or rewrite marker.",
-                    )
-                } else {
-                    SelinuxAuditNote(
-                        SelinuxAuditNoteKind.EVENT_BUFFER_CLEAN,
-                        "The auditd event buffer was readable, but no canonical audit rewrite marker or AVC leak surfaced.",
-                    )
-                }
-                notes += SelinuxAuditNote(
-                    SelinuxAuditNoteKind.EVENTS_NOT_GUARANTEED,
-                    "AOSP does not guarantee that every device emits or exposes matching audit events to app-visible log readers, so this remains non-proving.",
-                )
-            }
-
-            else -> {
-                notes += SelinuxAuditNote(
-                    SelinuxAuditNoteKind.EVENT_LOGS_UNAVAILABLE,
-                    runtimeProbe.failureReason ?: "Recent auditd event logs were unavailable from the current app context.",
-                )
-            }
-        }
-
-        if (runtimeProbe.suspiciousActorHits.isNotEmpty()) {
-            notes += SelinuxAuditNote(
-                SelinuxAuditNoteKind.SU_ACTOR_REFERENCED,
-                "Readable AVC denials referenced a root-related process name or executable. Treat this as supporting evidence, not direct proof of a live root daemon.",
-            )
-        }
-
-        notes += when {
-            residueHits.isNotEmpty() -> SelinuxAuditNote(
-                SelinuxAuditNoteKind.RESIDUE_FOUND,
-                "Readable auditpatch residue suggests logd audit output may be rewritten before apps inspect it.",
-            )
-            residueObservable -> SelinuxAuditNote(
-                SelinuxAuditNoteKind.NO_RESIDUE,
-                "No auditpatch residue exists under common module locations.",
-            )
-            else -> SelinuxAuditNote(
-                SelinuxAuditNoteKind.RESIDUE_UNCHECKED,
-                "Common auditpatch module locations could not be checked from this app.",
-            )
-        }
-        notes += SelinuxAuditNote(
-            SelinuxAuditNoteKind.ABSENCE_NOT_PROOF,
-            "Absence of residue is not proof of absence because ordinary apps often cannot traverse /data/adb.",
-        )
-
-        val state = when {
-            runtimeProbe.hits.isNotEmpty() -> SelinuxAuditIntegrityState.TAMPERED
-            runtimeProbe.sideChannelHits.isNotEmpty() ||
-                    runtimeProbe.suspiciousActorHits.isNotEmpty() -> SelinuxAuditIntegrityState.EXPOSED
-            residueHits.isNotEmpty() -> SelinuxAuditIntegrityState.RESIDUE
-            else -> SelinuxAuditIntegrityState.INCONCLUSIVE
-        }
-
-        return SelinuxAuditIntegrityAnalysis(
-            state = state,
-            residueHits = residueHits,
-            residueObservable = residueObservable,
-            runtimeHits = runtimeProbe.hits,
-            sideChannelHits = runtimeProbe.sideChannelHits,
-            suspiciousActorHits = runtimeProbe.suspiciousActorHits,
-            logcatChecked = runtimeProbe.logcatChecked,
-            directProbeUsed = runtimeProbe.directProbeUsed,
-            notes = notes,
-        )
-    }
-
-    private fun findAuditResidueHits(): List<SelinuxAuditEvidence> {
-        return AUDITPATCH_RESIDUE_RULES.mapNotNull { rule ->
-            val target = File(rule.path)
-            runCatching {
-                if (PathStat.of(rule.path) != PathState.PRESENT) {
-                    return@mapNotNull null
-                }
-                SelinuxAuditEvidence(
-                    label = rule.label,
-                    value = rule.path,
-                    detail = summarizeAuditResidue(target, rule),
-                    strongSignal = rule.strongSignal,
-                )
-            }.getOrNull()
-        }
-    }
-
-    private fun summarizeAuditResidue(
-        target: File,
-        rule: AuditResidueRule,
-    ): String {
-        val contentSummary = if (target.isFile && target.canRead()) {
-            runCatching {
-                target.readText()
-                    .replace("\n", " | ")
-                    .replace("\r", "")
-                    .trimToPreview()
-            }.getOrNull()
-        } else {
-            null
-        }
-        return contentSummary ?: rule.detail
-    }
-
     private fun readProcessContext(): String? {
         return try {
             val file = File(PROC_ATTR_PATH)
@@ -324,74 +204,5 @@ class SelinuxRepository(
         } catch (_: Exception) {
             null
         }
-    }
-
-    private fun String.trimToPreview(
-        maxLength: Int = 180,
-    ): String {
-        val normalized = replace(Regex("\\s+"), " ").trim()
-        return if (normalized.length <= maxLength) {
-            normalized
-        } else {
-            normalized.take(maxLength - 3).trimEnd() + "..."
-        }
-    }
-
-    private data class AuditResidueRule(
-        val path: String,
-        val label: String,
-        val detail: String,
-        val strongSignal: Boolean = false,
-    )
-
-    companion object {
-        private val AUDITPATCH_RESIDUE_RULES = listOf(
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch",
-                label = "Module directory",
-                detail = "Common Magisk or Zygisk module path for ZN-AuditPatch.",
-                strongSignal = true,
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules_update/auditpatch",
-                label = "Pending module update",
-                detail = "Auditpatch module staged for activation.",
-                strongSignal = true,
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch/module.prop",
-                label = "Module metadata",
-                detail = "Module metadata for auditpatch.",
-                strongSignal = true,
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch/zn_modules.txt",
-                label = "ZN target list",
-                detail = "ZN target list that points the module at logd.",
-                strongSignal = true,
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch/service.sh",
-                label = "Service script",
-                detail = "Boot script that restarts logd after boot.",
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch/sepolicy.rule",
-                label = "SEPolicy patch",
-                detail = "Policy rule shipped with auditpatch residue.",
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch/lib/arm64/libauditpatch.so",
-                label = "ARM64 native hook",
-                detail = "Native hook library injected into logd.",
-                strongSignal = true,
-            ),
-            AuditResidueRule(
-                path = "/data/adb/modules/auditpatch/lib/x64/libauditpatch.so",
-                label = "x64 native hook",
-                detail = "Native hook library injected into logd.",
-                strongSignal = true,
-            ),
-        )
     }
 }

@@ -60,6 +60,10 @@ data class SelinuxCheckResult(
     val statusAbi: SelinuxStatusAbiReading? = null,
     /** Contexts recognized by the completed, controlled Netlink socket probe. */
     val socketContextDetections: List<String> = emptyList(),
+    /** The ordinary-process TIOCSTI boundary probe's reading; set only on that oracle's result. */
+    val tiocstiBoundary: SelinuxTiocstiBoundaryReading? = null,
+    /** The isolated-domain app-data access probe's reading; set only on that oracle's result. */
+    val isolatedBoundary: SelinuxIsolatedBoundaryReading? = null,
 ) {
     override fun toString(): String = "$method: $status"
 }

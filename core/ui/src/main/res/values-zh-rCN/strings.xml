@@ -761,7 +761,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">部分已评估</string>
     <string name="detector_copy_value_enforcing_paradox">强制执行（存在矛盾）</string>
     <string name="detector_copy_value_strong">强</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">SELinux 处于强制执行模式，可见策略状态整体一致。</string>
+    <string name="detector_copy_selinux_summary_enforcing">SELinux 处于强制执行模式。</string>
     <string name="detector_copy_selinux_summary_paradox">权限拒绝探针也进一步支持了强制执行模式的判断。</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">当前应用上下文中的审计日志重写检查仍无法得出确定结论。</string>
     <string name="detector_copy_selinux_summary_context_rejected">上下文有效性判定器在当前策略中拒绝了两个 KSU 专用上下文。</string>
