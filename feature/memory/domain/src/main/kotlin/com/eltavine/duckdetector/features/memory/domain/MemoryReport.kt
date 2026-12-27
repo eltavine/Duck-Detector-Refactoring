@@ -83,6 +83,8 @@ data class MemoryMethodResult(
     val summary: String,
     val outcome: MemoryMethodOutcome,
     val detail: String,
+    val summaryCopy: MemoryMethodSummary? = null,
+    val detailCopy: MemoryMethodDetail? = null,
 ) {
     val label: String
         get() = method.label

@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.memory.presentation.model
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
+import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCardCopy
 
 data class MemoryCardModel(
     override val title: String,
@@ -34,6 +35,7 @@ data class MemoryCardModel(
     val methodRows: List<MemoryDetailRowModel>,
     val scanRows: List<MemoryDetailRowModel>,
     val integrityOverview: MemoryIntegrityOverviewModel,
+    val copy: MemoryCardCopy,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

@@ -15,11 +15,53 @@ limitations under the License.
 -->
 
 <resources>
-
     <string name="memory_section_function_hooks">Hooks de função</string>
     <string name="memory_section_mappings_fd_code">Mapeamentos e código baseado em FD</string>
     <string name="memory_section_loader_visibility">Visibilidade do carregador</string>
     <string name="memory_section_impact">Impacto</string>
     <string name="memory_section_detection_methods">Métodos de detecção</string>
     <string name="memory_section_scan_summary">Resumo da verificação</string>
+
+    <string name="memory_copy_title">Memória</string>
+    <string name="memory_copy_subtitle_ready">%1$s famílias de detectores nativos · apenas memória do processo atual</string>
+    <string name="memory_copy_verdict_loading">Verificando memória de runtime</string>
+    <string name="memory_copy_verdict_clean">Nenhum sinal de memória semelhante a hook</string>
+    <string name="memory_copy_summary_failed_fallback">A detecção de memória falhou antes que as evidências nativas pudessem ser reunidas.</string>
+    <string name="memory_copy_summary_danger">Achados de alto risco apontam para redirecionamento de código no estilo hook, mapeamentos executáveis suspeitos ou artefatos de runtime visíveis ao loader.</string>
+    <string name="memory_copy_summary_clean">Nenhuma mudança de prólogo no estilo de hook, caminho memfd executável suspeito ou incompatibilidade de visibilidade do carregador surgiu.</string>
+    <string name="memory_copy_value_pending">Pendente</string>
+    <string name="memory_copy_value_error">Erro</string>
+    <string name="memory_copy_value_not_available">N/D</string>
+    <string name="memory_copy_value_clean">Limpo</string>
+    <string name="memory_copy_value_unavailable">Indisponível</string>
+    <string name="memory_copy_value_loaded">Carregado</string>
+    <string name="memory_copy_value_mismatch">Divergência</string>
+    <string name="memory_copy_value_critical">Crítico</string>
+    <string name="memory_copy_value_high">Alto</string>
+    <string name="memory_copy_value_review">Revisão</string>
+    <string name="memory_copy_fact_hooks">Hooks</string>
+    <string name="memory_copy_fact_runtime">Runtime</string>
+    <string name="memory_copy_section_hooks">Hooks de função</string>
+    <string name="memory_copy_section_mappings">Mapeamentos e código baseado em FD</string>
+    <string name="memory_copy_section_loader">Visibilidade do carregador</string>
+    <string name="memory_copy_section_impact">Impacto</string>
+    <string name="memory_copy_section_methods">Métodos de detecção</string>
+    <string name="memory_copy_section_scan">Resumo da verificação</string>
+    <string name="memory_copy_row_hooks">Hooks de função</string>
+    <string name="memory_copy_row_loader">Visibilidade do carregador</string>
+    <string name="memory_copy_impact_gathering">Coletando evidências locais de memória em tempo de execução.</string>
+    <string name="memory_copy_impact_danger_direct">Mudanças em entradas semelhantes a hooks, carregadores de executáveis excluídos ou manipuladores de sinal anônimos são sinais de adulteração em tempo de execução mais fortes do que artefatos apenas de sistema de arquivos.</string>
+    <string name="memory_copy_impact_danger_scope">Este cartão só enxerga o processo atual do app, então deve ser lido junto com as evidências de mount, SU, kernel e TEE.</string>
+    <string name="memory_copy_impact_review_weaker">Os achados aqui são mais fracos do que um acerto direto de hook ou de carregador excluído, mas ainda significam que a visão em tempo de execução não está totalmente comum.</string>
+    <string name="memory_copy_impact_review_hygiene">Achados de revisão geralmente vêm da higiene de mapeamento, da visibilidade do carregador ou da consistência do vDSO, e não de uma primitiva de redirecionamento direto.</string>
+    <string name="memory_copy_impact_clean_direct">O processo atual não expôs entradas de função com muitos desvios, caminhos memfd executáveis suspeitos ou incompatibilidades de visibilidade do carregador.</string>
+    <string name="memory_copy_impact_clean_unavailable">A evidência nativa de memória estava indisponível, então este resultado apenas de suporte não deve ser tratado como limpo.</string>
+    <string name="memory_copy_impact_clean_scope">Uma fatia de memória limpa reduz a confiança em hooking em tempo de execução dentro do processo apenas quando a sonda nativa foi executada com sucesso.</string>
+    <string name="memory_copy_method_loader_visibility">Visibilidade do carregador</string>
+    <string name="memory_copy_value_unsupported">Não suportado</string>
+    <string name="memory_copy_value_tampered">Adulterado</string>
+    <string name="memory_copy_scan_danger_findings">Constatações de perigo</string>
+    <string name="memory_copy_scan_review_findings">Constatações para revisão</string>
+    <string name="memory_copy_scan_modified_functions">Funções modificadas</string>
+    <string name="memory_copy_scan_native_library">Biblioteca nativa</string>
 </resources>

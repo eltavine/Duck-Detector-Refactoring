@@ -19,9 +19,11 @@ package com.eltavine.duckdetector.features.memory.data.repository
 
 import com.eltavine.duckdetector.features.memory.data.native.MemoryFindingCoverage
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeSnapshot
+import com.eltavine.duckdetector.features.memory.domain.MemoryMethodDetail
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethod
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodOutcome
 import com.eltavine.duckdetector.features.memory.domain.MemoryMethodResult
+import com.eltavine.duckdetector.features.memory.domain.MemoryMethodSummary
 
 internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMethodResult> {
     val mapsGapDetected = snapshot.findings.any {
@@ -102,30 +104,84 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
     }
 
     val jni = snapshot.findings.singleOrNull { it.section == "LINKER" && it.category == "JNI_TABLES" }
+
+    val gotPltSummary: MemoryMethodSummary = when {
+        snapshot.gotPltHook -> MemoryMethodSummary.Mismatch
+        !snapshot.hookChecksRan -> MemoryMethodSummary.Unavailable
+        else -> MemoryMethodSummary.Clean
+    }
+    val entrySummary: MemoryMethodSummary = when {
+        snapshot.inlineHook || snapshot.prologueModified -> MemoryMethodSummary.HookLike
+        snapshot.trampoline -> MemoryMethodSummary.JumpEntry
+        !snapshot.hookChecksRan -> MemoryMethodSummary.Unavailable
+        !snapshot.entryChecksSupported -> MemoryMethodSummary.UnsupportedAbi
+        else -> MemoryMethodSummary.Clean
+    }
+    val elfSummary: MemoryMethodSummary = when {
+        snapshot.externalViewModified -> MemoryMethodSummary.ExternalMismatch
+        snapshot.elfTextModified -> MemoryMethodSummary.CrcMismatch
+        snapshot.elfTextCheckedCount == 0 -> MemoryMethodSummary.Unavailable
+        snapshot.elfTextUnverifiedCount > 0 -> MemoryMethodSummary.CheckedUnverified(
+            snapshot.elfTextCheckedCount,
+            snapshot.elfTextUnverifiedCount,
+        )
+        snapshot.externalViewAvailable -> MemoryMethodSummary.ExternalVerified(snapshot.elfTextCheckedCount)
+        else -> MemoryMethodSummary.InProcClean(snapshot.elfTextCheckedCount)
+    }
+    val jumpSummary: MemoryMethodSummary = when {
+        snapshot.crossSegmentJump -> MemoryMethodSummary.Hits(snapshot.crossSegmentJumpCount)
+        !snapshot.jumpScanSupported -> MemoryMethodSummary.UnsupportedAbi
+        !snapshot.jumpScanAvailable -> MemoryMethodSummary.Unavailable
+        else -> MemoryMethodSummary.Clean
+    }
+    val mapsSummary: MemoryMethodSummary = when {
+        snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
+            snapshot.systemCopyModified || legacyMapsDetected || mapsGapDetected -> MemoryMethodSummary.Anomaly
+        snapshot.swappedExec || snapshot.systemCopyUnverified || nativeMapsReview -> MemoryMethodSummary.Review
+        legacyMapsSupport -> MemoryMethodSummary.ObservationPartial
+        else -> MemoryMethodSummary.Clean
+    }
+    val fdSummary: MemoryMethodSummary = when {
+        snapshot.deletedSo || snapshot.suspiciousMemfd -> MemoryMethodSummary.Suspicious
+        snapshot.execAshmem || snapshot.devZeroExec -> MemoryMethodSummary.Review
+        else -> MemoryMethodSummary.Clean
+    }
+    val signalSummary: MemoryMethodSummary = when {
+        snapshot.fridaSignal || snapshot.anonymousSignal -> MemoryMethodSummary.Suspicious
+        snapshot.signalHandler -> MemoryMethodSummary.Review
+        else -> MemoryMethodSummary.Clean
+    }
+    val loaderSummary: MemoryMethodSummary = when {
+        snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> MemoryMethodSummary.Mismatch
+        snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase ||
+            legacyRuntimeReview -> MemoryMethodSummary.Review
+        legacyRuntimeSupport -> MemoryMethodSummary.ObservationPartial
+        legacyRuntimeObserved -> MemoryMethodSummary.Observation
+        else -> MemoryMethodSummary.Clean
+    }
+    val jniSummary: MemoryMethodSummary = when {
+        jni == null -> MemoryMethodSummary.Unavailable
+        jni.severity == "MEDIUM" -> MemoryMethodSummary.Review
+        jni.coverage != MemoryFindingCoverage.UNSPECIFIED || jni.severity != "LOW" ->
+            MemoryMethodSummary.ObservationPartial
+        else -> MemoryMethodSummary.Observation
+    }
     return listOf(
         MemoryMethodResult(
             method = MemoryMethod.GOT_PLT_RESOLUTION,
-            summary = when {
-                snapshot.gotPltHook -> "Mismatch"
-                !snapshot.hookChecksRan -> "Unavailable"
-                else -> "Clean"
-            },
+            summary = gotPltSummary.canonicalText(),
             outcome = when {
                 snapshot.gotPltHook -> MemoryMethodOutcome.DETECTED
                 !snapshot.hookChecksRan -> MemoryMethodOutcome.SUPPORT
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Checks whether critical libc and linker symbols still resolve into their expected native modules and whether loaded PT_GNU_RELRO segments were replaced anonymously while stashing their displaced file-backed VMAs.",
+            summaryCopy = gotPltSummary,
+            detailCopy = MemoryMethodDetail.GOT_PLT_RESOLUTION,
         ),
         MemoryMethodResult(
             method = MemoryMethod.ENTRY_PROLOGUE,
-            summary = when {
-                snapshot.inlineHook || snapshot.prologueModified -> "Hook-like"
-                snapshot.trampoline -> "Jump entry"
-                !snapshot.hookChecksRan -> "Unavailable"
-                !snapshot.entryChecksSupported -> "Unsupported ABI"
-                else -> "Clean"
-            },
+            summary = entrySummary.canonicalText(),
             outcome = when {
                 snapshot.inlineHook || snapshot.prologueModified -> MemoryMethodOutcome.DETECTED
                 snapshot.trampoline -> MemoryMethodOutcome.REVIEW
@@ -133,18 +189,12 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Looks for branch-heavy entry bytes and trampoline-style handoff patterns at sensitive function starts. The byte patterns are arm64 and x86_64 instructions, so other ABIs report this check as unsupported.",
+            summaryCopy = entrySummary,
+            detailCopy = MemoryMethodDetail.ENTRY_PROLOGUE,
         ),
         MemoryMethodResult(
             method = MemoryMethod.ELF_TEXT_CRC,
-            summary = when {
-                snapshot.externalViewModified -> "External mismatch"
-                snapshot.elfTextModified -> "CRC mismatch"
-                snapshot.elfTextCheckedCount == 0 -> "Unavailable"
-                snapshot.elfTextUnverifiedCount > 0 ->
-                    "${snapshot.elfTextCheckedCount} checked · ${snapshot.elfTextUnverifiedCount} unverified"
-                snapshot.externalViewAvailable -> "${snapshot.elfTextCheckedCount} ext-verified"
-                else -> "${snapshot.elfTextCheckedCount} in-proc clean"
-            },
+            summary = elfSummary.canonicalText(),
             outcome = when {
                 snapshot.externalViewModified || snapshot.elfTextModified -> MemoryMethodOutcome.DETECTED
                 snapshot.elfTextCheckedCount == 0 || snapshot.elfTextUnverifiedCount > 0 ->
@@ -152,31 +202,24 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Compares libc.so, libart.so, and linker executable PT_LOAD segments against verified backing ELF files via fault-safe pipe reads and child process_vm_readv external view.",
+            summaryCopy = elfSummary,
+            detailCopy = MemoryMethodDetail.ELF_TEXT_CRC,
         ),
         MemoryMethodResult(
             method = MemoryMethod.CROSS_SEGMENT_JUMPS,
-            summary = when {
-                snapshot.crossSegmentJump -> "${snapshot.crossSegmentJumpCount} hit(s)"
-                !snapshot.jumpScanSupported -> "Unsupported ABI"
-                !snapshot.jumpScanAvailable -> "Unavailable"
-                else -> "Clean"
-            },
+            summary = jumpSummary.canonicalText(),
             outcome = when {
                 snapshot.crossSegmentJump -> MemoryMethodOutcome.DETECTED
                 !snapshot.jumpScanSupported || !snapshot.jumpScanAvailable -> MemoryMethodOutcome.SUPPORT
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Scans verified core system ELF executable sections for B/BL branches and named code segments for X16/X17 indirect branches targeting anonymous, memfd, or ashmem executable trampolines. Instruction decoding is arm64-only; other ABIs report this check as unsupported.",
+            summaryCopy = jumpSummary,
+            detailCopy = MemoryMethodDetail.CROSS_SEGMENT_JUMPS,
         ),
         MemoryMethodResult(
             method = MemoryMethod.MAPS_SMAPS,
-            summary = when {
-                snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
-                    snapshot.systemCopyModified || legacyMapsDetected || mapsGapDetected -> "Anomaly"
-                snapshot.swappedExec || snapshot.systemCopyUnverified || nativeMapsReview -> "Review"
-                legacyMapsSupport -> "Observation / partial coverage"
-                else -> "Clean"
-            },
+            summary = mapsSummary.canonicalText(),
             outcome = when {
                 snapshot.writableExec || snapshot.anonymousExec || snapshot.sharedDirtyExec ||
                     snapshot.systemCopyModified || legacyMapsDetected || mapsGapDetected -> MemoryMethodOutcome.DETECTED
@@ -185,44 +228,36 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Scans non-ART executable mappings for writable or anonymous code, shared-dirty system code and swapped pages, compares privately copied system code with its file, cross-checks inherited maps gaps with native VMA probes in a disposable child, and observes paired procfs read timing.",
+            summaryCopy = mapsSummary,
+            detailCopy = MemoryMethodDetail.MAPS_SMAPS,
         ),
         MemoryMethodResult(
             method = MemoryMethod.FD_BACKED_CODE,
-            summary = when {
-                snapshot.deletedSo || snapshot.suspiciousMemfd -> "Suspicious"
-                snapshot.execAshmem || snapshot.devZeroExec -> "Review"
-                else -> "Clean"
-            },
+            summary = fdSummary.canonicalText(),
             outcome = when {
                 snapshot.deletedSo || snapshot.suspiciousMemfd -> MemoryMethodOutcome.DETECTED
                 snapshot.execAshmem || snapshot.devZeroExec -> MemoryMethodOutcome.REVIEW
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Cross-checks executable mappings and live file descriptors for deleted libraries, memfd loaders, ashmem, and /dev/zero execution.",
+            summaryCopy = fdSummary,
+            detailCopy = MemoryMethodDetail.FD_BACKED_CODE,
         ),
         MemoryMethodResult(
             method = MemoryMethod.SIGNAL_HANDLERS,
-            summary = when {
-                snapshot.fridaSignal || snapshot.anonymousSignal -> "Suspicious"
-                snapshot.signalHandler -> "Review"
-                else -> "Clean"
-            },
+            summary = signalSummary.canonicalText(),
             outcome = when {
                 snapshot.fridaSignal || snapshot.anonymousSignal -> MemoryMethodOutcome.DETECTED
                 snapshot.signalHandler -> MemoryMethodOutcome.REVIEW
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = "Enumerates SIGTRAP/SIGBUS/SIGSEGV/SIGILL handlers and checks whether they point into anonymous or loader-suspicious memory.",
+            summaryCopy = signalSummary,
+            detailCopy = MemoryMethodDetail.SIGNAL_HANDLERS,
         ),
         MemoryMethodResult(
             method = MemoryMethod.LOADER_VISIBILITY,
-            summary = when {
-                snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> "Mismatch"
-                snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase || legacyRuntimeReview -> "Review"
-                legacyRuntimeSupport -> "Observation / partial coverage"
-                legacyRuntimeObserved -> "Observation"
-                else -> "Clean"
-            },
+            summary = loaderSummary.canonicalText(),
             outcome = when {
                 snapshot.hiddenModule || snapshot.deletedLibrary || legacyRuntimeDetected -> MemoryMethodOutcome.DETECTED
                 snapshot.mapsOnlyModule || snapshot.vdsoRemapped || snapshot.vdsoUnusualBase || legacyRuntimeReview -> MemoryMethodOutcome.REVIEW
@@ -233,6 +268,12 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
                 "Compares /proc/self/maps against dl_iterate_phdr and sanity-checks the current process [vdso] view."
             } else {
                 "Compares /proc/self/maps against dl_iterate_phdr. The kernel mapped no vDSO into this process, which is normal for 32-bit processes on kernels built without a compat vDSO, so there was no [vdso] view to check."
+            },
+            summaryCopy = loaderSummary,
+            detailCopy = if (snapshot.vdsoChecksRan) {
+                MemoryMethodDetail.LOADER_VISIBILITY
+            } else {
+                MemoryMethodDetail.LOADER_VISIBILITY_NO_VDSO
             },
         ),
         MemoryMethodResult(
@@ -250,6 +291,29 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
                 else -> MemoryMethodOutcome.CLEAN
             },
             detail = jni?.detail ?: "JNI function tables were not sampled.",
+            summaryCopy = jniSummary,
+            detailCopy = if (jni == null) MemoryMethodDetail.JNI_TABLES_UNAVAILABLE else null,
         ),
     )
+}
+
+/** Canonical English summary retained for export; presentation resolves typed summaries via copy. */
+private fun MemoryMethodSummary.canonicalText(): String = when (this) {
+    MemoryMethodSummary.Mismatch -> "Mismatch"
+    MemoryMethodSummary.Unavailable -> "Unavailable"
+    MemoryMethodSummary.Clean -> "Clean"
+    MemoryMethodSummary.HookLike -> "Hook-like"
+    MemoryMethodSummary.JumpEntry -> "Jump entry"
+    MemoryMethodSummary.UnsupportedAbi -> "Unsupported ABI"
+    MemoryMethodSummary.ExternalMismatch -> "External mismatch"
+    MemoryMethodSummary.CrcMismatch -> "CRC mismatch"
+    is MemoryMethodSummary.CheckedUnverified -> "$checked checked · $unverified unverified"
+    is MemoryMethodSummary.ExternalVerified -> "$count ext-verified"
+    is MemoryMethodSummary.InProcClean -> "$count in-proc clean"
+    is MemoryMethodSummary.Hits -> "$count hit(s)"
+    MemoryMethodSummary.Anomaly -> "Anomaly"
+    MemoryMethodSummary.Review -> "Review"
+    MemoryMethodSummary.ObservationPartial -> "Observation / partial coverage"
+    MemoryMethodSummary.Suspicious -> "Suspicious"
+    MemoryMethodSummary.Observation -> "Observation"
 }
