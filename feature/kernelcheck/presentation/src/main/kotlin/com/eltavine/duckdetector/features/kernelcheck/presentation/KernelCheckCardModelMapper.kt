@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.kernelcheck.domain.toDetectorStatus
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckCardModel
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckHeaderFact
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckHeaderFactModel
+import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.KernelCheckCardCopyMapper
 
 class KernelCheckCardModelMapper {
     fun map(
@@ -44,6 +45,7 @@ class KernelCheckCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            copy = KernelCheckCardCopyMapper().map(report),
         )
     }
 

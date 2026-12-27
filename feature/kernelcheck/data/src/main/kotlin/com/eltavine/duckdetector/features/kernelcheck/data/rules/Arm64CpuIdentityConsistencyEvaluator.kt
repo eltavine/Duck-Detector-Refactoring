@@ -22,11 +22,15 @@ import com.eltavine.duckdetector.features.kernelcheck.data.native.Arm64CpuIdenti
 import com.eltavine.duckdetector.features.kernelcheck.data.native.CachedCpuIdentitySource
 import com.eltavine.duckdetector.features.kernelcheck.data.native.MrsReadState
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSemantics
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSeverity
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethod
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodCopy
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodDetailCopy
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodOutcome
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodResult
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodSummaryCopy
 
 data class Arm64CpuIdentityAssessment(
     val finding: KernelCheckFinding?,
@@ -63,6 +67,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 value = "${it.size} core mismatch(es)",
                 detail = detail,
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(count = it.size),
             )
         }
 
@@ -72,6 +77,9 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 summary = finding.value,
                 outcome = KernelCheckMethodOutcome.DETECTED,
                 detail = detail,
+                copy = KernelCheckMethodCopy(
+                    summary = KernelCheckMethodSummaryCopy.CpuMismatch(mismatches.size),
+                ),
             )
 
             hasCompleteCoverage -> KernelCheckMethodResult(
@@ -79,21 +87,32 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 summary = "${comparable.size} CPU(s) agree",
                 outcome = KernelCheckMethodOutcome.CLEAN,
                 detail = detail,
+                copy = KernelCheckMethodCopy(
+                    summary = KernelCheckMethodSummaryCopy.CpuAgree(comparable.size),
+                ),
             )
 
             comparable.isNotEmpty() -> supportMethod(
                 summary = "Partial (${comparable.size}/${observations.size} CPUs)",
                 detail = detail,
+                summaryCopy = KernelCheckMethodSummaryCopy.CpuPartial(
+                    comparable = comparable.size,
+                    total = observations.size,
+                ),
             )
 
             status == Arm64CpuIdentityProbeStatus.UNSUPPORTED_ABI -> supportMethod(
                 summary = "Unsupported ABI",
                 detail = "Pinned MIDR_EL1 comparison is available only on ARM64.",
+                summaryCopy = KernelCheckMethodSummaryCopy.UnsupportedAbi,
+                detailCopy = KernelCheckMethodDetailCopy.Arm64UnsupportedAbi,
             )
 
             status == Arm64CpuIdentityProbeStatus.AFFINITY_UNAVAILABLE -> supportMethod(
                 summary = "Affinity unavailable",
                 detail = "The current thread's CPU affinity could not be read, so a same-CPU comparison was not safe.",
+                summaryCopy = KernelCheckMethodSummaryCopy.AffinityUnavailable,
+                detailCopy = KernelCheckMethodDetailCopy.Arm64AffinityUnavailable,
             )
 
             // A kernel without the MRS emulation can never answer this, which is a different state
@@ -111,12 +130,22 @@ class Arm64CpuIdentityConsistencyEvaluator {
                         append(detail)
                     }
                 },
+                summaryCopy = KernelCheckMethodSummaryCopy.CpuidEmulationUnavailable,
+                detailCopy = KernelCheckMethodDetailCopy.Arm64CpuidUnavailable(
+                    rawTail = detail.takeIf { it.isNotBlank() },
+                ),
             )
 
             else -> supportMethod(
                 summary = "Unavailable",
                 detail = detail.ifBlank {
                     "No logical CPU yielded both a cached MIDR and an emulated MIDR_EL1 read confirmed on that CPU."
+                },
+                summaryCopy = KernelCheckMethodSummaryCopy.Unavailable,
+                detailCopy = if (detail.isBlank()) {
+                    KernelCheckMethodDetailCopy.Arm64NoComparableCpu
+                } else {
+                    null
                 },
             )
         }
@@ -169,12 +198,15 @@ class Arm64CpuIdentityConsistencyEvaluator {
     private fun supportMethod(
         summary: String,
         detail: String,
+        summaryCopy: KernelCheckMethodSummaryCopy? = null,
+        detailCopy: KernelCheckMethodDetailCopy? = null,
     ): KernelCheckMethodResult {
         return KernelCheckMethodResult(
             method = KernelCheckMethod.ARM64_CPU_IDENTITY,
             summary = summary,
             outcome = KernelCheckMethodOutcome.SUPPORT,
             detail = detail,
+            copy = KernelCheckMethodCopy(summary = summaryCopy, detail = detailCopy),
         )
     }
 

@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.kernelcheck.data.rules.KernelIdentityR
 import com.eltavine.duckdetector.features.kernelcheck.data.rules.KernelIdentityScripts
 import com.eltavine.duckdetector.features.kernelcheck.data.utils.KernelIdentityConsistencyUtils
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSemantics
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCvePatchState
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSeverity
@@ -86,6 +87,7 @@ class KernelCheckRepository(
                 value = emojis.joinToString(" "),
                 detail = "Kernel identity contains emoji codepoints.",
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(),
             )
         }
 
@@ -97,6 +99,7 @@ class KernelCheckRepository(
                 value = chineseChars.joinToString(""),
                 detail = "Kernel identity contains CJK characters.",
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(),
             )
         }
 
@@ -119,6 +122,12 @@ class KernelCheckRepository(
                     append(".")
                 },
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(
+                    args = listOf(
+                        nonLatinScriptResult.scriptNames.joinToString(", "),
+                        nonLatinScriptResult.samples.joinToString(" "),
+                    ),
+                ),
             )
         }
 
@@ -133,6 +142,7 @@ class KernelCheckRepository(
                 value = telegramMatches.joinToString(", "),
                 detail = "Kernel identity references TG/Telegram style handles or channels.",
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(),
             )
         }
 
@@ -147,6 +157,7 @@ class KernelCheckRepository(
                 value = mentionMatches.joinToString(", "),
                 detail = "Kernel identity contains maintainer-style @ mentions.",
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(),
             )
         }
 
@@ -158,6 +169,7 @@ class KernelCheckRepository(
                 value = customKeywords.joinToString(", "),
                 detail = "Known community kernel identifiers matched the kernel identity.",
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(),
             )
         }
 
@@ -170,6 +182,9 @@ class KernelCheckRepository(
                 detail = "Kernel release major version $nonReleaseMajorVersion does not match any " +
                         "released Linux kernel major version.",
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(
+                    args = listOf(nonReleaseMajorVersion),
+                ),
             )
         }
 
@@ -194,6 +209,7 @@ class KernelCheckRepository(
                 value = "${cmdlineMatches.size} hit(s)",
                 detail = cmdlineMatches.joinToString(separator = "\n"),
                 severity = KernelCheckFindingSeverity.HARD,
+                semantics = KernelCheckFindingSemantics(count = cmdlineMatches.size),
             )
         }
 
@@ -205,6 +221,7 @@ class KernelCheckRepository(
                 value = "Exposed",
                 detail = kptrDetail ?: "kptr_restrict appears disabled.",
                 severity = KernelCheckFindingSeverity.INFO,
+                semantics = KernelCheckFindingSemantics(rawDetail = kptrDetail != null),
             )
         }
 
@@ -246,6 +263,7 @@ class KernelCheckRepository(
             checkedCmdlineRuleCount = KernelIdentityRules.CMDLINE_CHECKS.size,
             methods = methods,
             identityReads = identityReads,
+            cveDetailCopy = cveAssessment.detailCopy,
         )
     }
 

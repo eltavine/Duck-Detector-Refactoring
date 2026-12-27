@@ -33,6 +33,7 @@ data class KernelCheckCardModel(
     val impactItems: List<KernelCheckImpactItemModel>,
     val methodRows: List<KernelCheckDetailRowModel>,
     val scanRows: List<KernelCheckDetailRowModel>,
+    val copy: KernelCheckCardCopy,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

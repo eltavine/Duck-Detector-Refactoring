@@ -22,8 +22,11 @@ import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCvePatch
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethod
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodCopy
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodDetailCopy
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodOutcome
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodResult
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckMethodSummaryCopy
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelIdentityField
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelIdentityRead
 
@@ -69,6 +72,13 @@ internal object KernelCheckMethods {
                 method = KernelCheckMethod.NATIVE_LIBRARY,
                 summary = if (nativeAvailable) "Loaded" else "Unavailable",
                 outcome = if (nativeAvailable) KernelCheckMethodOutcome.CLEAN else KernelCheckMethodOutcome.SUPPORT,
+                copy = KernelCheckMethodCopy(
+                    summary = if (nativeAvailable) {
+                        KernelCheckMethodSummaryCopy.Loaded
+                    } else {
+                        KernelCheckMethodSummaryCopy.Unavailable
+                    },
+                ),
             ),
         )
     }
@@ -86,6 +96,15 @@ internal object KernelCheckMethods {
                 KernelCheckMethodOutcome.CLEAN
             },
             detail = finding?.detail,
+            copy = if (finding == null) {
+                KernelCheckMethodCopy(summary = KernelCheckMethodSummaryCopy.Clean)
+            } else {
+                KernelCheckMethodCopy(
+                    detail = finding.detail?.let {
+                        KernelCheckMethodDetailCopy.FindingTemplate(finding)
+                    },
+                )
+            },
         )
     }
 
@@ -99,6 +118,15 @@ internal object KernelCheckMethods {
                 summary = finding.value,
                 outcome = KernelCheckMethodOutcome.DETECTED,
                 detail = finding.detail,
+                copy = KernelCheckMethodCopy(
+                    summary = finding.semantics?.identityDivergences
+                        ?.map { it.field }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let(KernelCheckMethodSummaryCopy::IdentityDiverged),
+                    detail = finding.detail?.let {
+                        KernelCheckMethodDetailCopy.FindingTemplate(finding)
+                    },
+                ),
             )
 
             comparedFields.isNotEmpty() -> KernelCheckMethodResult(
@@ -108,6 +136,11 @@ internal object KernelCheckMethods {
                 detail = comparedFields.joinToString(separator = "\n") { (field, fieldReads) ->
                     "${field.label}: ${fieldReads.joinToString { it.label }}"
                 },
+                copy = KernelCheckMethodCopy(
+                    summary = KernelCheckMethodSummaryCopy.ReadsAgree(
+                        comparedFields.sumOf { (_, reads) -> reads.size },
+                    ),
+                ),
             )
 
             else -> KernelCheckMethodResult(
@@ -115,6 +148,10 @@ internal object KernelCheckMethods {
                 summary = "Unavailable",
                 outcome = KernelCheckMethodOutcome.SUPPORT,
                 detail = "No kernel identity field had two readable sources, so nothing could be cross-checked.",
+                copy = KernelCheckMethodCopy(
+                    summary = KernelCheckMethodSummaryCopy.Unavailable,
+                    detail = KernelCheckMethodDetailCopy.NoIdentityPair,
+                ),
             )
         }
     }
@@ -131,18 +168,24 @@ internal object KernelCheckMethods {
                 summary = finding.value,
                 outcome = KernelCheckMethodOutcome.DETECTED,
                 detail = finding.detail,
+                copy = KernelCheckMethodCopy(
+                    summary = finding.semantics?.count?.let(KernelCheckMethodSummaryCopy::Hits),
+                    detail = finding.takeIf { it.detail != null }?.let(KernelCheckMethodDetailCopy::FindingTemplate),
+                ),
             )
 
             nativeAvailable -> KernelCheckMethodResult(
                 method = method,
                 summary = cleanSummary,
                 outcome = KernelCheckMethodOutcome.CLEAN,
+                copy = KernelCheckMethodCopy(summary = KernelCheckMethodSummaryCopy.Normal),
             )
 
             else -> KernelCheckMethodResult(
                 method = method,
                 summary = "Unavailable",
                 outcome = KernelCheckMethodOutcome.SUPPORT,
+                copy = KernelCheckMethodCopy(summary = KernelCheckMethodSummaryCopy.Unavailable),
             )
         }
     }
@@ -162,6 +205,10 @@ internal object KernelCheckMethods {
                 KernelCheckCvePatchState.INCONCLUSIVE -> KernelCheckMethodOutcome.SUPPORT
             },
             detail = assessment.detail,
+            copy = KernelCheckMethodCopy(
+                summary = KernelCheckMethodSummaryCopy.CveState(assessment.state),
+                detail = assessment.detailCopy?.let(KernelCheckMethodDetailCopy::CveDetail),
+            ),
         )
     }
 
@@ -176,18 +223,24 @@ internal object KernelCheckMethods {
                 summary = finding.value,
                 outcome = KernelCheckMethodOutcome.INFO,
                 detail = finding.detail,
+                copy = KernelCheckMethodCopy(
+                    summary = KernelCheckMethodSummaryCopy.Exposed,
+                    detail = finding.takeIf { it.detail != null }?.let(KernelCheckMethodDetailCopy::FindingTemplate),
+                ),
             )
 
             unavailable -> KernelCheckMethodResult(
                 method = method,
                 summary = "Unavailable",
                 outcome = KernelCheckMethodOutcome.SUPPORT,
+                copy = KernelCheckMethodCopy(summary = KernelCheckMethodSummaryCopy.Unavailable),
             )
 
             else -> KernelCheckMethodResult(
                 method = method,
                 summary = "OK",
                 outcome = KernelCheckMethodOutcome.CLEAN,
+                copy = KernelCheckMethodCopy(summary = KernelCheckMethodSummaryCopy.Ok),
             )
         }
     }
