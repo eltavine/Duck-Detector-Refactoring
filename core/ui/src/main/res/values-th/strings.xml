@@ -181,7 +181,7 @@ limitations under the License.
     <string name="detector_copy_label_proc_contexts_checked">บริบท proc ที่ตรวจสอบแล้ว</string>
     <string name="detector_copy_label_proc_reads_denied">การอ่าน proc ที่ถูกปฏิเสธ</string>
     <string name="detector_copy_label_profiles_searched">โปรไฟล์ที่ค้นหา</string>
-    <string name="detector_copy_label_issues">문제</string>
+    <string name="detector_copy_label_issues">ปัญหา</string>
     <string name="detector_copy_label_launcher_enumeration">การแจกแจง Launcher</string>
     <string name="detector_copy_label_usb">USB</string>
     <string name="detector_copy_label_usb_runtime">รันไทม์ USB</string>
@@ -566,7 +566,7 @@ limitations under the License.
     <string name="detector_copy_label_deviceinfo_32_bit_abis">ABI 32 บิต</string>
     <string name="detector_copy_label_deviceinfo_64_bit_abis">ABI 64 บิต</string>
     <string name="detector_copy_label_deviceinfo_kernel">เคอร์เนล</string>
-    <string name="detector_copy_label_deviceinfo_locale">ภาษาและ المنطقة</string>
+    <string name="detector_copy_label_deviceinfo_locale">ภาษาและภูมิภาค</string>
     <string name="detector_copy_label_deviceinfo_time_zone">เขตเวลา</string>
     <string name="detector_copy_label_deviceinfo_resolution">ความละเอียด</string>
     <string name="detector_copy_label_deviceinfo_density">ความหนาแน่น</string>

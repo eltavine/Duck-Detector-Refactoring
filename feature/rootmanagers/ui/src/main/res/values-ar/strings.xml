@@ -45,7 +45,7 @@ limitations under the License.
     <string name="rootmanagers_copy_verdict_partial">تم التقييم جزئيًا</string>
     <string name="rootmanagers_copy_verdict_clean">لم يتم العثور على تطبيقات إدارة Root</string>
     <string name="rootmanagers_copy_summary_concealed_manager">تم تحديد %1$s من تطبيقات إدارة Root؛ وقد عطّل أحدها على الأقل رمز المشغّل ولا يمكن الوصول إليه إلا من خلال تفاصيل التطبيق. %2$s</string>
-    <string name="rootmanagers_copy_summary_manager_found">تم تحديد %1$s من تطبيقات إدارة Root عبر %2$s ملفًا شخصيًا، منها %3$s باستخدام مفتاح مدير عائلة النواة. 匹配结果只能证明应用已安装，不能证明设备已获取 Root。</string>
+    <string name="rootmanagers_copy_summary_manager_found">تم تحديد %1$s من تطبيقات إدارة Root عبر %2$s ملفًا شخصيًا، منها %3$s باستخدام مفتاح مدير عائلة النواة. إن التطابق دليل على تثبيت التطبيق، وليس إثباتًا على أن الجهاز قد حصل على صلاحيات Root.</string>
     <string name="rootmanagers_copy_summary_permission_anchor">يعلن %1$s عن إذن KernelSU المرشح. %2$s</string>
     <string name="rootmanagers_copy_summary_permission_anchor_detail">هذا مجرد مؤشر لاسم إذن؛ ولا يثبت هوية المدير أو ملف المستخدم أو الوصول إلى Root.</string>
     <string name="rootmanagers_copy_summary_weak_match">لم تتطابق سوى مؤشرات ضعيفة، لذا تُعرض هذه التطبيقات كمعلومات فقط ولا تُصنف كتحذيرات.</string>

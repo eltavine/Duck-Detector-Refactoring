@@ -176,7 +176,7 @@ limitations under the License.
     <string name="detector_copy_label_proc_contexts_checked">Перевірені контексти proc</string>
     <string name="detector_copy_label_proc_reads_denied">Відхилені читання proc</string>
     <string name="detector_copy_label_profiles_searched">Перевірені профілі</string>
-    <string name="detector_copy_label_issues">ปัญหา</string>
+    <string name="detector_copy_label_issues">Проблеми</string>
     <string name="detector_copy_label_launcher_enumeration">Перелік засобів запуску</string>
     <string name="detector_copy_label_usb">USB</string>
     <string name="detector_copy_label_usb_runtime">Середовище USB</string>

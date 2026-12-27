@@ -181,7 +181,7 @@ limitations under the License.
     <string name="detector_copy_label_proc_contexts_checked">已检查 proc 上下文</string>
     <string name="detector_copy_label_proc_reads_denied">被拒绝的 proc 读取</string>
     <string name="detector_copy_label_profiles_searched">已搜索配置文件</string>
-    <string name="detector_copy_label_issues">Vấn đề</string>
+    <string name="detector_copy_label_issues">问题</string>
     <string name="detector_copy_label_launcher_enumeration">启动器枚举</string>
     <string name="detector_copy_label_usb">USB</string>
     <string name="detector_copy_label_usb_runtime">USB 运行时</string>

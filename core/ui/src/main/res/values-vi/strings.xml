@@ -181,7 +181,7 @@ limitations under the License.
     <string name="detector_copy_label_proc_contexts_checked">Ngữ cảnh proc đã kiểm tra</string>
     <string name="detector_copy_label_proc_reads_denied">Lượt đọc proc bị từ chối</string>
     <string name="detector_copy_label_profiles_searched">Hồ sơ đã tìm kiếm</string>
-    <string name="detector_copy_label_issues">Проблеми</string>
+    <string name="detector_copy_label_issues">Vấn đề</string>
     <string name="detector_copy_label_launcher_enumeration">Liệt kê trình khởi chạy</string>
     <string name="detector_copy_label_usb">USB</string>
     <string name="detector_copy_label_usb_runtime">Thời gian chạy USB</string>

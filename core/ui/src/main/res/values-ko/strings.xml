@@ -181,7 +181,7 @@ limitations under the License.
     <string name="detector_copy_label_proc_contexts_checked">검사한 proc 컨텍스트</string>
     <string name="detector_copy_label_proc_reads_denied">거부된 proc 읽기</string>
     <string name="detector_copy_label_profiles_searched">검색한 프로필</string>
-    <string name="detector_copy_label_issues">問題</string>
+    <string name="detector_copy_label_issues">문제</string>
     <string name="detector_copy_label_launcher_enumeration">런처 열거</string>
     <string name="detector_copy_label_usb">USB</string>
     <string name="detector_copy_label_usb_runtime">USB 런타임</string>

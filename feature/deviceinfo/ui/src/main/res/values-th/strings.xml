@@ -49,7 +49,7 @@ limitations under the License.
     <string name="deviceinfo_copy_label_32_bit_abis">ABI 32 บิต</string>
     <string name="deviceinfo_copy_label_64_bit_abis">ABI 64 บิต</string>
     <string name="deviceinfo_copy_label_kernel">เคอร์เนล</string>
-    <string name="deviceinfo_copy_label_locale">ภาษาและ المنطقة</string>
+    <string name="deviceinfo_copy_label_locale">ภาษาและภูมิภาค</string>
     <string name="deviceinfo_copy_label_time_zone">เขตเวลา</string>
     <string name="deviceinfo_copy_label_resolution">ความละเอียด</string>
     <string name="deviceinfo_copy_label_density">ความหนาแน่น</string>
