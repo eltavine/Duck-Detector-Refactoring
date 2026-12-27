@@ -148,7 +148,8 @@ private fun LSPosedReport.sectionUnavailable(group: LSPosedSignalGroup): Boolean
     return when (group) {
         LSPosedSignalGroup.NATIVE -> !nativeAvailable || !nativeMapsAvailable || !nativeHeapAvailable
         LSPosedSignalGroup.PACKAGES -> packageVisibility != LSPosedPackageVisibility.FULL
-        LSPosedSignalGroup.RUNTIME -> !runtimeArtifactAvailable || !logcatAvailable || startupIo?.coverageLimited == true
+        LSPosedSignalGroup.RUNTIME -> !runtimeArtifactAvailable || !logcatAvailable ||
+            startupIo?.coverageLimited == true || !packageManagerObservation.hasCompleteCoverage
         LSPosedSignalGroup.POLICY -> !dirtyPolicyAvailable
         LSPosedSignalGroup.BINDER -> false
     }
@@ -216,7 +217,8 @@ private fun LSPosedSignalGroup.rowLabelCopy(): UiText = lsposedText(
 private fun LSPosedProbe.rowIcon(): LSPosedRowIcon? = when (this) {
     LSPosedProbe.BINDER,
     LSPosedProbe.BRIDGE_FIELD -> LSPosedRowIcon.BRIDGE
-    LSPosedProbe.PACKAGE -> LSPosedRowIcon.PACKAGE
+    LSPosedProbe.PACKAGE,
+    LSPosedProbe.PACKAGE_MANAGER -> LSPosedRowIcon.PACKAGE
     LSPosedProbe.NATIVE_TRACE,
     LSPosedProbe.ART_CLASSLOADER -> LSPosedRowIcon.MEMORY
     LSPosedProbe.DIRTY_POLICY -> LSPosedRowIcon.POLICY

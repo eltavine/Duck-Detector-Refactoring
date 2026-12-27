@@ -45,5 +45,6 @@ fun LSPosedReport.hasReducedCoverage(): Boolean {
             !runtimeArtifactAvailable ||
             !logcatAvailable ||
             !dirtyPolicyAvailable ||
+            !packageManagerObservation.hasCompleteCoverage ||
             packageVisibility != LSPosedPackageVisibility.FULL
 }

@@ -40,7 +40,16 @@ internal fun buildImpactItems(report: LSPosedReport): List<LSPosedImpactItemMode
             ),
         )
 
-        LSPosedStage.READY -> when {
+        LSPosedStage.READY -> buildList {
+            if (report.hasPackageManagerWarning()) {
+                add(
+                    LSPosedImpactItemModel(
+                        text = "A deliberately invalid package reached PackageInstaller's user-action path instead of being rejected during validation. This supports a bypassed package manager validation chain in system_server; it does not identify LSPosed or a specific hook.",
+                        status = DetectorStatus.warning(),
+                    ),
+                )
+            }
+            addAll(when {
             report.hasDangerSignals -> listOf(
                 LSPosedImpactItemModel(
                     text = "Loaded Xposed classes, bridge fields, Binder bridge responses, runtime artifacts, logcat leaks, dirty SELinux policy rules, and native LSPosed keywords are stronger evidence than package residue because they touch the current process, live policy, or system services directly.",
@@ -52,22 +61,31 @@ internal fun buildImpactItems(report: LSPosedReport): List<LSPosedImpactItemMode
                 ),
             )
 
-            report.hasWarningSignals -> listOf(
-                LSPosedImpactItemModel(
-                    text = if (report.hasZygoteGroupWarning()) {
+            report.hasWarningSignals -> buildList {
+                val warningText = when {
+                    report.hasZygoteGroupWarning() ->
                         "The isolated helper's groups differ from the reviewed AOSP path. Review zygote or process setup changes; missing readproc alone does not prove a hook framework is active."
-                    } else if (report.hasStartupIoWarning()) {
+                    report.hasStartupIoWarning() ->
                         "Review the ordinary and isolated counters, projected write counts and rank score. The comparison covers all threads and cannot identify a particular IPC exchange."
-                    } else {
+                    report.hasResidueWarning() ->
                         "Manager packages, Xposed module meta-data, or dirty SELinux policy drift show framework or root-policy residue, but they do not prove the current process is hooked right now."
-                    },
-                    status = DetectorStatus.warning(),
-                ),
-                LSPosedImpactItemModel(
-                    text = "Hardened setups can avoid exposing direct stack or class evidence in the current app, so yellow-only results still deserve correlation with other detector cards.",
-                    status = DetectorStatus.info(InfoKind.SUPPORT),
-                ),
-            )
+                    else -> null
+                }
+                if (warningText != null) {
+                    add(
+                        LSPosedImpactItemModel(
+                            text = warningText,
+                            status = DetectorStatus.warning(),
+                        ),
+                    )
+                }
+                add(
+                    LSPosedImpactItemModel(
+                        text = "Hardened setups can avoid exposing direct stack or class evidence in the current app, so yellow-only results still deserve correlation with other detector cards.",
+                        status = DetectorStatus.info(InfoKind.SUPPORT),
+                    ),
+                )
+            }
 
             else -> if (report.hasReducedCoverage()) {
                 listOf(
@@ -92,6 +110,11 @@ internal fun buildImpactItems(report: LSPosedReport): List<LSPosedImpactItemMode
                     ),
                 )
             }
+            })
         }
     }
+}
+
+private fun LSPosedReport.hasResidueWarning(): Boolean {
+    return managerPackageCount > 0 || moduleAppCount > 0 || policySignalCount > 0
 }

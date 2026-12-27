@@ -71,6 +71,7 @@ enum class LSPosedProbe {
     STARTUP_IO,
     NATIVE_TRACE,
     ART_CLASSLOADER,
+    PACKAGE_MANAGER,
 }
 
 data class LSPosedSignal(
@@ -135,6 +136,7 @@ enum class LSPosedMethod(val label: String) {
     NATIVE_HEAP("Native heap"),
     NATIVE_LIBRARY("Native library"),
     ART_CLASSLOADERS("ART ClassLoaders"),
+    PACKAGE_MANAGER_PROBE("Package Manager validation"),
     SIGNAL_SUMMARY("Signal summary"),
 }
 
@@ -189,6 +191,7 @@ data class LSPosedReport(
     val legacyServerCoverageLimited: Boolean = false,
     val legacyTimingCoverageLimited: Boolean = false,
     val startupIo: LSPosedStartupIo? = null,
+    val packageManagerObservation: LSPosedPackageManagerObservation = LSPosedPackageManagerObservation(),
 ) {
     val dangerSignalCount: Int
         get() = signals.count { it.severity == LSPosedSignalSeverity.DANGER }
@@ -246,6 +249,9 @@ data class LSPosedReport(
                 nativeHeapHitCount = 0,
                 nativeHeapScannedRegions = 0,
                 nativeArtClassLoaderAvailable = true,
+                packageManagerObservation = LSPosedPackageManagerObservation(
+                    state = LSPosedPackageManagerState.CLEAN_REJECTED,
+                ),
             )
         }
 

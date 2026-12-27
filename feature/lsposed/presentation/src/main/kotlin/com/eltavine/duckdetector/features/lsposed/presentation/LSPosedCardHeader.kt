@@ -55,6 +55,7 @@ internal fun buildVerdict(report: LSPosedReport): String {
             report.hasPolicySignals() -> "Dirty SELinux policy signal(s)"
             report.hasZygoteGroupWarning() -> "Zygote permissions need review"
             report.hasStartupIoWarning() -> "Cold-start I/O needs review"
+            report.hasPackageManagerWarning() -> "Package Manager validation bypass observed"
             report.hasWarningSignals -> "${report.warningSignalCount} LSPosed residue signal(s)"
             report.hasReducedCoverage() -> "LSPosed scan has reduced coverage"
             else -> "No LSPosed/Xposed runtime signal"
@@ -81,6 +82,10 @@ internal fun buildSummary(report: LSPosedReport): String {
             report.hasStartupIoWarning() ->
                 "All three ordinary write counts exceeded the range estimated from live isolated starts and LSPosed-disabled controls. " +
                     "This statistical comparison does not identify LSPosed on its own."
+
+            report.hasPackageManagerWarning() ->
+                "An intentionally invalid package reached PackageInstaller's user-action path instead of failing validation. " +
+                    "This supports a bypassed package manager validation chain in system_server; it is a generic system_server anomaly and does not identify LSPosed or a specific hook."
 
             report.hasWarningSignals ->
                 "Early Heap bytes, package and module metadata, Logcat traces, SELinux policy changes, and runtime anomalies require review. Runtime Heap is diagnostic-only and never raises the LSPosed verdict. A WARNING is not proof that this process is hooked."
@@ -168,6 +173,8 @@ private fun LSPosedReport.hasPolicySignals(): Boolean {
 }
 
 internal fun LSPosedReport.hasStartupIoWarning(): Boolean = signals.any { it.probe == LSPosedProbe.STARTUP_IO }
+
+internal fun LSPosedReport.hasPackageManagerWarning(): Boolean = packageManagerObservation.anomalous
 
 internal fun LSPosedReport.hasZygoteGroupWarning(): Boolean = signals.any {
     it.probe == LSPosedProbe.ZYGOTE_PERMISSION && it.severity == LSPosedSignalSeverity.WARNING

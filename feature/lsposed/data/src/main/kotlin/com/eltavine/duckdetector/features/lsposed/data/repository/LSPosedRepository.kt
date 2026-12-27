@@ -28,6 +28,8 @@ import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeHeapE
 import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeHeapSample
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacySystemServerProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderTimingProbe
+import com.eltavine.duckdetector.features.lsposed.data.probes.pm.PackageManagerProbePolicy
+import com.eltavine.duckdetector.features.lsposed.data.probes.pm.PackageManagerValidationProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBinderProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderCensusCorrelator
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbe
@@ -76,6 +78,8 @@ class LSPosedRepository(
     private val logcatProbe: LSPosedLogcatProbe = LSPosedLogcatProbe(),
     private val dirtyPolicyProbe: LSPosedDirtyPolicyProbe = LSPosedDirtyPolicyProbe(),
     private val isolatedProbeManager: IsolatedHelperProbeManager = IsolatedHelperProbeManager(context.applicationContext),
+    private val packageManagerProbe: PackageManagerValidationProbe =
+        PackageManagerValidationProbe(context.applicationContext),
 ) : DetectorScanner<LSPosedReport> {
 
     private val appContext = context.applicationContext
@@ -101,6 +105,11 @@ class LSPosedRepository(
         val binderResult = binderProbe.run()
         val serverObservation = LegacySystemServerProbe.run(appContext)
         val timingObservation = ScanExecutionGate.exclusivePhase { LegacyBinderTimingProbe.run() }
+        val packageManagerObservation = runCatching { packageManagerProbe.observe() }
+            .getOrElse { failure ->
+                if (failure is CancellationException) throw failure
+                PackageManagerProbePolicy.unavailable(failure.message)
+            }
         val zygotePermissionResult = zygotePermissionProbe.run(appContext, isolatedProbeManager.collectProcessGroups())
         val runtimeArtifactResult = runtimeArtifactProbe.run(appContext.packageName)
         val logcatResult = logcatProbe.run()
@@ -150,6 +159,7 @@ class LSPosedRepository(
             addAll(hookCallbackResult.signals)
             addAll(binderResult.signals)
             addAll(serverObservation.signals)
+            addAll(packageManagerSignal(packageManagerObservation))
             addAll(timingObservation.signals)
             addAll(zygotePermissionResult.signals)
             addAll(runtimeArtifactResult.signals)
@@ -173,6 +183,7 @@ class LSPosedRepository(
             logcatAvailable = logcatResult.available,
             dirtyPolicyAvailable = dirtyPolicyResult.available,
             startupIo = startupIo,
+            packageManagerObservation = packageManagerObservation,
             legacyServerCoverageLimited = serverObservation.coverageLimited,
             legacyTimingCoverageLimited = timingObservation.coverageLimited,
             lsposedPolicyRuleExposed = dirtyPolicyResult.lsposedFileReadAllowed == true &&
@@ -200,6 +211,7 @@ class LSPosedRepository(
                 heapAssessment = heapAssessment,
                 loaderCensus = loaderCensus,
                 signals = signals,
+                packageManagerObservation = packageManagerObservation,
             ),
             managerPackageCount = packageResult.managerPackageCount,
             moduleAppCount = packageResult.moduleAppCount,
