@@ -26,10 +26,17 @@ import com.eltavine.duckdetector.features.virtualization.data.probes.DexPathProb
 import com.eltavine.duckdetector.features.virtualization.data.probes.UidIdentityProbeResult
 import com.eltavine.duckdetector.features.virtualization.data.probes.VirtualizationHostAppProbeResult
 import com.eltavine.duckdetector.features.virtualization.data.probes.VirtualizationServiceProbeResult
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopySeparator
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationMethodOutcome
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationMethodResult
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.countArg
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.plural
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
 
 internal fun buildMethods(
     propertySignals: List<VirtualizationSignal>,
@@ -71,6 +78,24 @@ internal fun buildMethods(
                     append(", so guest services may be missing from this result.")
                 } ?: append("Listed services: ${serviceResult.listedServiceCount}")
             },
+            labelCopy = message(VirtualizationCopyId.METHOD_PROPERTIES_BUILD),
+            summaryCopy = if (propertySignals.isEmpty() && !serviceResult.available) {
+                message(VirtualizationCopyId.VALUE_PARTIAL)
+            } else {
+                methodSummaryCopy(propertySignals)
+            },
+            detailCopy = VirtualizationCopyText.Join(
+                listOf(
+                    message(VirtualizationCopyId.METHOD_PROPERTIES_DETAIL),
+                    serviceResult.failure?.let { failure ->
+                        message(VirtualizationCopyId.METHOD_PROPERTIES_DETAIL_FAILURE, rawArg(failure))
+                    } ?: message(
+                        VirtualizationCopyId.METHOD_PROPERTIES_DETAIL_SERVICES,
+                        countArg(serviceResult.listedServiceCount),
+                    ),
+                ),
+                VirtualizationCopySeparator.LINE,
+            ),
         ),
         VirtualizationMethodResult(
             label = "Dex and classpath",
@@ -86,6 +111,23 @@ internal fun buildMethods(
                     append(dexPathResult.classPathEntries.joinToString(separator = "\n"))
                 }
             },
+            labelCopy = message(VirtualizationCopyId.METHOD_DEX_CLASSPATH),
+            summaryCopy = if (dexPathResult.signals.isEmpty()) {
+                message(VirtualizationCopyId.VALUE_CLEAN)
+            } else {
+                methodSummaryCopy(dexPathResult.signals)
+            },
+            detailCopy = message(
+                VirtualizationCopyId.METHOD_DEX_DETAIL_ENTRIES,
+                countArg(dexPathResult.entryCount),
+                rawArg(
+                    if (dexPathResult.classPathEntries.isEmpty()) {
+                        ""
+                    } else {
+                        "\n" + dexPathResult.classPathEntries.joinToString(separator = "\n")
+                    },
+                ),
+            ),
         ),
         VirtualizationMethodResult(
             label = "UID identity",
@@ -107,6 +149,12 @@ internal fun buildMethods(
                     uidIdentityResult.packagesForUid.joinToString(separator = "\n")
                         .ifBlank { "<empty>" })
             },
+            labelCopy = message(VirtualizationCopyId.METHOD_UID_IDENTITY),
+            summaryCopy = if (uidIdentityResult.signals.isEmpty()) {
+                message(VirtualizationCopyId.VALUE_CLEAN)
+            } else {
+                methodSummaryCopy(uidIdentityResult.signals)
+            },
         ),
         VirtualizationMethodResult(
             label = "Runtime artifacts",
@@ -115,6 +163,13 @@ internal fun buildMethods(
                 runtimeSignals
             ),
             detail = "Collects /proc/self/maps, /proc/self/fd, mountinfo, direct device nodes, and raw mount anchors from the current process.",
+            labelCopy = message(VirtualizationCopyId.METHOD_RUNTIME_ARTIFACTS),
+            summaryCopy = if (runtimeSignals.isEmpty()) {
+                message(VirtualizationCopyId.VALUE_CLEAN)
+            } else {
+                methodSummaryCopy(runtimeSignals)
+            },
+            detailCopy = message(VirtualizationCopyId.METHOD_RUNTIME_DETAIL),
         ),
         VirtualizationMethodResult(
             label = "Graphics renderer",
@@ -123,12 +178,22 @@ internal fun buildMethods(
                 graphicsSignals
             ),
             detail = "Builds an off-screen EGL context and inspects GL_VENDOR, GL_RENDERER, and GL_VERSION.",
+            labelCopy = message(VirtualizationCopyId.METHOD_GRAPHICS_RENDERER),
+            summaryCopy = if (graphicsSignals.isEmpty()) {
+                message(VirtualizationCopyId.VALUE_CLEAN)
+            } else {
+                methodSummaryCopy(graphicsSignals)
+            },
+            detailCopy = message(VirtualizationCopyId.METHOD_GRAPHICS_DETAIL),
         ),
         VirtualizationMethodResult(
             label = "Native bridge",
             summary = methodSummary(translationSignals),
             outcome = methodOutcome(translationSignals),
             detail = "Checks ART native bridge properties and translated runtime libraries such as libhoudini, libnb, and libndk_translation.",
+            labelCopy = message(VirtualizationCopyId.METHOD_NATIVE_BRIDGE),
+            summaryCopy = methodSummaryCopy(translationSignals),
+            detailCopy = message(VirtualizationCopyId.METHOD_NATIVE_BRIDGE_DETAIL),
         ),
         VirtualizationMethodResult(
             label = "Startup preload",
@@ -143,6 +208,12 @@ internal fun buildMethods(
                 else -> methodOutcome(preloadSignals)
             },
             detail = preloadResult.details,
+            labelCopy = message(VirtualizationCopyId.METHOD_STARTUP_PRELOAD),
+            summaryCopy = when {
+                !preloadResult.hasRun -> message(VirtualizationCopyId.VALUE_UNAVAILABLE)
+                preloadSignals.isEmpty() -> message(VirtualizationCopyId.VALUE_CLEAN)
+                else -> methodSummaryCopy(preloadSignals)
+            },
         ),
         VirtualizationMethodResult(
             label = "Cross-process consistency",
@@ -159,6 +230,21 @@ internal fun buildMethods(
             detail = remoteSnapshot.errorDetail.ifBlank {
                 "Compares regular helper-process paths, mount anchors, and artifact sets against the main process and startup preload."
             },
+            labelCopy = message(VirtualizationCopyId.METHOD_CROSS_PROCESS),
+            summaryCopy = when {
+                !remoteSnapshot.available -> message(VirtualizationCopyId.VALUE_UNAVAILABLE)
+                crossProcessSignals.isEmpty() -> message(VirtualizationCopyId.VALUE_CLEAN)
+                else -> plural(
+                    VirtualizationCopyId.METHOD_SUMMARY_DRIFT_HITS,
+                    crossProcessSignals.size,
+                    countArg(crossProcessSignals.size),
+                )
+            },
+            detailCopy = if (remoteSnapshot.errorDetail.isBlank()) {
+                message(VirtualizationCopyId.METHOD_CROSS_PROCESS_DETAIL_FALLBACK)
+            } else {
+                null
+            },
         ),
         VirtualizationMethodResult(
             label = "Isolated-process consistency",
@@ -174,6 +260,21 @@ internal fun buildMethods(
             },
             detail = isolatedSnapshot.errorDetail.ifBlank {
                 "Compares the isolated process against the main process for host residue, namespace drift, and anchor-mount divergence."
+            },
+            labelCopy = message(VirtualizationCopyId.METHOD_ISOLATED_PROCESS),
+            summaryCopy = when {
+                !isolatedSnapshot.available -> message(VirtualizationCopyId.VALUE_UNAVAILABLE)
+                isolatedSignals.isEmpty() -> message(VirtualizationCopyId.VALUE_CLEAN)
+                else -> plural(
+                    VirtualizationCopyId.METHOD_SUMMARY_DRIFT_HITS,
+                    isolatedSignals.size,
+                    countArg(isolatedSignals.size),
+                )
+            },
+            detailCopy = if (isolatedSnapshot.errorDetail.isBlank()) {
+                message(VirtualizationCopyId.METHOD_ISOLATED_DETAIL_FALLBACK)
+            } else {
+                null
             },
         ),
         VirtualizationMethodResult(
@@ -192,6 +293,26 @@ internal fun buildMethods(
             detail = hostAppResult.issues.joinToString(separator = "\n").ifBlank {
                 "Checks known virtualization host packages via PackageManager, FUSE paths, native /data stats, and special paths."
             },
+            labelCopy = message(VirtualizationCopyId.METHOD_HOST_APPS),
+            summaryCopy = when {
+                hostAppResult.findings.isNotEmpty() -> plural(
+                    VirtualizationCopyId.METHOD_SUMMARY_CORROBORATING_APPS,
+                    hostAppResult.findings.size,
+                    countArg(hostAppResult.findings.size),
+                )
+                hostAppResult.packageVisibility == InstalledPackageVisibility.RESTRICTED ->
+                    message(VirtualizationCopyId.VALUE_SCOPED)
+                hostAppResult.packageVisibility == InstalledPackageVisibility.UNKNOWN ->
+                    message(VirtualizationCopyId.VALUE_UNAVAILABLE)
+                else -> message(VirtualizationCopyId.VALUE_CLEAN)
+            },
+            detailCopy = if (hostAppResult.issues.isEmpty()) {
+                message(VirtualizationCopyId.METHOD_HOST_APPS_DETAIL_FALLBACK)
+            } else if (hostAppResult.issuesCopy.isNotEmpty()) {
+                VirtualizationCopyText.Join(hostAppResult.issuesCopy, VirtualizationCopySeparator.LINE)
+            } else {
+                null
+            },
         ),
         VirtualizationMethodResult(
             label = "Native honeypots",
@@ -200,6 +321,8 @@ internal fun buildMethods(
             detail = listOf(nativeTimingTrap.detail, nativeSyscallParityTrap.detail)
                 .filter { it.isNotBlank() }
                 .joinToString(separator = "\n\n"),
+            labelCopy = message(VirtualizationCopyId.METHOD_NATIVE_HONEYPOTS),
+            summaryCopy = honeypotSummaryCopy(nativeTrapResults),
         ),
         VirtualizationMethodResult(
             label = "ASM honeypots",
@@ -208,6 +331,8 @@ internal fun buildMethods(
             detail = listOf(asmCounterTrap.detail, asmRawSyscallTrap.detail)
                 .filter { it.isNotBlank() }
                 .joinToString(separator = "\n\n"),
+            labelCopy = message(VirtualizationCopyId.METHOD_ASM_HONEYPOTS),
+            summaryCopy = honeypotSummaryCopy(asmTrapResults),
         ),
         VirtualizationMethodResult(
             label = "Sacrificial syscall pack",
@@ -235,62 +360,8 @@ internal fun buildMethods(
                     )
                 }
             }.trim(),
+            labelCopy = message(VirtualizationCopyId.METHOD_SYSCALL_PACK),
+            summaryCopy = syscallPackSummaryCopy(syscallPackResult),
         ),
     )
-}
-
-private fun methodSummary(signals: List<VirtualizationSignal>): String {
-    return when {
-        signals.any { it.severity == VirtualizationSignalSeverity.DANGER } -> "${signals.size} hit(s)"
-        signals.any { it.severity == VirtualizationSignalSeverity.WARNING } -> "${signals.size} hit(s)"
-        signals.any { it.severity == VirtualizationSignalSeverity.INFO } -> "${signals.size} info hit(s)"
-        else -> "Clean"
-    }
-}
-
-private fun methodOutcome(signals: List<VirtualizationSignal>): VirtualizationMethodOutcome {
-    return when {
-        signals.any { it.severity == VirtualizationSignalSeverity.DANGER } -> VirtualizationMethodOutcome.DANGER
-        signals.any { it.severity == VirtualizationSignalSeverity.WARNING } -> VirtualizationMethodOutcome.WARNING
-        signals.any { it.severity == VirtualizationSignalSeverity.INFO } -> VirtualizationMethodOutcome.INFO
-        else -> VirtualizationMethodOutcome.CLEAN
-    }
-}
-
-private fun honeypotSummary(results: List<VirtualizationTrapResult>): String {
-    val supported = results.filter { it.supported }
-    return when {
-        supported.isEmpty() -> "Unsupported"
-        supported.any { it.suspicious } -> "${supported.count { it.suspicious }} suspicious trap(s)"
-        supported.all { it.clean } -> "Clean"
-        else -> "Partial"
-    }
-}
-
-private fun honeypotOutcome(results: List<VirtualizationTrapResult>): VirtualizationMethodOutcome {
-    val supported = results.filter { it.supported }
-    return when {
-        supported.isEmpty() -> VirtualizationMethodOutcome.SUPPORT
-        supported.any { it.suspicious } -> VirtualizationMethodOutcome.WARNING
-        supported.all { it.clean } -> VirtualizationMethodOutcome.CLEAN
-        else -> VirtualizationMethodOutcome.SUPPORT
-    }
-}
-
-private fun syscallPackSummary(result: SacrificialSyscallPackResult): String {
-    return when {
-        !result.supported -> "Unsupported"
-        result.suspiciousItems.isNotEmpty() -> "${result.suspiciousItems.size} suspicious syscall(s)"
-        result.items.isNotEmpty() && result.items.all { it.clean } -> "Clean"
-        else -> "Partial"
-    }
-}
-
-private fun syscallPackOutcome(result: SacrificialSyscallPackResult): VirtualizationMethodOutcome {
-    return when {
-        !result.supported -> VirtualizationMethodOutcome.SUPPORT
-        result.suspiciousItems.isNotEmpty() -> VirtualizationMethodOutcome.WARNING
-        result.items.isNotEmpty() && result.items.all { it.clean } -> VirtualizationMethodOutcome.CLEAN
-        else -> VirtualizationMethodOutcome.SUPPORT
-    }
 }

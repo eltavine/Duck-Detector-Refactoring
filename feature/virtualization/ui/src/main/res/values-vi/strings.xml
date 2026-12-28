@@ -24,4 +24,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">Phương pháp phát hiện</string>
     <string name="virtualization_section_scan_state">Trạng thái quét</string>
     <string name="virtualization_section_references">Tài liệu tham khảo</string>
+    <string name="virtualization_copy_section_environment">Môi trường</string>
+    <string name="virtualization_copy_section_runtime">Lúc chạy</string>
+    <string name="virtualization_copy_section_consistency">Tính nhất quán</string>
+    <string name="virtualization_copy_section_honeypots">Bẫy phát hiện</string>
+    <string name="virtualization_copy_section_host_apps">Ứng dụng máy chủ</string>
+    <string name="virtualization_copy_section_impact">Tác động</string>
+    <string name="virtualization_copy_section_methods">Phương pháp phát hiện</string>
+    <string name="virtualization_copy_section_scan">Trạng thái quét</string>
+    <string name="virtualization_copy_section_references">Tài liệu tham khảo</string>
 </resources>

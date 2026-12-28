@@ -21,9 +21,14 @@ import android.content.Context
 import com.eltavine.duckdetector.capability.helperprocess.data.DexPathCollector
 import com.eltavine.duckdetector.capability.helperprocess.data.DexPathObservation
 import com.eltavine.duckdetector.features.virtualization.data.rules.VirtualizationHostAppsCatalog
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopySeparator
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
 import java.io.File
 
 data class DexPathProbeResult(
@@ -89,6 +94,12 @@ open class DexPathProbe(
                     severity = VirtualizationSignalSeverity.DANGER,
                     detail = entry,
                     detailMonospace = true,
+                    labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_HOST_DEX_PATH),
+                    valueCopy = if (hostTarget != null) {
+                        VirtualizationCopyText.Literal(displayValue)
+                    } else {
+                        message(VirtualizationCopyId.SIGNAL_VALUE_HOST_TOKEN)
+                    },
                 )
                 return@forEachIndexed
             }
@@ -102,14 +113,21 @@ open class DexPathProbe(
             }
 
             if (firstOwnIndex >= 0 && index < firstOwnIndex) {
+                val entryName = File(entry).name
                 prependSignals += VirtualizationSignal(
                     id = "virt_dex_prepend_${entry.stableId()}",
                     label = "Prepended third-party dex",
-                    value = File(entry).name.ifBlank { "Third-party entry" },
+                    value = entryName.ifBlank { "Third-party entry" },
                     group = VirtualizationSignalGroup.RUNTIME,
                     severity = VirtualizationSignalSeverity.DANGER,
                     detail = entry,
                     detailMonospace = true,
+                    labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_PREPENDED_DEX),
+                    valueCopy = if (entryName.isBlank()) {
+                        message(VirtualizationCopyId.SIGNAL_VALUE_THIRD_PARTY_ENTRY)
+                    } else {
+                        VirtualizationCopyText.Literal(entryName)
+                    },
                 )
             } else {
                 otherUnexpectedEntries += entry
@@ -127,6 +145,29 @@ open class DexPathProbe(
                 append("Unexpected classpath entries:\n")
                 append(otherUnexpectedEntries.joinToString(separator = "\n"))
             }
+        }
+        val mismatchCopyParts = buildList<VirtualizationCopyText> {
+            if (missingOwnPaths.isNotEmpty()) {
+                add(
+                    message(
+                        VirtualizationCopyId.SIGNAL_DEX_MISSING_FROM_CLASSLOADER,
+                        rawArg(missingOwnPaths.joinToString(separator = "\n")),
+                    ),
+                )
+            }
+            if (otherUnexpectedEntries.isNotEmpty()) {
+                add(
+                    message(
+                        VirtualizationCopyId.SIGNAL_DEX_UNEXPECTED_CLASSPATH,
+                        rawArg(otherUnexpectedEntries.joinToString(separator = "\n")),
+                    ),
+                )
+            }
+        }
+        val mismatchCopy = if (mismatchCopyParts.size == 1) {
+            mismatchCopyParts.single()
+        } else {
+            VirtualizationCopyText.Join(mismatchCopyParts, VirtualizationCopySeparator.BLOCK)
         }
         val normalizedSourceDir = observation.sourceDir
         val ownSourceMissing =
@@ -146,6 +187,9 @@ open class DexPathProbe(
                     severity = mismatchSeverity,
                     detail = mismatchDetail,
                     detailMonospace = true,
+                    labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_CLASSPATH_MISMATCH),
+                    valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
+                    detailCopy = if (mismatchCopyParts.isNotEmpty()) mismatchCopy else null,
                 ),
             )
         } else {

@@ -22,9 +22,13 @@ import android.content.Context
 import android.os.Process
 import com.eltavine.duckdetector.capability.helperprocess.data.UidIdentityCollector
 import com.eltavine.duckdetector.features.virtualization.data.rules.VirtualizationHostAppsCatalog
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
 
 data class UidIdentityProbeResult(
     val uid: Int = -1,
@@ -78,6 +82,8 @@ open class UidIdentityProbe(
                 severity = VirtualizationSignalSeverity.DANGER,
                 detail = "Process.myUid=$uid applicationInfo.uid=$applicationUid",
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_APPLICATION_UID_MISMATCH),
+                valueCopy = message(VirtualizationCopyId.VALUE_DANGER),
             )
         }
 
@@ -95,6 +101,8 @@ open class UidIdentityProbe(
                     append(packagesForUid.joinToString(separator = "\n"))
                 },
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_HOST_PACKAGE_SHARES_UID),
+                valueCopy = VirtualizationCopyText.Literal(hostPackages.joinToString(separator = ", ")),
             )
         }
 
@@ -112,6 +120,8 @@ open class UidIdentityProbe(
                     append(packagesForUid.joinToString(separator = "\n").ifBlank { "<empty>" })
                 },
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_UID_MISSING_SELF),
+                valueCopy = VirtualizationCopyText.Literal(packageName),
             )
         }
 
@@ -124,6 +134,12 @@ open class UidIdentityProbe(
                 severity = VirtualizationSignalSeverity.WARNING,
                 detail = "PackageManager.getNameForUid($uid) returned no stable name.",
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_UID_NAME_UNAVAILABLE),
+                valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
+                detailCopy = message(
+                    VirtualizationCopyId.SIGNAL_UID_NAME_UNAVAILABLE_DETAIL,
+                    rawArg(uid.toString()),
+                ),
             )
         }
 
@@ -139,6 +155,12 @@ open class UidIdentityProbe(
                 severity = VirtualizationSignalSeverity.WARNING,
                 detail = "Expected process name to start with $packageName",
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_UNEXPECTED_PROCESS),
+                valueCopy = VirtualizationCopyText.Literal(processName),
+                detailCopy = message(
+                    VirtualizationCopyId.SIGNAL_PROCESS_IDENTITY_DETAIL,
+                    rawArg(packageName),
+                ),
             )
         }
 

@@ -25,9 +25,15 @@ import com.eltavine.duckdetector.capability.helperprocess.data.VirtualizationNat
 import com.eltavine.duckdetector.features.virtualization.data.probes.DexPathProbeResult
 import com.eltavine.duckdetector.features.virtualization.data.probes.UidIdentityProbeResult
 import com.eltavine.duckdetector.features.virtualization.data.rules.VirtualizationHostAppsCatalog
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopySeparator
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
+import com.eltavine.duckdetector.features.virtualization.domain.textArg
 
 internal fun buildConsistencySignals(
     nativeSnapshot: VirtualizationNativeSnapshot,
@@ -69,6 +75,8 @@ internal fun buildConsistencySignals(
                 severity = VirtualizationSignalSeverity.WARNING,
                 detail = pathMismatches.joinToString(separator = "\n"),
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.CONSISTENCY_LABEL_PATH_DRIFT),
+                valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
             )
         }
 
@@ -77,6 +85,26 @@ internal fun buildConsistencySignals(
         val onlyInMain = (mainComparableArtifacts - helperComparableArtifacts).take(6)
         val onlyInHelper = (helperComparableArtifacts - mainComparableArtifacts).take(6)
         if (onlyInMain.isNotEmpty() || onlyInHelper.isNotEmpty()) {
+            val mainCopy = if (onlyInMain.isNotEmpty()) {
+                listOf<VirtualizationCopyText>(
+                    message(
+                        VirtualizationCopyId.CONSISTENCY_ARTIFACT_ONLY_MAIN,
+                        rawArg(onlyInMain.joinToString(separator = "\n")),
+                    ),
+                )
+            } else {
+                emptyList()
+            }
+            val helperCopy = if (onlyInHelper.isNotEmpty()) {
+                listOf<VirtualizationCopyText>(
+                    message(
+                        VirtualizationCopyId.CONSISTENCY_ARTIFACT_ONLY_HELPER,
+                        rawArg(onlyInHelper.joinToString(separator = "\n")),
+                    ),
+                )
+            } else {
+                emptyList()
+            }
             crossSignals += VirtualizationSignal(
                 id = "virt_consistency_artifacts",
                 label = "Cross-process artifact drift",
@@ -95,6 +123,12 @@ internal fun buildConsistencySignals(
                     }
                 },
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.CONSISTENCY_LABEL_ARTIFACT_DRIFT),
+                valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
+                detailCopy = VirtualizationCopyText.Join(
+                    mainCopy + helperCopy,
+                    VirtualizationCopySeparator.BLOCK,
+                ),
             )
         }
     }
@@ -110,6 +144,9 @@ internal fun buildConsistencySignals(
             group = VirtualizationSignalGroup.CONSISTENCY,
             severity = VirtualizationSignalSeverity.WARNING,
             detail = "Startup preload saw virtualization artifacts that were not visible from the later runtime snapshot.",
+            labelCopy = message(VirtualizationCopyId.CONSISTENCY_LABEL_PRELOAD_DRIFT),
+            valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
+            detailCopy = message(VirtualizationCopyId.CONSISTENCY_PRELOAD_DETAIL),
         )
     }
 
@@ -142,6 +179,15 @@ internal fun buildConsistencySignals(
                 append(isolatedHasHostResidue)
             },
             detailMonospace = true,
+            labelCopy = message(VirtualizationCopyId.CONSISTENCY_LABEL_ISOLATED_CLEAN),
+            valueCopy = message(VirtualizationCopyId.VALUE_DANGER),
+            detailCopy = message(
+                VirtualizationCopyId.CONSISTENCY_RESIDUE_DETAIL,
+                textArg(message(VirtualizationCopyId.CONSISTENCY_RESIDUE_HEADING)),
+                rawArg(mainHasHostResidue.toString()),
+                rawArg(helperHasHostResidue.toString()),
+                rawArg(isolatedHasHostResidue.toString()),
+            ),
         )
     }
 
@@ -152,6 +198,7 @@ internal fun buildConsistencySignals(
             // verified same-UID peer the namespace row handles this as context, even when
             // comparable mount contents are missing. Keep the legacy fallback for other pairs.
             warnOnNamespaceOnly = !remoteSnapshot.matchesApp(uidIdentityResult),
+            prefixCopyId = VirtualizationCopyId.CONSISTENCY_PREFIX_CROSS_PROCESS,
             mainNamespace = nativeSnapshot.mountNamespaceInode,
             mainApex = nativeSnapshot.apexMountKey,
             mainSystem = nativeSnapshot.systemMountKey,
@@ -169,6 +216,7 @@ internal fun buildConsistencySignals(
     if (isolatedSnapshot.available) {
         val isolatedAnchorResult = compareMountAnchors(
             prefix = "Isolated",
+            prefixCopyId = VirtualizationCopyId.CONSISTENCY_PREFIX_ISOLATED,
             mainNamespace = nativeSnapshot.mountNamespaceInode,
             mainApex = nativeSnapshot.apexMountKey,
             mainSystem = nativeSnapshot.systemMountKey,
@@ -186,6 +234,7 @@ internal fun buildConsistencySignals(
     if (preloadResult.hasRun) {
         val preloadAnchorResult = compareMountAnchors(
             prefix = "Startup/runtime",
+            prefixCopyId = VirtualizationCopyId.CONSISTENCY_PREFIX_STARTUP_RUNTIME,
             mainNamespace = preloadResult.mountNamespaceInode,
             mainApex = preloadResult.apexMountKey,
             mainSystem = preloadResult.systemMountKey,
@@ -209,6 +258,7 @@ internal fun buildConsistencySignals(
 
 private fun compareMountAnchors(
     prefix: String,
+    prefixCopyId: VirtualizationCopyId,
     mainNamespace: String,
     mainApex: String,
     mainSystem: String,
@@ -253,6 +303,11 @@ private fun compareMountAnchors(
             severity = severity,
             detail = driftLines.joinToString(separator = "\n"),
             detailMonospace = true,
+            labelCopy = message(
+                VirtualizationCopyId.CONSISTENCY_ANCHOR_DRIFT_FORMAT,
+                textArg(message(prefixCopyId)),
+            ),
+            valueCopy = message(VirtualizationCopyId.VALUE_DANGER),
         )
     } else if (warnOnNamespaceOnly && namespaceDrift && comparableAnchorCount == 0) {
         signals += VirtualizationSignal(
@@ -263,6 +318,11 @@ private fun compareMountAnchors(
             severity = VirtualizationSignalSeverity.WARNING,
             detail = "mnt namespace main=$mainNamespace other=$otherNamespace",
             detailMonospace = true,
+            labelCopy = message(
+                VirtualizationCopyId.CONSISTENCY_NAMESPACE_DRIFT_FORMAT,
+                textArg(message(prefixCopyId)),
+            ),
+            valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
         )
     }
 
@@ -307,61 +367,4 @@ private fun comparableArtifactKeys(
         .filterNot { it.label.equals("Graphics renderer", ignoreCase = true) }
         .map { "${it.group}:${it.label}:${it.value}" }
         .toCollection(linkedSetOf())
-}
-
-private data class ParsedMountAnchor(
-    val mountId: String,
-    val majorMinor: String,
-    val root: String,
-    val mountPoint: String,
-    val fsType: String,
-    val source: String,
-) {
-    val semanticKey: String
-        get() = listOf(
-            normalizeMountField(majorMinor),
-            normalizeMountPath(root),
-            normalizeMountPath(mountPoint),
-            normalizeMountField(fsType),
-            normalizeMountPath(source),
-        ).joinToString("|")
-
-    fun semanticSummary(): String {
-        return "dev=$majorMinor root=$root point=$mountPoint fs=$fsType source=$source"
-    }
-
-    companion object {
-        fun parse(raw: String): ParsedMountAnchor? {
-            if (raw.isBlank()) {
-                return null
-            }
-            val parts = raw.split('|', limit = 6)
-            if (parts.size != 6) {
-                return null
-            }
-            return ParsedMountAnchor(
-                mountId = parts[0].trim(),
-                majorMinor = parts[1].trim(),
-                root = parts[2].trim(),
-                mountPoint = parts[3].trim(),
-                fsType = parts[4].trim(),
-                source = parts[5].trim(),
-            )
-        }
-
-        private fun normalizeMountField(value: String): String {
-            return value.trim().lowercase()
-        }
-
-        private fun normalizeMountPath(value: String): String {
-            val normalized = value.trim()
-                .replace('\\', '/')
-                .replace(Regex("/+"), "/")
-            return if (normalized.length > 1 && normalized.endsWith('/')) {
-                normalized.dropLast(1).lowercase()
-            } else {
-                normalized.lowercase()
-            }
-        }
-    }
 }

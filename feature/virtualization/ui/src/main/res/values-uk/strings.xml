@@ -24,4 +24,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">Методи виявлення</string>
     <string name="virtualization_section_scan_state">Стан сканування</string>
     <string name="virtualization_section_references">Посилання</string>
+    <string name="virtualization_copy_section_environment">Середовище</string>
+    <string name="virtualization_copy_section_runtime">Середовище виконання</string>
+    <string name="virtualization_copy_section_consistency">Узгодженість</string>
+    <string name="virtualization_copy_section_honeypots">Пастки</string>
+    <string name="virtualization_copy_section_host_apps">Застосунки хоста</string>
+    <string name="virtualization_copy_section_impact">Вплив</string>
+    <string name="virtualization_copy_section_methods">Методи виявлення</string>
+    <string name="virtualization_copy_section_scan">Стан сканування</string>
+    <string name="virtualization_copy_section_references">Посилання</string>
 </resources>

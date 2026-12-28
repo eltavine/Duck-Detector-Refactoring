@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.virtualization.detector.VirtualizationDetector
 import com.eltavine.duckdetector.features.virtualization.ui.card.VirtualizationDetectorCard
+import com.eltavine.duckdetector.features.virtualization.ui.copy.VirtualizationCopyCatalog
 
 /** The Virtualization card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(VirtualizationDetector) { model -> VirtualizationDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = VirtualizationDetector,
+    copyCatalog = VirtualizationCopyCatalog,
+) { model -> VirtualizationDetectorCard(model = model) }

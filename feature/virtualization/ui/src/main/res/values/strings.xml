@@ -15,7 +15,6 @@ limitations under the License.
 -->
 
 <resources>
-
     <string name="virtualization_section_environment">Environment</string>
     <string name="virtualization_section_runtime">Runtime</string>
     <string name="virtualization_section_consistency">Consistency</string>
@@ -25,4 +24,274 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">Detection Methods</string>
     <string name="virtualization_section_scan_state">Scan State</string>
     <string name="virtualization_section_references">References</string>
+
+    <string name="virtualization_copy_title">Virtualization</string>
+    <string name="virtualization_copy_subtitle_loading">properties + build + runtime artifacts + helper process + honeypots</string>
+    <string name="virtualization_copy_subtitle_failed">local virtualization scan failed</string>
+    <string name="virtualization_copy_subtitle_ready">%1$d env · %2$d translation · %3$d runtime</string>
+    <string name="virtualization_copy_subtitle_suffix_dex"> · %1$d dex</string>
+    <string name="virtualization_copy_subtitle_suffix_uid"> · %1$d uid</string>
+    <plurals name="virtualization_copy_subtitle_suffix_traps">
+        <item quantity="one"> · %1$d trap hit</item>
+        <item quantity="other"> · %1$d trap hits</item>
+    </plurals>
+    <plurals name="virtualization_copy_subtitle_suffix_host_apps">
+        <item quantity="one"> · %1$d host app</item>
+        <item quantity="other"> · %1$d host apps</item>
+    </plurals>
+    <string name="virtualization_copy_verdict_loading">Scanning virtualization and translation state</string>
+    <string name="virtualization_copy_verdict_failed">Virtualization scan failed</string>
+    <plurals name="virtualization_copy_verdict_danger">
+        <item quantity="one">%1$d direct virtualization signal</item>
+        <item quantity="other">%1$d direct virtualization signals</item>
+    </plurals>
+    <plurals name="virtualization_copy_verdict_warning">
+        <item quantity="one">%1$d virtualization signal needs review</item>
+        <item quantity="other">%1$d virtualization signals need review</item>
+    </plurals>
+    <plurals name="virtualization_copy_verdict_host_only">
+        <item quantity="one">%1$d corroborating host app</item>
+        <item quantity="other">%1$d corroborating host apps</item>
+    </plurals>
+    <string name="virtualization_copy_verdict_reduced">Virtualization scan has reduced coverage</string>
+    <string name="virtualization_copy_verdict_clear">No direct virtualization signal</string>
+    <string name="virtualization_copy_summary_loading">Properties, Build fields, runtime artifacts, startup preload, helper-process consistency, and native or ASM honeypots are collecting local evidence.</string>
+    <string name="virtualization_copy_summary_failed_fallback">Virtualization scan failed before evidence could be assembled.</string>
+    <string name="virtualization_copy_summary_danger">The current app context contains direct emulator, AVF guest, device-node, classpath, UID, or runtime-service evidence.</string>
+    <string name="virtualization_copy_summary_warning">The app is not conclusively inside a guest, but translation, renderer, classpath drift, consistency drift, or honeypot anomalies still require review.</string>
+    <string name="virtualization_copy_summary_host_only">Known virtualization host apps are present on the device, but current process probes did not confirm guest execution.</string>
+    <string name="virtualization_copy_summary_reduced">No direct virtualization signal surfaced from the available probes, but one or more native, preload, helper-process, graphics, namespace, or syscall paths were unavailable.</string>
+    <string name="virtualization_copy_summary_clear">No direct emulator, AVF guest, native-bridge, or cross-process drift artifact surfaced from the current app context.</string>
+    <string name="virtualization_copy_fact_danger">Danger</string>
+    <string name="virtualization_copy_fact_review">Review</string>
+    <string name="virtualization_copy_fact_host">Host</string>
+    <string name="virtualization_copy_fact_native">Native</string>
+    <string name="virtualization_copy_value_pending">Pending</string>
+    <string name="virtualization_copy_value_error">Error</string>
+    <string name="virtualization_copy_value_failed">Failed</string>
+    <string name="virtualization_copy_value_loading">Loading</string>
+    <string name="virtualization_copy_value_ready">Ready</string>
+    <string name="virtualization_copy_value_unavailable">Unavailable</string>
+    <string name="virtualization_copy_value_unsupported">Unsupported</string>
+    <string name="virtualization_copy_value_clean">Clean</string>
+    <string name="virtualization_copy_value_partial">Partial</string>
+    <string name="virtualization_copy_value_scoped">Scoped</string>
+    <string name="virtualization_copy_value_unknown">Unknown</string>
+    <string name="virtualization_copy_value_yes">Yes</string>
+    <string name="virtualization_copy_value_no">No</string>
+    <string name="virtualization_copy_value_count">%1$d</string>
+    <plurals name="virtualization_copy_value_hit_count">
+        <item quantity="one">%1$d hit</item>
+        <item quantity="other">%1$d hits</item>
+    </plurals>
+    <string name="virtualization_copy_value_loaded">Loaded</string>
+    <string name="virtualization_copy_value_not_available">N/A</string>
+    <string name="virtualization_copy_value_danger">Danger</string>
+    <string name="virtualization_copy_value_review">Review</string>
+    <string name="virtualization_copy_value_detected">Detected</string>
+    <string name="virtualization_copy_value_guest">Guest</string>
+    <string name="virtualization_copy_value_present">Present</string>
+    <string name="virtualization_copy_value_mixed">Mixed</string>
+    <string name="virtualization_copy_value_corroboration">Corroboration</string>
+    <string name="virtualization_copy_value_full">Full</string>
+    <string name="virtualization_copy_value_supported">Supported</string>
+    <string name="virtualization_copy_value_goldfish_ranchu">goldfish/ranchu</string>
+    <string name="virtualization_copy_value_swiftshader">SwiftShader</string>
+    <string name="virtualization_copy_row_status">Status</string>
+    <string name="virtualization_copy_row_clean">Clean</string>
+    <string name="virtualization_copy_row_empty_detail">No findings were produced for this section.</string>
+    <string name="virtualization_copy_section_environment">Environment</string>
+    <string name="virtualization_copy_section_runtime">Runtime</string>
+    <string name="virtualization_copy_section_consistency">Consistency</string>
+    <string name="virtualization_copy_section_honeypots">Honeypots</string>
+    <string name="virtualization_copy_section_host_apps">Host Apps</string>
+    <string name="virtualization_copy_section_impact">Impact</string>
+    <string name="virtualization_copy_section_methods">Detection Methods</string>
+    <string name="virtualization_copy_section_scan">Scan State</string>
+    <string name="virtualization_copy_section_references">References</string>
+    <string name="virtualization_copy_impact_loading">Gathering current-process guest and translation evidence.</string>
+    <string name="virtualization_copy_impact_failed_fallback">Virtualization scan failed.</string>
+    <string name="virtualization_copy_impact_reduced_no_signal">No direct virtualization signal surfaced from available probes, but coverage was incomplete.</string>
+    <string name="virtualization_copy_impact_reduced_confidence">Unavailable helper or native paths reduce confidence without implying a positive detection.</string>
+    <string name="virtualization_copy_impact_clear_signals">No direct emulator, AVF guest, translation, classpath, or consistency drift signal surfaced from the current app context.</string>
+    <string name="virtualization_copy_impact_host_only_signals">Known virtualization host apps are installed, but current process probes did not confirm guest or translated execution.</string>
+    <string name="virtualization_copy_impact_signal_detail">%1$s: %2$s</string>
+    <string name="virtualization_copy_placeholder_build_cluster">Build cluster</string>
+    <string name="virtualization_copy_placeholder_qemu_guest_properties">QEMU guest properties</string>
+    <string name="virtualization_copy_placeholder_qemu_service">qemud service</string>
+    <string name="virtualization_copy_placeholder_avf_runtime">AVF runtime</string>
+    <string name="virtualization_copy_placeholder_emulator_device_node">Emulator device node</string>
+    <string name="virtualization_copy_placeholder_host_dex_path">Host dex path</string>
+    <string name="virtualization_copy_placeholder_classpath_mismatch">Classpath/source mismatch</string>
+    <string name="virtualization_copy_placeholder_current_package_missing">Current package missing from UID</string>
+    <string name="virtualization_copy_placeholder_cross_process_path_drift">Cross-process path drift</string>
+    <string name="virtualization_copy_placeholder_native_timing_trap">Native timing trap</string>
+    <string name="virtualization_copy_placeholder_asm_counter_trap">ASM counter trap</string>
+    <string name="virtualization_copy_placeholder_sacrificial_openat2">Sacrificial openat2</string>
+    <string name="virtualization_copy_method_properties_build">Properties and build</string>
+    <string name="virtualization_copy_method_dex_classpath">Dex and classpath</string>
+    <string name="virtualization_copy_method_uid_identity">UID identity</string>
+    <string name="virtualization_copy_method_runtime_artifacts">Runtime artifacts</string>
+    <string name="virtualization_copy_method_graphics_renderer">Graphics renderer</string>
+    <string name="virtualization_copy_method_native_bridge">Native bridge</string>
+    <string name="virtualization_copy_method_startup_preload">Startup preload</string>
+    <string name="virtualization_copy_method_cross_process">Cross-process consistency</string>
+    <string name="virtualization_copy_method_isolated_process">Isolated-process consistency</string>
+    <string name="virtualization_copy_method_host_apps">Host apps</string>
+    <string name="virtualization_copy_method_native_honeypots">Native honeypots</string>
+    <string name="virtualization_copy_method_asm_honeypots">ASM honeypots</string>
+    <string name="virtualization_copy_method_syscall_pack">Sacrificial syscall pack</string>
+    <plurals name="virtualization_copy_method_summary_hits">
+        <item quantity="one">%1$d hit</item>
+        <item quantity="other">%1$d hits</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_info_hits">
+        <item quantity="one">%1$d info hit</item>
+        <item quantity="other">%1$d info hits</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_drift_hits">
+        <item quantity="one">%1$d drift hit</item>
+        <item quantity="other">%1$d drift hits</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_corroborating_apps">
+        <item quantity="one">%1$d corroborating app</item>
+        <item quantity="other">%1$d corroborating apps</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_suspicious_traps">
+        <item quantity="one">%1$d suspicious trap</item>
+        <item quantity="other">%1$d suspicious traps</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_suspicious_syscalls">
+        <item quantity="one">%1$d suspicious syscall</item>
+        <item quantity="other">%1$d suspicious syscalls</item>
+    </plurals>
+    <string name="virtualization_copy_method_properties_detail">Checks system properties, Build fields, and ServiceManager guest services.</string>
+    <string name="virtualization_copy_method_properties_detail_failure">ServiceManager lookups failed with %1$s, so guest services may be missing from this result.</string>
+    <string name="virtualization_copy_method_properties_detail_services">Listed services: %1$d</string>
+    <string name="virtualization_copy_method_dex_detail_entries">Class path entries: %1$d%2$s</string>
+    <string name="virtualization_copy_method_runtime_detail">Collects /proc/self/maps, /proc/self/fd, mountinfo, direct device nodes, and raw mount anchors from the current process.</string>
+    <string name="virtualization_copy_method_graphics_detail">Builds an off-screen EGL context and inspects GL_VENDOR, GL_RENDERER, and GL_VERSION.</string>
+    <string name="virtualization_copy_method_native_bridge_detail">Checks ART native bridge properties and translated runtime libraries such as libhoudini, libnb, and libndk_translation.</string>
+    <string name="virtualization_copy_method_cross_process_detail_fallback">Compares regular helper-process paths, mount anchors, and artifact sets against the main process and startup preload.</string>
+    <string name="virtualization_copy_method_isolated_detail_fallback">Compares the isolated process against the main process for host residue, namespace drift, and anchor-mount divergence.</string>
+    <string name="virtualization_copy_method_host_apps_detail_fallback">Checks known virtualization host packages via PackageManager, FUSE paths, native /data stats, and special paths.</string>
+    <string name="virtualization_copy_signal_preload_format">Startup preload %1$s</string>
+    <string name="virtualization_copy_signal_preload_qemu_property">QEMU property</string>
+    <string name="virtualization_copy_signal_preload_emulator_hardware">Emulator hardware</string>
+    <string name="virtualization_copy_signal_preload_device_node">Emulator device node</string>
+    <string name="virtualization_copy_signal_preload_avf_runtime">AVF runtime</string>
+    <string name="virtualization_copy_signal_preload_authfs_runtime">authfs runtime</string>
+    <string name="virtualization_copy_signal_preload_native_bridge">Native bridge</string>
+    <string name="virtualization_copy_signal_preload_detail">Source=startup preload%1$s</string>
+    <string name="virtualization_copy_signal_attempts_format">%1$d/%2$d</string>
+    <string name="virtualization_copy_signal_label_host_dex_path">Host dex path</string>
+    <string name="virtualization_copy_signal_label_prepended_dex">Prepended third-party dex</string>
+    <string name="virtualization_copy_signal_label_classpath_mismatch">Classpath/source mismatch</string>
+    <string name="virtualization_copy_signal_label_application_uid_mismatch">Application UID mismatch</string>
+    <string name="virtualization_copy_signal_label_host_package_shares_uid">Host package shares UID</string>
+    <string name="virtualization_copy_signal_label_uid_missing_self">Current package missing from UID</string>
+    <string name="virtualization_copy_signal_label_uid_name_unavailable">UID name unavailable</string>
+    <string name="virtualization_copy_signal_label_unexpected_process">Unexpected process identity</string>
+    <string name="virtualization_copy_signal_label_generic_build_tokens">Generic build tokens</string>
+    <string name="virtualization_copy_signal_label_qemu_guest_properties">QEMU guest properties</string>
+    <string name="virtualization_copy_signal_label_emulator_hardware_props">Emulator hardware props</string>
+    <string name="virtualization_copy_signal_label_translated_abi_surface">Translated ABI surface</string>
+    <string name="virtualization_copy_signal_label_hypervisor_capability">Hypervisor capability</string>
+    <string name="virtualization_copy_signal_label_qemud_service">qemud service</string>
+    <string name="virtualization_copy_signal_label_virtualization_service">VirtualizationService</string>
+    <string name="virtualization_copy_signal_label_emulator_device_node">Emulator device node</string>
+    <string name="virtualization_copy_signal_label_cmdline_native_bridge">Cmdline native bridge</string>
+    <string name="virtualization_copy_signal_label_mapped_translation_library">Mapped translation library</string>
+    <string name="virtualization_copy_signal_label_fd_translation_residue">FD target translation residue</string>
+    <string name="virtualization_copy_signal_label_mapped_emulator_library">Mapped emulator library</string>
+    <string name="virtualization_copy_signal_label_avf_runtime">AVF runtime</string>
+    <string name="virtualization_copy_signal_label_mount_anchor_artifact">Mount anchor artifact</string>
+    <string name="virtualization_copy_signal_label_authfs_runtime">authfs runtime</string>
+    <string name="virtualization_copy_signal_label_fd_runtime_artifact">FD target runtime artifact</string>
+    <string name="virtualization_copy_signal_label_graphics_renderer">Graphics renderer</string>
+    <string name="virtualization_copy_signal_label_native_timing_trap">Native timing trap</string>
+    <string name="virtualization_copy_signal_label_native_syscall_parity_trap">Native syscall parity trap</string>
+    <string name="virtualization_copy_signal_label_asm_counter_trap">ASM counter trap</string>
+    <string name="virtualization_copy_signal_label_asm_raw_syscall_trap">ASM raw syscall trap</string>
+    <string name="virtualization_copy_signal_label_sacrificial_format">Sacrificial %1$s</string>
+    <string name="virtualization_copy_signal_value_host_token">Host token</string>
+    <string name="virtualization_copy_signal_value_third_party_entry">Third-party entry</string>
+    <string name="virtualization_copy_signal_dex_missing_from_classloader">Missing from classloader:
+%1$s</string>
+    <string name="virtualization_copy_signal_dex_unexpected_classpath">Unexpected classpath entries:
+%1$s</string>
+    <string name="virtualization_copy_signal_uid_name_unavailable_detail">PackageManager.getNameForUid(%1$s) returned no stable name.</string>
+    <string name="virtualization_copy_signal_process_identity_detail">Expected process name to start with %1$s</string>
+    <string name="virtualization_copy_signal_build_strong_token_detail">Known emulator build token \'%1$s\' matched in %2$s=%3$s</string>
+    <string name="virtualization_copy_signal_build_weak_token_detail">%1$s</string>
+    <string name="virtualization_copy_signal_qemu_guest_detail">ro.kernel.qemu=1 is a direct emulator guest property.</string>
+    <string name="virtualization_copy_signal_native_bridge_detail">ART native bridge is configured for translated execution.</string>
+    <string name="virtualization_copy_signal_abi_surface_detail">ro.product.cpu.abilist=%1$s while Build.SUPPORTED_ABIS=%2$s</string>
+    <string name="virtualization_copy_signal_hypervisor_capability_detail">Capability-only signal. This does not mean the current app is running inside a guest.</string>
+    <string name="virtualization_copy_signal_qemud_detail">ServiceManager exposed qemud, which is a direct emulator guest service.</string>
+    <string name="virtualization_copy_signal_virtualization_service_detail">Capability-only service. It does not imply the current process is inside a guest.</string>
+    <string name="virtualization_copy_signal_detail_kernel_qemu">ro.kernel.qemu=1 is a direct emulator guest property.</string>
+    <string name="virtualization_copy_signal_emulator_device_node_detail">Current app context can see emulator device node: %1$s</string>
+    <string name="virtualization_copy_signal_avf_multiple_token_detail">Multiple AVF or Microdroid runtime tokens were visible from /proc/self/maps.</string>
+    <string name="virtualization_copy_signal_avf_mount_token_detail">Mount table contains authfs together with additional AVF or Microdroid tokens.</string>
+    <string name="virtualization_copy_signal_authfs_runtime_detail">authfs mount was visible from /proc/self/mountinfo.</string>
+    <string name="virtualization_copy_host_method_fuse_stat">FUSE stat</string>
+    <string name="virtualization_copy_host_method_native_data_stat">Native /data/data stat</string>
+    <string name="virtualization_copy_host_method_special_path">Special path</string>
+    <string name="virtualization_copy_host_method_detail_format">%1$s: %2$s</string>
+    <string name="virtualization_copy_host_issue_context_unavailable">Context unavailable.</string>
+    <string name="virtualization_copy_host_issue_visibility_restricted">PackageManager visibility is restricted on this device profile.</string>
+    <string name="virtualization_copy_host_issue_inventory_unavailable">PackageManager inventory unavailable: %1$s</string>
+    <string name="virtualization_copy_host_issue_inventory_missing_self">PackageManager inventory did not include this app, so the result is not trustworthy.</string>
+    <string name="virtualization_copy_host_issue_native_stat_unavailable">The native /data/data stat could not run, so host apps it alone would find may be missing.</string>
+    <string name="virtualization_copy_consistency_label_path_drift">Cross-process path drift</string>
+    <string name="virtualization_copy_consistency_label_artifact_drift">Cross-process artifact drift</string>
+    <string name="virtualization_copy_consistency_label_preload_drift">Startup/runtime drift</string>
+    <string name="virtualization_copy_consistency_label_isolated_clean">Isolated process stayed clean</string>
+    <string name="virtualization_copy_consistency_anchor_drift_format">%1$s mount anchor drift</string>
+    <string name="virtualization_copy_consistency_namespace_drift_format">%1$s namespace drift</string>
+    <string name="virtualization_copy_consistency_prefix_cross_process">Cross-process</string>
+    <string name="virtualization_copy_consistency_prefix_isolated">Isolated</string>
+    <string name="virtualization_copy_consistency_prefix_startup_runtime">Startup/runtime</string>
+    <string name="virtualization_copy_consistency_preload_detail">Startup preload saw virtualization artifacts that were not visible from the later runtime snapshot.</string>
+    <string name="virtualization_copy_consistency_artifact_only_main">Only in main:
+%1$s</string>
+    <string name="virtualization_copy_consistency_artifact_only_helper">Only in helper:
+%1$s</string>
+    <string name="virtualization_copy_consistency_residue_heading">Main/helper showed host classpath or UID residue while isolated process did not.</string>
+    <string name="virtualization_copy_consistency_residue_detail">%1$s
+mainHost=%2$s helperHost=%3$s isolatedHost=%4$s</string>
+    <string name="virtualization_copy_scan_startup_preload">Startup preload</string>
+    <string name="virtualization_copy_scan_preload_context">Preload context</string>
+    <string name="virtualization_copy_scan_cross_process_helper">Cross-process helper</string>
+    <string name="virtualization_copy_scan_isolated_helper">Isolated helper</string>
+    <string name="virtualization_copy_scan_package_visibility">Package visibility</string>
+    <string name="virtualization_copy_scan_maps_scanned">Maps scanned</string>
+    <string name="virtualization_copy_scan_fd_entries">FD entries</string>
+    <string name="virtualization_copy_scan_mountinfo_lines">Mountinfo lines</string>
+    <string name="virtualization_copy_scan_egl_renderer">EGL renderer</string>
+    <string name="virtualization_copy_scan_dex_paths">Dex paths</string>
+    <string name="virtualization_copy_scan_dex_path_hits">Dex path hits</string>
+    <string name="virtualization_copy_scan_uid_identity_hits">UID identity hits</string>
+    <string name="virtualization_copy_scan_mount_namespace">Mount namespace</string>
+    <string name="virtualization_copy_scan_mount_anchor_drift">Mount anchor drift</string>
+    <string name="virtualization_copy_scan_environment_hits">Environment hits</string>
+    <string name="virtualization_copy_scan_translation_hits">Translation hits</string>
+    <string name="virtualization_copy_scan_runtime_hits">Runtime hits</string>
+    <string name="virtualization_copy_scan_consistency_hits">Consistency hits</string>
+    <string name="virtualization_copy_scan_isolated_consistency">Isolated consistency</string>
+    <string name="virtualization_copy_scan_honeypot_hits">Honeypot hits</string>
+    <string name="virtualization_copy_scan_syscall_pack">Syscall pack</string>
+    <string name="virtualization_copy_scan_syscall_pack_hits">Syscall pack hits</string>
+    <string name="virtualization_copy_reference_avf">Android Virtualization Framework: %1$s</string>
+    <string name="virtualization_copy_reference_emulator">Android Emulator: %1$s</string>
+    <string name="virtualization_copy_reference_property_contexts">AOSP property_contexts: %1$s</string>
+    <string name="virtualization_copy_reference_line">%1$s</string>
+    <string name="virtualization_copy_join_inline">%1$s%2$s</string>
+    <string name="virtualization_copy_join_lines">%1$s
+%2$s</string>
+    <string name="virtualization_copy_join_blocks">%1$s
+
+%2$s</string>
+    <string name="virtualization_copy_join_comma">%1$s, %2$s</string>
 </resources>

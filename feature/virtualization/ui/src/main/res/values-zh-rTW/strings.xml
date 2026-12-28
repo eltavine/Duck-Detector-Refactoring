@@ -24,4 +24,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">偵測方法</string>
     <string name="virtualization_section_scan_state">掃描狀態</string>
     <string name="virtualization_section_references">參考資料</string>
+    <string name="virtualization_copy_section_environment">環境</string>
+    <string name="virtualization_copy_section_runtime">執行時</string>
+    <string name="virtualization_copy_section_consistency">一致性</string>
+    <string name="virtualization_copy_section_honeypots">蜜罐</string>
+    <string name="virtualization_copy_section_host_apps">宿主應用程式</string>
+    <string name="virtualization_copy_section_impact">影響</string>
+    <string name="virtualization_copy_section_methods">偵測方法</string>
+    <string name="virtualization_copy_section_scan">掃描狀態</string>
+    <string name="virtualization_copy_section_references">參考資料</string>
 </resources>

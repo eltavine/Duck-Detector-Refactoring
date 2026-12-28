@@ -18,9 +18,14 @@
 package com.eltavine.duckdetector.features.virtualization.data.probes
 
 import android.os.Build
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.countArg
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.plural
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
 
 open class VirtualizationBuildProbe {
 
@@ -70,6 +75,7 @@ open class VirtualizationBuildProbe {
 
         return buildList {
             strongMatches.forEachIndexed { index, (fieldName, value, token) ->
+                val detail = "Known emulator build token '$token' matched in $fieldName=$value"
                 add(
                     VirtualizationSignal(
                         id = "virt_build_strong_$index",
@@ -77,13 +83,22 @@ open class VirtualizationBuildProbe {
                         value = token,
                         group = VirtualizationSignalGroup.ENVIRONMENT,
                         severity = VirtualizationSignalSeverity.DANGER,
-                        detail = "Known emulator build token '$token' matched in $fieldName=$value",
+                        detail = detail,
                         detailMonospace = true,
+                        detailCopy = message(
+                            VirtualizationCopyId.SIGNAL_BUILD_STRONG_TOKEN_DETAIL,
+                            rawArg(token),
+                            rawArg(fieldName),
+                            rawArg(value),
+                        ),
                     ),
                 )
             }
 
             if (strongMatches.isEmpty() && weakMatches.size >= 2) {
+                val detail = weakMatches.joinToString(separator = "\n") { (fieldName, value, token) ->
+                    "$fieldName matched '$token' in $value"
+                }
                 add(
                     VirtualizationSignal(
                         id = "virt_build_weak_cluster",
@@ -91,10 +106,18 @@ open class VirtualizationBuildProbe {
                         value = "${weakMatches.size} hit(s)",
                         group = VirtualizationSignalGroup.ENVIRONMENT,
                         severity = VirtualizationSignalSeverity.WARNING,
-                        detail = weakMatches.joinToString(separator = "\n") { (fieldName, value, token) ->
-                            "$fieldName matched '$token' in $value"
-                        },
+                        detail = detail,
                         detailMonospace = true,
+                        labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_GENERIC_BUILD_TOKENS),
+                        valueCopy = plural(
+                            VirtualizationCopyId.VALUE_HIT_COUNT,
+                            weakMatches.size,
+                            countArg(weakMatches.size),
+                        ),
+                        detailCopy = message(
+                            VirtualizationCopyId.SIGNAL_BUILD_WEAK_TOKEN_DETAIL,
+                            rawArg(detail),
+                        ),
                     ),
                 )
             }

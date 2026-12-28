@@ -19,9 +19,11 @@ package com.eltavine.duckdetector.features.virtualization.data.probes
 
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.message
 
 data class VirtualizationServiceProbeResult(
     val listedServiceCount: Int,
@@ -50,6 +52,9 @@ open class VirtualizationServiceProbe {
                 group = VirtualizationSignalGroup.RUNTIME,
                 severity = VirtualizationSignalSeverity.DANGER,
                 detail = "ServiceManager exposed qemud, which is a direct emulator guest service.",
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_QEMUD_SERVICE),
+                valueCopy = message(VirtualizationCopyId.VALUE_PRESENT),
+                detailCopy = message(VirtualizationCopyId.SIGNAL_QEMUD_DETAIL),
             )
         }
         if (
@@ -63,6 +68,9 @@ open class VirtualizationServiceProbe {
                 group = VirtualizationSignalGroup.ENVIRONMENT,
                 severity = VirtualizationSignalSeverity.INFO,
                 detail = "Capability-only service. It does not imply the current process is inside a guest.",
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_VIRTUALIZATION_SERVICE),
+                valueCopy = message(VirtualizationCopyId.VALUE_PRESENT),
+                detailCopy = message(VirtualizationCopyId.SIGNAL_VIRTUALIZATION_SERVICE_DETAIL),
             )
         }
 

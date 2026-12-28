@@ -36,6 +36,7 @@ data class VirtualizationCardModel(
     val methodRows: List<VirtualizationDetailRowModel>,
     val scanRows: List<VirtualizationDetailRowModel>,
     val references: List<String>,
+    val copy: VirtualizationCardCopy,
 ) : DetectorHeadline
 
 data class VirtualizationHeaderFactModel(

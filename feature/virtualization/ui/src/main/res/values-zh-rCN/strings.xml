@@ -24,4 +24,274 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">检测方法</string>
     <string name="virtualization_section_scan_state">扫描状态</string>
     <string name="virtualization_section_references">参考资料</string>
+
+    <string name="virtualization_copy_title">虚拟化</string>
+    <string name="virtualization_copy_subtitle_loading">系统属性 + 构建 + 运行时产物 + 辅助进程 + 蜜罐</string>
+    <string name="virtualization_copy_subtitle_failed">本地虚拟化扫描失败</string>
+    <string name="virtualization_copy_subtitle_ready">%1$d 环境 · %2$d 转译 · %3$d 运行时</string>
+    <string name="virtualization_copy_subtitle_suffix_dex"> · %1$d 个 dex</string>
+    <string name="virtualization_copy_subtitle_suffix_uid"> · %1$d 个 UID</string>
+    <plurals name="virtualization_copy_subtitle_suffix_traps">
+        <item quantity="one"> · %1$d 次蜜罐命中</item>
+        <item quantity="other"> · %1$d 次蜜罐命中</item>
+    </plurals>
+    <plurals name="virtualization_copy_subtitle_suffix_host_apps">
+        <item quantity="one"> · %1$d 个宿主应用</item>
+        <item quantity="other"> · %1$d 个宿主应用</item>
+    </plurals>
+    <string name="virtualization_copy_verdict_loading">正在扫描虚拟化与转译状态</string>
+    <string name="virtualization_copy_verdict_failed">虚拟化扫描失败</string>
+    <plurals name="virtualization_copy_verdict_danger">
+        <item quantity="one">%1$d 项直接虚拟化信号</item>
+        <item quantity="other">%1$d 项直接虚拟化信号</item>
+    </plurals>
+    <plurals name="virtualization_copy_verdict_warning">
+        <item quantity="one">%1$d 项虚拟化信号需要复核</item>
+        <item quantity="other">%1$d 项虚拟化信号需要复核</item>
+    </plurals>
+    <plurals name="virtualization_copy_verdict_host_only">
+        <item quantity="one">%1$d 个佐证宿主应用</item>
+        <item quantity="other">%1$d 个佐证宿主应用</item>
+    </plurals>
+    <string name="virtualization_copy_verdict_reduced">虚拟化扫描覆盖不完整</string>
+    <string name="virtualization_copy_verdict_clear">未发现直接虚拟化信号</string>
+    <string name="virtualization_copy_summary_loading">系统属性、Build 字段、运行时产物、启动预加载、辅助进程一致性以及原生或 ASM 蜜罐正在收集本地证据。</string>
+    <string name="virtualization_copy_summary_failed_fallback">虚拟化扫描在汇总证据前失败。</string>
+    <string name="virtualization_copy_summary_danger">当前应用上下文包含模拟器、AVF 客户机、设备节点、类路径、UID 或运行时服务的直接证据。</string>
+    <string name="virtualization_copy_summary_warning">尚不能断定应用运行于客户机中，但转译、渲染器、类路径漂移、一致性漂移或蜜罐异常仍需复核。</string>
+    <string name="virtualization_copy_summary_host_only">设备上存在已知的虚拟化宿主应用，但当前进程探测未确认客户机执行环境。</string>
+    <string name="virtualization_copy_summary_reduced">可用探测未发现直接虚拟化信号，但一个或多个原生、预加载、辅助进程、图形、命名空间或系统调用路径不可用。</string>
+    <string name="virtualization_copy_summary_clear">当前应用上下文未发现模拟器、AVF 客户机、原生桥接或跨进程漂移的直接特征。</string>
+    <string name="virtualization_copy_fact_danger">危险</string>
+    <string name="virtualization_copy_fact_review">复核</string>
+    <string name="virtualization_copy_fact_host">宿主</string>
+    <string name="virtualization_copy_fact_native">原生</string>
+    <string name="virtualization_copy_value_pending">待处理</string>
+    <string name="virtualization_copy_value_error">错误</string>
+    <string name="virtualization_copy_value_failed">失败</string>
+    <string name="virtualization_copy_value_loading">加载中</string>
+    <string name="virtualization_copy_value_ready">就绪</string>
+    <string name="virtualization_copy_value_unavailable">不可用</string>
+    <string name="virtualization_copy_value_unsupported">不支持</string>
+    <string name="virtualization_copy_value_clean">正常</string>
+    <string name="virtualization_copy_value_partial">部分</string>
+    <string name="virtualization_copy_value_scoped">受限范围</string>
+    <string name="virtualization_copy_value_unknown">未知</string>
+    <string name="virtualization_copy_value_yes">是</string>
+    <string name="virtualization_copy_value_no">否</string>
+    <string name="virtualization_copy_value_count">%1$d</string>
+    <plurals name="virtualization_copy_value_hit_count">
+        <item quantity="one">%1$d 项命中</item>
+        <item quantity="other">%1$d 项命中</item>
+    </plurals>
+    <string name="virtualization_copy_value_loaded">已加载</string>
+    <string name="virtualization_copy_value_not_available">不适用</string>
+    <string name="virtualization_copy_value_danger">危险</string>
+    <string name="virtualization_copy_value_review">复核</string>
+    <string name="virtualization_copy_value_detected">已检测</string>
+    <string name="virtualization_copy_value_guest">客户机</string>
+    <string name="virtualization_copy_value_present">存在</string>
+    <string name="virtualization_copy_value_mixed">混合</string>
+    <string name="virtualization_copy_value_corroboration">佐证</string>
+    <string name="virtualization_copy_value_full">完整</string>
+    <string name="virtualization_copy_value_supported">支持</string>
+    <string name="virtualization_copy_value_goldfish_ranchu">goldfish/ranchu</string>
+    <string name="virtualization_copy_value_swiftshader">SwiftShader</string>
+    <string name="virtualization_copy_row_status">状态</string>
+    <string name="virtualization_copy_row_clean">正常</string>
+    <string name="virtualization_copy_row_empty_detail">本节未产生发现项。</string>
+    <string name="virtualization_copy_section_environment">环境</string>
+    <string name="virtualization_copy_section_runtime">运行时</string>
+    <string name="virtualization_copy_section_consistency">一致性</string>
+    <string name="virtualization_copy_section_honeypots">蜜罐</string>
+    <string name="virtualization_copy_section_host_apps">宿主应用</string>
+    <string name="virtualization_copy_section_impact">影响</string>
+    <string name="virtualization_copy_section_methods">检测方法</string>
+    <string name="virtualization_copy_section_scan">扫描状态</string>
+    <string name="virtualization_copy_section_references">参考资料</string>
+    <string name="virtualization_copy_impact_loading">正在收集当前进程的客户机与转译证据。</string>
+    <string name="virtualization_copy_impact_failed_fallback">虚拟化扫描失败。</string>
+    <string name="virtualization_copy_impact_reduced_no_signal">可用探测未发现直接虚拟化信号，但覆盖范围不完整。</string>
+    <string name="virtualization_copy_impact_reduced_confidence">辅助进程或原生路径不可用会降低可信度，但不代表检测为阳性。</string>
+    <string name="virtualization_copy_impact_clear_signals">当前应用上下文未发现模拟器、AVF 客户机、转译、类路径或一致性漂移的直接信号。</string>
+    <string name="virtualization_copy_impact_host_only_signals">已安装已知虚拟化宿主应用，但当前进程探测未确认客户机或转译执行环境。</string>
+    <string name="virtualization_copy_impact_signal_detail">%1$s：%2$s</string>
+    <string name="virtualization_copy_placeholder_build_cluster">构建集群</string>
+    <string name="virtualization_copy_placeholder_qemu_guest_properties">QEMU 客户机属性</string>
+    <string name="virtualization_copy_placeholder_qemu_service">qemud 服务</string>
+    <string name="virtualization_copy_placeholder_avf_runtime">AVF 运行时</string>
+    <string name="virtualization_copy_placeholder_emulator_device_node">模拟器设备节点</string>
+    <string name="virtualization_copy_placeholder_host_dex_path">宿主 dex 路径</string>
+    <string name="virtualization_copy_placeholder_classpath_mismatch">类路径/来源不匹配</string>
+    <string name="virtualization_copy_placeholder_current_package_missing">UID 中缺少当前包</string>
+    <string name="virtualization_copy_placeholder_cross_process_path_drift">跨进程路径漂移</string>
+    <string name="virtualization_copy_placeholder_native_timing_trap">原生计时陷阱</string>
+    <string name="virtualization_copy_placeholder_asm_counter_trap">ASM 计数器陷阱</string>
+    <string name="virtualization_copy_placeholder_sacrificial_openat2">诱饵 openat2</string>
+    <string name="virtualization_copy_method_properties_build">系统属性与构建</string>
+    <string name="virtualization_copy_method_dex_classpath">Dex 与类路径</string>
+    <string name="virtualization_copy_method_uid_identity">UID 身份</string>
+    <string name="virtualization_copy_method_runtime_artifacts">运行时产物</string>
+    <string name="virtualization_copy_method_graphics_renderer">图形渲染器</string>
+    <string name="virtualization_copy_method_native_bridge">原生桥接</string>
+    <string name="virtualization_copy_method_startup_preload">启动预加载</string>
+    <string name="virtualization_copy_method_cross_process">跨进程一致性</string>
+    <string name="virtualization_copy_method_isolated_process">隔离进程一致性</string>
+    <string name="virtualization_copy_method_host_apps">宿主应用</string>
+    <string name="virtualization_copy_method_native_honeypots">原生蜜罐</string>
+    <string name="virtualization_copy_method_asm_honeypots">ASM 蜜罐</string>
+    <string name="virtualization_copy_method_syscall_pack">诱饵系统调用包</string>
+    <plurals name="virtualization_copy_method_summary_hits">
+        <item quantity="one">%1$d 项命中</item>
+        <item quantity="other">%1$d 项命中</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_info_hits">
+        <item quantity="one">%1$d 项信息命中</item>
+        <item quantity="other">%1$d 项信息命中</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_drift_hits">
+        <item quantity="one">%1$d 项漂移命中</item>
+        <item quantity="other">%1$d 项漂移命中</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_corroborating_apps">
+        <item quantity="one">%1$d 个佐证应用</item>
+        <item quantity="other">%1$d 个佐证应用</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_suspicious_traps">
+        <item quantity="one">%1$d 个可疑陷阱</item>
+        <item quantity="other">%1$d 个可疑陷阱</item>
+    </plurals>
+    <plurals name="virtualization_copy_method_summary_suspicious_syscalls">
+        <item quantity="one">%1$d 个可疑系统调用</item>
+        <item quantity="other">%1$d 个可疑系统调用</item>
+    </plurals>
+    <string name="virtualization_copy_method_properties_detail">检查系统属性、Build 字段以及 ServiceManager 客户机服务。</string>
+    <string name="virtualization_copy_method_properties_detail_failure">ServiceManager 查询失败，错误为 %1$s，因此本结果可能缺少客户机服务。</string>
+    <string name="virtualization_copy_method_properties_detail_services">已列出服务：%1$d</string>
+    <string name="virtualization_copy_method_dex_detail_entries">类路径条目：%1$d%2$s</string>
+    <string name="virtualization_copy_method_runtime_detail">从当前进程收集 /proc/self/maps、/proc/self/fd、mountinfo、直接设备节点及原始挂载锚点。</string>
+    <string name="virtualization_copy_method_graphics_detail">创建离屏 EGL 上下文并检查 GL_VENDOR、GL_RENDERER 和 GL_VERSION。</string>
+    <string name="virtualization_copy_method_native_bridge_detail">检查 ART 原生桥接属性以及 libhoudini、libnb、libndk_translation 等转译运行时库。</string>
+    <string name="virtualization_copy_method_cross_process_detail_fallback">将常规辅助进程的路径、挂载锚点和产物集合与主进程及启动预加载进行比较。</string>
+    <string name="virtualization_copy_method_isolated_detail_fallback">将隔离进程与主进程比较，检查宿主残留、命名空间漂移和锚点挂载差异。</string>
+    <string name="virtualization_copy_method_host_apps_detail_fallback">通过 PackageManager、FUSE 路径、原生 /data 统计信息和特殊路径检查已知虚拟化宿主软件包。</string>
+    <string name="virtualization_copy_signal_preload_format">启动预加载 %1$s</string>
+    <string name="virtualization_copy_signal_preload_qemu_property">QEMU 属性</string>
+    <string name="virtualization_copy_signal_preload_emulator_hardware">模拟器硬件</string>
+    <string name="virtualization_copy_signal_preload_device_node">模拟器设备节点</string>
+    <string name="virtualization_copy_signal_preload_avf_runtime">AVF 运行时</string>
+    <string name="virtualization_copy_signal_preload_authfs_runtime">authfs 运行时</string>
+    <string name="virtualization_copy_signal_preload_native_bridge">原生桥接</string>
+    <string name="virtualization_copy_signal_preload_detail">来源=启动预加载%1$s</string>
+    <string name="virtualization_copy_signal_attempts_format">%1$d/%2$d</string>
+    <string name="virtualization_copy_signal_label_host_dex_path">宿主 dex 路径</string>
+    <string name="virtualization_copy_signal_label_prepended_dex">前置第三方 dex</string>
+    <string name="virtualization_copy_signal_label_classpath_mismatch">类路径/来源不匹配</string>
+    <string name="virtualization_copy_signal_label_application_uid_mismatch">应用 UID 不匹配</string>
+    <string name="virtualization_copy_signal_label_host_package_shares_uid">宿主软件包共享 UID</string>
+    <string name="virtualization_copy_signal_label_uid_missing_self">UID 中缺少当前包</string>
+    <string name="virtualization_copy_signal_label_uid_name_unavailable">UID 名称不可用</string>
+    <string name="virtualization_copy_signal_label_unexpected_process">意外的进程身份</string>
+    <string name="virtualization_copy_signal_label_generic_build_tokens">通用构建令牌</string>
+    <string name="virtualization_copy_signal_label_qemu_guest_properties">QEMU 客户机属性</string>
+    <string name="virtualization_copy_signal_label_emulator_hardware_props">模拟器硬件属性</string>
+    <string name="virtualization_copy_signal_label_translated_abi_surface">转译 ABI 接口</string>
+    <string name="virtualization_copy_signal_label_hypervisor_capability">Hypervisor 能力</string>
+    <string name="virtualization_copy_signal_label_qemud_service">qemud 服务</string>
+    <string name="virtualization_copy_signal_label_virtualization_service">VirtualizationService</string>
+    <string name="virtualization_copy_signal_label_emulator_device_node">模拟器设备节点</string>
+    <string name="virtualization_copy_signal_label_cmdline_native_bridge">命令行原生桥接</string>
+    <string name="virtualization_copy_signal_label_mapped_translation_library">已映射的转译库</string>
+    <string name="virtualization_copy_signal_label_fd_translation_residue">文件描述符目标转译残留</string>
+    <string name="virtualization_copy_signal_label_mapped_emulator_library">已映射的模拟器库</string>
+    <string name="virtualization_copy_signal_label_avf_runtime">AVF 运行时</string>
+    <string name="virtualization_copy_signal_label_mount_anchor_artifact">挂载锚点产物</string>
+    <string name="virtualization_copy_signal_label_authfs_runtime">authfs 运行时</string>
+    <string name="virtualization_copy_signal_label_fd_runtime_artifact">文件描述符目标运行时产物</string>
+    <string name="virtualization_copy_signal_label_graphics_renderer">图形渲染器</string>
+    <string name="virtualization_copy_signal_label_native_timing_trap">原生计时陷阱</string>
+    <string name="virtualization_copy_signal_label_native_syscall_parity_trap">原生系统调用一致性陷阱</string>
+    <string name="virtualization_copy_signal_label_asm_counter_trap">ASM 计数器陷阱</string>
+    <string name="virtualization_copy_signal_label_asm_raw_syscall_trap">ASM 原始系统调用陷阱</string>
+    <string name="virtualization_copy_signal_label_sacrificial_format">诱饵 %1$s</string>
+    <string name="virtualization_copy_signal_value_host_token">宿主令牌</string>
+    <string name="virtualization_copy_signal_value_third_party_entry">第三方条目</string>
+    <string name="virtualization_copy_signal_dex_missing_from_classloader">类加载器中缺少：
+%1$s</string>
+    <string name="virtualization_copy_signal_dex_unexpected_classpath">意外的类路径条目：
+%1$s</string>
+    <string name="virtualization_copy_signal_uid_name_unavailable_detail">PackageManager.getNameForUid(%1$s) 未返回稳定名称。</string>
+    <string name="virtualization_copy_signal_process_identity_detail">预期进程名称以 %1$s 开头</string>
+    <string name="virtualization_copy_signal_build_strong_token_detail">在 %2$s=%3$s 中匹配到已知模拟器构建令牌“%1$s”</string>
+    <string name="virtualization_copy_signal_build_weak_token_detail">%1$s</string>
+    <string name="virtualization_copy_signal_qemu_guest_detail">ro.kernel.qemu=1 是模拟器客户机的直接属性。</string>
+    <string name="virtualization_copy_signal_native_bridge_detail">ART 原生桥接已配置为转译执行。</string>
+    <string name="virtualization_copy_signal_abi_surface_detail">ro.product.cpu.abilist=%1$s，而 Build.SUPPORTED_ABIS=%2$s</string>
+    <string name="virtualization_copy_signal_hypervisor_capability_detail">仅为能力信号。这并不表示当前应用正运行于客户机中。</string>
+    <string name="virtualization_copy_signal_qemud_detail">ServiceManager 暴露了 qemud，这是模拟器客户机的直接服务。</string>
+    <string name="virtualization_copy_signal_virtualization_service_detail">仅为能力服务。这并不表示当前进程位于客户机中。</string>
+    <string name="virtualization_copy_signal_detail_kernel_qemu">ro.kernel.qemu=1 是模拟器客户机的直接属性。</string>
+    <string name="virtualization_copy_signal_emulator_device_node_detail">当前应用上下文可以看到模拟器设备节点：%1$s</string>
+    <string name="virtualization_copy_signal_avf_multiple_token_detail">从 /proc/self/maps 可见多个 AVF 或 Microdroid 运行时令牌。</string>
+    <string name="virtualization_copy_signal_avf_mount_token_detail">挂载表包含 authfs 以及额外的 AVF 或 Microdroid 令牌。</string>
+    <string name="virtualization_copy_signal_authfs_runtime_detail">从 /proc/self/mountinfo 可以看到 authfs 挂载。</string>
+    <string name="virtualization_copy_host_method_fuse_stat">FUSE stat</string>
+    <string name="virtualization_copy_host_method_native_data_stat">原生 /data/data 状态检查</string>
+    <string name="virtualization_copy_host_method_special_path">特殊路径</string>
+    <string name="virtualization_copy_host_method_detail_format">%1$s：%2$s</string>
+    <string name="virtualization_copy_host_issue_context_unavailable">上下文不可用。</string>
+    <string name="virtualization_copy_host_issue_visibility_restricted">此设备配置上的 PackageManager 可见性受到限制。</string>
+    <string name="virtualization_copy_host_issue_inventory_unavailable">PackageManager 清单不可用：%1$s</string>
+    <string name="virtualization_copy_host_issue_inventory_missing_self">PackageManager 清单未包含此应用，因此结果不可信。</string>
+    <string name="virtualization_copy_host_issue_native_stat_unavailable">原生 /data/data 状态检查无法运行，因此仅由其发现的宿主应用可能缺失。</string>
+    <string name="virtualization_copy_consistency_label_path_drift">跨进程路径漂移</string>
+    <string name="virtualization_copy_consistency_label_artifact_drift">跨进程产物漂移</string>
+    <string name="virtualization_copy_consistency_label_preload_drift">启动/运行时漂移</string>
+    <string name="virtualization_copy_consistency_label_isolated_clean">隔离进程保持干净</string>
+    <string name="virtualization_copy_consistency_anchor_drift_format">%1$s 挂载锚点漂移</string>
+    <string name="virtualization_copy_consistency_namespace_drift_format">%1$s 命名空间漂移</string>
+    <string name="virtualization_copy_consistency_prefix_cross_process">跨进程</string>
+    <string name="virtualization_copy_consistency_prefix_isolated">隔离</string>
+    <string name="virtualization_copy_consistency_prefix_startup_runtime">启动/运行时</string>
+    <string name="virtualization_copy_consistency_preload_detail">启动预加载发现了后续运行时快照中不可见的虚拟化产物。</string>
+    <string name="virtualization_copy_consistency_artifact_only_main">仅存在于主进程：
+%1$s</string>
+    <string name="virtualization_copy_consistency_artifact_only_helper">仅存在于辅助进程：
+%1$s</string>
+    <string name="virtualization_copy_consistency_residue_heading">主进程/辅助进程显示宿主类路径或 UID 残留，而隔离进程未显示。</string>
+    <string name="virtualization_copy_consistency_residue_detail">%1$s
+mainHost=%2$s helperHost=%3$s isolatedHost=%4$s</string>
+    <string name="virtualization_copy_scan_startup_preload">启动预加载</string>
+    <string name="virtualization_copy_scan_preload_context">预加载上下文</string>
+    <string name="virtualization_copy_scan_cross_process_helper">跨进程辅助进程</string>
+    <string name="virtualization_copy_scan_isolated_helper">隔离辅助进程</string>
+    <string name="virtualization_copy_scan_package_visibility">软件包可见性</string>
+    <string name="virtualization_copy_scan_maps_scanned">已扫描映射</string>
+    <string name="virtualization_copy_scan_fd_entries">文件描述符条目</string>
+    <string name="virtualization_copy_scan_mountinfo_lines">Mountinfo 行数</string>
+    <string name="virtualization_copy_scan_egl_renderer">EGL 渲染器</string>
+    <string name="virtualization_copy_scan_dex_paths">Dex 路径</string>
+    <string name="virtualization_copy_scan_dex_path_hits">Dex 路径命中</string>
+    <string name="virtualization_copy_scan_uid_identity_hits">UID 身份命中</string>
+    <string name="virtualization_copy_scan_mount_namespace">挂载命名空间</string>
+    <string name="virtualization_copy_scan_mount_anchor_drift">挂载锚点漂移</string>
+    <string name="virtualization_copy_scan_environment_hits">环境命中</string>
+    <string name="virtualization_copy_scan_translation_hits">转译命中</string>
+    <string name="virtualization_copy_scan_runtime_hits">运行时命中</string>
+    <string name="virtualization_copy_scan_consistency_hits">一致性命中</string>
+    <string name="virtualization_copy_scan_isolated_consistency">隔离一致性</string>
+    <string name="virtualization_copy_scan_honeypot_hits">蜜罐命中</string>
+    <string name="virtualization_copy_scan_syscall_pack">系统调用包</string>
+    <string name="virtualization_copy_scan_syscall_pack_hits">系统调用包命中</string>
+    <string name="virtualization_copy_reference_avf">Android 虚拟化框架 (AVF)：%1$s</string>
+    <string name="virtualization_copy_reference_emulator">Android 模拟器：%1$s</string>
+    <string name="virtualization_copy_reference_property_contexts">AOSP property_contexts：%1$s</string>
+    <string name="virtualization_copy_reference_line">%1$s</string>
+    <string name="virtualization_copy_join_inline">%1$s%2$s</string>
+    <string name="virtualization_copy_join_lines">%1$s
+%2$s</string>
+    <string name="virtualization_copy_join_blocks">%1$s
+
+%2$s</string>
+    <string name="virtualization_copy_join_comma">%1$s、%2$s</string>
 </resources>

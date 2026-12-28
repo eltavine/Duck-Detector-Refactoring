@@ -32,6 +32,7 @@ import com.eltavine.duckdetector.features.virtualization.presentation.model.Virt
 import com.eltavine.duckdetector.features.virtualization.presentation.model.VirtualizationDetailRowModel
 import com.eltavine.duckdetector.features.virtualization.presentation.model.VirtualizationHeaderFactModel
 import com.eltavine.duckdetector.features.virtualization.presentation.model.VirtualizationImpactItemModel
+import com.eltavine.duckdetector.features.virtualization.presentation.copy.VirtualizationCardCopyMapper
 
 class VirtualizationCardModelMapper {
 
@@ -76,6 +77,7 @@ class VirtualizationCardModelMapper {
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
             references = REFERENCES,
+            copy = VirtualizationCardCopyMapper.map(report),
         )
     }
 
