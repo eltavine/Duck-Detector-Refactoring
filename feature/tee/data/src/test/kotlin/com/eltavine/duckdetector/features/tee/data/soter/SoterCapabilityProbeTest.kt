@@ -161,6 +161,31 @@ class SoterCapabilityProbeTest {
     }
 
     @Test
+    fun `environment inspector failure marks environment check unavailable instead of clean`() {
+        val client = FakeSoterClient(
+            nativeSupport = true,
+            coreType = SoterCore.IS_TREBLE,
+            trebleConnected = false,
+        )
+
+        val state = SoterCapabilityProbe(
+            client = client,
+            environmentInspector = SoterEnvironmentInspector {
+                throw SecurityException("USE_BIOMETRIC not granted")
+            },
+            currentUid = { TEST_UID },
+            soterHalStates = { emptyMap() },
+        ).inspect()
+
+        assertFalse(state.abnormalEnvironment)
+        assertTrue(state.environmentCheckUnavailable)
+        assertEquals("SecurityException", state.environmentCheckFailure)
+        assertTrue(state.coverageLimited)
+        assertTrue(state.summary.contains("environment check unavailable", ignoreCase = true))
+        assertTrue(state.summary.contains("SecurityException"))
+    }
+
+    @Test
     fun `pre existing ask is not removed during cleanup`() {
         val client = workingClient()
 
