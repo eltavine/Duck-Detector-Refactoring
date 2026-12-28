@@ -178,6 +178,8 @@ limitations under the License.
     <string name="dangerousapps_copy_method_kind_uid_task_visibility">getpriority UID 可见性</string>
     <string name="dangerousapps_copy_method_kind_seccomp_uid_filter">Seccomp getpriority 干扰</string>
     <string name="dangerousapps_copy_method_kind_uid_permission_visibility">UID 权限可见性（实验性）</string>
+    <string name="dangerousapps_copy_method_kind_absent_package_control">缺失软件包对照检查</string>
+    <string name="dangerousapps_copy_method_kind_service_stack">StrictMode 服务调用栈（实验性）</string>
     <string name="dangerousapps_copy_hma_state_consistent">在评估范围内一致</string>
     <string name="dangerousapps_copy_hma_state_inconsistent">观察到行为不一致</string>
     <string name="dangerousapps_copy_hma_state_timing_anomaly">重复回调超时（置信度较低）</string>

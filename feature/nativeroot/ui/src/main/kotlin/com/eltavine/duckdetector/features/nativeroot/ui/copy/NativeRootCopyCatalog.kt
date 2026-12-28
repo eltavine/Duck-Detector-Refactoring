@@ -284,5 +284,9 @@ internal val NativeRootCopyCatalog = AndroidCopyCatalog.from(NativeRootCopyKey.e
         NativeRootCopyKey.SCAN_PROC_MOUNT_VIEWS -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_scan_proc_mount_views)
         NativeRootCopyKey.SCAN_PROC_VIEW_EXPECTED -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_scan_proc_view_expected)
         NativeRootCopyKey.SCAN_PROC_VIEW_PIDS -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_scan_proc_view_pids)
+        NativeRootCopyKey.METHOD_ROW_SELF_UIDS -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_method_row_self_uids)
+        NativeRootCopyKey.METHOD_ROW_PRIVILEGED_IDENTITY -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_method_row_privileged_identity)
+        NativeRootCopyKey.METHOD_ROW_SOCK_DIAG -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_method_row_sock_diag)
+        NativeRootCopyKey.METHOD_ROW_PAGE_PAIR -> CopyEntry.Text(com.eltavine.duckdetector.features.nativeroot.ui.R.string.nativeroot_copy_method_row_page_pair)
     }
 }

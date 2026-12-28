@@ -62,6 +62,8 @@ internal fun HmaCheckKind.copyKey(): DangerousAppsCopyKey = when (this) {
     HmaCheckKind.UID_TASK_VISIBILITY -> DangerousAppsCopyKey.METHOD_KIND_UID_TASK_VISIBILITY
     HmaCheckKind.SECCOMP_UID_FILTER -> DangerousAppsCopyKey.METHOD_KIND_SECCOMP_UID_FILTER
     HmaCheckKind.UID_PERMISSION_VISIBILITY -> DangerousAppsCopyKey.METHOD_KIND_UID_PERMISSION_VISIBILITY
+    HmaCheckKind.ABSENT_PACKAGE_CONTROL -> DangerousAppsCopyKey.METHOD_KIND_ABSENT_PACKAGE_CONTROL
+    HmaCheckKind.SERVICE_STACK -> DangerousAppsCopyKey.METHOD_KIND_SERVICE_STACK
 }
 
 internal fun HmaCheckState.copyKey(): DangerousAppsCopyKey = when (this) {

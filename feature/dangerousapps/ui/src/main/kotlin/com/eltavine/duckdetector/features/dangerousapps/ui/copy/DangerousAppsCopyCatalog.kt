@@ -151,6 +151,8 @@ val DangerousAppsCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(Dange
         DangerousAppsCopyKey.METHOD_KIND_UID_TASK_VISIBILITY -> CopyEntry.Text(R.string.dangerousapps_copy_method_kind_uid_task_visibility)
         DangerousAppsCopyKey.METHOD_KIND_SECCOMP_UID_FILTER -> CopyEntry.Text(R.string.dangerousapps_copy_method_kind_seccomp_uid_filter)
         DangerousAppsCopyKey.METHOD_KIND_UID_PERMISSION_VISIBILITY -> CopyEntry.Text(R.string.dangerousapps_copy_method_kind_uid_permission_visibility)
+        DangerousAppsCopyKey.METHOD_KIND_ABSENT_PACKAGE_CONTROL -> CopyEntry.Text(R.string.dangerousapps_copy_method_kind_absent_package_control)
+        DangerousAppsCopyKey.METHOD_KIND_SERVICE_STACK -> CopyEntry.Text(R.string.dangerousapps_copy_method_kind_service_stack)
         DangerousAppsCopyKey.HMA_STATE_CONSISTENT -> CopyEntry.Text(R.string.dangerousapps_copy_hma_state_consistent)
         DangerousAppsCopyKey.HMA_STATE_INCONSISTENT -> CopyEntry.Text(R.string.dangerousapps_copy_hma_state_inconsistent)
         DangerousAppsCopyKey.HMA_STATE_TIMING_ANOMALY -> CopyEntry.Text(R.string.dangerousapps_copy_hma_state_timing_anomaly)

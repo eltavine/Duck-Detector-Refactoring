@@ -119,11 +119,7 @@ class VirtualizationCopyCatalogTest {
     private fun expectedTokens(key: VirtualizationCopyKey): List<String> {
         val arity = EXPECTED_ARITY[key] ?: 0
         if (arity == 0) return emptyList()
-        return (1..arity).map { position ->
-            val decimal = key in DECIMAL_ARG_KEYS || (key == VirtualizationCopyKey.METHOD_DEX_DETAIL_ENTRIES && position == 1)
-            val format = if (decimal) "d" else "s"
-            "%$position\$$format"
-        }
+        return (1..arity).map { position -> "%$position\$s" }
     }
 
     private fun placeholders(name: String, value: String): List<String> {
@@ -231,14 +227,6 @@ class VirtualizationCopyCatalogTest {
             VirtualizationCopyKey.METHOD_SUMMARY_CORROBORATING_APPS,
             VirtualizationCopyKey.METHOD_SUMMARY_SUSPICIOUS_TRAPS,
             VirtualizationCopyKey.METHOD_SUMMARY_SUSPICIOUS_SYSCALLS,
-        )
-        val DECIMAL_ARG_KEYS = PLURAL_KEYS + setOf(
-            VirtualizationCopyKey.SUBTITLE_READY,
-            VirtualizationCopyKey.SUBTITLE_SUFFIX_DEX,
-            VirtualizationCopyKey.SUBTITLE_SUFFIX_UID,
-            VirtualizationCopyKey.VALUE_COUNT,
-            VirtualizationCopyKey.METHOD_PROPERTIES_DETAIL_SERVICES,
-            VirtualizationCopyKey.SIGNAL_ATTEMPTS_FORMAT,
         )
         val EXPECTED_ARITY = mapOf(
             VirtualizationCopyKey.SUBTITLE_READY to 3,

@@ -169,6 +169,8 @@ class DangerousAppsCopyReachabilityTest {
             check(HmaCheckKind.UID_TASK_VISIBILITY, HmaCheckState.UNSUPPORTED, uids = listOf(10001, 10002)),
             check(HmaCheckKind.SECCOMP_UID_FILTER, HmaCheckState.PERMISSION_LIMITED),
             check(HmaCheckKind.UID_PERMISSION_VISIBILITY, HmaCheckState.PARTIAL),
+            check(HmaCheckKind.ABSENT_PACKAGE_CONTROL, HmaCheckState.CONSISTENT),
+            check(HmaCheckKind.SERVICE_STACK, HmaCheckState.CONSISTENT),
         )
         return readyReport(
             targets = allCategories,

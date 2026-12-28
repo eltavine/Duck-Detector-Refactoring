@@ -322,4 +322,8 @@
     <string name="nativeroot_copy_scan_proc_mount_views">Proc mount views</string>
     <string name="nativeroot_copy_scan_proc_view_expected">Proc expected view</string>
     <string name="nativeroot_copy_scan_proc_view_pids">Proc view PIDs</string>
+    <string name="nativeroot_copy_method_row_self_uids">Process credentials</string>
+    <string name="nativeroot_copy_method_row_privileged_identity">Privileged package identity</string>
+    <string name="nativeroot_copy_method_row_sock_diag">Netlink diagnostic socket</string>
+    <string name="nativeroot_copy_method_row_page_pair">Isolated page residency (experimental)</string>
 </resources>

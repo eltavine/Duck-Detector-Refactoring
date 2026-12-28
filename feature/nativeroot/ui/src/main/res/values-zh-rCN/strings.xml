@@ -321,4 +321,8 @@
     <string name="nativeroot_copy_scan_proc_mount_views">进程挂载视图</string>
     <string name="nativeroot_copy_scan_proc_view_expected">进程预期视图</string>
     <string name="nativeroot_copy_scan_proc_view_pids">进程视图 PID</string>
+    <string name="nativeroot_copy_method_row_self_uids">进程凭据</string>
+    <string name="nativeroot_copy_method_row_privileged_identity">特权包身份</string>
+    <string name="nativeroot_copy_method_row_sock_diag">Netlink 诊断套接字</string>
+    <string name="nativeroot_copy_method_row_page_pair">隔离页驻留（实验性）</string>
 </resources>

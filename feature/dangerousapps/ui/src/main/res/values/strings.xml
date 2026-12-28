@@ -190,6 +190,8 @@ limitations under the License.
     <string name="dangerousapps_copy_method_kind_uid_task_visibility">getpriority UID visibility</string>
     <string name="dangerousapps_copy_method_kind_seccomp_uid_filter">Seccomp getpriority interference</string>
     <string name="dangerousapps_copy_method_kind_uid_permission_visibility">UID permission visibility (experimental)</string>
+    <string name="dangerousapps_copy_method_kind_absent_package_control">Absent package control</string>
+    <string name="dangerousapps_copy_method_kind_service_stack">StrictMode service stack (experimental)</string>
     <string name="dangerousapps_copy_hma_state_consistent">Consistent in evaluated scope</string>
     <string name="dangerousapps_copy_hma_state_inconsistent">Behavior mismatch observed</string>
     <string name="dangerousapps_copy_hma_state_timing_anomaly">Repeated callback timeout (lower confidence)</string>

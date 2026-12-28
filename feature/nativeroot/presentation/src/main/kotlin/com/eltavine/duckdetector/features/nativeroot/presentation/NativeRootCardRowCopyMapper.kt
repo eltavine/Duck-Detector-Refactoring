@@ -52,6 +52,10 @@ internal fun methodLabel(method: NativeRootMethod): UiText = m(
         NativeRootMethod.NATIVE_LIBRARY -> NativeRootCopyKey.METHOD_ROW_NATIVE_LIBRARY
         NativeRootMethod.SIGNAL_SUMMARY -> NativeRootCopyKey.METHOD_ROW_SIGNAL_SUMMARY
         NativeRootMethod.KSU_WRAPPER_REFERENCE_LEAK -> NativeRootCopyKey.METHOD_ROW_WRAPPER_LEAK
+        NativeRootMethod.SELF_UIDS -> NativeRootCopyKey.METHOD_ROW_SELF_UIDS
+        NativeRootMethod.PRIVILEGED_IDENTITY -> NativeRootCopyKey.METHOD_ROW_PRIVILEGED_IDENTITY
+        NativeRootMethod.SOCK_DIAG -> NativeRootCopyKey.METHOD_ROW_SOCK_DIAG
+        NativeRootMethod.PAGE_PAIR -> NativeRootCopyKey.METHOD_ROW_PAGE_PAIR
     },
 )
 

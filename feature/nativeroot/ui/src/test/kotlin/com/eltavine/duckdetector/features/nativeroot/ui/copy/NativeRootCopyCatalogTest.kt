@@ -77,6 +77,38 @@ class NativeRootCopyCatalogTest {
         }
     }
 
+    @Test
+    fun `method rows for process and diagnostic probes bind dedicated resources`() {
+        val bindings = mapOf(
+            NativeRootCopyKey.METHOD_ROW_SELF_UIDS to R.string.nativeroot_copy_method_row_self_uids,
+            NativeRootCopyKey.METHOD_ROW_PRIVILEGED_IDENTITY to R.string.nativeroot_copy_method_row_privileged_identity,
+            NativeRootCopyKey.METHOD_ROW_SOCK_DIAG to R.string.nativeroot_copy_method_row_sock_diag,
+            NativeRootCopyKey.METHOD_ROW_PAGE_PAIR to R.string.nativeroot_copy_method_row_page_pair,
+        )
+        assertEquals(bindings.size, bindings.values.toSet().size)
+        bindings.forEach { (key, resourceId) ->
+            val entry = NativeRootCopyCatalog[key]
+            assertTrue("$key must bind a text entry", entry is CopyEntry.Text)
+            assertEquals("$key resource", resourceId, (entry as CopyEntry.Text).resourceId)
+        }
+    }
+
+    @Test
+    fun `method rows for process and diagnostic probes are translated in English and simplified Chinese`() {
+        val en = resources(File("src/main/res/values/strings.xml"))
+        val zh = resources(File("src/main/res/values-zh-rCN/strings.xml"))
+        val expected = mapOf(
+            "nativeroot_copy_method_row_self_uids" to ("Process credentials" to "进程凭据"),
+            "nativeroot_copy_method_row_privileged_identity" to ("Privileged package identity" to "特权包身份"),
+            "nativeroot_copy_method_row_sock_diag" to ("Netlink diagnostic socket" to "Netlink 诊断套接字"),
+            "nativeroot_copy_method_row_page_pair" to ("Isolated page residency (experimental)" to "隔离页驻留（实验性）"),
+        )
+        expected.forEach { (name, texts) ->
+            assertEquals("$name en text", texts.first, en.getValue(name).quantities.getValue("other"))
+            assertEquals("$name zh text", texts.second, zh.getValue(name).quantities.getValue("other"))
+        }
+    }
+
     private data class Entry(val kind: String, val quantities: Map<String, String>)
 
     private fun resourceNames(type: Class<*>): Map<Int, String> =

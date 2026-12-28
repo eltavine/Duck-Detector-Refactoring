@@ -302,6 +302,10 @@ internal fun NativeRootCopyKey.toDomainId(): NativeRootCopyId = when (this) {
     NativeRootCopyKey.SCAN_PROC_MOUNT_VIEWS -> NativeRootCopyId.SCAN_PROC_MOUNT_VIEWS
     NativeRootCopyKey.SCAN_PROC_VIEW_EXPECTED -> NativeRootCopyId.SCAN_PROC_VIEW_EXPECTED
     NativeRootCopyKey.SCAN_PROC_VIEW_PIDS -> NativeRootCopyId.SCAN_PROC_VIEW_PIDS
+    NativeRootCopyKey.METHOD_ROW_SELF_UIDS -> NativeRootCopyId.METHOD_ROW_SELF_UIDS
+    NativeRootCopyKey.METHOD_ROW_PRIVILEGED_IDENTITY -> NativeRootCopyId.METHOD_ROW_PRIVILEGED_IDENTITY
+    NativeRootCopyKey.METHOD_ROW_SOCK_DIAG -> NativeRootCopyId.METHOD_ROW_SOCK_DIAG
+    NativeRootCopyKey.METHOD_ROW_PAGE_PAIR -> NativeRootCopyId.METHOD_ROW_PAGE_PAIR
 }
 
 internal fun CopyUiText.toDomainText(): DomainUiText = when (this) {

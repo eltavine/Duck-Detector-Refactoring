@@ -51,6 +51,10 @@ fun NativeRootMethod.displayLabel(): UiText = message(
         NativeRootMethod.TEMP_ROOT_ARTIFACTS -> NativeRootCopyId.METHOD_ROW_TEMP_ROOT
         NativeRootMethod.NATIVE_LIBRARY -> NativeRootCopyId.METHOD_ROW_NATIVE_LIBRARY
         NativeRootMethod.SIGNAL_SUMMARY -> NativeRootCopyId.METHOD_ROW_SIGNAL_SUMMARY
+        NativeRootMethod.SELF_UIDS -> NativeRootCopyId.METHOD_ROW_SELF_UIDS
+        NativeRootMethod.PRIVILEGED_IDENTITY -> NativeRootCopyId.METHOD_ROW_PRIVILEGED_IDENTITY
+        NativeRootMethod.SOCK_DIAG -> NativeRootCopyId.METHOD_ROW_SOCK_DIAG
+        NativeRootMethod.PAGE_PAIR -> NativeRootCopyId.METHOD_ROW_PAGE_PAIR
     },
 )
 
