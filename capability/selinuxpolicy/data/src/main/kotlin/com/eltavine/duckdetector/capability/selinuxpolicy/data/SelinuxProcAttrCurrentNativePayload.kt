@@ -4,16 +4,16 @@ package com.eltavine.duckdetector.capability.selinuxpolicy.data
 /** Native controls use the existing four-column result protocol, including the retained raw errors. */
 internal object SelinuxProcAttrCurrentNativePayload {
     private val CONTROL_STATES = setOf(
-        SelinuxProcAttrCurrentResult.OUTCOME_CONTROLS_PASSED,
-        SelinuxProcAttrCurrentResult.OUTCOME_PERMISSION_LIMITED,
-        SelinuxProcAttrCurrentResult.OUTCOME_UNSUPPORTED,
-        SelinuxProcAttrCurrentResult.OUTCOME_UNAVAILABLE,
-        SelinuxProcAttrCurrentResult.OUTCOME_INCONCLUSIVE,
+        SelinuxProcAttrCurrentOutcome.CONTROLS_PASSED,
+        SelinuxProcAttrCurrentOutcome.PERMISSION_LIMITED,
+        SelinuxProcAttrCurrentOutcome.UNSUPPORTED,
+        SelinuxProcAttrCurrentOutcome.UNAVAILABLE,
+        SelinuxProcAttrCurrentOutcome.INCONCLUSIVE,
     )
     private val TARGET_STATES = setOf(
-        SelinuxProcAttrCurrentResult.OUTCOME_CONTEXT_RECOGNIZED,
-        SelinuxProcAttrCurrentResult.OUTCOME_NORMAL_EINVAL,
-        SelinuxProcAttrCurrentResult.OUTCOME_INCONCLUSIVE,
+        SelinuxProcAttrCurrentOutcome.CONTEXT_RECOGNIZED,
+        SelinuxProcAttrCurrentOutcome.NORMAL_EINVAL,
+        SelinuxProcAttrCurrentOutcome.INCONCLUSIVE,
     )
 
     fun decode(raw: String): List<SelinuxProcAttrCurrentResult> {
@@ -28,15 +28,15 @@ internal object SelinuxProcAttrCurrentNativePayload {
         require(results.size in 1..recordLimit && results.map { it.label }.distinct().size == results.size)
         val control = results.first()
         require(control.label == SelinuxProcAttrCurrentResult.CONTROL_LABEL && control.targetContext.isEmpty())
-        require(control.outcomeClass in CONTROL_STATES)
+        require(control.outcome in CONTROL_STATES)
         results.drop(1).forEach { result ->
             require(result.targetContext.isNotBlank())
-            require(result.outcomeClass in TARGET_STATES)
+            require(result.outcome in TARGET_STATES)
         }
-        if (control.outcomeClass == SelinuxProcAttrCurrentResult.OUTCOME_CONTROLS_PASSED) {
+        if (control.outcome == SelinuxProcAttrCurrentOutcome.CONTROLS_PASSED) {
             require(results.size == recordLimit) { "Incomplete controlled context-write results" }
         } else {
-            require(results.drop(1).all { it.outcomeClass == SelinuxProcAttrCurrentResult.OUTCOME_INCONCLUSIVE })
+            require(results.drop(1).all { it.outcome == SelinuxProcAttrCurrentOutcome.INCONCLUSIVE })
         }
         return results
     }

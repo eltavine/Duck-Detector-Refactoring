@@ -176,7 +176,7 @@ public class SelinuxDirtySepolicyRawProbe {
             RAW_CONTEXT_TARGETS.all { it in attrResults } &&
             snapshot.procAttrCurrentResults.any {
             it.label == SelinuxProcAttrCurrentResult.CONTROL_LABEL &&
-                it.outcomeClass == SelinuxProcAttrCurrentResult.OUTCOME_CONTROLS_PASSED
+                it.outcome == SelinuxProcAttrCurrentOutcome.CONTROLS_PASSED
             }
         fun classZero(source: String, target: String): String {
             val label = "$source -> $target:class=0"
@@ -234,13 +234,15 @@ public class SelinuxDirtySepolicyRawProbe {
                     "VALID"
                 } else {
                     attrState = if (!attrControlsPassed) "UNTRUSTED" else target?.outcomeClass ?: "UNAVAILABLE"
-                    when (attrState) {
-                        SelinuxProcAttrCurrentResult.OUTCOME_CONTEXT_RECOGNIZED -> {
+                    when {
+                        !attrControlsPassed -> "INCONCLUSIVE"
+                        target == null -> "UNAVAILABLE"
+                        target.outcome == SelinuxProcAttrCurrentOutcome.CONTEXT_RECOGNIZED -> {
                             verifiedBy = SelinuxRawContextSource.ATTR_CURRENT
                             "VALID"
                         }
-                        SelinuxProcAttrCurrentResult.OUTCOME_NORMAL_EINVAL -> "INVALID"
-                        "UNAVAILABLE" -> "UNAVAILABLE"
+                        target.outcome == SelinuxProcAttrCurrentOutcome.NORMAL_EINVAL -> "INVALID"
+                        target.outcome == SelinuxProcAttrCurrentOutcome.UNAVAILABLE -> "UNAVAILABLE"
                         else -> "INCONCLUSIVE"
                     }
                 }

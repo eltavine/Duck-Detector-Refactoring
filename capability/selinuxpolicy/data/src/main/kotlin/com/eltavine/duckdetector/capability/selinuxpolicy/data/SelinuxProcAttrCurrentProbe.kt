@@ -19,14 +19,38 @@ package com.eltavine.duckdetector.capability.selinuxpolicy.data
 
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 
+public enum class SelinuxProcAttrCurrentOutcome(
+    public val wireName: String,
+) {
+    SUCCESS("SUCCESS"),
+    NORMAL_EINVAL("NORMAL_EINVAL"),
+    DETECTED_NON_EINVAL("DETECTED_NON_EINVAL"),
+    DETECTED_SECURITY_EXCEPTION("DETECTED_SECURITY_EXCEPTION"),
+    CONTEXT_RECOGNIZED("CONTEXT_RECOGNIZED"),
+    CONTROLS_PASSED("CONTROLS_PASSED"),
+    PERMISSION_LIMITED("PERMISSION_LIMITED"),
+    UNSUPPORTED("UNSUPPORTED"),
+    UNAVAILABLE("UNAVAILABLE"),
+    INCONCLUSIVE("INCONCLUSIVE"),
+    UNKNOWN("UNKNOWN");
+
+    public companion object {
+        public fun fromWireName(value: String): SelinuxProcAttrCurrentOutcome =
+            entries.firstOrNull { it != UNKNOWN && it.wireName == value } ?: UNKNOWN
+    }
+}
+
 public data class SelinuxProcAttrCurrentResult(
     val label: String,
     val targetContext: String,
     val outcomeClass: String,
     val rawMessage: String,
 ) {
+    public val outcome: SelinuxProcAttrCurrentOutcome
+        get() = SelinuxProcAttrCurrentOutcome.fromWireName(outcomeClass)
+
     /** Legacy error-only results lack conversion controls and cannot establish a finding. */
-    public fun detected(): Boolean = outcomeClass == OUTCOME_CONTEXT_RECOGNIZED
+    public fun detected(): Boolean = outcome == SelinuxProcAttrCurrentOutcome.CONTEXT_RECOGNIZED
 
     public companion object {
         public const val OUTCOME_SUCCESS: String = "SUCCESS"

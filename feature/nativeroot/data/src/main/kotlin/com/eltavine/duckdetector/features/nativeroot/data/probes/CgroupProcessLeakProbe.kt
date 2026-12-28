@@ -49,7 +49,31 @@ internal data class CgroupProcessJavaView(
         get() = accessiblePaths.isNotEmpty()
 }
 
+internal enum class CgroupProcessRuleKind {
+    LSPOSED_COMPANION,
+    ZYGISK_RESIDUE,
+    RIRU_RESIDUE,
+    SHAMIKO_RESIDUE,
+    XPOSED_RESIDUE,
+}
+
+internal enum class CgroupContextRuleKind {
+    ROOT_DOMAIN,
+    MAGISK,
+    KERNELSU,
+    APATCH,
+    UNCONFINED,
+    PERMISSIVE,
+}
+
 internal data class CgroupProcessRule(
+    val kind: CgroupProcessRuleKind,
+    val token: String,
+    val label: String,
+)
+
+internal data class CgroupContextRule(
+    val kind: CgroupContextRuleKind,
     val token: String,
     val label: String,
 )
@@ -153,8 +177,8 @@ class CgroupProcessLeakProbe(
                     findings += NativeRootFinding(
                         id = "cgroup_context_${contextRule.token}_${entry.pid}",
                         label = when {
-                            rule?.label == "LSPosed companion residue" &&
-                                    contextRule.token == ":su:" -> "LSPosed root-context process"
+                            rule?.kind == CgroupProcessRuleKind.LSPOSED_COMPANION &&
+                                    contextRule.kind == CgroupContextRuleKind.ROOT_DOMAIN -> "LSPosed root-context process"
 
                             else -> contextRule.label
                         },
@@ -312,21 +336,21 @@ class CgroupProcessLeakProbe(
 
     private companion object {
         private val suspiciousRules = listOf(
-            CgroupProcessRule("lspd", "LSPosed companion residue"),
-            CgroupProcessRule("lsposed", "LSPosed companion residue"),
-            CgroupProcessRule("zygisk", "Zygisk residue process"),
-            CgroupProcessRule("riru", "Riru residue process"),
-            CgroupProcessRule("shamiko", "Shamiko residue process"),
-            CgroupProcessRule("xposed", "Xposed residue process"),
+            CgroupProcessRule(CgroupProcessRuleKind.LSPOSED_COMPANION, "lspd", "LSPosed companion residue"),
+            CgroupProcessRule(CgroupProcessRuleKind.LSPOSED_COMPANION, "lsposed", "LSPosed companion residue"),
+            CgroupProcessRule(CgroupProcessRuleKind.ZYGISK_RESIDUE, "zygisk", "Zygisk residue process"),
+            CgroupProcessRule(CgroupProcessRuleKind.RIRU_RESIDUE, "riru", "Riru residue process"),
+            CgroupProcessRule(CgroupProcessRuleKind.SHAMIKO_RESIDUE, "shamiko", "Shamiko residue process"),
+            CgroupProcessRule(CgroupProcessRuleKind.XPOSED_RESIDUE, "xposed", "Xposed residue process"),
         )
 
         private val suspiciousContextRules = listOf(
-            CgroupProcessRule(":su:", "Root-domain process context"),
-            CgroupProcessRule("magisk", "Magisk process context"),
-            CgroupProcessRule("kernelsu", "KernelSU process context"),
-            CgroupProcessRule("apatch", "APatch process context"),
-            CgroupProcessRule("unconfined", "Unconfined process context"),
-            CgroupProcessRule("permissive", "Permissive process context"),
+            CgroupContextRule(CgroupContextRuleKind.ROOT_DOMAIN, ":su:", "Root-domain process context"),
+            CgroupContextRule(CgroupContextRuleKind.MAGISK, "magisk", "Magisk process context"),
+            CgroupContextRule(CgroupContextRuleKind.KERNELSU, "kernelsu", "KernelSU process context"),
+            CgroupContextRule(CgroupContextRuleKind.APATCH, "apatch", "APatch process context"),
+            CgroupContextRule(CgroupContextRuleKind.UNCONFINED, "unconfined", "Unconfined process context"),
+            CgroupContextRule(CgroupContextRuleKind.PERMISSIVE, "permissive", "Permissive process context"),
         )
     }
 }
