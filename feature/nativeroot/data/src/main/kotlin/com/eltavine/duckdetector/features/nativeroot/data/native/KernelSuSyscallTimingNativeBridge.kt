@@ -39,17 +39,37 @@ class KernelSuSyscallTimingNativeBridge {
     }
 
     internal fun parse(raw: LongArray): KernelSuSyscallTimingObservation {
-        require(raw.size == 9 && raw[0] == 1L)
-        require(raw[1] in 0..2 && raw[2] in 0..10_000 && raw[3] in -1..1023)
+        require(raw.size == 12 && raw[0] == 2L)
+        require(raw[1] in 0..3 && raw[2] in 0..10_000 && raw[3] in -1..1023)
         require(raw[4] in 0..1 && raw[5] in 0..1)
         require(raw[7] in 0..10_000 && raw[8] in 0..10_000)
+        require(raw[9] in 0..10_000 && raw[10] in 0..KernelSuSyscallTimingObservation.MAX_ATTEMPTS.toLong())
+        require(raw[11] in 0..1)
         val state = when (raw[1]) {
             0L -> KernelSuSyscallTimingState.MEASURED
             1L -> KernelSuSyscallTimingState.UNSUPPORTED
+            3L -> KernelSuSyscallTimingState.INCONCLUSIVE
             else -> KernelSuSyscallTimingState.UNAVAILABLE
         }
-        require(state != KernelSuSyscallTimingState.MEASURED ||
+        require((state != KernelSuSyscallTimingState.MEASURED && state != KernelSuSyscallTimingState.INCONCLUSIVE) ||
             raw[6] > 0L)
+        val controlAnomalies = raw[9].toInt()
+        val attempts = raw[10].toInt()
+        val frequencyStepped = raw[11] == 1L
+        val detail = when (state) {
+            KernelSuSyscallTimingState.UNSUPPORTED -> "Requires an AArch64 process"
+            KernelSuSyscallTimingState.UNAVAILABLE -> "Native timing thread could not complete"
+            KernelSuSyscallTimingState.INCONCLUSIVE -> {
+                val reasons = buildList {
+                    if (frequencyStepped) add("CPU scaling_cur_freq changed during sampling")
+                    if (controlAnomalies > KernelSuSyscallTimingObservation.MAX_CONTROL_ANOMALIES) {
+                        add("same-syscall control exceeded bound ($controlAnomalies/${KernelSuSyscallTimingObservation.MAX_CONTROL_ANOMALIES})")
+                    }
+                }.ifEmpty { listOf("timing stability check failed") }
+                "Inconclusive after $attempts attempt(s): ${reasons.joinToString("; ")}"
+            }
+            else -> ""
+        }
         return KernelSuSyscallTimingObservation(
             state = state,
             anomalies = raw[2].toInt(),
@@ -59,9 +79,10 @@ class KernelSuSyscallTimingNativeBridge {
             frequencyHz = raw[6].toULong(),
             faccessatFailures = raw[7].toInt(),
             fchownatFailures = raw[8].toInt(),
-            detail = if (state == KernelSuSyscallTimingState.UNSUPPORTED)
-                "Requires an AArch64 process" else if (state != KernelSuSyscallTimingState.MEASURED)
-                "Native timing thread could not complete" else "",
+            controlAnomalies = controlAnomalies,
+            attempts = attempts,
+            frequencyStepped = frequencyStepped,
+            detail = detail,
         )
     }
 

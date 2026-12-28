@@ -49,4 +49,19 @@ int main() {
   a.fill(9);
   b.fill(std::numeric_limits<uint64_t>::max());
   assert(count_syscall_timing_anomalies(a, b) == 10000);
+
+  // Bidirectional same-syscall control detects both frequency ramp-up and ramp-down.
+  a.fill(9);
+  b.fill(4);
+  assert(count_bidirectional_control_anomalies(a, b) == 10000);
+  assert(count_bidirectional_control_anomalies(b, a) == 10000);
+  assert(syscall_timing_frequency_stepped(883200, 1132800));
+  assert(!syscall_timing_frequency_stepped(883200, 883200));
+  assert(!syscall_timing_frequency_stepped(0, 1132800));
+  assert(!syscall_timing_run_valid(SyscallTimingRunQuality{883200, 1132800, 0}));
+  assert(!syscall_timing_run_valid(
+      SyscallTimingRunQuality{883200, 883200, kSyscallTimingMaxControlAnomalies + 1}));
+  assert(syscall_timing_run_valid(
+      SyscallTimingRunQuality{883200, 883200, kSyscallTimingMaxControlAnomalies}));
+  assert(syscall_timing_run_valid(SyscallTimingRunQuality{0, 0, 20}));
 }

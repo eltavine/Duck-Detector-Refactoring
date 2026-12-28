@@ -25,8 +25,17 @@ import org.junit.Test
 
 class KernelSuSyscallTimingNativeBridgeTest {
     private val bridge = KernelSuSyscallTimingNativeBridge()
-    private fun packet(count: Long, state: Long = 0, restored: Long = 1) =
-        longArrayOf(1, state, count, 7, 1, restored, 19200000, 10000, 10000)
+    private fun packet(
+        count: Long,
+        state: Long = 0,
+        restored: Long = 1,
+        controlAnomalies: Long = 12,
+        attempts: Long = 1,
+        freqStepped: Long = 0,
+    ) = longArrayOf(
+        2, state, count, 7, 1, restored, 19200000, 10000, 10000,
+        controlAnomalies, attempts, freqStepped,
+    )
 
     @Test fun strictThresholdAndOutcomes() {
         assertFalse(bridge.parse(packet(7000)).detected)
@@ -34,12 +43,26 @@ class KernelSuSyscallTimingNativeBridgeTest {
         assertTrue(bridge.parse(packet(10000)).detected)
         assertEquals(10000, bridge.parse(packet(7001)).faccessatFailures)
         assertEquals(10000, bridge.parse(packet(7001)).fchownatFailures)
+        assertEquals(12, bridge.parse(packet(7001)).controlAnomalies)
+        assertEquals(1, bridge.parse(packet(7001)).attempts)
     }
 
     @Test fun unrelatedFailureDoesNotErasePositiveEvidence() {
         assertTrue(bridge.parse(packet(7001, restored = 0)).detected)
         assertFalse(bridge.parse(packet(7001, state = 2)).detected)
         assertEquals(KernelSuSyscallTimingState.UNSUPPORTED, bridge.parse(packet(0, state = 1)).state)
+    }
+
+    @Test fun frequencyStepOrUnstableControlStaysInconclusiveNotPositive() {
+        val observation = bridge.parse(
+            packet(count = 8114, state = 3, controlAnomalies = 7067, attempts = 3, freqStepped = 1),
+        )
+        assertEquals(KernelSuSyscallTimingState.INCONCLUSIVE, observation.state)
+        assertFalse(observation.detected)
+        assertTrue(observation.frequencyStepped)
+        assertEquals(7067, observation.controlAnomalies)
+        assertTrue(observation.detail.contains("scaling_cur_freq"))
+        assertTrue(observation.detail.contains("7067/1000"))
     }
 
     @Test(expected = IllegalArgumentException::class)

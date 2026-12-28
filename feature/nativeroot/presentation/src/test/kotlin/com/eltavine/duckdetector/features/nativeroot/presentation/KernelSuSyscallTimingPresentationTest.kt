@@ -45,4 +45,22 @@ class KernelSuSyscallTimingPresentationTest {
         assertTrue(model.methodRows.any { it.label == "kernelSuPrctlTiming" })
         assertTrue(report.detectedFamilies.isEmpty())
     }
+
+    @Test fun unstableFrequencyStepStaysInconclusiveInfoNotDanger() {
+        val report = NativeRootReport.loading().copy(
+            stage = NativeRootStage.READY, nativeAvailable = true,
+            kernelSuSyscallTiming = KernelSuSyscallTimingObservation(
+                state = KernelSuSyscallTimingState.INCONCLUSIVE,
+                anomalies = 8114, cpu = 6, frequencyHz = 19200000u,
+                faccessatFailures = 10000, fchownatFailures = 10000,
+                controlAnomalies = 7067, attempts = 3, frequencyStepped = true,
+                detail = "Inconclusive after 3 attempt(s): CPU scaling_cur_freq changed during sampling",
+            )
+        )
+        val model = NativeRootCardModelMapper().map(report)
+        val row = model.methodRows.single { it.label == "kernelSuSyscallTiming" }
+        assertTrue(row.value.contains("Inconclusive"))
+        assertEquals(DetectorStatus.info(com.eltavine.duckdetector.core.evidence.InfoKind.SUPPORT), row.status)
+        assertTrue(row.detail.orEmpty().contains("freqStepped=true"))
+    }
 }
