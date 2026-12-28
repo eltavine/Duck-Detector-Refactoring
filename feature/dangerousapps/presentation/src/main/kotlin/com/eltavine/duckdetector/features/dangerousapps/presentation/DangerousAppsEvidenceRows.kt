@@ -38,6 +38,8 @@ internal fun dangerousAppsImpactRows(report: DangerousAppsReport): List<Dangerou
         report.behaviorChecks.any { it.state == HmaCheckState.EXPERIMENTAL_ANOMALY } -> "Experimental UID discrepancy observed"
         report.detectedCount > 0 -> "Catalog package presence"
         report.thanoxIpc.state == ThanoxIpcState.MATCHED -> "Runtime service presence"
+        report.oplusDebugPackages.visibilityMismatch -> OPLUS_MISMATCH
+        report.oplusDebugPackages.needsReview -> OPLUS_MATCH
         else -> "Available evidence only"
     }, report.toDetectorStatus(),
         "Package matches, runtime interfaces and platform behavior checks have separate scopes. Behavior mismatches do not identify a hiding module; timing anomalies have lower confidence. Package history does not establish current installation, and none of these observations proves root access."),
@@ -56,7 +58,7 @@ internal fun dangerousAppsMethodRows(report: DangerousAppsReport): List<Dangerou
             hits > 0 -> DetectorStatus.warning()
             else -> DetectorStatus.info(InfoKind.SUPPORT)
         }, "A listed probe ran in this scan. Zero hits do not establish full visibility; related package probes can share the same underlying mechanism.")
-    } + report.thanoxIpc.toMethodRow() + report.behaviorChecks.map { check ->
+    } + report.thanoxIpc.toMethodRow() + report.oplusDebugPackages.methodRows() + report.behaviorChecks.map { check ->
         DangerousAppsDetailRowModel(check.kind.label, check.state.label, when (check.state) {
             HmaCheckState.INCONSISTENT, HmaCheckState.TIMING_ANOMALY,
             HmaCheckState.EXPERIMENTAL_ANOMALY -> DetectorStatus.warning()

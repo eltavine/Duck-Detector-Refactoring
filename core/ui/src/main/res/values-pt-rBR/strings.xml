@@ -1012,6 +1012,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">Alguns UIDs mantinham permissões não instantâneas enquanto consultas de pacote novas não expuseram nenhuma associação. Esta observação experimental não estabelece um módulo de ocultação.</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">Nenhuma incompatibilidade de comportamento foi estabelecida, mas algumas verificações foram parciais, indisponíveis ou inconclusivas. Revise o escopo e os controles de cada verificação.</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">A verificação de IPC do Thanox ficou indisponível ou sua resposta não pôde ser identificada. Nenhuma presença ou ocultação de pacote é inferida desta resposta.</string>
+    <string name="detector_copy_dangerousapps_oplus_match">Nome monitorado nos registros da Oplus</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">Verificação de pacotes da Oplus incompleta</string>
+    <string name="detector_copy_dangerousapps_oplus_record">Os registros da Oplus podem estar desatualizados. O nome por si só não confirma instalação nem ocultação.</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">O PackageManager não encontrou um nome registrado. Registros antigos, separação de perfis ou filtros podem explicar a diferença.</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">Não foi possível concluir a análise do registro da Oplus ou a comparação da visibilidade dos pacotes.</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">A consulta ao histórico de mudanças de pacotes não foi concluída com sucesso. Sua evidência ausente não pode estabelecer que os pacotes monitorados não apareceram.</string>
     <string name="detector_copy_detail_dangerousapps_history_match">O histórico de mudanças de pacotes deste boot inclui pacotes monitorados. A instalação atual e o estado de execução não estão confirmados; uma remoção normal pode deixar a mesma evidência.</string>
     <string name="detector_copy_detail_dangerousapps_clean">PackageManager, createPackageContext + ZipFile, descritores de APK abertos, armazenamento, loopback, IPC, acessibilidade e sondagens nativas de caminho de pacote não revelaram ferramentas de alto risco conhecidas.</string>

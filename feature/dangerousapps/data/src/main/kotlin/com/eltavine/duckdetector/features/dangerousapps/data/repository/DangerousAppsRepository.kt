@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPac
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.CreatePackageContextZipProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.OpenApkFdPackageProbe
+import com.eltavine.duckdetector.features.dangerousapps.data.probes.OplusDebugPackageProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.PackageChangeHistoryProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.SceneDebugfsContextProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.SceneLoopbackProbe
@@ -54,6 +55,7 @@ class DangerousAppsRepository(
     private val hmaBehaviorProbe: HmaBehaviorProbe = HmaBehaviorProbe(context),
     private val packageChangeHistoryProbe: PackageChangeHistoryProbe = PackageChangeHistoryProbe(context),
     private val thanoxIpcProbe: ThanoxIpcProbe = ThanoxIpcProbe(),
+    private val oplusDebugPackageProbe: OplusDebugPackageProbe = OplusDebugPackageProbe(context),
 ) : DetectorScanner<DangerousAppsReport> {
     override suspend fun scan(): DangerousAppsReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
@@ -74,6 +76,10 @@ class DangerousAppsRepository(
         val issues = mutableListOf<String>()
 
         val packageInventory = PackageVisibilityChecker.inspect(packageInventoryReader)
+        // Keep vendor records out of installed findings and the HMA corroboration input.
+        val oplusDebugPackages = oplusDebugPackageProbe.run(
+            packageInventory.visibility, packageInventory.suspiciouslyLow, packageInventory.packageNames,
+        )
         val installedPackages = packageInventory.packageNames
         val packageManagerVisibleCount = installedPackages.size
         val packageVisibility = packageInventory.visibility
@@ -265,6 +271,7 @@ class DangerousAppsRepository(
             behaviorChecks = behaviorChecks,
             packageChangeHistory = packageChangeHistory,
             thanoxIpc = thanoxIpc,
+            oplusDebugPackages = oplusDebugPackages,
         )
     }
 

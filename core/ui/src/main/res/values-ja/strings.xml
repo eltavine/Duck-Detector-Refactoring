@@ -1022,6 +1022,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">一部の UID は非 instant 権限を保持していましたが、新しいパッケージ照会では関連付けが確認されませんでした。この実験的な観測は隠蔽モジュールの存在を証明するものではありません。</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">動作の不一致は確認されませんでしたが、一部の検査は部分的、利用不可、または結論不明でした。各検査の範囲と対照条件を確認してください。</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">Thanox IPC 検査が利用できないか、応答を識別できませんでした。この応答からパッケージの存在や隠蔽を推定することはありません。</string>
+    <string name="detector_copy_dangerousapps_oplus_match">Oplus の記録に監視対象のパッケージ名あり</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">Oplus のパッケージ確認が未完了</string>
+    <string name="detector_copy_dangerousapps_oplus_record">Oplus の記録は古い場合があります。名前だけではインストールの有無や隠蔽は確認できません。</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">記録された名前を PackageManager で確認できませんでした。古い記録、プロファイルの違い、フィルタリングなどが原因として考えられます。</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">Oplus の記録の確認またはパッケージの可視性の照合が完了しませんでした。</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">パッケージ変更履歴の照会は正常に完了しませんでした。証拠がないことは、監視対象パッケージが出現していない証明にはなりません。</string>
     <string name="detector_copy_detail_dangerousapps_history_match">今回の起動中のパッケージ変更履歴に監視対象パッケージが含まれています。現在のインストール状態や実行状態は未確認であり、通常の削除後にも同じ証拠が残る場合があります。</string>
     <string name="detector_copy_detail_dangerousapps_clean">PackageManager、createPackageContext + ZipFile、APK ディスクリプター、ストレージ、ループバック、IPC、アクセシビリティ、ネイティブのパッケージパス検査では、既知の高リスクツールは確認されませんでした。</string>

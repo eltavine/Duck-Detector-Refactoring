@@ -1022,6 +1022,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">UID บางรายการมี non-instant permission แต่การ query package ใหม่ไม่พบความเชื่อมโยง การสังเกตเชิงทดลองนี้ไม่ได้พิสูจน์ว่ามี hiding module</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">ไม่พบความไม่สอดคล้องของพฤติกรรม แต่การตรวจบางรายการทำได้เพียงบางส่วน ใช้งานไม่ได้ หรือยังสรุปไม่ได้ โปรดตรวจสอบขอบเขตและ control ของแต่ละรายการ</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">การตรวจ Thanox IPC ใช้งานไม่ได้หรือไม่สามารถระบุ reply ได้ จะไม่อนุมานว่ามี package หรือการซ่อนจาก response นี้</string>
+    <string name="detector_copy_dangerousapps_oplus_match">พบชื่อแพ็กเกจที่เฝ้าติดตามในบันทึกของ Oplus</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">ตรวจสอบแพ็กเกจของ Oplus ไม่ครบถ้วน</string>
+    <string name="detector_copy_dangerousapps_oplus_record">บันทึกของ Oplus อาจล้าสมัย ชื่อเพียงอย่างเดียวไม่ยืนยันการติดตั้งหรือการซ่อนแอป</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">PackageManager ไม่พบชื่อที่บันทึกไว้ ความแตกต่างอาจเกิดจากข้อมูลเก่า การแยกโปรไฟล์ หรือการกรอง</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">ไม่สามารถตรวจสอบบันทึกของ Oplus หรือเปรียบเทียบการมองเห็นแพ็กเกจได้ครบถ้วน</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">query ประวัติการเปลี่ยนแปลง package ไม่สำเร็จ การไม่มีหลักฐานไม่สามารถยืนยันได้ว่า package ที่เฝ้าระวังไม่เคยปรากฏ</string>
     <string name="detector_copy_detail_dangerousapps_history_match">ประวัติการเปลี่ยนแปลง package ของการบูตครั้งนี้มี package ที่เฝ้าระวังอยู่ แต่ยังไม่ยืนยันสถานะการติดตั้งหรือการทำงานปัจจุบัน การถอนการติดตั้งตามปกติก็อาจทิ้งหลักฐานเดียวกันไว้ได้</string>
     <string name="detector_copy_detail_dangerousapps_clean">probe ของ PackageManager, createPackageContext + ZipFile, APK descriptor ที่เปิดอยู่, storage, loopback, IPC, accessibility และ native package path ไม่พบเครื่องมือความเสี่ยงสูงที่รู้จัก</string>

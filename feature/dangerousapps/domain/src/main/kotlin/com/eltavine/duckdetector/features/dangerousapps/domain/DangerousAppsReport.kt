@@ -84,6 +84,7 @@ data class DangerousAppsReport(
         PackageChangeHistoryState.NOT_COLLECTED,
     ),
     val thanoxIpc: ThanoxIpcReport = ThanoxIpcReport(ThanoxIpcState.NOT_COLLECTED),
+    val oplusDebugPackages: OplusDebugPackages = OplusDebugPackages(),
 ) {
     val detectedCount: Int
         get() = findings.size

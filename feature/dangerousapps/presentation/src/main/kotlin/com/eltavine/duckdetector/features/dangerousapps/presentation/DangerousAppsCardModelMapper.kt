@@ -98,12 +98,15 @@ class DangerousAppsCardModelMapper {
                 report.thanoxIpc.state == ThanoxIpcState.MATCHED -> "Thanox-compatible runtime service observed"
                 report.suspiciousSharedStorageDenied -> "Shared storage baseline denied"
                 report.suspiciousLowPmInventory -> "Package inventory unusually small"
+                report.oplusDebugPackages.visibilityMismatch -> OPLUS_MISMATCH
+                report.oplusDebugPackages.needsReview -> OPLUS_MATCH
                 report.packageVisibility == DangerousPackageVisibility.RESTRICTED -> "Inventory visibility limited"
                 report.packageVisibility == DangerousPackageVisibility.UNKNOWN -> "Package inventory unavailable"
                 report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> "Behavior checks incomplete"
                 !report.thanoxIpc.complete -> "Thanox IPC check incomplete"
                 report.packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> "Package change history incomplete"
                 report.packageChangeHistory.matchedTargets.isNotEmpty() -> "Package change history observed"
+                report.oplusDebugPackages.incomplete -> OPLUS_INCOMPLETE
                 else -> "No known risky packages"
             }
         }
@@ -167,6 +170,9 @@ class DangerousAppsCardModelMapper {
                 report.suspiciousLowPmInventory ->
                     "PackageManager reported a full inventory surface but returned only ${report.packageManagerVisibleCount} visible packages. That is unusually low for a modern device and can happen under HMA-style whitelist filtering."
 
+                report.oplusDebugPackages.visibilityMismatch -> OPLUS_DIFFERENCE_DETAIL
+                report.oplusDebugPackages.needsReview -> OPLUS_RECORD_DETAIL
+
                 report.packageVisibility == DangerousPackageVisibility.RESTRICTED ->
                     "createPackageContext + ZipFile, open APK descriptor, and storage-side probes still ran, but a clean result may under-report installed tools when PackageManager visibility is scoped."
 
@@ -185,6 +191,8 @@ class DangerousAppsCardModelMapper {
 
                 report.packageChangeHistory.matchedTargets.isNotEmpty() ->
                     "This boot's package change history includes ${report.packageChangeHistory.matchedTargets.size} monitored package(s). Current installation and running state are unconfirmed; normal removal can leave the same evidence."
+
+                report.oplusDebugPackages.incomplete -> OPLUS_INCOMPLETE_DETAIL
 
                 else ->
                     "PackageManager, createPackageContext + ZipFile, open APK descriptors, storage, loopback, IPC, accessibility, and native package-path probes did not surface known high-risk tools."

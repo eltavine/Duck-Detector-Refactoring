@@ -77,6 +77,7 @@ object DangerousAppsCatalog {
             pkg("com.chelpus.lackypatch", "Lucky Patcher"),
             pkg("com.android.vending.billing.InAppBillingService.LUCK", "Lucky Patcher"),
             pkg("ru.maximoff.apktool", "APKTool"),
+            pkg("bin.mt.plus.canary", "MT Manager (clone)"),
             pkg("bin.mt.termex", "MT Manager"),
         )
         addCategory(

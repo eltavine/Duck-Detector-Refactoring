@@ -31,6 +31,76 @@ The Dangerous Apps detector asks whether root managers, hooking frameworks and s
 - Result states: detected, hidden from PackageManager, restricted, clean.
 - Interpretation: an installed target is a finding at its category's severity; hiding from PackageManager is stronger.
 
+### Oplus debug package records
+
+- Observable signal: exact monitored names in the current user's `Settings.Secure.debug_package` value
+  and names that the applicable PackageManager queries cannot resolve. Only monitored names and
+  aggregate counts leave the probe. It stores no setting value, unrelated identity or exception text.
+- Producing subsystem: SettingsProvider serves the secure setting. [QiuVQ67's report in #558](https://github.com/eltavine/Duck-Detector-Refactoring/issues/558)
+  attributes its contents to the Oplus SecurityPermission package receiver on a Chinese OnePlus
+  Ace 6 running ColorOS 17 (API 37, test app targeting 35). The writer, installation sources and
+  removal timing have no verified public contract. The probe makes no assumption about cleanup.
+- Mechanism: split on ASCII commas, trim whitespace, ignore empty separators and deduplicate
+  case-sensitively. Accept nonempty ASCII package segments starting with a letter, up to 223
+  characters in total. Match the full catalog locally. Scoped checks call `getPackageInfo` only
+  for the caller and names in this feature's four manifest queries. An existing full, non-anomalous
+  application inventory containing the caller and a well-formed record allow one
+  `getInstalledPackages(0)` query. Require the caller and at least 60 distinct packages in that
+  list before expanding point queries to other names. This reuses the inventory anomaly threshold
+  as a conservative minimum, without treating a large list as proof of permission.
+- References: Android [Settings.Secure](https://developer.android.com/reference/android/provider/Settings.Secure),
+  [package visibility declarations](https://developer.android.com/training/package-visibility/declaring),
+  [PackageManager](https://developer.android.com/reference/android/content/pm/PackageManager) and
+  [UserManager](https://developer.android.com/reference/android/os/UserManager). In
+  [SettingsProvider](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java)
+  `getSecureSetting` resolves the user and checks readability. The annotation check applies to
+  known fields on the inspected Android 12, 14, 16 and 17 r1 tags. The API 37
+  [Settings](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/provider/Settings.java)
+  client does not declare this key. Vendors can restrict or omit it.
+  [ApplicationPackageManager](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/app/ApplicationPackageManager.java)
+  translates a null package result to `NameNotFoundException`.
+  [ComputerEngine](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/services/core/java/com/android/server/pm/ComputerEngine.java)
+  filters both point and list queries using the same package visibility subsystem, including
+  [AppsFilterUtils](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/services/core/java/com/android/server/pm/AppsFilterUtils.java).
+  [UserManagerService.getProfileIdsLU](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/services/core/java/com/android/server/pm/UserManagerService.java)
+  limits the profile view. The parser uses a conservative subset of
+  [FrameworkParsingPackageUtils.validateName](https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/core/java/android/content/pm/parsing/FrameworkParsingPackageUtils.java).
+- Applicability: public APIs on supported Android versions (min 29, target 37) across ABIs.
+  OPPO, Oplus, OnePlus and realme brand or manufacturer values only select candidates. Other
+  firmware, overseas variants and the target-37 app on ColorOS have no device validation here.
+  The [MT Manager download](https://mt.cc/download/) marked 2.26.13-clone (26122081) declares
+  `bin.mt.plus.canary` in its manifest, checked with Build Tools 37.0.0 `aapt2 dump badging`.
+- Visibility limits: a missing name must produce `NameNotFoundException` between successful
+  caller controls. Any positive inventory observation vetoes absence. Conflicting replies,
+  denial or query failure reduce coverage. Re-read the setting before reporting a match or
+  difference. A changed or unreadable record invalidates those observations. Framework caches,
+  stale or edited settings, package changes and OEM filtering remain possible. Secondary users,
+  additional visible profiles and failed profile checks make missing names inconclusive.
+  Even one enabled profile cannot rule out other users or vendor clones. Android visibility
+  scope cannot establish a separate OEM privacy grant or guarantee that the OS shows no prompt.
+- Result states: unsupported, empty or absent, denied, unavailable, malformed, unstable, over the 65,536
+  character input limit, or available with explicit scope and limitations. Malformed entries
+  restrict comparisons to declared names. At most 512 distinct entries receive point queries,
+  prioritizing monitored names. On failure stop the loop. Cancellation propagates.
+- Interpretation: ordinary sideloads can populate the setting. Only a stable catalog match or
+  a qualified visibility discrepancy warrants a warning. The two PM calls share a filter and
+  count as one comparison. No setting observation adds an installed hit, hidden package or HMA
+  corroboration. Incomplete applicable checks prevent an otherwise clear result.
+
+The Android 16 arm64 emulator `google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys`
+(API 36, patch 2025-07-05) skipped the probe with its real build identity. The target-37
+instrumentation APK had the four queries and no broad package permission by default. For a disposable
+emulator, set the secure fixture to `org.frknkrc44.hma_oss,app.example.fixture` and run
+`OplusDebugPackageRuntimeTest` with `-e oplusFixture true`. Only the vendor gate is substituted.
+Repeat with `-e expectVisible true` after installing a code-free APK using the first package name,
+then uninstall it and repeat without that flag. Reapply the same fixture for each run. Repeat all
+three cases with a temporary test-only manifest declaring `android.permission.QUERY_ALL_PACKAGES`
+and `-e expectFull true`. The scoped test compared only the declared target. The full test compared
+both names and included the unrelated missing entry in the count without retaining its identity.
+Both modes reported the monitored name as unresolved only before installation and after removal.
+These tests exercise the public readers and manifest scope. They do not test an Oplus writer or
+an actual hiding module.
+
 ### Package changes since boot
 
 - Observable signal: exact monitored package names returned by `PackageManager.getChangedPackages(0)`,

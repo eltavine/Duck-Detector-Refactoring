@@ -1022,6 +1022,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">일부 UID가 non-instant 권한을 보유했지만 새 패키지 쿼리에서는 연결 관계가 나타나지 않았습니다. 이 실험적 관찰만으로 숨김 모듈이 입증되지는 않습니다.</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">행동 불일치는 확인되지 않았지만 일부 검사는 부분적이거나 사용할 수 없거나 결론이 나지 않았습니다. 각 검사의 범위와 대조 조건을 확인하세요.</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">Thanox IPC 검사를 사용할 수 없거나 응답을 식별하지 못했습니다. 이 응답만으로 패키지 존재 또는 은폐를 추론하지 않습니다.</string>
+    <string name="detector_copy_dangerousapps_oplus_match">Oplus 기록에서 모니터링 대상 패키지 이름 발견</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">Oplus 패키지 확인 미완료</string>
+    <string name="detector_copy_dangerousapps_oplus_record">Oplus 기록은 오래되었을 수 있습니다. 이름만으로는 설치 또는 숨김 여부를 확인할 수 없습니다.</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">PackageManager에서 기록된 이름을 찾지 못했습니다. 오래된 기록, 프로필 구분 또는 필터링 때문에 차이가 생길 수 있습니다.</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">Oplus 기록 확인 또는 패키지 공개 상태 비교를 완료하지 못했습니다.</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">패키지 변경 기록 쿼리가 성공적으로 완료되지 않았습니다. 증거가 없다고 해서 모니터링 대상 패키지가 나타나지 않았다는 뜻은 아닙니다.</string>
     <string name="detector_copy_detail_dangerousapps_history_match">이번 부팅의 패키지 변경 기록에 모니터링 대상 패키지가 포함되어 있습니다. 현재 설치 및 실행 상태는 확인되지 않았으며 정상적인 제거 후에도 동일한 증거가 남을 수 있습니다.</string>
     <string name="detector_copy_detail_dangerousapps_clean">PackageManager, createPackageContext + ZipFile, 열린 APK descriptor, 저장소, loopback, IPC, 접근성 및 네이티브 패키지 경로 검사에서 알려진 고위험 도구가 발견되지 않았습니다.</string>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Scoped comparisons are limited to these exact names even in a host without broad visibility. -->
+    <queries>
+        <package android:name="com.tsng.hidemyapplist" />
+        <package android:name="org.frknkrc44.hma_oss" />
+        <package android:name="bin.mt.plus.canary" />
+        <package android:name="bin.mt.termex" />
+    </queries>
+</manifest>

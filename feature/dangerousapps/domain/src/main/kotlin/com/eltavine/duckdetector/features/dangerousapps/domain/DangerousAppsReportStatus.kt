@@ -32,12 +32,14 @@ fun DangerousAppsReport.toPackedDomainVerdict(): Int = when (stage) {
         thanoxIpc.state == ThanoxIpcState.MATCHED -> DomainVerdict.WARNING
         suspiciousSharedStorageDenied -> DomainVerdict.WARNING
         suspiciousLowPmInventory -> DomainVerdict.WARNING
+        oplusDebugPackages.needsReview -> DomainVerdict.WARNING
         packageVisibility == DangerousPackageVisibility.RESTRICTED -> DomainVerdict.ERROR
         packageVisibility == DangerousPackageVisibility.UNKNOWN -> DomainVerdict.SUPPORT
         behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> DomainVerdict.SUPPORT
         !thanoxIpc.complete -> DomainVerdict.SUPPORT
         packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> DomainVerdict.SUPPORT
         packageChangeHistory.matchedTargets.isNotEmpty() -> DomainVerdict.SUPPORT
+        oplusDebugPackages.incomplete -> DomainVerdict.SUPPORT
         else -> DomainVerdict.ALL_CLEAR
     }
 }

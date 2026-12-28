@@ -1020,6 +1020,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">部分 UID 持有非 instant 权限，但新发起的包查询未发现关联。这一实验性观察不能证明存在隐藏模块。</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">未能确认行为不一致，但部分检查不完整、不可用或无法得出结论。请查看每项检查的范围和对照条件。</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">Thanox IPC 检查不可用或无法识别其回复。不会根据此回复推断包是否存在或被隐藏。</string>
+    <string name="detector_copy_dangerousapps_oplus_match">欧加记录中出现受监测包名</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">欧加包名检查不完整</string>
+    <string name="detector_copy_dangerousapps_oplus_record">欧加记录可能已过期。仅凭包名无法确认应用仍已安装或被隐藏。</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">PackageManager 未找到记录中的包名。记录过期、用户空间隔离或可见性过滤都可能导致差异。</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">未能完整检查欧加记录或对照包可见性。</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">包变更历史查询未能成功完成。缺少相关证据不能证明受监控的包从未出现。</string>
     <string name="detector_copy_detail_dangerousapps_history_match">本次启动的包变更历史中包含受监控的包。当前安装和运行状态尚未确认；正常卸载也可能留下相同证据。</string>
     <string name="detector_copy_detail_dangerousapps_clean">PackageManager、createPackageContext + ZipFile、已打开的 APK 描述符、存储、回环、IPC、无障碍服务和原生包路径探针均未发现已知高风险工具。</string>

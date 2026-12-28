@@ -1022,6 +1022,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">Một số UID có quyền non-instant nhưng truy vấn gói mới không cho thấy mối liên hệ. Quan sát thử nghiệm này không chứng minh có mô-đun ẩn.</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">Không xác lập được sai lệch hành vi, nhưng một số kiểm tra chỉ hoàn tất một phần, không khả dụng hoặc chưa có kết luận. Hãy xem phạm vi và điều kiện đối chứng của từng kiểm tra.</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">Kiểm tra Thanox IPC không khả dụng hoặc không thể nhận diện phản hồi. Không suy luận sự hiện diện hay việc ẩn gói từ phản hồi này.</string>
+    <string name="detector_copy_dangerousapps_oplus_match">Tên gói được theo dõi trong bản ghi Oplus</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">Chưa hoàn tất kiểm tra gói Oplus</string>
+    <string name="detector_copy_dangerousapps_oplus_record">Bản ghi Oplus có thể đã cũ. Chỉ riêng tên gói không xác nhận việc cài đặt hay ẩn ứng dụng.</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">PackageManager không tìm thấy tên trong bản ghi. Nguyên nhân có thể là bản ghi cũ, hồ sơ tách biệt hoặc bộ lọc.</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">Không thể kiểm tra đầy đủ bản ghi Oplus hoặc đối chiếu khả năng hiển thị gói.</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">Truy vấn lịch sử thay đổi gói không hoàn tất thành công. Việc thiếu bằng chứng không chứng minh rằng các gói được theo dõi chưa từng xuất hiện.</string>
     <string name="detector_copy_detail_dangerousapps_history_match">Lịch sử thay đổi gói trong lần khởi động này có chứa các gói được theo dõi. Chưa xác nhận trạng thái cài đặt hoặc đang chạy hiện tại; việc gỡ bỏ thông thường có thể để lại bằng chứng tương tự.</string>
     <string name="detector_copy_detail_dangerousapps_clean">Các phép dò PackageManager, createPackageContext + ZipFile, APK descriptor đang mở, bộ nhớ, loopback, IPC, accessibility và đường dẫn gói native không phát hiện công cụ rủi ro cao đã biết.</string>

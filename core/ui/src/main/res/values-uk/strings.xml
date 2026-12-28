@@ -1017,6 +1017,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">Деякі UID мали дозволи non-instant, але нові запити пакетів не виявили зв’язку. Це експериментальне спостереження не доводить наявність модуля приховування.</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">Поведінкових розбіжностей не встановлено, але деякі перевірки були частковими, недоступними або непереконливими. Перегляньте область і контрольні умови кожної перевірки.</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">Перевірка Thanox IPC була недоступною або її відповідь не вдалося ідентифікувати. З цієї відповіді не робиться висновок про наявність чи приховування пакета.</string>
+    <string name="detector_copy_dangerousapps_oplus_match">У записах Oplus є назва відстежуваного пакета</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">Перевірку пакетів Oplus не завершено</string>
+    <string name="detector_copy_dangerousapps_oplus_record">Записи Oplus можуть бути застарілими. Сама назва не підтверджує встановлення чи приховування застосунку.</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">PackageManager не знайшов записану назву. Причиною можуть бути застарілі записи, розмежування профілів або фільтрування.</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">Не вдалося повністю перевірити запис Oplus або порівняти видимість пакетів.</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">Запит історії змін пакетів не завершився успішно. Відсутність цих даних не доводить, що контрольовані пакети не з’являлися.</string>
     <string name="detector_copy_detail_dangerousapps_history_match">Історія змін пакетів під час цього завантаження містить контрольовані пакети. Поточний стан встановлення та запуску не підтверджено; звичайне видалення може залишити ті самі докази.</string>
     <string name="detector_copy_detail_dangerousapps_clean">Перевірки PackageManager, createPackageContext + ZipFile, відкритих дескрипторів APK, сховища, loopback, IPC, accessibility та нативних шляхів пакетів не виявили відомих інструментів високого ризику.</string>

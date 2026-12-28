@@ -1020,6 +1020,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">部分 UID 持有非 instant 權限，但新發起的套件查詢未發現關聯。這項實驗性觀察不能證明存在隱藏模組。</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">未能確認行為不一致，但部分檢查不完整、無法使用或無法得出結論。請檢視每項檢查的範圍與對照條件。</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">Thanox IPC 檢查無法使用或無法識別其回覆。不會根據此回覆推斷套件是否存在或遭到隱藏。</string>
+    <string name="detector_copy_dangerousapps_oplus_match">歐加記錄中出現受監測的套件名稱</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">歐加套件檢查未完成</string>
+    <string name="detector_copy_dangerousapps_oplus_record">歐加記錄可能已過期。僅憑套件名稱無法確認應用程式仍已安裝或遭到隱藏。</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">PackageManager 找不到記錄中的套件名稱。記錄過期、使用者空間隔離或可見性篩選都可能造成差異。</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">未能完整檢查歐加記錄或比對套件可見性。</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">套件變更歷史查詢未能成功完成。缺少相關證據不能證明受監控的套件從未出現。</string>
     <string name="detector_copy_detail_dangerousapps_history_match">本次開機的套件變更歷史中包含受監控的套件。目前安裝與執行狀態尚未確認；正常解除安裝也可能留下相同證據。</string>
     <string name="detector_copy_detail_dangerousapps_clean">PackageManager、createPackageContext + ZipFile、已開啟的 APK 描述元、儲存空間、迴圈連線、IPC、無障礙服務與原生套件路徑探針均未發現已知高風險工具。</string>

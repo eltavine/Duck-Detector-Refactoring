@@ -1030,6 +1030,11 @@ limitations under the License.
     <string name="detector_copy_detail_dangerousapps_uid">كانت بعض UIDs تمتلك أذونات غير فورية بينما لم تُظهر استعلامات الحزم الجديدة أي ارتباط. هذه ملاحظة تجريبية لا تثبت وجود وحدة إخفاء.</string>
     <string name="detector_copy_detail_dangerousapps_behavior_incomplete">لم يتم إثبات أي اختلاف سلوكي، لكن بعض الفحوص كانت جزئية أو غير متاحة أو غير حاسمة. راجع نطاق كل فحص وعناصر التحكم الخاصة به.</string>
     <string name="detector_copy_detail_dangerousapps_thanox_unavailable">كان فحص Thanox IPC غير متاح أو تعذر تحديد رده. لا يُستنتج من هذه الاستجابة وجود حزمة أو إخفاؤها.</string>
+    <string name="detector_copy_dangerousapps_oplus_match">اسم حزمة خاضعة للمراقبة في سجلات Oplus</string>
+    <string name="detector_copy_dangerousapps_oplus_incomplete">فحص حزم Oplus غير مكتمل</string>
+    <string name="detector_copy_dangerousapps_oplus_record">قد تكون سجلات Oplus قديمة. لا يكفي الاسم وحده لتأكيد تثبيت التطبيق أو إخفائه.</string>
+    <string name="detector_copy_dangerousapps_oplus_difference">لم يعثر PackageManager على اسم مسجل. قد يرجع الاختلاف إلى سجلات قديمة أو فصل الملفات الشخصية أو التصفية.</string>
+    <string name="detector_copy_dangerousapps_oplus_limited">تعذر إكمال فحص سجل Oplus أو مقارنة إمكانية رؤية الحزم.</string>
     <string name="detector_copy_detail_dangerousapps_history_unavailable">لم يكتمل الاستعلام عن سجل تغييرات الحزم بنجاح. لا يمكن اعتبار غياب أدلته إثباتًا لعدم ظهور الحزم المراقبة.</string>
     <string name="detector_copy_detail_dangerousapps_history_match">يتضمن سجل تغييرات الحزم لهذا الإقلاع حزمًا مراقبة. لم يتم تأكيد التثبيت الحالي أو حالة التشغيل؛ وقد تترك الإزالة العادية الأدلة نفسها.</string>
     <string name="detector_copy_detail_dangerousapps_clean">لم تكشف فحوص PackageManager وcreatePackageContext + ZipFile وواصفات APK المفتوحة والتخزين والاتصال المحلي وIPC وإمكانية الوصول ومسارات الحزم الأصلية عن أدوات عالية الخطورة معروفة.</string>

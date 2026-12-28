@@ -81,6 +81,8 @@ Dangerous Apps 还根据 frknkrc44 提供的报告，检查广播与包查询的
 
 Android 15–17 还会比较非即时应用 UID 权限与包关联；前后对照通过且重复查询仍有差异时显示警告，无需目标进程正在运行，也不据此识别隐藏模块；UID 包关联复核绕过 Java 客户端缓存。
 
+在提供相关记录的欧加系统上，Dangerous Apps 会将 `Settings.Secure.debug_package` 与包管理器对照。受监测包名命中和可见性差异仅作复核线索，不能据此认定应用已安装或被隐藏。详见[适用范围与验证记录](./feature/dangerousapps/EVIDENCE.md#oplus-debug-package-records)。
+
 其中，`Play Integrity Fix` 检测的是与完整性伪装修改相关的本地迹象，并不会返回 Google Play Integrity API 的官方判定。TEE 模块检查 Android KeyStore 与设备证明证据，包括证书链、安全级别、吊销数据，以及设备支持时的部分 KeyMint、StrongBox 和 Soter 行为。RKP 构建元数据仅作为证书诊断信息展示，其中的 approval 值不能用于判定 CTS 状态，RKP V3 也同样如此。
 
 在 Android 12 及以上系统中，[TEE 操作路径检查](./feature/tee/EVIDENCE.md#operation-error-path)将签名操作接受附加认证数据（AAD）记录为实现差异，不计入篡改评分。如果 AES-GCM 操作在写入正文后仍接受 AAD，或返回 `INVALID_TAG` 后仍允许成功中止，检查会标记异常。
