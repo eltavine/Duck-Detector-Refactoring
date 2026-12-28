@@ -65,6 +65,7 @@ jobs:
           python3 .github/scripts/test-reflection-boundaries.py
           python3 .github/scripts/test-source-file-length.py
           python3 .github/scripts/test-text-protocols.py
+          python3 .github/scripts/test-translations.py
           python3 .github/scripts/test-android-toolchain-updates.py
           python3 .github/scripts/test-android-toolchain-publication.py
           python3 .github/scripts/test-nightly-release.py
@@ -128,6 +129,9 @@ jobs:
 
       - name: Verify no layer or unit branches on another's text
         run: python3 .github/scripts/check-text-protocols.py
+
+      - name: Audit repository-wide translation coverage
+        run: python3 .github/scripts/check-translations.py
 
       - name: Verify bundled uihelper inventory matches the pinned submodule
         shell: bash

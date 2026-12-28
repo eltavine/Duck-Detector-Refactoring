@@ -66,4 +66,5 @@ limitations under the License.
     <string name="tee_certificate_field_signature_algorithm">Алгоритм підпису</string>
     <string name="tee_certificate_field_active_window">Період чинності</string>
     <string name="tee_certificate_active_window_value">Від %1$s до %2$s</string>
+    <string name="tee_footer_action_count">%1$s (%2$s)</string>
 </resources>

@@ -66,4 +66,5 @@ limitations under the License.
     <string name="tee_certificate_field_signature_algorithm">署名アルゴリズム</string>
     <string name="tee_certificate_field_active_window">有効期間</string>
     <string name="tee_certificate_active_window_value">%1$s ～ %2$s</string>
+    <string name="tee_footer_action_count">%1$s（%2$s）</string>
 </resources>
