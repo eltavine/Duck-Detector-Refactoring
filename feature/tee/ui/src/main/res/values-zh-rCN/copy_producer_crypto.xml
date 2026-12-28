@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- KeyMint 加密能力名称；技术标识在各语言中保持一致。 -->
+    <string name="tee_copy_crypto_hmac_sha256">HMAC-SHA256</string>
+    <string name="tee_copy_crypto_single_use_ec">单次使用 EC</string>
+    <string name="tee_copy_crypto_ecdh_p256">ECDH P-256</string>
+    <string name="tee_copy_crypto_rsa_pss_sha256">RSA-PSS SHA-256</string>
+    <string name="tee_copy_crypto_aes_cbc_ctr_auth">AES-CBC/CTR 鉴权</string>
+    <string name="tee_copy_crypto_aes_cbc_padding_auth">AES-CBC 填充鉴权</string>
+    <string name="tee_copy_crypto_ec_sha512_auth">EC SHA-512 鉴权</string>
+    <string name="tee_copy_crypto_rsa_pss_sha512_auth">RSA-PSS SHA-512 鉴权</string>
+    <string name="tee_copy_crypto_rsa_pss_pkcs1_auth">RSA-PSS PKCS#1 鉴权</string>
+    <string name="tee_copy_crypto_rsa_oaep_pkcs1_auth">RSA OAEP/PKCS#1 鉴权</string>
+    <string name="tee_copy_crypto_rsa_pkcs1_oaep_auth">RSA PKCS#1/OAEP 鉴权</string>
+    <string name="tee_copy_crypto_rsa_oaep_mgf1">RSA-OAEP MGF1</string>
+    <string name="tee_copy_crypto_rsa_oaep_mgf1_auth">RSA-OAEP MGF1 鉴权</string>
+    <string name="tee_copy_crypto_rsa_oaep_sha256">RSA-OAEP SHA-256</string>
+    <string name="tee_copy_crypto_rsa_oaep_sha1_auth">RSA-OAEP SHA-1 鉴权</string>
+    <string name="tee_copy_crypto_ec_none_auth">EC NONE 鉴权</string>
+    <string name="tee_copy_crypto_rsa_pkcs1_sha1_auth">RSA PKCS#1 SHA-1 鉴权</string>
+    <string name="tee_copy_crypto_rsa_pkcs1_pss_auth">RSA PKCS#1/PSS 鉴权</string>
+</resources>

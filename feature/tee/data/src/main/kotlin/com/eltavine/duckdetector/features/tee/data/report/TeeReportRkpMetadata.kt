@@ -4,6 +4,8 @@ import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 import com.eltavine.duckdetector.features.tee.domain.TeeRkpState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
 
 internal fun rkpVerifiedBootFact(rkp: TeeRkpState): TeeEvidenceItem? {
     if (!rkp.serverSigned) return null
@@ -13,6 +15,10 @@ internal fun rkpVerifiedBootFact(rkp: TeeRkpState): TeeEvidenceItem? {
         "RKP provisioning recorded vb_state=\"$state\" (key 8). The current boot state may differ.",
         if (state == "green") TeeSignalLevel.PASS else TeeSignalLevel.WARN,
         topic = TeeEvidenceTopic.RKP,
+        copy = evidenceCopy(
+            TeeRowCopyKey.ROW_RKP_VERIFIED_BOOT,
+            copyMessage(TeeIndicatorCopyKey.IND_RKP_VERIFIED_BOOT_BODY, rawArg(state)),
+        ),
     )
 }
 

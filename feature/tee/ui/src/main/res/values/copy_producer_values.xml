@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeValueCopyKey and TeeValuePluralCopyKey: structured trust, attestation, and signal values. -->
+    <string name="tee_copy_val_list_pair">%1$s • %2$s</string>
+    <string name="tee_copy_val_list_comma_pair">%1$s, %2$s</string>
+    <string name="tee_copy_val_list_space_pair">%1$s %2$s</string>
+    <string name="tee_copy_val_unavailable">Unavailable</string>
+    <string name="tee_copy_val_not_applicable">n/a</string>
+    <string name="tee_copy_val_verified">Verified</string>
+    <string name="tee_copy_val_observed_issuer">Observed issuer (unverified)</string>
+    <string name="tee_copy_val_unverified_issuer">Unverified issuer</string>
+    <string name="tee_copy_val_strongbox_chain_unavailable">StrongBox chain unavailable</string>
+    <string name="tee_copy_val_invalid">Invalid</string>
+    <string name="tee_copy_val_rkp_observed_local_chain_failed">Observed • local chain failed</string>
+    <string name="tee_copy_val_rkp_observed_local_trust_review">Observed • local trust needs review</string>
+    <string name="tee_copy_val_rkp_provisioned_leaf">Provisioned • %1$sd leaf</string>
+    <string name="tee_copy_val_rkp_provisioned">Provisioned</string>
+    <string name="tee_copy_val_rkp_review_provisioning">Review provisioning</string>
+    <string name="tee_copy_val_rkp_not_observed">Not observed</string>
+    <string name="tee_copy_val_crl_source_online">Online</string>
+    <string name="tee_copy_val_crl_source_built_in">Built-in snapshot</string>
+    <string name="tee_copy_val_crl_source_unavailable">Unavailable</string>
+    <string name="tee_copy_val_crl_status_clean">clean</string>
+    <string name="tee_copy_val_crl_status_mass_abuse">mass abuse</string>
+    <string name="tee_copy_val_boot_mismatch_detail">Mismatch • %1$s</string>
+    <string name="tee_copy_val_boot_unavailable_detail">Unavailable • %1$s</string>
+    <string name="tee_copy_val_boot_matched_detail">Matched • %1$s</string>
+    <string name="tee_copy_val_boot_state_only_detail">State only • %1$s</string>
+    <string name="tee_copy_val_boot_with_isolated">%1$s • Isolated: %2$s</string>
+    <string name="tee_copy_val_tier_attest">attest %1$s</string>
+    <string name="tee_copy_val_tier_keymaster">keymaster %1$s</string>
+    <string name="tee_copy_val_tier_strongbox_attest">sb attest %1$s</string>
+    <string name="tee_copy_val_versions">attest %1$s • keymaster %2$s • Android %3$s</string>
+    <string name="tee_copy_val_challenge_matched">Matched</string>
+    <string name="tee_copy_val_challenge_matched_detail">Matched • %1$s</string>
+    <string name="tee_copy_val_challenge_mismatch">Mismatch</string>
+    <string name="tee_copy_val_challenge_mismatch_detail">Mismatch • %1$s</string>
+    <string name="tee_copy_val_lock_locked">locked</string>
+    <string name="tee_copy_val_lock_unlocked">unlocked</string>
+    <string name="tee_copy_val_lock_unknown">lock unknown</string>
+    <string name="tee_copy_val_boot_state_verified">Verified</string>
+    <string name="tee_copy_val_boot_state_unverified">Unverified</string>
+    <string name="tee_copy_val_boot_state_self_signed">SelfSigned</string>
+    <string name="tee_copy_val_boot_state_failed">Failed</string>
+    <string name="tee_copy_val_boot_state_unknown">Unknown</string>
+    <string name="tee_copy_val_device_no_comparable_ids">No comparable IDs • unique attestation requested</string>
+    <string name="tee_copy_val_device_not_included">Not included in attestation</string>
+    <string name="tee_copy_val_device_unique_suffix">%1$s • unique</string>
+    <string name="tee_copy_val_prop_rollback_resistant">rollback resistant</string>
+    <string name="tee_copy_val_auth_none_required">No user auth required</string>
+    <string name="tee_copy_val_auth_with_timeout">%1$s • %2$ss timeout</string>
+    <string name="tee_copy_val_auth_confirmation">confirmation</string>
+    <string name="tee_copy_val_auth_presence">presence</string>
+    <string name="tee_copy_val_auth_unlocked">unlocked</string>
+    <string name="tee_copy_val_application_raw_attestation">Raw app attestation present</string>
+    <string name="tee_copy_val_chain_layout">len %1$s • ext %2$s • trusted %3$s</string>
+    <string name="tee_copy_val_signal_policy_hard">%1$s policy hard</string>
+    <string name="tee_copy_val_signal_policy_review">%1$s policy review</string>
+    <string name="tee_copy_val_signal_local">%1$s local</string>
+    <string name="tee_copy_val_signal_mode_matched">Matched</string>
+    <string name="tee_copy_val_signal_mode_review">Review</string>
+    <string name="tee_copy_val_generate_mode_fingerprint">Matched TEE Simulator generate-mode fingerprint.</string>
+    <string name="tee_copy_val_generate_mode_review_body">KeyMint returned CREATION_DATETIME outside the KEYSTORE level that AOSP KeyMint implementations use.</string>
+    <string name="tee_copy_val_generate_mode_clean_body">No TEE Simulator generate-mode fingerprint observed.</string>
+    <string name="tee_copy_val_generate_mode_unavailable_body">TEE Simulator generate-mode fingerprint probe unavailable.</string>
+    <string name="tee_copy_val_signal_boot_mismatch">Mismatch</string>
+    <string name="tee_copy_val_signal_boot_process_mismatch">Process mismatch</string>
+    <string name="tee_copy_val_signal_boot_unavailable">Unavailable</string>
+    <string name="tee_copy_val_signal_boot_matched">Matched</string>
+    <string name="tee_copy_val_signal_boot_state_only">State only</string>
+    <string name="tee_copy_val_signal_crl_revoked">Revoked</string>
+    <string name="tee_copy_val_signal_crl_mass_abuse">Mass abuse</string>
+    <string name="tee_copy_val_signal_crl_online">Online</string>
+    <string name="tee_copy_val_signal_crl_built_in">Built-in</string>
+    <string name="tee_copy_val_signal_crl_error">Error</string>
+    <string name="tee_copy_val_signal_crl_offline">Offline</string>
+    <string name="tee_copy_val_keystore2_java_reply">Java-style reply</string>
+    <string name="tee_copy_val_keystore2_native_reply">Native-style reply</string>
+    <string name="tee_copy_val_keystore2_error_status">Error %1$s</string>
+    <string name="tee_copy_val_keystore2_unexpected_reply">Unexpected reply</string>
+
+    <plurals name="tee_copy_val_crl_revoked_count">
+        <item quantity="one">%1$s revoked</item>
+        <item quantity="other">%1$s revoked</item>
+    </plurals>
+    <plurals name="tee_copy_val_package_count">
+        <item quantity="one">%1$s package(s)</item>
+        <item quantity="other">%1$s package(s)</item>
+    </plurals>
+    <plurals name="tee_copy_val_signer_digest_count">
+        <item quantity="one">%1$s signer digest(s)</item>
+        <item quantity="other">%1$s signer digest(s)</item>
+    </plurals>
+</resources>

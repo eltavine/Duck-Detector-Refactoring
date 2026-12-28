@@ -20,17 +20,23 @@ package com.eltavine.duckdetector.features.tee.ui.copy
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeAnomalyCountCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCardCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCryptoCheckCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCollapsedCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceSectionCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeFindingCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeHeaderValueCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeNetworkCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeNetworkPluralCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeePluralCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeReportCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTrustCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTrustSummaryCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValuePluralCopyKey
 import com.eltavine.duckdetector.features.tee.presentation.copy.TeeUiCopyKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,11 +57,17 @@ class TeeCopyCatalogTest {
         TeeTrustCopyKey.entries,
         TeeNetworkCopyKey.entries,
         TeeNetworkPluralCopyKey.entries,
+        TeeRowCopyKey.entries,
+        TeeIndicatorCopyKey.entries,
+        TeeValueCopyKey.entries,
+        TeeValuePluralCopyKey.entries,
+        TeeCheckValueCopyKey.entries,
+        TeeCryptoCheckCopyKey.entries,
     ).flatten()
 
     @Test
     fun `catalog binds every tee key exactly once`() {
-        assertEquals("TEE-A baseline is 101 copy bindings", 101, allKeys.size)
+        assertEquals("TEE-A baseline plus TEE-B producer keys is 498 bindings", 498, allKeys.size)
         assertEquals("key enums must not share names", allKeys.size, allKeys.toSet().size)
         val catalogKeys = TeeCopyCatalog.keys.map { (it as TeeUiCopyKey).key }
         assertEquals(allKeys.toSet(), catalogKeys.toSet())
@@ -85,6 +97,9 @@ class TeeCopyCatalogTest {
                 "tee_copy_tampered",
                 "tee_copy_suspicious",
                 "tee_copy_revocation_revoked",
+                "tee_copy_val_crl_revoked_count",
+                "tee_copy_val_package_count",
+                "tee_copy_val_signer_digest_count",
             ),
             allKeys.filterIsInstance<TeePluralCopyKey>()
                 .map { TeeUiCopyKey(it).resourceName }.toSet(),
@@ -105,6 +120,12 @@ class TeeCopyCatalogTest {
             TeeTrustCopyKey.entries,
             TeeNetworkCopyKey.entries,
             TeeNetworkPluralCopyKey.entries,
+            TeeRowCopyKey.entries,
+            TeeIndicatorCopyKey.entries,
+            TeeValueCopyKey.entries,
+            TeeValuePluralCopyKey.entries,
+            TeeCheckValueCopyKey.entries,
+            TeeCryptoCheckCopyKey.entries,
         ).forEach { entries -> assertTrue(entries.isNotEmpty()) }
         assertEquals("tee_footer_action_count", TeeUiCopyKey(TeeCardCopyKey.ACTION_WITH_COUNTER).resourceName)
         assertEquals("tee_certificate_chain_title", TeeUiCopyKey(TeeCardCopyKey.FACT_CERTIFICATE_CHAIN).resourceName)

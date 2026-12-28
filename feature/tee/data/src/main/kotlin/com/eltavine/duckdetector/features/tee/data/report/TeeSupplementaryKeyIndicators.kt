@@ -25,13 +25,21 @@ import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 
 internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(artifacts: TeeScanArtifacts) {
     if (artifacts.pairConsistency.signingFailed) {
-        add(fact("Key pair signing", artifacts.pairConsistency.detail, TeeSignalLevel.FAIL))
+        add(
+            fact(
+                "Key pair signing",
+                artifacts.pairConsistency.detail,
+                TeeSignalLevel.FAIL,
+                copy = keyPairSigningIndicatorCopy(artifacts),
+            )
+        )
     } else if (artifacts.pairConsistency.executed && !artifacts.pairConsistency.keyMatchesCertificate) {
         add(
             fact(
                 "Key pair",
                 "Leaf certificate key did not verify fresh local signatures.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = keyPairIndicatorCopy(),
             )
         )
     }
@@ -41,6 +49,7 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
                 "AES-GCM",
                 "AndroidKeyStore AES-GCM round-trip failed.",
                 TeeSignalLevel.FAIL,
+                copy = aesGcmRoundTripIndicatorCopy(),
             )
         )
     }
@@ -51,6 +60,7 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
                 "AES-GCM",
                 "AndroidKeyStore AES-GCM accepted unauthorized parameters: ${aesGcmAuthorizationFailures.joinToString("; ")}.",
                 TeeSignalLevel.FAIL,
+                copy = aesGcmUnauthorizedParamsIndicatorCopy(artifacts),
             )
         )
     }
@@ -60,6 +70,7 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
                 "AES-GCM",
                 "AndroidKeyStore AES-GCM key was software-backed instead of secure hardware.",
                 TeeSignalLevel.WARN,
+                copy = aesGcmSoftwareBackedIndicatorCopy(),
             )
         )
     }
@@ -76,6 +87,7 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
                 "KeyMint crypto",
                 "Hardware-backed KeyMint failed crypto capability checks: ${keyMintCryptoFailures.joinToString("; ")}.",
                 TeeSignalLevel.FAIL,
+                copy = keyMintCryptoIndicatorCopy(artifacts),
             )
         )
     }
@@ -86,7 +98,8 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             fact(
                 "Lifecycle",
                 "Delete/regenerate behavior contradicted a clean keystore path.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = lifecycleIndicatorCopy(),
             )
         )
     }
@@ -95,7 +108,8 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             fact(
                 "Pure certificate",
                 "getKey() returned a key object for a certificate-only entry.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = pureCertificateKeyObjectIndicatorCopy(),
             )
         )
     }
@@ -106,12 +120,20 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             fact(
                 "Pure certificate",
                 "Certificate-only entry exposed Keystore2 security-level metadata.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = pureCertificateSecurityLevelIndicatorCopy(),
             )
         )
     }
     if (operationErrorPathLevel(artifacts) == TeeSignalLevel.FAIL) {
-        add(fact("Operation path", operationErrorPathStatus(artifacts.operationErrorPath) + ".", TeeSignalLevel.FAIL))
+        add(
+            fact(
+                "Operation path",
+                operationErrorPathStatus(artifacts.operationErrorPath) + ".",
+                TeeSignalLevel.FAIL,
+                copy = operationPathIndicatorCopy(artifacts),
+            )
+        )
     }
     if (artifacts.biometricIntegration.executed &&
         artifacts.biometricIntegration.strongBiometricAvailable &&
@@ -121,7 +143,8 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
             fact(
                 "Biometric TEE",
                 "Strong biometric was available, but user-auth-bound key creation or retrieval failed.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = biometricTeeIndicatorCopy(),
             )
         )
     }
@@ -129,23 +152,52 @@ internal fun MutableList<TeeEvidenceItem>.addKeyMaterialAndBinderIndicators(arti
     val patch = artifacts.binderPatchMode
     // The existing independent check rows retain independent score contributions.
     if (binderHookBootstrapLevel(artifacts) == TeeSignalLevel.FAIL) {
-        add(fact("Binder hook", artifacts.binderHookBootstrap.detail, TeeSignalLevel.FAIL))
+        add(
+            fact(
+                "Binder hook",
+                artifacts.binderHookBootstrap.detail,
+                TeeSignalLevel.FAIL,
+                copy = binderHookIndicatorCopy(artifacts),
+            )
+        )
     }
     if (binderChainConsistencyLevel(artifacts) == TeeSignalLevel.FAIL) {
-        add(fact("Binder chain", chain.detail, TeeSignalLevel.FAIL))
+        add(
+            fact(
+                "Binder chain",
+                chain.detail,
+                TeeSignalLevel.FAIL,
+                copy = binderChainIndicatorCopy(artifacts),
+            )
+        )
     }
     if (binderPatchModeLevel(artifacts) == TeeSignalLevel.FAIL) {
-        add(fact("Patch mode", patch.detail, TeeSignalLevel.FAIL))
+        add(
+            fact(
+                "Patch mode",
+                patch.detail,
+                TeeSignalLevel.FAIL,
+                copy = binderPatchModeIndicatorCopy(artifacts),
+            )
+        )
     }
     if (artifacts.legacyKeystorePath.hookInstallFailed) {
-        add(fact("Legacy Binder hook", artifacts.legacyKeystorePath.detail, TeeSignalLevel.WARN))
+        add(
+            fact(
+                "Legacy Binder hook",
+                artifacts.legacyKeystorePath.detail,
+                TeeSignalLevel.WARN,
+                copy = legacyBinderHookIndicatorCopy(artifacts),
+            )
+        )
     }
     if (artifacts.updateSubcomponent.keyNotFoundStyleFailure || grantUpdateSubcomponentFailed(artifacts)) {
         add(
             fact(
                 "Update path",
                 updateSubcomponentFailureSummary(artifacts),
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = updatePathIndicatorCopy(artifacts),
             )
         )
     }
@@ -157,7 +209,8 @@ internal fun MutableList<TeeEvidenceItem>.addNativeAndStrongBoxIndicators(artifa
             fact(
                 "TS leaf DER",
                 "Primary TrickyStore DER fingerprint matched locally.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = tsLeafDerIndicatorCopy(),
             )
         )
     }
@@ -173,7 +226,8 @@ internal fun MutableList<TeeEvidenceItem>.addNativeAndStrongBoxIndicators(artifa
             fact(
                 "TrickyStore ioctl",
                 ioctlInterception.joinToString(separator = " "),
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = trickyStoreIoctlIndicatorCopy(artifacts),
             )
         )
     }
@@ -182,7 +236,8 @@ internal fun MutableList<TeeEvidenceItem>.addNativeAndStrongBoxIndicators(artifa
             fact(
                 "TrickyStore",
                 "A library mapped into this process matched TrickyStore's name.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = trickyStoreMappingIndicatorCopy(),
             )
         )
     }
@@ -192,7 +247,12 @@ internal fun MutableList<TeeEvidenceItem>.addNativeAndStrongBoxIndicators(artifa
             if (index == 0 && strongBox.binderObservation?.failed == true) {
                 strongBoxFact(artifacts)
             } else {
-                fact("StrongBox", message, TeeSignalLevel.FAIL)
+                fact(
+                    "StrongBox",
+                    message,
+                    TeeSignalLevel.FAIL,
+                    copy = strongBoxHardFailureIndicatorCopy(message),
+                )
             },
         )
     }

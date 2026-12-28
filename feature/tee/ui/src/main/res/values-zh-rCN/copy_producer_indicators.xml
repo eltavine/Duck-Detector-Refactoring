@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeIndicatorCopyKey 的中文文案；原始探针细节仍作为 Literal 参数传入。 -->
+    <string name="tee_copy_ind_cert_path_detail">%1$s：%2$s</string>
+    <string name="tee_copy_ind_chain_signature_body">证书签名未通过本地验证。</string>
+    <string name="tee_copy_ind_challenge_mismatch_body">证明质询与本地请求不匹配。</string>
+    <string name="tee_copy_ind_boot_hash_mismatch_body">证明中的 verifiedBootHash 与 ro.boot.vbmeta.digest 不匹配。</string>
+    <string name="tee_copy_ind_boot_digest_empty_body">证明中存在 verifiedBootHash，但 ro.boot.vbmeta.digest 为空。</string>
+    <string name="tee_copy_ind_verified_boot_hash_zero_body">证明中的 verifiedBootHash 全为零。</string>
+    <string name="tee_copy_ind_verified_boot_key_zero_body">证明中的 verifiedBootKey 全为零。</string>
+    <string name="tee_copy_ind_revocation_serial_match_body">吊销数据匹配到了证书链中的证书序列号。</string>
+    <string name="tee_copy_ind_provisioning_layout_body">预置信息未与受信任的证明证书相邻。</string>
+    <string name="tee_copy_ind_oversized_challenge_accepted_body">证明接受了大尺寸质询：%1$s。</string>
+    <string name="tee_copy_ind_revocation_mass_abuse_body">内置本地吊销下限匹配到了与大规模滥用相关的证书序列号。</string>
+    <string name="tee_copy_ind_rkp_verified_boot_body">RKP 预置记录的 vb_state=\"%1$s\"（键 8）。当前启动状态可能不同。</string>
+    <string name="tee_copy_ind_soter_reply_integrity_body">Soter 回复需要复核：%1$s。</string>
+    <string name="tee_copy_ind_vintf_single_runtime_prefix">证明版本与 keymaster 版本违反了 AOSP 单一运行时映射。</string>
+    <string name="tee_copy_ind_vintf_diverged_prefix">VINTF KeyMint 版本与证明中的版本发生分歧。</string>
+    <string name="tee_copy_ind_grant_isolated_chain_prefix">检测到 Grant 隔离域证书链叙事分裂。</string>
+    <string name="tee_copy_ind_grant_isolated_key_prefix">检测到 Grant 隔离域密钥可见性分歧。</string>
+    <string name="tee_copy_ind_grant_isolated_crash_prefix">Grant 成功后，Grant 隔离域的隔离进程私有回读崩溃。</string>
+    <string name="tee_copy_ind_grant_caller_binding_prefix">Grant 句柄仍可被非被授权者的所有者读取。</string>
+    <string name="tee_copy_ind_grant_access_vector_prefix">没有 GET_INFO 的 Domain.GRANT 句柄仍允许 getKeyEntry 元数据回读。</string>
+    <string name="tee_copy_ind_grant_self_chain_prefix">检测到 Grant 自域证书链分裂。</string>
+    <string name="tee_copy_ind_grant_self_key_prefix">检测到 Grant 自域密钥可见性分歧。</string>
+    <string name="tee_copy_ind_grant_self_attestation_prefix">检测到 Grant 自域自定义证明可见性分歧。</string>
+    <string name="tee_copy_ind_keystore2_java_hook_body">Binder 回复指纹符合 Java Hook 风格路径。</string>
+    <string name="tee_copy_ind_legacy_leaf_issuer_identical_body">旧版叶证书与签发者公钥相同。</string>
+    <string name="tee_copy_ind_legacy_chain_no_issuer_body">旧版 Java 证书链没有签发者。</string>
+    <string name="tee_copy_ind_legacy_hook_no_leaf_body">Keystore1：密钥生成后 USRCERT_ 与 CACERT_ 均未提供叶证书。</string>
+    <string name="tee_copy_ind_legacy_hook_install_failed_body">旧版 Keystore1 Binder Hook 引导失败。</string>
+    <string name="tee_copy_ind_legacy_lifecycle_failed_body">旧版 Keystore1 密钥生成或证书链读取生命周期失败。</string>
+    <string name="tee_copy_ind_legacy_path_diverged_body">旧版 USRCERT_/CACERT_ 路径与 Java KeyStore 证书链不一致。</string>
+    <string name="tee_copy_ind_list_entries_diverged_body">containsAlias()/aliases() 出现分歧或以 BadParcelable 风格崩溃。</string>
+    <string name="tee_copy_ind_list_entries_batched_diverged_body">Keystore2 listEntriesBatched(startPastAlias) 与预期游标语义不一致。</string>
+    <string name="tee_copy_ind_metadata_key_id_body">Keystore2 metadata.key 未按 KEY_ID 语义规范化。</string>
+    <string name="tee_copy_ind_metadata_fields_body">Keystore2 元数据缺少预期的修改时间或 ORIGIN 授权标签。</string>
+    <string name="tee_copy_ind_keybox_marker_rewritten_body">导入的标记证书返回时已被改写。</string>
+    <string name="tee_copy_ind_importkey_narrative_body">检测到 ImportKey 保留证明叙述。</string>
+    <string name="tee_copy_ind_module_hash_omitted_body">getSupplementaryAttestationInfo(MODULE_HASH) 返回了模块信息，但证明中缺少 MODULE_HASH。</string>
+    <string name="tee_copy_ind_module_hash_mismatch_body">证明中的 MODULE_HASH 与 getSupplementaryAttestationInfo(MODULE_HASH) 不匹配。</string>
+    <string name="tee_copy_ind_module_hash_unexpected_body">证明携带 MODULE_HASH，但 getSupplementaryAttestationInfo(MODULE_HASH) 不可用。</string>
+    <string name="tee_copy_ind_update_persistence_stale_body">检测到 UpdateSubcomponent 保留陈旧 TEE 响应。</string>
+    <string name="tee_copy_ind_key_pair_signature_body">叶证书密钥未通过新的本地签名验证。</string>
+    <string name="tee_copy_ind_aes_gcm_round_trip_body">AndroidKeyStore AES-GCM 往返失败。</string>
+    <string name="tee_copy_ind_aes_gcm_unauthorized_params_body">AndroidKeyStore AES-GCM 接受了未授权参数：%1$s。</string>
+    <string name="tee_copy_ind_aes_gcm_software_backed_body">AndroidKeyStore AES-GCM 密钥由软件实现，而非安全硬件。</string>
+    <string name="tee_copy_ind_keymint_crypto_failed_body">硬件支持的 KeyMint 未通过加密能力检查：%1$s。</string>
+    <string name="tee_copy_ind_lifecycle_contradiction_body">删除/重新生成行为与干净的密钥库路径相矛盾。</string>
+    <string name="tee_copy_ind_pure_cert_key_object_body">对仅含证书的条目调用 getKey() 却返回了密钥对象。</string>
+    <string name="tee_copy_ind_pure_cert_security_level_body">仅含证书的条目暴露了 Keystore2 安全级别元数据。</string>
+    <string name="tee_copy_ind_biometric_user_auth_failed_body">强生物识别可用，但受用户认证绑定的密钥创建或读取失败。</string>
+    <string name="tee_copy_ind_ts_leaf_der_body">主叶证书 DER 在本地匹配 TrickyStore 指纹。</string>
+    <string name="tee_copy_ind_native_ioctl_got_hook_body">libbinder 的 ioctl GOT 条目与 libc 不一致。</string>
+    <string name="tee_copy_ind_native_ioctl_inline_hook_body">ioctl 函数序言疑似被补丁或重定向。</string>
+    <string name="tee_copy_ind_native_ioctl_honeypot_body">Keystore 风格 binder 蜜罐触发了异常的 ioctl 时序。</string>
+    <string name="tee_copy_ind_trickystore_mapping_body">映射到本进程的某个库与 TrickyStore 的名称匹配。</string>
+    <string name="tee_copy_ind_operation_path_failure_body">%1$s。</string>
+</resources>

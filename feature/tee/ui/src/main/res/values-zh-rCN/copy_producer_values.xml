@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeValueCopyKey 与 TeeValuePluralCopyKey 的中文文案。 -->
+    <string name="tee_copy_val_list_pair">%1$s • %2$s</string>
+    <string name="tee_copy_val_list_comma_pair">%1$s，%2$s</string>
+    <string name="tee_copy_val_list_space_pair">%1$s %2$s</string>
+    <string name="tee_copy_val_unavailable">不可用</string>
+    <string name="tee_copy_val_not_applicable">不适用</string>
+    <string name="tee_copy_val_verified">已验证</string>
+    <string name="tee_copy_val_observed_issuer">观测到的签发者（未验证）</string>
+    <string name="tee_copy_val_unverified_issuer">未验证的签发者</string>
+    <string name="tee_copy_val_strongbox_chain_unavailable">StrongBox 证书链不可用</string>
+    <string name="tee_copy_val_invalid">无效</string>
+    <string name="tee_copy_val_rkp_observed_local_chain_failed">已观测到 • 本地证书链校验失败</string>
+    <string name="tee_copy_val_rkp_observed_local_trust_review">已观测到 • 本地信任需要复核</string>
+    <string name="tee_copy_val_rkp_provisioned_leaf">已预置 • %1$s 天叶证书</string>
+    <string name="tee_copy_val_rkp_provisioned">已预置</string>
+    <string name="tee_copy_val_rkp_review_provisioning">请复核预置信息</string>
+    <string name="tee_copy_val_rkp_not_observed">未观测到</string>
+    <string name="tee_copy_val_crl_source_online">在线</string>
+    <string name="tee_copy_val_crl_source_built_in">内置快照</string>
+    <string name="tee_copy_val_crl_source_unavailable">不可用</string>
+    <string name="tee_copy_val_crl_status_clean">无吊销</string>
+    <string name="tee_copy_val_crl_status_mass_abuse">大规模滥用</string>
+    <string name="tee_copy_val_boot_mismatch_detail">不匹配 • %1$s</string>
+    <string name="tee_copy_val_boot_unavailable_detail">不可用 • %1$s</string>
+    <string name="tee_copy_val_boot_matched_detail">匹配 • %1$s</string>
+    <string name="tee_copy_val_boot_state_only_detail">仅状态 • %1$s</string>
+    <string name="tee_copy_val_boot_with_isolated">%1$s • 隔离进程：%2$s</string>
+    <string name="tee_copy_val_tier_attest">attest %1$s</string>
+    <string name="tee_copy_val_tier_keymaster">keymaster %1$s</string>
+    <string name="tee_copy_val_tier_strongbox_attest">sb attest %1$s</string>
+    <string name="tee_copy_val_versions">attest %1$s • keymaster %2$s • Android %3$s</string>
+    <string name="tee_copy_val_challenge_matched">匹配</string>
+    <string name="tee_copy_val_challenge_matched_detail">匹配 • %1$s</string>
+    <string name="tee_copy_val_challenge_mismatch">不匹配</string>
+    <string name="tee_copy_val_challenge_mismatch_detail">不匹配 • %1$s</string>
+    <string name="tee_copy_val_lock_locked">已锁定</string>
+    <string name="tee_copy_val_lock_unlocked">已解锁</string>
+    <string name="tee_copy_val_lock_unknown">锁定状态未知</string>
+    <string name="tee_copy_val_boot_state_verified">已验证</string>
+    <string name="tee_copy_val_boot_state_unverified">未验证</string>
+    <string name="tee_copy_val_boot_state_self_signed">自签名</string>
+    <string name="tee_copy_val_boot_state_failed">失败</string>
+    <string name="tee_copy_val_boot_state_unknown">未知</string>
+    <string name="tee_copy_val_device_no_comparable_ids">无可比较的 ID • 已请求唯一证明</string>
+    <string name="tee_copy_val_device_not_included">未包含在证明中</string>
+    <string name="tee_copy_val_device_unique_suffix">%1$s • 唯一</string>
+    <string name="tee_copy_val_prop_rollback_resistant">防回滚</string>
+    <string name="tee_copy_val_auth_none_required">无需用户认证</string>
+    <string name="tee_copy_val_auth_with_timeout">%1$s • %2$s 秒超时</string>
+    <string name="tee_copy_val_auth_confirmation">确认</string>
+    <string name="tee_copy_val_auth_presence">存在</string>
+    <string name="tee_copy_val_auth_unlocked">已解锁</string>
+    <string name="tee_copy_val_application_raw_attestation">存在原始应用证明</string>
+    <string name="tee_copy_val_chain_layout">长度 %1$s • 扩展 %2$s • 受信任 %3$s</string>
+    <string name="tee_copy_val_signal_policy_hard">%1$s 项策略强制</string>
+    <string name="tee_copy_val_signal_policy_review">%1$s 项策略复核</string>
+    <string name="tee_copy_val_signal_local">%1$s 项本地</string>
+    <string name="tee_copy_val_signal_mode_matched">匹配</string>
+    <string name="tee_copy_val_signal_mode_review">复核</string>
+    <string name="tee_copy_val_generate_mode_fingerprint">匹配到 TEE 模拟器 generate 模式指纹。</string>
+    <string name="tee_copy_val_generate_mode_review_body">KeyMint 返回的 CREATION_DATETIME 超出 AOSP KeyMint 实现使用的 KEYSTORE 层级范围。</string>
+    <string name="tee_copy_val_generate_mode_clean_body">未观测到 TEE 模拟器 generate 模式指纹。</string>
+    <string name="tee_copy_val_generate_mode_unavailable_body">TEE 模拟器 generate 模式指纹探针不可用。</string>
+    <string name="tee_copy_val_signal_boot_mismatch">不匹配</string>
+    <string name="tee_copy_val_signal_boot_process_mismatch">进程不一致</string>
+    <string name="tee_copy_val_signal_boot_unavailable">不可用</string>
+    <string name="tee_copy_val_signal_boot_matched">匹配</string>
+    <string name="tee_copy_val_signal_boot_state_only">仅状态</string>
+    <string name="tee_copy_val_signal_crl_revoked">已吊销</string>
+    <string name="tee_copy_val_signal_crl_mass_abuse">大规模滥用</string>
+    <string name="tee_copy_val_signal_crl_online">在线</string>
+    <string name="tee_copy_val_signal_crl_built_in">内置</string>
+    <string name="tee_copy_val_signal_crl_error">错误</string>
+    <string name="tee_copy_val_signal_crl_offline">离线</string>
+    <string name="tee_copy_val_keystore2_java_reply">Java 风格回复</string>
+    <string name="tee_copy_val_keystore2_native_reply">原生风格回复</string>
+    <string name="tee_copy_val_keystore2_error_status">错误 %1$s</string>
+    <string name="tee_copy_val_keystore2_unexpected_reply">意外回复</string>
+
+    <plurals name="tee_copy_val_crl_revoked_count">
+        <item quantity="one">%1$s 张证书已吊销</item>
+        <item quantity="other">%1$s 张证书已吊销</item>
+    </plurals>
+    <plurals name="tee_copy_val_package_count">
+        <item quantity="one">%1$s 个应用包</item>
+        <item quantity="other">%1$s 个应用包</item>
+    </plurals>
+    <plurals name="tee_copy_val_signer_digest_count">
+        <item quantity="one">%1$s 个签名摘要</item>
+        <item quantity="other">%1$s 个签名摘要</item>
+    </plurals>
+</resources>

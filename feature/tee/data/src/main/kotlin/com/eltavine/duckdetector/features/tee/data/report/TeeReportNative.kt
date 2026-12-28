@@ -70,7 +70,7 @@ internal fun nativeValue(artifacts: TeeScanArtifacts): String {
     }
 }
 
-private fun nativeTimingStatsSummary(artifacts: TeeScanArtifacts): String? {
+internal fun nativeTimingStatsSummary(artifacts: TeeScanArtifacts): String? {
     return buildList {
         val suspiciousRuns = artifacts.native.trickyStoreTimingSuspiciousRunCount
         val totalRuns = artifacts.native.trickyStoreTimingRunCount

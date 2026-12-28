@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeIndicatorCopyKey: authored diagnostic conclusions; raw probe details stay Literal arguments. -->
+    <string name="tee_copy_ind_cert_path_detail">%1$s: %2$s</string>
+    <string name="tee_copy_ind_chain_signature_body">Certificate signatures did not verify locally.</string>
+    <string name="tee_copy_ind_challenge_mismatch_body">Attestation challenge did not match the local request.</string>
+    <string name="tee_copy_ind_boot_hash_mismatch_body">Attested verifiedBootHash did not match ro.boot.vbmeta.digest.</string>
+    <string name="tee_copy_ind_boot_digest_empty_body">Attested verifiedBootHash was present, but ro.boot.vbmeta.digest was empty.</string>
+    <string name="tee_copy_ind_verified_boot_hash_zero_body">Attested verifiedBootHash was all zeros.</string>
+    <string name="tee_copy_ind_verified_boot_key_zero_body">Attested verifiedBootKey was all zeros.</string>
+    <string name="tee_copy_ind_revocation_serial_match_body">Revocation data matched certificate serials from the chain.</string>
+    <string name="tee_copy_ind_provisioning_layout_body">Provisioning info was not adjacent to the trusted attestation certificate.</string>
+    <string name="tee_copy_ind_oversized_challenge_accepted_body">Attestation accepted oversized challenge sizes: %1$s.</string>
+    <string name="tee_copy_ind_revocation_mass_abuse_body">Built-in local revocation floor matched a certificate serial associated with mass abuse.</string>
+    <string name="tee_copy_ind_rkp_verified_boot_body">RKP provisioning recorded vb_state=\"%1$s\" (key 8). The current boot state may differ.</string>
+    <string name="tee_copy_ind_soter_reply_integrity_body">Soter replies need review: %1$s.</string>
+    <string name="tee_copy_ind_vintf_single_runtime_prefix">Attestation and keymaster versions violate the AOSP single-runtime mapping.</string>
+    <string name="tee_copy_ind_vintf_diverged_prefix">VINTF KeyMint version diverged from attestation.</string>
+    <string name="tee_copy_ind_grant_isolated_chain_prefix">Grant isolated-domain certificate-chain narrative split detected.</string>
+    <string name="tee_copy_ind_grant_isolated_key_prefix">Grant isolated-domain key visibility divergence detected.</string>
+    <string name="tee_copy_ind_grant_isolated_crash_prefix">Grant isolated-domain isolated private readback crashed after grant succeeded.</string>
+    <string name="tee_copy_ind_grant_caller_binding_prefix">Grant handle remained readable by its non-grantee owner.</string>
+    <string name="tee_copy_ind_grant_access_vector_prefix">Domain.GRANT handle without GET_INFO still allowed getKeyEntry metadata readback.</string>
+    <string name="tee_copy_ind_grant_self_chain_prefix">Grant self-domain certificate-chain split detected.</string>
+    <string name="tee_copy_ind_grant_self_key_prefix">Grant self-domain key visibility divergence detected.</string>
+    <string name="tee_copy_ind_grant_self_attestation_prefix">Grant self-domain custom-attestation visibility divergence detected.</string>
+    <string name="tee_copy_ind_keystore2_java_hook_body">Binder reply fingerprint matched a Java-hook style path.</string>
+    <string name="tee_copy_ind_legacy_leaf_issuer_identical_body">Legacy leaf and issuer public keys were identical.</string>
+    <string name="tee_copy_ind_legacy_chain_no_issuer_body">Legacy Java certificate chain has no issuer.</string>
+    <string name="tee_copy_ind_legacy_hook_no_leaf_body">Keystore1: neither USRCERT_ nor CACERT_ supplied a leaf after key generation.</string>
+    <string name="tee_copy_ind_legacy_hook_install_failed_body">Legacy Keystore1 Binder hook bootstrap failed.</string>
+    <string name="tee_copy_ind_legacy_lifecycle_failed_body">Legacy Keystore1 key-generation or chain-reading lifecycle failed.</string>
+    <string name="tee_copy_ind_legacy_path_diverged_body">Legacy USRCERT_/CACERT_ path diverged from the Java KeyStore certificate chain.</string>
+    <string name="tee_copy_ind_list_entries_diverged_body">containsAlias()/aliases() diverged or crashed with a BadParcelable-style path.</string>
+    <string name="tee_copy_ind_list_entries_batched_diverged_body">Keystore2 listEntriesBatched(startPastAlias) diverged from expected cursor semantics.</string>
+    <string name="tee_copy_ind_metadata_key_id_body">Keystore2 metadata.key did not normalize to KEY_ID semantics.</string>
+    <string name="tee_copy_ind_metadata_fields_body">Keystore2 metadata omitted expected modification time or ORIGIN authorization tags.</string>
+    <string name="tee_copy_ind_keybox_marker_rewritten_body">Imported marker certificate came back rewritten.</string>
+    <string name="tee_copy_ind_importkey_narrative_body">ImportKey retained attestation narrative detected.</string>
+    <string name="tee_copy_ind_module_hash_omitted_body">getSupplementaryAttestationInfo(MODULE_HASH) returned module info, but attestation omitted MODULE_HASH.</string>
+    <string name="tee_copy_ind_module_hash_mismatch_body">Attested MODULE_HASH did not match getSupplementaryAttestationInfo(MODULE_HASH).</string>
+    <string name="tee_copy_ind_module_hash_unexpected_body">Attestation carried MODULE_HASH while getSupplementaryAttestationInfo(MODULE_HASH) was unavailable.</string>
+    <string name="tee_copy_ind_update_persistence_stale_body">UpdateSubcomponent stale TEE response persistence detected.</string>
+    <string name="tee_copy_ind_key_pair_signature_body">Leaf certificate key did not verify fresh local signatures.</string>
+    <string name="tee_copy_ind_aes_gcm_round_trip_body">AndroidKeyStore AES-GCM round-trip failed.</string>
+    <string name="tee_copy_ind_aes_gcm_unauthorized_params_body">AndroidKeyStore AES-GCM accepted unauthorized parameters: %1$s.</string>
+    <string name="tee_copy_ind_aes_gcm_software_backed_body">AndroidKeyStore AES-GCM key was software-backed instead of secure hardware.</string>
+    <string name="tee_copy_ind_keymint_crypto_failed_body">Hardware-backed KeyMint failed crypto capability checks: %1$s.</string>
+    <string name="tee_copy_ind_lifecycle_contradiction_body">Delete/regenerate behavior contradicted a clean keystore path.</string>
+    <string name="tee_copy_ind_pure_cert_key_object_body">getKey() returned a key object for a certificate-only entry.</string>
+    <string name="tee_copy_ind_pure_cert_security_level_body">Certificate-only entry exposed Keystore2 security-level metadata.</string>
+    <string name="tee_copy_ind_biometric_user_auth_failed_body">Strong biometric was available, but user-auth-bound key creation or retrieval failed.</string>
+    <string name="tee_copy_ind_ts_leaf_der_body">Primary TrickyStore DER fingerprint matched locally.</string>
+    <string name="tee_copy_ind_native_ioctl_got_hook_body">libbinder ioctl GOT entry differed from libc.</string>
+    <string name="tee_copy_ind_native_ioctl_inline_hook_body">ioctl prologue looked patched or redirected.</string>
+    <string name="tee_copy_ind_native_ioctl_honeypot_body">Keystore-style binder honeypot triggered abnormal ioctl timing.</string>
+    <string name="tee_copy_ind_trickystore_mapping_body">A library mapped into this process matched TrickyStore\'s name.</string>
+    <string name="tee_copy_ind_operation_path_failure_body">%1$s.</string>
+</resources>

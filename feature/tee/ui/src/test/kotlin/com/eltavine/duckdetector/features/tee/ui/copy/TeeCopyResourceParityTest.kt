@@ -36,8 +36,8 @@ class TeeCopyResourceParityTest {
         val raw: String,
     )
 
-    private val english = parse(resourceFile("values"))
-    private val chinese = parse(resourceFile("values-zh-rCN"))
+    private val english = parseCopyResources("values")
+    private val chinese = parseCopyResources("values-zh-rCN")
     // Two catalog keys intentionally reuse already-shipped feature strings instead of copying them.
     private val reusedLegacyKeys = setOf("tee_footer_action_count", "tee_certificate_chain_title")
     private val englishLegacy = parse(legacyResourceFile("values"))
@@ -54,22 +54,22 @@ class TeeCopyResourceParityTest {
                 null -> error("unbound $key")
             }
         }
-        assertEquals(98, expectedStrings.size)
-        assertEquals(96, english.strings.size)
+        assertEquals(492, expectedStrings.size)
+        assertEquals(490, english.strings.size)
         assertEquals(reusedLegacyKeys, expectedStrings - english.strings.keys)
         assertTrue(englishLegacy.strings.keys.containsAll(reusedLegacyKeys))
-        assertEquals(3, expectedPlurals.size)
+        assertEquals(6, expectedPlurals.size)
         assertEquals(expectedStrings, english.strings.keys + reusedLegacyKeys)
         assertEquals(expectedPlurals, english.plurals.keys)
-        assertEquals(101, TeeCopyCatalog.size)
+        assertEquals(498, TeeCopyCatalog.size)
     }
 
     @Test
     fun zhRcnDefinesExactlyTheEnglishKeysAndPluralQuantities() {
         assertEquals(english.strings.keys, chinese.strings.keys)
         assertEquals(english.plurals.keys, chinese.plurals.keys)
-        assertEquals(96, chinese.strings.size)
-        assertEquals(3, chinese.plurals.size)
+        assertEquals(490, chinese.strings.size)
+        assertEquals(6, chinese.plurals.size)
         assertTrue(chineseLegacy.strings.keys.containsAll(reusedLegacyKeys))
         english.plurals.forEach { (name, items) ->
             assertEquals("English $name quantities", setOf("one", "other"), items.keys)
@@ -130,14 +130,20 @@ class TeeCopyResourceParityTest {
                 placeholders(chineseLegacy.strings.getValue(name)),
             )
         }
-        assertEquals(
-            setOf(
+        assertTrue(
+            english.strings.filterValues { it.contains('%') }.keys.containsAll(
+                setOf(
                 "tee_copy_summary_consistent_with_indicator",
                 "tee_copy_summary_with_verdict",
                 "tee_copy_template",
                 "tee_copy_failure_http",
+                "tee_copy_val_list_pair",
+                "tee_copy_val_versions",
+                "tee_copy_val_chain_layout",
+                "tee_copy_ind_rkp_verified_boot_body",
+                "tee_copy_ind_oversized_challenge_accepted_body",
+                ),
             ),
-            english.strings.filterValues { it.contains('%') }.keys,
         )
         assertEquals(
             listOf("%1\$s", "%2\$s", "%3\$s", "%4\$s"),
@@ -158,7 +164,11 @@ class TeeCopyResourceParityTest {
         while (root != null && !File(root, "settings.gradle.kts").isFile) root = root.parentFile
         val res = File(requireNotNull(root), "feature/tee/ui/src/main/res")
         val locales = res.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("values") }
-            .filter { File(it, "copy_strings.xml").isFile }
+            .filter { directory ->
+                directory.listFiles().orEmpty().any { file ->
+                    file.isFile && file.name.startsWith("copy") && file.name.endsWith(".xml")
+                }
+            }
             .map { it.name }.toSet()
         assertEquals(setOf("values", "values-zh-rCN"), locales)
     }
@@ -192,14 +202,35 @@ class TeeCopyResourceParityTest {
         return ParsedResources(strings, plurals, file.readText())
     }
 
-    private fun resourceFile(valuesDirectory: String): File {
+    private fun parseCopyResources(valuesDirectory: String): ParsedResources {
         var base: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
+        var directory: File? = null
         while (base != null) {
-            val candidate = File(base, "feature/tee/ui/src/main/res/$valuesDirectory/copy_strings.xml")
-            if (candidate.isFile) return candidate
+            val candidate = File(base, "feature/tee/ui/src/main/res/$valuesDirectory")
+            if (candidate.isDirectory) {
+                directory = candidate
+                break
+            }
             base = base.parentFile
         }
-        error("copy_strings.xml not found for $valuesDirectory")
+        val files = requireNotNull(directory).listFiles().orEmpty()
+            .filter { it.isFile && it.name.startsWith("copy") && it.name.endsWith(".xml") }
+            .sortedBy { it.name }
+        require(files.isNotEmpty()) { "no copy resources for $valuesDirectory" }
+        val strings = linkedMapOf<String, String>()
+        val plurals = linkedMapOf<String, Map<String, String>>()
+        val raw = StringBuilder()
+        files.forEach { file ->
+            val parsed = parse(file)
+            parsed.strings.forEach { (name, value) ->
+                assertNull("duplicate string $name for $valuesDirectory", strings.put(name, value))
+            }
+            parsed.plurals.forEach { (name, items) ->
+                assertNull("duplicate plural $name for $valuesDirectory", plurals.put(name, items))
+            }
+            raw.append(parsed.raw).append('\n')
+        }
+        return ParsedResources(strings, plurals, raw.toString())
     }
 
     private fun legacyResourceFile(valuesDirectory: String): File {

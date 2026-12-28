@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSectionKind
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
 
 internal fun buildSections(
     artifacts: TeeScanArtifacts,
@@ -55,7 +56,8 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
         fact(
             "Local chain",
             certificatePathValue(artifacts),
-            localTrustChainLevel(artifacts)
+            localTrustChainLevel(artifacts),
+            copy = evidenceCopy(TeeRowCopyKey.ROW_LOCAL_CHAIN, certificatePathCopy(artifacts)),
         )
     )
     certificatePaths(artifacts).forEach { (label, result) ->
@@ -105,7 +107,16 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             if (pem.isNotEmpty()) append("\n\nCertificate Chain PEM:\n$pem")
         }
         add(fact("$label certificate chain", diagnostic, level, hiddenCopyText = copyText,
-            topic = TeeEvidenceTopic.CERTIFICATE_PATH))
+            topic = TeeEvidenceTopic.CERTIFICATE_PATH,
+            copy = evidenceCopy(
+                if (label == "Main") {
+                    TeeRowCopyKey.ROW_MAIN_CERTIFICATE_CHAIN
+                } else {
+                    TeeRowCopyKey.ROW_STRONGBOX_CERTIFICATE_CHAIN
+                },
+                rawBody(diagnostic),
+            ),
+        ))
     }
     add(
         fact(
@@ -113,20 +124,41 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             trustRootLabel(artifacts.trust.trustRoot),
             trustLevel(artifacts),
             topic = TeeEvidenceTopic.TRUST_ROOT,
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_TRUST_ROOT,
+                trustRootText(artifacts.trust.trustRoot),
+            ),
         )
     )
     add(
         fact(
             "Chain layout",
             chainLayoutValue(artifacts),
-            chainLayoutLevel(artifacts)
+            chainLayoutLevel(artifacts),
+            copy = evidenceCopy(TeeRowCopyKey.ROW_CHAIN_LAYOUT, chainLayoutCopy(artifacts)),
         )
     )
-    certificateValidityFact(artifacts.trust)?.let(::add)
+    certificateValidityFact(
+        artifacts.trust,
+        "Certificate validity",
+        TeeRowCopyKey.ROW_CERTIFICATE_VALIDITY,
+    )?.let(::add)
     if (artifacts.strongBox.requested) {
-        certificateValidityFact(artifacts.strongBox.chainValidation.trust, "StrongBox certificate validity")?.let(::add)
+        certificateValidityFact(
+            artifacts.strongBox.chainValidation.trust,
+            "StrongBox certificate validity",
+            TeeRowCopyKey.ROW_STRONGBOX_CERTIFICATE_VALIDITY,
+        )?.let(::add)
     }
-    add(fact("RKP", rkpValue(artifacts), rkpDisplayLevel(artifacts), topic = TeeEvidenceTopic.RKP))
+    add(
+        fact(
+            "RKP",
+            rkpValue(artifacts),
+            rkpDisplayLevel(artifacts),
+            topic = TeeEvidenceTopic.RKP,
+            copy = evidenceCopy(TeeRowCopyKey.ROW_RKP, rkpValueCopy(artifacts)),
+        )
+    )
     rkpVerifiedBootFact(artifacts.rkp)?.let(::add)
     if (artifacts.rkp.provisioned) {
         add(fact(
@@ -134,21 +166,38 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             rkpBuildMetadataValue(artifacts.rkp),
             TeeSignalLevel.INFO,
             topic = TeeEvidenceTopic.RKP,
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_RKP_BUILD_METADATA,
+                rawBody(rkpBuildMetadataValue(artifacts.rkp)),
+            ),
         ))
     }
-    add(fact("CRL", crlValue(artifacts), crlSignalLevel(artifacts), topic = TeeEvidenceTopic.CRL))
+    add(
+        fact(
+            "CRL",
+            crlValue(artifacts),
+            crlSignalLevel(artifacts),
+            topic = TeeEvidenceTopic.CRL,
+            copy = evidenceCopy(TeeRowCopyKey.ROW_CRL, crlValueCopy(artifacts)),
+        )
+    )
     add(
         fact(
             "Root fingerprint",
             shortFingerprint(artifacts.trust.rootFingerprint),
-            TeeSignalLevel.INFO
+            TeeSignalLevel.INFO,
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_ROOT_FINGERPRINT,
+                rawBody(shortFingerprint(artifacts.trust.rootFingerprint)),
+            ),
         )
     )
 }
 
 private fun certificateValidityFact(
     trust: CertificateTrustResult,
-    title: String = "Certificate validity",
+    title: String,
+    titleKey: TeeRowCopyKey,
 ): TeeEvidenceItem? {
     val enforced = trust.enforcedValidityIssues
     val exempt = trust.exemptLegacyFactoryExpiries
@@ -163,13 +212,21 @@ private fun certificateValidityFact(
                 add("Expired legacy Google factory certificate(s) ($slots); trusted unless revoked.")
             }
         }
-        fact(title, parts.joinToString(separator = " "), TeeSignalLevel.WARN)
+        fact(
+            title,
+            parts.joinToString(separator = " "),
+            TeeSignalLevel.WARN,
+            copy = evidenceCopy(titleKey, rawBody(parts.joinToString(separator = " "))),
+        )
     } else {
         val slots = exempt.joinToString(separator = ", ") { "Cert ${it.certificateIndex + 1}" }
         fact(
             title,
             "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked.",
             TeeSignalLevel.INFO,
+            copy = evidenceCopy(titleKey, rawBody(
+                "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked."
+            )),
         )
     }
 }
@@ -179,15 +236,27 @@ private fun attestationItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem>
         fact(
             "Tier",
             tierValue(artifacts),
-            tierLevel(effectiveTier(artifacts))
+            tierLevel(effectiveTier(artifacts)),
+            copy = evidenceCopy(TeeRowCopyKey.ROW_TIER, tierValueCopy(artifacts)),
         )
     )
-    add(fact("Versions", versionsValue(artifacts.snapshot), TeeSignalLevel.INFO))
+    add(
+        fact(
+            "Versions",
+            versionsValue(artifacts.snapshot),
+            TeeSignalLevel.INFO,
+            copy = evidenceCopy(TeeRowCopyKey.ROW_VERSIONS, versionsCopy(artifacts.snapshot)),
+        )
+    )
     add(
         fact(
             "Challenge",
             challengeValue(artifacts.snapshot),
-            challengeLevel(artifacts.snapshot)
+            challengeLevel(artifacts.snapshot),
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_CHALLENGE,
+                challengeCopy(artifacts.snapshot),
+            ),
         )
     )
     add(
@@ -196,6 +265,10 @@ private fun attestationItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem>
             verifiedBootValue(artifacts.snapshot),
             verifiedBootLevel(artifacts.snapshot),
             topic = TeeEvidenceTopic.VERIFIED_BOOT,
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_VERIFIED_BOOT,
+                verifiedBootCopy(artifacts.snapshot),
+            ),
         )
     )
     add(
@@ -204,6 +277,7 @@ private fun attestationItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem>
             bootConsistencyValue(artifacts),
             bootSignalLevel(artifacts),
             topic = TeeEvidenceTopic.BOOT_CONSISTENCY,
+            copy = evidenceCopy(TeeRowCopyKey.ROW_BOOT_CONSISTENCY, bootConsistencyCopy(artifacts)),
         )
     )
     add(
@@ -212,22 +286,39 @@ private fun attestationItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem>
             deviceInfoValue(artifacts.snapshot),
             deviceInfoLevel(artifacts.snapshot),
             topic = TeeEvidenceTopic.DEVICE_IDS,
+            copy = evidenceCopy(TeeRowCopyKey.ROW_DEVICE_IDS, deviceInfoCopy(artifacts.snapshot)),
         )
     )
     add(
         fact(
             "Key properties",
             keyPropertiesValue(artifacts.snapshot),
-            TeeSignalLevel.INFO
+            TeeSignalLevel.INFO,
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_KEY_PROPERTIES,
+                keyPropertiesCopy(artifacts.snapshot),
+            ),
         )
     )
-    add(fact("User auth", authStateValue(artifacts.snapshot), TeeSignalLevel.INFO, topic = TeeEvidenceTopic.USER_AUTH))
+    add(
+        fact(
+            "User auth",
+            authStateValue(artifacts.snapshot),
+            TeeSignalLevel.INFO,
+            topic = TeeEvidenceTopic.USER_AUTH,
+            copy = evidenceCopy(TeeRowCopyKey.ROW_USER_AUTH, authStateCopy(artifacts.snapshot)),
+        )
+    )
     add(
         fact(
             "Application",
             applicationInfoValue(artifacts.snapshot),
             TeeSignalLevel.INFO,
             topic = TeeEvidenceTopic.APPLICATION,
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_APPLICATION,
+                applicationInfoCopy(artifacts.snapshot),
+            ),
         )
     )
 }

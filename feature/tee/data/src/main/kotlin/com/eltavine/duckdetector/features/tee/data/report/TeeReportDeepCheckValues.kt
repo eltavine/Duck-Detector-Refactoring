@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.GcmAadO
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationErrorPathResult
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
 
 internal fun keyMetadataSemanticsValue(artifacts: TeeScanArtifacts): String {
     val result = artifacts.keyMetadataSemantics
@@ -110,6 +111,7 @@ internal fun strongBoxFact(artifacts: TeeScanArtifacts): TeeEvidenceItem = fact(
             .joinToString("\n")
     },
     topic = TeeEvidenceTopic.STRONGBOX,
+    copy = evidenceCopy(TeeRowCopyKey.ROW_STRONGBOX, strongBoxValueCopy(artifacts)),
 )
 
 internal fun strongBoxValue(artifacts: TeeScanArtifacts): String {
