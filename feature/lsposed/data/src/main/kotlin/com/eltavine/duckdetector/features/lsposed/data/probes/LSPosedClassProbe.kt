@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.lsposed.data.probes
 
+import android.content.res.Resources
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
@@ -38,11 +39,13 @@ class LSPosedClassProbe {
         findClass = { className, loader ->
             Class.forName(className, false, loader)
         },
+        resourceClassNames = systemResourceClassNames(),
     )
 
     internal fun evaluate(
         candidateLoaders: Set<ClassLoader?>,
         findClass: (String, ClassLoader?) -> Class<*>,
+        resourceClassNames: List<String> = emptyList(),
     ): LSPosedClassProbeResult {
         val signals = mutableListOf<LSPosedSignal>()
         var hitCount = 0
@@ -85,6 +88,21 @@ class LSPosedClassProbe {
             }
         }
 
+        val resourceHits = RESOURCE_HOOK_CLASS_NAMES.filter { it in resourceClassNames }
+        if (resourceHits.isNotEmpty()) {
+            hitCount += resourceHits.size
+            signals += LSPosedSignal(
+                id = "class_xposed_resources",
+                probe = LSPosedProbe.CLASS,
+                label = "Xposed resource classes",
+                value = "Loaded",
+                group = LSPosedSignalGroup.RUNTIME,
+                severity = LSPosedSignalSeverity.DANGER,
+                detail = resourceHits.joinToString(separator = "\n"),
+                detailMonospace = true,
+            )
+        }
+
         if (hiddenErrors.isNotEmpty()) {
             signals += LSPosedSignal(
                 id = "class_hidden_errors",
@@ -109,6 +127,18 @@ class LSPosedClassProbe {
         return FRAMEWORK_TOKENS.any { token -> lower.contains(token) }
     }
 
+    private fun systemResourceClassNames(): List<String> {
+        // The resource hook class lives in an in-memory loader outside the app loader
+        // parent chain, but remains visible through the live Resources object hierarchy.
+        val names = mutableListOf<String>()
+        var current: Class<*>? = Resources.getSystem().javaClass
+        while (current != null) {
+            names += current.name
+            current = current.superclass
+        }
+        return names
+    }
+
     private data class ClassFamily(
         val id: String,
         val label: String,
@@ -124,6 +154,10 @@ class LSPosedClassProbe {
             "libxposed",
         )
 
+        private val RESOURCE_HOOK_CLASS_NAMES = listOf(
+            "xposed.dummy.XResourcesSuperClass",
+        )
+
         private val CLASS_FAMILIES = listOf(
             ClassFamily(
                 id = "legacy_api",
@@ -135,15 +169,6 @@ class LSPosedClassProbe {
                     "de.robv.android.xposed.XC_MethodReplacement",
                     "de.robv.android.xposed.XSharedPreferences",
                     "de.robv.android.xposed.callbacks.XC_LoadPackage",
-                ),
-            ),
-            ClassFamily(
-                id = "xposed_resources",
-                label = "Xposed resource classes",
-                classNames = listOf(
-                    // LSPosed creates these from an in-memory DEX during XposedBridge.initXResources().
-                    "xposed.dummy.XResourcesSuperClass",
-                    "xposed.dummy.XTypedArraySuperClass",
                 ),
             ),
             ClassFamily(

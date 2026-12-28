@@ -27,29 +27,26 @@ class LSPosedClassProbeTest {
     private val probe = LSPosedClassProbe()
 
     @Test
-    fun `generated Xposed resource classes report danger`() {
-        val loadedClasses = setOf(
-            "xposed.dummy.XResourcesSuperClass",
-            "xposed.dummy.XTypedArraySuperClass",
+    fun `generated Xposed resource superclass in live hierarchy reports danger`() {
+        val result = probe.evaluate(
+            candidateLoaders = setOf(null),
+            findClass = { className, _ -> throw ClassNotFoundException(className) },
+            resourceClassNames = listOf(
+                "xposed.dummy.XResourcesSuperClass",
+                "android.content.res.Resources",
+            ),
         )
 
-        val result = probe.evaluate(candidateLoaders = setOf(null)) { className, _ ->
-            if (className in loadedClasses) Any::class.java else throw ClassNotFoundException(className)
-        }
-
         val signal = result.signals.single()
-        assertEquals(2, result.hitCount)
+        assertEquals(1, result.hitCount)
         assertEquals("class_xposed_resources", signal.id)
         assertEquals("Xposed resource classes", signal.label)
         assertEquals(LSPosedSignalSeverity.DANGER, signal.severity)
-        assertEquals(
-            "xposed.dummy.XResourcesSuperClass\nxposed.dummy.XTypedArraySuperClass",
-            signal.detail,
-        )
+        assertEquals("xposed.dummy.XResourcesSuperClass", signal.detail)
     }
 
     @Test
-    fun `missing generated Xposed resource classes stay clear`() {
+    fun `ordinary Resources hierarchy stays clear`() {
         val result = probe.evaluate(candidateLoaders = setOf(null)) { className, _ ->
             throw ClassNotFoundException(className)
         }
