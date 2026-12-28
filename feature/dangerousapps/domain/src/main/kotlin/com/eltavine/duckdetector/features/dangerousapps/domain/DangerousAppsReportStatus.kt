@@ -37,6 +37,7 @@ fun DangerousAppsReport.toPackedDomainVerdict(): Int = when (stage) {
         packageVisibility == DangerousPackageVisibility.UNKNOWN -> DomainVerdict.SUPPORT
         behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> DomainVerdict.SUPPORT
         !thanoxIpc.complete -> DomainVerdict.SUPPORT
+        packageInstallerProbe.incomplete -> DomainVerdict.SUPPORT
         packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> DomainVerdict.SUPPORT
         packageChangeHistory.matchedTargets.isNotEmpty() -> DomainVerdict.SUPPORT
         oplusDebugPackages.incomplete -> DomainVerdict.SUPPORT

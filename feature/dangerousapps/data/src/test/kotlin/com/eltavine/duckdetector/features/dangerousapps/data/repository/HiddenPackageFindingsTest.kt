@@ -43,6 +43,12 @@ class HiddenPackageFindingsTest {
         assertTrue(hiddenPackageFindings(listOf(finding), emptySet(), DangerousPackageVisibility.FULL).isEmpty())
     }
 
+    @Test fun `package installer session evidence establishes a hidden package under full visibility`() {
+        val finding = finding(DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION)
+        assertEquals(listOf(finding), hiddenPackageFindings(listOf(finding), emptySet(), DangerousPackageVisibility.FULL))
+        assertTrue(hiddenPackageFindings(listOf(finding), emptySet(), DangerousPackageVisibility.RESTRICTED).isEmpty())
+    }
+
     private fun finding(vararg kinds: DangerousDetectionMethodKind) =
         DangerousAppFinding(target, kinds.map { DangerousDetectionMethod(it) })
 }
