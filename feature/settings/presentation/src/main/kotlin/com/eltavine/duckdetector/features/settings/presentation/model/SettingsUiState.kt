@@ -26,6 +26,7 @@ data class SettingsUiState(
     val automaticUpdateChecksEnabled: Boolean,
     val gitHubAccelerationEnabled: Boolean,
     val failStopEnabled: Boolean,
+    val appLanguage: AppLanguage,
 )
 
 enum class SettingsUpdateStatus {

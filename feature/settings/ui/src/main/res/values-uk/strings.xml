@@ -101,4 +101,8 @@ limitations under the License.
     <string name="settings_style_miuix">MIUIX</string>
     <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">Керування дозволами застосунку</string>
+    <string name="settings_section_language">Мова</string>
+    <string name="settings_language_title">Мова застосунку</string>
+    <string name="settings_language_description">Виберіть мову, яку використовуватиме Duck Detector.</string>
+    <string name="settings_language_system">Як у системі</string>
 </resources>

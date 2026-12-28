@@ -101,4 +101,8 @@ limitations under the License.
     <string name="automatic_update_checks_summary">Verifique atualizações Nightly no GitHub ao iniciar ou só quando solicitar nos ajustes. O download exige confirmação.</string>
     <string name="update_status_idle">Toque para verificar atualizações do Main Nightly no GitHub</string>
     <string name="settings_manage_permissions">Gerenciar permissões do app</string>
+    <string name="settings_section_language">Idioma</string>
+    <string name="settings_language_title">Idioma do app</string>
+    <string name="settings_language_description">Escolha o idioma usado pelo Duck Detector.</string>
+    <string name="settings_language_system">Seguir o sistema</string>
 </resources>

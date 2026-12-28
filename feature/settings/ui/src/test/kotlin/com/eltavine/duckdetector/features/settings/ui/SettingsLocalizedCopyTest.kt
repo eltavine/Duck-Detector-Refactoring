@@ -18,12 +18,33 @@ package com.eltavine.duckdetector.features.settings.ui
 
 import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
 import com.eltavine.duckdetector.features.settings.ui.components.authorContributionForKey
+import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SettingsLocalizedCopyTest {
+    @Test
+    fun languageLabelResourcesCoverEveryAppLanguage() {
+        val expected = mapOf(
+            AppLanguage.SYSTEM to R.string.settings_language_system,
+            AppLanguage.ENGLISH to R.string.settings_language_english,
+            AppLanguage.SIMPLIFIED_CHINESE to R.string.settings_language_simplified_chinese,
+            AppLanguage.TRADITIONAL_CHINESE to R.string.settings_language_traditional_chinese,
+            AppLanguage.JAPANESE to R.string.settings_language_japanese,
+            AppLanguage.KOREAN to R.string.settings_language_korean,
+            AppLanguage.ARABIC to R.string.settings_language_arabic,
+            AppLanguage.THAI to R.string.settings_language_thai,
+            AppLanguage.VIETNAMESE to R.string.settings_language_vietnamese,
+            AppLanguage.UKRAINIAN to R.string.settings_language_ukrainian,
+            AppLanguage.PORTUGUESE_BRAZIL to R.string.settings_language_portuguese_brazil,
+        )
+
+        assertEquals(expected, AppLanguage.entries.associateWith { it.settingsLanguageLabelRes() })
+        assertEquals(AppLanguage.entries.size, expected.values.toSet().size)
+    }
+
     @Test
     fun styleLabelResourcesCoverEveryUiMode() {
         val expected = mapOf(

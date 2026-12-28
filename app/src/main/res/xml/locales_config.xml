@@ -26,4 +26,5 @@ limitations under the License.
     <locale android:name="ja" />
     <locale android:name="th" />
     <locale android:name="uk" />
+    <locale android:name="pt-BR" />
 </locale-config>

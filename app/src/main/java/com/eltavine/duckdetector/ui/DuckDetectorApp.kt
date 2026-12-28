@@ -61,6 +61,7 @@ import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDialogHost
 import io.github.xiaotong6666.uihelper.dialog.rememberAdaptiveSceneDecisionState
 import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
+import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.launch
@@ -71,8 +72,8 @@ internal fun DuckDetectorApp(
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
-    miuixStyle: DuckMiuixStyle,
-    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+    miuixStyle: DuckMiuixStyle, onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+    appLanguage: AppLanguage, onAppLanguageChange: (AppLanguage) -> Unit,
 ) {
     val blacklistMatch = remember { DeviceBlacklist.matchCurrentDevice() }
     if (blacklistMatch != null) {
@@ -239,6 +240,8 @@ internal fun DuckDetectorApp(
                         onUiModeChange = onUiModeChange,
                         miuixStyle = miuixStyle,
                         onMiuixStyleChange = onMiuixStyleChange,
+                        appLanguage = appLanguage,
+                        onAppLanguageChange = onAppLanguageChange,
                         consentDecisions = requireNotNull(startup.consentDecisions),
                         notificationPermissionState = notificationPermissionState,
                         automaticUpdateChecksEnabled = updateCheckPrefs?.enabled == true,

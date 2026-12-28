@@ -60,6 +60,7 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.enforceVerdictConsistency
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardScreen
 import com.eltavine.duckdetector.features.settings.presentation.model.SettingsUiState
+import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import com.eltavine.duckdetector.features.settings.ui.ConsentToggle
 import com.eltavine.duckdetector.features.settings.ui.SettingsScreen
 import com.eltavine.duckdetector.features.settings.ui.licenses.OpenSourceLicensesScreen
@@ -91,8 +92,8 @@ internal fun AppReadyShell(
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
-    miuixStyle: DuckMiuixStyle,
-    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+    miuixStyle: DuckMiuixStyle, onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+    appLanguage: AppLanguage, onAppLanguageChange: (AppLanguage) -> Unit,
     consentDecisions: Map<ConsentId, ConsentDecision>,
     notificationPermissionState: com.eltavine.duckdetector.notifications.ScanNotificationPermissionState,
     automaticUpdateChecksEnabled: Boolean,
@@ -117,8 +118,8 @@ internal fun AppReadyShell(
     val fallbackCopiedConfirmation = stringResource(R.string.update_install_link_copied)
     val scope = rememberCoroutineScope()
     // Notification copy is the dashboard's typed overview, so it resolves through that catalog.
-    val copyResolver = remember(appContext) { AndroidCopyResolver(appContext, DashboardCopyCatalog) }
-    val notifier = remember(appContext, copyResolver) { ScanProgressNotifier(appContext, copyResolver) }
+    val copyResolver = remember(context) { AndroidCopyResolver(context, DashboardCopyCatalog) }
+    val notifier = remember(context, copyResolver) { ScanProgressNotifier(context, copyResolver) }
     val updateFactory = remember(context) { updateViewModelFactory(context) }
     val updateViewModel: UpdateViewModel = viewModel(factory = updateFactory)
     val accelerationStore = remember(appContext) { GitHubAccelerationStore.getInstance(appContext) }
@@ -192,7 +193,13 @@ internal fun AppReadyShell(
             }
         }
     }
-    val settingsState = remember(updateUiState.status, automaticUpdateChecksEnabled, gitHubAcceleration, failStopEnabled) {
+    val settingsState = remember(
+        updateUiState.status,
+        automaticUpdateChecksEnabled,
+        gitHubAcceleration,
+        failStopEnabled,
+        appLanguage,
+    ) {
         SettingsUiState(
             versionName = BuildConfig.VERSION_NAME,
             versionCode = BuildConfig.VERSION_CODE,
@@ -202,6 +209,7 @@ internal fun AppReadyShell(
             automaticUpdateChecksEnabled = automaticUpdateChecksEnabled,
             gitHubAccelerationEnabled = gitHubAcceleration == GitHubAcceleration.ENABLED,
             failStopEnabled = failStopEnabled,
+            appLanguage = appLanguage,
         )
     }
     val onDecideDetectorConsent = rememberConsentDecisionHandler { id ->
@@ -276,7 +284,7 @@ internal fun AppReadyShell(
                         else -> SettingsScreen(
                             uiState = settingsState,
                             consentToggles = consentToggles,
-                            onUiModeChange = onUiModeChange,
+                            onUiModeChange = onUiModeChange, onAppLanguageChange = onAppLanguageChange,
                             miuixStyle = miuixStyle,
                             onMiuixStyleChange = onMiuixStyleChange,
                             onCheckForUpdates = updateViewModel::onSettingsUpdateAction,

@@ -35,6 +35,10 @@
       "reason": "Lays out the text it renders: it skips a detail equal to its headline and puts a short single-line detail beside its value. The choices change layout, not meaning."
     },
     {
+      "path": "feature/settings/presentation/src/main/kotlin/com/eltavine/duckdetector/features/settings/presentation/model/AppLanguage.kt",
+      "reason": "Maps platform BCP 47 language identifiers to bundled locale options; these tags are configuration values, not display or cross-detector text."
+    },
+    {
       "path": "feature/settings/ui/src/main/kotlin/com/eltavine/duckdetector/features/settings/ui/components/ContributorSnapshots.kt",
       "reason": "Maps the summary and contribution keys of the bundled contributors asset to string resources and roles; the keys are identifiers the asset defines."
     }

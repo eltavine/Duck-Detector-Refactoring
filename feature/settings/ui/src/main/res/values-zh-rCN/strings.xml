@@ -112,4 +112,8 @@ limitations under the License.
     <string name="author_contribution_security">安全</string>
     <string name="settings_style_glasmio">Glasmio</string>
     <string name="settings_style_fluent">Fluent</string>
+    <string name="settings_section_language">语言</string>
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_description">选择 Duck Detector 使用的语言。</string>
+    <string name="settings_language_system">跟随系统</string>
 </resources>
