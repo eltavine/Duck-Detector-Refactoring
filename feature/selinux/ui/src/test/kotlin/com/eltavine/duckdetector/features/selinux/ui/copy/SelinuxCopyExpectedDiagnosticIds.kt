@@ -305,4 +305,21 @@ internal fun expectedDiagnosticId(key: SelinuxDiagnosticCopyKey): Int = when (ke
     SelinuxDiagnosticCopyKey.DETAIL_STATUS_ABI_VIOLATION -> R.string.selinux_copy_detail_status_abi_violation
     SelinuxDiagnosticCopyKey.DETAIL_STATUS_ABI_VIOLATION_UNFINISHED -> R.string.selinux_copy_detail_status_abi_violation_unfinished
     SelinuxDiagnosticCopyKey.DETAIL_STATUS_ABI_NO_VIOLATION -> R.string.selinux_copy_detail_status_abi_no_violation
+    SelinuxDiagnosticCopyKey.STATUS_BOUNDARY_VERDICT_WITH_MODE -> R.string.selinux_copy_status_boundary_verdict_with_mode
+    SelinuxDiagnosticCopyKey.DETAIL_BOUNDARY_REASON -> R.string.selinux_copy_detail_boundary_reason
+    SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE -> R.string.selinux_copy_detail_tiocsti_boundary_evidence
+    SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_NO_OBSERVATION -> R.string.selinux_copy_detail_tiocsti_no_observation
+    SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_CONTEXT_NOT_ORDINARY -> R.string.selinux_copy_detail_tiocsti_context_not_ordinary
+    SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_DENIED_EACCES -> R.string.selinux_copy_detail_tiocsti_denied_eacces
+    SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_NOT_DENIED_STRONG -> R.string.selinux_copy_detail_tiocsti_not_denied_strong
+    SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_NOT_DENIED_MODE -> R.string.selinux_copy_detail_tiocsti_not_denied_mode
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_BOUNDARY_EVIDENCE -> R.string.selinux_copy_detail_isolated_boundary_evidence
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_NO_OBSERVATION -> R.string.selinux_copy_detail_isolated_no_observation
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_UID_RANGE -> R.string.selinux_copy_detail_isolated_uid_range
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_CONTEXT_MISMATCH -> R.string.selinux_copy_detail_isolated_context_mismatch
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_DENIED_EACCES -> R.string.selinux_copy_detail_isolated_denied_eacces
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_PATH_UNRESOLVED -> R.string.selinux_copy_detail_isolated_path_unresolved
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_ALLOWED_ENFORCING -> R.string.selinux_copy_detail_isolated_allowed_enforcing
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_ALLOWED_PERMISSIVE -> R.string.selinux_copy_detail_isolated_allowed_permissive
+    SelinuxDiagnosticCopyKey.DETAIL_ISOLATED_ENFORCE_UNRESOLVED -> R.string.selinux_copy_detail_isolated_enforce_unresolved
 }

@@ -363,6 +363,19 @@ val DangerousAppsCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(Dange
             CopyEntry.Text(R.string.dangerousapps_copy_hma_exception_mismatch)
         DangerousAppsCopyKey.HMA_EXCEPTION_OUTCOME_COUNT ->
             CopyEntry.Text(R.string.dangerousapps_copy_hma_exception_outcome_count)
+        DangerousAppsCopyKey.OPLUS_MATCH -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_match)
+        DangerousAppsCopyKey.OPLUS_INCOMPLETE_VERDICT -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_incomplete_verdict)
+        DangerousAppsCopyKey.OPLUS_RECORD_DETAIL -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_record_detail)
+        DangerousAppsCopyKey.OPLUS_DIFFERENCE_DETAIL -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_difference_detail)
+        DangerousAppsCopyKey.OPLUS_INCOMPLETE_DETAIL -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_incomplete_detail)
+        DangerousAppsCopyKey.METHOD_OPLUS_DEBUG_PACKAGE -> CopyEntry.Text(R.string.dangerousapps_copy_method_oplus_debug_package)
+        DangerousAppsCopyKey.METHOD_OPLUS_PACKAGE_MANAGER -> CopyEntry.Text(R.string.dangerousapps_copy_method_oplus_package_manager)
+        DangerousAppsCopyKey.OPLUS_NOT_COLLECTED -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_not_collected)
+        DangerousAppsCopyKey.OPLUS_NOT_EVALUATED -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_not_evaluated)
+        DangerousAppsCopyKey.OPLUS_ACCESS_DENIED -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_access_denied)
+        DangerousAppsCopyKey.OPLUS_OBSERVED -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_observed)
+        DangerousAppsCopyKey.OPLUS_SIZE_LIMIT_EXCEEDED -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_size_limit_exceeded)
+        DangerousAppsCopyKey.OPLUS_COMPARISON_COUNTS -> CopyEntry.Text(R.string.dangerousapps_copy_oplus_comparison_counts)
         DangerousAppsCopyKey.LIST_JOIN_LINES ->
             CopyEntry.Text(R.string.dangerousapps_copy_list_join_lines)
     }

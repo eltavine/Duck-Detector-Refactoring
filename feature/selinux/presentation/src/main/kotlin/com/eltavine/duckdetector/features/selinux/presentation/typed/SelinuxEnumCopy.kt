@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxAppZygoteTimingV
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxAvcLookupCollection
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxAvcLookupProfile
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxContextValidityVerdict
+import com.eltavine.duckdetector.features.selinux.domain.SelinuxIsolatedBoundaryVerdict
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyRule
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyRuleSet
@@ -30,8 +31,10 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxRuleVerdict
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxSidtabVerdict
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiRequest
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiVerdict
+import com.eltavine.duckdetector.features.selinux.domain.SelinuxTiocstiBoundaryVerdict
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCommonCopyKey
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCopyKey
+import com.eltavine.duckdetector.features.selinux.domain.copy.copyKey
 import com.eltavine.duckdetector.features.selinux.presentation.copy.SelinuxUiCopyKey
 
 private fun uiKeyMessage(key: SelinuxCopyKey): UiText = UiText.Message(SelinuxUiCopyKey(key))
@@ -54,6 +57,8 @@ fun SelinuxOracle.copyLabel(): UiText = uiKeyMessage(
         SelinuxOracle.STATUS_MMAP_ABI -> SelinuxCommonCopyKey.ORACLE_STATUS_MMAP_ABI
         SelinuxOracle.APP_ZYGOTE_ATTR_TIMING -> SelinuxCommonCopyKey.ORACLE_APP_ZYGOTE_ATTR_TIMING
         SelinuxOracle.APP_ZYGOTE_MOUNT -> SelinuxCommonCopyKey.ORACLE_APP_ZYGOTE_MOUNT
+        SelinuxOracle.TIOCSTI_BOUNDARY -> SelinuxCommonCopyKey.ORACLE_TIOCSTI_BOUNDARY
+        SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY -> SelinuxCommonCopyKey.ORACLE_ISOLATED_APP_DATA_BOUNDARY
     },
 )
 
@@ -74,6 +79,10 @@ fun SelinuxStatusAbiVerdict.copyLabel(): UiText = uiKeyMessage(
         SelinuxStatusAbiVerdict.INCONCLUSIVE -> SelinuxCommonCopyKey.ABI_VERDICT_INCONCLUSIVE
     },
 )
+
+fun SelinuxTiocstiBoundaryVerdict.copyLabel(): UiText = uiKeyMessage(copyKey())
+
+fun SelinuxIsolatedBoundaryVerdict.copyLabel(): UiText = uiKeyMessage(copyKey())
 
 /** `00`, `11` and `01/10` are protocol patterns, not English copy, so they stay literal. */
 fun SelinuxContextValidityVerdict.copyLabel(): UiText = when (this) {

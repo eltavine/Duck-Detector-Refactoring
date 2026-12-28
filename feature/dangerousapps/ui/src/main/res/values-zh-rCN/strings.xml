@@ -310,5 +310,18 @@ limitations under the License.
     <string name="dangerousapps_copy_hma_seccomp_query_failure">失败</string>
     <string name="dangerousapps_copy_hma_seccomp_query_not_run">未运行</string>
     <string name="dangerousapps_copy_hma_seccomp_query_unknown">未知</string>
+    <string name="dangerousapps_copy_oplus_match">Oplus 记录中命中受监控名称</string>
+    <string name="dangerousapps_copy_oplus_incomplete_verdict">Oplus 软件包检查不完整</string>
+    <string name="dangerousapps_copy_oplus_record_detail">Oplus 记录可能已过期。仅凭名称既不能确认安装，也不能确认隐藏。</string>
+    <string name="dangerousapps_copy_oplus_difference_detail">PackageManager 找不到记录中出现的名称。过期记录、用户资料边界或过滤都可能导致这一差异。</string>
+    <string name="dangerousapps_copy_oplus_incomplete_detail">无法完整评估 Oplus 记录或其可见性比对。</string>
+    <string name="dangerousapps_copy_method_oplus_debug_package">Oplus · Settings.Secure.debug_package</string>
+    <string name="dangerousapps_copy_method_oplus_package_manager">debug_package × PackageManager</string>
+    <string name="dangerousapps_copy_oplus_not_collected">未收集</string>
+    <string name="dangerousapps_copy_oplus_not_evaluated">未评估</string>
+    <string name="dangerousapps_copy_oplus_access_denied">访问被拒绝</string>
+    <string name="dangerousapps_copy_oplus_observed">已观察到</string>
+    <string name="dangerousapps_copy_oplus_size_limit_exceeded">超出大小限制</string>
+    <string name="dangerousapps_copy_oplus_comparison_counts">%1$s · 已比对=%2$s · 未解析=%3$s</string>
     <string name="dangerousapps_copy_list_join_lines">%1$s\n%2$s</string>
 </resources>

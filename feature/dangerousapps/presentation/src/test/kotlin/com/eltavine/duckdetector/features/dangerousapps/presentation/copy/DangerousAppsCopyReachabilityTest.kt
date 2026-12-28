@@ -30,6 +30,10 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageV
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility.UNKNOWN
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.OplusComparisonLimit
+import com.eltavine.duckdetector.features.dangerousapps.domain.OplusDebugPackages
+import com.eltavine.duckdetector.features.dangerousapps.domain.OplusQueryScope
+import com.eltavine.duckdetector.features.dangerousapps.domain.OplusSettingState
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistory
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState.AVAILABLE
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState.INVALID_RESPONSE
@@ -144,8 +148,44 @@ class DangerousAppsCopyReachabilityTest {
             readyReport(history = PackageChangeHistory(UNAVAILABLE)),
             readyReport(history = PackageChangeHistory(INVALID_RESPONSE)),
             readyReport(history = PackageChangeHistory(AVAILABLE, matchedTargets = allCategories.take(2))),
-        ) + runtimeCopyReports()
+        ) + runtimeCopyReports() + oplusReports()
     }
+
+    private fun oplusReports(): List<DangerousAppsReport> = listOf(
+        readyReport(
+            oplusDebugPackages = OplusDebugPackages(
+                state = OplusSettingState.AVAILABLE,
+                scope = OplusQueryScope.FULL,
+            ),
+        ),
+        readyReport(
+            oplusDebugPackages = OplusDebugPackages(
+                state = OplusSettingState.AVAILABLE,
+                matchedPackages = listOf("bin.mt.plus.canary"),
+                scope = OplusQueryScope.FULL,
+                comparedCount = 1,
+            ),
+        ),
+        readyReport(
+            oplusDebugPackages = OplusDebugPackages(
+                state = OplusSettingState.AVAILABLE,
+                scope = OplusQueryScope.FULL,
+                comparedCount = 1,
+                missingCount = 1,
+                missingTargets = listOf("com.example.missing"),
+            ),
+        ),
+        readyReport(
+            oplusDebugPackages = OplusDebugPackages(
+                state = OplusSettingState.AVAILABLE,
+                scope = OplusQueryScope.FULL,
+                comparedCount = 1,
+                limits = setOf(OplusComparisonLimit.QUERY_LIMIT),
+            ),
+        ),
+        readyReport(oplusDebugPackages = OplusDebugPackages(state = OplusSettingState.PERMISSION_DENIED)),
+        readyReport(oplusDebugPackages = OplusDebugPackages(state = OplusSettingState.TOO_LARGE)),
+    )
 
     private fun fullReport(): DangerousAppsReport {
         val kinds = DangerousDetectionMethodKind.entries

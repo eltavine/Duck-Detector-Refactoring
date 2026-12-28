@@ -90,4 +90,12 @@
     <string name="selinux_copy_fact_context">上下文</string>
     <string name="selinux_copy_trusted_rule_verdict">强制模式：存在异常 sepolicy 规则</string>
     <string name="selinux_copy_trusted_rule_summary">可信的 DirtySepolicy 风格访问查询报告 %1$s 已获允许。</string>
+    <string name="selinux_copy_verdict_enforcing_tiocsti_boundary">强制模式：TIOCSTI 边界未生效</string>
+    <string name="selinux_copy_verdict_enforcing_isolated_boundary">强制模式：隔离应用数据可被访问</string>
+    <string name="selinux_copy_verdict_unknown_tiocsti_boundary">SELinux 模式未知：TIOCSTI 边界异常</string>
+    <string name="selinux_copy_verdict_unknown_isolated_boundary">SELinux 模式未知：隔离应用数据访问异常</string>
+    <string name="selinux_copy_summary_extra_tiocsti_boundary">普通应用进程在 pty 上观察到 TIOCSTI，且未出现预期的 SELinux EACCES 拒绝。</string>
+    <string name="selinux_copy_summary_extra_isolated_boundary">隔离应用进程在 SELinux 强制模式下访问了应用数据目录。</string>
+    <string name="selinux_copy_summary_unknown_tiocsti_boundary">本地探测未能解析稳定的 SELinux 模式，但普通应用进程在未出现 SELinux EACCES 的情况下触发了 TIOCSTI。</string>
+    <string name="selinux_copy_summary_unknown_isolated_boundary">本地探测未能解析稳定的 SELinux 模式，但隔离应用进程访问了应用数据目录。</string>
 </resources>

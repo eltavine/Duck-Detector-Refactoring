@@ -108,4 +108,11 @@
     <string name="selinux_copy_timing_verdict_inconclusive">时序方向无法确定</string>
     <string name="selinux_copy_timing_verdict_unavailable">时序不可用</string>
     <string name="selinux_copy_join_list">%1$s, %2$s</string>
+    <string name="selinux_copy_oracle_tiocsti_boundary">TIOCSTI ioctl 边界</string>
+    <string name="selinux_copy_oracle_isolated_app_data_boundary">隔离应用数据目录边界</string>
+    <string name="selinux_copy_boundary_verdict_denied_eacces">已拒绝（EACCES）</string>
+    <string name="selinux_copy_boundary_verdict_not_denied">未被 SELinux 拒绝</string>
+    <string name="selinux_copy_boundary_verdict_tiocsti_succeeded">TIOCSTI 成功</string>
+    <string name="selinux_copy_boundary_verdict_allowed_enforcing">强制模式下允许访问</string>
+    <string name="selinux_copy_boundary_verdict_allowed_permissive">已允许访问（宽容模式）</string>
 </resources>

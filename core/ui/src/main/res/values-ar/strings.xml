@@ -1,0 +1,73 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="alpha_banner">ALPHA</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_telegram">تليجرام</string>
+    <string name="tee_diagnostic_copied_toast">تم نسخ تفاصيل التشخيص</string>
+    <string name="severity_high">مرتفع</string>
+    <string name="severity_medium">متوسط</string>
+    <string name="card_collapse">طي البطاقة</string>
+    <string name="card_expand">توسيع البطاقة</string>
+    <string name="status_all_clear">لا توجد مؤشرات مقلقة</string>
+    <string name="status_danger">خطر</string>
+    <string name="status_info">معلومات</string>
+    <string name="status_info_error">خطأ</string>
+    <string name="status_info_support">الدعم</string>
+    <string name="status_warning">تحذير</string>
+    <string name="app_name">Duck Detector</string>
+    <string name="ui_section_inconsistencies">حالات عدم الاتساق</string>
+    <string name="ui_section_signals">المؤشرات</string>
+    <string name="ui_section_impact">التأثير</string>
+    <string name="ui_section_detection_methods">طرق الكشف</string>
+    <string name="ui_section_scan_summary">ملخص الفحص</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="heap_export_action">تصدير ذاكرة ART</string>
+    <string name="heap_export_started">جارٍ حفظ الذاكرة في التنزيلات. قد تحتوي على بيانات خاصة.</string>
+    <string name="heap_export_busy">تصدير الذاكرة قيد التنفيذ</string>
+    <string name="heap_export_saved">تم الحفظ في Download/%1$s</string>
+    <string name="heap_export_failed">تعذّر الحفظ. تحقق من مساحة التخزين والأذونات.</string>
+    <string name="export_share_failed">تم الحفظ ولكن تعذّر فتح المشاركة</string>
+</resources>

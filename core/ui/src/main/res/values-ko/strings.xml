@@ -1,0 +1,73 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="alpha_banner">ALPHA</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_telegram">Telegram</string>
+    <string name="tee_diagnostic_copied_toast">진단 세부정보를 복사했습니다</string>
+    <string name="severity_high">높음</string>
+    <string name="severity_medium">보통</string>
+    <string name="card_collapse">카드 접기</string>
+    <string name="card_expand">카드 펼치기</string>
+    <string name="status_all_clear">이상 없음</string>
+    <string name="status_danger">위험</string>
+    <string name="status_info">정보</string>
+    <string name="status_info_error">오류</string>
+    <string name="status_info_support">지원</string>
+    <string name="status_warning">경고</string>
+    <string name="app_name">Duck Detector</string>
+    <string name="ui_section_inconsistencies">불일치</string>
+    <string name="ui_section_signals">신호</string>
+    <string name="ui_section_impact">영향</string>
+    <string name="ui_section_detection_methods">탐지 방법</string>
+    <string name="ui_section_scan_summary">검사 요약</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="heap_export_action">ART 힙 내보내기</string>
+    <string name="heap_export_started">다운로드에 저장 중입니다. 개인 정보가 포함될 수 있습니다.</string>
+    <string name="heap_export_busy">힙을 내보내는 중입니다</string>
+    <string name="heap_export_saved">Download/%1$s에 저장했습니다</string>
+    <string name="heap_export_failed">저장할 수 없습니다. 저장 공간과 권한을 확인하세요.</string>
+    <string name="export_share_failed">저장했지만 공유 화면을 열 수 없습니다</string>
+</resources>

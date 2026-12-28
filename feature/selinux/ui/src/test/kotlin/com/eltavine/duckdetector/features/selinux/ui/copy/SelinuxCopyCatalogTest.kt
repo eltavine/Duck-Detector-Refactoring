@@ -46,7 +46,7 @@ class SelinuxCopyCatalogTest {
             SelinuxSectionCopyKey.entries + SelinuxSidtabCopyKey.entries + SelinuxTimingCopyKey.entries
 
     @Test fun catalogBindsEveryEnumKeyOneToOne() {
-        assertEquals(681, allKeys.size)
+        assertEquals(715, allKeys.size)
         val missing = allKeys.map { SelinuxUiCopyKey(it) }.filter { SelinuxCopyCatalog[it] == null }
         assertEquals("missing $missing (enum=${allKeys.size})", allKeys.size, SelinuxCopyCatalog.size)
         assertEquals(

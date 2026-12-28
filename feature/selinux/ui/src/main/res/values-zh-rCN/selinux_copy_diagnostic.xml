@@ -284,4 +284,21 @@
     <string name="selinux_copy_detail_status_abi_violation">状态节点授予了原厂 selinuxfs 会拒绝的请求：%1$s。</string>
     <string name="selinux_copy_detail_status_abi_violation_unfinished">请求集未完成：%1$s</string>
     <string name="selinux_copy_detail_status_abi_no_violation">对状态节点的每个非规范 mmap/mprotect 请求都像原厂 selinuxfs 一样被拒绝。保留上游检查的处理程序会给出相同回应。</string>
+    <string name="selinux_copy_status_boundary_verdict_with_mode">%1$s（%2$s）</string>
+    <string name="selinux_copy_detail_boundary_reason">原因=%1$s</string>
+    <string name="selinux_copy_detail_tiocsti_boundary_evidence">模式=%1$s UID=%2$s 上下文=%3$s tracer=%4$s ptmx_errno=%5$s ptn=%6$s tiocgptn_errno=%7$s tiocsptlck_errno=%8$s pts_errno=%9$s tiocsti_ret=%10$s tiocsti_errno=%11$s</string>
+    <string name="selinux_copy_detail_tiocsti_no_observation">无 TIOCSTI 边界观测。</string>
+    <string name="selinux_copy_detail_tiocsti_context_not_ordinary">上下文不是普通的 untrusted_app 域；强分类需要该条件。</string>
+    <string name="selinux_copy_detail_tiocsti_denied_eacces">EACCES 是原厂强制模式下的拒绝；不能证明策略未被修改。</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_strong">报告模式为 %1$s 时 SELinux 未拒绝对 ioctl 的调用；这支持策略被修改或存在非预期内核路径的判断，不能用于识别 root 工具。</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_mode">SELinux 模式为 %1$s，因此该结果归因于当前模式，而非边界绕过。</string>
+    <string name="selinux_copy_detail_isolated_boundary_evidence">模式=%1$s UID=%2$s 上下文=%3$s tracer=%4$s 数据目录=%5$s stat_ret=%6$s stat_errno=%7$s enforce_state=%8$s enforce_value=%9$s</string>
+    <string name="selinux_copy_detail_isolated_no_observation">无隔离应用数据边界观测。</string>
+    <string name="selinux_copy_detail_isolated_uid_range">UID 不在隔离区间内。</string>
+    <string name="selinux_copy_detail_isolated_context_mismatch">上下文不是 isolated_app 域。</string>
+    <string name="selinux_copy_detail_isolated_denied_eacces">EACCES 是预期的原厂拒绝；不能证明策略未被修改。</string>
+    <string name="selinux_copy_detail_isolated_path_unresolved">数据目录路径未能解析，因此无法区分拒绝与目录不存在。</string>
+    <string name="selinux_copy_detail_isolated_allowed_enforcing">在 SELinux 强制模式下访问成功；AOSP 策略未授予 isolated_app 此访问权限。这是一项策略观察，不能用于识别 root 工具。</string>
+    <string name="selinux_copy_detail_isolated_allowed_permissive">在 enforce=0 时访问成功；这归因于宽容模式。</string>
+    <string name="selinux_copy_detail_isolated_enforce_unresolved">无法解析强制状态；不作完整性结论。</string>
 </resources>

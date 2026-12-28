@@ -44,7 +44,7 @@ class DangerousAppsCopyResourceParityTest {
             .filter { it in PLURAL_ARGS }
             .map(::resourceName)
             .toSet()
-        assertEquals(242, expectedStrings.size)
+        assertEquals(255, expectedStrings.size)
         assertEquals(13, expectedPlurals.size)
         assertEquals(expectedStrings, defaultResources.strings.keys.filter { it.startsWith(PREFIX) }.toSet())
         assertEquals(expectedPlurals, defaultResources.plurals.keys)
@@ -55,7 +55,7 @@ class DangerousAppsCopyResourceParityTest {
     fun `zh rCN defines exactly the same dangerousapps copy keys as default english`() {
         assertEquals(defaultResources.strings.keys, zhResources.strings.keys)
         assertEquals(defaultResources.plurals.keys, zhResources.plurals.keys)
-        assertEquals(242, zhResources.strings.keys.count { it.startsWith(PREFIX) })
+        assertEquals(255, zhResources.strings.keys.count { it.startsWith(PREFIX) })
         assertEquals(13, zhResources.plurals.size)
         zhResources.strings.forEach { (name, text) ->
             assertTrue("zh-rCN:$name must not be blank", text.isNotBlank())
@@ -190,6 +190,7 @@ class DangerousAppsCopyResourceParityTest {
             DangerousAppsCopyKey.HMA_EXCEPTION_CONTROL_OUTCOMES to 2,
             DangerousAppsCopyKey.HMA_EXCEPTION_MISMATCH to 3,
             DangerousAppsCopyKey.HMA_EXCEPTION_OUTCOME_COUNT to 2,
+            DangerousAppsCopyKey.OPLUS_COMPARISON_COUNTS to 3,
             DangerousAppsCopyKey.LIST_JOIN_LINES to 2,
         )
 

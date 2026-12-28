@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxAvcLookupProfile
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxContextValidityReading
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxContextValidityVerdict
+import com.eltavine.duckdetector.features.selinux.domain.SelinuxIsolatedBoundaryVerdict
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxMode
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyRule
@@ -41,6 +42,7 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxStage
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiRequest
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiReading
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiVerdict
+import com.eltavine.duckdetector.features.selinux.domain.SelinuxTiocstiBoundaryVerdict
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCommonCopyKey
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCopyKey
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxHeadlineCopyKey
@@ -86,6 +88,8 @@ class SelinuxTypedCopyTest {
             "avc profile" to SelinuxAvcLookupProfile.entries.map { it.copyLabel() },
             "avc collection" to SelinuxAvcLookupCollection.entries.map { it.copyLabel() },
             "app zygote timing" to SelinuxAppZygoteTimingVerdict.entries.map { it.copyLabel() },
+            "tiocsti boundary verdict" to SelinuxTiocstiBoundaryVerdict.entries.map { it.copyLabel() },
+            "isolated boundary verdict" to SelinuxIsolatedBoundaryVerdict.entries.map { it.copyLabel() },
         )
         enumCases.forEach { (name, labels) ->
             assertTrue("$name should not be empty", labels.isNotEmpty())
@@ -93,7 +97,7 @@ class SelinuxTypedCopyTest {
                 assertTrue("$name should use feature keys: $label", label.copyKey() is SelinuxCommonCopyKey)
             }
         }
-        assertEquals(16, SelinuxOracle.entries.size)
+        assertEquals(18, SelinuxOracle.entries.size)
         assertEquals(7, SelinuxSidtabVerdict.entries.size)
         val contextLabels = SelinuxContextValidityVerdict.entries.associateWith { it.copyLabel() }
         assertEquals(UiText.Literal("00"), contextLabels[SelinuxContextValidityVerdict.CLEAN])

@@ -39,4 +39,6 @@
     <string name="selinux_copy_avc_extra_lookup">被拒绝的 app_zygote attr/current 写入多次产生额外的 AVC 查找开销。每 CPU 计数器是共享的，不能表明查询来自哪段代码；这是辅助证据，不能用于识别工具或证明 Root。</string>
     <string name="selinux_copy_trusted_rule_allowed">一条可信的 DirtySepolicy 风格访问规则已被允许：%1$s。</string>
     <string name="selinux_copy_sidtab_discrepancy">app_zygote SID 表实验两次观察到：被接受的上下文查询不会改变实时 SID 表计数，而被拒绝的 attr/current 写入会使计数增加。这是辅助证据，不能用于识别工具或证明 Root。</string>
+    <string name="selinux_copy_tiocsti_boundary">普通应用进程在 SELinux 非宽容模式下于 pty 上触发了 TIOCSTI，且 SELinux 未返回 EACCES。AOSP 策略从不允许在 devpts 上使用 TIOCSTI；这支持策略被修改或存在非预期内核路径的判断，不能用于识别 root 工具。</string>
+    <string name="selinux_copy_isolated_boundary">隔离应用进程在 SELinux 强制模式下可以访问应用数据目录。AOSP 策略未授予 isolated_app 此访问权限；这是一项策略观察，不能证明存在特定的 root 工具。</string>
 </resources>

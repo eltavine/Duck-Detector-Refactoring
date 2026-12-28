@@ -156,6 +156,13 @@ internal fun expectedCommonId(key: SelinuxCommonCopyKey): Int = when (key) {
     SelinuxCommonCopyKey.TIMING_VERDICT_INCONCLUSIVE -> R.string.selinux_copy_timing_verdict_inconclusive
     SelinuxCommonCopyKey.TIMING_VERDICT_UNAVAILABLE -> R.string.selinux_copy_timing_verdict_unavailable
     SelinuxCommonCopyKey.JOIN_LIST -> R.string.selinux_copy_join_list
+    SelinuxCommonCopyKey.ORACLE_TIOCSTI_BOUNDARY -> R.string.selinux_copy_oracle_tiocsti_boundary
+    SelinuxCommonCopyKey.ORACLE_ISOLATED_APP_DATA_BOUNDARY -> R.string.selinux_copy_oracle_isolated_app_data_boundary
+    SelinuxCommonCopyKey.BOUNDARY_VERDICT_DENIED_EACCES -> R.string.selinux_copy_boundary_verdict_denied_eacces
+    SelinuxCommonCopyKey.BOUNDARY_VERDICT_NOT_DENIED -> R.string.selinux_copy_boundary_verdict_not_denied
+    SelinuxCommonCopyKey.BOUNDARY_VERDICT_TIOCSTI_SUCCEEDED -> R.string.selinux_copy_boundary_verdict_tiocsti_succeeded
+    SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_ENFORCING -> R.string.selinux_copy_boundary_verdict_allowed_enforcing
+    SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_PERMISSIVE -> R.string.selinux_copy_boundary_verdict_allowed_permissive
 }
 
 internal fun expectedHeadlineId(key: SelinuxHeadlineCopyKey): Int = when (key) {
@@ -249,6 +256,14 @@ internal fun expectedHeadlineId(key: SelinuxHeadlineCopyKey): Int = when (key) {
     SelinuxHeadlineCopyKey.FACT_CONTEXT -> R.string.selinux_copy_fact_context
     SelinuxHeadlineCopyKey.TRUSTED_RULE_VERDICT -> R.string.selinux_copy_trusted_rule_verdict
     SelinuxHeadlineCopyKey.TRUSTED_RULE_SUMMARY -> R.string.selinux_copy_trusted_rule_summary
+    SelinuxHeadlineCopyKey.VERDICT_ENFORCING_TIOCSTI_BOUNDARY -> R.string.selinux_copy_verdict_enforcing_tiocsti_boundary
+    SelinuxHeadlineCopyKey.VERDICT_ENFORCING_ISOLATED_BOUNDARY -> R.string.selinux_copy_verdict_enforcing_isolated_boundary
+    SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_TIOCSTI_BOUNDARY -> R.string.selinux_copy_verdict_unknown_tiocsti_boundary
+    SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_ISOLATED_BOUNDARY -> R.string.selinux_copy_verdict_unknown_isolated_boundary
+    SelinuxHeadlineCopyKey.SUMMARY_EXTRA_TIOCSTI_BOUNDARY -> R.string.selinux_copy_summary_extra_tiocsti_boundary
+    SelinuxHeadlineCopyKey.SUMMARY_EXTRA_ISOLATED_BOUNDARY -> R.string.selinux_copy_summary_extra_isolated_boundary
+    SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_TIOCSTI_BOUNDARY -> R.string.selinux_copy_summary_unknown_tiocsti_boundary
+    SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_ISOLATED_BOUNDARY -> R.string.selinux_copy_summary_unknown_isolated_boundary
 }
 
 internal fun expectedImpactId(key: SelinuxImpactCopyKey): Int = when (key) {
@@ -291,4 +306,6 @@ internal fun expectedImpactId(key: SelinuxImpactCopyKey): Int = when (key) {
     SelinuxImpactCopyKey.CONTEXT_UNAVAILABLE -> R.string.selinux_copy_context_unavailable
     SelinuxImpactCopyKey.SEQNO_UNAVAILABLE -> R.string.selinux_copy_seqno_unavailable
     SelinuxImpactCopyKey.TRUSTED_RULE_ALLOWED -> R.string.selinux_copy_trusted_rule_allowed
+    SelinuxImpactCopyKey.TIOCSTI_BOUNDARY -> R.string.selinux_copy_tiocsti_boundary
+    SelinuxImpactCopyKey.ISOLATED_BOUNDARY -> R.string.selinux_copy_isolated_boundary
 }

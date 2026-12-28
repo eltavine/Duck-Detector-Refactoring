@@ -90,4 +90,12 @@
     <string name="selinux_copy_fact_context">Context</string>
     <string name="selinux_copy_trusted_rule_verdict">Enforcing with dirty sepolicy rule</string>
     <string name="selinux_copy_trusted_rule_summary">A trusted DirtySepolicy-style access query reported %1$s as allowed.</string>
+    <string name="selinux_copy_verdict_enforcing_tiocsti_boundary">Enforcing with TIOCSTI boundary not enforced</string>
+    <string name="selinux_copy_verdict_enforcing_isolated_boundary">Enforcing with isolated app data access</string>
+    <string name="selinux_copy_verdict_unknown_tiocsti_boundary">SELinux mode unknown with TIOCSTI boundary anomaly</string>
+    <string name="selinux_copy_verdict_unknown_isolated_boundary">SELinux mode unknown with isolated app data access anomaly</string>
+    <string name="selinux_copy_summary_extra_tiocsti_boundary">The ordinary app process observed TIOCSTI on a pty without the expected SELinux EACCES denial.</string>
+    <string name="selinux_copy_summary_extra_isolated_boundary">The isolated app process accessed the app data directory while SELinux was enforcing.</string>
+    <string name="selinux_copy_summary_unknown_tiocsti_boundary">Local probes did not resolve a stable SELinux mode, but the ordinary app process reached TIOCSTI without SELinux EACCES.</string>
+    <string name="selinux_copy_summary_unknown_isolated_boundary">Local probes did not resolve a stable SELinux mode, but the isolated app process accessed the app data directory.</string>
 </resources>

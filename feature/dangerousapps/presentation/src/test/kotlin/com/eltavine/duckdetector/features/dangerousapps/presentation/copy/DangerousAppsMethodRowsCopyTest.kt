@@ -33,6 +33,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcReport
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsDetailRowCopy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.eltavine.duckdetector.features.dangerousapps.presentation.copy.DangerousAppsCopyKey as Key
@@ -60,7 +61,7 @@ class DangerousAppsMethodRowsCopyTest {
             ),
         )
         // The THANOX_IPC probe is reported exactly once through the dedicated IPC row.
-        assertEquals(4, card.methodRows.size)
+        assertEquals(5, card.methodRows.size)
         assertProbe(card.methodRows[0], PACKAGE_MANAGER, 2, DetectorStatus.danger())
         assertProbe(card.methodRows[1], CREATE_PACKAGE_CONTEXT_ZIP, 1, DetectorStatus.warning())
         assertProbe(card.methodRows[2], DIRECTORY_LISTING, 0, support)
@@ -75,6 +76,11 @@ class DangerousAppsMethodRowsCopyTest {
             TextArg.Literal("vendor.thanox.IService\$Stub"),
         )
         assertLiteral(thanox.detailAppendix[1], "raw thanox detail")
+        val oplus = card.methodRows[4]
+        assertMessage(oplus.label, Key.METHOD_OPLUS_DEBUG_PACKAGE)
+        assertMessage(oplus.value, Key.OPLUS_NOT_COLLECTED)
+        assertEquals(support, oplus.status)
+        assertNull(oplus.detail)
     }
 
     @Test
@@ -96,7 +102,10 @@ class DangerousAppsMethodRowsCopyTest {
                     detail = if (state == ThanoxIpcState.MATCHED) "raw detail" else null,
                 ),
             )
-            val row = mapper.map(report).methodRows.single()
+            val rows = mapper.map(report).methodRows
+            assertEquals(2, rows.size)
+            assertMessage(rows[1].label, Key.METHOD_OPLUS_DEBUG_PACKAGE)
+            val row = rows[0]
             assertMessage(row.label, Key.METHOD_THANOX_IPC)
             assertMessage(row.value, copy.value)
             assertEquals(copy.status, row.status)
@@ -125,7 +134,8 @@ class DangerousAppsMethodRowsCopyTest {
         }
         val allRows = mapper.map(readyReport(behavior = checks)).methodRows
         assertMessage(allRows[0].label, Key.METHOD_THANOX_IPC)
-        val rows = allRows.drop(1)
+        assertMessage(allRows[1].label, Key.METHOD_OPLUS_DEBUG_PACKAGE)
+        val rows = allRows.drop(2)
         assertEquals(checks.size, rows.size)
         checks.forEachIndexed { index, check ->
             val row = rows[index]

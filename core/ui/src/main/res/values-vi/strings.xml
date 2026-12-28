@@ -1,0 +1,73 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="alpha_banner">ALPHA</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_telegram">Telegram</string>
+    <string name="tee_diagnostic_copied_toast">Đã sao chép chi tiết chẩn đoán</string>
+    <string name="severity_high">Cao</string>
+    <string name="severity_medium">Trung bình</string>
+    <string name="card_collapse">Thu gọn thẻ</string>
+    <string name="card_expand">Mở rộng thẻ</string>
+    <string name="status_all_clear">Không có dấu hiệu bất thường</string>
+    <string name="status_danger">Nguy hiểm</string>
+    <string name="status_info">Thông tin</string>
+    <string name="status_info_error">Lỗi</string>
+    <string name="status_info_support">Hỗ trợ</string>
+    <string name="status_warning">Cảnh báo</string>
+    <string name="app_name">Duck Detector</string>
+    <string name="ui_section_inconsistencies">Điểm không nhất quán</string>
+    <string name="ui_section_signals">Tín hiệu</string>
+    <string name="ui_section_impact">Tác động</string>
+    <string name="ui_section_detection_methods">Phương pháp phát hiện</string>
+    <string name="ui_section_scan_summary">Tóm tắt quét</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="heap_export_action">Xuất vùng nhớ heap ART</string>
+    <string name="heap_export_started">Đang lưu vào Tải xuống. Tệp có thể chứa dữ liệu riêng tư.</string>
+    <string name="heap_export_busy">Đang xuất heap</string>
+    <string name="heap_export_saved">Đã lưu vào Download/%1$s</string>
+    <string name="heap_export_failed">Không thể lưu. Hãy kiểm tra dung lượng và quyền truy cập.</string>
+    <string name="export_share_failed">Đã lưu nhưng không thể mở trình chia sẻ</string>
+</resources>

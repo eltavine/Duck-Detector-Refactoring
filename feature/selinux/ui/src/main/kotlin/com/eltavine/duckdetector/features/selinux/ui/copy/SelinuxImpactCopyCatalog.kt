@@ -49,5 +49,7 @@ internal val SelinuxImpactCopyCatalog: AndroidCopyCatalog =
             SelinuxImpactCopyKey.CONTEXT_UNAVAILABLE -> CopyEntry.Text(R.string.selinux_copy_context_unavailable)
             SelinuxImpactCopyKey.SEQNO_UNAVAILABLE -> CopyEntry.Text(R.string.selinux_copy_seqno_unavailable)
             SelinuxImpactCopyKey.TRUSTED_RULE_ALLOWED -> CopyEntry.Text(R.string.selinux_copy_trusted_rule_allowed)
+            SelinuxImpactCopyKey.TIOCSTI_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_tiocsti_boundary)
+            SelinuxImpactCopyKey.ISOLATED_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_isolated_boundary)
         }
     }

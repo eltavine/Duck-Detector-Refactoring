@@ -32,6 +32,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorCheck
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.OplusDebugPackages
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistory
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcReport
@@ -88,6 +89,7 @@ internal fun readyReport(
     behavior: List<HmaBehaviorCheck> = emptyList(),
     history: PackageChangeHistory = PackageChangeHistory(PackageChangeHistoryState.AVAILABLE),
     thanox: ThanoxIpcReport = ThanoxIpcReport(ThanoxIpcState.NOT_OBSERVED),
+    oplusDebugPackages: OplusDebugPackages = OplusDebugPackages(),
 ): DangerousAppsReport = DangerousAppsReport(
     stage = DangerousAppsStage.READY,
     packageVisibility = visibility,
@@ -103,6 +105,7 @@ internal fun readyReport(
     behaviorChecks = behavior,
     packageChangeHistory = history,
     thanoxIpc = thanox,
+    oplusDebugPackages = oplusDebugPackages,
 )
 
 internal fun assertMessage(text: UiText, key: DangerousAppsCopyKey, vararg args: TextArg) {

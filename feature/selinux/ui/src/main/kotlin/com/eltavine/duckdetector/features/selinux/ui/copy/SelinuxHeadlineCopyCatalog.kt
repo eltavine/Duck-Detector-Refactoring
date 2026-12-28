@@ -100,5 +100,13 @@ internal val SelinuxHeadlineCopyCatalog: AndroidCopyCatalog =
             SelinuxHeadlineCopyKey.FACT_CONTEXT -> CopyEntry.Text(R.string.selinux_copy_fact_context)
             SelinuxHeadlineCopyKey.TRUSTED_RULE_VERDICT -> CopyEntry.Text(R.string.selinux_copy_trusted_rule_verdict)
             SelinuxHeadlineCopyKey.TRUSTED_RULE_SUMMARY -> CopyEntry.Text(R.string.selinux_copy_trusted_rule_summary)
+            SelinuxHeadlineCopyKey.VERDICT_ENFORCING_TIOCSTI_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_verdict_enforcing_tiocsti_boundary)
+            SelinuxHeadlineCopyKey.VERDICT_ENFORCING_ISOLATED_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_verdict_enforcing_isolated_boundary)
+            SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_TIOCSTI_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_verdict_unknown_tiocsti_boundary)
+            SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_ISOLATED_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_verdict_unknown_isolated_boundary)
+            SelinuxHeadlineCopyKey.SUMMARY_EXTRA_TIOCSTI_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_summary_extra_tiocsti_boundary)
+            SelinuxHeadlineCopyKey.SUMMARY_EXTRA_ISOLATED_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_summary_extra_isolated_boundary)
+            SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_TIOCSTI_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_summary_unknown_tiocsti_boundary)
+            SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_ISOLATED_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_summary_unknown_isolated_boundary)
         }
     }

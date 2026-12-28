@@ -176,5 +176,15 @@ internal fun buildImpactItemsCopy(report: SelinuxReport): List<SelinuxImpactCopy
     if (sidtabReading(report)?.verdict == SelinuxSidtabVerdict.DISCREPANCY_OBSERVED) {
         add(SelinuxImpactCopyKey.SIDTAB_DISCREPANCY, DetectorStatus.warning())
     }
+    if (report.methods.any {
+            it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false
+        }) {
+        add(SelinuxImpactCopyKey.TIOCSTI_BOUNDARY, DetectorStatus.danger())
+    }
+    if (report.methods.any {
+            it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+        }) {
+        add(SelinuxImpactCopyKey.ISOLATED_BOUNDARY, DetectorStatus.danger())
+    }
     return items
 }

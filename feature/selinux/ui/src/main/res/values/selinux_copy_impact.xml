@@ -39,4 +39,6 @@
     <string name="selinux_copy_avc_extra_lookup">Rejected app_zygote attr/current writes repeatedly cost an extra AVC lookup. The per-CPU counter is shared and does not show which code queried it; this is supporting evidence, not tool identification or root proof.</string>
     <string name="selinux_copy_trusted_rule_allowed">A trusted DirtySepolicy-style access rule was allowed: %1$s.</string>
     <string name="selinux_copy_sidtab_discrepancy">The app_zygote SID-table experiment twice saw accepted context queries leave the live SID-table count unchanged and rejected attr/current writes increase it. This is supporting evidence, not tool identification or root proof.</string>
+    <string name="selinux_copy_tiocsti_boundary">The ordinary app process reached TIOCSTI on a pty without SELinux returning EACCES while SELinux was not permissive. AOSP policy neverallows TIOCSTI on devpts; this supports modified policy or an unexpected kernel path, not root-tool identification.</string>
+    <string name="selinux_copy_isolated_boundary">The isolated app process could access the app data directory while SELinux was enforcing. AOSP policy does not grant isolated_app this access; this is a policy observation, not proof of a specific root tool.</string>
 </resources>

@@ -54,6 +54,8 @@ internal fun SelinuxCheckResult.typedStatus(): UiText =
         ?: attrCurrentVerdict?.copyLabel()
         ?: statusAbi?.verdict?.copyLabel()
         ?: policyRule?.verdict?.copyLabel()
+        ?: tiocstiBoundary?.verdict?.copyLabel()
+        ?: isolatedBoundary?.verdict?.copyLabel()
         ?: selRaw(status)
 
 /** Typed detail paragraphs from the producer; canonical raw detail is an export-only fallback. */

@@ -58,4 +58,6 @@ enum class SelinuxImpactCopyKey : SelinuxCopyKey {
     CONTEXT_UNAVAILABLE,
     SEQNO_UNAVAILABLE,
     TRUSTED_RULE_ALLOWED,
+    TIOCSTI_BOUNDARY,
+    ISOLATED_BOUNDARY,
 }

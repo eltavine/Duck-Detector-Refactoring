@@ -118,6 +118,16 @@ internal fun buildSummaryCopy(report: SelinuxReport): List<UiText> {
                 if (report.ksuContextTimingDetected()) {
                     add(selMsg(SelinuxHeadlineCopyKey.SUMMARY_EXTRA_KSU_TIMING))
                 }
+                if (report.methods.any {
+                        it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false
+                    }) {
+                    add(selMsg(SelinuxHeadlineCopyKey.SUMMARY_EXTRA_TIOCSTI_BOUNDARY))
+                }
+                if (report.methods.any {
+                        it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                    }) {
+                    add(selMsg(SelinuxHeadlineCopyKey.SUMMARY_EXTRA_ISOLATED_BOUNDARY))
+                }
                 if (report.paradoxDetected) {
                     add(selMsg(SelinuxHeadlineCopyKey.SUMMARY_EXTRA_PARADOX))
                 }
@@ -210,6 +220,14 @@ internal fun buildSummaryCopy(report: SelinuxReport): List<UiText> {
             SelinuxMode.DISABLED -> listOf(selMsg(SelinuxHeadlineCopyKey.SUMMARY_DISABLED))
             SelinuxMode.UNKNOWN -> listOf(
                 when {
+                    report.methods.any {
+                        it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false
+                    } -> selMsg(SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_TIOCSTI_BOUNDARY)
+
+                    report.methods.any {
+                        it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                    } -> selMsg(SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_ISOLATED_BOUNDARY)
+
                     socketContext != null -> selMsg(
                         SelinuxHeadlineCopyKey.SUMMARY_UNKNOWN_SOCKET,
                         rawArg(socketContext.socketContextDetections.joinToString()),

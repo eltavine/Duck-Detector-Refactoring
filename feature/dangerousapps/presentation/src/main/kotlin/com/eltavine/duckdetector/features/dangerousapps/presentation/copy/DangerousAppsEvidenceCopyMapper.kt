@@ -197,6 +197,9 @@ internal fun dangerousAppsImpactRowCopy(report: DangerousAppsReport): DangerousA
                 report.detectedCount > 0 -> DangerousAppsCopyKey.IMPACT_VALUE_CATALOG_PRESENCE
                 report.thanoxIpc.state == ThanoxIpcState.MATCHED ->
                     DangerousAppsCopyKey.IMPACT_VALUE_RUNTIME_SERVICE_PRESENCE
+                report.oplusDebugPackages.visibilityMismatch ->
+                    DangerousAppsCopyKey.IMPACT_VALUE_PACKAGE_VISIBILITY_MISMATCH
+                report.oplusDebugPackages.needsReview -> DangerousAppsCopyKey.OPLUS_MATCH
                 else -> DangerousAppsCopyKey.IMPACT_VALUE_AVAILABLE_ONLY
             },
         ),
@@ -257,7 +260,7 @@ internal fun dangerousAppsMethodRowsCopy(report: DangerousAppsReport): List<Dang
             },
         )
     }
-    return probeRows + thanoxRow + behaviorRows
+    return probeRows + thanoxRow + oplusDebugPackagesRowsCopy(report.oplusDebugPackages) + behaviorRows
 }
 
 private fun probeRowCopy(

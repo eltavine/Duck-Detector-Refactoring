@@ -324,5 +324,18 @@ limitations under the License.
     <string name="dangerousapps_copy_hma_seccomp_query_failure">failure</string>
     <string name="dangerousapps_copy_hma_seccomp_query_not_run">not run</string>
     <string name="dangerousapps_copy_hma_seccomp_query_unknown">unknown</string>
+    <string name="dangerousapps_copy_oplus_match">Monitored name in Oplus records</string>
+    <string name="dangerousapps_copy_oplus_incomplete_verdict">Oplus package check incomplete</string>
+    <string name="dangerousapps_copy_oplus_record_detail">Oplus records may be stale. A name alone confirms neither installation nor hiding.</string>
+    <string name="dangerousapps_copy_oplus_difference_detail">PackageManager could not find a recorded name. Stale records, profile boundaries or filtering can explain the difference.</string>
+    <string name="dangerousapps_copy_oplus_incomplete_detail">The Oplus record or its visibility comparison could not be fully evaluated.</string>
+    <string name="dangerousapps_copy_method_oplus_debug_package">Oplus · Settings.Secure.debug_package</string>
+    <string name="dangerousapps_copy_method_oplus_package_manager">debug_package × PackageManager</string>
+    <string name="dangerousapps_copy_oplus_not_collected">Not collected</string>
+    <string name="dangerousapps_copy_oplus_not_evaluated">Not evaluated</string>
+    <string name="dangerousapps_copy_oplus_access_denied">Access denied</string>
+    <string name="dangerousapps_copy_oplus_observed">Observed</string>
+    <string name="dangerousapps_copy_oplus_size_limit_exceeded">Size limit exceeded</string>
+    <string name="dangerousapps_copy_oplus_comparison_counts">%1$s · compared=%2$s · unresolved=%3$s</string>
     <string name="dangerousapps_copy_list_join_lines">%1$s\n%2$s</string>
 </resources>

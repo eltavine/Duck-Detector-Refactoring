@@ -20,11 +20,14 @@ package com.eltavine.duckdetector.features.selinux.data.probes
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedEnforceState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedProbeSnapshot
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedProbeState
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxIsolatedBoundaryReading
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxIsolatedBoundaryVerdict
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxMode
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 
 /**
  * AOSP private/app.te grants app_data_file directory access only to appdomain minus
@@ -41,9 +44,10 @@ internal object SelinuxIsolatedBoundaryProbe {
         mode: SelinuxMode,
     ): SelinuxCheckResult {
         if (snapshot == null) {
-            return unavailable("No isolated app-data boundary observation.")
+            return unavailable()
         }
         val detail = buildDetail(snapshot, mode)
+        val evidence = isolatedBoundaryEvidence(snapshot, mode)
         if (snapshot.state != SelinuxIsolatedProbeState.COMPLETE || !snapshot.available) {
             return when (snapshot.state) {
                 SelinuxIsolatedProbeState.UNSUPPORTED -> result(
@@ -52,6 +56,8 @@ internal object SelinuxIsolatedBoundaryProbe {
                     isSecure = null,
                     detail = detail,
                     snapshot = snapshot,
+                    statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.UNSUPPORTED),
+                    detailCopy = boundaryDetailCopy(evidence, snapshot.reason),
                 )
 
                 SelinuxIsolatedProbeState.TRACED -> result(
@@ -60,6 +66,8 @@ internal object SelinuxIsolatedBoundaryProbe {
                     isSecure = null,
                     detail = detail,
                     snapshot = snapshot,
+                    statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.INCONCLUSIVE),
+                    detailCopy = boundaryDetailCopy(evidence, snapshot.reason),
                 )
 
                 else -> result(
@@ -68,6 +76,8 @@ internal object SelinuxIsolatedBoundaryProbe {
                     isSecure = null,
                     detail = detail,
                     snapshot = snapshot,
+                    statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.UNAVAILABLE),
+                    detailCopy = boundaryDetailCopy(evidence, snapshot.reason),
                 )
             }
         }
@@ -79,6 +89,12 @@ internal object SelinuxIsolatedBoundaryProbe {
                 isSecure = null,
                 detail = "$detail | UID is outside the isolated range.",
                 snapshot = snapshot,
+                statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.UNSUPPORTED),
+                detailCopy = boundaryDetailCopy(
+                    evidence,
+                    snapshot.reason,
+                    uiMsg(K.DETAIL_ISOLATED_UID_RANGE),
+                ),
             )
         }
         if (!isIsolatedAppContext(snapshot.context)) {
@@ -88,6 +104,12 @@ internal object SelinuxIsolatedBoundaryProbe {
                 isSecure = null,
                 detail = "$detail | Context is not an isolated_app domain.",
                 snapshot = snapshot,
+                statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.INCONCLUSIVE),
+                detailCopy = boundaryDetailCopy(
+                    evidence,
+                    snapshot.reason,
+                    uiMsg(K.DETAIL_ISOLATED_CONTEXT_MISMATCH),
+                ),
             )
         }
         if (snapshot.statRet != 0) {
@@ -98,6 +120,12 @@ internal object SelinuxIsolatedBoundaryProbe {
                     isSecure = true,
                     detail = "$detail | EACCES is the expected stock denial; it does not prove an unmodified policy.",
                     snapshot = snapshot,
+                    statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.DENIED_EACCES),
+                    detailCopy = boundaryDetailCopy(
+                        evidence,
+                        snapshot.reason,
+                        uiMsg(K.DETAIL_ISOLATED_DENIED_EACCES),
+                    ),
                 )
 
                 ENOENT, ENOTDIR -> result(
@@ -106,6 +134,12 @@ internal object SelinuxIsolatedBoundaryProbe {
                     isSecure = null,
                     detail = "$detail | Data directory path did not resolve, so denial and absence cannot be separated.",
                     snapshot = snapshot,
+                    statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.INCONCLUSIVE),
+                    detailCopy = boundaryDetailCopy(
+                        evidence,
+                        snapshot.reason,
+                        uiMsg(K.DETAIL_ISOLATED_PATH_UNRESOLVED),
+                    ),
                 )
 
                 else -> result(
@@ -114,6 +148,8 @@ internal object SelinuxIsolatedBoundaryProbe {
                     isSecure = null,
                     detail = detail,
                     snapshot = snapshot,
+                    statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.INCONCLUSIVE),
+                    detailCopy = boundaryDetailCopy(evidence, snapshot.reason),
                 )
             }
         }
@@ -143,7 +179,20 @@ internal object SelinuxIsolatedBoundaryProbe {
 
             else -> " | Enforce state could not be resolved; no integrity conclusion."
         }
-        return result(verdict, verdict.label, isSecure, detail + suffix, snapshot)
+        val noteKey = when (verdict) {
+            SelinuxIsolatedBoundaryVerdict.ALLOWED_ENFORCING -> K.DETAIL_ISOLATED_ALLOWED_ENFORCING
+            SelinuxIsolatedBoundaryVerdict.ALLOWED_PERMISSIVE -> K.DETAIL_ISOLATED_ALLOWED_PERMISSIVE
+            else -> K.DETAIL_ISOLATED_ENFORCE_UNRESOLVED
+        }
+        return result(
+            verdict = verdict,
+            status = verdict.label,
+            isSecure = isSecure,
+            detail = detail + suffix,
+            snapshot = snapshot,
+            statusCopy = isolatedStatusCopy(verdict),
+            detailCopy = boundaryDetailCopy(evidence, snapshot.reason, uiMsg(noteKey)),
+        )
     }
 
     private fun isIsolatedAppContext(context: String): Boolean =
@@ -156,12 +205,14 @@ internal object SelinuxIsolatedBoundaryProbe {
             "enforce_state=${snapshot.enforceState.name} enforce_value=${snapshot.enforceValue ?: "n/a"}" +
             (snapshot.reason?.let { " reason=$it" } ?: "")
 
-    private fun unavailable(detail: String): SelinuxCheckResult = SelinuxCheckResult(
+    private fun unavailable(): SelinuxCheckResult = SelinuxCheckResult(
         method = SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY.label,
         status = "Unavailable",
+        statusCopy = isolatedStatusCopy(SelinuxIsolatedBoundaryVerdict.UNAVAILABLE),
         isSecure = null,
         permissionDenied = false,
-        details = detail,
+        details = "No isolated app-data boundary observation.",
+        detailCopy = listOf(uiMsg(K.DETAIL_ISOLATED_NO_OBSERVATION)),
         oracle = SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY,
         isolatedBoundary = SelinuxIsolatedBoundaryReading(
             verdict = SelinuxIsolatedBoundaryVerdict.UNAVAILABLE,
@@ -174,12 +225,16 @@ internal object SelinuxIsolatedBoundaryProbe {
         isSecure: Boolean?,
         detail: String,
         snapshot: SelinuxIsolatedProbeSnapshot,
+        statusCopy: SelinuxText,
+        detailCopy: List<SelinuxText>,
     ): SelinuxCheckResult = SelinuxCheckResult(
         method = SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY.label,
         status = status,
+        statusCopy = statusCopy,
         isSecure = isSecure,
         permissionDenied = false,
         details = detail,
+        detailCopy = detailCopy,
         oracle = SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY,
         isolatedBoundary = SelinuxIsolatedBoundaryReading(
             verdict = verdict,

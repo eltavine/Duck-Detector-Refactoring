@@ -19,11 +19,15 @@ package com.eltavine.duckdetector.features.selinux.data.probes
 
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxTiocstiBoundarySnapshot
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxTiocstiBoundaryState
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxMode
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxTiocstiBoundaryReading
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxTiocstiBoundaryVerdict
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 
 /**
  * AOSP policy neverallows TIOCSTI on devpts for every domain (private/domain.te and te_macros),
@@ -39,9 +43,10 @@ internal object SelinuxTiocstiBoundaryProbe {
         expectUntrustedApp: Boolean = true,
     ): SelinuxCheckResult {
         if (snapshot == null) {
-            return unavailable("No TIOCSTI boundary observation.")
+            return unavailable()
         }
         val detail = buildDetail(snapshot, mode)
+        val evidence = tiocstiBoundaryEvidence(snapshot, mode)
         if (snapshot.state != SelinuxTiocstiBoundaryState.COMPLETE) {
             return when (snapshot.state) {
                 SelinuxTiocstiBoundaryState.TRACED -> result(
@@ -50,6 +55,8 @@ internal object SelinuxTiocstiBoundaryProbe {
                     isSecure = null,
                     detail = detail,
                     snapshot = snapshot,
+                    statusCopy = tiocstiStatusCopy(SelinuxTiocstiBoundaryVerdict.INCONCLUSIVE),
+                    detailCopy = boundaryDetailCopy(evidence, snapshot.reason),
                 )
 
                 else -> result(
@@ -58,6 +65,8 @@ internal object SelinuxTiocstiBoundaryProbe {
                     isSecure = null,
                     detail = detail,
                     snapshot = snapshot,
+                    statusCopy = tiocstiStatusCopy(SelinuxTiocstiBoundaryVerdict.UNAVAILABLE),
+                    detailCopy = boundaryDetailCopy(evidence, snapshot.reason),
                 )
             }
         }
@@ -68,6 +77,12 @@ internal object SelinuxTiocstiBoundaryProbe {
                 isSecure = null,
                 detail = "$detail | Context is not an ordinary untrusted_app domain; strong classification requires it.",
                 snapshot = snapshot,
+                statusCopy = tiocstiStatusCopy(SelinuxTiocstiBoundaryVerdict.INCONCLUSIVE),
+                detailCopy = boundaryDetailCopy(
+                    evidence,
+                    snapshot.reason,
+                    uiMsg(K.DETAIL_TIOCSTI_CONTEXT_NOT_ORDINARY),
+                ),
             )
         }
         val denied = snapshot.tiocstiRet == -1 && snapshot.tiocstiErrno == EACCES
@@ -78,6 +93,12 @@ internal object SelinuxTiocstiBoundaryProbe {
                 isSecure = true,
                 detail = "$detail | EACCES is the stock enforcing denial; it does not prove an unmodified policy.",
                 snapshot = snapshot,
+                statusCopy = tiocstiStatusCopy(SelinuxTiocstiBoundaryVerdict.DENIED_EACCES),
+                detailCopy = boundaryDetailCopy(
+                    evidence,
+                    snapshot.reason,
+                    uiMsg(K.DETAIL_TIOCSTI_DENIED_EACCES),
+                ),
             )
         }
         val verdict = if (snapshot.tiocstiRet >= 0) {
@@ -86,6 +107,15 @@ internal object SelinuxTiocstiBoundaryProbe {
             SelinuxTiocstiBoundaryVerdict.NOT_DENIED
         }
         val strong = mode != SelinuxMode.PERMISSIVE && mode != SelinuxMode.DISABLED
+        val statusCopy = tiocstiStatusCopy(verdict, if (strong) null else mode)
+        val detailCopy = boundaryDetailCopy(
+            evidence,
+            snapshot.reason,
+            uiMsg(
+                if (strong) K.DETAIL_TIOCSTI_NOT_DENIED_STRONG else K.DETAIL_TIOCSTI_NOT_DENIED_MODE,
+                argRaw(mode.name),
+            ),
+        )
         return result(
             verdict,
             if (strong) verdict.label else "${verdict.label} (${mode.name.lowercase()})",
@@ -101,6 +131,8 @@ internal object SelinuxTiocstiBoundaryProbe {
                 }
             },
             snapshot = snapshot,
+            statusCopy = statusCopy,
+            detailCopy = detailCopy,
         )
     }
 
@@ -115,12 +147,14 @@ internal object SelinuxTiocstiBoundaryProbe {
             "tiocsti_errno=${snapshot.tiocstiErrno}" +
             (snapshot.reason?.let { " reason=$it" } ?: "")
 
-    private fun unavailable(detail: String): SelinuxCheckResult = SelinuxCheckResult(
+    private fun unavailable(): SelinuxCheckResult = SelinuxCheckResult(
         method = SelinuxOracle.TIOCSTI_BOUNDARY.label,
         status = "Unavailable",
+        statusCopy = tiocstiStatusCopy(SelinuxTiocstiBoundaryVerdict.UNAVAILABLE),
         isSecure = null,
         permissionDenied = false,
-        details = detail,
+        details = "No TIOCSTI boundary observation.",
+        detailCopy = listOf(uiMsg(K.DETAIL_TIOCSTI_NO_OBSERVATION)),
         oracle = SelinuxOracle.TIOCSTI_BOUNDARY,
         tiocstiBoundary = SelinuxTiocstiBoundaryReading(
             verdict = SelinuxTiocstiBoundaryVerdict.UNAVAILABLE,
@@ -133,12 +167,16 @@ internal object SelinuxTiocstiBoundaryProbe {
         isSecure: Boolean?,
         detail: String,
         snapshot: SelinuxTiocstiBoundarySnapshot,
+        statusCopy: SelinuxText,
+        detailCopy: List<SelinuxText>,
     ): SelinuxCheckResult = SelinuxCheckResult(
         method = SelinuxOracle.TIOCSTI_BOUNDARY.label,
         status = status,
+        statusCopy = statusCopy,
         isSecure = isSecure,
         permissionDenied = false,
         details = detail,
+        detailCopy = detailCopy,
         oracle = SelinuxOracle.TIOCSTI_BOUNDARY,
         tiocstiBoundary = SelinuxTiocstiBoundaryReading(
             verdict = verdict,

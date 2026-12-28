@@ -284,4 +284,21 @@
     <string name="selinux_copy_detail_status_abi_violation">The status node granted requests stock selinuxfs rejects: %1$s.</string>
     <string name="selinux_copy_detail_status_abi_violation_unfinished">The request set did not finish: %1$s</string>
     <string name="selinux_copy_detail_status_abi_no_violation">Every nonconforming mmap/mprotect request to the status node was rejected, like stock selinuxfs. A handler that keeps the upstream checks answers the same way.</string>
+    <string name="selinux_copy_status_boundary_verdict_with_mode">%1$s (%2$s)</string>
+    <string name="selinux_copy_detail_boundary_reason">reason=%1$s</string>
+    <string name="selinux_copy_detail_tiocsti_boundary_evidence">Mode=%1$s UID=%2$s context=%3$s tracer=%4$s ptmx_errno=%5$s ptn=%6$s tiocgptn_errno=%7$s tiocsptlck_errno=%8$s pts_errno=%9$s tiocsti_ret=%10$s tiocsti_errno=%11$s</string>
+    <string name="selinux_copy_detail_tiocsti_no_observation">No TIOCSTI boundary observation.</string>
+    <string name="selinux_copy_detail_tiocsti_context_not_ordinary">Context is not an ordinary untrusted_app domain; strong classification requires it.</string>
+    <string name="selinux_copy_detail_tiocsti_denied_eacces">EACCES is the stock enforcing denial; it does not prove an unmodified policy.</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_strong">The ioctl was not denied by SELinux while the report mode is %1$s; this supports modified policy or an unexpected kernel path, not root-tool identification.</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_mode">SELinux mode is %1$s, so the outcome is attributed to the mode rather than a boundary bypass.</string>
+    <string name="selinux_copy_detail_isolated_boundary_evidence">Mode=%1$s UID=%2$s context=%3$s tracer=%4$s data_dir=%5$s stat_ret=%6$s stat_errno=%7$s enforce_state=%8$s enforce_value=%9$s</string>
+    <string name="selinux_copy_detail_isolated_no_observation">No isolated app-data boundary observation.</string>
+    <string name="selinux_copy_detail_isolated_uid_range">UID is outside the isolated range.</string>
+    <string name="selinux_copy_detail_isolated_context_mismatch">Context is not an isolated_app domain.</string>
+    <string name="selinux_copy_detail_isolated_denied_eacces">EACCES is the expected stock denial; it does not prove an unmodified policy.</string>
+    <string name="selinux_copy_detail_isolated_path_unresolved">Data directory path did not resolve, so denial and absence cannot be separated.</string>
+    <string name="selinux_copy_detail_isolated_allowed_enforcing">Access succeeded while SELinux was enforcing; AOSP policy does not grant isolated_app this access. This is a policy observation, not identification of a root tool.</string>
+    <string name="selinux_copy_detail_isolated_allowed_permissive">Access succeeded with enforce=0; this is attributed to permissive mode.</string>
+    <string name="selinux_copy_detail_isolated_enforce_unresolved">Enforce state could not be resolved; no integrity conclusion.</string>
 </resources>

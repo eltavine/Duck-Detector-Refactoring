@@ -1,0 +1,70 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="alpha_banner">ALPHA</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_telegram">Telegram</string>
+    <string name="tee_diagnostic_copied_toast">已複製診斷詳細資訊</string>
+    <string name="severity_high">高</string>
+    <string name="severity_medium">中</string>
+    <string name="card_collapse">收起卡片</string>
+    <string name="card_expand">展開卡片</string>
+    <string name="status_all_clear">未發現異常</string>
+    <string name="status_danger">危險</string>
+    <string name="status_info">資訊</string>
+    <string name="status_info_error">錯誤</string>
+    <string name="status_info_support">支援情況</string>
+    <string name="status_warning">警告</string>
+    <string name="app_name">Duck Detector</string>
+    <string name="ui_section_inconsistencies">不一致項目</string>
+    <string name="ui_section_signals">訊號</string>
+    <string name="ui_section_impact">影響</string>
+    <string name="ui_section_detection_methods">偵測方法</string>
+    <string name="ui_section_scan_summary">掃描摘要</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="heap_export_action">匯出ART堆積記憶體</string>
+    <string name="heap_export_started">正在儲存至下載目錄，檔案可能含有私人資料</string>
+    <string name="heap_export_busy">正在匯出堆積記憶體，請勿重複操作</string>
+    <string name="heap_export_saved">已儲存至Download/%1$s</string>
+    <string name="heap_export_failed">匯出失敗，請檢查儲存空間和存取權限</string>
+    <string name="export_share_failed">檔案已儲存，無法開啟分享面板</string>
+</resources>

@@ -1,0 +1,73 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="alpha_banner">ALPHA</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_telegram">Telegram</string>
+    <string name="tee_diagnostic_copied_toast">診断の詳細をコピーしました</string>
+    <string name="severity_high">高</string>
+    <string name="severity_medium">中</string>
+    <string name="card_collapse">カードを折りたたむ</string>
+    <string name="card_expand">カードを展開</string>
+    <string name="status_all_clear">異常なし</string>
+    <string name="status_danger">危険</string>
+    <string name="status_info">情報</string>
+    <string name="status_info_error">エラー</string>
+    <string name="status_info_support">サポート</string>
+    <string name="status_warning">警告</string>
+    <string name="app_name">Duck Detector</string>
+    <string name="ui_section_inconsistencies">不整合</string>
+    <string name="ui_section_signals">シグナル</string>
+    <string name="ui_section_impact">影響</string>
+    <string name="ui_section_detection_methods">検出方法</string>
+    <string name="ui_section_scan_summary">スキャンの概要</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="heap_export_action">ARTヒープをエクスポート</string>
+    <string name="heap_export_started">ダウンロードに保存中です。個人情報が含まれる場合があります。</string>
+    <string name="heap_export_busy">ヒープをエクスポート中です</string>
+    <string name="heap_export_saved">Download/%1$s に保存しました</string>
+    <string name="heap_export_failed">保存できません。空き容量とアクセス権を確認してください。</string>
+    <string name="export_share_failed">保存しましたが、共有画面を開けませんでした</string>
+</resources>

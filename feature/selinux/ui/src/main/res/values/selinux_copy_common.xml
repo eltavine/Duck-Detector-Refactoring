@@ -108,4 +108,11 @@
     <string name="selinux_copy_timing_verdict_inconclusive">Timing direction inconclusive</string>
     <string name="selinux_copy_timing_verdict_unavailable">Timing unavailable</string>
     <string name="selinux_copy_join_list">%1$s, %2$s</string>
+    <string name="selinux_copy_oracle_tiocsti_boundary">TIOCSTI ioctl boundary</string>
+    <string name="selinux_copy_oracle_isolated_app_data_boundary">Isolated app data-dir boundary</string>
+    <string name="selinux_copy_boundary_verdict_denied_eacces">Denied (EACCES)</string>
+    <string name="selinux_copy_boundary_verdict_not_denied">Not denied by SELinux</string>
+    <string name="selinux_copy_boundary_verdict_tiocsti_succeeded">TIOCSTI succeeded</string>
+    <string name="selinux_copy_boundary_verdict_allowed_enforcing">Access allowed while enforcing</string>
+    <string name="selinux_copy_boundary_verdict_allowed_permissive">Access allowed (permissive)</string>
 </resources>

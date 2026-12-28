@@ -77,7 +77,7 @@ class SelinuxCopyResourceParityTest {
                 assertTrue("other" in zh.plurals.getValue("selinux_copy_audit_hit_count"))
             }
         }
-        assertEquals(680, strings)
+        assertEquals(714, strings)
         assertEquals(1, plurals)
     }
 
@@ -107,7 +107,7 @@ class SelinuxCopyResourceParityTest {
             keys += bundle.strings.keys
             keys += bundle.plurals.keys
         }
-        assertEquals(681, keys.size)
+        assertEquals(715, keys.size)
         assertTrue(keys.all { it.startsWith("selinux_copy_") })
         assertFalse(keys.any { it.startsWith("selinux_section_") })
     }

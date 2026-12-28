@@ -82,6 +82,14 @@ internal fun buildVerdictCopy(report: SelinuxReport): UiText {
                 report.auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED ->
                     selMsg(SelinuxHeadlineCopyKey.VERDICT_ENFORCING_AUDIT_REWRITE)
 
+                report.methods.any {
+                    it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false
+                } -> selMsg(SelinuxHeadlineCopyKey.VERDICT_ENFORCING_TIOCSTI_BOUNDARY)
+
+                report.methods.any {
+                    it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                } -> selMsg(SelinuxHeadlineCopyKey.VERDICT_ENFORCING_ISOLATED_BOUNDARY)
+
                 contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT ->
                     selMsg(SelinuxHeadlineCopyKey.VERDICT_ENFORCING_KSU_CONTEXT)
 
@@ -160,6 +168,14 @@ internal fun buildVerdictCopy(report: SelinuxReport): UiText {
             SelinuxMode.PERMISSIVE -> selMsg(SelinuxHeadlineCopyKey.VERDICT_PERMISSIVE)
             SelinuxMode.DISABLED -> selMsg(SelinuxHeadlineCopyKey.VERDICT_DISABLED)
             SelinuxMode.UNKNOWN -> when {
+                report.methods.any {
+                    it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false
+                } -> selMsg(SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_TIOCSTI_BOUNDARY)
+
+                report.methods.any {
+                    it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false
+                } -> selMsg(SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_ISOLATED_BOUNDARY)
+
                 report.methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } ->
                     selMsg(SelinuxHeadlineCopyKey.VERDICT_UNKNOWN_ACCESS_TAIL)
 

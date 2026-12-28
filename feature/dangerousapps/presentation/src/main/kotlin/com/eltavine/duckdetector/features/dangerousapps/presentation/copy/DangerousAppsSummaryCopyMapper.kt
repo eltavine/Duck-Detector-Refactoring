@@ -45,6 +45,9 @@ internal fun dangerousAppsVerdictCopy(report: DangerousAppsReport): UiText = whe
         report.thanoxIpc.state == ThanoxIpcState.MATCHED -> message(DangerousAppsCopyKey.VERDICT_THANOX)
         report.suspiciousSharedStorageDenied -> message(DangerousAppsCopyKey.VERDICT_SHARED_STORAGE_DENIED)
         report.suspiciousLowPmInventory -> message(DangerousAppsCopyKey.VERDICT_LOW_PM)
+        report.oplusDebugPackages.visibilityMismatch ->
+            message(DangerousAppsCopyKey.IMPACT_VALUE_PACKAGE_VISIBILITY_MISMATCH)
+        report.oplusDebugPackages.needsReview -> message(DangerousAppsCopyKey.OPLUS_MATCH)
         report.packageVisibility == DangerousPackageVisibility.RESTRICTED ->
             message(DangerousAppsCopyKey.VERDICT_VISIBILITY_LIMITED)
         report.packageVisibility == DangerousPackageVisibility.UNKNOWN ->
@@ -56,6 +59,7 @@ internal fun dangerousAppsVerdictCopy(report: DangerousAppsReport): UiText = whe
             message(DangerousAppsCopyKey.VERDICT_HISTORY_INCOMPLETE)
         report.packageChangeHistory.matchedTargets.isNotEmpty() ->
             message(DangerousAppsCopyKey.VERDICT_HISTORY_OBSERVED)
+        report.oplusDebugPackages.incomplete -> message(DangerousAppsCopyKey.OPLUS_INCOMPLETE_VERDICT)
         else -> message(DangerousAppsCopyKey.VERDICT_NO_RISKY)
     }
 }
@@ -87,6 +91,8 @@ internal fun dangerousAppsSummaryCopy(report: DangerousAppsReport): UiText = whe
             report.packageManagerVisibleCount,
             count(report.packageManagerVisibleCount),
         )
+        report.oplusDebugPackages.visibilityMismatch -> message(DangerousAppsCopyKey.OPLUS_DIFFERENCE_DETAIL)
+        report.oplusDebugPackages.needsReview -> message(DangerousAppsCopyKey.OPLUS_RECORD_DETAIL)
         report.packageVisibility == DangerousPackageVisibility.RESTRICTED ->
             message(DangerousAppsCopyKey.SUMMARY_VISIBILITY_RESTRICTED)
         report.packageVisibility == DangerousPackageVisibility.UNKNOWN -> dangerousAppsIssueSummaryCopy(report)
@@ -101,6 +107,7 @@ internal fun dangerousAppsSummaryCopy(report: DangerousAppsReport): UiText = whe
             report.packageChangeHistory.matchedTargets.size,
             count(report.packageChangeHistory.matchedTargets.size),
         )
+        report.oplusDebugPackages.incomplete -> message(DangerousAppsCopyKey.OPLUS_INCOMPLETE_DETAIL)
         else -> message(DangerousAppsCopyKey.SUMMARY_NO_HITS)
     }
 }

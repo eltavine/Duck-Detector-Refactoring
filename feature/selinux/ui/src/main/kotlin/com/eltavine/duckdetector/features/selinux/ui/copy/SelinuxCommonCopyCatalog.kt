@@ -118,5 +118,12 @@ internal val SelinuxCommonCopyCatalog: AndroidCopyCatalog =
             SelinuxCommonCopyKey.TIMING_VERDICT_INCONCLUSIVE -> CopyEntry.Text(R.string.selinux_copy_timing_verdict_inconclusive)
             SelinuxCommonCopyKey.TIMING_VERDICT_UNAVAILABLE -> CopyEntry.Text(R.string.selinux_copy_timing_verdict_unavailable)
             SelinuxCommonCopyKey.JOIN_LIST -> CopyEntry.Text(R.string.selinux_copy_join_list)
+            SelinuxCommonCopyKey.ORACLE_TIOCSTI_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_oracle_tiocsti_boundary)
+            SelinuxCommonCopyKey.ORACLE_ISOLATED_APP_DATA_BOUNDARY -> CopyEntry.Text(R.string.selinux_copy_oracle_isolated_app_data_boundary)
+            SelinuxCommonCopyKey.BOUNDARY_VERDICT_DENIED_EACCES -> CopyEntry.Text(R.string.selinux_copy_boundary_verdict_denied_eacces)
+            SelinuxCommonCopyKey.BOUNDARY_VERDICT_NOT_DENIED -> CopyEntry.Text(R.string.selinux_copy_boundary_verdict_not_denied)
+            SelinuxCommonCopyKey.BOUNDARY_VERDICT_TIOCSTI_SUCCEEDED -> CopyEntry.Text(R.string.selinux_copy_boundary_verdict_tiocsti_succeeded)
+            SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_ENFORCING -> CopyEntry.Text(R.string.selinux_copy_boundary_verdict_allowed_enforcing)
+            SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_PERMISSIVE -> CopyEntry.Text(R.string.selinux_copy_boundary_verdict_allowed_permissive)
         }
     }
