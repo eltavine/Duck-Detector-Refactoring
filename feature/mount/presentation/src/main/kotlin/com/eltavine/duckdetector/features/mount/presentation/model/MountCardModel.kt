@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.mount.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -36,7 +37,9 @@ data class MountCardModel(
     val methodRows: List<MountDetailRowModel>,
     val scanRows: List<MountDetailRowModel>,
     val copy: MountCardCopy? = null,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy? get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class MountHeaderFact(val label: String) {

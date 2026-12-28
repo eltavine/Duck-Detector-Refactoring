@@ -27,10 +27,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSecondaryCopyKey
+import com.eltavine.duckdetector.features.tee.ui.copy.resolveTeeCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveSurfaceTone
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveTonalSurface
@@ -89,7 +90,7 @@ internal fun TeeDialogFrame(
             maxContentHeight = 560.dp,
             actions = {
                 MiuixGlassDetailsAction(
-                    label = stringResource(R.string.tee_dialog_close),
+                    label = resolveTeeCopy(TeeSecondaryCopyKey.DIALOG_CLOSE),
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -110,7 +111,7 @@ internal fun TeeDialogFrame(
             title = title,
             summary = subtitle,
             icon = icon,
-            closeLabel = stringResource(R.string.tee_dialog_close),
+            closeLabel = resolveTeeCopy(TeeSecondaryCopyKey.DIALOG_CLOSE),
             onDismiss = onDismiss,
         ) {
             if (heroContent != null) {
@@ -135,7 +136,7 @@ internal fun TeeDialogFrame(
         title = title,
         summary = subtitle,
         icon = icon,
-        closeLabel = stringResource(R.string.tee_dialog_close),
+        closeLabel = resolveTeeCopy(TeeSecondaryCopyKey.DIALOG_CLOSE),
         onDismiss = onDismiss,
     ) {
         heroContent?.invoke()

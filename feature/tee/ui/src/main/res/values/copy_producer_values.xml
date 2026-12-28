@@ -78,6 +78,15 @@
     <string name="tee_copy_val_keystore2_native_reply">Native-style reply</string>
     <string name="tee_copy_val_keystore2_error_status">Error %1$s</string>
     <string name="tee_copy_val_keystore2_unexpected_reply">Unexpected reply</string>
+    <string name="tee_copy_val_cert_slot">Cert %1$s</string>
+    <string name="tee_copy_val_list_comma_space_pair">%1$s, %2$s</string>
+    <string name="tee_copy_val_timing_skip_known_module_row">Matched a known keystore-interception module</string>
+    <string name="tee_copy_val_timing_skip_private_binder_row">Captured private binder exception during timing skip</string>
+    <string name="tee_copy_val_cert_diagnostic">%1$s\n\nRoot SPKI (SHA-256):\n%2$s\nIssuer SPKI (SHA-256):\n%3$s\nIssuer profile: %4$s\nChain length: %5$s\nCRL: %6$s</string>
+    <string name="tee_copy_val_cert_issuer_observation_only">Observation only (unverified)</string>
+    <string name="tee_copy_val_cert_issuer_unconfirmed">Unconfirmed</string>
+    <string name="tee_copy_val_cert_issuer_not_evaluated">Not evaluated</string>
+    <string name="tee_copy_val_cert_crl_clean">No hard revocation match (%1$s)</string>
 
     <plurals name="tee_copy_val_crl_revoked_count">
         <item quantity="one">%1$s revoked</item>

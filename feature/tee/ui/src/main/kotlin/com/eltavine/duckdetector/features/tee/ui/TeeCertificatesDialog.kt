@@ -41,10 +41,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
+import com.eltavine.duckdetector.core.copy.TextArg
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCardCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSecondaryCopyKey
+import com.eltavine.duckdetector.features.tee.ui.copy.resolveTeeCopy
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixHeaderContentCard
@@ -63,8 +66,8 @@ internal fun TeeCertificatesDialog(
 ) {
     TeeDialogFrame(
         show = show,
-        title = stringResource(R.string.tee_certificate_chain_title),
-        subtitle = stringResource(R.string.tee_certificate_chain_summary),
+        title = resolveTeeCopy(TeeCardCopyKey.FACT_CERTIFICATE_CHAIN),
+        subtitle = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_SUMMARY),
         icon = Icons.Rounded.VerifiedUser,
         onDismiss = onDismiss,
     ) {
@@ -102,12 +105,12 @@ private fun TeeCertificatesMaterialContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 WrapSafeText(
-                    text = stringResource(R.string.tee_certificate_none_available),
+                    text = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_NONE_AVAILABLE),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 WrapSafeText(
-                    text = stringResource(R.string.tee_certificate_none_available_summary),
+                    text = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_NONE_AVAILABLE_SUMMARY),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -122,9 +125,9 @@ private fun TeeCertificatesMaterialContent(
                 label = label,
                 count = count,
                 leafLabel = certificates.firstOrNull()?.slotLabel
-                    ?: stringResource(R.string.tee_certificate_none),
+                    ?: resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_NONE),
                 rootLabel = certificates.lastOrNull()?.slotLabel
-                    ?: stringResource(R.string.tee_certificate_none),
+                    ?: resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_NONE),
             )
             certificates.forEachIndexed { index, certificate ->
                 TeeCertificateNode(
@@ -143,8 +146,8 @@ private fun TeeCertificatesMiuixContent(
 ) {
     if (certificates.isEmpty()) {
         MiuixHeaderContentCard(
-            title = stringResource(R.string.tee_certificate_none_available),
-            summary = stringResource(R.string.tee_certificate_none_available_summary),
+            title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_NONE_AVAILABLE),
+            summary = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_NONE_AVAILABLE_SUMMARY),
         )
         return
     }
@@ -157,7 +160,7 @@ private fun TeeCertificatesMiuixContent(
     ) {
         item(key = "overview-title") {
             MiuixSectionTitle(
-                text = stringResource(R.string.tee_certificate_chain_overview),
+                text = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_CHAIN_OVERVIEW),
                 topPadding = 0.dp,
             )
         }
@@ -166,11 +169,11 @@ private fun TeeCertificatesMiuixContent(
                 metrics = listOf(
                     MiuixMetricItem(
                         value = count,
-                        label = stringResource(R.string.tee_details_metric_certificates),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.METRIC_CERTIFICATES),
                     ),
                     MiuixMetricItem(
-                        value = stringResource(R.string.tee_certificate_chain_order_leaf_root),
-                        label = stringResource(R.string.tee_certificate_chain_order),
+                        value = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_CHAIN_ORDER_LEAF_ROOT),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_CHAIN_ORDER),
                     ),
                 ),
                 modifier = Modifier
@@ -213,16 +216,16 @@ private fun TeeCertificateSummaryRow(
         TeeCertificateOverviewChip(
             icon = Icons.Rounded.Hub,
             label = label,
-            value = stringResource(R.string.tee_certificate_count, count),
+            value = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_COUNT, TextArg.Count((count).toLong())),
         )
         TeeCertificateOverviewChip(
             icon = Icons.Rounded.VerifiedUser,
-            label = stringResource(R.string.tee_certificate_leaf),
+            label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_LEAF),
             value = leafLabel,
         )
         TeeCertificateOverviewChip(
             icon = Icons.Rounded.Security,
-            label = stringResource(R.string.tee_certificate_root),
+            label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATES_ROOT),
             value = rootLabel,
         )
     }

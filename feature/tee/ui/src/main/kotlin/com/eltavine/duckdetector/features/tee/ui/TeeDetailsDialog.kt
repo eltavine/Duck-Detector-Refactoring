@@ -36,10 +36,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSecondaryCopyKey
+import com.eltavine.duckdetector.features.tee.ui.copy.resolveTeeCopy
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
@@ -65,8 +66,8 @@ internal fun TeeDetailsDialog(
 
     TeeDialogFrame(
         show = show,
-        title = stringResource(R.string.tee_details_title),
-        subtitle = stringResource(R.string.tee_details_summary),
+        title = resolveTeeCopy(TeeSecondaryCopyKey.DETAILS_TITLE),
+        subtitle = resolveTeeCopy(TeeSecondaryCopyKey.DETAILS_SUMMARY),
         icon = Icons.Rounded.Details,
         onDismiss = onDismiss,
         heroContent = {
@@ -110,12 +111,12 @@ private fun TeeDetailsMaterialHero(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             WrapSafeText(
-                text = stringResource(R.string.tee_details_snapshot_title),
+                text = resolveTeeCopy(TeeSecondaryCopyKey.SNAPSHOT_TITLE),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             WrapSafeText(
-                text = stringResource(R.string.tee_details_snapshot_summary),
+                text = resolveTeeCopy(TeeSecondaryCopyKey.SNAPSHOT_SUMMARY),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -125,7 +126,7 @@ private fun TeeDetailsMaterialHero(
             ) {
                 AdaptiveMetricChip(
                     icon = Icons.Rounded.Details,
-                    label = stringResource(R.string.tee_details_metric_lines),
+                    label = resolveTeeCopy(TeeSecondaryCopyKey.METRIC_LINES),
                     value = lineCount.toString(),
                     materialShape = ShapeTokens.CornerLarge,
                     iconTint = MaterialTheme.colorScheme.primary,
@@ -136,7 +137,7 @@ private fun TeeDetailsMaterialHero(
                 )
                 AdaptiveMetricChip(
                     icon = Icons.Rounded.VerifiedUser,
-                    label = stringResource(R.string.tee_details_metric_certificates),
+                    label = resolveTeeCopy(TeeSecondaryCopyKey.METRIC_CERTIFICATES),
                     value = certificateCount.toString(),
                     materialShape = ShapeTokens.CornerLarge,
                     iconTint = MaterialTheme.colorScheme.primary,
@@ -161,12 +162,12 @@ private fun TeeDetailsMaterialBody(exportText: String) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 WrapSafeText(
-                    text = stringResource(R.string.tee_details_no_export),
+                    text = resolveTeeCopy(TeeSecondaryCopyKey.NO_EXPORT),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 WrapSafeText(
-                    text = stringResource(R.string.tee_details_no_export_summary),
+                    text = resolveTeeCopy(TeeSecondaryCopyKey.NO_EXPORT_SUMMARY),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -198,12 +199,12 @@ private fun TeeDetailsMaterialBody(exportText: String) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     WrapSafeText(
-                        text = stringResource(R.string.tee_details_report_body),
+                        text = resolveTeeCopy(TeeSecondaryCopyKey.REPORT_BODY),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     WrapSafeText(
-                        text = stringResource(R.string.tee_details_report_body_summary),
+                        text = resolveTeeCopy(TeeSecondaryCopyKey.REPORT_BODY_SUMMARY),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -242,7 +243,7 @@ private fun TeeDetailsMiuixContent(
     ) {
         item(key = "overview-title") {
             MiuixSectionTitle(
-                text = stringResource(R.string.tee_details_section_overview),
+                text = resolveTeeCopy(TeeSecondaryCopyKey.SECTION_OVERVIEW),
                 topPadding = 0.dp,
             )
         }
@@ -251,18 +252,18 @@ private fun TeeDetailsMiuixContent(
                 metrics = listOf(
                     MiuixMetricItem(
                         value = lineCount.toString(),
-                        label = stringResource(R.string.tee_details_metric_lines),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.METRIC_LINES),
                     ),
                     MiuixMetricItem(
                         value = certificateCount.toString(),
-                        label = stringResource(R.string.tee_details_metric_certificates),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.METRIC_CERTIFICATES),
                     ),
                 ),
             )
         }
         item(key = "report-title") {
             MiuixSectionTitle(
-                text = stringResource(R.string.tee_details_section_report),
+                text = resolveTeeCopy(TeeSecondaryCopyKey.SECTION_REPORT),
                 topPadding = 8.dp,
             )
         }
@@ -276,14 +277,14 @@ private fun TeeDetailsMiuixContent(
 private fun TeeDetailsReportCardMiuix(exportText: String) {
     MiuixHeaderContentCard(
         title = if (exportText.isBlank()) {
-            stringResource(R.string.tee_details_no_export)
+            resolveTeeCopy(TeeSecondaryCopyKey.NO_EXPORT)
         } else {
-            stringResource(R.string.tee_details_report_body)
+            resolveTeeCopy(TeeSecondaryCopyKey.REPORT_BODY)
         },
         summary = if (exportText.isBlank()) {
-            stringResource(R.string.tee_details_no_export_summary_short)
+            resolveTeeCopy(TeeSecondaryCopyKey.NO_EXPORT_SUMMARY_SHORT)
         } else {
-            stringResource(R.string.tee_details_report_body_summary_selectable)
+            resolveTeeCopy(TeeSecondaryCopyKey.REPORT_BODY_SUMMARY_SELECTABLE)
         },
         content = if (exportText.isBlank()) {
             null

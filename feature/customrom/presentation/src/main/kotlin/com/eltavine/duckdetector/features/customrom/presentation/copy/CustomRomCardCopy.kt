@@ -17,14 +17,15 @@
 
 package com.eltavine.duckdetector.features.customrom.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
 /** Localized presentation of the Custom ROM card. */
 data class CustomRomCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<CustomRomFactCopy>,
     val buildRows: List<CustomRomRowCopy>,
@@ -34,7 +35,9 @@ data class CustomRomCardCopy(
     val methodRows: List<CustomRomRowCopy>,
     val scanRows: List<CustomRomRowCopy>,
     val sections: CustomRomSectionsCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 /** One header fact: its localized label, typed value, and detector status. */
 data class CustomRomFactCopy(

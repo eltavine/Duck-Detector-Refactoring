@@ -63,6 +63,17 @@ class SoterDamageEvaluator {
             abnormalEnvironment = abnormalEnvironment,
             anomalies = anomalies,
             summary = listOfNotNull(summary, errorMessage?.takeIf { it.isNotBlank() && outcome != withSoterHint(it) }).joinToString("\n"),
+            summaryCopy = soterSummaryCopy(
+                serviceReachable = serviceReachable,
+                keyPrepared = keyPrepared,
+                signSessionAvailable = signSessionAvailable,
+                errorMessage = errorMessage,
+                abnormalEnvironment = abnormalEnvironment,
+                anomalies = anomalies,
+                preparationUnavailable = preparationUnavailable,
+                cleanupUnavailable = cleanupUnavailable,
+                available = available,
+            ),
         )
     }
 

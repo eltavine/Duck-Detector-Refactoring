@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.sui.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
@@ -44,10 +45,12 @@ data class SuiDetailRowCopy(
 )
 
 data class SuiCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<SuiHeaderFactCopy>,
     val sections: List<SuiSectionCopy>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}

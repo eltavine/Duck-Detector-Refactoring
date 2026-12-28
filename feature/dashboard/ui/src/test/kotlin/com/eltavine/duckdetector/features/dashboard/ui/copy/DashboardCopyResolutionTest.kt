@@ -17,27 +17,22 @@
 package com.eltavine.duckdetector.features.dashboard.ui.copy
 
 import com.eltavine.duckdetector.core.copy.CopyResolver
-import com.eltavine.duckdetector.core.copy.CopyKey
-import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.scan.DetectorSummary
-import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyKey
 import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
 import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardFindingContentCopy
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingKind
 import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardFindings
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardOverview
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.junit.Assert.assertEquals
-import org.junit.Assert.fail
 import org.junit.Test
 
 class DashboardCopyResolutionTest {
@@ -246,7 +241,7 @@ class DashboardCopyResolutionTest {
     }
 
     @Test
-    fun `detector sourced findings keep detector published strings verbatim in both locales`() {
+    fun `detector sourced findings without typed copy fall back to canonical strings`() {
         val detectorTitle = "Kernel integrity"
         val headline = "Suspicious mounts detected"
         val detail = "Mount namespace differs from init."
@@ -259,9 +254,9 @@ class DashboardCopyResolutionTest {
         )
 
         val content = copy.content as DashboardFindingContentCopy.DetectorSourced
-        assertEquals(detectorTitle, content.title)
-        assertEquals(headline, content.headline)
-        assertEquals(detail, content.detail)
+        assertEquals(UiText.Literal(detectorTitle), content.title)
+        assertEquals(UiText.Literal(headline), content.headline)
+        assertEquals(listOf(UiText.Literal(detail)), content.detail)
         assertEquals("High", english.resolve(copy.severityLabel))
         assertEquals("高", chinese.resolve(copy.severityLabel))
 
@@ -279,68 +274,16 @@ class DashboardCopyResolutionTest {
             ),
         ).single()
         assertEquals(
-            DashboardFindingContentCopy.DetectorSourced(detectorTitle, headline, detail),
+            DashboardFindingContentCopy.DetectorSourced(
+                UiText.Literal(detectorTitle),
+                UiText.Literal(headline),
+                listOf(UiText.Literal(detail)),
+            ),
             built.copy.content,
         )
     }
 
-    @Test
-    fun `chrome loading section and export feedback resolve in both locales`() {
-        val chrome = DashboardCopyMapper.overviewChromeCopy(
-            versionName = "2.4.0",
-            versionCode = 20_400L,
-            formattedBuildTimeUtc = "2026-12-28 00:00",
-        )
-        assertEquals("2.4.0 (20400)", english.resolve(chrome.versionLabel))
-        assertEquals("2.4.0 (20400)", chinese.resolve(chrome.versionLabel))
-        assertEquals("Build (UTC) · 2026-12-28 00:00", english.resolve(chrome.buildTimeLabel))
-        assertEquals("构建时间（UTC）· 2026-12-28 00:00", chinese.resolve(chrome.buildTimeLabel))
-        assertEquals("Export full report", english.resolve(chrome.exportHint))
-        assertEquals("导出完整报告", chinese.resolve(chrome.exportHint))
-
-        val loading = DashboardCopyMapper.loadingCopy()
-        assertEquals("Running local checks", english.resolve(loading.title))
-        assertEquals("正在执行本地检查", chinese.resolve(loading.title))
-        assertEquals(
-            "Dashboard summary will unlock when the detector cards finish collecting evidence.",
-            english.resolve(loading.summary),
-        )
-        assertEquals("检测器卡片完成证据收集后，将显示仪表盘摘要。", chinese.resolve(loading.summary))
-
-        val section = DashboardCopyMapper.detectorSectionCopy(12)
-        assertEquals("Detection items", english.resolve(section.title))
-        assertEquals("检测项目", chinese.resolve(section.title))
-        assertEquals("12 items", english.resolve(section.count))
-        assertEquals("12 项", chinese.resolve(section.count))
-
-        assertEquals("Report saved", english.resolve(DashboardCopyMapper.reportSavedCopy()))
-        assertEquals("报告已保存", chinese.resolve(DashboardCopyMapper.reportSavedCopy()))
-        assertEquals(
-            "Save failed: disk full",
-            english.resolve(DashboardCopyMapper.reportSaveFailedCopy("disk full")),
-        )
-        assertEquals(
-            "保存失败：disk full",
-            chinese.resolve(DashboardCopyMapper.reportSaveFailedCopy("disk full")),
-        )
-        assertEquals(
-            "Save failed",
-            english.resolve(DashboardCopyMapper.reportSaveFailedCopy(null)),
-        )
-        assertEquals(
-            "保存失败",
-            chinese.resolve(DashboardCopyMapper.reportSaveFailedCopy(null)),
-        )
-    }
-
-    private fun resolver(localeDir: String): CopyResolver = TemplateCopyResolver(
-        templates = DashboardCopyTestResources.stringTemplates(localeDir),
-        locale = if (localeDir == DashboardCopyTestResources.SIMPLIFIED_CHINESE) {
-            Locale.SIMPLIFIED_CHINESE
-        } else {
-            Locale.US
-        },
-    )
+    private fun resolver(localeDir: String): CopyResolver = dashboardTestResolver(localeDir)
 
     private val english: CopyResolver by lazy { resolver(DashboardCopyTestResources.DEFAULT_LOCALE) }
     private val chinese: CopyResolver by lazy { resolver(DashboardCopyTestResources.SIMPLIFIED_CHINESE) }
@@ -358,42 +301,4 @@ class DashboardCopyResolutionTest {
         return Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).format(formatter)
     }
 
-    private class TemplateCopyResolver(
-        private val templates: Map<String, String>,
-        private val locale: Locale,
-    ) : CopyResolver {
-        override fun resolve(text: UiText): String = when (text) {
-            is UiText.Literal -> text.value
-            is UiText.Message -> format(argumentValues(text.args), template(text.key))
-            is UiText.Plural -> format(argumentValues(text.args), template(text.key))
-        }
-
-        private fun template(key: CopyKey): String {
-            val name = "dashboard_copy_${(key as DashboardCopyKey).name.lowercase()}"
-            return templates[name] ?: error("No template for $name in $locale")
-        }
-
-        private fun argumentValues(args: List<TextArg>): List<String> = args.map { argument ->
-            when (argument) {
-                is TextArg.Literal -> argument.value
-                is TextArg.Count -> NumberFormat.getIntegerInstance(locale).format(argument.value)
-                is TextArg.Nested -> resolve(argument.text)
-            }
-        }
-
-        private fun format(arguments: List<String>, template: String): String {
-            var rendered = template
-            arguments.forEachIndexed { index, value ->
-                rendered = rendered.replace("${'%'}${index + 1}${'$'}s", value)
-            }
-            if (PLACEHOLDER.containsMatchIn(rendered)) {
-                fail("Unresolved placeholder in rendered dashboard copy: $rendered")
-            }
-            return rendered
-        }
-
-        private companion object {
-            val PLACEHOLDER = Regex("%\\d+\\$[a-z]")
-        }
-    }
 }

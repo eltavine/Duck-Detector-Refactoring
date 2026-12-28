@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.lsposed.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -38,7 +39,9 @@ data class LSPosedCardModel(
     val classLoaderOverview: LSPosedClassLoaderOverviewModel,
     /** Typed presentation copy. Null only for manually constructed legacy fixtures. */
     val copy: LSPosedCardCopy? = null,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy? get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class LSPosedHeaderFact(val label: String) {

@@ -9,13 +9,14 @@
 
 package com.eltavine.duckdetector.features.lsposed.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 
 /** Localizable copy for the card. Canonical English report fields stay untouched. */
 data class LSPosedCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val sections: LSPosedSectionTitlesCopy,
     val headerFacts: List<LSPosedHeaderFactCopy>,
@@ -28,7 +29,9 @@ data class LSPosedCardCopy(
     val methodRows: List<LSPosedRowCopy>,
     val scanRows: List<LSPosedRowCopy>,
     val classLoader: LSPosedClassLoaderCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class LSPosedSectionTitlesCopy(
     val classLoaderCensus: UiText,

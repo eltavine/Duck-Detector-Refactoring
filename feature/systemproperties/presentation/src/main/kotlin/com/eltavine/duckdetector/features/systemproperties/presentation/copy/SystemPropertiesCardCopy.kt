@@ -17,14 +17,15 @@
 
 package com.eltavine.duckdetector.features.systemproperties.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
 /** Localizable copy for the System Properties detector card. */
 data class SystemPropertiesCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<SystemPropertiesFactCopy>,
     val coreRows: List<SystemPropertiesRowCopy>,
@@ -37,7 +38,9 @@ data class SystemPropertiesCardCopy(
     val methodRows: List<SystemPropertiesRowCopy>,
     val scanRows: List<SystemPropertiesRowCopy>,
     val sections: SystemPropertiesSectionCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class SystemPropertiesSectionCopy(
     val securityRuntime: UiText,

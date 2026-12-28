@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.artruntime.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeThreadCategory
@@ -87,13 +88,15 @@ data class ArtRuntimeInspectorCopy(
 )
 
 data class ArtRuntimeCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<ArtRuntimeHeaderFactCopy>,
     val metrics: List<ArtRuntimeMetricCopy>,
     val sections: List<ArtRuntimeSectionCopy>,
     val inspectorAction: UiText,
     val inspector: ArtRuntimeInspectorCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}

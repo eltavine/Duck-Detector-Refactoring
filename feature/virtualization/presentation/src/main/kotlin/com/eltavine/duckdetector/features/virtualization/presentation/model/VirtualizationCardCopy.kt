@@ -5,6 +5,7 @@
 
 package com.eltavine.duckdetector.features.virtualization.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
@@ -15,9 +16,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
  * [UiText.Literal]; controlled prose is addressed by semantic keys resolved from feature resources.
  */
 data class VirtualizationCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<VirtualizationFactCopy>,
     val environmentTitle: UiText,
@@ -38,7 +39,9 @@ data class VirtualizationCardCopy(
     val methodRows: List<VirtualizationRowCopy>,
     val scanRows: List<VirtualizationRowCopy>,
     val references: List<UiText>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class VirtualizationFactCopy(
     val label: UiText,

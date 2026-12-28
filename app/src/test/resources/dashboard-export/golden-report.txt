@@ -10,13 +10,13 @@
   EXECUTIVE SUMMARY
 --------------------------------------------------------------------------------
   Overall Status : [✖ DANGER] Danger
-  Summary        : Start with   Padded value 0   and key = value 0.
+  Summary        : Start with   Padded value 0   and Value 0.
 
   Scan Statistics:
-    [✖] Danger   : 2
-    [▲] Warning  : 0
-    [✔] Ready    : 12
-    [·] Pending  : 3
+    [✖] Danger   : 3
+    [▲] Warning  : 2
+    [✔] Ready    : 18
+    [·] Pending  : 4
 
 --------------------------------------------------------------------------------
   TOP FINDINGS
@@ -26,16 +26,61 @@
     Details  :
       Summary for   Padded value 0
 
+  [✖ DANGER] Value 0
+    Headline : A long detail line that deliberately exceeds sixty characters in length 2
+    Details  :
+      Summary for Value 0
+
   [✖ DANGER] key = value 0
     Headline : key = value 2
     Details  :
       Summary for key = value 0
 
-  [ℹ INFO]   Padded value 0  
-    Headline : 
-    Details  :
-      Summary for   Padded value 0
 
+--------------------------------------------------------------------------------
+  [▲ WARNING] 
+  Verdict      : left | right 2
+  Quick Facts  : Value 4:   |    Padded value 7  : Line one 8
+Line two 8
+
+  Line three    |  A long detail line that deliberately exceeds sixty characters in length 10: A long detail line that deliberately exceeds sixty characters in length 11
+
+  [Impact]
+    •    : left | right 14
+        key = value 15
+
+  [Detection methods]
+    • key = value 16: Value 17
+
+--------------------------------------------------------------------------------
+  [ℹ INFO]    
+  Verdict      : key = value 2
+
+  [Signals]
+    • Line one 5
+Line two 5
+
+  Line three  : key = value 6 (Unicode ✓ détail 7)
+    • Line one 8
+Line two 8
+
+  Line three  : left | right 9
+        key = value 10
+
+  [Methods]
+    • Value 11
+    • Value 14
+        Line one 16
+        Line two 16
+          Line three
+
+  [Scan]
+    •   Padded value 17  : A long detail line that deliberately exceeds sixty characters in length 18
+        Line one 19
+        Line two 19
+          Line three
+    • Unicode ✓ détail 20: left | right 21
+        A long detail line that deliberately exceeds sixty characters in length 22
 
 --------------------------------------------------------------------------------
   [✖ DANGER] key = value 0
@@ -167,6 +212,40 @@ Line two 13
         key = value 22
 
 --------------------------------------------------------------------------------
+  [✖ DANGER] Value 0
+  Verdict      : A long detail line that deliberately exceeds sixty characters in length 2
+  Quick Facts  : : A long detail line that deliberately exceeds sixty characters in length 17  |  left | right 19:   |    Padded value 22  :   Padded value 23  
+
+  [Signals]
+    •    : Line one 5
+Line two 5
+
+  Line three
+        key = value 6
+    • Line one 7
+Line two 7
+
+  Line three  : Value 8
+    • 
+        A long detail line that deliberately exceeds sixty characters in length 12
+
+  [Detection methods]
+    • left | right 25: key = value 26
+        A long detail line that deliberately exceeds sixty characters in length 27
+    • : Value 29 (Padded value 30)
+    •    : Padded value 32
+        Line one 33
+        Line two 33
+          Line three
+
+  [Scan summary]
+    • Value 13: Line one 14
+Line two 14
+
+  Line three
+        key = value 15
+
+--------------------------------------------------------------------------------
   [ℹ INFO] left | right 0
   Verdict      : A long detail line that deliberately exceeds sixty characters in length 2
   Quick Facts  : Native: Line one 4
@@ -205,6 +284,21 @@ Line two 15
     • : left | right 27
 
 --------------------------------------------------------------------------------
+  [ℹ INFO]    
+  Verdict      :    
+
+  [  Padded value 15  ]
+    • left | right 16: Unicode ✓ détail 19
+        left | right 20
+
+  [Line one 22
+Line two 22
+
+  Line three  ]
+    • Value 23: Value 26
+        key = value 27
+
+--------------------------------------------------------------------------------
   [ℹ INFO] Line one 0
 Line two 0
 
@@ -217,45 +311,34 @@ Line two 0
         A long detail line that deliberately exceeds sixty characters in length 9
 
   [Binder]
-    • Value 10: Padded value 11
-        A long detail line that deliberately exceeds sixty characters in length 12
+    • A long detail line that deliberately exceeds sixty characters in length 13: A long detail line that deliberately exceeds sixty characters in length 14 (Value 15)
+    • Unicode ✓ détail 19: A long detail line that deliberately exceeds sixty characters in length 20
+        A long detail line that deliberately exceeds sixty characters in length 21
 
   [Package]
-    • Value 13: Padded value 14
-        key = value 15
-    • Line one 16
-Line two 16
-
-  Line three  : A long detail line that deliberately exceeds sixty characters in length 17
-        Line one 18
-        Line two 18
-          Line three
-    • : left | right 20 (Padded value 21)
-
-  [SELinux policy]
-    •    : Line one 23
-Line two 23
-
-  Line three
-    • Line one 25
-Line two 25
-
-  Line three  : Line one 26
-Line two 26
-
-  Line three
-        A long detail line that deliberately exceeds sixty characters in length 27
+    • Unicode ✓ détail 25: Padded value 26 (Padded value 27)
 
   [Native]
-    • Unicode ✓ détail 28: Padded value 29
+    •   Padded value 31  : Line one 32
+Line two 32
+
+  Line three
+    •   Padded value 37  : left | right 38
 
   [Methods]
-    • : Padded value 33 (Unicode ✓ détail 34)
-    •   Padded value 35  : left | right 36
-        left | right 37
+    • Value 44: Unicode ✓ détail 45 (Padded value 46)
+    • Unicode ✓ détail 50
+        Padded value 52
+
+  [Scan]
+    •   Padded value 56  
+        left | right 58
+    • Unicode ✓ détail 62: Value 63
+    •    : Padded value 69
+        A long detail line that deliberately exceeds sixty characters in length 70
 
   [Impact & Guidance]
-    • key = value 31
+    • Padded value 43
 
 --------------------------------------------------------------------------------
   [ℹ INFO] Value 0
@@ -332,39 +415,33 @@ Line two 20
     • A long detail line that deliberately exceeds sixty characters in length 4
 
   [Runtime]
-    •   Padded value 8  : Unicode ✓ détail 9
-        A long detail line that deliberately exceeds sixty characters in length 10
+    • key = value 12: Padded value 13 (Padded value 14)
 
   [Kernel]
-    •   Padded value 12  : Unicode ✓ détail 13 (Value 14)
-    • : key = value 17
-        left | right 18
-    •   Padded value 20  : Line one 21
-Line two 21
-
-  Line three
-        Line one 22
-        Line two 22
-          Line three
+    • A long detail line that deliberately exceeds sixty characters in length 20: left | right 21 (Value 22)
+    • A long detail line that deliberately exceeds sixty characters in length 28: A long detail line that deliberately exceeds sixty characters in length 29
+        A long detail line that deliberately exceeds sixty characters in length 30
 
   [Methods]
-    •    : Line one 26
-Line two 26
-
-  Line three
-        key = value 27
-    • key = value 29: left | right 30
-    • Value 33: left | right 34
-        left | right 35
+    • Unicode ✓ détail 38: Value 39 (Value 40)
 
   [Scan]
-    • Unicode ✓ détail 37: Unicode ✓ détail 38
-        left | right 39
+    • left | right 46: key = value 47
+        key = value 48
+    •    : key = value 55
+        key = value 56
+    • Value 62: left | right 63
+        key = value 64
 
   [Impact & Guidance]
-    • Line one 24
-      Line two 24
-        Line three
+    • left | right 36
+
+--------------------------------------------------------------------------------
+  [ℹ INFO] Line one 0
+Line two 0
+
+  Line three  
+  Verdict      : left | right 2
 
 --------------------------------------------------------------------------------
   [✔ CLEAR] left | right 0
@@ -403,6 +480,31 @@ Line two 27
 
   [Impact & Guidance]
     • A long detail line that deliberately exceeds sixty characters in length 16
+
+--------------------------------------------------------------------------------
+  [▲ WARNING] 
+  Verdict      :   Padded value 2  
+
+  [Impact]
+    • Unicode ✓ détail 4: key = value 5
+    • A long detail line that deliberately exceeds sixty characters in length 8: Line one 9
+Line two 9
+
+  Line three
+    • key = value 12: left | right 13
+
+  [Detection methods]
+    • Line one 16
+Line two 16
+
+  Line three  : Value 17 (Padded value 18)
+    •   Padded value 20  : Line one 21
+Line two 21
+
+  Line three
+        Line one 22
+        Line two 22
+          Line three
 
 --------------------------------------------------------------------------------
   [ℹ INFO] Unicode ✓ détail 0
@@ -464,6 +566,26 @@ Line two 5
   Line three  : Unicode ✓ détail 6
 
   [Impact & Guidance]
+
+--------------------------------------------------------------------------------
+  [ℹ INFO] A long detail line that deliberately exceeds sixty characters in length 0
+  Verdict      : Unicode ✓ détail 2
+  Quick Facts  : Coverage: Unicode ✓ détail 4  |  Critical: Unicode ✓ détail 5  |  Binder: left | right 6
+
+  [Packages]
+    •    
+        key = value 9
+    • : key = value 11
+        Line one 12
+        Line two 12
+          Line three
+    • Value 13: left | right 14
+
+  [Binder timing]
+    • A long detail line that deliberately exceeds sixty characters in length 16
+        Line one 18
+        Line two 18
+          Line three
 
 --------------------------------------------------------------------------------
   [✔ CLEAR]    
@@ -530,59 +652,49 @@ Line two 46
 --------------------------------------------------------------------------------
   [ℹ INFO] key = value 0
   Verdict      :    
-  Quick Facts  : Trust:   Padded value 5    |  Trust: A long detail line that deliberately exceeds sixty characters in length 6  |  Tier: A long detail line that deliberately exceeds sixty characters in length 7
+  Quick Facts  : Trust:   Padded value 5    |  Trust: Value 8  |  Tier:   Padded value 11  
 
-  [Highlight Signals]
-    • A long detail line that deliberately exceeds sixty characters in length 8:   Padded value 9  
-    • left | right 10: A long detail line that deliberately exceeds sixty characters in length 11
-
-  [key = value 12]
-    • Line one 13
-Line two 13
+  [key = value 14]
+    • Line one 15
+Line two 15
 
   Line three  : 
-    • Line one 16
-Line two 16
-
-  Line three  :
-        Line one 17
-        Line two 17
-          Line three
+    • : Unicode ✓ détail 21
 
   [Environment & Network]
-    • Network Status    : Line one 38
-Line two 38
-
-  Line three  
+    • Network Status    : Value 50
 
   [Main Certificate Summary]
-    • Certificate Count : 
-    • Certificate 1       : Unicode ✓ détail 21
-        Subject           :    
-        Issuer            : Value 23
-        Serial Number     : A long detail line that deliberately exceeds sixty characters in length 24
-        Validity          :  to Value 26
-        Signature          :   Padded value 27  
-        Public Key        : Line one 28
-Line two 28
+    • Certificate Count : A long detail line that deliberately exceeds sixty characters in length 27
+    • Certificate 1       : Value 28
+        Subject           :   Padded value 29  
+        Issuer            : Line one 30
+Line two 30
 
   Line three  
-    • Certificate 2       : key = value 29
-        Subject           : A long detail line that deliberately exceeds sixty characters in length 30
-        Issuer            : key = value 31
-        Serial Number     : left | right 32
-        Validity          : Line one 33
-Line two 33
+        Serial Number     : key = value 31
+        Validity          : A long detail line that deliberately exceeds sixty characters in length 32 to key = value 33
+        Signature          : left | right 34
+        Public Key        : Line one 35
+Line two 35
 
-  Line three   to 
-        Signature          : key = value 35
-        Public Key        : Value 36
+  Line three  
+    • Certificate 2       : 
+        Subject           : key = value 37
+        Issuer            : Value 38
+        Serial Number     : 
+        Validity          :   Padded value 40   to Line one 41
+Line two 41
+
+  Line three  
+        Signature          : Unicode ✓ détail 42
+        Public Key        : Line one 43
+Line two 43
+
+  Line three  
 
   [TEE Detailed Export]
-    Line one 39
-    Line two 39
-    
-      Line three
+    Value 53
 
 --------------------------------------------------------------------------------
   [ℹ INFO]   Padded value 0  
@@ -695,13 +807,13 @@ Line two 7
   EXECUTIVE SUMMARY
 --------------------------------------------------------------------------------
   Overall Status : [✖ DANGER] Danger
-  Summary        : Start with  and Unicode ✓ détail 0.
+  Summary        : Start with  and Value 0.
 
   Scan Statistics:
     [✖] Danger   : 3
-    [▲] Warning  : 4
-    [✔] Ready    : 12
-    [·] Pending  : 3
+    [▲] Warning  : 5
+    [✔] Ready    : 18
+    [·] Pending  : 4
 
 --------------------------------------------------------------------------------
   TOP FINDINGS
@@ -711,6 +823,11 @@ Line two 7
     Details  :
       Summary for
 
+  [✖ DANGER] Value 0
+    Headline :   Padded value 2  
+    Details  :
+      Summary for Value 0
+
   [✖ DANGER] Unicode ✓ détail 0
     Headline : Line one 2
 Line two 2
@@ -719,11 +836,85 @@ Line two 2
     Details  :
       Summary for Unicode ✓ détail 0
 
-  [✖ DANGER] Value 0
-    Headline :   Padded value 2  
-    Details  :
-      Summary for Value 0
 
+--------------------------------------------------------------------------------
+  [ℹ INFO]   Padded value 0  
+  Verdict      : Line one 2
+Line two 2
+
+  Line three  
+  Quick Facts  : key = value 19:   Padded value 20    |  Line one 22
+Line two 22
+
+  Line three  : Line one 23
+Line two 23
+
+  Line three  
+
+  [Inconsistencies]
+    • Line one 4
+Line two 4
+
+  Line three  
+    • left | right 7: Unicode ✓ détail 8
+        Line one 9
+        Line two 9
+          Line three
+    •    
+        key = value 12
+
+  [Impact]
+    •    : key = value 26
+        A long detail line that deliberately exceeds sixty characters in length 27
+    • Line one 28
+Line two 28
+
+  Line three  : A long detail line that deliberately exceeds sixty characters in length 29
+        A long detail line that deliberately exceeds sixty characters in length 30
+
+  [Detection methods]
+    • : A long detail line that deliberately exceeds sixty characters in length 32
+        left | right 33
+    • A long detail line that deliberately exceeds sixty characters in length 34: key = value 35
+        Line one 36
+        Line two 36
+          Line three
+
+  [Scan summary]
+    • Line one 13
+Line two 13
+
+  Line three  : Value 14
+    •   Padded value 16  : Value 17 (Value 18)
+
+--------------------------------------------------------------------------------
+  [✔ CLEAR] Line one 0
+Line two 0
+
+  Line three  
+  Verdict      : key = value 2
+  Quick Facts  : Methods: key = value 4  |  Threads: Unicode ✓ détail 5
+
+  [Signals]
+    • key = value 9: Padded value 10 (Unicode ✓ détail 11)
+    •   Padded value 12  
+        left | right 14
+
+  [Methods]
+    • Line one 15
+Line two 15
+
+  Line three  
+        Unicode ✓ détail 17
+    • A long detail line that deliberately exceeds sixty characters in length 18: key = value 19 (Value 20)
+    • Unicode ✓ détail 21: Padded value 22
+        A long detail line that deliberately exceeds sixty characters in length 23
+
+  [Scan]
+    • Value 24: Padded value 25
+        A long detail line that deliberately exceeds sixty characters in length 26
+    • Value 27: Padded value 28 (Unicode ✓ détail 29)
+    •   Padded value 30  : left | right 31 (Unicode ✓ détail 32)
 
 --------------------------------------------------------------------------------
   [✔ CLEAR] Line one 0
@@ -908,6 +1099,37 @@ Line two 46
   Line three   (key = value 47)
 
 --------------------------------------------------------------------------------
+  [ℹ INFO]    
+  Verdict      : 
+  Quick Facts  : key = value 16: Unicode ✓ détail 17  |  Unicode ✓ détail 19:   Padded value 20  
+
+  [Signals]
+    •    : left | right 5
+        left | right 6
+    •    : left | right 8 (Value 9)
+
+  [Impact]
+    •    : Line one 23
+Line two 23
+
+  Line three
+    • : Line one 26
+Line two 26
+
+  Line three
+        A long detail line that deliberately exceeds sixty characters in length 27
+    • 
+
+  [Detection methods]
+    • : key = value 32
+    • left | right 34: key = value 35 (Unicode ✓ détail 36)
+    • A long detail line that deliberately exceeds sixty characters in length 37: key = value 38 (Unicode ✓ détail 39)
+
+  [Scan summary]
+    • Value 10: Value 11 (Unicode ✓ détail 12)
+    •   Padded value 13  : Value 14 (Unicode ✓ détail 15)
+
+--------------------------------------------------------------------------------
   [✔ CLEAR] 
   Verdict      : Value 2
   Quick Facts  : Boot: Value 4  |  Boot: Line one 5
@@ -966,6 +1188,47 @@ Line two 41
     • left | right 33
 
 --------------------------------------------------------------------------------
+  [✔ CLEAR] 
+  Verdict      :   Padded value 2  
+
+  [Value 15]
+    • left | right 16: key = value 19
+        Line one 20
+        Line two 20
+          Line three
+    • Line one 21
+Line two 21
+
+  Line three  : Unicode ✓ détail 24
+        Line one 25
+        Line two 25
+          Line three
+    • left | right 26: Unicode ✓ détail 29
+        left | right 30
+
+  [   ]
+    • : Unicode ✓ détail 36
+        A long detail line that deliberately exceeds sixty characters in length 37
+    •   Padded value 38  : Value 41
+        A long detail line that deliberately exceeds sixty characters in length 42
+    • left | right 43: A long detail line that deliberately exceeds sixty characters in length 46
+
+  [Line one 49
+Line two 49
+
+  Line three  ]
+    • A long detail line that deliberately exceeds sixty characters in length 50: left | right 53
+    •   Padded value 55  : Line one 58
+Line two 58
+
+  Line three
+        Line one 59
+        Line two 59
+          Line three
+    • key = value 60: Unicode ✓ détail 63
+        A long detail line that deliberately exceeds sixty characters in length 64
+
+--------------------------------------------------------------------------------
   [ℹ INFO] Unicode ✓ détail 0
   Verdict      : Unicode ✓ détail 2
   Quick Facts  : Bridge: left | right 4  |  Review:      |  Bridge:    
@@ -973,70 +1236,59 @@ Line two 41
   [Runtime]
     •    : A long detail line that deliberately exceeds sixty characters in length 8
         left | right 9
-    • key = value 10: A long detail line that deliberately exceeds sixty characters in length 11
-    • Unicode ✓ détail 13
-        A long detail line that deliberately exceeds sixty characters in length 15
-
-  [Binder]
-    • A long detail line that deliberately exceeds sixty characters in length 16: A long detail line that deliberately exceeds sixty characters in length 17
-        Line one 18
-        Line two 18
-          Line three
-    •    : Value 20
+    • 
+        key = value 15
+    • Unicode ✓ détail 19: Unicode ✓ détail 20
         A long detail line that deliberately exceeds sixty characters in length 21
 
-  [Package]
-    • key = value 22: Unicode ✓ détail 23
-        key = value 24
+  [Binder]
+    • Unicode ✓ détail 25: A long detail line that deliberately exceeds sixty characters in length 26 (Value 27)
     •    
-        Unicode ✓ détail 27
-    • Unicode ✓ détail 28: Line one 29
-Line two 29
+    • Unicode ✓ détail 37: Line one 38
+Line two 38
 
-  Line three (Unicode ✓ détail 30)
+  Line three (Unicode ✓ détail 39)
+
+  [Package]
+    • left | right 43
+    • left | right 49: Unicode ✓ détail 50 (Unicode ✓ détail 51)
 
   [SELinux policy]
-    • left | right 31: Padded value 32
-        left | right 33
-    • : Line one 35
-Line two 35
+    • Unicode ✓ détail 55: Line one 56
+Line two 56
 
-  Line three
-        Line one 36
-        Line two 36
-          Line three
+  Line three (Unicode ✓ détail 57)
+    • A long detail line that deliberately exceeds sixty characters in length 61: Unicode ✓ détail 62
+        A long detail line that deliberately exceeds sixty characters in length 63
 
   [Native]
-    •   Padded value 37  : Unicode ✓ détail 38
-        A long detail line that deliberately exceeds sixty characters in length 39
-    • Unicode ✓ détail 40: Line one 41
-Line two 41
-
-  Line three
-        Line one 42
-        Line two 42
+    • key = value 67: left | right 68
+        left | right 69
+    • Value 73
+        Line one 75
+        Line two 75
           Line three
+    •    : key = value 80 (Unicode ✓ détail 81)
 
   [Methods]
-    • Unicode ✓ détail 45: key = value 46 (Unicode ✓ détail 47)
-    • key = value 48
-        key = value 50
-
-  [Scan]
-    • A long detail line that deliberately exceeds sixty characters in length 51: A long detail line that deliberately exceeds sixty characters in length 52 (Padded value 53)
-    • A long detail line that deliberately exceeds sixty characters in length 54: Line one 55
-Line two 55
+    • 
+        key = value 90
+    •   Padded value 94  : Line one 95
+Line two 95
 
   Line three
-        A long detail line that deliberately exceeds sixty characters in length 56
-    • 
-        left | right 59
+
+  [Scan]
+    • Unicode ✓ détail 100: A long detail line that deliberately exceeds sixty characters in length 101
+        Line one 102
+        Line two 102
+          Line three
+    •   Padded value 106  : key = value 107
+    •    : Padded value 113
 
   [Impact & Guidance]
-    • Line one 43
-      Line two 43
-        Line three
-    • key = value 44
+    • Padded value 85
+    • Value 87
 
 --------------------------------------------------------------------------------
   [▲ WARNING] Value 0
@@ -1136,55 +1388,84 @@ Line two 48
 Line two 2
 
   Line three  
-  Quick Facts  : Runtime: left | right 4  |  Kernel:   |  Kernel:    
+  Quick Facts  : Runtime: left | right 4  |  Flags:      |  Direct: key = value 10
 
   [Native]
-    • Unicode ✓ détail 7: key = value 8
-        A long detail line that deliberately exceeds sixty characters in length 9
-    • A long detail line that deliberately exceeds sixty characters in length 11: A long detail line that deliberately exceeds sixty characters in length 12
-    •   Padded value 15  
-        left | right 17
+    • A long detail line that deliberately exceeds sixty characters in length 13: A long detail line that deliberately exceeds sixty characters in length 14
+    • 
+        Unicode ✓ détail 23
 
   [Runtime]
-    • Unicode ✓ détail 19: Unicode ✓ détail 20
-    •   Padded value 23  : key = value 24
-    • : key = value 28 (Padded value 29)
+    • key = value 29
+        left | right 31
+    • key = value 37: Padded value 38
+        left | right 39
 
   [Kernel]
-    •   Padded value 31  
-        A long detail line that deliberately exceeds sixty characters in length 33
-    • 
-        key = value 37
-
-  [Properties]
-    • : A long detail line that deliberately exceeds sixty characters in length 40
-    • Unicode ✓ détail 43: A long detail line that deliberately exceeds sixty characters in length 44
-
-  [Methods]
-    • Line one 50
-Line two 50
-
-  Line three  : Line one 51
-Line two 51
-
-  Line three
-        key = value 52
-    •   Padded value 54  : Padded value 55
-        Line one 56
-        Line two 56
+    •    
+    • A long detail line that deliberately exceeds sixty characters in length 53: key = value 54 (Value 55)
+    • left | right 61: left | right 62
+        Line one 63
+        Line two 63
           Line three
 
+  [Properties]
+    •    : Line one 70
+Line two 70
+
+  Line three
+    • Value 77: Value 78
+        left | right 79
+    •   Padded value 85  : Unicode ✓ détail 86 (Value 87)
+
+  [Methods]
+    • A long detail line that deliberately exceeds sixty characters in length 99: Value 100
+        A long detail line that deliberately exceeds sixty characters in length 101
+    •    : Padded value 108
+        Line one 109
+        Line two 109
+          Line three
+    •    : Line one 116
+Line two 116
+
+  Line three (Padded value 117)
+
   [Scan]
-    •    : Unicode ✓ détail 59
-        key = value 60
-    • Value 62
-        Unicode ✓ détail 64
-    • : left | right 67 (Padded value 68)
+    • A long detail line that deliberately exceeds sixty characters in length 123: Line one 124
+Line two 124
+
+  Line three (Padded value 125)
+    •   Padded value 131  
+        Line one 133
+        Line two 133
+          Line three
+    • Value 139: left | right 140 (Unicode ✓ détail 141)
 
   [Impact & Guidance]
-    • Value 47
-    • Padded value 48
-    • left | right 49
+    • Line one 95
+      Line two 95
+        Line three
+    • Padded value 97
+
+--------------------------------------------------------------------------------
+  [ℹ INFO] Unicode ✓ détail 0
+  Verdict      :   Padded value 2  
+
+  [Value 20]
+    •   Padded value 21  : Padded value 24
+    • Line one 26
+Line two 26
+
+  Line three  : left | right 29
+
+  [left | right 32]
+    • : A long detail line that deliberately exceeds sixty characters in length 36 (Unicode ✓ détail 37)
+    • A long detail line that deliberately exceeds sixty characters in length 38: Line one 41
+Line two 41
+
+  Line three
+        left | right 42
+    • Unicode ✓ détail 43: key = value 46
 
 --------------------------------------------------------------------------------
   [✔ CLEAR]   Padded value 0  
@@ -1236,6 +1517,45 @@ Line two 46
     • Line one 33
       Line two 33
         Line three
+
+--------------------------------------------------------------------------------
+  [ℹ INFO] left | right 0
+  Verdict      : 
+  Quick Facts  : Unicode ✓ détail 32:   |  : Unicode ✓ détail 37  |  key = value 40:   Padded value 41  
+
+  [Matched root managers]
+    • A long detail line that deliberately exceeds sixty characters in length 4: A long detail line that deliberately exceeds sixty characters in length 5 (Unicode ✓ détail 6)
+    • key = value 8: Padded value 9 (Padded value 10)
+    •   Padded value 12  : left | right 13
+        left | right 14
+
+  [Profiles]
+    •    : key = value 17
+    • : A long detail line that deliberately exceeds sixty characters in length 21 (Padded value 22)
+
+  [Impact]
+    • Value 44: Padded value 45
+        A long detail line that deliberately exceeds sixty characters in length 46
+    • Unicode ✓ détail 48: Line one 49
+Line two 49
+
+  Line three
+        Line one 50
+        Line two 50
+          Line three
+
+  [Detection methods]
+    •    : Padded value 53 (Padded value 54)
+    • Value 56: Value 57
+        A long detail line that deliberately exceeds sixty characters in length 58
+    • A long detail line that deliberately exceeds sixty characters in length 60: Padded value 61 (Padded value 62)
+
+  [Scan summary]
+    • left | right 24: key = value 25 (Unicode ✓ détail 26)
+    • Line one 28
+Line two 28
+
+  Line three  : Padded value 29 (Unicode ✓ détail 30)
 
 --------------------------------------------------------------------------------
   [✖ DANGER] Value 0
@@ -1365,6 +1685,32 @@ Line two 35
     • Value 27
 
 --------------------------------------------------------------------------------
+  [▲ WARNING]    
+  Verdict      : 
+  Quick Facts  : Critical: Unicode ✓ détail 4  |  Coverage:    
+
+  [Detection coverage]
+    • Unicode ✓ détail 6: key = value 7
+        Line one 8
+        Line two 8
+          Line three
+    • Unicode ✓ détail 9
+        Value 11
+
+  [File artifacts]
+    • Unicode ✓ détail 12: A long detail line that deliberately exceeds sixty characters in length 13 (Unicode ✓ détail 14)
+    • Value 15: Unicode ✓ détail 16
+        Line one 17
+        Line two 17
+          Line three
+
+  [Mounts]
+    • key = value 18: Padded value 19
+        left | right 20
+    • left | right 21
+        left | right 23
+
+--------------------------------------------------------------------------------
   [ℹ INFO]    
   Verdict      :   Padded value 2  
   Quick Facts  : Build: left | right 4  |  Boot: Unicode ✓ détail 5
@@ -1453,71 +1799,76 @@ Line two 2
   Quick Facts  : Trust: Line one 5
 Line two 5
 
-  Line three    |  Score: left | right 6
+  Line three    |  Tier: Line one 8
+Line two 8
+
+  Line three  
 
   [Highlight Signals]
-    • Line one 7
-Line two 7
+    • Unicode ✓ détail 11: A long detail line that deliberately exceeds sixty characters in length 12
+    • key = value 15: Value 16
 
-  Line three  : 
-    •    : Unicode ✓ détail 10
-
-  [Unicode ✓ détail 11]
-    • Value 12: Padded value 13
-    • A long detail line that deliberately exceeds sixty characters in length 15: key = value 16
-    • key = value 18: 
-
-  [A long detail line that deliberately exceeds sixty characters in length 21]
-    • : key = value 23
+  [A long detail line that deliberately exceeds sixty characters in length 19]
+    • Unicode ✓ détail 20: 
+    •    : left | right 26
     • :
-        Line one 26
-        Line two 26
+        Line one 31
+        Line two 31
           Line three
-    • A long detail line that deliberately exceeds sixty characters in length 28: A long detail line that deliberately exceeds sixty characters in length 29
+
+  []
+    •   Padded value 37  : A long detail line that deliberately exceeds sixty characters in length 38
+    • : left | right 43
+
+  [   ]
+    • Line one 49
+Line two 49
+
+  Line three  : Unicode ✓ détail 50
+    • Unicode ✓ détail 54: 
+    • left | right 59: A long detail line that deliberately exceeds sixty characters in length 60
 
   [Environment & Network]
-    • Network Status    :    
+    • Network Status    : Line one 95
+Line two 95
+
+  Line three  
 
   [Main Certificate Summary]
-    • Certificate Count :   Padded value 32  
-    • Certificate 1       : Value 33
-        Subject           : Unicode ✓ détail 34
-        Issuer            : key = value 35
-        Serial Number     :    
-        Validity          : key = value 37 to 
-        Signature          : left | right 39
-        Public Key        : Value 40
-    • Certificate 2       : 
-        Subject           : A long detail line that deliberately exceeds sixty characters in length 42
-        Issuer            :   Padded value 43  
-        Serial Number     : Value 44
-        Validity          :     to Value 46
-        Signature          : Line one 47
-Line two 47
+    • Certificate Count : 
+    • Certificate 1       : left | right 67
+        Subject           :    
+        Issuer            :   Padded value 69  
+        Serial Number     : 
+        Validity          : key = value 71 to Value 72
+        Signature          : key = value 73
+        Public Key        : Line one 74
+Line two 74
 
   Line three  
-        Public Key        : Line one 48
-Line two 48
+    • Certificate 2       : Value 75
+        Subject           :    
+        Issuer            : Value 77
+        Serial Number     : Unicode ✓ détail 78
+        Validity          : Line one 79
+Line two 79
 
-  Line three  
-    • Certificate 3       : Unicode ✓ détail 49
-        Subject           : A long detail line that deliberately exceeds sixty characters in length 50
-        Issuer            : A long detail line that deliberately exceeds sixty characters in length 51
-        Serial Number     : Line one 52
-Line two 52
-
-  Line three  
-        Validity          :   Padded value 53   to Value 54
-        Signature          : Unicode ✓ détail 55
-        Public Key        : 
+  Line three   to left | right 80
+        Signature          : 
+        Public Key        : Unicode ✓ détail 82
 
   [Certificate Path Diagnostics]
-left | right 65
+Line one 100
+Line two 100
 
-   
+  Line three  
+
+key = value 101
+
+Value 102
 
   [TEE Detailed Export]
-    key = value 63
+    Unicode ✓ détail 98
 
 --------------------------------------------------------------------------------
   [ℹ INFO] left | right 0
@@ -1690,32 +2041,66 @@ Line two 19
   EXECUTIVE SUMMARY
 --------------------------------------------------------------------------------
   Overall Status : [✖ DANGER] Danger
-  Summary        : Start with   Padded value 0   and    .
+  Summary        : Start with  and   Padded value 0  .
 
   Scan Statistics:
-    [✖] Danger   : 1
-    [▲] Warning  : 3
-    [✔] Ready    : 12
-    [·] Pending  : 3
+    [✖] Danger   : 2
+    [▲] Warning  : 5
+    [✔] Ready    : 18
+    [·] Pending  : 4
 
 --------------------------------------------------------------------------------
   TOP FINDINGS
 --------------------------------------------------------------------------------
+  [✖ DANGER] 
+    Headline : Value 2
+    Details  :
+      Summary for
+
   [✖ DANGER]   Padded value 0  
     Headline : 
     Details  :
       Summary for   Padded value 0
 
-  [▲ WARNING]    
-    Headline :   Padded value 2  
-    Details  :
-      Summary for
-
   [▲ WARNING]   Padded value 0  
-    Headline : A long detail line that deliberately exceeds sixty characters in length 2
+    Headline :    
     Details  :
       Summary for   Padded value 0
 
+
+--------------------------------------------------------------------------------
+  [▲ WARNING] Value 0
+  Verdict      : A long detail line that deliberately exceeds sixty characters in length 2
+  Quick Facts  :   Padded value 10  : left | right 11  |  A long detail line that deliberately exceeds sixty characters in length 13: A long detail line that deliberately exceeds sixty characters in length 14
+
+  [Inconsistencies]
+    • Value 4
+        Value 6
+
+  [Detection methods]
+    • key = value 16: A long detail line that deliberately exceeds sixty characters in length 17
+        A long detail line that deliberately exceeds sixty characters in length 18
+    •    : Unicode ✓ détail 20 (Unicode ✓ détail 21)
+    • Value 22: A long detail line that deliberately exceeds sixty characters in length 23 (Value 24)
+
+  [Scan summary]
+    •    : Unicode ✓ détail 8
+        key = value 9
+
+--------------------------------------------------------------------------------
+  [ℹ INFO]   Padded value 0  
+  Verdict      : A long detail line that deliberately exceeds sixty characters in length 2
+  Quick Facts  : Debugger: key = value 4  |  TracerPid:    
+
+  [Scan]
+    •    : Line one 10
+Line two 10
+
+  Line three (Value 11)
+    •    : key = value 13
+        left | right 14
+    • Value 15: left | right 16
+        key = value 17
 
 --------------------------------------------------------------------------------
   [ℹ INFO] Unicode ✓ détail 0
@@ -1861,6 +2246,21 @@ Line two 35
           Line three
 
 --------------------------------------------------------------------------------
+  [✖ DANGER] 
+  Verdict      : Value 2
+
+  [Detection methods]
+    • key = value 7: Unicode ✓ détail 8
+    • : Unicode ✓ détail 11
+        key = value 12
+
+  [Scan summary]
+    •    : Line one 5
+Line two 5
+
+  Line three
+
+--------------------------------------------------------------------------------
   [ℹ INFO] left | right 0
   Verdict      :    
   Quick Facts  : Behavior: Unicode ✓ détail 4
@@ -1897,6 +2297,23 @@ Line two 20
     • key = value 12
 
 --------------------------------------------------------------------------------
+  [ℹ INFO] Line one 0
+Line two 0
+
+  Line three  
+  Verdict      : Unicode ✓ détail 2
+
+  [Unicode ✓ détail 20]
+    • Value 21: Line one 24
+Line two 24
+
+  Line three
+
+  [A long detail line that deliberately exceeds sixty characters in length 27]
+    • A long detail line that deliberately exceeds sixty characters in length 28: left | right 31
+    •   Padded value 33  : left | right 36
+
+--------------------------------------------------------------------------------
   [✖ DANGER]   Padded value 0  
   Verdict      : 
   Quick Facts  : Bridge: A long detail line that deliberately exceeds sixty characters in length 4  |  Review: Unicode ✓ détail 5  |  Bridge: key = value 6
@@ -1906,61 +2323,41 @@ Line two 20
         key = value 9
 
   [Binder]
-    • left | right 10: Padded value 11
-        Line one 12
-        Line two 12
-          Line three
     • Line one 13
 Line two 13
 
-  Line three  : left | right 14 (Value 15)
+  Line three  : Padded value 14 (Unicode ✓ détail 15)
+    • : Line one 20
+Line two 20
 
-  [Package]
-    • left | right 16: Padded value 17
-    • key = value 19: A long detail line that deliberately exceeds sixty characters in length 20
-        left | right 21
-    •   Padded value 22  : Line one 23
-Line two 23
-
-  Line three
-        left | right 24
+  Line three (Padded value 21)
+    • A long detail line that deliberately exceeds sixty characters in length 25: left | right 26
 
   [SELinux policy]
-    • : Line one 26
-Line two 26
-
-  Line three
-    •    : Padded value 29
-        left | right 30
-
-  [Native]
     • Line one 31
 Line two 31
 
-  Line three  : Value 32
-    •    : key = value 35
-        Line one 36
-        Line two 36
+  Line three  : key = value 32
+        Line one 33
+        Line two 33
           Line three
+    •   Padded value 37  : A long detail line that deliberately exceeds sixty characters in length 38
+    •    : key = value 44
+
+  [Native]
+    • Line one 49
+Line two 49
+
+  Line three  : Unicode ✓ détail 50
+        A long detail line that deliberately exceeds sixty characters in length 51
 
   [Methods]
-    • 
-        Padded value 42
-    • left | right 43: Unicode ✓ détail 44
-    •   Padded value 46  : left | right 47
-        A long detail line that deliberately exceeds sixty characters in length 48
-
-  [Scan]
-    •    : Value 50 (Unicode ✓ détail 51)
-    • Line one 52
-Line two 52
-
-  Line three  : Value 53
-
-  [Impact & Guidance]
-    • Unicode ✓ détail 37
-    • A long detail line that deliberately exceeds sixty characters in length 38
-    • Padded value 39
+    • key = value 55: left | right 56
+        left | right 57
+    •   Padded value 61  : left | right 62
+        A long detail line that deliberately exceeds sixty characters in length 63
+    • left | right 67: Unicode ✓ détail 68
+        left | right 69
 
 --------------------------------------------------------------------------------
   [▲ WARNING]    
@@ -2065,43 +2462,30 @@ Line two 4
         Line one 6
         Line two 6
           Line three
-    • left | right 8: A long detail line that deliberately exceeds sixty characters in length 9
-        left | right 10
+    • Value 12
 
   [Properties]
-    • Unicode ✓ détail 12: Line one 13
-Line two 13
-
-  Line three
-    • Unicode ✓ détail 16: Line one 17
-Line two 17
-
-  Line three
-    • : Value 21
-
-  [Methods]
-    • Line one 27
-Line two 27
-
-  Line three  : Unicode ✓ détail 28
-        left | right 29
-    •    : Line one 32
-Line two 32
-
-  Line three
-        A long detail line that deliberately exceeds sixty characters in length 33
-    • A long detail line that deliberately exceeds sixty characters in length 35: key = value 36
-        key = value 37
+    • Unicode ✓ détail 20
+        Line one 22
+        Line two 22
+          Line three
+    • Value 28: left | right 29
+    •   Padded value 36  : left | right 37
+        Line one 38
+        Line two 38
+          Line three
 
   [Scan]
-    • Value 39: Value 40
-        A long detail line that deliberately exceeds sixty characters in length 41
-    • Unicode ✓ détail 43: left | right 44
-        key = value 45
+    • A long detail line that deliberately exceeds sixty characters in length 46: Value 47 (Value 48)
+    • key = value 54: Value 55 (Value 56)
+    • Value 62: Unicode ✓ détail 63 (Value 64)
 
   [Impact & Guidance]
-    • left | right 24
-    • A long detail line that deliberately exceeds sixty characters in length 26
+    • key = value 44
+
+--------------------------------------------------------------------------------
+  [✔ CLEAR] A long detail line that deliberately exceeds sixty characters in length 0
+  Verdict      : 
 
 --------------------------------------------------------------------------------
   [ℹ INFO] left | right 0
@@ -2137,6 +2521,35 @@ Line two 20
     • Unicode ✓ détail 13
     • Unicode ✓ détail 14
     • Padded value 15
+
+--------------------------------------------------------------------------------
+  [▲ WARNING] 
+  Verdict      : Value 2
+  Quick Facts  : left | right 16: key = value 17  |  Unicode ✓ détail 20:   Padded value 21  
+
+  [Profiles]
+    • 
+    • Line one 8
+Line two 8
+
+  Line three  : A long detail line that deliberately exceeds sixty characters in length 9
+        left | right 10
+    • Line one 12
+Line two 12
+
+  Line three  : Value 13
+        left | right 14
+
+  [Impact]
+    • left | right 24: A long detail line that deliberately exceeds sixty characters in length 25
+    • Line one 28
+Line two 28
+
+  Line three  : Value 29
+        key = value 30
+
+  [Detection methods]
+    • Value 32: key = value 33 (Unicode ✓ détail 34)
 
 --------------------------------------------------------------------------------
   [ℹ INFO] Unicode ✓ détail 0
@@ -2215,6 +2628,18 @@ Line two 19
     • Unicode ✓ détail 22: Padded value 23 (Padded value 24)
 
 --------------------------------------------------------------------------------
+  [✔ CLEAR]   Padded value 0  
+  Verdict      :   Padded value 2  
+  Quick Facts  : Review: Value 4  |  Binder:   Padded value 5  
+
+  [Diagnostics]
+    • Value 6
+    • Value 9: Value 10
+        Line one 11
+        Line two 11
+          Line three
+
+--------------------------------------------------------------------------------
   [▲ WARNING]   Padded value 0  
   Verdict      :    
   Quick Facts  : Critical: key = value 4  |  Critical: Line one 5
@@ -2268,16 +2693,31 @@ Line two 37
 
   []
     •    : A long detail line that deliberately exceeds sixty characters in length 7
-    • Line one 9
-Line two 9
-
-  Line three  : 
+    • : 
 
   [Environment & Network]
-    • Network Status    :    
+    • Network Status    : Unicode ✓ détail 33
 
   [Main Certificate Summary]
-    • Certificate Count : Unicode ✓ détail 13
+    • Certificate Count : Value 18
+    • Certificate 1       : left | right 19
+        Subject           : 
+        Issuer            : A long detail line that deliberately exceeds sixty characters in length 21
+        Serial Number     : 
+        Validity          : A long detail line that deliberately exceeds sixty characters in length 23 to key = value 24
+        Signature          : A long detail line that deliberately exceeds sixty characters in length 25
+        Public Key        : Value 26
+
+  [Certificate Path Diagnostics]
+Line one 38
+Line two 38
+
+  Line three  
+
+   
+
+  [TEE Detailed Export]
+    A long detail line that deliberately exceeds sixty characters in length 36
 
 --------------------------------------------------------------------------------
   [✔ CLEAR]   Padded value 0  
@@ -2366,24 +2806,29 @@ Line two 13
   EXECUTIVE SUMMARY
 --------------------------------------------------------------------------------
   Overall Status : [✖ DANGER] Danger
-  Summary        : Start with  and Line one 0
-Line two 0
-
-  Line three  .
+  Summary        : Start with   Padded value 0   and A long detail line that deliberately exceeds sixty characters in length 0.
 
   Scan Statistics:
-    [✖] Danger   : 5
-    [▲] Warning  : 1
-    [✔] Ready    : 12
-    [·] Pending  : 3
+    [✖] Danger   : 8
+    [▲] Warning  : 2
+    [✔] Ready    : 18
+    [·] Pending  : 4
 
 --------------------------------------------------------------------------------
   TOP FINDINGS
 --------------------------------------------------------------------------------
-  [✖ DANGER] 
-    Headline : 
+  [✖ DANGER]   Padded value 0  
+    Headline : left | right 2
     Details  :
-      Summary for
+      Summary for   Padded value 0
+
+  [✖ DANGER] A long detail line that deliberately exceeds sixty characters in length 0
+    Headline : Line one 2
+Line two 2
+
+  Line three  
+    Details  :
+      Summary for A long detail line that deliberately exceeds sixty characters in length 0
 
   [✖ DANGER] Line one 0
 Line two 0
@@ -2395,14 +2840,64 @@ Line two 0
       Line two 0
         Line three
 
-  [✖ DANGER] Value 0
-    Headline : Line one 2
+
+--------------------------------------------------------------------------------
+  [▲ WARNING] 
+  Verdict      : key = value 2
+  Quick Facts  : left | right 19: key = value 20  |  Value 22: Unicode ✓ détail 23
+
+  [Inconsistencies]
+    • Unicode ✓ détail 4: A long detail line that deliberately exceeds sixty characters in length 5 (Padded value 6)
+    • : key = value 8
+        A long detail line that deliberately exceeds sixty characters in length 9
+    • key = value 10: key = value 11
+
+  [Impact]
+    • Value 25
+    • Unicode ✓ détail 28: A long detail line that deliberately exceeds sixty characters in length 29
+        key = value 30
+
+  [Detection methods]
+    •    : A long detail line that deliberately exceeds sixty characters in length 32 (Value 33)
+    • key = value 34: Unicode ✓ détail 35
+        A long detail line that deliberately exceeds sixty characters in length 36
+    •   Padded value 37  : A long detail line that deliberately exceeds sixty characters in length 38
+        key = value 39
+
+  [Scan summary]
+    • Unicode ✓ détail 13: key = value 14
+        key = value 15
+    • key = value 16: key = value 17 (Padded value 18)
+
+--------------------------------------------------------------------------------
+  [ℹ INFO] Line one 0
+Line two 0
+
+  Line three  
+  Verdict      : Line one 2
 Line two 2
 
   Line three  
-    Details  :
-      Summary for Value 0
+  Quick Facts  : Threads: Value 4  |  Debugger: left | right 5
 
+  [Signals]
+    • Unicode ✓ détail 8
+    • key = value 11: key = value 12
+    •   Padded value 14  : key = value 15
+
+  [Methods]
+    •    : A long detail line that deliberately exceeds sixty characters in length 18
+        key = value 19
+    • key = value 20
+        Value 22
+
+  [Scan]
+    • A long detail line that deliberately exceeds sixty characters in length 23: A long detail line that deliberately exceeds sixty characters in length 24
+        left | right 25
+    • Value 26
+        Line one 28
+        Line two 28
+          Line three
 
 --------------------------------------------------------------------------------
   [✔ CLEAR] A long detail line that deliberately exceeds sixty characters in length 0
@@ -2603,6 +3098,47 @@ Line two 40
   Line three  )
 
 --------------------------------------------------------------------------------
+  [✖ DANGER] Value 0
+  Verdict      : 
+  Quick Facts  : left | right 16: Line one 17
+Line two 17
+
+  Line three    |  left | right 19: Value 20
+
+  [Signals]
+    • key = value 4
+        Unicode ✓ détail 6
+    •   Padded value 7  : Padded value 8
+        left | right 9
+
+  [Impact]
+    • Line one 22
+Line two 22
+
+  Line three  : Line one 23
+Line two 23
+
+  Line three
+    •   Padded value 25  
+        Unicode ✓ détail 27
+    • left | right 28: Value 29 (Padded value 30)
+
+  [Detection methods]
+    •   Padded value 31  
+        Unicode ✓ détail 33
+    • A long detail line that deliberately exceeds sixty characters in length 34: Unicode ✓ détail 35 (Value 36)
+
+  [Scan summary]
+    •   Padded value 10  : Value 11
+        Line one 12
+        Line two 12
+          Line three
+    • Value 13: Line one 14
+Line two 14
+
+  Line three
+
+--------------------------------------------------------------------------------
   [✔ CLEAR]   Padded value 0  
   Verdict      : Line one 2
 Line two 2
@@ -2660,6 +3196,39 @@ Line two 36
   [Impact & Guidance]
 
 --------------------------------------------------------------------------------
+  [✖ DANGER]   Padded value 0  
+  Verdict      : left | right 2
+
+  [left | right 15]
+    • A long detail line that deliberately exceeds sixty characters in length 16: Line one 19
+Line two 19
+
+  Line three (Unicode ✓ détail 20)
+    • Value 21: Padded value 24
+        key = value 25
+    • Line one 26
+Line two 26
+
+  Line three  : Padded value 29
+
+  [   ]
+    • key = value 33: A long detail line that deliberately exceeds sixty characters in length 36
+    • Value 38: Line one 41
+Line two 41
+
+  Line three
+        A long detail line that deliberately exceeds sixty characters in length 42
+
+  [A long detail line that deliberately exceeds sixty characters in length 44]
+    • Value 45: A long detail line that deliberately exceeds sixty characters in length 48 (Value 49)
+    • : Padded value 53 (Value 54)
+    •   Padded value 55  : Line one 58
+Line two 58
+
+  Line three
+        key = value 59
+
+--------------------------------------------------------------------------------
   [ℹ INFO] Line one 0
 Line two 0
 
@@ -2670,57 +3239,63 @@ Line two 0
   [Runtime]
     • left | right 6: Unicode ✓ détail 7
         A long detail line that deliberately exceeds sixty characters in length 8
-    •    : A long detail line that deliberately exceeds sixty characters in length 10
-    • Unicode ✓ détail 12: Unicode ✓ détail 13
+    • : Padded value 13
+    • left | right 18: Value 19
+        key = value 20
 
   [Binder]
-    •   Padded value 15  : key = value 16
-        Line one 17
-        Line two 17
-          Line three
-    •   Padded value 18  
-        Value 20
+    • key = value 24: Value 25 (Value 26)
+    • Value 30
+        A long detail line that deliberately exceeds sixty characters in length 32
 
   [Package]
-    • key = value 21: Value 22 (Unicode ✓ détail 23)
-    • A long detail line that deliberately exceeds sixty characters in length 24
-        Value 26
+    • Line one 36
+Line two 36
 
-  [SELinux policy]
-    • Line one 27
-Line two 27
-
-  Line three  : Line one 28
-Line two 28
+  Line three  : Line one 37
+Line two 37
 
   Line three
-    •    : Unicode ✓ détail 31 (Unicode ✓ détail 32)
+    • Unicode ✓ détail 42: Padded value 43
+        A long detail line that deliberately exceeds sixty characters in length 44
+
+  [SELinux policy]
+    • Line one 48
+Line two 48
+
+  Line three  : key = value 49
+        Line one 50
+        Line two 50
+          Line three
+    • key = value 54: Unicode ✓ détail 55
 
   [Native]
-    • : Padded value 34 (Value 35)
-    • key = value 36
-        A long detail line that deliberately exceeds sixty characters in length 38
+    • Line one 60
+Line two 60
+
+  Line three  : key = value 61 (Padded value 62)
+    •    : Unicode ✓ détail 67
+    • A long detail line that deliberately exceeds sixty characters in length 72
+        Line one 74
+        Line two 74
+          Line three
 
   [Methods]
-    •   Padded value 42  
-        left | right 44
-    • A long detail line that deliberately exceeds sixty characters in length 45: Padded value 46
-        A long detail line that deliberately exceeds sixty characters in length 47
-    • Value 48
+    • Value 81: Value 82 (Padded value 83)
+    • A long detail line that deliberately exceeds sixty characters in length 87: Padded value 88
+    • key = value 93: A long detail line that deliberately exceeds sixty characters in length 94 (Value 95)
 
   [Scan]
-    • Line one 51
-Line two 51
-
-  Line three  
-        A long detail line that deliberately exceeds sixty characters in length 53
-    • key = value 54: Unicode ✓ détail 55 (Unicode ✓ détail 56)
+    • A long detail line that deliberately exceeds sixty characters in length 99
+        A long detail line that deliberately exceeds sixty characters in length 101
+    • key = value 105
+        Line one 107
+        Line two 107
+          Line three
 
   [Impact & Guidance]
-    • Line one 39
-      Line two 39
-        Line three
-    • Unicode ✓ détail 40
+    • A long detail line that deliberately exceeds sixty characters in length 79
+    • Padded value 80
 
 --------------------------------------------------------------------------------
   [✖ DANGER] 
@@ -2848,67 +3423,95 @@ Line two 0
 
   Line three  
   Verdict      : key = value 2
-  Quick Facts  : Flags:      |  Kernel:   Padded value 5    |  Flags: Unicode ✓ détail 6
+  Quick Facts  : Flags:      |  Direct:   |  Direct: Value 10
 
   [Native]
-    • Line one 7
-Line two 7
-
-  Line three  : Value 8
-        Line one 9
-        Line two 9
-          Line three
-    • Value 11: Padded value 12
-        key = value 13
+    • Value 13: Padded value 14
+        key = value 15
+    • A long detail line that deliberately exceeds sixty characters in length 21
 
   [Runtime]
-    • key = value 15
-        A long detail line that deliberately exceeds sixty characters in length 17
-    •    : A long detail line that deliberately exceeds sixty characters in length 20 (Value 21)
+    •   Padded value 29  : Padded value 30
+        Line one 31
+        Line two 31
+          Line three
+    • left | right 37: Unicode ✓ détail 38 (Unicode ✓ détail 39)
+    •    : key = value 46 (Padded value 47)
 
   [Kernel]
-    • Line one 23
-Line two 23
-
-  Line three  : Padded value 24
-        left | right 25
-    •   Padded value 27  : Line one 28
-Line two 28
+    •    : left | right 54 (Value 55)
+    • left | right 61: Line one 62
+Line two 62
 
   Line three
-        A long detail line that deliberately exceeds sixty characters in length 29
+        left | right 63
+    • Line one 69
+Line two 69
+
+  Line three  : Line one 70
+Line two 70
+
+  Line three (Padded value 71)
 
   [Properties]
+    • left | right 77: Line one 78
+Line two 78
+
+  Line three
+        key = value 79
+    • key = value 85: Unicode ✓ détail 86
+    •    : key = value 94 (Unicode ✓ détail 95)
+
+  [Methods]
+    • Value 107: left | right 108
+        key = value 109
+    • left | right 115
+        Padded value 117
+    • Value 123
+        A long detail line that deliberately exceeds sixty characters in length 125
+
+  [Scan]
+    •   Padded value 131  : key = value 132
+        A long detail line that deliberately exceeds sixty characters in length 133
+    • A long detail line that deliberately exceeds sixty characters in length 139: Value 140
+        A long detail line that deliberately exceeds sixty characters in length 141
+    • Unicode ✓ détail 147: Line one 148
+Line two 148
+
+  Line three (Padded value 149)
+
+  [Impact & Guidance]
+    • Value 101
+    • left | right 105
+
+--------------------------------------------------------------------------------
+  [✔ CLEAR] Line one 0
+Line two 0
+
+  Line three  
+  Verdict      :   Padded value 2  
+
+  [Unicode ✓ détail 20]
+    • Line one 21
+Line two 21
+
+  Line three  : Unicode ✓ détail 24
+        Line one 25
+        Line two 25
+          Line three
+    •   Padded value 26  : A long detail line that deliberately exceeds sixty characters in length 29
+        Line one 30
+        Line two 30
+          Line three
     • Line one 31
 Line two 31
 
-  Line three  : Unicode ✓ détail 32
-    • A long detail line that deliberately exceeds sixty characters in length 35: Line one 36
-Line two 36
+  Line three  : Unicode ✓ détail 34
+        left | right 35
 
-  Line three
-        key = value 37
-
-  [Methods]
-    • Unicode ✓ détail 41
-        Unicode ✓ détail 43
-    •   Padded value 45  : key = value 46
-
-  [Scan]
-    • Value 49: left | right 50
-    • Value 53: Line one 54
-Line two 54
-
-  Line three
-        Line one 55
-        Line two 55
-          Line three
-    •    : Line one 58
-Line two 58
-
-  Line three (Value 59)
-
-  [Impact & Guidance]
+  [A long detail line that deliberately exceeds sixty characters in length 37]
+    • : Value 41
+    • left | right 43: left | right 46 (Padded value 47)
 
 --------------------------------------------------------------------------------
   [▲ WARNING] 
@@ -2963,6 +3566,54 @@ Line two 42
     • Line one 26
       Line two 26
         Line three
+
+--------------------------------------------------------------------------------
+  [✔ CLEAR] A long detail line that deliberately exceeds sixty characters in length 0
+  Verdict      : 
+  Quick Facts  : A long detail line that deliberately exceeds sixty characters in length 36: Unicode ✓ détail 37  |  left | right 40:   Padded value 41  
+
+  [Matched root managers]
+    • left | right 4: Unicode ✓ détail 5
+        key = value 6
+    • Unicode ✓ détail 8: Unicode ✓ détail 9
+        A long detail line that deliberately exceeds sixty characters in length 10
+    • Line one 12
+Line two 12
+
+  Line three  : Padded value 13
+
+  [Profiles]
+    • left | right 16: left | right 17
+    • key = value 20
+        Value 22
+
+  [Impact]
+    • Line one 44
+Line two 44
+
+  Line three  : Unicode ✓ détail 45 (Padded value 46)
+    • Unicode ✓ détail 48: key = value 49
+        key = value 50
+    • left | right 52: key = value 53
+        Line one 54
+        Line two 54
+          Line three
+
+  [Detection methods]
+    •   Padded value 56  
+        Value 58
+    • Line one 60
+Line two 60
+
+  Line three  : A long detail line that deliberately exceeds sixty characters in length 61
+        left | right 62
+    •   Padded value 64  : Padded value 65 (Padded value 66)
+
+  [Scan summary]
+    • A long detail line that deliberately exceeds sixty characters in length 24: Value 25
+    •    : left | right 29 (Unicode ✓ détail 30)
+    • Value 32: left | right 33
+        A long detail line that deliberately exceeds sixty characters in length 34
 
 --------------------------------------------------------------------------------
   [ℹ INFO] 
@@ -3093,6 +3744,35 @@ Line two 37
     • Value 24
 
 --------------------------------------------------------------------------------
+  [✖ DANGER] Value 0
+  Verdict      :    
+  Quick Facts  : Binder: Value 4  |  Review: Unicode ✓ détail 5
+
+  [Process traces]
+    • A long detail line that deliberately exceeds sixty characters in length 6
+        key = value 8
+    • key = value 9: A long detail line that deliberately exceeds sixty characters in length 10
+        Line one 11
+        Line two 11
+          Line three
+    •   Padded value 12  : A long detail line that deliberately exceeds sixty characters in length 13 (Value 14)
+
+  [Environment]
+    •    
+        left | right 17
+    • : Line one 19
+Line two 19
+
+  Line three (Unicode ✓ détail 20)
+
+  [Diagnostics]
+    • Value 21: Unicode ✓ détail 22
+        left | right 23
+    •   Padded value 24  : A long detail line that deliberately exceeds sixty characters in length 25
+    • : A long detail line that deliberately exceeds sixty characters in length 28
+        key = value 29
+
+--------------------------------------------------------------------------------
   [ℹ INFO] Value 0
   Verdict      : Line one 2
 Line two 2
@@ -3167,80 +3847,91 @@ Line two 55
 --------------------------------------------------------------------------------
   [✔ CLEAR] Value 0
   Verdict      :   Padded value 2  
-  Quick Facts  : Verdict: key = value 5  |  Verdict: Line one 6
-Line two 6
-
-  Line three  
+  Quick Facts  : Verdict: key = value 5  |  Tier: 
 
   [Highlight Signals]
-    • key = value 7: Line one 8
-Line two 8
+    • Line one 11
+Line two 11
 
-  Line three  
-    • : Line one 10
-Line two 10
-
-  Line three  
-
-  [Value 11]
-    • Line one 12
+  Line three  : Line one 12
 Line two 12
 
-  Line three  : 
-    • Line one 15
-Line two 15
+  Line three  
+    •   Padded value 15  : Line one 16
+Line two 16
 
-  Line three  : Padded value 16
-    • Unicode ✓ détail 18: left | right 19
+  Line three  
+    • : Line one 20
+Line two 20
 
-  [key = value 21]
-    •   Padded value 22  :
-        Line one 23
-        Line two 23
-          Line three
-    •   Padded value 25  : Padded value 26
+  Line three  
 
-  [Value 28]
+  [Unicode ✓ détail 23]
+    • Unicode ✓ détail 24: key = value 25
     • Line one 29
 Line two 29
 
+  Line three  : 
+    • A long detail line that deliberately exceeds sixty characters in length 34: left | right 35
+
+  [Unicode ✓ détail 40]
+    • Line one 41
+Line two 41
+
+  Line three  : 
+    • A long detail line that deliberately exceeds sixty characters in length 46: key = value 47
+    • left | right 51: left | right 52
+
+  []
+    • key = value 58: Padded value 59
+    • Line one 63
+Line two 63
+
   Line three  :
-        Line one 30
-        Line two 30
+        Line one 64
+        Line two 64
           Line three
-    • Unicode ✓ détail 32: Unicode ✓ détail 33
-    • left | right 35: key = value 36
 
   [Environment & Network]
-    • Network Status    : left | right 63
+    • Network Status    : left | right 107
 
   [Main Certificate Summary]
-    • Certificate Count : A long detail line that deliberately exceeds sixty characters in length 39
-    • Certificate 1       :   Padded value 40  
-        Subject           : Unicode ✓ détail 41
-        Issuer            : Value 42
-        Serial Number     : left | right 43
-        Validity          : left | right 44 to left | right 45
-        Signature          : left | right 46
-        Public Key        :   Padded value 47  
-    • Certificate 2       : A long detail line that deliberately exceeds sixty characters in length 48
-        Subject           : key = value 49
-        Issuer            : Line one 50
-Line two 50
+    • Certificate Count : left | right 70
+    • Certificate 1       : key = value 71
+        Subject           :    
+        Issuer            :    
+        Serial Number     :    
+        Validity          :     to Value 76
+        Signature          : Unicode ✓ détail 77
+        Public Key        : Unicode ✓ détail 78
+    • Certificate 2       :    
+        Subject           : left | right 80
+        Issuer            :   Padded value 81  
+        Serial Number     :   Padded value 82  
+        Validity          : left | right 83 to Line one 84
+Line two 84
 
   Line three  
-        Serial Number     : A long detail line that deliberately exceeds sixty characters in length 51
-        Validity          :  to left | right 53
-        Signature          : 
-        Public Key        : key = value 55
+        Signature          : Line one 85
+Line two 85
+
+  Line three  
+        Public Key        : Value 86
+    • Certificate 3       : key = value 87
+        Subject           : 
+        Issuer            :    
+        Serial Number     :   Padded value 90  
+        Validity          : Line one 91
+Line two 91
+
+  Line three   to left | right 92
+        Signature          : Value 93
+        Public Key        :   Padded value 94  
 
   [Certificate Path Diagnostics]
-   
+Unicode ✓ détail 112
 
-   
-
-  [TEE Detailed Export]
-    key = value 64
+left | right 113
 
 --------------------------------------------------------------------------------
   [ℹ INFO] Value 0

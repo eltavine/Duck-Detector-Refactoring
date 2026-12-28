@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppCategory
@@ -26,9 +27,9 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppCateg
  * plurals; app names, package names, issues and generated probe narratives stay [UiText.Literal].
  */
 data class DangerousAppsCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<DangerousAppsHeaderFactCopy>,
     val hmaAlert: DangerousAppsHmaAlertCopy?,
@@ -41,7 +42,9 @@ data class DangerousAppsCardCopy(
     val sections: DangerousAppsSectionsCopy,
     val noPackageHits: UiText,
     val viewTargetsAction: UiText,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class DangerousAppsHeaderFactCopy(
     val fact: DangerousAppsHeaderFact,

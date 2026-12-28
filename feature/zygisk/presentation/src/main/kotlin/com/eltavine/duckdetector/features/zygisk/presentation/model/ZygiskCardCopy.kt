@@ -17,14 +17,15 @@
 
 package com.eltavine.duckdetector.features.zygisk.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
 /** Locale-independent copy for every visible string on the Zygisk detector card. */
 data class ZygiskCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val securityStateSectionTitle: UiText,
     val impactSectionTitle: UiText,
@@ -37,7 +38,9 @@ data class ZygiskCardCopy(
     val methodRows: List<ZygiskDetailRowCopy>,
     val signalRows: List<ZygiskDetailRowCopy>,
     val references: List<UiText>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class ZygiskHeaderFactCopy(
     val fact: ZygiskHeaderFact,

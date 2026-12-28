@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.Synthet
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SyntheticGrantGranteeBlindReadbackAnomalyKind
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 
@@ -31,11 +32,26 @@ private fun grantStatusWithTail(statusKey: TeeCopyKey, tail: String): TeeText =
         rawBody(tail),
     )
 
-private fun withRawDetail(base: TeeText, detail: String): TeeText =
-    detail.takeIf { it.isNotBlank() }?.let { joinCopy(base, rawBody(it)) } ?: base
+private fun grantDetailCopy(
+    artifacts: TeeScanArtifacts,
+    detail: String,
+    skipKey: TeeSkipDetailCopyKey,
+): TeeText = if (artifacts.deepChecksSkipped) copyMessage(skipKey) else rawBody(detail)
+
+private fun withGrantDetail(
+    artifacts: TeeScanArtifacts,
+    base: TeeText,
+    detail: String,
+    skipKey: TeeSkipDetailCopyKey,
+): TeeText {
+    if (!artifacts.deepChecksSkipped && detail.isBlank()) return base
+    return joinCopy(base, grantDetailCopy(artifacts, detail, skipKey))
+}
 
 internal fun grantDomainFullChainSplitValueCopy(artifacts: TeeScanArtifacts): TeeText {
     val result = artifacts.grantDomainFullChainSplit
+    fun withRawDetail(base: TeeText, detail: String): TeeText =
+        withGrantDetail(artifacts, base, detail, TeeSkipDetailCopyKey.SKIP_GRANT_DOMAIN)
     return when {
         result.executed && result.splitDetected -> {
             val tail = buildString {
@@ -77,6 +93,8 @@ internal fun grantDomainFullChainSplitValueCopy(artifacts: TeeScanArtifacts): Te
 
 internal fun syntheticGrantGranteeBlindReadbackValueCopy(artifacts: TeeScanArtifacts): TeeText {
     val result = artifacts.syntheticGrantGranteeBlindReadback
+    fun withRawDetail(base: TeeText, detail: String): TeeText =
+        withGrantDetail(artifacts, base, detail, TeeSkipDetailCopyKey.SKIP_SYNTHETIC_GRANT_GRANTEE)
     return when {
         result.anomalyKind ==
             SyntheticGrantGranteeBlindReadbackAnomalyKind.NON_GRANTEE_READBACK_ALLOWED -> {
@@ -106,7 +124,7 @@ internal fun syntheticGrantGranteeBlindReadbackValueCopy(artifacts: TeeScanArtif
             SyntheticGrantGranteeBlindReadbackAnomalyKind.SKIPPED_AFTER_EXISTING_GRANT_DANGER ->
             joinCopy(
                 copyMessage(TeeCheckValueCopyKey.CHK_SKIPPED),
-                rawBody(result.detail),
+                grantDetailCopy(artifacts, result.detail, TeeSkipDetailCopyKey.SKIP_SYNTHETIC_GRANT_GRANTEE),
             )
         else -> {
             val tail = buildString {
@@ -125,6 +143,8 @@ internal fun syntheticGrantGetKeyEntryAccessVectorBlindnessValueCopy(
     artifacts: TeeScanArtifacts,
 ): TeeText {
     val result = artifacts.syntheticGrantGetKeyEntryAccessVectorBlindness
+    fun withRawDetail(base: TeeText, detail: String): TeeText =
+        withGrantDetail(artifacts, base, detail, TeeSkipDetailCopyKey.SKIP_SYNTHETIC_GRANT_ACCESS_VECTOR)
     return when {
         result.anomalyKind ==
             SyntheticGrantGetKeyEntryAccessVectorBlindnessAnomalyKind.GET_KEY_ENTRY_WITHOUT_GET_INFO_ALLOWED -> {
@@ -156,7 +176,7 @@ internal fun syntheticGrantGetKeyEntryAccessVectorBlindnessValueCopy(
             SyntheticGrantGetKeyEntryAccessVectorBlindnessAnomalyKind.SKIPPED_AFTER_EXISTING_GRANT_DANGER ->
             joinCopy(
                 copyMessage(TeeCheckValueCopyKey.CHK_SKIPPED),
-                rawBody(result.detail),
+                grantDetailCopy(artifacts, result.detail, TeeSkipDetailCopyKey.SKIP_SYNTHETIC_GRANT_ACCESS_VECTOR),
             )
         else -> {
             val tail = buildString {
@@ -174,6 +194,8 @@ internal fun syntheticGrantGetKeyEntryAccessVectorBlindnessValueCopy(
 
 internal fun grantSelfDomainFullChainSplitValueCopy(artifacts: TeeScanArtifacts): TeeText {
     val result = artifacts.grantSelfDomainFullChainSplit
+    fun withRawDetail(base: TeeText, detail: String): TeeText =
+        withGrantDetail(artifacts, base, detail, TeeSkipDetailCopyKey.SKIP_GRANT_SELF)
     return when {
         result.anomalyKind == GrantSelfDomainAnomalyKind.SELF_GRANT_ATTESTATION_APP_KEY_NOT_FOUND -> {
             val tail = buildString {
@@ -267,6 +289,8 @@ internal fun updateSubcomponentStaleResponsePersistenceValueCopy(
     artifacts: TeeScanArtifacts,
 ): TeeText {
     val result = artifacts.updateSubcomponentStaleResponsePersistence
+    fun withRawDetail(base: TeeText, detail: String): TeeText =
+        withGrantDetail(artifacts, base, detail, TeeSkipDetailCopyKey.SKIP_UPDATE_STALE)
     return when {
         result.staleNarrativeDetected -> {
             val tail = buildString {

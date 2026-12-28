@@ -137,14 +137,16 @@ class TeeCardModelMapper {
                 .flatMap { it.items }
                 .filter { it.topic == TeeEvidenceTopic.CERTIFICATE_PATH }
                 .mapNotNull { it.hiddenCopyText?.takeIf(String::isNotBlank) },
-            copy = TeeCardCopy(
-                title = titleCopy,
-                subtitle = subtitleCopy,
-                verdict = verdictCopy,
-                summary = summaryCopy,
-                findingDetail = findingDetailCopy,
-                rkpBadgeLabel = rkpBadgeCopy,
-            ),
+            copy = report.copy?.let {
+                TeeCardCopy(
+                    title = titleCopy,
+                    subtitle = subtitleCopy,
+                    verdict = verdictCopy,
+                    summary = summaryCopy,
+                    findingDetail = findingDetailCopy,
+                    rkpBadgeLabel = rkpBadgeCopy,
+                )
+            },
         )
     }
 

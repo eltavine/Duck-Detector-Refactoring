@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.adbruntime.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -32,7 +33,9 @@ data class AdbRuntimeCardModel(
     val impactRows: List<AdbRuntimeDetailRowModel> = emptyList(),
     val methodRows: List<AdbRuntimeDetailRowModel> = emptyList(),
     val copy: AdbRuntimeCardCopy,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 data class AdbRuntimeDetailRowModel(
     val label: String,

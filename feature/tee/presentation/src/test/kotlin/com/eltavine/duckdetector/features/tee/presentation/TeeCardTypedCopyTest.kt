@@ -80,6 +80,16 @@ class TeeCardTypedCopyTest {
         assertEquals(expectedTrust, copy.subtitle)
         assertEquals(expectedHeadline, copy.verdict)
         assertEquals(expectedSummary, copy.summary)
+        val headline = requireNotNull(model.typedCopy)
+        assertTrue(headline === copy)
+        assertEquals(
+            UiText.Message(TeeUiCopyKey(TeeCardCopyKey.CARD_TITLE)),
+            headline.title,
+        )
+        assertEquals(expectedHeadline, headline.verdict)
+        assertEquals(expectedSummary, headline.summaryParagraphs.single())
+        assertEquals(listOf(expectedSummary), headline.summaryParagraphs)
+        assertNull(headline.findingDetail)
         assertEquals("TEE", model.title)
         assertEquals("Local trust path", model.subtitle)
         assertEquals("Local anomaly indicators were detected", model.verdict)
@@ -194,17 +204,10 @@ class TeeCardTypedCopyTest {
             networkState = TeeNetworkState(mode = TeeNetworkMode.ACTIVE, summary = "raw network summary"),
         )
         val model = mapper.map(legacy, isExpanded = false)
-        assertEquals(
-            UiText.Message(TeeUiCopyKey(TeeCardCopyKey.CARD_TITLE)),
-            model.copy?.title,
-        )
-        assertEquals(UiText.Literal("Local trust path"), model.copy?.subtitle)
-        assertEquals(
-            UiText.Literal("Local anomaly indicators were detected"),
-            model.copy?.verdict,
-        )
-        assertEquals(UiText.Literal("2 hard anomalies"), model.copy?.summary)
-        assertNull(model.copy?.findingDetail)
+        assertNull(model.copy)
+        assertNull(model.typedCopy)
+        assertEquals("TEE", model.title)
+        assertEquals("Local trust path", model.subtitle)
         assertEquals(
             UiText.Message(TeeUiCopyKey(TeeCardCopyKey.NETWORK_LABEL)),
             model.networkState.copy?.label,
@@ -268,6 +271,7 @@ class TeeCardTypedCopyTest {
             UiText.Message(TeeUiCopyKey(TeeFindingCopyKey.GRANT_SELF_CHAIN)),
             model.copy?.findingDetail,
         )
+        assertEquals(model.copy?.findingDetail, model.typedCopy?.findingDetail)
     }
 
     private fun typedReport(): TeeReport = TeeReport.loading().copy(

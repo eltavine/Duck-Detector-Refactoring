@@ -56,4 +56,37 @@
     <string name="tee_copy_ind_native_ioctl_honeypot_body">Keystore 风格 binder 蜜罐触发了异常的 ioctl 时序。</string>
     <string name="tee_copy_ind_trickystore_mapping_body">映射到本进程的某个库与 TrickyStore 的名称匹配。</string>
     <string name="tee_copy_ind_operation_path_failure_body">%1$s。</string>
+    <string name="tee_copy_ind_cert_validity_issue_body">证书 %1$s 有效期问题：%2$s。</string>
+    <string name="tee_copy_ind_cert_expired_legacy_body">证书 %1$s 已过期（旧版 Google 出厂证书链；除非被吊销，否则受信任）。</string>
+    <string name="tee_copy_ind_legacy_factory_expired_trusted_body">已过期的旧版 Google 出厂证书（%1$s）；除非被吊销，否则受信任。</string>
+    <string name="tee_copy_ind_legacy_factory_still_trusted_body">已过期的旧版 Google 出厂证书（%1$s）；除非被吊销，否则仍按 Google 政策受信任。</string>
+    <string name="tee_copy_ind_timing_skip_known_module_body">计时跳过期间出现 Keystore 错误，匹配到已知的 keystore 拦截模块。</string>
+    <string name="tee_copy_ind_timing_skip_private_binder_body">计时跳过期间捕获到私有 binder 异常。</string>
+    <string name="tee_copy_ind_rkp_manufacturer_no_pair_body">可用的制造商来源少于两个。</string>
+    <string name="tee_copy_ind_rkp_manufacturer_matched_body">%1$s=%2$s，%3$s=%4$s：一致。</string>
+    <string name="tee_copy_ind_rkp_manufacturer_mismatched_body">%1$s=%2$s，%3$s=%4$s：不一致。</string>
+    <string name="tee_copy_ind_rkp_manufacturer_not_evaluated_body">未评估：%1$s。</string>
+    <string name="tee_copy_ind_rkp_manufacturer_mismatch_note_body">制造商值不同并不能确定是哪个来源被更改。</string>
+    <string name="tee_copy_ind_cert_revoked_detail">证书链已被已知吊销数据拒绝。</string>
+    <string name="tee_copy_ind_soter_prep_failed_body">Treble 服务可达后，Soter 密钥准备失败。</string>
+    <string name="tee_copy_ind_soter_cleanup_unavailable_body">Soter 检查成功，但 AuthKey 清理不可用。</string>
+    <string name="tee_copy_ind_soter_success_body">Soter 检查成功：Treble 服务可达，且 ASK/AuthKey/initSigh 均成功。</string>
+    <string name="tee_copy_ind_soter_abnormal_env_body">Soter 环境异常：在可能支持 Soter 的设备上使用简体中文区域设置，但 PackageManager 无法解析 com.tencent.soter.soterserver，且没有可用的生物识别认证。</string>
+    <string name="tee_copy_ind_soter_service_unreachable_body">Treble 服务不可达，已跳过 Soter 检查。</string>
+    <string name="tee_copy_ind_soter_hint_prefix">Soter 检查：%1$s</string>
+    <string name="tee_copy_ind_soter_sign_failed_body">Treble 服务可达后，Soter 签名会话初始化失败。</string>
+    <string name="tee_copy_ind_soter_review_available_body">Soter ASK/AuthKey/initSigh 调用成功，但回复需要复核：%1$s。</string>
+    <string name="tee_copy_ind_soter_review_suffix">回复需要复核：%1$s。</string>
+    <string name="tee_copy_ind_soter_error_review_suffix">%1$s。回复需要复核：%2$s。</string>
+    <string name="tee_copy_ind_soter_hint_review_suffix">Soter 检查：%1$s。回复需要复核：%2$s。</string>
+    <string name="tee_copy_ind_soter_probe_unavailable_body">Soter 探针不可用：%1$s</string>
+    <string name="tee_copy_ind_soter_with_error_suffix">%1$s\n%2$s</string>
+    <string name="tee_copy_ind_chain_collection_empty">未收集到证书链；未执行签名验证。</string>
+    <string name="tee_copy_ind_chain_collection_error_suffix">收集错误：%1$s</string>
+    <string name="tee_copy_ind_chain_no_supported_prefix">没有可用的已认证且受支持的 Google 签发前缀。</string>
+    <string name="tee_copy_ind_chain_observation_only">已认证的签发者被记录为仅观测；签发授权仍未验证。</string>
+    <string name="tee_copy_ind_chain_unsupported_issuer">已认证的签发者没有受支持的证明签发配置；签发授权仍未验证。</string>
+    <string name="tee_copy_ind_chain_verified">已认证的 %1$s 签发授权已验证。</string>
+    <string name="tee_copy_ind_chain_historical_suffix">已接受历史 Factory AK 约束编码用于直接目标签名。</string>
+    <string name="tee_copy_ind_chain_validation_unavailable">系统证明链验证不可用：%1$s。</string>
 </resources>

@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
@@ -36,7 +37,9 @@ data class NativeRootCardModel(
     val methodRows: List<NativeRootDetailRowModel>,
     val scanRows: List<NativeRootDetailRowModel>,
     val copy: NativeRootCardCopy? = null,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy? get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class NativeRootHeaderFact(val label: String) {
@@ -84,8 +87,10 @@ data class NativeRootDetailRowCopy(
 )
 
 data class NativeRootCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}

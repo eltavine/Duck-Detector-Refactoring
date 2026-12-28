@@ -114,7 +114,7 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
                 } else {
                     TeeRowCopyKey.ROW_STRONGBOX_CERTIFICATE_CHAIN
                 },
-                rawBody(diagnostic),
+                certificatePathDiagnosticCopy(result, revoked, crl),
             ),
         ))
     }
@@ -216,7 +216,10 @@ private fun certificateValidityFact(
             title,
             parts.joinToString(separator = " "),
             TeeSignalLevel.WARN,
-            copy = evidenceCopy(titleKey, rawBody(parts.joinToString(separator = " "))),
+            copy = evidenceCopy(
+                titleKey,
+                certificateValidityDetailCopy(trust) ?: rawBody(parts.joinToString(separator = " ")),
+            ),
         )
     } else {
         val slots = exempt.joinToString(separator = ", ") { "Cert ${it.certificateIndex + 1}" }
@@ -224,9 +227,12 @@ private fun certificateValidityFact(
             title,
             "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked.",
             TeeSignalLevel.INFO,
-            copy = evidenceCopy(titleKey, rawBody(
-                "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked."
-            )),
+            copy = evidenceCopy(
+                titleKey,
+                certificateValidityDetailCopy(trust) ?: rawBody(
+                    "Expired legacy Google factory certificate(s) ($slots); still trusted per Google policy unless revoked."
+                ),
+            ),
         )
     }
 }

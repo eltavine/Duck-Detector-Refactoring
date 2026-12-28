@@ -131,7 +131,10 @@ internal fun leafCheckItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> 
             artifacts.soter.summary,
             soterLevel(artifacts),
             topic = TeeEvidenceTopic.SOTER,
-            copy = evidenceCopy(TeeRowCopyKey.ROW_SOTER, rawBody(artifacts.soter.summary)),
+            copy = evidenceCopy(
+                TeeRowCopyKey.ROW_SOTER,
+                artifacts.soter.summaryCopy ?: rawBody(artifacts.soter.summary),
+            ),
         ),
     )
 }

@@ -4,9 +4,10 @@ Detector copy is split into two halves. Pure-JVM presentation code describes wha
 without choosing a language; each feature's ui module supplies the Android resources for those
 messages; and the app resolves them while rendering with the active locale.
 
-The framework is in place. Existing cards are migrated incrementally and continue to use the
-legacy `localizeDetectorCopy` path until their own messages move to copy keys. Export models
-(`DetectorReport`) and notifications are not part of this layer and stay in English.
+The framework is in place. Existing cards are migrated incrementally and keep the legacy
+`localizeDetectorCopy` path only until their own messages move to copy keys. Export models
+(`DetectorReport`) and exported reports stay in canonical English; notifications and the
+dashboard's detector-sourced rows render the typed copy shared through `DetectorSummary`.
 For the end-to-end procedure, testing checklist and parallel-work rules for migrating an existing
 detector, see the [localization migration playbook](localization-migration.md).
 
@@ -110,6 +111,33 @@ message through a common catalog or core module rather than binding it twice. A 
 an entry of the wrong kind (a message bound to `plurals`, for example) throws
 `IllegalStateException` naming the key instead of displaying a raw key.
 
+## Sharing detector copy outside a feature
+
+The dashboard findings list and scan notifications live outside individual feature UI modules, so
+they cannot read a feature's copy model or catalog directly. Detector-owned presentation copy
+crosses feature boundaries as pure descriptors and is resolved only by the app-wide
+`CopyResolver`:
+
+- `:core:copy` defines `DetectorHeadlineCopy`: typed `title`, `verdict`, `summaryParagraphs` and an
+  optional `findingDetail`. `summaryParagraphs` is a list because a detector may publish more than
+  one paragraph.
+- A card model that implements `DetectorHeadline` exposes its existing typed copy model through
+  `typedCopy: DetectorHeadlineCopy?`. The canonical `title`, `verdict`, `summary` and
+  `findingDetail` strings stay untouched for export, logging and headless consumers.
+- `DetectorSummary.typedCopy` carries the same optional descriptor for the current scan.
+  `DetectorHeadline.summarize` copies it next to the canonical fields and `domainVerdict`.
+- Dashboard findings map detector-sourced copy to `DashboardFindingContentCopy.DetectorSourced`
+  and render it through the root resolver. `DashboardOwnedCopy` and `DashboardCopyCatalog` cover
+  only dashboard-owned text and the severity tag; they never wrap a detector-sourced row.
+- A notification is formatted with a `CopyResolver` and resolves the typed overview copy instead
+  of reading canonical English fields.
+
+`typedCopy == null` means a card has not wired the shared contract yet. Consumers may render the
+canonical strings as an explicit single fallback, without a locale dictionary lookup or reverse
+mapping from English text to keys. Components that receive already-resolved detector copy must
+still declare `DetectorCopyScope.Resolved`; the dashboard finding row does this around each
+detector-sourced value while leaving its shared-component chrome outside that scope.
+
 ## Rules
 
 - Presentation stays pure JVM. Keys, descriptors and tests belong there; `R`, `Context`,
@@ -161,3 +189,8 @@ Run the focused checks with:
 
 When adding a feature, also verify the card in the target language on a device or emulator, including
 a plural with zero, one and several items.
+
+Dashboard and notification tests pass a fake `CopyResolver` and assert that typed descriptors from
+the summary are resolved instead of the canonical fields. Dashboard copy boundary tests also
+forbid legacy lookup symbols in the dashboard sources and keep the dashboard-only resolver confined
+to dashboard-owned content.

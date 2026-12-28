@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeSkipDetailCopyKey 的中文文案。 -->
+    <string name="tee_copy_skip_import_key_narrative">已跳过 ImportKey 保留证明叙述探测。</string>
+    <string name="tee_copy_skip_operation_error_path">已跳过操作错误路径探测。</string>
+    <string name="tee_copy_skip_pruning">已跳过清理探测。</string>
+    <string name="tee_copy_skip_binder_chain">已跳过 Binder 链一致性探测。</string>
+    <string name="tee_copy_skip_grant_domain">已跳过授权域全链拆分探测。</string>
+    <string name="tee_copy_skip_synthetic_grant_grantee">已跳过授权调用方绑定私有 Binder 探测。</string>
+    <string name="tee_copy_skip_synthetic_grant_access_vector">已跳过授权访问向量私有 Binder 探测。</string>
+    <string name="tee_copy_skip_grant_self">已跳过授权自域全链拆分探测。</string>
+    <string name="tee_copy_skip_update_stale">已跳过 UpdateSubcomponent 过期响应持久性探测。</string>
+    <string name="tee_copy_skip_post_processing_platform">已跳过：Android 15 以下的 keystore2 没有证书后处理调用点。</string>
+    <string name="tee_copy_skip_post_processing_no_keymint">已跳过：设备未提供硬件支持的 KeyMint 层级。</string>
+</resources>

@@ -16,6 +16,7 @@
 
 package com.eltavine.duckdetector.features.dashboard.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
@@ -67,6 +68,7 @@ object DashboardCopyMapper {
         headline: String,
         detail: String,
         displaySeverity: DetectionSeverity,
+        detectorCopy: DetectorHeadlineCopy? = null,
     ): DashboardFindingCopy = DashboardFindingCopy(
         severityLabel = UiText.Message(
             when (displaySeverity) {
@@ -78,9 +80,11 @@ object DashboardCopyMapper {
         ),
         content = when (kind) {
             DashboardFindingKind.DETECTOR -> DashboardFindingContentCopy.DetectorSourced(
-                title = detectorTitle,
-                headline = headline,
-                detail = detail,
+                title = detectorCopy?.title ?: UiText.Literal(detectorTitle),
+                headline = detectorCopy?.verdict ?: UiText.Literal(headline),
+                // Explicit transitional fallback for a detector whose card does not publish typed
+                // copy yet; it emits the canonical string verbatim rather than translating it.
+                detail = detectorCopy?.let(::detectorDetailCopy) ?: listOf(UiText.Literal(detail)),
             )
             DashboardFindingKind.SCAN_STATUS -> DashboardFindingContentCopy.DashboardOwned(
                 title = UiText.Message(DashboardCopyKey.FINDING_SCAN_STATUS_TITLE),
@@ -135,6 +139,9 @@ object DashboardCopyMapper {
                 listOf(TextArg.Literal(errorMessage)),
             )
         }
+
+    private fun detectorDetailCopy(copy: DetectorHeadlineCopy): List<UiText> =
+        copy.findingDetail?.let(::listOf) ?: copy.summaryParagraphs
 
     private fun summaryCopy(verdict: OverviewVerdict, focusTitles: List<String>): UiText {
         val focus: UiText = when (focusTitles.size) {

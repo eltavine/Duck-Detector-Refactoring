@@ -56,4 +56,37 @@
     <string name="tee_copy_ind_native_ioctl_honeypot_body">Keystore-style binder honeypot triggered abnormal ioctl timing.</string>
     <string name="tee_copy_ind_trickystore_mapping_body">A library mapped into this process matched TrickyStore\'s name.</string>
     <string name="tee_copy_ind_operation_path_failure_body">%1$s.</string>
+    <string name="tee_copy_ind_cert_validity_issue_body">Certificate %1$s validity issue: %2$s.</string>
+    <string name="tee_copy_ind_cert_expired_legacy_body">Certificate %1$s expired (legacy Google factory chain; trusted unless revoked).</string>
+    <string name="tee_copy_ind_legacy_factory_expired_trusted_body">Expired legacy Google factory certificate(s) (%1$s); trusted unless revoked.</string>
+    <string name="tee_copy_ind_legacy_factory_still_trusted_body">Expired legacy Google factory certificate(s) (%1$s); still trusted per Google policy unless revoked.</string>
+    <string name="tee_copy_ind_timing_skip_known_module_body">Keystore errors during timing skip matched a known keystore-interception module.</string>
+    <string name="tee_copy_ind_timing_skip_private_binder_body">Captured private binder exception during timing skip.</string>
+    <string name="tee_copy_ind_rkp_manufacturer_no_pair_body">Fewer than two manufacturer sources were available.</string>
+    <string name="tee_copy_ind_rkp_manufacturer_matched_body">%1$s=%2$s, %3$s=%4$s: matched.</string>
+    <string name="tee_copy_ind_rkp_manufacturer_mismatched_body">%1$s=%2$s, %3$s=%4$s: mismatched.</string>
+    <string name="tee_copy_ind_rkp_manufacturer_not_evaluated_body">Not evaluated: %1$s.</string>
+    <string name="tee_copy_ind_rkp_manufacturer_mismatch_note_body">Different manufacturer values do not establish which source changed.</string>
+    <string name="tee_copy_ind_cert_revoked_detail">The certificate chain was rejected by known revocation data.</string>
+    <string name="tee_copy_ind_soter_prep_failed_body">Soter key preparation failed after the Treble service became reachable.</string>
+    <string name="tee_copy_ind_soter_cleanup_unavailable_body">Soter checks succeeded, but AuthKey cleanup was unavailable.</string>
+    <string name="tee_copy_ind_soter_success_body">Soter checks succeeded: Treble service was reachable and ASK/AuthKey/initSigh all succeeded.</string>
+    <string name="tee_copy_ind_soter_abnormal_env_body">Abnormal Soter environment: Simplified Chinese locale on a likely Soter-supporting device, but PackageManager could not resolve com.tencent.soter.soterserver and no biometric authentication was available.</string>
+    <string name="tee_copy_ind_soter_service_unreachable_body">Soter check skipped because the Treble service was not reachable.</string>
+    <string name="tee_copy_ind_soter_hint_prefix">Soter check: %1$s</string>
+    <string name="tee_copy_ind_soter_sign_failed_body">Soter signing session initialization failed after the Treble service became reachable.</string>
+    <string name="tee_copy_ind_soter_review_available_body">Soter ASK/AuthKey/initSigh calls succeeded, but the replies need review: %1$s.</string>
+    <string name="tee_copy_ind_soter_review_suffix">Replies need review: %1$s.</string>
+    <string name="tee_copy_ind_soter_error_review_suffix">%1$s. Replies need review: %2$s.</string>
+    <string name="tee_copy_ind_soter_hint_review_suffix">Soter check: %1$s. Replies need review: %2$s.</string>
+    <string name="tee_copy_ind_soter_probe_unavailable_body">Soter probe unavailable: %1$s</string>
+    <string name="tee_copy_ind_soter_with_error_suffix">%1$s\n%2$s</string>
+    <string name="tee_copy_ind_chain_collection_empty">No certificate chain was collected; signature verification was not performed.</string>
+    <string name="tee_copy_ind_chain_collection_error_suffix">Collection error: %1$s</string>
+    <string name="tee_copy_ind_chain_no_supported_prefix">No authenticated, supported Google issuance prefix was available.</string>
+    <string name="tee_copy_ind_chain_observation_only">The authenticated issuer is recorded as observation only; issuance authorization remains unverified.</string>
+    <string name="tee_copy_ind_chain_unsupported_issuer">The authenticated issuer had no supported attestation issuance profile; issuance authorization remains unverified.</string>
+    <string name="tee_copy_ind_chain_verified">Authenticated %1$s issuance authorization was verified.</string>
+    <string name="tee_copy_ind_chain_historical_suffix">Historical factory AK constraint encoding was accepted for direct target signing.</string>
+    <string name="tee_copy_ind_chain_validation_unavailable">System attestation chain validation was unavailable: %1$s.</string>
 </resources>

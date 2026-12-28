@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.tee.data.report
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.GcmAadOrder
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationErrorPathResult
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 
 internal fun keyMetadataSemanticsValueCopy(artifacts: TeeScanArtifacts): TeeText {
@@ -66,13 +67,23 @@ internal fun operationErrorPathValueCopy(artifacts: TeeScanArtifacts): TeeText {
     val result = artifacts.operationErrorPath
     if (!result.executed && result.probeError != null) return notRunCopy(result.probeError)
     val status = operationErrorPathStatusCopy(result)
-    return result.detail.takeIf { it.isNotBlank() }?.let { joinCopy(status, rawBody(it)) } ?: status
+    val detail = skipDetailCopy(
+        artifacts,
+        result.detail,
+        TeeSkipDetailCopyKey.SKIP_OPERATION_ERROR_PATH,
+    )
+    return if (artifacts.deepChecksSkipped || result.detail.isNotBlank()) joinCopy(status, detail) else status
 }
 
 internal fun pruningValueCopy(artifacts: TeeScanArtifacts): TeeText {
     val result = artifacts.pruning
     if (result.operationsCreated == 0) {
-        return copyMessage(TeeCheckValueCopyKey.CHK_PRUNING_UNAVAILABLE, rawArg(result.detail))
+        val detailArg = if (artifacts.deepChecksSkipped) {
+            nested(copyMessage(TeeSkipDetailCopyKey.SKIP_PRUNING))
+        } else {
+            rawArg(result.detail)
+        }
+        return copyMessage(TeeCheckValueCopyKey.CHK_PRUNING_UNAVAILABLE, detailArg)
     }
     val tail = if (result.suspicious) {
         copyMessage(TeeCheckValueCopyKey.CHK_PRUNING_NO_INVALIDATION, rawArg(result.detail))

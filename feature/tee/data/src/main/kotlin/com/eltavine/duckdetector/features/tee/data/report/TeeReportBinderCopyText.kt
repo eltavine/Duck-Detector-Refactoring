@@ -18,6 +18,7 @@ package com.eltavine.duckdetector.features.tee.data.report
 
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.CertificateComparison
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 
 internal fun binderChainConsistencyValueCopy(artifacts: TeeScanArtifacts): TeeText {
@@ -45,7 +46,12 @@ internal fun binderChainConsistencyValueCopy(artifacts: TeeScanArtifacts): TeeTe
         !result.coverageComplete -> copyMessage(TeeCheckValueCopyKey.CHK_PARTIAL_COVERAGE)
         else -> copyMessage(TeeCheckValueCopyKey.CHK_JAVA_BINDER_ALIGNED)
     }
-    return result.detail.takeIf { it.isNotBlank() }?.let { joinCopy(status, rawBody(it)) } ?: status
+    val detail = skipDetailCopy(
+        artifacts,
+        result.detail,
+        TeeSkipDetailCopyKey.SKIP_BINDER_CHAIN,
+    )
+    return if (artifacts.deepChecksSkipped || result.detail.isNotBlank()) joinCopy(status, detail) else status
 }
 
 internal fun binderHookBootstrapValueCopy(artifacts: TeeScanArtifacts): TeeText {

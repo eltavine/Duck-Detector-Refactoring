@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.kernelcheck.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
@@ -26,9 +27,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
  * messages remain [UiText.Literal].
  */
 data class KernelCheckCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<KernelCheckHeaderFactCopy>,
     val identityRows: List<KernelCheckDetailRowCopy>,
@@ -38,7 +39,9 @@ data class KernelCheckCardCopy(
     val methodRows: List<KernelCheckDetailRowCopy>,
     val scanRows: List<KernelCheckDetailRowCopy>,
     val sections: KernelCheckSectionsCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class KernelCheckHeaderFactCopy(
     val fact: KernelCheckHeaderFact,

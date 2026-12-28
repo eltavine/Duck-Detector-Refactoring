@@ -35,6 +35,10 @@ class TeeFoundationCopyGuardTest {
 
     private val migratedUiFiles = listOf(
         "$uiPackage/TeeDetectorFeature.kt",
+        "$uiPackage/TeeDetailsDialog.kt",
+        "$uiPackage/TeeCertificatesDialog.kt",
+        "$uiPackage/TeeCertificateNode.kt",
+        "$uiPackage/TeeDialogFrame.kt",
         "$uiPackage/card/TeeDetectorCard.kt",
         "$uiPackage/card/FluentTeeFactViews.kt",
         "$uiPackage/card/TeeFactViews.kt",

@@ -15,7 +15,8 @@ inside one feature unit:     data -> domain
                              ui -> detector + presentation + domain
 inside one capability unit:  data -> domain
 
-:core:report, :core:scan -> :core:evidence
+:core:report -> :core:copy + :core:evidence
+:core:scan -> :core:copy + :core:evidence + :core:report
 :core:detector -> :core:evidence + :core:report
 :core:ui -> :core:designsystem + :core:evidence + :core:report + :core:scan
 ```
@@ -145,7 +146,7 @@ The app supplies the [card integrity audit](card-integrity.md) to standard sessi
 
 ## User-facing copy
 
-Translated detector copy is described, not resolved, in pure-JVM modules. `:core:copy` defines semantic `CopyKey`s, `UiText` descriptors (`Literal`, `Message`, `Plural`) and the `CopyResolver` callback. A feature's presentation layer emits those descriptors; its ui layer binds each key to its own Android `string` or `plurals` resource with `CopyEntry` and exposes an `AndroidCopyCatalog`. `DetectorFeatures` in `:app` merges every feature catalog, and the app provides the single `AndroidCopyResolver` through `LocalCopyResolver`. Feature ui code calls `resolve()` and never reads another feature's resources or assembles sentences from translated fragments. Raw evidence is a literal and is never a lookup key. The [localization guide](../guides/localization.md) describes the descriptor forms, binding rules and testing approach; existing cards migrate incrementally while the legacy `localizeDetectorCopy` path remains in place.
+Translated detector copy is described, not resolved, in pure-JVM modules. `:core:copy` defines semantic `CopyKey`s, `UiText` descriptors (`Literal`, `Message`, `Plural`), `DetectorHeadlineCopy` and the `CopyResolver` callback. A feature's presentation layer emits those descriptors; its ui layer binds each key to its own Android `string` or `plurals` resource with `CopyEntry` and exposes an `AndroidCopyCatalog`. `DetectorHeadline.typedCopy` and `DetectorSummary.typedCopy` carry detector-owned descriptors to dashboard findings and notifications, which resolve them only through the app-wide resolver and keep canonical English for export. `DetectorFeatures` in `:app` merges every feature catalog, and the app provides the single `AndroidCopyResolver` through `LocalCopyResolver`. Feature ui code calls `resolve()` and never reads another feature's resources or assembles sentences from translated fragments. Raw evidence is a literal and is never a lookup key. The [localization guide](../guides/localization.md) describes the descriptor forms, binding rules and testing approach; existing cards migrate incrementally while the legacy `localizeDetectorCopy` path remains in place.
 
 ## Native units
 

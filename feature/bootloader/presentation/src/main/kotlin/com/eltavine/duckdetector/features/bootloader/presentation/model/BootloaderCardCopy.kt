@@ -17,14 +17,15 @@
 
 package com.eltavine.duckdetector.features.bootloader.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
 /** Locale-independent card copy for every section rendered by the Bootloader card. */
 data class BootloaderCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<BootloaderHeaderFactCopy>,
     val stateRows: List<BootloaderDetailRowCopy>,
@@ -34,7 +35,9 @@ data class BootloaderCardCopy(
     val impactItems: List<BootloaderImpactCopy>,
     val methodRows: List<BootloaderDetailRowCopy>,
     val scanRows: List<BootloaderDetailRowCopy>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class BootloaderHeaderFactCopy(
     val fact: BootloaderHeaderFact,

@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCryptoCheckCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
@@ -164,7 +165,7 @@ internal fun timingSideChannelValueCopy(artifacts: TeeScanArtifacts): TeeText {
             ?: copyMessage(TeeValueCopyKey.VAL_NOT_APPLICABLE)
     }
     timingSideChannelSkipSignature(result)?.let { skip ->
-        return joinCopy(rawBody(skip.rowLabel), timerSource, affinity)
+        return joinCopy(timingSideChannelSkipRowCopy(skip), timerSource, affinity)
     }
     val avgAttested = result.avgAttestedMillis?.let { String.format(Locale.US, "%.3fms", it) } ?: "n/a"
     val avgNonAttested = result.avgNonAttestedMillis?.let { String.format(Locale.US, "%.3fms", it) } ?: "n/a"
@@ -202,7 +203,7 @@ internal fun timingSideChannelValueCopy(artifacts: TeeScanArtifacts): TeeText {
 
 internal fun timingSideChannelSummaryCopy(artifacts: TeeScanArtifacts): TeeText {
     val result = artifacts.timingSideChannel
-    timingSideChannelSkipSignature(result)?.let { return rawBody(it.summary) }
+    timingSideChannelSkipSignature(result)?.let { return timingSideChannelSkipSummaryCopy(it) }
     val timerSource = timingSideChannelTimerSourceCopy(artifacts)
     val thresholdRatio = String.format(Locale.US, "%.1fx", TIMING_SIDE_CHANNEL_THRESHOLD_RATIO)
     if (!result.measurementAvailable) {
@@ -265,7 +266,12 @@ internal fun importKeyNarrativeValueCopy(artifacts: TeeScanArtifacts): TeeText {
             else -> TeeValueCopyKey.VAL_UNAVAILABLE
         },
     )
-    return result.detail.takeIf { it.isNotBlank() }?.let { joinCopy(status, rawBody(it)) } ?: status
+    val detail = skipDetailCopy(
+        artifacts,
+        result.detail,
+        TeeSkipDetailCopyKey.SKIP_IMPORT_KEY_NARRATIVE,
+    )
+    return if (artifacts.deepChecksSkipped || result.detail.isNotBlank()) joinCopy(status, detail) else status
 }
 
 internal fun oversizedChallengeValueCopy(artifacts: TeeScanArtifacts): TeeText {

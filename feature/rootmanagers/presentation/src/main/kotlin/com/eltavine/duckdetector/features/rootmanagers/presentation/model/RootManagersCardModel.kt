@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.rootmanagers.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -33,7 +34,9 @@ data class RootManagersCardModel(
     val impactRows: List<RootManagersDetailRowModel> = emptyList(),
     val methodRows: List<RootManagersDetailRowModel> = emptyList(),
     val cardCopy: RootManagersCardCopy,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy get() = cardCopy
+}
 
 data class RootManagersDetailRowModel(
     val label: String,

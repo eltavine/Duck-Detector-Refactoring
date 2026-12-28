@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.tee.ui.copy
 
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSecondaryCopyKey
 import com.eltavine.duckdetector.features.tee.presentation.copy.TeeUiCopyKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,7 +40,9 @@ class TeeCopyResourceParityTest {
     private val english = parseCopyResources("values")
     private val chinese = parseCopyResources("values-zh-rCN")
     // Two catalog keys intentionally reuse already-shipped feature strings instead of copying them.
-    private val reusedLegacyKeys = setOf("tee_footer_action_count", "tee_certificate_chain_title")
+    private val reusedLegacyKeys =
+        setOf("tee_footer_action_count", "tee_certificate_chain_title") +
+            TeeSecondaryCopyKey.entries.map { it.resourceName }
     private val englishLegacy = parse(legacyResourceFile("values"))
     private val chineseLegacy = parse(legacyResourceFile("values-zh-rCN"))
 
@@ -54,21 +57,21 @@ class TeeCopyResourceParityTest {
                 null -> error("unbound $key")
             }
         }
-        assertEquals(492, expectedStrings.size)
-        assertEquals(490, english.strings.size)
+        assertEquals(580, expectedStrings.size)
+        assertEquals(543, english.strings.size)
         assertEquals(reusedLegacyKeys, expectedStrings - english.strings.keys)
         assertTrue(englishLegacy.strings.keys.containsAll(reusedLegacyKeys))
         assertEquals(6, expectedPlurals.size)
         assertEquals(expectedStrings, english.strings.keys + reusedLegacyKeys)
         assertEquals(expectedPlurals, english.plurals.keys)
-        assertEquals(498, TeeCopyCatalog.size)
+        assertEquals(586, TeeCopyCatalog.size)
     }
 
     @Test
     fun zhRcnDefinesExactlyTheEnglishKeysAndPluralQuantities() {
         assertEquals(english.strings.keys, chinese.strings.keys)
         assertEquals(english.plurals.keys, chinese.plurals.keys)
-        assertEquals(490, chinese.strings.size)
+        assertEquals(543, chinese.strings.size)
         assertEquals(6, chinese.plurals.size)
         assertTrue(chineseLegacy.strings.keys.containsAll(reusedLegacyKeys))
         english.plurals.forEach { (name, items) ->

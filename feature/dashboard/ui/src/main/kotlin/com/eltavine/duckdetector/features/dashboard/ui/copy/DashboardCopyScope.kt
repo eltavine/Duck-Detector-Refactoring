@@ -31,7 +31,7 @@ import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
  *
  * Keep this scope around dashboard-owned copy only. It must never wrap detector cards, the
  * device profile card or DETECTOR-sourced finding rows: those rely on the app-level resolver and
- * the legacy lookup, and a dashboard-only resolver cannot resolve their keys.
+ * a dashboard-only resolver cannot resolve detector keys.
  */
 @Composable
 internal fun DashboardOwnedCopy(content: @Composable () -> Unit) {

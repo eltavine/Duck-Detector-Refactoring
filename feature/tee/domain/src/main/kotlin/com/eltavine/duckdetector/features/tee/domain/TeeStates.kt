@@ -95,6 +95,8 @@ data class TeeSoterState(
     val anomalies: List<TeeSoterAnomaly> = emptyList(),
     val summary: String = "Soter check skipped",
     val coverageLimited: Boolean = false,
+    /** Typed visible summary; null for callers that only provide the canonical summary. */
+    val summaryCopy: TeeText? = null,
 )
 
 data class TeeNetworkState(

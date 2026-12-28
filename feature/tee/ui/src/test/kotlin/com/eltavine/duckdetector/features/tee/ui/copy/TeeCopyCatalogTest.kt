@@ -33,6 +33,8 @@ import com.eltavine.duckdetector.features.tee.domain.copy.TeeNetworkPluralCopyKe
 import com.eltavine.duckdetector.features.tee.domain.copy.TeePluralCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeReportCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSecondaryCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTrustCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTrustSummaryCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
@@ -63,11 +65,13 @@ class TeeCopyCatalogTest {
         TeeValuePluralCopyKey.entries,
         TeeCheckValueCopyKey.entries,
         TeeCryptoCheckCopyKey.entries,
+        TeeSkipDetailCopyKey.entries,
+        TeeSecondaryCopyKey.entries,
     ).flatten()
 
     @Test
     fun `catalog binds every tee key exactly once`() {
-        assertEquals("TEE-A baseline plus TEE-B producer keys is 498 bindings", 498, allKeys.size)
+        assertEquals("TEE-A/B/C plus typed skipped-detail keys is 586 bindings", 586, allKeys.size)
         assertEquals("key enums must not share names", allKeys.size, allKeys.toSet().size)
         val catalogKeys = TeeCopyCatalog.keys.map { (it as TeeUiCopyKey).key }
         assertEquals(allKeys.toSet(), catalogKeys.toSet())
@@ -126,6 +130,8 @@ class TeeCopyCatalogTest {
             TeeValuePluralCopyKey.entries,
             TeeCheckValueCopyKey.entries,
             TeeCryptoCheckCopyKey.entries,
+            TeeSkipDetailCopyKey.entries,
+            TeeSecondaryCopyKey.entries,
         ).forEach { entries -> assertTrue(entries.isNotEmpty()) }
         assertEquals("tee_footer_action_count", TeeUiCopyKey(TeeCardCopyKey.ACTION_WITH_COUNTER).resourceName)
         assertEquals("tee_certificate_chain_title", TeeUiCopyKey(TeeCardCopyKey.FACT_CERTIFICATE_CHAIN).resourceName)

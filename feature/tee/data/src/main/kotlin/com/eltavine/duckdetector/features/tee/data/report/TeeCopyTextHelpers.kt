@@ -23,6 +23,7 @@ import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceItemCopy
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeHeaderValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeePluralCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
@@ -106,3 +107,10 @@ internal fun trustRootText(trustRoot: TeeTrustRoot): TeeText = rowMessage(
 )
 
 internal fun rawBody(text: String): TeeText = TeeText.Literal(text)
+
+/** Uses typed skip copy only when the scan deliberately skipped deep probes; failures stay raw. */
+internal fun skipDetailCopy(
+    artifacts: TeeScanArtifacts,
+    detail: String,
+    skipKey: TeeSkipDetailCopyKey,
+): TeeText = if (artifacts.deepChecksSkipped) copyMessage(skipKey) else rawBody(detail)

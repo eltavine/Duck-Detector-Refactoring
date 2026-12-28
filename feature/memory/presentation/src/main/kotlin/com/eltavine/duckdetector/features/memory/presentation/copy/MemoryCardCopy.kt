@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.memory.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryHeaderFact
@@ -103,9 +104,9 @@ data class MemoryInspectorCopy(
 )
 
 data class MemoryCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val sections: MemorySectionsCopy,
     val headerFacts: List<MemoryHeaderFactCopy>,
@@ -117,4 +118,6 @@ data class MemoryCardCopy(
     val scanRows: List<MemoryRowCopy>,
     val integrity: MemoryIntegrityOverviewCopy,
     val inspector: MemoryInspectorCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}

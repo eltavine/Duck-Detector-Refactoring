@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.rootmanagers.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
@@ -25,9 +26,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
  * packages, labels, errors and hidden diagnostics remain literal evidence.
  */
 data class RootManagersCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val entryRows: List<RootManagersDetailRowCopy>,
     val profileRows: List<RootManagersDetailRowCopy>,
@@ -36,7 +37,9 @@ data class RootManagersCardCopy(
     val impactRows: List<RootManagersDetailRowCopy>,
     val methodRows: List<RootManagersDetailRowCopy>,
     val sections: RootManagersSectionsCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class RootManagersDetailRowCopy(
     val label: UiText,

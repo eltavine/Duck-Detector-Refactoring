@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.kernelcheck.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -34,7 +35,9 @@ data class KernelCheckCardModel(
     val methodRows: List<KernelCheckDetailRowModel>,
     val scanRows: List<KernelCheckDetailRowModel>,
     val copy: KernelCheckCardCopy,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class KernelCheckHeaderFact(val label: String) {

@@ -69,6 +69,8 @@ val TeeCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.merge(
         producerValuePluralsCatalog(),
         producerChecksCatalog(),
         producerCryptoCatalog(),
+        producerSkipCatalog(),
+        secondaryCatalog(),
     ),
 )
 

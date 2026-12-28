@@ -17,6 +17,7 @@
 package com.eltavine.duckdetector.features.dashboard.presentation.copy
 
 import com.eltavine.duckdetector.core.copy.TextArg
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
@@ -43,9 +44,9 @@ class DashboardFindingCopyMapperTest {
         assertEquals(UiText.Message(DashboardCopyKey.SEVERITY_HIGH), detector.severityLabel)
         assertEquals(
             DashboardFindingContentCopy.DetectorSourced(
-                title = "Danger",
-                headline = "Start with TEE.",
-                detail = "Scan status",
+                title = UiText.Literal("Danger"),
+                headline = UiText.Literal("Start with TEE."),
+                detail = listOf(UiText.Literal("Scan status")),
             ),
             detector.content,
         )
@@ -143,7 +144,11 @@ class DashboardFindingCopyMapperTest {
         assertEquals("TEE", detectorFinding.detectorTitle)
         assertEquals("Compact detail", detectorFinding.detail)
         assertEquals(
-            DashboardFindingContentCopy.DetectorSourced("TEE", "Headline", "Compact detail"),
+            DashboardFindingContentCopy.DetectorSourced(
+                title = UiText.Literal("TEE"),
+                headline = UiText.Literal("Headline"),
+                detail = listOf(UiText.Literal("Compact detail")),
+            ),
             detectorFinding.copy.content,
         )
 
@@ -174,6 +179,66 @@ class DashboardFindingCopyMapperTest {
             ),
             overviewFinding.copy.content,
         )
+    }
+
+    @Test
+    fun `typed detector copy flows into the finding without changing canonical export fields`() {
+        val typed = FakeDetectorCopy(
+            title = UiText.Message(DashboardCopyKey.SEVERITY_HIGH),
+            verdict = UiText.Message(DashboardCopyKey.FINDING_OVERVIEW_HEADLINE),
+            summaryParagraphs = listOf(UiText.Literal("first paragraph"), UiText.Literal("second paragraph")),
+            findingDetail = UiText.Message(DashboardCopyKey.FINDING_OVERVIEW_DETAIL),
+        )
+        val source = summary(
+            id = "tee",
+            title = "TEE",
+            status = DetectorStatus.danger(),
+            headline = "Canonical headline",
+            summary = "Canonical summary",
+            findingDetail = "Canonical detail",
+        ).copy(typedCopy = typed)
+
+        val finding = buildDashboardFindings(listOf(source)).single()
+
+        assertEquals(typed, finding.detectorCopy)
+        assertEquals("TEE", finding.detectorTitle)
+        assertEquals("Canonical headline", finding.headline)
+        assertEquals("Canonical detail", finding.detail)
+        assertEquals(
+            DashboardFindingContentCopy.DetectorSourced(
+                title = typed.title,
+                headline = typed.verdict,
+                detail = listOf(typed.findingDetail!!),
+            ),
+            finding.copy.content,
+        )
+    }
+
+    @Test
+    fun `typed detector copy without a finding detail keeps every summary paragraph`() {
+        val typed = FakeDetectorCopy(
+            title = UiText.Literal("Title"),
+            verdict = UiText.Literal("Verdict"),
+            summaryParagraphs = listOf(UiText.Literal("first"), UiText.Literal("second")),
+        )
+        val source = summary(
+            id = "selinux",
+            title = "SELinux",
+            status = DetectorStatus.warning(),
+            summary = "Paragraph one\n\nParagraph two",
+        ).copy(typedCopy = typed)
+
+        val content = buildDashboardFindings(listOf(source)).single().copy.content
+
+        assertEquals(
+            DashboardFindingContentCopy.DetectorSourced(
+                title = typed.title,
+                headline = typed.verdict,
+                detail = typed.summaryParagraphs,
+            ),
+            content,
+        )
+        assertEquals("Paragraph one\n\nParagraph two", source.summary)
     }
 
     @Test
@@ -245,4 +310,11 @@ class DashboardFindingCopyMapperTest {
         ready = ready,
         findingDetail = findingDetail,
     )
+
+    private class FakeDetectorCopy(
+        override val title: UiText,
+        override val verdict: UiText,
+        override val summaryParagraphs: List<UiText>,
+        override val findingDetail: UiText? = null,
+    ) : DetectorHeadlineCopy
 }

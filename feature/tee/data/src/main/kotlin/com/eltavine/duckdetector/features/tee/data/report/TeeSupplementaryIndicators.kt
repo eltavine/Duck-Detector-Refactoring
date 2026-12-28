@@ -58,7 +58,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 artifacts.soter.summary,
                 TeeSignalLevel.WARN,
                 topic = TeeEvidenceTopic.SOTER,
-                copy = evidenceCopy(TeeRowCopyKey.ROW_SOTER_ENVIRONMENT, rawBody(artifacts.soter.summary)),
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_SOTER_ENVIRONMENT,
+                    artifacts.soter.summaryCopy ?: rawBody(artifacts.soter.summary),
+                ),
             )
         )
     }
@@ -92,7 +95,7 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 timingSideChannelSkipSignature.level,
                 copy = evidenceCopy(
                     TeeRowCopyKey.ROW_TIMING_SIDE_CHANNEL,
-                    rawBody(timingSideChannelSkipSignature.summary),
+                    timingSideChannelSkipSummaryCopy(timingSideChannelSkipSignature),
                 ),
             )
         )
@@ -108,7 +111,7 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 TeeSignalLevel.WARN,
                 copy = evidenceCopy(
                     TeeRowCopyKey.ROW_TIMING_SIDE_CHANNEL,
-                    rawBody(timingSideChannelSummary(artifacts)),
+                    timingSideChannelSummaryCopy(artifacts),
                 ),
             )
         )
@@ -162,7 +165,7 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                                 TeeIndicatorCopyKey.IND_VINTF_DIVERGED_PREFIX
                             },
                         ),
-                        rawBody(vintfKeyMintVersionValue(artifacts)),
+                        vintfKeyMintVersionValueCopy(artifacts),
                     ),
                 ),
             )
@@ -178,7 +181,7 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 "Cert post-processing",
                 postProcessingValue(artifacts),
                 TeeSignalLevel.FAIL,
-                copy = evidenceCopy(TeeRowCopyKey.ROW_CERT_POST_PROCESSING, rawBody(postProcessingValue(artifacts))),
+                copy = evidenceCopy(TeeRowCopyKey.ROW_CERT_POST_PROCESSING, postProcessingValueCopy(artifacts)),
             )
         )
     }
@@ -193,7 +196,7 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 TeeSignalLevel.FAIL,
                 copy = evidenceCopy(
                     TeeRowCopyKey.ROW_RKP_MANUFACTURER,
-                    rawBody(rkpProvisionedManufacturerValue(artifacts)),
+                    rkpManufacturerDetailCopy(artifacts.rkpProvisionedManufacturer),
                 ),
             )
         )

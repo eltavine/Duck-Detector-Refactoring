@@ -52,13 +52,15 @@ sealed interface DashboardFindingContentCopy {
     ) : DashboardFindingContentCopy
 
     /**
-     * Canonical detector-published strings kept verbatim. They are rendered only by the legacy
-     * boundary until the shared detector summary exposes typed copy.
+     * Typed copy published by a detector through its shared headline contract. [detail] holds the
+     * display paragraphs in order; consumers join the resolved paragraphs with blank lines.
+     * A typed detector may briefly fall back to canonical strings as [UiText.Literal] until its
+     * card wires the contract, so this route never performs locale-specific string lookup.
      */
     data class DetectorSourced(
-        val title: String,
-        val headline: String,
-        val detail: String,
+        val title: UiText,
+        val headline: UiText,
+        val detail: List<UiText>,
     ) : DashboardFindingContentCopy
 }
 

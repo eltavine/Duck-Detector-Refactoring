@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.su.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
@@ -25,9 +26,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
  * fixed sentence is a message or plural selected by the presentation mappers.
  */
 data class SuCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<SuHeaderFactCopy>,
     val artifactRows: List<SuDetailRowCopy>,
@@ -35,7 +36,9 @@ data class SuCardCopy(
     val impactItems: List<SuImpactCopy>,
     val methodRows: List<SuDetailRowCopy>,
     val scanRows: List<SuDetailRowCopy>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class SuHeaderFactCopy(
     val fact: SuHeaderFact,

@@ -19,8 +19,11 @@ package com.eltavine.duckdetector.features.tee.data.report
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.Keystore2PostProcessingAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.SupplementaryAttestationInfoAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.VintfKeyMintVersionAnomalyKind
+import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerAnomalyKind
+import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerResult
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 
@@ -79,7 +82,14 @@ internal fun postProcessingValueCopy(artifacts: TeeScanArtifacts): TeeText {
                 TeeCheckValueCopyKey.CHK_POST_UNMEASURABLE
         },
     )
-    return sentenceWithDetail(prefix, result.detail)
+    val detail = when (artifacts.postProcessingSkipReason) {
+        TeePostProcessingSkipReason.PLATFORM_BELOW_ANDROID_15 ->
+            copyMessage(TeeSkipDetailCopyKey.SKIP_POST_PROCESSING_PLATFORM)
+        TeePostProcessingSkipReason.HARDWARE_KEYMINT_TIER_UNAVAILABLE ->
+            copyMessage(TeeSkipDetailCopyKey.SKIP_POST_PROCESSING_NO_KEYMINT)
+        null -> rawBody(result.detail)
+    }
+    return joinWith(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, prefix, detail)
 }
 
 internal fun supplementaryAttestationInfoValueCopy(artifacts: TeeScanArtifacts): TeeText {
@@ -146,4 +156,39 @@ internal fun pureCertificateMetadataSecurityValueCopy(artifacts: TeeScanArtifact
             else -> TeeCheckValueCopyKey.CHK_NO_METADATA_SECURITY_LEVEL_EXPOSED
         },
     )
+}
+
+internal fun rkpManufacturerDetailCopy(result: RkpProvisionedManufacturerResult): TeeText {
+    val parts = buildList {
+        if (result.comparisons.isEmpty()) {
+            add(copyMessage(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_NO_PAIR_BODY))
+        }
+        result.comparisons.forEach { comparison ->
+            add(
+                copyMessage(
+                    if (comparison.matches) {
+                        TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MATCHED_BODY
+                    } else {
+                        TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MISMATCHED_BODY
+                    },
+                    rawArg(comparison.leftSource),
+                    rawArg(comparison.leftValue),
+                    rawArg(comparison.rightSource),
+                    rawArg(comparison.rightValue),
+                ),
+            )
+        }
+        if (result.unavailableSources.isNotEmpty()) {
+            add(
+                copyMessage(
+                    TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_NOT_EVALUATED_BODY,
+                    rawArg(result.unavailableSources.joinToString()),
+                ),
+            )
+        }
+        if (result.anomalyKind == RkpProvisionedManufacturerAnomalyKind.MISMATCH) {
+            add(copyMessage(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MISMATCH_NOTE_BODY))
+        }
+    }
+    return joinWith(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, parts)
 }

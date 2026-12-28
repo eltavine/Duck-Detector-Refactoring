@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.core.scan
 
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
 /**
@@ -41,6 +42,11 @@ public data class DetectorSummary(
      * `4` warning, `5` danger) computed from the raw domain report without `DetectorStatus`.
      */
     val domainVerdict: Int = 0,
+    /**
+     * Typed presentation copy published alongside the canonical fields; consumers render this
+     * through the shared copy resolver. Null while a detector does not publish typed copy yet.
+     */
+    val typedCopy: DetectorHeadlineCopy? = null,
 )
 
 /** The summary a detector publishes for a card stating this headline; [ready] once a scan has finished. */
@@ -52,4 +58,5 @@ public fun DetectorHeadline.summarize(id: DetectorId, ready: Boolean): DetectorS
     summary = summary,
     ready = ready,
     findingDetail = findingDetail,
+    typedCopy = typedCopy,
 )

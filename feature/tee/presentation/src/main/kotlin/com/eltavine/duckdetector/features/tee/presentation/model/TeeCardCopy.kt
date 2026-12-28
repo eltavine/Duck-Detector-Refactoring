@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.tee.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 
 /** Typed visible label/value of one header cell. */
@@ -64,10 +65,12 @@ data class TeeNetworkStateCopy(
  * for export, tests, and the domain/presentation boundary; the UI renders only through this copy.
  */
 data class TeeCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
-    val findingDetail: UiText? = null,
+    override val findingDetail: UiText? = null,
     val rkpBadgeLabel: UiText? = null,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}

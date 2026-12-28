@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.heapresidue.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
@@ -27,9 +28,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
  * to the localized sentence.
  */
 data class HeapResidueCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<HeapResidueDetailRowCopy>,
     val signalRows: List<HeapResidueDetailRowCopy>,
@@ -37,7 +38,9 @@ data class HeapResidueCardCopy(
     val impactRows: List<HeapResidueDetailRowCopy>,
     val methodRows: List<HeapResidueDetailRowCopy>,
     val sections: HeapResidueSectionsCopy,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class HeapResidueDetailRowCopy(
     val label: UiText,

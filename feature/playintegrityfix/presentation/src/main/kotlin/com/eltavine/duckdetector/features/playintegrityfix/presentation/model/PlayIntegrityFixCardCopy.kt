@@ -17,14 +17,15 @@
 
 package com.eltavine.duckdetector.features.playintegrityfix.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
 /** Locale-independent card copy for every section rendered by the Play Integrity Fix card. */
 data class PlayIntegrityFixCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val spoofPropertiesSectionTitle: UiText,
     val consistencySectionTitle: UiText,
@@ -39,7 +40,9 @@ data class PlayIntegrityFixCardCopy(
     val impactItems: List<PlayIntegrityFixImpactCopy>,
     val methodRows: List<PlayIntegrityFixDetailRowCopy>,
     val scanRows: List<PlayIntegrityFixDetailRowCopy>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class PlayIntegrityFixHeaderFactCopy(
     val fact: PlayIntegrityFixHeaderFact,

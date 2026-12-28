@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.heapresidue.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -32,7 +33,9 @@ data class HeapResidueCardModel(
     val impactRows: List<HeapResidueDetailRowModel> = emptyList(),
     val methodRows: List<HeapResidueDetailRowModel> = emptyList(),
     val cardCopy: HeapResidueCardCopy,
-) : DetectorHeadline
+) : DetectorHeadline {
+    override val typedCopy: DetectorHeadlineCopy get() = cardCopy
+}
 
 data class HeapResidueDetailRowModel(
     val label: String,

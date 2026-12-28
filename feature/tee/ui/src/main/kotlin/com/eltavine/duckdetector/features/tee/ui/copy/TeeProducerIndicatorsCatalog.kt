@@ -103,5 +103,69 @@ internal fun producerIndicatorsCatalog(): AndroidCopyCatalog =
             TeeIndicatorCopyKey.IND_NATIVE_IOCTL_HONEYPOT_BODY -> CopyEntry.Text(R.string.tee_copy_ind_native_ioctl_honeypot_body)
             TeeIndicatorCopyKey.IND_TRICKYSTORE_MAPPING_BODY -> CopyEntry.Text(R.string.tee_copy_ind_trickystore_mapping_body)
             TeeIndicatorCopyKey.IND_OPERATION_PATH_FAILURE_BODY -> CopyEntry.Text(R.string.tee_copy_ind_operation_path_failure_body)
+            TeeIndicatorCopyKey.IND_CERT_VALIDITY_ISSUE_BODY -> CopyEntry.Text(R.string.tee_copy_ind_cert_validity_issue_body)
+            TeeIndicatorCopyKey.IND_CERT_EXPIRED_LEGACY_BODY -> CopyEntry.Text(R.string.tee_copy_ind_cert_expired_legacy_body)
+            TeeIndicatorCopyKey.IND_LEGACY_FACTORY_EXPIRED_TRUSTED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_legacy_factory_expired_trusted_body)
+            TeeIndicatorCopyKey.IND_LEGACY_FACTORY_STILL_TRUSTED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_legacy_factory_still_trusted_body)
+            TeeIndicatorCopyKey.IND_TIMING_SKIP_KNOWN_MODULE_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_timing_skip_known_module_body)
+            TeeIndicatorCopyKey.IND_TIMING_SKIP_PRIVATE_BINDER_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_timing_skip_private_binder_body)
+            TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_NO_PAIR_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_rkp_manufacturer_no_pair_body)
+            TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MATCHED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_rkp_manufacturer_matched_body)
+            TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MISMATCHED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_rkp_manufacturer_mismatched_body)
+            TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_NOT_EVALUATED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_rkp_manufacturer_not_evaluated_body)
+            TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MISMATCH_NOTE_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_rkp_manufacturer_mismatch_note_body)
+            TeeIndicatorCopyKey.IND_CERT_REVOKED_DETAIL ->
+                CopyEntry.Text(R.string.tee_copy_ind_cert_revoked_detail)
+            TeeIndicatorCopyKey.IND_SOTER_PREP_FAILED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_prep_failed_body)
+            TeeIndicatorCopyKey.IND_SOTER_CLEANUP_UNAVAILABLE_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_cleanup_unavailable_body)
+            TeeIndicatorCopyKey.IND_SOTER_SUCCESS_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_success_body)
+            TeeIndicatorCopyKey.IND_SOTER_ABNORMAL_ENV_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_abnormal_env_body)
+            TeeIndicatorCopyKey.IND_SOTER_SERVICE_UNREACHABLE_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_service_unreachable_body)
+            TeeIndicatorCopyKey.IND_SOTER_HINT_PREFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_hint_prefix)
+            TeeIndicatorCopyKey.IND_SOTER_SIGN_FAILED_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_sign_failed_body)
+            TeeIndicatorCopyKey.IND_SOTER_REVIEW_AVAILABLE_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_review_available_body)
+            TeeIndicatorCopyKey.IND_SOTER_REVIEW_SUFFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_review_suffix)
+            TeeIndicatorCopyKey.IND_SOTER_ERROR_REVIEW_SUFFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_error_review_suffix)
+            TeeIndicatorCopyKey.IND_SOTER_HINT_REVIEW_SUFFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_hint_review_suffix)
+            TeeIndicatorCopyKey.IND_SOTER_PROBE_UNAVAILABLE_BODY ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_probe_unavailable_body)
+            TeeIndicatorCopyKey.IND_SOTER_WITH_ERROR_SUFFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_soter_with_error_suffix)
+            TeeIndicatorCopyKey.IND_CHAIN_COLLECTION_EMPTY ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_collection_empty)
+            TeeIndicatorCopyKey.IND_CHAIN_COLLECTION_ERROR_SUFFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_collection_error_suffix)
+            TeeIndicatorCopyKey.IND_CHAIN_NO_SUPPORTED_PREFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_no_supported_prefix)
+            TeeIndicatorCopyKey.IND_CHAIN_OBSERVATION_ONLY ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_observation_only)
+            TeeIndicatorCopyKey.IND_CHAIN_UNSUPPORTED_ISSUER ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_unsupported_issuer)
+            TeeIndicatorCopyKey.IND_CHAIN_VERIFIED ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_verified)
+            TeeIndicatorCopyKey.IND_CHAIN_HISTORICAL_SUFFIX ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_historical_suffix)
+            TeeIndicatorCopyKey.IND_CHAIN_VALIDATION_UNAVAILABLE ->
+                CopyEntry.Text(R.string.tee_copy_ind_chain_validation_unavailable)
         }
     }

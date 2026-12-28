@@ -4,6 +4,11 @@ import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.CertificateAuthorityIssueKind
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import java.security.MessageDigest
 
@@ -19,6 +24,8 @@ data class SystemAttestationChainResult(
     val unsupportedIssuer: Boolean = false,
     val observationOnly: Boolean = false,
     val collectionUnavailable: Boolean = false,
+    /** Typed visible counterpart of [detail] for generated sentences; raw issue text stays null. */
+    val detailCopy: TeeText? = null,
 )
 
 /** For fresh system-signer requests only, never for a caller-selected ATTEST_KEY. */
@@ -30,11 +37,21 @@ internal class SystemAttestationChainVerifier(
 ) {
     fun inspect(snapshot: AttestationSnapshot): SystemAttestationChainResult {
         val chain = snapshot.rawCertificates
-        if (chain.isEmpty()) return SystemAttestationChainResult(
-            detail = "No certificate chain was collected; signature verification was not performed." +
-                (snapshot.errorMessage?.let { " Collection error: $it" } ?: ""),
-            collectionUnavailable = true,
-        )
+        if (chain.isEmpty()) {
+            val empty = chainMessage(TeeIndicatorCopyKey.IND_CHAIN_COLLECTION_EMPTY)
+            val detailCopy = snapshot.errorMessage?.let {
+                chainSpace(
+                    empty,
+                    chainMessage(TeeIndicatorCopyKey.IND_CHAIN_COLLECTION_ERROR_SUFFIX, TeeTextArg.Literal(it)),
+                )
+            } ?: empty
+            return SystemAttestationChainResult(
+                detail = "No certificate chain was collected; signature verification was not performed." +
+                    (snapshot.errorMessage?.let { " Collection error: $it" } ?: ""),
+                collectionUnavailable = true,
+                detailCopy = detailCopy,
+            )
+        }
         var trust = CertificateTrustResult()
         var structure = ChainStructureResult(detail = "Chain structure was unavailable.")
         var issuerKind: AttestationIssuerKind? = null
@@ -48,7 +65,8 @@ internal class SystemAttestationChainVerifier(
             if (issues.isNotEmpty()) return SystemAttestationChainResult(trust, structure,
                 false, issues, issues.joinToString(" "))
             if (chain.size < 3 || !trust.googleRootMatched) return SystemAttestationChainResult(trust, structure,
-                detail = "No authenticated, supported Google issuance prefix was available.")
+                detail = "No authenticated, supported Google issuance prefix was available.",
+                detailCopy = chainMessage(TeeIndicatorCopyKey.IND_CHAIN_NO_SUPPORTED_PREFIX))
 
             issuerHash = MessageDigest.getInstance("SHA-256")
                 .digest(chain[chain.lastIndex - 1].publicKey.encoded)
@@ -98,6 +116,22 @@ internal class SystemAttestationChainVerifier(
                 trust.authorization.unavailableReasons.isEmpty()) issues += trust.authorization.detail
             val unsupportedIssuer = profile == null && issues.isEmpty()
             val observationOnly = unsupportedIssuer && (trust.rootFingerprint to issuerHash) in observations
+            val detailCopy = when {
+                issues.isNotEmpty() -> null
+                observationOnly -> chainMessage(TeeIndicatorCopyKey.IND_CHAIN_OBSERVATION_ONLY)
+                unsupportedIssuer -> chainMessage(TeeIndicatorCopyKey.IND_CHAIN_UNSUPPORTED_ISSUER)
+                else -> {
+                    val verified = chainMessage(
+                        TeeIndicatorCopyKey.IND_CHAIN_VERIFIED,
+                        TeeTextArg.Literal(profile?.kind.toString()),
+                    )
+                    if (compatibleIssues.isNotEmpty()) {
+                        chainSpace(verified, chainMessage(TeeIndicatorCopyKey.IND_CHAIN_HISTORICAL_SUFFIX))
+                    } else {
+                        verified
+                    }
+                }
+            }
             return SystemAttestationChainResult(
                 trust = trust,
                 structure = structure,
@@ -114,11 +148,24 @@ internal class SystemAttestationChainVerifier(
                 issuerSpkiSha256 = issuerHash,
                 unsupportedIssuer = unsupportedIssuer,
                 observationOnly = observationOnly,
+                detailCopy = detailCopy,
             )
         } catch (failure: Exception) {
             return SystemAttestationChainResult(trust, structure,
                 detail = "System attestation chain validation was unavailable: ${PlatformFailureName.of(failure)}.",
-                issuerKind = issuerKind, issuerSpkiSha256 = issuerHash)
+                issuerKind = issuerKind, issuerSpkiSha256 = issuerHash,
+                detailCopy = chainMessage(
+                    TeeIndicatorCopyKey.IND_CHAIN_VALIDATION_UNAVAILABLE,
+                    TeeTextArg.Literal(PlatformFailureName.of(failure)),
+                ))
         }
     }
 }
+
+private fun chainMessage(key: TeeCopyKey, vararg args: TeeTextArg): TeeText =
+    TeeText.Message(key, args.toList())
+
+private fun chainSpace(left: TeeText, right: TeeText): TeeText = TeeText.Message(
+    TeeValueCopyKey.VAL_LIST_SPACE_PAIR,
+    listOf(TeeTextArg.Nested(left), TeeTextArg.Nested(right)),
+)

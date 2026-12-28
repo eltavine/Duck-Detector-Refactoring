@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.dashboard.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -94,6 +95,8 @@ data class DashboardFindingModel(
     val kind: DashboardFindingKind = DashboardFindingKind.DETECTOR,
     val displaySeverity: DetectionSeverity = status.severity,
     val displayInfoKind: InfoKind? = status.infoKind,
+    /** Typed headline published by the detector; null when its card has not wired the contract. */
+    val detectorCopy: DetectorHeadlineCopy? = null,
     /** Typed copy for the row's dashboard-owned label and its typed or detector-sourced route. */
     val copy: DashboardFindingCopy = DashboardCopyMapper.findingCopy(
         kind = kind,
@@ -101,6 +104,7 @@ data class DashboardFindingModel(
         headline = headline,
         detail = detail,
         displaySeverity = displaySeverity,
+        detectorCopy = detectorCopy,
     ),
 )
 
@@ -276,6 +280,7 @@ fun buildDashboardFindings(
                 status = contribution.status,
                 displaySeverity = contribution.effectiveSeverity(),
                 displayInfoKind = contribution.effectiveInfoKind(),
+                detectorCopy = contribution.typedCopy,
             )
         }
     }

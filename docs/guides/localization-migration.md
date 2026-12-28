@@ -7,9 +7,11 @@ resource-binding API. This document covers how to execute one detector migration
 detector semantics or leaving half of a card behind.
 
 The migration is incremental **per detector**, not per card region. A migrated card owns all of its
-visible copy. Shared components and unmigrated cards continue to work through the legacy path; export
-models (`DetectorReport`), notifications, the headless SDK and canonical English card fields are not
-part of this migration.
+visible copy. Shared components and unmigrated cards continue to work through the legacy path.
+Typed copy leaves a feature only through the shared summary contract
+(`DetectorHeadline.typedCopy` to `DetectorSummary.typedCopy`), which dashboard findings and scan
+notifications resolve with the app-wide resolver. Export models (`DetectorReport`), the headless SDK
+and canonical English card fields remain canonical.
 
 The completed Bootloader card is the reference implementation. Use its files to answer questions
 about naming, splitting, scope and tests; do not copy its feature-specific enums or wording into
@@ -26,9 +28,10 @@ another detector.
    `Resources`, Compose and Android imports belong in `feature/<name>/ui`. Do not add a dependency
    from presentation to an Android module.
 3. **Preserve behavior and canonical output.** Do not change probes, verdict rules, evidence,
-   `finding.id` values, canonical English fields or `DetectorHeadline` implementations. Keep
-   existing canonical model fields populated; attach typed copy beside them or in the existing
-   `copy` slot. Export reports stay canonical English.
+   `finding.id` values or canonical English fields. Keep existing canonical model fields populated;
+   attach typed copy beside them or in the existing `copy` slot, and expose that complete copy as
+   `DetectorHeadline.typedCopy` so `DetectorSummary` can publish it to the dashboard and
+   notifications. Export reports stay canonical English.
 4. **No legacy escape hatches.** Do not add a `localizeDetectorCopy` call, a text-driven heuristic,
    a resource lookup in presentation or a new entry/relaxation in
    `.github/policies/text-protocols.json`.

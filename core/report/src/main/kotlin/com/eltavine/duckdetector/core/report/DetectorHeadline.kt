@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.core.report
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
 /**
@@ -35,5 +36,17 @@ public interface DetectorHeadline {
 
     /** Shorter text for the dashboard's top findings; the card keeps its full detail. */
     public val findingDetail: String?
+        get() = null
+
+    /**
+     * Typed presentation copy for the canonical fields above. Detectors implementing localized
+     * cards expose it so consumers outside the owning feature can resolve the headline through
+     * the shared copy resolver. Null means the detector has not provided typed copy yet; callers
+     * render the canonical text as an explicit fallback instead of reverse-looking-up copy.
+     *
+     * Deliberately not named `copy`: card models already carry a `copy`/`cardCopy` property and a
+     * super-interface property of that name would change their property resolution.
+     */
+    public val typedCopy: DetectorHeadlineCopy?
         get() = null
 }

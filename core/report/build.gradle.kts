@@ -26,5 +26,6 @@ kotlin {
 }
 
 dependencies {
+    api(project(":core:copy"))
     api(project(":core:evidence"))
 }

@@ -17,19 +17,22 @@
 
 package com.eltavine.duckdetector.features.networkrisk.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.networkrisk.presentation.copy.NetworkRiskCopyKey
 
 /** Locale-independent card copy for every element rendered by the Network Risk card. */
 data class NetworkRiskCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<NetworkRiskHeaderFactCopy>,
     val sections: List<NetworkRiskSectionCopy>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 /** The header facts in the order the card renders them. */
 enum class NetworkRiskHeaderFact {

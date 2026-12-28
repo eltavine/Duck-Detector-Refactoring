@@ -41,7 +41,7 @@ internal fun deepCheckItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> 
             rkpProvisionedManufacturerLevel(artifacts),
             copy = evidenceCopy(
                 TeeRowCopyKey.ROW_RKP_MANUFACTURER,
-                rawBody(rkpProvisionedManufacturerValue(artifacts)),
+                rkpManufacturerDetailCopy(artifacts.rkpProvisionedManufacturer),
             ),
         )
     )

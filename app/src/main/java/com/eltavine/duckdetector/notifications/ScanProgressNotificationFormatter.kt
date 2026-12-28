@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.notifications
 
+import com.eltavine.duckdetector.core.copy.CopyResolver
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import kotlin.math.roundToInt
 
@@ -39,6 +40,7 @@ class ScanProgressNotificationFormatter {
 
     fun format(
         snapshot: ScanProgressNotificationSnapshot,
+        copyResolver: CopyResolver,
         scanningTitle: (ready: Int, total: Int) -> String,
     ): ScanProgressNotificationModel {
         val clampedTotal = snapshot.totalDetectorCount.coerceAtLeast(1)
@@ -47,13 +49,15 @@ class ScanProgressNotificationFormatter {
             .roundToInt()
             .coerceIn(0, 100)
         val overview = snapshot.dashboardOverview
-        // Drive notification headline from OverviewVerdict rather than overview.status so
+        // The typed overview copy is built from OverviewVerdict, not overview.status, so
         // DetectorStatus.<init> interception cannot turn a DANGER/WARNING notification green.
-        val headline = overview.verdict.englishHeadline
+        val typed = overview.copy
+        val headline = copyResolver.resolve(typed.headline)
+        val summary = copyResolver.resolve(typed.summary)
         return if (snapshot.scanning) {
             ScanProgressNotificationModel(
                 title = scanningTitle(clampedReady, clampedTotal),
-                text = "$headline \u00b7 ${overview.summary}",
+                text = "$headline \u00b7 $summary",
                 subText = "Duck Detector",
                 shortCriticalText = "$clampedReady/$clampedTotal",
                 progressPercent = progressPercent,
@@ -61,8 +65,9 @@ class ScanProgressNotificationFormatter {
         } else {
             ScanProgressNotificationModel(
                 title = headline,
-                text = overview.summary,
-                subText = overview.title.takeIf { overview.titleDescribesCompletedScan },
+                text = summary,
+                subText = copyResolver.resolve(typed.title)
+                    .takeIf { overview.titleDescribesCompletedScan },
                 shortCriticalText = null,
                 progressPercent = progressPercent,
             )

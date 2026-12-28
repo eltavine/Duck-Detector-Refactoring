@@ -1,5 +1,6 @@
 package com.eltavine.duckdetector.features.locationrisk.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 
@@ -19,13 +20,15 @@ enum class LocationRiskSectionKey(val id: String) {
 
 /** Localizable copy for the card, kept separate from canonical English report fields. */
 data class LocationRiskCardCopy(
-    val title: UiText,
+    override val title: UiText,
     val subtitle: UiText,
-    val verdict: UiText,
+    override val verdict: UiText,
     val summary: UiText,
     val headerFacts: List<LocationRiskHeaderFactCopy>,
     val sections: List<LocationRiskSectionCopy>,
-)
+) : DetectorHeadlineCopy {
+    override val summaryParagraphs: List<UiText> get() = listOf(summary)
+}
 
 data class LocationRiskHeaderFactCopy(
     val fact: LocationRiskHeaderFact,

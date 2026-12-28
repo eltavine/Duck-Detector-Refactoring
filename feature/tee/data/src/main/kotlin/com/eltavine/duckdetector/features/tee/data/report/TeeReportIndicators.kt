@@ -171,7 +171,7 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                     "Soter",
                     artifacts.soter.summary,
                     TeeSignalLevel.FAIL,
-                    copy = evidenceCopy(TeeRowCopyKey.ROW_SOTER, rawBody(artifacts.soter.summary)),
+                    copy = evidenceCopy(TeeRowCopyKey.ROW_SOTER, artifacts.soter.summaryCopy ?: rawBody(artifacts.soter.summary)),
                 )
             )
         }
@@ -211,7 +211,10 @@ internal fun collectPolicySoftIndicators(
                     "Certificate validity",
                     issue.summary,
                     TeeSignalLevel.WARN,
-                    copy = evidenceCopy(TeeRowCopyKey.ROW_CERTIFICATE_VALIDITY, rawBody(issue.summary)),
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_CERTIFICATE_VALIDITY,
+                        certificateValidityIssueCopy(issue),
+                    ),
                 )
             )
         }
@@ -226,7 +229,7 @@ internal fun collectPolicySoftIndicators(
                         TeeSignalLevel.WARN,
                         copy = evidenceCopy(
                             TeeRowCopyKey.ROW_STRONGBOX_CERTIFICATE_VALIDITY,
-                            rawBody(issue.summary),
+                            certificateValidityIssueCopy(issue),
                         ),
                     )
                 )

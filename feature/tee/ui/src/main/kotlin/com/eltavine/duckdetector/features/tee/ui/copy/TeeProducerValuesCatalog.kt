@@ -173,6 +173,24 @@ internal fun producerValuesCatalog(): AndroidCopyCatalog =
                 CopyEntry.Text(R.string.tee_copy_val_keystore2_error_status)
             TeeValueCopyKey.VAL_KEYSTORE2_UNEXPECTED_REPLY ->
                 CopyEntry.Text(R.string.tee_copy_val_keystore2_unexpected_reply)
+            TeeValueCopyKey.VAL_CERT_SLOT ->
+                CopyEntry.Text(R.string.tee_copy_val_cert_slot)
+            TeeValueCopyKey.VAL_LIST_COMMA_SPACE_PAIR ->
+                CopyEntry.Text(R.string.tee_copy_val_list_comma_space_pair)
+            TeeValueCopyKey.VAL_TIMING_SKIP_KNOWN_MODULE_ROW ->
+                CopyEntry.Text(R.string.tee_copy_val_timing_skip_known_module_row)
+            TeeValueCopyKey.VAL_TIMING_SKIP_PRIVATE_BINDER_ROW ->
+                CopyEntry.Text(R.string.tee_copy_val_timing_skip_private_binder_row)
+            TeeValueCopyKey.VAL_CERT_DIAGNOSTIC ->
+                CopyEntry.Text(R.string.tee_copy_val_cert_diagnostic)
+            TeeValueCopyKey.VAL_CERT_ISSUER_OBSERVATION_ONLY ->
+                CopyEntry.Text(R.string.tee_copy_val_cert_issuer_observation_only)
+            TeeValueCopyKey.VAL_CERT_ISSUER_UNCONFIRMED ->
+                CopyEntry.Text(R.string.tee_copy_val_cert_issuer_unconfirmed)
+            TeeValueCopyKey.VAL_CERT_ISSUER_NOT_EVALUATED ->
+                CopyEntry.Text(R.string.tee_copy_val_cert_issuer_not_evaluated)
+            TeeValueCopyKey.VAL_CERT_CRL_CLEAN ->
+                CopyEntry.Text(R.string.tee_copy_val_cert_crl_clean)
         }
     }
 
