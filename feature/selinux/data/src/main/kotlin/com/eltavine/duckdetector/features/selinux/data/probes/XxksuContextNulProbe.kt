@@ -16,8 +16,13 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 
 /**
  * A valid current /context label followed by an embedded NUL must be parsed
@@ -60,37 +65,44 @@ internal object XxksuContextNulProbe {
     }
 
     private fun result(
-        status: String, details: String, positive: Boolean = false, denied: Boolean = false,
+        status: String, statusCopy: SelinuxText, details: String, detailCopy: List<SelinuxText>,
+        positive: Boolean = false, denied: Boolean = false,
     ) = SelinuxCheckResult(
         method = SelinuxOracle.XXKSU_CONTEXT_NUL.label,
         oracle = SelinuxOracle.XXKSU_CONTEXT_NUL,
-        status = status,
+        status = status, statusCopy = statusCopy,
         isSecure = if (positive) false else null,
         permissionDenied = denied,
-        details = details,
+        details = details, detailCopy = detailCopy,
     )
 
     fun interpret(raw: String?): SelinuxCheckResult {
-        if (raw.isNullOrBlank()) return result("Unavailable", "No App Zygote /context NUL-tail record.")
-        if (raw.length > 18_000) return result("Inconclusive", "Oversized SELinuxFS NUL-tail report.")
+        if (raw.isNullOrBlank()) return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE),
+            "No App Zygote /context NUL-tail record.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_UNAVAILABLE)))
+        if (raw.length > 18_000) return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+            "Oversized SELinuxFS NUL-tail report.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_OVERSIZED)))
         val lines = raw.lineSequence().toList()
         // Older carriers contain /access observations but no /context sub-experiment.
         if (lines.none { it.startsWith("context_nul_case=") } &&
             lines.none { it.startsWith("context_nul_status=") }
-        ) return result("Unavailable", "The carrier did not collect /context NUL-tail observations.")
+        ) return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE),
+            "The carrier did not collect /context NUL-tail observations.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_NOT_COLLECTED)))
         val identity = lines.singleOrNull { it.startsWith("access_tail_pid=") }
             ?.let(parent::matchEntire)
-            ?: return result("Unavailable", "Unverified App Zygote parent identity.")
+            ?: return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE),
+                "Unverified App Zygote parent identity.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_UNVERIFIED_IDENTITY)))
         val carrier = identity.groupValues[3]
         if (identity.groupValues[1].toIntOrNull()?.let { it > 0 } != true ||
             identity.groupValues[2].toIntOrNull()?.let { it >= 10000 } != true ||
             !appZygote.matches(carrier) || identity.groupValues[4] != "1" ||
             identity.groupValues[5] != "2"
-        ) return result("Unavailable", "App Zygote, UID, enforcing or seccomp gate failed.")
+        ) return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE),
+            "App Zygote, UID, enforcing or seccomp gate failed.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_GATE_FAILED)))
         if (lines.count { it == "context_nul_prefix=$carrier" } != 1 ||
             lines.count { it == "context_nul_status=complete" } != 1 ||
             lines.count { it == "access_tail_status=complete identity_unchanged=true" } != 1
-        ) return result("Inconclusive", "Incomplete /context NUL-tail collection or changed identity.")
+        ) return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+            "Incomplete /context NUL-tail collection or changed identity.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_INCOMPLETE)))
 
         val suffixes = mapOf(
             "context_base" to "",
@@ -105,40 +117,49 @@ internal object XxksuContextNulProbe {
         }
         if (sizes["context_nul_inv"] != sizes["context_nul_ksu"] ||
             sizes["context_nul_inv_file"] != sizes["context_nul_ksu_file"]
-        ) return result("Inconclusive", "Hidden NUL tails and placebos have different lengths.")
+        ) return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+            "Hidden NUL tails and placebos have different lengths.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_PLACEBO_LENGTH)))
 
         val samples = mutableMapOf<Pair<Int, String>, Sample>()
         for (line in lines.filter { it.startsWith("context_nul_case=") }) {
             val groups = record.matchEntire(line)?.groupValues
-                ?: return result("Inconclusive", "Malformed /context record: $line")
+                ?: return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                    "Malformed /context record: $line", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_MALFORMED_RECORD, argRaw(line))))
             val name = groups[1]
             val round = groups[2].toIntOrNull()
             val values = (3..8).map { groups[it].toIntOrNull() }
             if (name !in names || round == null || round !in 0 until ROUNDS ||
                 values.any { it == null }
-            ) return result("Inconclusive", "Unknown NUL-tail case, round or result.")
+            ) return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                "Unknown NUL-tail case, round or result.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_UNKNOWN_RECORD)))
             val v = values.map { it!! }
             if (samples.put(round to name,
                     Sample(v[0], v[1], v[2], v[3], v[4], v[5], groups[9])) != null
-            ) return result("Inconclusive", "Duplicate /context NUL-tail record.")
+            ) return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                "Duplicate /context NUL-tail record.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_DUPLICATE)))
         }
         if (samples.size != ROUNDS * names.size)
-            return result("Inconclusive", "Missing NUL-tail records: ${samples.size}/${ROUNDS * names.size}.")
+            return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                "Missing NUL-tail records: ${samples.size}/${ROUNDS * names.size}.",
+                listOf(uiMsg(K.DETAIL_CONTEXT_NUL_MISSING_RECORDS, argRaw(samples.size), argRaw(ROUNDS * names.size))))
         if (samples.values.any { it.denied })
-            return result("Permission limited", "App Zygote /context open/write denied.",
+            return result("Permission limited", uiMsg(K.STATUS_PERMISSION_LIMITED),
+                "App Zygote /context open/write denied.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_DENIED)),
                 denied = true)
 
         val baseline = samples[0 to "context_base"]?.response
         if (baseline != carrier)
-            return result("Inconclusive", "Baseline /context response is not the current carrier label.")
+            return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                "Baseline /context response is not the current carrier label.", listOf(uiMsg(K.DETAIL_CONTEXT_NUL_BASELINE_NOT_CARRIER)))
         val controls = listOf(
             "context_base", "context_nul_inv", "context_nul_inv_file", "context_nul_ksu_partial",
         )
         for (round in 0 until ROUNDS) {
             for (name in controls) {
                 if (samples[round to name]?.success(sizes.getValue(name), carrier) != true)
-                    return result("Inconclusive",
-                        "Ordinary /context NUL control or canonical response failed: $name round=$round.")
+                    return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                        "Ordinary /context NUL control or canonical response failed: $name round=$round.",
+                        listOf(uiMsg(K.DETAIL_CONTEXT_NUL_CONTROL_FAILED, argRaw(name), argRaw(round))))
             }
         }
         val hidden = listOf("context_nul_ksu", "context_nul_ksu_file")
@@ -148,24 +169,29 @@ internal object XxksuContextNulProbe {
         val accepted = (0 until ROUNDS).all { round ->
             hidden.all { samples[round to it]?.success(sizes.getValue(it), carrier) == true }
         }
+        val hiddenText = hidden.joinToString(" ") { name ->
+            name + "=" + (0 until ROUNDS).joinToString("/") { round ->
+                samples.getValue(round to name).let { "${it.written}:errno=${it.writeErrno}" }
+            }
+        }
         val details = "App Zygote context=$carrier, enforcing=1 seccomp=2. " +
             "Four rounds using the same valid context before the first NUL. " +
             "Base, equal-length :inv:/:inv_file: placebos and :ksuX all returned " +
             "the same canonical context. " +
-            hidden.joinToString(" ") { name ->
-                name + "=" + (0 until ROUNDS).joinToString("/") { round ->
-                    samples.getValue(round to name).let { "${it.written}:errno=${it.writeErrno}" }
-                }
-            } + ". "
+            hiddenText + ". "
+        val summaryCopy = uiMsg(K.DETAIL_CONTEXT_NUL_SUMMARY, argRaw(carrier), argRaw(hiddenText))
         return when {
-            rejected -> result("NUL-tail rejection observed",
+            rejected -> result("NUL-tail rejection observed", uiMsg(K.STATUS_NUL_REJECTION_OBSERVED),
                 details + "Only hidden-type bytes beyond the first NUL returned EINVAL. " +
                     "This parser/scanner mismatch shares the same Hide mechanism as /access; " +
-                    "it is not independent or universal proof of root.", positive = true)
-            accepted -> result("No NUL-tail rejection observed",
-                details + "Both hidden tails succeeded; absence does not exclude SELinux Hide.")
-            else -> result("Inconclusive",
-                details + "Mixed or unexpected hidden-tail results cannot prove a scanner mismatch.")
+                    "it is not independent or universal proof of root.",
+                listOf(summaryCopy, uiMsg(K.DETAIL_CONTEXT_NUL_REJECTED_SUFFIX)), positive = true)
+            accepted -> result("No NUL-tail rejection observed", uiMsg(K.STATUS_NO_NUL_REJECTION),
+                details + "Both hidden tails succeeded; absence does not exclude SELinux Hide.",
+                listOf(summaryCopy, uiMsg(K.DETAIL_CONTEXT_NUL_ACCEPTED_SUFFIX)))
+            else -> result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                details + "Mixed or unexpected hidden-tail results cannot prove a scanner mismatch.",
+                listOf(summaryCopy, uiMsg(K.DETAIL_CONTEXT_NUL_MIXED_SUFFIX)))
         }
     }
 }

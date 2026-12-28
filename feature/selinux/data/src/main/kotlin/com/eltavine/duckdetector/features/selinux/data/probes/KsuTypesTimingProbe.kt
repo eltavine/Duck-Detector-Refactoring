@@ -16,6 +16,11 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argCount
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 
@@ -47,6 +52,7 @@ internal object KsuTypesTimingProbe {
                 method = oracle.label,
                 oracle = oracle,
                 status = "Unavailable",
+                statusCopy = uiMsg(K.STATUS_UNAVAILABLE),
                 isSecure = null,
                 permissionDenied = false,
                 details = if (oracle == SelinuxOracle.KSU_PROC_ATTR_TIMING) {
@@ -54,6 +60,12 @@ internal object KsuTypesTimingProbe {
                 } else {
                     "SELinux context timing with the ARM64 hardware counter was unavailable in app zygote."
                 },
+                detailCopy = listOf(
+                    uiMsg(
+                        if (oracle == SelinuxOracle.KSU_PROC_ATTR_TIMING) K.DETAIL_KSU_PROC_ATTR_NO_SAMPLE
+                        else K.DETAIL_KSU_CONTEXT_TIMING_UNAVAILABLE,
+                    ),
+                ),
             )
         }
 
@@ -63,11 +75,43 @@ internal object KsuTypesTimingProbe {
         val counts = readBatchCounts(differencesNs, countOffset, pairsPerBatch)
         val total = counts?.let(::sumCounts)
         val medianIndex = if (currentPayload) BATCH_COUNT else LEGACY_MEDIAN_INDEX
+        val totalPairs = BATCH_COUNT * pairsPerBatch
+        val typedStatus = when {
+            total == null -> uiMsg(K.STATUS_TIMING_DIRECTION_COUNTS_UNAVAILABLE)
+            total.faster > total.slower -> uiMsg(K.STATUS_KSU_FASTER, argRaw(total.faster.toString()), argRaw(totalPairs.toString()))
+            else -> uiMsg(K.STATUS_KSU_SLOWER, argRaw(total.slower.toString()), argRaw(totalPairs.toString()))
+        }
+        val typedDetail = buildList<SelinuxText> {
+            add(uiMsg(K.DETAIL_KSU_TIMING_HEADER))
+            differencesNs.getOrNull(medianIndex)?.let {
+                add(uiMsg(K.DETAIL_KSU_TIMING_MEDIAN, argRaw(it.toString()), argRaw(meanPerPairNs(batches, pairsPerBatch).toString())))
+            }
+            add(uiMsg(K.DETAIL_KSU_TIMING_TRIMMED, argRaw(trimmedNs.toString())))
+            if (counts != null && total != null) {
+                add(uiMsg(K.DETAIL_KSU_TIMING_THRESHOLD, argCount(BATCH_COUNT)))
+                add(uiMsg(K.DETAIL_KSU_TIMING_TOTALS, argRaw(total.slower.toString()), argRaw(total.faster.toString()), argRaw(total.equal.toString())))
+                add(uiMsg(K.DETAIL_KSU_TIMING_BATCH_HEADER))
+                repeat(BATCH_COUNT) { batch ->
+                    val (slower, faster, equal) = counts[batch]
+                    add(
+                        uiMsg(
+                            K.DETAIL_KSU_TIMING_BATCH,
+                            argRaw((batch + 1).toString()),
+                            argRaw((slower + faster).toString()),
+                            argRaw(pairsPerBatch.toString()),
+                            argRaw(slower.toString()),
+                            argRaw(faster.toString()),
+                            argRaw(equal.toString()),
+                            argRaw((batches[batch] / pairsPerBatch).toString()),
+                        ),
+                    )
+                }
+            }
+        }
         return SelinuxCheckResult(
             method = oracle.label,
             oracle = oracle,
             status = if (total != null) {
-                val totalPairs = BATCH_COUNT * pairsPerBatch
                 if (total.faster > total.slower) {
                     "A<B: ksu ${total.faster}/$totalPairs"
                 } else {
@@ -76,6 +120,7 @@ internal object KsuTypesTimingProbe {
             } else {
                 "Direction counts unavailable"
             },
+            statusCopy = typedStatus,
             isSecure = total?.exceedsThreshold?.not(),
             permissionDenied = false,
             details = buildString {
@@ -92,6 +137,7 @@ internal object KsuTypesTimingProbe {
                     appendBatchCounts(batches, counts, pairsPerBatch)
                 }
             },
+            detailCopy = typedDetail,
         )
     }
 

@@ -25,6 +25,10 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiReading
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiRequest
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxStatusAbiVerdict
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 
 internal fun buildStatusAbiMethod(snapshot: SelinuxStatusAbiSnapshot): SelinuxCheckResult {
     val reading = SelinuxStatusAbiReading(
@@ -49,9 +53,22 @@ internal fun buildStatusAbiMethod(snapshot: SelinuxStatusAbiSnapshot): SelinuxCh
         },
         permissionDenied = false,
         details = details(reading, snapshot.failureReason),
+        detailCopy = detailCopy(reading, snapshot.failureReason),
         oracle = SelinuxOracle.STATUS_MMAP_ABI,
         statusAbi = reading,
     )
+}
+
+private fun detailCopy(reading: SelinuxStatusAbiReading, failureReason: String?): List<com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText>? {
+    return when (reading.verdict) {
+        SelinuxStatusAbiVerdict.ABI_VIOLATION -> buildList {
+            add(uiMsg(K.DETAIL_STATUS_ABI_VIOLATION, argRaw(reading.violatedRequests.joinToString { it.label })))
+            failureReason?.let { add(uiMsg(K.DETAIL_STATUS_ABI_VIOLATION_UNFINISHED, argRaw(it))) }
+        }
+        SelinuxStatusAbiVerdict.NO_VIOLATION -> listOf(uiMsg(K.DETAIL_STATUS_ABI_NO_VIOLATION))
+        SelinuxStatusAbiVerdict.UNAVAILABLE, SelinuxStatusAbiVerdict.INCONCLUSIVE ->
+            failureReason?.let { listOf(uiRaw(it)) }
+    }
 }
 
 private fun details(reading: SelinuxStatusAbiReading, failureReason: String?): String? {

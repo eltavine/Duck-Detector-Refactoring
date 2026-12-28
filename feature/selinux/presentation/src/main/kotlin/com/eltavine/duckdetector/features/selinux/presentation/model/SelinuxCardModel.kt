@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.selinux.presentation.model
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
 data class SelinuxCardModel(
@@ -36,6 +37,7 @@ data class SelinuxCardModel(
     val auditNotes: List<SelinuxImpactItemModel>,
     val deviceRows: List<SelinuxDetailRowModel>,
     val references: List<String>,
+    val copy: SelinuxCardCopy? = null,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */
@@ -63,5 +65,42 @@ data class SelinuxDetailRowModel(
 
 data class SelinuxImpactItemModel(
     val text: String,
+    val status: DetectorStatus,
+)
+
+/** Typed copy for every visible string of the SELinux card, built before any locale is chosen. */
+data class SelinuxCardCopy(
+    val title: UiText,
+    val subtitle: List<UiText>,
+    val verdict: UiText,
+    val summary: List<UiText>,
+    val headerFacts: List<SelinuxHeaderFactCopy>,
+    val stateRows: List<SelinuxRowCopy>,
+    val impactItems: List<SelinuxImpactCopy>,
+    val methodRows: List<SelinuxRowCopy>,
+    val policyRows: List<SelinuxRowCopy>,
+    val policyNotes: List<SelinuxImpactCopy>,
+    val auditRows: List<SelinuxRowCopy>,
+    val auditNotes: List<SelinuxImpactCopy>,
+    val deviceRows: List<SelinuxRowCopy>,
+    val references: List<UiText>,
+)
+
+data class SelinuxHeaderFactCopy(
+    val fact: SelinuxHeaderFact,
+    val label: UiText,
+    val value: UiText,
+    val status: DetectorStatus,
+)
+
+data class SelinuxRowCopy(
+    val label: UiText,
+    val value: UiText,
+    val status: DetectorStatus,
+    val detail: List<UiText> = emptyList(),
+)
+
+data class SelinuxImpactCopy(
+    val text: UiText,
     val status: DetectorStatus,
 )

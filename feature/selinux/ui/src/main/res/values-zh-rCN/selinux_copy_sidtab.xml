@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_sidtab_explanation_discrepancy">两轮受限实验接受了上下文而 SID 表未增长，随后在 attr/current 写入被拒绝后观察到增长。这是查询与注册不一致的辅助证据；无法排除全局活动及隐藏的策略重载。它不能识别 KernelSU，也不能证明 Root。</string>
+    <string name="selinux_copy_sidtab_explanation_not_observed">两轮实验均观察到上下文查询带来增长，随后 attr/current 未再带来额外增长。未观察到差异；同步隐藏的实现也可能产生此结果。</string>
+    <string name="selinux_copy_sidtab_explanation_inconclusive">实验未能结合无干扰对照建立可重复的配对模式。未据此得出完整性结论。</string>
+    <string name="selinux_copy_sidtab_explanation_permission_limited">实验受权限拒绝限制。</string>
+    <string name="selinux_copy_sidtab_explanation_unsupported">载体身份或原生 MLS 候选不满足本实验的要求。</string>
+    <string name="selinux_copy_sidtab_explanation_unavailable">实验未能产生可用的观测结果。</string>
+    <string name="selinux_copy_sidtab_explanation_not_collected">该载体未捕获任何 SID 表实验。</string>
+    <string name="selinux_copy_row_captured">在 app_zygote preload 期间采集</string>
+    <string name="selinux_copy_row_collection_point">采集点：app_zygote preload</string>
+    <string name="selinux_copy_row_attempted_uptime">%1$s，系统启动后运行时间 %2$s 毫秒；这是留存的测量结果，并非实时计数器检查。</string>
+    <string name="selinux_copy_row_attempted">%1$s；这是留存的测量结果，并非实时计数器检查。</string>
+    <string name="selinux_copy_row_not_attempted">%1$s；未留存任何测量结果。</string>
+    <string name="selinux_copy_row_details">阶段=%1$s；errno=%2$s；子进程=%3$s；信号=%4$s。载体=%5$s；uid=%6$s；pid=%7$s；内核=%8$s。</string>
+    <string name="selinux_copy_row_round">第 %1$s 轮：条目数 %2$s → %3$s → %4$s → %5$s → %6$s → %7$s</string>
+    <string name="selinux_copy_row_controls">对照：阳性 errno=%1$s，畸形 errno=%2$s，畸形 attr/current errno=%3$s</string>
+    <string name="selinux_copy_row_transaction">%1$s：context errno=%2$s，attr/current errno=%3$s，重复 errno=%4$s</string>
+</resources>

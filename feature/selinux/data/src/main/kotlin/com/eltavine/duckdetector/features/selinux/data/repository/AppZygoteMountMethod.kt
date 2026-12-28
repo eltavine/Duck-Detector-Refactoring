@@ -8,7 +8,13 @@ import android.os.Build
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyMountPreloadStore
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.AppZygoteMountInfo
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.AppZygoteMountSnapshot
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.argNested
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import java.io.File
 
@@ -78,6 +84,76 @@ internal fun buildAppZygoteMountMethod(
     val comparisons = if (snapshot.mountInfoAvailable && mainMountinfo != null) {
         AppZygoteMountInfo.compare(snapshot, current)
     } else emptyList()
+    val typedDetails = buildList<SelinuxText> {
+        add(uiMsg(K.DETAIL_MOUNT_PRELOAD_CAPTURED, argRaw(snapshot.attempted)))
+        add(uiMsg(K.DETAIL_MOUNT_CARRIER_VERIFIED, argRaw(snapshot.carrierVerified)))
+        add(uiMsg(K.DETAIL_MOUNT_AVAILABLE, argRaw(snapshot.available)))
+        add(
+            uiMsg(
+                K.DETAIL_MOUNT_ATTR_CTIME,
+                snapshot.attrCtimeDeltaNs?.let(::argRaw) ?: argNested(uiMsg(K.VALUE_UNAVAILABLE)),
+                argRaw(snapshot.attrErrno?.toString() ?: "-"),
+                argRaw(snapshot.attrNativeClockExact),
+            ),
+        )
+        val attrDelta = snapshot.attrCtimeDeltaNs
+        if (snapshot.attrNativeClockExact && attrDelta != null) {
+            add(uiMsg(K.DETAIL_MOUNT_ATTR_CONDITION, argRaw(attrDelta < 0L)))
+        }
+        add(uiMsg(K.DETAIL_MOUNT_INFO_AVAILABLE, argRaw(snapshot.mountInfoAvailable), argRaw(snapshot.mountInfoErrno?.toString() ?: "-")))
+        snapshot.paths.forEach { path ->
+            add(
+                uiMsg(
+                    K.DETAIL_MOUNT_PATH_LINE,
+                    argRaw(path.path),
+                    path.label?.let(::argRaw) ?: argNested(uiMsg(K.VALUE_UNAVAILABLE)),
+                    argRaw(path.errno?.toString() ?: "-"),
+                    argRaw(path.directoryAttempted),
+                    argRaw(path.directoryResultAvailable),
+                    path.directoryFirstEntry?.let(::argRaw) ?: argNested(uiMsg(K.VALUE_UNAVAILABLE)),
+                    argRaw(path.directoryErrno?.toString() ?: "-"),
+                    argRaw(path.mountId?.toString() ?: "-"),
+                    argRaw(path.mountFs ?: "-"),
+                    argRaw(path.mountSource ?: "-"),
+                ),
+            )
+        }
+        comparisons.forEach {
+            add(
+                uiMsg(
+                    K.DETAIL_MOUNT_COMPARISON_LINE,
+                    argRaw(it.path),
+                    argRaw(it.appZygoteId?.toString() ?: "-"),
+                    argRaw(it.mainId?.toString() ?: "-"),
+                    it.matches?.let { matches -> argRaw(matches) } ?: argNested(uiMsg(K.VALUE_UNKNOWN)),
+                ),
+            )
+        }
+        add(
+            uiMsg(
+                K.DETAIL_MOUNT_ZYGOTE_GAPS,
+                argNested(
+                    if (snapshot.mountGapMarkers.isEmpty()) uiMsg(K.VALUE_NONE_OBSERVED_OR_UNAVAILABLE)
+                    else uiRaw(snapshot.mountGapMarkers.joinToString()),
+                ),
+            ),
+        )
+        add(
+            uiMsg(
+                K.DETAIL_MOUNT_MAIN_GAPS,
+                argNested(
+                    mainMountinfo?.let { uiRaw(AppZygoteMountInfo.gapMarkers(it).joinToString()) }
+                        ?: uiMsg(K.VALUE_UNAVAILABLE),
+                ),
+            ),
+        )
+        add(uiMsg(K.DETAIL_MOUNT_NATIVE_POSITIVES, argRaw(attrPositive), argRaw(directoryPositive), argRaw(mountBits)))
+        if (carrierFailed) add(uiMsg(K.DETAIL_MOUNT_CARRIER_FAILED))
+        if (mountLimited) add(uiMsg(K.DETAIL_MOUNT_COVERAGE_MOUNT))
+        if (directoryLimited) add(uiMsg(K.DETAIL_MOUNT_COVERAGE_DIRECTORY))
+        add(uiMsg(K.DETAIL_MOUNT_CROSS_NS_NOTE))
+        snapshot.failureReason?.let { add(uiRaw(it)) }
+    }
     val details = buildList {
         add("App zygote preload captured=${snapshot.attempted}")
         add("Carrier verified=${snapshot.carrierVerified}")
@@ -122,6 +198,13 @@ internal fun buildAppZygoteMountMethod(
             unavailable -> "Unavailable"
             else -> "No anomaly observed"
         },
+        statusCopy = uiMsg(
+            when {
+                positive -> K.STATUS_DETECTED
+                unavailable -> K.STATUS_UNAVAILABLE
+                else -> K.STATUS_NO_ANOMALY_OBSERVED
+            },
+        ),
         isSecure = when {
             positive -> false
             unavailable -> null
@@ -130,5 +213,6 @@ internal fun buildAppZygoteMountMethod(
         permissionDenied = false,
         oracle = SelinuxOracle.APP_ZYGOTE_MOUNT,
         details = details,
+        detailCopy = typedDetails,
     )
 }

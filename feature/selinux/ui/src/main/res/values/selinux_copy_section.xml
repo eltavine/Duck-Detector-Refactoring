@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_security_state">Security state</string>
+    <string name="selinux_copy_impact">Impact</string>
+    <string name="selinux_copy_detection_methods">Detection methods</string>
+    <string name="selinux_copy_policy_analysis">Policy analysis</string>
+    <string name="selinux_copy_audit_integrity">Audit integrity</string>
+    <string name="selinux_copy_device_info">Device info</string>
+    <string name="selinux_copy_reference">Reference</string>
+</resources>

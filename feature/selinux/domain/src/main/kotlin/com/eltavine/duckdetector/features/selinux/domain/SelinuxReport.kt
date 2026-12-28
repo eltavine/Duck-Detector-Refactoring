@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.selinux.domain
 
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+
 enum class SelinuxStage {
     LOADING,
     READY,
@@ -33,9 +35,13 @@ enum class SelinuxPolicyWeakness {
 data class SelinuxCheckResult(
     val method: String,
     val status: String,
+    /** Typed presentation copy for [status]; canonical [status] stays unchanged for export. */
+    val statusCopy: SelinuxText? = null,
     val isSecure: Boolean?,
     val permissionDenied: Boolean,
     val details: String? = null,
+    /** Typed presentation copy for [details]; canonical [details] stays unchanged for export. */
+    val detailCopy: List<SelinuxText>? = null,
     val dirtyPolicyTrusted: Boolean = false,
     /** The oracle that produced this result, for the ones the report reads beyond their text. */
     val oracle: SelinuxOracle? = null,

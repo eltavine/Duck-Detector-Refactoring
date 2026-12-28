@@ -20,6 +20,11 @@ package com.eltavine.duckdetector.features.selinux.data.repository
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.DedicatedCarrierState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxPolicyloadSeqnoState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxProcAttrCurrentResult
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argNested
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxContextValidityProbeResult
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxContextValidityState
 import com.eltavine.duckdetector.features.selinux.domain.AppZygoteCarrierSupportState
@@ -29,6 +34,8 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxContextValidityV
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyloadSeqnoLabels
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxProcAttrCurrentVerdict
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCommonCopyKey
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 import java.io.File
 
 internal fun buildContextValidityMethod(
@@ -111,6 +118,42 @@ internal fun buildContextValidityMethod(
             add(note)
         }
     }.joinToString(" | ")
+    val typedDetail = buildList {
+        add(uiMsg(K.DETAIL_CARRIER, argRaw(result.carrierContext ?: "<unreadable>")))
+        add(uiMsg(K.DETAIL_CARRIER_STATE, argRaw(result.carrierState.label)))
+        add(uiMsg(K.DETAIL_CARRIER_MATCH, argNested(uiMsg(if (result.carrierMatchesExpected) K.VALUE_YES else K.VALUE_NO))))
+        add(uiMsg(K.DETAIL_CARRIER_CONTROL, argNested(controlValue(result.carrierControlValid))))
+        add(uiMsg(K.DETAIL_NEGATIVE_CONTROL, argNested(negativeValue(result.negativeControlRejected))))
+        add(uiMsg(K.DETAIL_FILE_CONTROL, argNested(controlValue(result.fileControlValid))))
+        add(uiMsg(K.DETAIL_FILE_NEGATIVE_CONTROL, argNested(negativeValue(result.fileNegativeControlRejected))))
+        add(uiMsg(K.DETAIL_ORACLE_TRUSTED, argNested(uiMsg(if (result.oracleControlsPassed) K.VALUE_YES else K.VALUE_NO))))
+        add(uiMsg(K.DETAIL_REPEATABILITY, argNested(uiMsg(if (result.ksuResultsStable) K.VALUE_STABLE else K.VALUE_UNSTABLE))))
+        add(uiMsg(K.DETAIL_EVIDENCE_SOURCE, argNested(uiMsg(K.VALUE_DEDICATED_CARRIER))))
+        val query = if (result.state == SelinuxContextValidityState.UNAVAILABLE) uiMsg(K.VALUE_UNAVAILABLE)
+        else if (result.queryMethod.isBlank()) uiMsg(K.VALUE_RAW_SELINUXFS_WRITE) else uiRaw(result.queryMethod)
+        add(uiMsg(K.DETAIL_QUERY, argNested(query)))
+        when (result.state) {
+            SelinuxContextValidityState.UNAVAILABLE -> add(
+                uiMsg(
+                    when (result.carrierState) {
+                        DedicatedCarrierState.FAILED -> K.DETAIL_CARRIER_FAILED_BEFORE_TRUSTED_RESULT
+                        DedicatedCarrierState.UNTRUSTED -> K.DETAIL_CARRIER_REACHABLE_WRONG_CONTEXT
+                        DedicatedCarrierState.OK -> K.DETAIL_CARRIER_SNAPSHOT_UNAVAILABLE
+                    },
+                ),
+            )
+            SelinuxContextValidityState.CLEAN -> add(uiMsg(K.DETAIL_KSU_CONTEXTS_NOT_FOUND))
+            SelinuxContextValidityState.KSU_PRESENT -> add(uiMsg(K.DETAIL_BOTH_KSU_CONTEXTS_FOUND))
+            SelinuxContextValidityState.AMBIGUOUS -> add(uiMsg(K.DETAIL_KSU_CONTEXTS_SPLIT))
+            SelinuxContextValidityState.INCONSISTENT -> add(uiMsg(K.DETAIL_CONTEXT_VALIDITY_UNTRUSTED))
+        }
+        when (result.state) {
+            SelinuxContextValidityState.KSU_PRESENT -> add(uiMsg(K.DETAIL_BOTH_KSU_CONTEXTS_ACCEPTED))
+            SelinuxContextValidityState.AMBIGUOUS -> add(uiMsg(K.DETAIL_KSU_CONTEXTS_SPLIT_BITS))
+            SelinuxContextValidityState.INCONSISTENT -> add(uiMsg(K.DETAIL_SELF_TEST_UNTRUSTED))
+            else -> Unit
+        }
+    }
 
     return SelinuxCheckResult(
         method = SelinuxOracle.CONTEXT_VALIDITY.label,
@@ -124,6 +167,7 @@ internal fun buildContextValidityMethod(
         },
         permissionDenied = false,
         details = detail,
+        detailCopy = typedDetail,
         oracle = SelinuxOracle.CONTEXT_VALIDITY,
         contextValidity = SelinuxContextValidityReading(
             verdict = verdict,
@@ -161,6 +205,24 @@ internal fun buildPolicyloadSeqnoMethod(
             ?.let { add("Failure=$it") }
         result.policyloadSeqnoNotes.forEach(::add)
     }.joinToString(" | ")
+    val typedDetail = buildList {
+        add(uiMsg(K.DETAIL_EVIDENCE_SOURCE, argNested(uiMsg(K.VALUE_DEDICATED_CARRIER))))
+        add(
+            uiMsg(
+                K.DETAIL_CARRIER,
+                argRaw(result.policyloadSeqnoCarrierContext ?: result.carrierContext ?: "<unreadable>"),
+            ),
+        )
+        add(uiMsg(K.DETAIL_ZYGOTE_PRELOAD_REQUIRED))
+        add(uiMsg(K.DETAIL_PROBE_ATTEMPTED, argNested(uiMsg(if (result.policyloadSeqnoProbeAttempted) K.VALUE_YES else K.VALUE_NO))))
+        result.policyloadSeqnoStatusSequence?.let { add(uiMsg(K.DETAIL_STATUS_SEQUENCE, argRaw(it.toString()))) }
+        result.policyloadSeqnoStatusPolicyload?.let { add(uiMsg(K.DETAIL_STATUS_POLICYLOAD, argRaw(it.toString()))) }
+        result.policyloadSeqnoAccessSeqno?.let { add(uiMsg(K.DETAIL_ACCESS_AVD_SEQNO, argRaw(it.toString()))) }
+        result.policyloadSeqnoProcessClass?.let { add(uiMsg(K.DETAIL_PROCESS_CLASS, argRaw(it.toString()))) }
+        (result.policyloadSeqnoFailureReason
+            ?: result.failureReason.takeUnless { state == SelinuxPolicyloadSeqnoState.STATUS_PAGE_FAULTED })
+            ?.let { add(uiMsg(K.DETAIL_FAILURE, argRaw(it))) }
+    }
 
     return SelinuxCheckResult(
         method = SelinuxOracle.POLICYLOAD_SEQNO.label,
@@ -174,6 +236,7 @@ internal fun buildPolicyloadSeqnoMethod(
         },
         permissionDenied = false,
         details = detail,
+        detailCopy = typedDetail,
         oracle = SelinuxOracle.POLICYLOAD_SEQNO,
     )
 }
@@ -185,6 +248,14 @@ internal fun buildProcAttrCurrentMethod(
     val outcomes = result.procAttrCurrentResults
     if (!result.procAttrCurrentProbeAttempted || outcomes.isEmpty()) {
         val reason = if (!result.procAttrCurrentProbeAttempted) "skipped" else "returned no results"
+        val typedDetail = listOf(
+            uiMsg(K.DETAIL_EVIDENCE_SOURCE, argNested(uiMsg(K.VALUE_DEDICATED_CARRIER))),
+            result.procAttrCurrentFailureReason?.let(::uiRaw)
+                ?: uiMsg(
+                    if (!result.procAttrCurrentProbeAttempted) K.DETAIL_PROC_ATTR_PROBE_SKIPPED
+                    else K.DETAIL_PROC_ATTR_PROBE_NO_RESULTS,
+                ),
+        )
         return SelinuxCheckResult(
             method = SelinuxOracle.PROC_ATTR_CURRENT_WRITE.label,
             oracle = SelinuxOracle.PROC_ATTR_CURRENT_WRITE,
@@ -195,6 +266,7 @@ internal fun buildProcAttrCurrentMethod(
                 "Evidence source=${source.label}",
                 result.procAttrCurrentFailureReason ?: "Dedicated app_zygote attr/current write probe $reason.",
             ).joinToString(" | "),
+            detailCopy = typedDetail,
             attrCurrentVerdict = SelinuxProcAttrCurrentVerdict.UNSUPPORTED,
         )
     }
@@ -224,6 +296,26 @@ internal fun buildProcAttrCurrentMethod(
             "${outcome.label}=${outcome.outcomeClass} target=${outcome.targetContext} raw=${outcome.rawMessage}"
         },
     ).joinToString(" | ")
+    val typedDetail = buildList {
+        add(uiMsg(K.DETAIL_EVIDENCE_SOURCE, argNested(uiMsg(K.VALUE_DEDICATED_CARRIER))))
+        add(uiMsg(K.DETAIL_PROC_ATTR_CONTROLS_NOTE))
+        outcomes.forEach { outcome ->
+            add(
+                uiMsg(
+                    K.DETAIL_OUTCOME_LINE,
+                    argRaw(outcome.label),
+                    argRaw(outcome.outcomeClass),
+                    argRaw(outcome.targetContext),
+                    argRaw(outcome.rawMessage),
+                ),
+            )
+        }
+    }
+    val typedStatus = if (detected.isEmpty()) null else uiMsg(
+        K.STATUS_WITH_DETECTIONS,
+        argNested(procAttrVerdictLabel(verdict)),
+        argRaw(detected.joinToString { it.label }),
+    )
 
     return SelinuxCheckResult(
         method = SelinuxOracle.PROC_ATTR_CURRENT_WRITE.label,
@@ -232,6 +324,8 @@ internal fun buildProcAttrCurrentMethod(
         isSecure = if (verdict == SelinuxProcAttrCurrentVerdict.CONTEXT_RECOGNIZED) false else null,
         permissionDenied = verdict == SelinuxProcAttrCurrentVerdict.PERMISSION_LIMITED,
         details = detail,
+        statusCopy = typedStatus,
+        detailCopy = typedDetail,
         attrCurrentDetections = detected.map { it.label },
         attrCurrentVerdict = verdict,
     )
@@ -242,3 +336,26 @@ internal enum class EvidenceSource(
 ) {
     DEDICATED_CARRIER("dedicated app_zygote carrier"),
 }
+
+private fun controlValue(value: Boolean?): SelinuxText = when (value) {
+    true -> uiMsg(K.VALUE_ACCEPTED)
+    false -> uiMsg(K.VALUE_REJECTED)
+    null -> uiMsg(K.VALUE_UNAVAILABLE)
+}
+
+private fun negativeValue(value: Boolean?): SelinuxText = when (value) {
+    true -> uiMsg(K.VALUE_REJECTED)
+    false -> uiMsg(K.VALUE_ACCEPTED)
+    null -> uiMsg(K.VALUE_UNAVAILABLE)
+}
+
+private fun procAttrVerdictLabel(verdict: SelinuxProcAttrCurrentVerdict): SelinuxText = uiMsg(
+    when (verdict) {
+        SelinuxProcAttrCurrentVerdict.CONTEXT_RECOGNIZED -> SelinuxCommonCopyKey.PROC_ATTR_VERDICT_CONTEXT_RECOGNIZED
+        SelinuxProcAttrCurrentVerdict.NOT_RECOGNIZED -> SelinuxCommonCopyKey.PROC_ATTR_VERDICT_NOT_RECOGNIZED
+        SelinuxProcAttrCurrentVerdict.PERMISSION_LIMITED -> SelinuxCommonCopyKey.PROC_ATTR_VERDICT_PERMISSION_LIMITED
+        SelinuxProcAttrCurrentVerdict.UNSUPPORTED -> SelinuxCommonCopyKey.PROC_ATTR_VERDICT_UNSUPPORTED
+        SelinuxProcAttrCurrentVerdict.UNAVAILABLE -> SelinuxCommonCopyKey.PROC_ATTR_VERDICT_UNAVAILABLE
+        SelinuxProcAttrCurrentVerdict.INCONCLUSIVE -> SelinuxCommonCopyKey.PROC_ATTR_VERDICT_INCONCLUSIVE
+    },
+)

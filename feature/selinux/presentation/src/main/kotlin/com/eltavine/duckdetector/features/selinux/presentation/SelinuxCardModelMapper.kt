@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.selinux.presentation
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxReport
 import com.eltavine.duckdetector.features.selinux.domain.toDetectorStatus
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxCardModel
+import com.eltavine.duckdetector.features.selinux.presentation.typed.buildSelinuxCardCopy
 
 class SelinuxCardModelMapper {
 
@@ -40,6 +41,7 @@ class SelinuxCardModelMapper {
             auditNotes = buildAuditNotes(report.auditIntegrity),
             deviceRows = buildDeviceRows(report),
             references = buildReferences(),
+            copy = buildSelinuxCardCopy(report),
         )
     }
 }

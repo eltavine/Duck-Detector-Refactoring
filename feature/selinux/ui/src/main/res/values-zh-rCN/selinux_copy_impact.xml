@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_loading_gathering">正在收集本地状态证据。</string>
+    <string name="selinux_copy_failed_fallback">扫描失败。</string>
+    <string name="selinux_copy_enforcing_mac_active">强制访问控制已启用。</string>
+    <string name="selinux_copy_enforcing_violations_blocked">策略违规应被阻止并记录日志。</string>
+    <string name="selinux_copy_enforcing_paradox_positive">权限拒绝探针为强制执行模式提供了正向证据。</string>
+    <string name="selinux_copy_audit_tampered">审计日志似乎已被重写，因此即使存在特权上下文，SELinux 拒绝记录也可能看起来正常。</string>
+    <string name="selinux_copy_audit_exposed">可读取的 SELinux AVC 拒绝日志通过审计接口泄漏。这是审计面暴露，并非 Root 守护进程的直接证据。</string>
+    <string name="selinux_copy_audit_residue">可读取的 auditpatch 残留表明，审计拒绝记录可能被重新标记或掩盖。</string>
+    <string name="selinux_copy_audit_inconclusive">当前应用上下文无法完整执行审计日志重写检查。</string>
+    <string name="selinux_copy_policy_drift">策略偏差可能使部分限制被绕过。</string>
+    <string name="selinux_copy_policy_weakened">策略似乎已被大幅削弱，因此强制执行可能无效。</string>
+    <string name="selinux_copy_permissive_logged">违规行为会被记录，但不会被阻止。</string>
+    <string name="selinux_copy_permissive_apps_fail">安全敏感型应用和完整性检查可能会失败。</string>
+    <string name="selinux_copy_disabled_mac">强制访问控制已完全禁用。</string>
+    <string name="selinux_copy_disabled_cdd">Android 兼容性要求 SELinux 处于全局强制执行模式（CDD 9.7），因此此构建或启动配置不符合兼容性要求。</string>
+    <string name="selinux_copy_unknown_inconclusive">本地探针未能得出确定结论。</string>
+    <string name="selinux_copy_socket_root">受控 Netlink 套接字重标记识别到了 Root 框架策略标签：%1$s。</string>
+    <string name="selinux_copy_socket_privileged">受控 Netlink 套接字重标记识别到了特权 SELinux 上下文。这支持策略已被修改，但并不表示当前拥有 Root 权限；它与其他判定器共享上下文存在性证据。</string>
+    <string name="selinux_copy_socket_clean">套接字上下文探测：%1$s。这不能排除隐藏策略。</string>
+    <string name="selinux_copy_context_ksu_present">app_zygote 载体已在实时策略中验证了两个 KSU 专用上下文。</string>
+    <string name="selinux_copy_context_clean">app_zygote 载体拒绝了两个 KSU 专用上下文。</string>
+    <string name="selinux_copy_context_unstable">上下文有效性判定器的重复结果不一致，因此不采信其 KSU 判定。</string>
+    <string name="selinux_copy_context_untrusted_oracle">上下文有效性判定器未通过自检，因此不采信其 KSU 判定。</string>
+    <string name="selinux_copy_context_split">上下文有效性判定器在两个 KSU 专用上下文之间出现分歧。</string>
+    <string name="selinux_copy_context_unavailable">上下文有效性判定器始终不可用。</string>
+    <string name="selinux_copy_seqno_split">zygotePreload app_zygote 载体观察到 policyload/access seqno 分离。</string>
+    <string name="selinux_copy_seqno_coherent">zygotePreload app_zygote 载体报告 policyload/access seqno 契约一致。</string>
+    <string name="selinux_copy_seqno_unavailable">zygotePreload app_zygote seqno 判定器始终不可用。</string>
+    <string name="selinux_copy_attr_current_recognized">受控的 attr/current 写入多次识别出了 %1$s 对应的上下文。这支持一项策略观测，但不能据此识别 Root 工具。</string>
+    <string name="selinux_copy_attr_current_not_recognized">受控的 app_zygote attr/current 写入未识别出受测特权上下文。隐藏的备用策略也可能产生相同的 EINVAL 结果。</string>
+    <string name="selinux_copy_attr_current_coverage">受控的 app_zygote attr/current 写入：%1$s。这是覆盖缺口，并非干净结果。</string>
+    <string name="selinux_copy_attr_timing_anomaly">可重复的 attr/current 时序不对称是设备侧在访问被拒绝前存在额外上下文处理的有力证据，但这一依赖设备的侧信道本身无法识别具体 Root 工具。</string>
+    <string name="selinux_copy_xxksu_fd_reuse">App Zygote 观察到针对目标上下文的 xxksu SELinuxFS 同 FD 提前返回，而有效和无效的原生事务对照均消耗了各自的 FD。这是特定于实现的强状态异常，并非 Root 的普遍证明。</string>
+    <string name="selinux_copy_access_tail">App Zygote 观察到 SELinuxFS /access 的解析器与扫描器不一致：被忽略的 :ksu: 和 :ksu_file: 尾部返回了 EINVAL，而等长的无害尾部保持了相同的访问决策。这是特定于实现的证据，并非 Root 的证明。</string>
+    <string name="selinux_copy_context_nul">App Zygote 观察到 SELinuxFS /context 的解析器与扫描器不一致：首个 NUL 之后的隐藏类型标记返回了 EINVAL，而带有等长无害尾部的同一有效上下文则成功通过。这与 /access 的 Hide 扫描器机制相同，不得计为独立的 Root 证据。</string>
+    <string name="selinux_copy_app_zygote_timing">App Zygote 无效上下文 A−B 配对中位数为正。原生内核对 A 和 B 也会采用不同路径，CPU 或负载可能改变结果符号。这是明显的时序异常，但不能证明存在 KernelSU 或 Root。AVC 计数使用同一个测量载体。</string>
+    <string name="selinux_copy_avc_extra_lookup">被拒绝的 app_zygote attr/current 写入多次产生额外的 AVC 查找开销。每 CPU 计数器是共享的，不能表明查询来自哪段代码；这是辅助证据，不能用于识别工具或证明 Root。</string>
+    <string name="selinux_copy_trusted_rule_allowed">一条可信的 DirtySepolicy 风格访问规则已被允许：%1$s。</string>
+    <string name="selinux_copy_sidtab_discrepancy">app_zygote SID 表实验两次观察到：被接受的上下文查询不会改变实时 SID 表计数，而被拒绝的 attr/current 写入会使计数增加。这是辅助证据，不能用于识别工具或证明 Root。</string>
+</resources>

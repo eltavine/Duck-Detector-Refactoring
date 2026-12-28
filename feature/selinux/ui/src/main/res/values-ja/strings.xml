@@ -15,11 +15,11 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="selinux_section_security_state">セキュリティ状態</string>
-    <string name="selinux_section_impact">影響</string>
-    <string name="selinux_section_detection_methods">検出方法</string>
-    <string name="selinux_section_policy_analysis">ポリシー分析</string>
-    <string name="selinux_section_audit_integrity">監査の整合性</string>
-    <string name="selinux_section_device_info">端末情報</string>
-    <string name="selinux_section_reference">参考資料</string>
+    <string name="selinux_copy_security_state">セキュリティ状態</string>
+    <string name="selinux_copy_impact">影響</string>
+    <string name="selinux_copy_detection_methods">検出方法</string>
+    <string name="selinux_copy_policy_analysis">ポリシー分析</string>
+    <string name="selinux_copy_audit_integrity">監査の整合性</string>
+    <string name="selinux_copy_device_info">端末情報</string>
+    <string name="selinux_copy_reference">参考資料</string>
 </resources>

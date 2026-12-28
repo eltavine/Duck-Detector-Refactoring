@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_state_mode">Mode</string>
+    <string name="selinux_copy_state_policy_enforced">Policy enforced</string>
+    <string name="selinux_copy_state_mac_active">MAC active</string>
+    <string name="selinux_copy_state_filesystem">Filesystem</string>
+    <string name="selinux_copy_state_detection_path">Detection path</string>
+    <string name="selinux_copy_state_process_context">Process context</string>
+    <string name="selinux_copy_state_classes_unreadable_detail">Class directory unreadable from the current app context.</string>
+    <string name="selinux_copy_policy_strength">Strength</string>
+    <string name="selinux_copy_policy_version">Policy version</string>
+    <string name="selinux_copy_policy_security_classes">Security classes</string>
+    <string name="selinux_copy_policy_process_context">Process context</string>
+    <string name="selinux_copy_policy_dangerous_types">Dangerous types</string>
+    <string name="selinux_copy_policy_permissive_domains">Permissive domains</string>
+    <string name="selinux_copy_policy_missing_classes_detail">Missing: %1$s</string>
+    <string name="selinux_copy_aggregate_allowed_count">%1$s allowed</string>
+    <string name="selinux_copy_aggregate_denied_count">%1$s denied</string>
+    <string name="selinux_copy_aggregate_unavailable_count">%1$s unavailable</string>
+    <string name="selinux_copy_aggregate_allowed_detail">Allowed: %1$s</string>
+    <string name="selinux_copy_aggregate_denied_detail">Denied: %1$s</string>
+    <string name="selinux_copy_aggregate_unavailable_detail">Unavailable: %1$s</string>
+    <string name="selinux_copy_audit_surface">Surface</string>
+    <string name="selinux_copy_audit_runtime_markers">Runtime markers</string>
+    <string name="selinux_copy_audit_avc_side_channel">AVC side-channel</string>
+    <string name="selinux_copy_audit_su_related_avc">su-related AVC</string>
+    <string name="selinux_copy_audit_residue_paths">Residue paths</string>
+    <plurals name="selinux_copy_audit_hit_count">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
+    </plurals>
+    <string name="selinux_copy_audit_runtime_hits_detail">Known auditpatch runtime markers surfaced in recent auditd event logs.</string>
+    <string name="selinux_copy_audit_runtime_clean_detail">Recent auditd event logs were readable, but absence of markers is not proof of a clean audit surface.</string>
+    <string name="selinux_copy_audit_logs_unreadable_detail">The current app could not read recent auditd event logs.</string>
+    <string name="selinux_copy_audit_side_channel_hits_detail">Readable auditd event logs exposed the same nonce-tagged controlled AVC denial seen by the direct libselinux callback probe.</string>
+    <string name="selinux_copy_audit_side_channel_direct_clean_detail">No matching nonce-tagged controlled AVC denial surfaced in the readable auditd event window.</string>
+    <string name="selinux_copy_audit_side_channel_clean_detail">No matching controlled AVC denial surfaced in the readable auditd event window, but absence is not proof.</string>
+    <string name="selinux_copy_audit_su_actor_hits_detail">Readable AVC denials referenced a root-related process name (comm) or executable (exe). Access to /data/adb alone is not a root-process signal.</string>
+    <string name="selinux_copy_audit_su_actor_clean_detail">No su-related actor string surfaced in the readable canonical AVC window.</string>
+    <string name="selinux_copy_audit_residue_hits_detail">Readable module residue matched common ZN-AuditPatch locations.</string>
+    <string name="selinux_copy_audit_residue_none_detail">No auditpatch residue exists under common module paths.</string>
+    <string name="selinux_copy_audit_residue_hidden_detail">Common module paths sit under /data/adb, which this app cannot search, so residue there is not visible.</string>
+    <string name="selinux_copy_device_android">Android</string>
+    <string name="selinux_copy_device_api_level">API level</string>
+    <string name="selinux_copy_device_required_since">Required since</string>
+    <string name="selinux_copy_device_required_since_value">Android 5.0 (API 21)</string>
+    <string name="selinux_copy_reference_paradox">SELinux paradox: permission denied can prove enforcing mode.</string>
+    <string name="selinux_copy_reference_enforcing">Enforcing mode blocks disallowed actions instead of only logging them.</string>
+    <string name="selinux_copy_reference_production">Production Android devices are expected to run enforcing SELinux.</string>
+    <string name="selinux_copy_reference_app_zygote_context">app_zygote can query SELinux context validity through selinux_check_context, which ultimately writes to /sys/fs/selinux/context.</string>
+    <string name="selinux_copy_reference_app_zygote_carrier">A dedicated app_zygote carrier can also probe privileged context materialization by writing candidate labels to /proc/self/attr/current and classifying non-EINVAL outcomes.</string>
+    <string name="selinux_copy_reference_seqno">The policyload/access seqno oracle must be captured inside zygotePreloadName; the isolated child may lose app_zygote SELinuxfs access and should downgrade missing coverage to info.</string>
+    <string name="selinux_copy_reference_audit_rewrite">Audit or log surfaces can be rewritten in user space, so missing suspicious tcontext values is not always proof.</string>
+    <string name="selinux_copy_reference_avc_leak">Readable AVC denial lines should be treated as audit-surface leakage, not as direct proof of a root process.</string>
+    <string name="selinux_copy_reference_avc_fields">comm, exe, path, and name fields inside AVC logs are supporting hints, not standalone proof of a live su daemon.</string>
+    <string name="selinux_copy_audit_residue_readable">Readable</string>
+</resources>

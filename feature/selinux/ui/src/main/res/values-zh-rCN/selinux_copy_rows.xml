@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_state_mode">模式</string>
+    <string name="selinux_copy_state_policy_enforced">策略已强制执行</string>
+    <string name="selinux_copy_state_mac_active">MAC 已启用</string>
+    <string name="selinux_copy_state_filesystem">文件系统</string>
+    <string name="selinux_copy_state_detection_path">检测路径</string>
+    <string name="selinux_copy_state_process_context">进程上下文</string>
+    <string name="selinux_copy_state_classes_unreadable_detail">当前应用上下文无法读取 class 目录。</string>
+    <string name="selinux_copy_policy_strength">强度</string>
+    <string name="selinux_copy_policy_version">策略版本</string>
+    <string name="selinux_copy_policy_security_classes">安全类</string>
+    <string name="selinux_copy_policy_process_context">进程上下文</string>
+    <string name="selinux_copy_policy_dangerous_types">危险类型</string>
+    <string name="selinux_copy_policy_permissive_domains">宽容域</string>
+    <string name="selinux_copy_policy_missing_classes_detail">缺失：%1$s</string>
+    <string name="selinux_copy_aggregate_allowed_count">%1$s 项允许</string>
+    <string name="selinux_copy_aggregate_denied_count">%1$s 项拒绝</string>
+    <string name="selinux_copy_aggregate_unavailable_count">%1$s 项不可用</string>
+    <string name="selinux_copy_aggregate_allowed_detail">已允许：%1$s</string>
+    <string name="selinux_copy_aggregate_denied_detail">已拒绝：%1$s</string>
+    <string name="selinux_copy_aggregate_unavailable_detail">不可用：%1$s</string>
+    <string name="selinux_copy_audit_surface">审计面</string>
+    <string name="selinux_copy_audit_runtime_markers">运行时标记</string>
+    <string name="selinux_copy_audit_avc_side_channel">AVC 侧信道</string>
+    <string name="selinux_copy_audit_su_related_avc">su 相关 AVC</string>
+    <string name="selinux_copy_audit_residue_paths">残留路径</string>
+    <plurals name="selinux_copy_audit_hit_count">
+        <item quantity="other">%1$s 次命中</item>
+    </plurals>
+    <string name="selinux_copy_audit_runtime_hits_detail">近期 auditd 事件日志中出现了已知的 auditpatch 运行时标记。</string>
+    <string name="selinux_copy_audit_runtime_clean_detail">近期 auditd 事件日志可读取，但未发现标记并不能证明审计面干净。</string>
+    <string name="selinux_copy_audit_logs_unreadable_detail">当前应用无法读取近期 auditd 事件日志。</string>
+    <string name="selinux_copy_audit_side_channel_hits_detail">可读取的 auditd 事件日志暴露了相同的带 nonce 标记的受控 AVC 拒绝记录，与直接 libselinux 回调探针所见一致。</string>
+    <string name="selinux_copy_audit_side_channel_direct_clean_detail">在可读取的 auditd 事件窗口内，未发现匹配的带 nonce 标记的受控 AVC 拒绝记录。</string>
+    <string name="selinux_copy_audit_side_channel_clean_detail">在可读取的 auditd 事件窗口内未发现匹配的受控 AVC 拒绝记录，但未发现并不能作为证明。</string>
+    <string name="selinux_copy_audit_su_actor_hits_detail">可读取的 AVC 拒绝记录引用了与 Root 相关的进程名（comm）或可执行文件（exe）。仅访问 /data/adb 本身并不是 Root 进程信号。</string>
+    <string name="selinux_copy_audit_su_actor_clean_detail">在可读取的规范 AVC 窗口内未发现与 su 相关的行为主体字符串。</string>
+    <string name="selinux_copy_audit_residue_hits_detail">可读取的模块残留与常见的 ZN-AuditPatch 位置匹配。</string>
+    <string name="selinux_copy_audit_residue_none_detail">常见模块路径下不存在 auditpatch 残留。</string>
+    <string name="selinux_copy_audit_residue_hidden_detail">常见模块路径位于 /data/adb 下，当前应用无法搜索该目录，因此无法看到其中的残留。</string>
+    <string name="selinux_copy_device_android">Android</string>
+    <string name="selinux_copy_device_api_level">API 级别</string>
+    <string name="selinux_copy_device_required_since">最低要求版本</string>
+    <string name="selinux_copy_device_required_since_value">Android 5.0 (API 21)</string>
+    <string name="selinux_copy_reference_paradox">SELinux 悖论：权限被拒绝反而可以证明处于强制执行模式。</string>
+    <string name="selinux_copy_reference_enforcing">强制执行模式会阻止不允许的操作，而不是仅记录日志。</string>
+    <string name="selinux_copy_reference_production">正式发布的 Android 设备预期运行在 SELinux 强制执行模式下。</string>
+    <string name="selinux_copy_reference_app_zygote_context">app_zygote 可通过 selinux_check_context 查询 SELinux 上下文有效性，该调用最终会写入 /sys/fs/selinux/context。</string>
+    <string name="selinux_copy_reference_app_zygote_carrier">专用 app_zygote 载体还可以通过向 /proc/self/attr/current 写入候选标签，并对非 EINVAL 结果进行分类，来探测特权上下文是否已实体化。</string>
+    <string name="selinux_copy_reference_seqno">policyload/access seqno 判定器必须在 zygotePreloadName 内采集；隔离的子进程可能会失去 app_zygote 的 SELinuxfs 访问权限，缺失的覆盖范围应降级为信息级别。</string>
+    <string name="selinux_copy_reference_audit_rewrite">审计或日志面可能在用户空间被重写，因此未发现可疑的 tcontext 值并不总能构成证明。</string>
+    <string name="selinux_copy_reference_avc_leak">可读取的 AVC 拒绝日志应视为审计面泄漏，而不是 Root 进程的直接证据。</string>
+    <string name="selinux_copy_reference_avc_fields">AVC 日志中的 comm、exe、path 和 name 字段只是辅助线索，不能单独证明存在正在运行的 su 守护进程。</string>
+    <string name="selinux_copy_audit_residue_readable">可读取</string>
+</resources>
