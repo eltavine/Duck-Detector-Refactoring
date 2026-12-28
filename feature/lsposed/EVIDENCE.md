@@ -8,12 +8,12 @@ The LSPosed detector asks whether an Xposed-style framework (LSPosed, EdXposed, 
 
 ### Runtime classes, loaders and bridge state
 
-- Observable signal: Xposed, libXposed and LSPosed classes reachable from app and boot class loaders, suspicious ClassLoader chains, and live XposedBridge fields.
+- Observable signal: Xposed, libXposed and LSPosed classes reachable from app and boot class loaders, including the generated `xposed.dummy.XResourcesSuperClass` and `xposed.dummy.XTypedArraySuperClass` resource-hook parents, suspicious ClassLoader chains, and live XposedBridge fields.
 - Producing subsystem: ART class loading in this process.
-- Mechanism: the framework injects its bridge classes into the app's class loader hierarchy and keeps hook state in static fields.
-- References: Discovery only: the class names, loader names and fields follow the LSPosed and Xposed APIs; their sources were not reviewed in this pass.
+- Mechanism: the framework injects its bridge classes into the app's class loader hierarchy and keeps hook state in static fields. During `Startup.initXposed()`, `XposedBridge.initXResources()` builds an in-memory DEX for the two `xposed.dummy` parent classes and inserts its loader into the framework class-loader parent chain.
+- References: [Android Developers `Class.forName(String, boolean, ClassLoader)`](https://developer.android.com/reference/java/lang/Class#forName%28java.lang.String,%20boolean,%20java.lang.ClassLoader%29) documents the probe's loader-specific class lookup. [LSPosed v1.9.2 `Startup.initXposed`](https://github.com/LSPosed/LSPosed/blob/v1.9.2/core/src/main/java/org/lsposed/lspd/core/Startup.java#L76-L83), [`XposedBridge.initXResources`](https://github.com/LSPosed/LSPosed/blob/v1.9.2/core/src/main/java/de/robv/android/xposed/XposedBridge.java#L84-L125), and [`ResourcesHook.buildDummyClassLoader`](https://github.com/LSPosed/LSPosed/blob/v1.9.2/core/src/main/jni/src/jni/resources_hook.cpp#L120-L141) establish the generated class names and loader chain. Discovery only for the remaining class names, loader names, and fields.
 - Applicability: every release the frameworks support.
-- Visibility limits: reflection on hidden fields can be blocked; frameworks can rename classes.
+- Visibility limits: reflection on hidden fields can be blocked; frameworks can rename classes. Resource hooks can fail during initialization on an individual process, so these two classes are not guaranteed to be observable even when another runtime signal identifies the framework.
 - Result states: detected, clean.
 - Interpretation: live bridge state and injected classes are direct evidence and danger.
 

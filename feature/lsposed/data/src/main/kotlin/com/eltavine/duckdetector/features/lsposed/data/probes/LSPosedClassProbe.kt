@@ -29,15 +29,24 @@ data class LSPosedClassProbeResult(
 
 class LSPosedClassProbe {
 
-    fun run(): LSPosedClassProbeResult {
-        val signals = mutableListOf<LSPosedSignal>()
-        var hitCount = 0
-        val hiddenErrors = linkedSetOf<String>()
-        val candidateLoaders = linkedSetOf<ClassLoader?>(
+    fun run(): LSPosedClassProbeResult = evaluate(
+        candidateLoaders = linkedSetOf(
             javaClass.classLoader,
             Thread.currentThread().contextClassLoader,
             null,
-        )
+        ),
+        findClass = { className, loader ->
+            Class.forName(className, false, loader)
+        },
+    )
+
+    internal fun evaluate(
+        candidateLoaders: Set<ClassLoader?>,
+        findClass: (String, ClassLoader?) -> Class<*>,
+    ): LSPosedClassProbeResult {
+        val signals = mutableListOf<LSPosedSignal>()
+        var hitCount = 0
+        val hiddenErrors = linkedSetOf<String>()
 
         CLASS_FAMILIES.forEach { family ->
             val hits = mutableListOf<String>()
@@ -48,7 +57,7 @@ class LSPosedClassProbe {
                         return@forEach
                     }
                     try {
-                        Class.forName(className, false, loader)
+                        findClass(className, loader)
                         hits += className
                         loaded = true
                     } catch (_: ClassNotFoundException) {
@@ -126,6 +135,15 @@ class LSPosedClassProbe {
                     "de.robv.android.xposed.XC_MethodReplacement",
                     "de.robv.android.xposed.XSharedPreferences",
                     "de.robv.android.xposed.callbacks.XC_LoadPackage",
+                ),
+            ),
+            ClassFamily(
+                id = "xposed_resources",
+                label = "Xposed resource classes",
+                classNames = listOf(
+                    // LSPosed creates these from an in-memory DEX during XposedBridge.initXResources().
+                    "xposed.dummy.XResourcesSuperClass",
+                    "xposed.dummy.XTypedArraySuperClass",
                 ),
             ),
             ClassFamily(
