@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.ui.copy.AndroidCopyCatalog
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCopyKey
+import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryNativeCopyKey
 import com.eltavine.duckdetector.features.memory.ui.R
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -34,8 +35,14 @@ class MemoryCopyCatalogTest {
     @Test
     fun `catalog exhaustively binds every copy key to its own feature resource`() {
         assertEquals(129, MemoryCopyKey.entries.size)
-        assertEquals(MemoryCopyKey.entries.toSet(), MemoryCopyCatalog.keys)
-        assertEquals(MemoryCopyKey.entries.size, MemoryCopyCatalog.size)
+        assertEquals(
+            MemoryCopyKey.entries.toSet() + MemoryNativeCopyKey.entries,
+            MemoryCopyCatalog.keys,
+        )
+        assertEquals(
+            MemoryCopyKey.entries.size + MemoryNativeCopyKey.entries.size,
+            MemoryCopyCatalog.size,
+        )
         assertFalse(MemoryCopyCatalog.isEmpty())
 
         val textIds = mutableListOf<Int>()
@@ -117,7 +124,7 @@ class MemoryCopyCatalogTest {
         val catalog = AndroidCopyCatalog.from(MemoryCopyKey.entries.toSet()) { key ->
             MemoryCopyCatalog[key]!!
         }
-        assertEquals(MemoryCopyCatalog.size, catalog.size)
+        assertEquals(MemoryCopyKey.entries.size, catalog.size)
         MemoryCopyKey.entries.forEach { key ->
             assertEquals(MemoryCopyCatalog[key], catalog[key])
         }

@@ -1,0 +1,57 @@
+# code	English template	zh-rCN template
+# legacy_map_identity_detector.cpp
+legacy_map_odex_coverage_limited	ART ODEX coverage limited	ART ODEX 覆盖范围有限
+legacy_map_detail_odex_no_install_dir	Own application installation directory was not provided.	未提供本应用的安装目录。
+legacy_map_detail_odex_scan_unverified	%1$s: backing identity, read or scan budget not verified.	%1$s：未能验证后备文件身份、读取或扫描预算。
+legacy_map_detail_odex_budget_exceeded	Mapped ODEX file count exceeded scan budget.	已映射的 ODEX 文件数量超出扫描预算。
+legacy_map_odex_inline_option	ART ODEX inlining option observed	观察到 ART ODEX 内联选项
+legacy_map_detail_odex_inline_option	%1$s: NativeTest FindMemory sets its futile-hide bit on this compiler option prefix.	%1$s：NativeTest FindMemory 会在该编译器选项前缀上设置 futile-hide 标志位。
+legacy_map_exec_system_backing_unavailable	Executable system mapping backing unavailable	可执行系统映射的后备文件不可用
+legacy_map_exec_other_backing_unavailable	Executable other mapping backing unavailable	其他可执行映射的后备文件不可用
+legacy_map_detail_exec_backing_unavailable	%1$s: path stat unavailable; mapping identity cannot be verified	%1$s：无法对路径执行 stat；映射身份无法验证
+legacy_map_exec_mapping_device_differs	Executable mapping device differs	可执行映射的设备号不同
+legacy_map_detail_exec_mapping_device_differs	%1$s: mapped device differs from stat(path); overlay or namespace changes may explain it.	%1$s：映射的设备号与 stat(path) 不同；覆盖层或命名空间变更可能导致此差异。
+legacy_map_exec_system_inode_differs	Executable system mapping inode differs	可执行系统映射的 inode 不同
+legacy_map_exec_other_inode_differs	Executable other mapping inode differs	其他可执行映射的 inode 不同
+legacy_map_detail_exec_inode_differs	%1$s: mapped and current path inodes differ on same device. This may be a replaced file, update, or namespace change.	%1$s：同一设备上映射的 inode 与当前路径的 inode 不同。这可能是文件被替换、更新或命名空间变更所致。
+legacy_map_framework_backing_unavailable	Framework JAR backing identity unavailable	框架 JAR 后备文件身份不可用
+legacy_map_detail_framework_backing_unavailable	%1$s: the current backing file could not be stat()ed; mapping identity is unverified, not clean	%1$s：无法对当前后备文件执行 stat()；映射身份尚未验证，不能视为干净
+legacy_map_framework_device_differs	Framework JAR mapped device differs	框架 JAR 映射的设备号不同
+legacy_map_detail_framework_device_differs	%1$s: mapped device differs from stat(path). Mount namespaces, overlayfs and bind mounts may explain this	%1$s：映射的设备号与 stat(path) 不同。挂载命名空间、overlayfs 和绑定挂载可能导致此差异
+legacy_map_framework_inode_differs	Framework JAR mapped inode differs	框架 JAR 映射的 inode 不同
+legacy_map_detail_framework_inode_differs	%1$s: /proc/self/maps inode=%2$s but stat(path) inode=%3$s on the same device; compare with a clean control image	%1$s：/proc/self/maps 中的 inode=%2$s，但同一设备上 stat(path) 的 inode=%3$s；请与干净的对照镜像比较
+legacy_map_multiple_android10_zygote_jit	Multiple Android 10 anonymous zygote JIT mappings	多个 Android 10 匿名 zygote JIT 映射
+legacy_map_detail_multiple_android10_zygote_jit	%1$s executable legacy ART cache mappings; original NativeTest injection predicate.	%1$s 个可执行的旧版 ART 缓存映射；这是原始 NativeTest 的注入判定依据。
+legacy_map_multiple_art_app_jit_inodes	Multiple ART app JIT cache backing inodes	多个 ART 应用 JIT 缓存后备 inode
+legacy_map_multiple_art_zygote_jit_inodes	Multiple ART zygote JIT cache backing inodes	多个 ART zygote JIT 缓存后备 inode
+legacy_map_cache_app	ART app JIT cache	ART 应用 JIT 缓存
+legacy_map_cache_zygote	ART zygote JIT cache	ART zygote JIT 缓存
+legacy_map_detail_multiple_cache_inodes	Multiple %1$s cache instances are present. NativeTest treats unequal backing inodes as an injection positive; ART cache churn can also explain them.	存在多个 %1$s 缓存实例。NativeTest 会将不相等的后备 inode 视为注入阳性；ART 缓存更替也可能导致此结果。
+legacy_map_art_app_jit_view_differs	ART app JIT cache view identity differs	ART 应用 JIT 缓存视图身份不同
+legacy_map_art_zygote_jit_view_differs	ART zygote JIT cache view identity differs	ART zygote JIT 缓存视图身份不同
+legacy_map_detail_cache_view_differs	%1$s: singleton non-executable and executable views have different inodes. Independent JIT caches can explain this; inspect paired offsets.	%1$s：单例的非可执行视图与可执行视图具有不同的 inode。独立的 JIT 缓存也可能导致此结果；请检查成对的偏移量。
+# runtime_antidebug_monitor.cpp
+antidebug_monitor_unavailable	Continuous AntiDebug unavailable	持续 AntiDebug 监控不可用
+antidebug_detail_monitor_unavailable	Monitor worker could not be started; no negative result inferred.	无法启动监控工作线程；不能据此推断阴性结果。
+antidebug_monitor	Continuous AntiDebug monitor	持续 AntiDebug 监控
+antidebug_detail_monitor	Periodic TracerPid (1s), build checksum (1s), backing ELF (5s), disposable-child hardware GET/SETREGSET (1s); inotify armed=%1$s; watches added=%2$s; watch invalidations=%3$s; historical thread-watch errors=%4$s; tracer sample state=%5$s; self-text state=%6$s; libart-text state=%7$s; build checksum state=%8$s; child-HW state=%9$s; initialized this snapshot=%10$s; watch setup dumpable=%11$s; dumpability restore errno=%12$s. Watch registration may briefly enable dumpability and restores the incoming state; no parent-process register writes.	周期性检查 TracerPid（1 秒）、构建校验和（1 秒）、后备 ELF（5 秒）、一次性子进程硬件 GET/SETREGSET（1 秒）；inotify 已布防=%1$s；已添加监视=%2$s；监视失效=%3$s；历史线程监视错误=%4$s；跟踪器采样状态=%5$s；自身文本状态=%6$s；libart 文本状态=%7$s；构建校验和状态=%8$s；子进程硬件状态=%9$s；本次快照已初始化=%10$s；监视设置时的 dumpable 值=%11$s；dumpability 恢复 errno=%12$s。注册监视可能短暂启用 dumpability，随后恢复进入时的状态；不会向父进程写入寄存器。
+antidebug_monitor_coverage_incomplete	Continuous AntiDebug coverage incomplete	持续 AntiDebug 监控覆盖范围不完整
+antidebug_detail_monitor_coverage_incomplete	inotify errno=%1$s, thread-watch errors=%2$s, overflow events=%3$s, dumpability restore errno=%4$s. Incomplete coverage never means clean.	inotify errno=%1$s，线程监视错误=%2$s，溢出事件=%3$s，dumpability 恢复 errno=%4$s。覆盖不完整绝不意味着干净。
+antidebug_monitor_samples_incomplete	Continuous AntiDebug samples pending or incomplete	持续 AntiDebug 监控样本待定或不完整
+antidebug_detail_monitor_samples_incomplete	TracerPid, self-text or hardware verification has not completed an applicable sample.	TracerPid、自身文本或硬件验证尚未完成任何适用的采样。
+antidebug_self_text_modified	Continuous own executable text modified	持续监控发现自身可执行文本已被修改
+antidebug_detail_self_text_modified	Periodic verification found executable bytes differing from their stable backing ELF.	周期验证发现可执行字节与其稳定的后备 ELF 不一致。
+antidebug_self_text_unavailable	Continuous self-text unavailable	持续监控的自身文本不可用
+antidebug_detail_self_text_unavailable	Periodic executable-text comparison could not be verified.	周期性的可执行文本比较无法完成验证。
+antidebug_build_checksum_differs	Continuous build text checksum differs	持续监控发现构建时文本校验和不同
+antidebug_detail_build_checksum_differs	Executable section bytes differ from the independent build-time CRC32.	可执行段的字节与独立的构建时 CRC32 不一致。
+antidebug_build_checksum_unavailable	Continuous build text checksum unavailable	持续监控的构建时文本校验和不可用
+antidebug_detail_build_checksum_unavailable	The build-time executable checksum could not be verified.	无法验证构建时可执行文件校验和。
+antidebug_hardware_breakpoint_anomaly	Continuous hardware breakpoint anomaly	持续监控发现硬件断点异常
+antidebug_detail_hardware_breakpoint_anomaly	Disposable child's GETREGSET/SETREGSET checks found original NativeTest-style evidence.	一次性子进程的 GETREGSET/SETREGSET 检查发现了与原始 NativeTest 风格一致的证据。
+antidebug_hardware_breakpoint_unavailable	Continuous hardware breakpoint unavailable	持续监控的硬件断点不可用
+antidebug_detail_hardware_breakpoint_unavailable	Applicable periodic disposable-child hardware regset verification did not complete.	适用的周期性一次性子进程硬件寄存器集验证未能完成。
+antidebug_observed_proc_mem_access	Observed proc mem access	观察到 proc mem 访问
+antidebug_detail_observed_proc_mem_access	Inotify IN_ACCESS events since first scan=%1$s. Events have no accessor identity and do not establish unauthorized tracing.	自首次扫描以来收到 inotify IN_ACCESS 事件=%1$s 次。事件不包含访问者身份，无法据此确定存在未授权跟踪。
+antidebug_thread_tracer_pid	Continuous thread TracerPid	持续监控发现线程 TracerPid
+antidebug_detail_thread_tracer_pid	A task reported nonzero TracerPid=%1$s. Recheck live task status before attributing the tracer.	某任务报告了非零的 TracerPid=%1$s。在归因于跟踪器之前，请重新检查实时任务状态。

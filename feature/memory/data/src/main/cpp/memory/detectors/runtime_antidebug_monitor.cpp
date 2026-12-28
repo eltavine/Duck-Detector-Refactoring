@@ -22,6 +22,7 @@
 #include "memory/detectors/watch_dumpability.h"
 #include "memory/detectors/runtime_watch_registry.h"
 #include "memory/detectors/hwdebug_observation.h"
+#include "memory/detectors/runtime_antidebug_state.h"
 #include "common/fail_stop.h"
 
 #include <atomic>
@@ -315,84 +316,29 @@ RuntimeMonitor& monitor() {
     static RuntimeMonitor instance;
     return instance;
 }
-
-Finding observation(const char* label, std::string detail, FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
-    return {"RUNTIME", "ANTIDEBUG_MONITOR", label, std::move(detail), severity, false, {}, coverage};
-}
 }  // namespace
 
-std::vector<Finding> inspect_runtime_antidebug_monitor() {
+RuntimeAntidebugState collect_runtime_antidebug_state() {
     auto& m = monitor();
-    const bool initialized = m.start_once();
-    if (!m.armed()) {
-        return {observation("Continuous AntiDebug unavailable",
-            "Monitor worker could not be started; no negative result inferred.", FindingSeverity::kLow, FindingCoverage::kIncomplete)};
-    }
-    std::vector<Finding> findings{observation("Continuous AntiDebug monitor",
-        std::string("Periodic TracerPid (1s), build checksum (1s), backing ELF (5s), disposable-child hardware ") +
-        "GET/SETREGSET (1s); inotify armed=" + std::to_string(m.inotify_armed()) +
-        "; watches added=" + std::to_string(m.watch_count()) +
-        "; watch invalidations=" + std::to_string(m.invalidated_watches()) +
-        "; historical thread-watch errors=" + std::to_string(m.historical_watch_errors()) +
-        "; tracer sample state=" + std::to_string(m.tracer_sample_status()) +
-        "; self-text state=" + std::to_string(m.executable_status()) +
-        "; libart-text state=" + std::to_string(m.libart_status()) +
-        "; build checksum state=" + std::to_string(m.checksum_status()) +
-        "; child-HW state=" + std::to_string(m.hardware_status()) +
-        "; initialized this snapshot=" + std::to_string(initialized) +
-        "; watch setup dumpable=" + std::to_string(m.setup_dumpable()) +
-        "; dumpability restore errno=" + std::to_string(m.dumpability_restore_error()) +
-        ". Watch registration may briefly enable dumpability and restores the incoming state; no parent-process register writes.")};
-    if (!m.inotify_armed() || m.unavailable_thread_watches() > 0 || m.overflow_events() > 0 || m.dumpability_restore_error() != 0) {
-        findings.push_back(observation("Continuous AntiDebug coverage incomplete",
-            "inotify errno=" + std::to_string(m.error()) +
-            ", thread-watch errors=" + std::to_string(m.unavailable_thread_watches()) +
-            ", overflow events=" + std::to_string(m.overflow_events()) +
-            ", dumpability restore errno=" + std::to_string(m.dumpability_restore_error()) +
-            ". Incomplete coverage never means clean.", FindingSeverity::kMedium, FindingCoverage::kIncomplete));
-    }
-    if (m.tracer_sample_status() <= 0 || m.executable_status() == 0 || m.hardware_status() == 0) {
-        findings.push_back(observation("Continuous AntiDebug samples pending or incomplete",
-            "TracerPid, self-text or hardware verification has not completed an applicable sample.",
-            FindingSeverity::kLow, FindingCoverage::kIncomplete));
-    }
-    if (m.executable_status() == 2) {
-        findings.push_back(observation("Continuous own executable text modified",
-            "Periodic verification found executable bytes differing from their stable backing ELF.",
-            FindingSeverity::kHigh));
-    } else if (m.executable_status() < 0) {
-        findings.push_back(observation("Continuous self-text unavailable",
-            "Periodic executable-text comparison could not be verified.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
-    }
-    if (m.checksum_status() == 2) {
-        findings.push_back(observation("Continuous build text checksum differs",
-            "Executable section bytes differ from the independent build-time CRC32.",
-            FindingSeverity::kHigh));
-    } else if (m.checksum_status() != 1) {
-        findings.push_back(observation("Continuous build text checksum unavailable",
-            "The build-time executable checksum could not be verified.",
-            FindingSeverity::kLow, FindingCoverage::kIncomplete));
-    }
-    if (m.hardware_status() == 2) {
-        findings.push_back(observation("Continuous hardware breakpoint anomaly",
-            "Disposable child's GETREGSET/SETREGSET checks found original NativeTest-style evidence.",
-            FindingSeverity::kHigh));
-    } else if (m.hardware_status() < 0) {
-        findings.push_back(observation("Continuous hardware breakpoint unavailable",
-            "Applicable periodic disposable-child hardware regset verification did not complete.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
-    }
-    if (const auto hits = m.access_count(); hits > 0) {
-        findings.push_back(observation("Observed proc mem access",
-            "Inotify IN_ACCESS events since first scan=" + std::to_string(hits) +
-            ". Events have no accessor identity and do not establish unauthorized tracing.",
-            FindingSeverity::kHigh));
-    }
-    if (const auto tracer = m.tracer(); tracer > 0) {
-        findings.push_back(observation("Continuous thread TracerPid",
-            "A task reported nonzero TracerPid=" + std::to_string(tracer) +
-            ". Recheck live task status before attributing the tracer.",
-            FindingSeverity::kHigh));
-    }
-    return findings;
+    return {
+        .initialized = m.start_once(),
+        .armed = m.armed(),
+        .inotify_armed = m.inotify_armed(),
+        .error = m.error(),
+        .unavailable_thread_watches = m.unavailable_thread_watches(),
+        .overflow_events = m.overflow_events(),
+        .dumpability_restore_error = m.dumpability_restore_error(),
+        .watch_count = m.watch_count(),
+        .invalidated_watches = m.invalidated_watches(),
+        .historical_watch_errors = m.historical_watch_errors(),
+        .tracer_sample_status = m.tracer_sample_status(),
+        .executable_status = m.executable_status(),
+        .libart_status = m.libart_status(),
+        .checksum_status = m.checksum_status(),
+        .hardware_status = m.hardware_status(),
+        .access_count = m.access_count(),
+        .tracer = m.tracer(),
+        .setup_dumpable = m.setup_dumpable(),
+    };
 }
 }  // namespace duckdetector::memory

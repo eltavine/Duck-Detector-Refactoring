@@ -22,6 +22,13 @@
 #include "common/payload_codec.h"
 
 namespace duckdetector::memory {
+    namespace {
+
+        std::string copy_wire(const copy::CopyText &text) {
+            return common::escape_payload_value(copy::encode_copy_text(text));
+        }
+
+    }  // namespace
 
     std::vector<Finding> collect_all_findings(const Snapshot &snapshot) {
         std::vector<Finding> findings;
@@ -141,7 +148,9 @@ namespace duckdetector::memory {
         output << "LOW_COUNT=" << count_findings_by_severity(snapshot, FindingSeverity::kLow)
                << '\n';
 
-        for (const Finding &finding: collect_all_findings(snapshot)) {
+        const auto findings = collect_all_findings(snapshot);
+        for (std::size_t index = 0; index < findings.size(); ++index) {
+            const Finding &finding = findings[index];
             const bool explicitCoverage = finding.coverage != FindingCoverage::kUnspecified;
             output << (explicitCoverage ? "FINDING_V2=" : "FINDING=")
                    << finding.section << '\t'
@@ -154,6 +163,11 @@ namespace duckdetector::memory {
             }
             output << escape_value(finding.detail)
                    << '\n';
+            if (!finding.label_copy.empty() || !finding.detail_copy.empty()) {
+                output << "FINDING_COPY=" << index << '\t'
+                       << copy_wire(finding.label_copy) << '\t'
+                       << copy_wire(finding.detail_copy) << '\n';
+            }
         }
 
         return output.str();

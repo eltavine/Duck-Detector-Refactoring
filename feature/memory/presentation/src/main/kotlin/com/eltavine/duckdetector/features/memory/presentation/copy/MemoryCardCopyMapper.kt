@@ -278,14 +278,17 @@ class MemoryCardCopyMapper {
         MemoryRowCopy(label = copyText(fallbackLabel), value = value, status = status),
     )
 
-    private fun MemoryFinding.toRowCopy(): MemoryRowCopy = MemoryRowCopy(
-        label = literalText(label),
-        value = copyText(severity.copyKey()),
-        status = severity.status(),
-        detail = literalText(detail),
-        detailMonospace = detailMonospace,
-        icon = section.rowIcon(),
-    )
+    private fun MemoryFinding.toRowCopy(): MemoryRowCopy {
+        val typed = copy
+        return MemoryRowCopy(
+            label = typed?.label?.toCopyText() ?: literalText(label),
+            value = copyText(severity.copyKey()),
+            status = severity.status(),
+            detail = typed?.detail?.toCopyText() ?: literalText(detail),
+            detailMonospace = detailMonospace,
+            icon = section.rowIcon(),
+        )
+    }
 
     private fun MemoryFindingSection.rowIcon(): MemoryRowIcon? = when (this) {
         MemoryFindingSection.VDSO -> MemoryRowIcon.VDSO

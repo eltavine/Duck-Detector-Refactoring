@@ -78,6 +78,7 @@ data class MemoryFinding(
     val severity: MemoryFindingSeverity,
     val detailMonospace: Boolean,
     val integrityKind: MemoryIntegrityKind? = null,
+    val copy: MemoryFindingCopy? = null,
 )
 
 /** The methods a memory scan reports, in report order; [label] is the key each method is listed under. */

@@ -22,8 +22,8 @@ import com.eltavine.duckdetector.core.ui.copy.CopyEntry
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCopyKey
 import com.eltavine.duckdetector.features.memory.ui.R
 
-/** Binds every memory copy key to one of the feature's own Android resources. */
-val MemoryCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(MemoryCopyKey.entries) { key ->
+/** Binds every memory card copy key to one of the feature's own Android resources. */
+private val MemoryRuntimeCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(MemoryCopyKey.entries) { key ->
     when (key) {
         MemoryCopyKey.TITLE -> CopyEntry.Text(R.string.memory_copy_title)
         MemoryCopyKey.SUBTITLE_LOADING -> CopyEntry.Text(R.string.memory_copy_subtitle_loading)
@@ -156,3 +156,7 @@ val MemoryCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(MemoryCopyKe
         MemoryCopyKey.INSPECTOR_EMPTY_SUMMARY -> CopyEntry.Text(R.string.memory_copy_inspector_empty_summary)
     }
 }
+
+/** Binds every memory copy key, including runtime card copy and native finding copy. */
+val MemoryCopyCatalog: AndroidCopyCatalog =
+    AndroidCopyCatalog.merge(listOf(MemoryRuntimeCopyCatalog, MemoryNativeCopyCatalog))

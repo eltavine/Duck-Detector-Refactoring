@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.memory.data.native
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
+import com.eltavine.duckdetector.features.memory.domain.MemoryFindingCopy
 
 class MemoryNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -40,6 +41,7 @@ class MemoryNativeBridge(
 
         var snapshot = MemoryNativeSnapshot()
         val findings = mutableListOf<MemoryNativeFinding>()
+        val findingCopyWires = mutableMapOf<Int, List<String>>()
         raw.lineSequence()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
@@ -63,6 +65,17 @@ class MemoryNativeBridge(
                         }
                     }
 
+                    line.startsWith("FINDING_COPY=") -> {
+                        val parts = line.removePrefix("FINDING_COPY=").split('\t', limit = 3)
+                        val index = parts.firstOrNull()?.toIntOrNull()
+                        if (parts.size >= 2 && index != null && index >= 0) {
+                            findingCopyWires[index] = listOf(
+                                parts[1],
+                                parts.getOrElse(2) { "" },
+                            )
+                        }
+                    }
+
                     line.contains('=') -> {
                         val key = line.substringBefore('=')
                         val value = line.substringAfter('=')
@@ -70,7 +83,18 @@ class MemoryNativeBridge(
                     }
                 }
             }
-        return snapshot.copy(findings = findings)
+        val typedFindings = findings.mapIndexed { index, finding ->
+            finding.withWireCopy(findingCopyWires[index]) ?: finding
+        }
+        return snapshot.copy(findings = typedFindings)
+    }
+
+    private fun MemoryNativeFinding.withWireCopy(wires: List<String>?): MemoryNativeFinding? {
+        if (wires == null) return null
+        val label = MemoryNativeCopyWire.parse(wires[0].decodeValue()) ?: return null
+        val detail = wires[1].decodeValue().takeIf { it.isNotEmpty() }
+            ?.let(MemoryNativeCopyWire::parse)
+        return copy(copy = MemoryFindingCopy(label = label, detail = detail))
     }
 
     private fun MemoryNativeSnapshot.applyEntry(

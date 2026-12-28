@@ -90,6 +90,7 @@ class MemoryRepository(
                 severity = finding.severity.toSeverity(),
                 detailMonospace = finding.detail.shouldUseMonospace(),
                 integrityKind = integrityKind,
+                copy = finding.copy,
             )
         }.sortedWith(
             compareBy<MemoryFinding> { severityPriority(it.severity) }

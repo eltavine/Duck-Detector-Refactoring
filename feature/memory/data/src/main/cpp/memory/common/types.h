@@ -22,6 +22,8 @@
 #include <string>
 #include <vector>
 
+#include "copy_text.h"
+
 namespace duckdetector::memory {
 
     enum class FindingSeverity {
@@ -43,6 +45,8 @@ namespace duckdetector::memory {
         bool modified_system_copy = false;
         std::string backing_path{};
         FindingCoverage coverage = FindingCoverage::kUnspecified;
+        copy::CopyText label_copy{};
+        copy::CopyText detail_copy{};
     };
 
     struct MapEntry {
