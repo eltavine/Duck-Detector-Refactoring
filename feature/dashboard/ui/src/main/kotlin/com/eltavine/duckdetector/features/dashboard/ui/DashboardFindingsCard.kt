@@ -27,19 +27,23 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.runtime.Composable
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
-import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.ui.components.AdaptiveSeverityTag
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardFindingContentCopy
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardFindingCopy
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
+import com.eltavine.duckdetector.features.dashboard.ui.copy.DashboardOwnedCopy
+import com.eltavine.duckdetector.features.dashboard.ui.copy.DetectorSourceLegacyScope
+import com.eltavine.duckdetector.features.dashboard.ui.copy.LegacyDetectorSourceText
+import com.eltavine.duckdetector.features.dashboard.ui.copy.legacyDetectorSourceText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.fluent.FluentGroupedListRow
 import io.github.xiaotong6666.uihelper.fluent.FluentGroupedListSeparator
@@ -58,16 +62,10 @@ internal fun DashboardFindingsCard(
         glasmio = {
             if (findings.isNotEmpty()) GlasmioContentGroup {
                 findings.forEachIndexed { index, finding ->
-                    GlasmioCardRow(
-                        eyebrow = localizeDetectorCopy(dashboardFindingTitle(finding)),
-                        title = localizeDetectorCopy(dashboardFindingHeadline(finding)),
-                        subtitle = localizeDetectorCopy(dashboardFindingDetail(finding)),
-                        onClick = finding.detectorId?.let { { onFindingClick(finding) } },
+                    GlasmioFindingRow(
+                        finding = finding,
                         showTopSeparator = index > 0,
-                        showDisclosure = finding.detectorId != null,
-                        trailing = {
-                            DashboardFindingSeverityTag(finding = finding)
-                        },
+                        onClick = finding.detectorId?.let { { onFindingClick(finding) } },
                     )
                 }
             }
@@ -157,6 +155,56 @@ internal fun DashboardFindingsCard(
     )
 }
 
+/**
+ * Glasmio renders its own row surface, so the text is chosen here. DETECTOR findings keep the
+ * legacy lookup for detector-published strings; dashboard-owned findings resolve typed copy.
+ */
+@Composable
+private fun GlasmioFindingRow(
+    finding: DashboardFindingModel,
+    showTopSeparator: Boolean,
+    onClick: (() -> Unit)?,
+) {
+    val copy = finding.copy
+    val showDisclosure = finding.detectorId != null
+    when (val content = copy.content) {
+        is DashboardFindingContentCopy.DetectorSourced -> DetectorSourceLegacyScope {
+            GlasmioCardRow(
+                eyebrow = legacyDetectorSourceText(content.title),
+                title = legacyDetectorSourceText(content.headline),
+                subtitle = legacyDetectorSourceText(content.detail),
+                onClick = onClick,
+                showTopSeparator = showTopSeparator,
+                showDisclosure = showDisclosure,
+                trailing = {
+                    DashboardOwnedCopy {
+                        DashboardFindingSeverityTag(
+                            finding = finding,
+                            label = copy.severityLabel.resolve(),
+                        )
+                    }
+                },
+            )
+        }
+        is DashboardFindingContentCopy.DashboardOwned -> DashboardOwnedCopy {
+            GlasmioCardRow(
+                eyebrow = content.title.resolve(),
+                title = content.headline.resolve(),
+                subtitle = content.detail.resolve(),
+                onClick = onClick,
+                showTopSeparator = showTopSeparator,
+                showDisclosure = showDisclosure,
+                trailing = {
+                    DashboardFindingSeverityTag(
+                        finding = finding,
+                        label = copy.severityLabel.resolve(),
+                    )
+                },
+            )
+        }
+    }
+}
+
 @Composable
 private fun DashboardFindingRow(
     finding: DashboardFindingModel,
@@ -179,9 +227,36 @@ private fun DashboardFindingRow(
     }
 }
 
+/**
+ * Routes each finding row by its typed content source. DETECTOR-sourced text stays outside the
+ * dashboard's resolved scope; dashboard-owned findings resolve entirely through its catalog.
+ */
 @Composable
-private fun DashboardFindingContent(
+private fun DashboardFindingContent(finding: DashboardFindingModel) {
+    val copy = finding.copy
+    when (val content = copy.content) {
+        is DashboardFindingContentCopy.DetectorSourced -> DetectorSourceLegacyScope {
+            DetectorSourcedFindingContent(
+                finding = finding,
+                copy = copy,
+                content = content,
+            )
+        }
+        is DashboardFindingContentCopy.DashboardOwned -> DashboardOwnedCopy {
+            DashboardOwnedFindingContent(
+                finding = finding,
+                copy = copy,
+                content = content,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DetectorSourcedFindingContent(
     finding: DashboardFindingModel,
+    copy: DashboardFindingCopy,
+    content: DashboardFindingContentCopy.DetectorSourced,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -192,23 +267,70 @@ private fun DashboardFindingContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            WrapSafeText(
-                text = dashboardFindingTitle(finding),
+            LegacyDetectorSourceText(
+                text = content.title,
                 modifier = Modifier.weight(1f),
                 style = DuckTypography.FindingEyebrow,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            DashboardFindingSeverityTag(finding = finding)
+            DashboardOwnedCopy {
+                DashboardFindingSeverityTag(
+                    finding = finding,
+                    label = copy.severityLabel.resolve(),
+                )
+            }
+        }
+        LegacyDetectorSourceText(
+            text = content.headline,
+            modifier = Modifier.fillMaxWidth(),
+            style = DuckTypography.PanelTitle,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        // The full evidence stays in the detector's card; a finding only points to it.
+        LegacyDetectorSourceText(
+            text = content.detail,
+            modifier = Modifier.fillMaxWidth(),
+            style = DuckTypography.PanelSupporting,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = FINDING_DETAIL_MAX_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun DashboardOwnedFindingContent(
+    finding: DashboardFindingModel,
+    copy: DashboardFindingCopy,
+    content: DashboardFindingContentCopy.DashboardOwned,
+) {
+    val severityLabel = copy.severityLabel.resolve()
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            WrapSafeText(
+                text = content.title.resolve(),
+                modifier = Modifier.weight(1f),
+                style = DuckTypography.FindingEyebrow,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            DashboardFindingSeverityTag(finding = finding, label = severityLabel)
         }
         WrapSafeText(
-            text = dashboardFindingHeadline(finding),
+            text = content.headline.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = DuckTypography.PanelTitle,
             color = MaterialTheme.colorScheme.onSurface,
         )
         // The full evidence stays in the detector's card; a finding only points to it.
         WrapSafeText(
-            text = dashboardFindingDetail(finding),
+            text = content.detail.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = DuckTypography.PanelSupporting,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -221,22 +343,11 @@ private fun DashboardFindingContent(
 @Composable
 private fun DashboardFindingSeverityTag(
     finding: DashboardFindingModel,
+    label: String,
 ) {
     AdaptiveSeverityTag(
         severity = finding.displaySeverity,
         infoKind = finding.displayInfoKind,
-        label = findingSeverityLabel(finding.displaySeverity),
+        label = label,
     )
-}
-
-@Composable
-private fun findingSeverityLabel(
-    severity: DetectionSeverity,
-): String {
-    return when (severity) {
-        DetectionSeverity.DANGER -> stringResource(R.string.dashboard_severity_high)
-        DetectionSeverity.WARNING -> stringResource(R.string.dashboard_severity_medium)
-        DetectionSeverity.INFO -> stringResource(R.string.dashboard_severity_check)
-        DetectionSeverity.ALL_CLEAR -> stringResource(R.string.dashboard_severity_clear)
-    }
 }

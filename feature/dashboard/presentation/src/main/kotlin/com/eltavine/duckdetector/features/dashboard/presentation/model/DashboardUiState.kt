@@ -23,6 +23,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.DomainVerdict
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardFindingCopy
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardOverviewCopy
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -71,6 +74,15 @@ data class DashboardOverviewModel(
     /** True when [title] reports the completion time and duration of a finished scan. */
     val titleDescribesCompletedScan: Boolean,
     val showTitleIcon: Boolean = false,
+    /** Typed, locale-independent copy for the overview surface; canonical fields stay for export. */
+    val copy: DashboardOverviewCopy = DashboardCopyMapper.overviewCopy(
+        verdict = verdict,
+        focusTitles = focusTitles,
+        metrics = metrics,
+        titleDescribesCompletedScan = titleDescribesCompletedScan,
+        scanDurationMillis = scanDurationMillis,
+        scanCompletedAtEpochMillis = scanCompletedAtEpochMillis,
+    ),
 )
 
 data class DashboardFindingModel(
@@ -82,6 +94,14 @@ data class DashboardFindingModel(
     val kind: DashboardFindingKind = DashboardFindingKind.DETECTOR,
     val displaySeverity: DetectionSeverity = status.severity,
     val displayInfoKind: InfoKind? = status.infoKind,
+    /** Typed copy for the row's dashboard-owned label and its typed or detector-sourced route. */
+    val copy: DashboardFindingCopy = DashboardCopyMapper.findingCopy(
+        kind = kind,
+        detectorTitle = detectorTitle,
+        headline = headline,
+        detail = detail,
+        displaySeverity = displaySeverity,
+    ),
 )
 
 enum class DashboardFindingKind {
