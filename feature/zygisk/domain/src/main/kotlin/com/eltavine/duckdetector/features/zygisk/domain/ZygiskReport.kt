@@ -70,6 +70,7 @@ enum class ZygiskMethod(val label: String) {
     ATEXIT_HANDLERS("Exit-handler table"),
     PTHREAD_KEY_DESTRUCTORS("Thread-key table"),
     SIMD_STACK_RESIDUE("Initial-stack SIMD residue"),
+    STARTUP_READ_DIFF("Startup read I/O self-calibration"),
     PROVIDER_STARTUP_IO("Zygisk startup I/O"),
     PROVIDER_CONFIGURATION("Zygisk provider configuration"),
 }
@@ -104,10 +105,13 @@ data class ZygiskReport(
     val simdStack: ZygiskSimdStackObservation = ZygiskSimdStackObservation(),
     val provider: ZygiskProviderObservation = ZygiskProviderObservation(),
     val startupIo: ZygiskStartupIo? = null,
+    val startupReadDiff: ZygiskStartupReadObservation = ZygiskStartupReadObservation(),
     val referenceKinds: List<ZygiskReferenceKind> = emptyList(),
 ) {
     val strongHitCount: Int
-        get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount + if (fdTrapDetected) 1 else 0
+        get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount +
+            (if (fdTrapDetected) 1 else 0) +
+            (if (startupReadDiff.detected) 1 else 0)
 
     val effectiveHeuristicHitCount: Int
         get() = maxOf(

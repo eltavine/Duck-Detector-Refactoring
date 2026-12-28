@@ -167,6 +167,7 @@ class ZygiskCardModelMapperTest {
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
                 "Thread-key table" to ZygiskRowIcon.LINKER,
                 "Initial-stack SIMD residue" to ZygiskRowIcon.MEMORY,
+                "Startup read I/O self-calibration" to ZygiskRowIcon.CROSS_PROCESS,
                 "Zygisk startup I/O" to ZygiskRowIcon.CROSS_PROCESS,
                 "Zygisk provider configuration" to null,
             ),

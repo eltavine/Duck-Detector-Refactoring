@@ -118,6 +118,7 @@ limitations under the License.
     <string name="zygisk_copy_method_pthread_key_destructors">Thread-key table</string>
     <string name="zygisk_copy_method_simd_stack_residue">Initial-stack SIMD residue</string>
     <string name="zygisk_copy_method_provider_startup_io">Zygisk startup I/O</string>
+    <string name="zygisk_copy_method_startup_read_diff">Startup read I/O self-calibration</string>
     <string name="zygisk_copy_method_provider_configuration">Zygisk provider configuration</string>
     <string name="zygisk_copy_method_detail_fd_trap_fallback">Creates a deleted-path trap descriptor in the app process and verifies it from a specialized child process.</string>
     <string name="zygisk_copy_method_detail_native_snapshot">Collects linker, namespace, maps, smaps, atexit, pthread_key, thread, fd, and heap traces from the current app process.</string>

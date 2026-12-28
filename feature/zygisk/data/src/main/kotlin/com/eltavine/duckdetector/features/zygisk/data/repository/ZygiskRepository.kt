@@ -30,9 +30,13 @@ import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeBridge
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeTrace
 import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
+import com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskStartupReadProbe
 import com.eltavine.duckdetector.features.zygisk.data.startup.collectStartupIo
+import com.eltavine.duckdetector.features.zygisk.data.startup.methodResult
+import com.eltavine.duckdetector.features.zygisk.data.startup.signalOrNull
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupIo
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
@@ -57,6 +61,7 @@ class ZygiskRepository(
 
     private val appContext = context.applicationContext
     private val policyCarrier = SelinuxContextValidityCarrierManager(appContext)
+    private val startupReadProbe = ZygiskStartupReadProbe(appContext)
 
     override suspend fun scan(): ZygiskReport = withContext(Dispatchers.IO) {
         runCatching {
@@ -75,6 +80,7 @@ class ZygiskRepository(
                 snapshot = snapshot,
                 systemPtrace = systemPtraceProbe.collect(),
                 startupIo = collectStartupIo(appContext),
+                startupReadDiff = startupReadProbe.collect(),
                 provider = providerObservation(snapshot.zygiskBridge) {
                     policyCarrier.collectSnapshot(ScanEpoch.current(SystemClock::elapsedRealtimeNanos))
                 },
@@ -91,9 +97,11 @@ class ZygiskRepository(
         systemPtrace: SystemPtraceObservation,
         provider: ZygiskProviderObservation,
         startupIo: ZygiskStartupIo,
+        startupReadDiff: ZygiskStartupReadObservation,
     ): ZygiskReport {
         val startupMethod = startupIo.method(provider)
-        val signals = buildSignals(fdTrap, snapshot) + listOfNotNull(startupMethod.startupSignal())
+        val signals = buildSignals(fdTrap, snapshot) +
+            listOfNotNull(startupReadDiff.signalOrNull(), startupMethod.startupSignal())
         return ZygiskReport(
             stage = ZygiskStage.READY,
             fdTrapAvailable = fdTrap.available,
@@ -105,6 +113,7 @@ class ZygiskRepository(
             systemPtrace = systemPtrace,
             provider = provider,
             startupIo = startupIo,
+            startupReadDiff = startupReadDiff,
             heapAvailable = snapshot.heapAvailable,
             nativeStrongHitCount = snapshot.strongHitCount,
             heuristicHitCount = snapshot.heuristicHitCount,
@@ -115,7 +124,7 @@ class ZygiskRepository(
                     .thenBy { groupPriority(it.group) }
                     .thenBy { it.label },
             ),
-            methods = buildZygiskMethods(fdTrap, snapshot) + startupMethod + provider.method(),
+            methods = buildZygiskMethods(fdTrap, snapshot) + startupReadDiff.methodResult() + startupMethod + provider.method(),
             references = ZygiskReport.defaultReferences(),
             referenceKinds = ZygiskReferenceKind.entries,
         )

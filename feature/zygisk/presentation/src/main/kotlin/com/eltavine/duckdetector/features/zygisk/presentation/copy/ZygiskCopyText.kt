@@ -82,6 +82,7 @@ internal fun methodLabelText(method: ZygiskMethod): UiText = text(
         ZygiskMethod.ATEXIT_HANDLERS -> ZygiskCopyKey.METHOD_ATEXIT_HANDLERS
         ZygiskMethod.PTHREAD_KEY_DESTRUCTORS -> ZygiskCopyKey.METHOD_PTHREAD_KEY_DESTRUCTORS
         ZygiskMethod.SIMD_STACK_RESIDUE -> ZygiskCopyKey.METHOD_SIMD_STACK_RESIDUE
+        ZygiskMethod.STARTUP_READ_DIFF -> ZygiskCopyKey.METHOD_STARTUP_READ_DIFF
         ZygiskMethod.PROVIDER_STARTUP_IO -> ZygiskCopyKey.METHOD_PROVIDER_STARTUP_IO
         ZygiskMethod.PROVIDER_CONFIGURATION -> ZygiskCopyKey.METHOD_PROVIDER_CONFIGURATION
     },
