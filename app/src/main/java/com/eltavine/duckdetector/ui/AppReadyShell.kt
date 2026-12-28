@@ -51,8 +51,7 @@ import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.openExternalUri
-import com.eltavine.duckdetector.core.ui.copy.AndroidCopyResolver
-import com.eltavine.duckdetector.features.dashboard.ui.copy.DashboardCopyCatalog
+import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardFindings
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardOverview
@@ -117,8 +116,8 @@ internal fun AppReadyShell(
     val fallbackOpenedOnlyMessage = stringResource(R.string.update_install_fallback_opened_only)
     val fallbackCopiedConfirmation = stringResource(R.string.update_install_link_copied)
     val scope = rememberCoroutineScope()
-    // Notification copy is the dashboard's typed overview, so it resolves through that catalog.
-    val copyResolver = remember(context) { AndroidCopyResolver(context, DashboardCopyCatalog) }
+    // The overview summary embeds detector titles, so notifications use the composed app catalog.
+    val copyResolver = LocalCopyResolver.current
     val notifier = remember(context, copyResolver) { ScanProgressNotifier(context, copyResolver) }
     val updateFactory = remember(context) { updateViewModelFactory(context) }
     val updateViewModel: UpdateViewModel = viewModel(factory = updateFactory)

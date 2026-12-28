@@ -59,15 +59,31 @@ class DashboardCopyBoundaryTest {
     }
 
     @Test
-    fun `dashboard copy boundary provides its own resolver without a detector copy scope`() {
+    fun `dashboard copy boundary preserves the shared resolver without a detector copy scope`() {
         val scope = sources.getValue("copy/DashboardCopyScope.kt")
         assertFalse(scope.contains("DetectorCopyScope"))
         assertTrue(scope.contains("LocalCopyResolver provides resolver"))
+        assertFalse(scope.contains("AndroidCopyResolver"))
+        assertFalse(scope.contains("DashboardCopyCatalog"))
         for ((path, source) in sources) {
             if (path != "copy/DashboardCopyScope.kt") {
                 assertFalse("$path must not use a detector copy scope", source.contains("DetectorCopyScope"))
             }
         }
+    }
+
+    @Test
+    fun `application wires notifications through the composed copy catalog`() {
+        val appRoot = DashboardCopyTestResources.repositoryFile("app/src/main/java/com/eltavine/duckdetector/ui")
+        val declared = appRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .associate { it.name to it.readText() }
+        val features = declared.getValue("DetectorFeatures.kt")
+        assertTrue(features.contains("DashboardCopyCatalog"))
+        val ready = declared.getValue("AppReadyShell.kt")
+        assertFalse(ready.contains("AndroidCopyResolver"))
+        assertFalse(ready.contains("DashboardCopyCatalog"))
+        assertTrue(ready.contains("val copyResolver = LocalCopyResolver.current"))
     }
 
     @Test

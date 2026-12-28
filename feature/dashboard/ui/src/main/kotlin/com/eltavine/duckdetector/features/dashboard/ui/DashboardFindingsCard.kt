@@ -156,7 +156,7 @@ internal fun DashboardFindingsCard(
 /**
  * Glasmio renders its own row surface, so the text is chosen here. DETECTOR findings resolve
  * their typed copy through the app-level resolver; only dashboard-owned findings are wrapped in
- * [DashboardOwnedCopy], which supplies the dashboard catalog alone.
+ * [DashboardOwnedCopy], which preserves the same composed resolver.
  */
 @Composable
 private fun GlasmioFindingRow(

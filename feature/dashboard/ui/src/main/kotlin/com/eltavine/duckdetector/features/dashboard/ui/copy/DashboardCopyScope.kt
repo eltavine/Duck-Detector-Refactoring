@@ -18,18 +18,15 @@ package com.eltavine.duckdetector.features.dashboard.ui.copy
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import com.eltavine.duckdetector.core.copy.CopyResolver
-import com.eltavine.duckdetector.core.ui.copy.AndroidCopyResolver
 import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
 
 /**
- * Provides the dashboard-owned typed copy resolver.
+ * Marks dashboard-owned copy while preserving the app-level typed copy resolver.
  *
- * Keep this scope around dashboard-owned copy only. It must never wrap detector cards, the
- * device profile card or DETECTOR-sourced finding rows: those rely on the app-level resolver and
- * a dashboard-only resolver cannot resolve detector keys.
+ * The overview summary nests detector title descriptors into dashboard copy. The app composition
+ * root merges both catalogs, so this boundary must not replace that resolver with a dashboard-only
+ * one. Detector cards, the device profile card and DETECTOR-sourced findings stay outside it.
  */
 @Composable
 internal fun DashboardOwnedCopy(content: @Composable () -> Unit) {
@@ -46,6 +43,5 @@ internal fun DashboardOwnedCopy(content: @Composable () -> Unit) {
  */
 @Composable
 internal fun rememberDashboardCopyResolver(): CopyResolver {
-    val context = LocalContext.current
-    return remember(context) { AndroidCopyResolver(context, DashboardCopyCatalog) }
+    return LocalCopyResolver.current
 }

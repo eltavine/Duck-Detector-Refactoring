@@ -135,10 +135,12 @@ crosses feature boundaries as pure descriptors and is resolved only by the app-w
 - `DetectorSummary.typedCopy` carries the same optional descriptor for the current scan.
   `DetectorHeadline.summarize` copies it next to the canonical fields and `domainVerdict`.
 - Dashboard findings map detector-sourced copy to `DashboardFindingContentCopy.DetectorSourced`
-  and render it through the root resolver. `DashboardOwnedCopy` and `DashboardCopyCatalog` cover
-  only dashboard-owned text and the severity tag; they never wrap a detector-sourced row.
-- A notification is formatted with a `CopyResolver` and resolves the typed overview copy instead
-  of reading canonical English fields.
+  and render it through the root resolver. The root resolver merges `DashboardCopyCatalog` with
+  every detector catalog because the overview summary nests detector title descriptors.
+  `DashboardOwnedCopy` marks dashboard-owned content without replacing that shared resolver, and
+  never wraps a detector-sourced row.
+- A notification is formatted with the same composed `CopyResolver` and resolves the typed
+  overview copy, including nested detector titles, instead of reading canonical English fields.
 
 `typedCopy == null` means a card has not wired the shared contract yet. Consumers may render the
 canonical strings as an explicit single fallback, without a locale dictionary lookup or reverse
@@ -190,6 +192,7 @@ translation parity, Kotlin compilation and Android resource flattening check dif
 contract.
 
 Dashboard and notification tests pass a fake `CopyResolver` and assert that typed descriptors from
-the summary are resolved instead of the canonical fields. Dashboard copy boundary tests also
-forbid legacy lookup symbols in the dashboard sources and keep the dashboard-only resolver confined
-to dashboard-owned content.
+the summary are resolved instead of the canonical fields. App tests additionally verify that every
+key reached by a dashboard overview with nested detector titles is bound by the composed
+application catalog. Dashboard copy boundary tests forbid legacy lookup symbols and dashboard-only
+resolver wiring in dashboard-owned content.
