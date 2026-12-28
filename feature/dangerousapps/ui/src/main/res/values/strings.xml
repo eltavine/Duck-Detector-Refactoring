@@ -57,6 +57,7 @@ limitations under the License.
     <string name="dangerousapps_copy_verdict_inventory_unavailable">Package inventory unavailable</string>
     <string name="dangerousapps_copy_verdict_behavior_incomplete">Behavior checks incomplete</string>
     <string name="dangerousapps_copy_verdict_thanox_incomplete">Thanox IPC check incomplete</string>
+    <string name="dangerousapps_copy_verdict_installer_incomplete">PackageInstaller probe incomplete</string>
     <string name="dangerousapps_copy_verdict_history_incomplete">Package change history incomplete</string>
     <string name="dangerousapps_copy_verdict_history_observed">Package change history observed</string>
     <string name="dangerousapps_copy_verdict_no_risky">No known risky packages</string>
@@ -92,6 +93,9 @@ limitations under the License.
     <string name="dangerousapps_copy_summary_visibility_unknown_fallback">PackageManager inventory was unavailable or anomalous, so package absence is inconclusive.</string>
     <string name="dangerousapps_copy_summary_behavior_incomplete">No behavior mismatch was established, but some checks were partial, unavailable or inconclusive. Review each check\'s scope and controls.</string>
     <string name="dangerousapps_copy_summary_thanox_incomplete">The Thanox IPC check was unavailable or its reply could not be identified. No package presence or concealment is inferred from this response.</string>
+    <string name="dangerousapps_copy_summary_installer_control_mismatch">The absent-package controls or the caller control gave unexpected results. PackageInstaller skipped the target packages.</string>
+    <string name="dangerousapps_copy_summary_installer_partial">PackageInstaller checked %1$s of %2$s targets. Failed or skipped checks cannot establish absence.</string>
+    <string name="dangerousapps_copy_summary_installer_unavailable">The PackageInstaller probe was unavailable. Package absence remains inconclusive.</string>
     <string name="dangerousapps_copy_summary_history_incomplete">The package change history query did not complete successfully. Its missing evidence cannot establish that monitored packages have not appeared.</string>
     <plurals name="dangerousapps_copy_summary_history_matched">
         <item quantity="one">This boot\'s package change history includes %1$s monitored package. Current installation and running state are unconfirmed; normal removal can leave the same evidence.</item>
@@ -165,6 +169,15 @@ limitations under the License.
     <string name="dangerousapps_copy_thanox_detail_unavailable">Probe unavailable; no package presence or concealment is inferred.</string>
     <string name="dangerousapps_copy_thanox_detail_inconclusive">Reply unrecognized; no package presence or concealment is inferred.</string>
     <string name="dangerousapps_copy_thanox_returned_interface">Returned interface: %1$s.</string>
+    <string name="dangerousapps_copy_installer_available">Controls consistent · %1$s/%2$s checked</string>
+    <string name="dangerousapps_copy_installer_partial">Partially evaluated · %1$s/%2$s checked</string>
+    <string name="dangerousapps_copy_installer_control_mismatch">Controls inconsistent</string>
+    <string name="dangerousapps_copy_installer_unsupported">Unsupported</string>
+    <string name="dangerousapps_copy_installer_detail_available">The two random absent-package controls agreed and the caller control differed. The probe checked %1$s in total and retained no raw session IDs.</string>
+    <string name="dangerousapps_copy_installer_detail_partial">The two absent-package controls agreed and the caller control differed. Checked %1$s of %2$s targets. Failed checks (%3$s) do not count as absent packages.</string>
+    <string name="dangerousapps_copy_installer_detail_control_mismatch">The absent-package controls or the caller control gave unexpected results. No target was evaluated.</string>
+    <string name="dangerousapps_copy_installer_detail_unavailable">The PackageInstaller session probe could not run. Target absence remains inconclusive.</string>
+    <string name="dangerousapps_copy_installer_detail_unsupported">Requires Android 14 (API 34) or later. No target was evaluated.</string>
     <string name="dangerousapps_copy_detail_packages">Packages: %1$s.</string>
     <string name="dangerousapps_copy_detail_uids">UIDs: %1$s.</string>
     <string name="dangerousapps_copy_method_kind_package_manager">PackageManager</string>
@@ -181,6 +194,7 @@ limitations under the License.
     <string name="dangerousapps_copy_method_kind_thanox_ipc">Thanox runtime IPC</string>
     <string name="dangerousapps_copy_method_kind_accessibility_service">Accessibility Service</string>
     <string name="dangerousapps_copy_method_kind_scene_broadcast">Scene broadcast</string>
+    <string name="dangerousapps_copy_method_kind_package_installer_session">PackageInstaller session validation</string>
     <string name="dangerousapps_copy_method_kind_broadcast_cross_user">Broadcast cross-user exception</string>
     <string name="dangerousapps_copy_method_kind_broadcast_result_completion">Broadcast final callback completion</string>
     <string name="dangerousapps_copy_method_kind_broadcast_result_to">Broadcast final result callback</string>

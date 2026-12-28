@@ -49,6 +49,8 @@ internal fun DangerousDetectionMethodKind.copyKey(): DangerousAppsCopyKey = when
     DangerousDetectionMethodKind.THANOX_IPC -> DangerousAppsCopyKey.METHOD_KIND_THANOX_IPC
     DangerousDetectionMethodKind.ACCESSIBILITY_SERVICE -> DangerousAppsCopyKey.METHOD_KIND_ACCESSIBILITY_SERVICE
     DangerousDetectionMethodKind.SCENE_BROADCAST -> DangerousAppsCopyKey.METHOD_KIND_SCENE_BROADCAST
+    DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION ->
+        DangerousAppsCopyKey.METHOD_KIND_PACKAGE_INSTALLER_SESSION
 }
 
 internal fun HmaCheckKind.copyKey(): DangerousAppsCopyKey = when (this) {

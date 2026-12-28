@@ -54,6 +54,7 @@ limitations under the License.
     <string name="dangerousapps_copy_verdict_inventory_unavailable">软件包清单不可用</string>
     <string name="dangerousapps_copy_verdict_behavior_incomplete">行为检查不完整</string>
     <string name="dangerousapps_copy_verdict_thanox_incomplete">Thanox IPC 检查不完整</string>
+    <string name="dangerousapps_copy_verdict_installer_incomplete">PackageInstaller 探测不完整</string>
     <string name="dangerousapps_copy_verdict_history_incomplete">软件包变更历史不完整</string>
     <string name="dangerousapps_copy_verdict_history_observed">观察到软件包变更历史</string>
     <string name="dangerousapps_copy_verdict_no_risky">未发现已知风险软件包</string>
@@ -84,6 +85,9 @@ limitations under the License.
     <string name="dangerousapps_copy_summary_visibility_unknown_fallback">PackageManager 清单不可用或异常，因此软件包不存在这一点无法定论。</string>
     <string name="dangerousapps_copy_summary_behavior_incomplete">未证实存在行为不一致，但部分检查不完整、不可用或无法定论。请查看每项检查的范围与对照。</string>
     <string name="dangerousapps_copy_summary_thanox_incomplete">Thanox IPC 检查不可用或无法识别其响应。不会根据此响应推断软件包存在或隐藏。</string>
+    <string name="dangerousapps_copy_summary_installer_control_mismatch">不存在的软件包或调用方软件包的对照结果不符合预期，PackageInstaller 已跳过目标软件包。</string>
+    <string name="dangerousapps_copy_summary_installer_partial">PackageInstaller 已检查 %1$s/%2$s 个目标。检查失败或跳过的目标不能视为不存在。</string>
+    <string name="dangerousapps_copy_summary_installer_unavailable">PackageInstaller 探测不可用，无法据此判断软件包是否不存在。</string>
     <string name="dangerousapps_copy_summary_history_incomplete">软件包变更历史查询未成功完成。缺失的证据不能证明受监控的软件包从未出现。</string>
     <plurals name="dangerousapps_copy_summary_history_matched">
         <item quantity="other">本次启动以来的软件包变更历史包含 %1$s 个受监控的软件包。当前安装与运行状态尚未确认；正常卸载也可能留下相同证据。</item>
@@ -153,6 +157,15 @@ limitations under the License.
     <string name="dangerousapps_copy_thanox_detail_unavailable">探针不可用；不会推断软件包存在或隐藏。</string>
     <string name="dangerousapps_copy_thanox_detail_inconclusive">无法识别响应；不会推断软件包存在或隐藏。</string>
     <string name="dangerousapps_copy_thanox_returned_interface">返回的接口：%1$s。</string>
+    <string name="dangerousapps_copy_installer_available">对照一致 · 已检查 %1$s/%2$s</string>
+    <string name="dangerousapps_copy_installer_partial">部分完成 · 已检查 %1$s/%2$s</string>
+    <string name="dangerousapps_copy_installer_control_mismatch">对照不一致</string>
+    <string name="dangerousapps_copy_installer_unsupported">不支持</string>
+    <string name="dangerousapps_copy_installer_detail_available">两个随机生成的不存在包名返回相同结果，调用方软件包的结果与之不同。已检查 %1$s 个目标，不保留原始会话 ID。</string>
+    <string name="dangerousapps_copy_installer_detail_partial">两个不存在的软件包对照结果一致，调用方软件包的结果与之不同。已检查 %1$s/%2$s 个目标，另有 %3$s 个检查失败，不能视为软件包不存在。</string>
+    <string name="dangerousapps_copy_installer_detail_control_mismatch">不存在的软件包或调用方软件包的对照结果不符合预期，未检查任何目标。</string>
+    <string name="dangerousapps_copy_installer_detail_unavailable">PackageInstaller 会话探测无法运行，无法据此判断目标是否不存在。</string>
+    <string name="dangerousapps_copy_installer_detail_unsupported">需要 Android 14（API 34）或更高版本，未检查任何目标。</string>
     <string name="dangerousapps_copy_detail_packages">软件包：%1$s。</string>
     <string name="dangerousapps_copy_detail_uids">UID：%1$s。</string>
     <string name="dangerousapps_copy_method_kind_package_manager">PackageManager</string>
@@ -169,6 +182,7 @@ limitations under the License.
     <string name="dangerousapps_copy_method_kind_thanox_ipc">Thanox 运行时 IPC</string>
     <string name="dangerousapps_copy_method_kind_accessibility_service">无障碍服务</string>
     <string name="dangerousapps_copy_method_kind_scene_broadcast">Scene 广播</string>
+    <string name="dangerousapps_copy_method_kind_package_installer_session">PackageInstaller 会话验证</string>
     <string name="dangerousapps_copy_method_kind_broadcast_cross_user">跨用户广播异常</string>
     <string name="dangerousapps_copy_method_kind_broadcast_result_completion">广播最终回调完成</string>
     <string name="dangerousapps_copy_method_kind_broadcast_result_to">广播最终结果回调</string>

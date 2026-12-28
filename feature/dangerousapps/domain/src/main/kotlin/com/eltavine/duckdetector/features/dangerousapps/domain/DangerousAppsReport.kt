@@ -46,6 +46,7 @@ enum class DangerousDetectionMethodKind(
     THANOX_IPC("Thanox runtime IPC"),
     ACCESSIBILITY_SERVICE("Accessibility Service"),
     SCENE_BROADCAST("Scene broadcast"),
+    PACKAGE_INSTALLER_SESSION("PackageInstaller session validation"),
 }
 
 data class DangerousAppTarget(
@@ -85,6 +86,7 @@ data class DangerousAppsReport(
         PackageChangeHistoryState.NOT_COLLECTED,
     ),
     val thanoxIpc: ThanoxIpcReport = ThanoxIpcReport(ThanoxIpcState.NOT_COLLECTED),
+    val packageInstallerProbe: PackageInstallerProbeReport = PackageInstallerProbeReport(),
     val oplusDebugPackages: OplusDebugPackages = OplusDebugPackages(),
 ) {
     val detectedCount: Int

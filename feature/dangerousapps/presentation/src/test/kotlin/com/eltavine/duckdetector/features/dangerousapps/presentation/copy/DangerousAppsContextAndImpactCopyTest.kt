@@ -119,7 +119,7 @@ class DangerousAppsContextAndImpactCopyTest {
             card.contextRows[4].value,
             Key.LIST_PLUS,
             TextArg.Nested(joined(probeLabels.take(4))),
-            count(10),
+            count(probes.size - 4),
         )
         assertEquals(joined(probeLabels), card.contextRows[4].detail)
         assertRow(

@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageV
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState
+import com.eltavine.duckdetector.features.dangerousapps.domain.PackageInstallerProbeState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
 
 internal fun dangerousAppsVerdictCopy(report: DangerousAppsReport): UiText = when (report.stage) {
@@ -55,6 +56,7 @@ internal fun dangerousAppsVerdictCopy(report: DangerousAppsReport): UiText = whe
         report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } ->
             message(DangerousAppsCopyKey.VERDICT_BEHAVIOR_INCOMPLETE)
         !report.thanoxIpc.complete -> message(DangerousAppsCopyKey.VERDICT_THANOX_INCOMPLETE)
+        report.packageInstallerProbe.incomplete -> message(DangerousAppsCopyKey.VERDICT_INSTALLER_INCOMPLETE)
         report.packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE ->
             message(DangerousAppsCopyKey.VERDICT_HISTORY_INCOMPLETE)
         report.packageChangeHistory.matchedTargets.isNotEmpty() ->
@@ -100,6 +102,15 @@ internal fun dangerousAppsSummaryCopy(report: DangerousAppsReport): UiText = whe
         report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } ->
             message(DangerousAppsCopyKey.SUMMARY_BEHAVIOR_INCOMPLETE)
         !report.thanoxIpc.complete -> message(DangerousAppsCopyKey.SUMMARY_THANOX_INCOMPLETE)
+        report.packageInstallerProbe.state == PackageInstallerProbeState.CONTROL_MISMATCH ->
+            message(DangerousAppsCopyKey.SUMMARY_INSTALLER_CONTROL_MISMATCH)
+        report.packageInstallerProbe.state == PackageInstallerProbeState.PARTIAL -> message(
+            DangerousAppsCopyKey.SUMMARY_INSTALLER_PARTIAL,
+            count(report.packageInstallerProbe.evaluatedTargets),
+            count(report.packageInstallerProbe.totalTargets),
+        )
+        report.packageInstallerProbe.state == PackageInstallerProbeState.UNAVAILABLE ->
+            message(DangerousAppsCopyKey.SUMMARY_INSTALLER_UNAVAILABLE)
         report.packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE ->
             message(DangerousAppsCopyKey.SUMMARY_HISTORY_INCOMPLETE)
         report.packageChangeHistory.matchedTargets.isNotEmpty() -> plural(

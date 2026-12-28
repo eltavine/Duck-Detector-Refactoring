@@ -44,7 +44,7 @@ class DangerousAppsCopyResourceParityTest {
             .filter { it in PLURAL_ARGS }
             .map(::resourceName)
             .toSet()
-        assertEquals(255, expectedStrings.size)
+        assertEquals(269, expectedStrings.size)
         assertEquals(13, expectedPlurals.size)
         assertEquals(expectedStrings, defaultResources.strings.keys.filter { it.startsWith(PREFIX) }.toSet())
         assertEquals(expectedPlurals, defaultResources.plurals.keys)
@@ -55,7 +55,7 @@ class DangerousAppsCopyResourceParityTest {
     fun `zh rCN defines exactly the same dangerousapps copy keys as default english`() {
         assertEquals(defaultResources.strings.keys, zhResources.strings.keys)
         assertEquals(defaultResources.plurals.keys, zhResources.plurals.keys)
-        assertEquals(255, zhResources.strings.keys.count { it.startsWith(PREFIX) })
+        assertEquals(269, zhResources.strings.keys.count { it.startsWith(PREFIX) })
         assertEquals(13, zhResources.plurals.size)
         zhResources.strings.forEach { (name, text) ->
             assertTrue("zh-rCN:$name must not be blank", text.isNotBlank())
@@ -143,6 +143,11 @@ class DangerousAppsCopyResourceParityTest {
             DangerousAppsCopyKey.SUBTITLE_SCOPED_VISIBLE to 2,
             DangerousAppsCopyKey.VALUE_COUNT to 1,
             DangerousAppsCopyKey.THANOX_RETURNED_INTERFACE to 1,
+            DangerousAppsCopyKey.SUMMARY_INSTALLER_PARTIAL to 2,
+            DangerousAppsCopyKey.INSTALLER_AVAILABLE to 2,
+            DangerousAppsCopyKey.INSTALLER_PARTIAL to 2,
+            DangerousAppsCopyKey.INSTALLER_DETAIL_AVAILABLE to 1,
+            DangerousAppsCopyKey.INSTALLER_DETAIL_PARTIAL to 3,
             DangerousAppsCopyKey.HEADER_PM_WITH_COUNT to 2,
             DangerousAppsCopyKey.LIST_JOIN_TWO to 2,
             DangerousAppsCopyKey.LIST_PLUS to 2,

@@ -178,6 +178,55 @@ visibility. After complete removal, use `true`; after reboot use `false`. These 
 the tested stock API 36 host, not a requirement for all supported systems. A host that explicitly
 queries the target or has broad visibility can also observe its installation-time change.
 
+### PackageInstaller session existence probe
+
+- Observable signal: a failing `MODE_INHERIT_EXISTING` PackageInstaller session returns a different
+  callback signature for a registered package than for absent package names. The probe stages only a
+  10-byte invalid `base.apk`, never launches `EXTRA_INTENT`, and retains no session identifiers.
+- Producing subsystem: `PackageInstallerSession.validateApkInstallLocked()` and the internal
+  `PackageManagerInternal` snapshot lookup it performs before parsing staged files.
+- Mechanism: Android 16 `validateApkInstallLocked()` calls `snapshotComputer().getPackageInfo(
+  params.appPackageName, GET_SIGNATURES | MATCH_STATIC_SHARED_AND_SDK_LIBRARIES, userId)` (line
+  3589-3598; Android 14 line 3067-3076). A null result throws `INSTALL_FAILED_INVALID_APK` with
+  `Missing existing base package`. When the package exists, validation continues and parsing the
+  invalid staged file throws `INSTALL_PARSE_FAILED_NOT_APK`. The validation failure is handled by
+  `handleStreamValidateAndCommit()` (Android 16 line 2313-2329), which destroys the session and
+  calls `dispatchSessionFinished()` without sending `MSG_INSTALL` or entering `handleInstall()`;
+  the failure callback carries `EXTRA_STATUS`, `EXTRA_LEGACY_STATUS`, and `EXTRA_STATUS_MESSAGE`
+  only (Android 16 `sendOnPackageInstalled` line 5607-5652). `MODE_INHERIT_EXISTING` is accepted
+  from ordinary callers by `PackageInstallerService.createSessionInternal()` (line 848-854).
+- References: AOSP Android 16 [PackageInstallerSession](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/services/core/java/com/android/server/pm/PackageInstallerSession.java),
+  Android 14 [PackageInstallerSession](https://android.googlesource.com/platform/frameworks/base/+/android-14.0.0_r1/services/core/java/com/android/server/pm/PackageInstallerSession.java),
+  Android 16 [PackageInstallerService](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/services/core/java/com/android/server/pm/PackageInstallerService.java),
+  and [PackageManager](https://developer.android.com/reference/android/content/pm/PackageManager).
+- Applicability: Android 14+ (API 34+) where the internal snapshot lookup occurs before staged-file
+  parsing; earlier releases return `UNSUPPORTED` without probing. No permission, hidden API, native
+  code, or global hook is used.
+- Controls: two independently generated absent package names must return the same signature, and
+  the caller package control must differ from that absent baseline. Only then are blacklist targets
+  evaluated. Each target signature is compared with the absent baseline; no fixed legacy error code
+  is assumed, so a vendor that renumbers errors consistently does not break the relative comparison.
+- Result states: available, partial, control mismatch, unavailable, unsupported. A timeout, missing
+  extras, or exception on a target makes coverage partial and is never treated as absence.
+- Interpretation: a target whose callback signature differs from the agreeing absent baseline is
+  evidence of an installed package, including when full PackageManager inventory omits it. A hit
+  does not identify a hiding module or prove root access; a clean probe cannot exclude unknown
+  package names.
+- Visibility limits: the oracle bypasses public package-visibility filtering because the lookup uses
+  the internal snapshot, so a hit for a package absent from full PackageManager inventory is hidden
+  evidence. Targets already present in full inventory are skipped because PackageManager already
+  records them. A hook that rewrites the internal snapshot or a vendor that collapses both failure
+  paths into one signature can produce false negatives; the positive caller control only detects
+  collapsed behavior. Each target consumes one short-lived session and leaves normal PMS session
+  lifecycle traces, though no notification or UI is shown. The probe cannot enumerate unknown
+  package names.
+- Validation: JVM regressions cover agreeing/disagreeing/timed-out random controls, caller-package
+  control mismatch, relative vendor error-code shifts, missing legacy key fallback, partial
+  timeout/failure handling, budget exhaustion, unsupported releases, unavailable driver and
+  cancellation. Presentation regressions cover hidden-danger, warning hits, incomplete states,
+  unsupported, and default compatibility. Device/runtime validation on an emulator or physical
+  device is still pending.
+
 ### Filesystem and provider methods
 
 - Observable signal: package contexts, APK file descriptors, directory listings with zero-width and ignorable codepoints, FUSE stats, the native /data/data stat and tool-specific special paths.

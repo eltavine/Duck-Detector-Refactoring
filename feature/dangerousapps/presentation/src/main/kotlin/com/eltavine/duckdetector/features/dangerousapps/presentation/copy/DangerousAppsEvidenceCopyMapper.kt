@@ -26,10 +26,13 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousDetectio
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.PackageInstallerProbeState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcReport
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
 import com.eltavine.duckdetector.features.dangerousapps.domain.toDetectorStatus
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsDetailRowCopy
+import com.eltavine.duckdetector.features.dangerousapps.presentation.packageHitMethods
+import com.eltavine.duckdetector.features.dangerousapps.presentation.packageInstallerMethodStatus
 
 internal data class DangerousAppsRuntimeHeaderCopy(
     val value: UiText,
@@ -223,8 +226,7 @@ internal fun dangerousAppsMethodRowsCopy(report: DangerousAppsReport): List<Dang
             ),
         )
     }
-    val probeRows = report.probesRan
-        .filter { it != DangerousDetectionMethodKind.THANOX_IPC }
+    val probeRows = report.packageHitMethods()
         .map { method -> probeRowCopy(report, method) }
     val thanoxRow = thanoxRowCopy(report.thanoxIpc)
     val behaviorRows = report.behaviorChecks.map { check ->
@@ -260,7 +262,36 @@ internal fun dangerousAppsMethodRowsCopy(report: DangerousAppsReport): List<Dang
             },
         )
     }
-    return probeRows + thanoxRow + oplusDebugPackagesRowsCopy(report.oplusDebugPackages) + behaviorRows
+    return probeRows + thanoxRow + listOfNotNull(packageInstallerRowCopy(report)) +
+        oplusDebugPackagesRowsCopy(report.oplusDebugPackages) + behaviorRows
+}
+
+private fun packageInstallerRowCopy(report: DangerousAppsReport): DangerousAppsDetailRowCopy? {
+    val probe = report.packageInstallerProbe
+    val checked = count(probe.evaluatedTargets)
+    val total = count(probe.totalTargets)
+    val (value, detail) = when (probe.state) {
+        PackageInstallerProbeState.NOT_COLLECTED -> return null
+        PackageInstallerProbeState.AVAILABLE ->
+            message(DangerousAppsCopyKey.INSTALLER_AVAILABLE, checked, total) to
+                message(DangerousAppsCopyKey.INSTALLER_DETAIL_AVAILABLE, checked)
+        PackageInstallerProbeState.PARTIAL ->
+            message(DangerousAppsCopyKey.INSTALLER_PARTIAL, checked, total) to
+                message(DangerousAppsCopyKey.INSTALLER_DETAIL_PARTIAL, checked, total, count(probe.failedTargets))
+        PackageInstallerProbeState.CONTROL_MISMATCH ->
+            message(DangerousAppsCopyKey.INSTALLER_CONTROL_MISMATCH) to
+                message(DangerousAppsCopyKey.INSTALLER_DETAIL_CONTROL_MISMATCH)
+        PackageInstallerProbeState.UNAVAILABLE ->
+            message(DangerousAppsCopyKey.VALUE_UNAVAILABLE) to message(DangerousAppsCopyKey.INSTALLER_DETAIL_UNAVAILABLE)
+        PackageInstallerProbeState.UNSUPPORTED ->
+            message(DangerousAppsCopyKey.INSTALLER_UNSUPPORTED) to message(DangerousAppsCopyKey.INSTALLER_DETAIL_UNSUPPORTED)
+    }
+    return DangerousAppsDetailRowCopy(
+        label = message(DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION.copyKey()),
+        value = value,
+        status = report.packageInstallerMethodStatus(),
+        detail = detail,
+    )
 }
 
 private fun probeRowCopy(

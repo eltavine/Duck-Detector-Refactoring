@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.dangerousapps.data.probes.CreatePackag
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.OpenApkFdPackageProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.OplusDebugPackageProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.PackageChangeHistoryProbe
+import com.eltavine.duckdetector.features.dangerousapps.data.probes.PackageInstallerExistenceProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.SceneDebugfsContextProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.SceneLoopbackProbe
 import com.eltavine.duckdetector.features.dangerousapps.data.probes.ThanoxIpcProbe
@@ -39,6 +40,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsStag
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousDetectionMethod
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousDetectionMethodKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
+import com.eltavine.duckdetector.features.dangerousapps.domain.PackageInstallerProbeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -56,6 +58,8 @@ class DangerousAppsRepository(
     private val hmaBehaviorProbe: HmaBehaviorProbe = HmaBehaviorProbe(context),
     private val packageChangeHistoryProbe: PackageChangeHistoryProbe = PackageChangeHistoryProbe(context),
     private val thanoxIpcProbe: ThanoxIpcProbe = ThanoxIpcProbe(),
+    private val packageInstallerExistenceProbe: PackageInstallerExistenceProbe =
+        PackageInstallerExistenceProbe(context),
     private val oplusDebugPackageProbe: OplusDebugPackageProbe = OplusDebugPackageProbe(context),
 ) : DetectorScanner<DangerousAppsReport> {
     override suspend fun scan(): DangerousAppsReport = withContext(Dispatchers.IO) {
@@ -140,6 +144,21 @@ class DangerousAppsRepository(
                     method = DangerousDetectionMethod(DangerousDetectionMethodKind.OPEN_APK_FD),
                 )
             }
+
+        val packageInstallerProbeTargets = if (packageVisibility == DangerousPackageVisibility.FULL) {
+            targets.map { it.packageName }.filter { it !in installedPackages }
+        } else {
+            targets.map { it.packageName }
+        }
+        val packageInstallerOutcome = packageInstallerExistenceProbe.run(packageInstallerProbeTargets)
+        packageInstallerOutcome.detectedPackages.forEach { packageName ->
+            appendMethod(
+                detectedApps = detectedApps,
+                packageName = packageName,
+                method = DangerousDetectionMethod(DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION),
+            )
+        }
+        packageInstallerOutcome.issue?.let(issues::add)
 
         enumerateAndroidDirsByListing().forEach { packageName ->
             appendMethod(
@@ -274,12 +293,22 @@ class DangerousAppsRepository(
             targets = targets,
             findings = findings,
             hiddenFromPackageManager = hiddenFromPackageManager,
-            probesRan = buildProbeList(packageVisibility, nativeDataStatRan = nativeDataDirectories != null),
+            probesRan = buildProbeList(
+                packageVisibility = packageVisibility,
+                nativeDataStatRan = nativeDataDirectories != null,
+                packageInstallerRan = packageInstallerOutcome.report.state in setOf(
+                    PackageInstallerProbeState.AVAILABLE,
+                    PackageInstallerProbeState.PARTIAL,
+                    PackageInstallerProbeState.CONTROL_MISMATCH,
+                    PackageInstallerProbeState.UNAVAILABLE,
+                ),
+            ),
             issues = issues,
             issueDetails = issueDetails,
             behaviorChecks = behaviorChecks,
             packageChangeHistory = packageChangeHistory,
             thanoxIpc = thanoxIpc,
+            packageInstallerProbe = packageInstallerOutcome.report,
             oplusDebugPackages = oplusDebugPackages,
         )
     }
@@ -304,6 +333,7 @@ class DangerousAppsRepository(
     private fun buildProbeList(
         packageVisibility: DangerousPackageVisibility,
         nativeDataStatRan: Boolean,
+        packageInstallerRan: Boolean,
     ): List<DangerousDetectionMethodKind> {
         return buildList {
             if (packageVisibility == DangerousPackageVisibility.FULL) {
@@ -311,6 +341,7 @@ class DangerousAppsRepository(
             }
             add(DangerousDetectionMethodKind.CREATE_PACKAGE_CONTEXT_ZIP)
             add(DangerousDetectionMethodKind.OPEN_APK_FD)
+            if (packageInstallerRan) add(DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION)
             add(DangerousDetectionMethodKind.DIRECTORY_LISTING)
             add(DangerousDetectionMethodKind.ZWC_BYPASS)
             add(DangerousDetectionMethodKind.IGNORABLE_CODEPOINT_BYPASS)

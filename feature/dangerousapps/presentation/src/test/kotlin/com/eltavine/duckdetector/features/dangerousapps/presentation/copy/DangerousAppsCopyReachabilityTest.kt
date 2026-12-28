@@ -40,6 +40,8 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHist
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState.NOT_COLLECTED
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState.PERMISSION_DENIED
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState.UNAVAILABLE
+import com.eltavine.duckdetector.features.dangerousapps.domain.PackageInstallerProbeReport
+import com.eltavine.duckdetector.features.dangerousapps.domain.PackageInstallerProbeState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcReport
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
 import org.junit.Assert.assertEquals
@@ -148,7 +150,9 @@ class DangerousAppsCopyReachabilityTest {
             readyReport(history = PackageChangeHistory(UNAVAILABLE)),
             readyReport(history = PackageChangeHistory(INVALID_RESPONSE)),
             readyReport(history = PackageChangeHistory(AVAILABLE, matchedTargets = allCategories.take(2))),
-        ) + runtimeCopyReports() + oplusReports()
+        ) + runtimeCopyReports() + oplusReports() + PackageInstallerProbeState.entries.map { state ->
+            readyReport().copy(packageInstallerProbe = PackageInstallerProbeReport(state))
+        }
     }
 
     private fun oplusReports(): List<DangerousAppsReport> = listOf(

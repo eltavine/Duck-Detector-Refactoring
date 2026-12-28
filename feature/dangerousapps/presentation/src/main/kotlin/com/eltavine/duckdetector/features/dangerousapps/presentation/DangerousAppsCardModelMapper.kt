@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageV
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistoryState
+import com.eltavine.duckdetector.features.dangerousapps.domain.PackageInstallerProbeState
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
 import com.eltavine.duckdetector.features.dangerousapps.domain.toDetectorStatus
 import com.eltavine.duckdetector.features.dangerousapps.presentation.copy.DangerousAppsCardCopyMapper
@@ -106,6 +107,7 @@ class DangerousAppsCardModelMapper {
                 report.packageVisibility == DangerousPackageVisibility.UNKNOWN -> "Package inventory unavailable"
                 report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } -> "Behavior checks incomplete"
                 !report.thanoxIpc.complete -> "Thanox IPC check incomplete"
+                report.packageInstallerProbe.incomplete -> "PackageInstaller probe incomplete"
                 report.packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE -> "Package change history incomplete"
                 report.packageChangeHistory.matchedTargets.isNotEmpty() -> "Package change history observed"
                 report.oplusDebugPackages.incomplete -> OPLUS_INCOMPLETE
@@ -187,6 +189,15 @@ class DangerousAppsCardModelMapper {
 
                 !report.thanoxIpc.complete ->
                     "The Thanox IPC check was unavailable or its reply could not be identified. No package presence or concealment is inferred from this response."
+
+                report.packageInstallerProbe.state == PackageInstallerProbeState.CONTROL_MISMATCH ->
+                    "The two random absent package controls or the caller-package control did not agree, so blacklist targets were not evaluated by the PackageInstaller session probe."
+
+                report.packageInstallerProbe.state == PackageInstallerProbeState.PARTIAL ->
+                    "The PackageInstaller session probe evaluated ${report.packageInstallerProbe.evaluatedTargets} of ${report.packageInstallerProbe.totalTargets} target(s); failed or skipped targets are not treated as absent."
+
+                report.packageInstallerProbe.state == PackageInstallerProbeState.UNAVAILABLE ->
+                    "The PackageInstaller session probe was unavailable, so absence from this probe is inconclusive."
 
                 report.packageChangeHistory.state != PackageChangeHistoryState.AVAILABLE ->
                     "The package change history query did not complete successfully. Its missing evidence cannot establish that monitored packages have not appeared."
