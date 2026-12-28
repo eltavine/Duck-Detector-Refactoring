@@ -60,7 +60,7 @@ class SelinuxSidtabPresentationTest {
             val model = SelinuxCardModelMapper().map(report(it))
             assertEquals(DetectorStatus.allClear(), model.status)
             assertEquals("Enforcing", model.verdict)
-            assertEquals("SELinux is enforcing and the visible policy surface looks internally consistent.", model.summary)
+            assertEquals("SELinux is enforcing.", model.summary)
             assertTrue(model.impactItems.none { item -> item.text.contains("SID-table") })
         }
     }

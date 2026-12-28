@@ -55,6 +55,9 @@ generateDetectorCards(packageName = "com.eltavine.duckdetector.ui")
 
 dependencies {
     implementation(libs.uihelper)
+    implementation(libs.androidx.annotation)
+    implementation(libs.glasmio.core)
+    implementation(libs.miuix.blur)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.nav)
     implementation(project(":core:navigation"))

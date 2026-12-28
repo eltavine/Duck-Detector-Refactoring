@@ -291,5 +291,19 @@ internal fun buildImpactItems(report: SelinuxReport): List<SelinuxImpactItemMode
             DetectorStatus.warning(),
         )
     }
+    if (report.methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false }) {
+        items += SelinuxImpactItemModel(
+            "The ordinary app process reached TIOCSTI on a pty without SELinux returning EACCES while SELinux was not permissive. " +
+                "AOSP policy neverallows TIOCSTI on devpts; this supports modified policy or an unexpected kernel path, not root-tool identification.",
+            DetectorStatus.danger(),
+        )
+    }
+    if (report.methods.any { it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false }) {
+        items += SelinuxImpactItemModel(
+            "The isolated app process could access the app data directory while SELinux was enforcing. " +
+                "AOSP policy does not grant isolated_app this access; this is a policy observation, not proof of a specific root tool.",
+            DetectorStatus.danger(),
+        )
+    }
     return items
 }

@@ -95,6 +95,23 @@ internal fun methodStatus(result: SelinuxCheckResult): DetectorStatus {
             else -> DetectorStatus.info(InfoKind.SUPPORT)
         }
     }
+    if (result.oracle == SelinuxOracle.TIOCSTI_BOUNDARY) {
+        return when (result.tiocstiBoundary?.verdict) {
+            SelinuxTiocstiBoundaryVerdict.DENIED_EACCES -> DetectorStatus.allClear()
+            SelinuxTiocstiBoundaryVerdict.NOT_DENIED,
+            SelinuxTiocstiBoundaryVerdict.ALLOWED ->
+                if (result.isSecure == false) DetectorStatus.danger() else DetectorStatus.info(InfoKind.SUPPORT)
+
+            else -> DetectorStatus.info(InfoKind.SUPPORT)
+        }
+    }
+    if (result.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY) {
+        return when (result.isolatedBoundary?.verdict) {
+            SelinuxIsolatedBoundaryVerdict.DENIED_EACCES -> DetectorStatus.allClear()
+            SelinuxIsolatedBoundaryVerdict.ALLOWED_ENFORCING -> DetectorStatus.danger()
+            else -> DetectorStatus.info(InfoKind.SUPPORT)
+        }
+    }
     return when {
         result.permissionDenied -> DetectorStatus.allClear()
         result.isSecure == true -> DetectorStatus.allClear()

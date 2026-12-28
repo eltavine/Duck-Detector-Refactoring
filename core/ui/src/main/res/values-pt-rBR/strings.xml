@@ -753,7 +753,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">Parcialmente avaliado</string>
     <string name="detector_copy_value_enforcing_paradox">Enforcing (paradoxo)</string>
     <string name="detector_copy_value_strong">Forte</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">O SELinux está em modo enforcing e a superfície de política visível parece internamente consistente.</string>
+    <string name="detector_copy_selinux_summary_enforcing">O SELinux está em modo enforcing.</string>
     <string name="detector_copy_selinux_summary_paradox">Sondas com permissão negada também reforçaram o veredito de enforcing.</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">As verificações de reescrita de auditoria permaneceram não conclusivas a partir do contexto atual do app.</string>
     <string name="detector_copy_selinux_summary_context_rejected">O oráculo de validade de contexto rejeitou ambos os contextos específicos do KSU na política ativa.</string>

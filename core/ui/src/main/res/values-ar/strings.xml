@@ -591,7 +591,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">تم التقييم جزئيًا</string>
     <string name="detector_copy_value_enforcing_paradox">فرض السياسة (تناقض)</string>
     <string name="detector_copy_value_strong">قوي</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">SELinux في وضع enforcing وسطح السياسة الظاهر متسق داخليًا.</string>
+    <string name="detector_copy_selinux_summary_enforcing">SELinux في وضع enforcing.</string>
     <string name="detector_copy_selinux_summary_paradox">عززت فحوص رفض الأذونات أيضًا نتيجة وضع enforcing.</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">ظلت فحوص إعادة كتابة سجل التدقيق غير حاسمة من سياق التطبيق الحالي.</string>
     <string name="detector_copy_selinux_summary_context_rejected">رفضت أداة التحقق من السياق كلا سياقي KSU المحددين في السياسة الحية.</string>

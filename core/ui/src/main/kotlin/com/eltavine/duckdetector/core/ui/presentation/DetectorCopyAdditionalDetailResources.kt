@@ -28,7 +28,7 @@ internal val detectorCopyAdditionalDetailResources = mapOf(
     "LSPosed scan has reduced coverage" to R.string.detector_copy_verdict_lsposed_reduced_coverage,
     "Native root scan has reduced coverage" to R.string.detector_copy_verdict_nativeroot_reduced_coverage,
     "No local contract mismatch observed" to R.string.detector_copy_verdict_locationrisk_no_mismatch,
-    "SELinux is enforcing and the visible policy surface looks internally consistent." to R.string.detector_copy_selinux_summary_enforcing_consistent,
+    "SELinux is enforcing." to R.string.detector_copy_selinux_summary_enforcing,
     "Permission-denied probes also reinforced the enforcing verdict." to R.string.detector_copy_selinux_summary_paradox,
     "Audit rewrite checks remained non-proving from the current app context." to R.string.detector_copy_selinux_summary_audit_not_proving,
     "The context validity oracle rejected both KSU-specific contexts in live policy." to R.string.detector_copy_selinux_summary_context_rejected,

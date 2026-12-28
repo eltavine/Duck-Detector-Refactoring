@@ -753,7 +753,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">Partially evaluated</string>
     <string name="detector_copy_value_enforcing_paradox">Enforcing (paradox)</string>
     <string name="detector_copy_value_strong">Strong</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">SELinux is enforcing and the visible policy surface looks internally consistent.</string>
+    <string name="detector_copy_selinux_summary_enforcing">SELinux is enforcing.</string>
     <string name="detector_copy_selinux_summary_paradox">Permission-denied probes also reinforced the enforcing verdict.</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">Audit rewrite checks remained non-proving from the current app context.</string>
     <string name="detector_copy_selinux_summary_context_rejected">The context validity oracle rejected both KSU-specific contexts in live policy.</string>

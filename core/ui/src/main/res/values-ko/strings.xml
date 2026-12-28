@@ -583,7 +583,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">부분적으로 평가됨</string>
     <string name="detector_copy_value_enforcing_paradox">Enforcing (모순)</string>
     <string name="detector_copy_value_strong">강함</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">SELinux가 enforcing 상태이며 확인 가능한 정책 영역도 일관성을 유지합니다.</string>
+    <string name="detector_copy_selinux_summary_enforcing">SELinux가 enforcing 상태입니다.</string>
     <string name="detector_copy_selinux_summary_paradox">권한 거부 프로브도 enforcing 판정을 뒷받침했습니다.</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">현재 앱 컨텍스트에서는 감사 로그 재작성 검사가 확정적인 결과를 내지 못했습니다.</string>
     <string name="detector_copy_selinux_summary_context_rejected">컨텍스트 검증 오라클은 현재 정책에서 두 KSU 전용 컨텍스트를 모두 거부했습니다.</string>

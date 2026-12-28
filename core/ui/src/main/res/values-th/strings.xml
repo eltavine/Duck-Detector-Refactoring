@@ -583,7 +583,7 @@ limitations under the License.
     <string name="detector_copy_state_partially_evaluated">ประเมินแล้วบางส่วน</string>
     <string name="detector_copy_value_enforcing_paradox">Enforcing (ขัดแย้ง)</string>
     <string name="detector_copy_value_strong">แข็งแกร่ง</string>
-    <string name="detector_copy_selinux_summary_enforcing_consistent">SELinux อยู่ในโหมด enforcing และนโยบายที่มองเห็นได้มีความสอดคล้องกัน</string>
+    <string name="detector_copy_selinux_summary_enforcing">SELinux อยู่ในโหมด enforcing</string>
     <string name="detector_copy_selinux_summary_paradox">การตรวจสอบที่ถูกปฏิเสธสิทธิ์ช่วยยืนยันผล enforcing ด้วย</string>
     <string name="detector_copy_selinux_summary_audit_not_proving">การตรวจสอบการเขียนทับ audit log ยังสรุปผลไม่ได้จากบริบทของแอปปัจจุบัน</string>
     <string name="detector_copy_selinux_summary_context_rejected">ตัวตรวจสอบ context ปฏิเสธ context เฉพาะของ KSU ทั้งสองรายการในนโยบายที่ใช้งานอยู่</string>

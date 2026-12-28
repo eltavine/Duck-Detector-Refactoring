@@ -34,6 +34,10 @@ fun SelinuxReport.toPackedDomainVerdict(): Int {
             SelinuxMode.ENFORCING -> when {
                 unexpectedProcessContext -> DomainVerdict.DANGER
                 auditIntegrity?.state == SelinuxAuditIntegrityState.TAMPERED -> DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false } ->
+                    DomainVerdict.DANGER
+                methods.any { it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false } ->
+                    DomainVerdict.DANGER
                 contextValidity?.contextValidity?.verdict == SelinuxContextValidityVerdict.KSU_PRESENT -> DomainVerdict.DANGER
                 methods.any { it.oracle == SelinuxOracle.XXKSU_FD_REUSE && it.isSecure == false } -> DomainVerdict.DANGER
                 methods.any { it.oracle == SelinuxOracle.XXKSU_ACCESS_TAIL && it.isSecure == false } -> DomainVerdict.DANGER
@@ -76,6 +80,8 @@ fun SelinuxReport.toPackedDomainVerdict(): Int {
 
             SelinuxMode.PERMISSIVE, SelinuxMode.DISABLED -> DomainVerdict.DANGER
             SelinuxMode.UNKNOWN -> if (unexpectedProcessContext || ksuContextTimingDetected() ||
+                methods.any { it.oracle == SelinuxOracle.TIOCSTI_BOUNDARY && it.isSecure == false } ||
+                methods.any { it.oracle == SelinuxOracle.ISOLATED_APP_DATA_BOUNDARY && it.isSecure == false } ||
                 methods.any { it.isRootSocketFinding() } ||
                 methods.any { it.oracle == SelinuxOracle.APP_ZYGOTE_MOUNT && it.isSecure == false } ||
                 methods.any { it.oracle == SelinuxOracle.DIRTY_SEPOLICY_RAW && it.dirtySepolicyDanger } ||
