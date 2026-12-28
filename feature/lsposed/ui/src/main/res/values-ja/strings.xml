@@ -15,12 +15,12 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="lsposed_section_runtime_checks">実行時チェック</string>
-    <string name="lsposed_section_binder_services">Binder とサービス</string>
-    <string name="lsposed_section_packages_modules">パッケージとモジュール</string>
-    <string name="lsposed_section_selinux_policy">SELinux ポリシー</string>
-    <string name="lsposed_section_native_traces">ネイティブの痕跡</string>
-    <string name="lsposed_section_impact">影響</string>
-    <string name="lsposed_section_detection_methods">検出方法</string>
-    <string name="lsposed_section_scan_summary">スキャンの概要</string>
+    <string name="lsposed_copy_section_runtime_checks">実行時チェック</string>
+    <string name="lsposed_copy_section_binder_services">Binder とサービス</string>
+    <string name="lsposed_copy_section_packages_modules">パッケージとモジュール</string>
+    <string name="lsposed_copy_section_selinux_policy">SELinux ポリシー</string>
+    <string name="lsposed_copy_section_native_traces">ネイティブの痕跡</string>
+    <string name="lsposed_copy_section_impact">影響</string>
+    <string name="lsposed_copy_section_detection_methods">検出方法</string>
+    <string name="lsposed_copy_section_scan_summary">スキャンの概要</string>
 </resources>

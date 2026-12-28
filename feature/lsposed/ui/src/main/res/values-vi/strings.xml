@@ -15,12 +15,12 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="lsposed_section_runtime_checks">Kiểm tra lúc chạy</string>
-    <string name="lsposed_section_binder_services">Binder và dịch vụ</string>
-    <string name="lsposed_section_packages_modules">Gói ứng dụng và mô-đun</string>
-    <string name="lsposed_section_selinux_policy">Chính sách SELinux</string>
-    <string name="lsposed_section_native_traces">Dấu vết native</string>
-    <string name="lsposed_section_impact">Tác động</string>
-    <string name="lsposed_section_detection_methods">Phương pháp phát hiện</string>
-    <string name="lsposed_section_scan_summary">Tóm tắt quét</string>
+    <string name="lsposed_copy_section_runtime_checks">Kiểm tra lúc chạy</string>
+    <string name="lsposed_copy_section_binder_services">Binder và dịch vụ</string>
+    <string name="lsposed_copy_section_packages_modules">Gói ứng dụng và mô-đun</string>
+    <string name="lsposed_copy_section_selinux_policy">Chính sách SELinux</string>
+    <string name="lsposed_copy_section_native_traces">Dấu vết native</string>
+    <string name="lsposed_copy_section_impact">Tác động</string>
+    <string name="lsposed_copy_section_detection_methods">Phương pháp phát hiện</string>
+    <string name="lsposed_copy_section_scan_summary">Tóm tắt quét</string>
 </resources>
