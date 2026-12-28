@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.systemproperties.presentation.model
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
+import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesCardCopy
 
 data class SystemPropertiesCardModel(
     override val title: String,
@@ -36,6 +37,7 @@ data class SystemPropertiesCardModel(
     val impactItems: List<SystemPropertiesImpactItemModel>,
     val methodRows: List<SystemPropertiesDetailRowModel>,
     val scanRows: List<SystemPropertiesDetailRowModel>,
+    val cardCopy: SystemPropertiesCardCopy,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

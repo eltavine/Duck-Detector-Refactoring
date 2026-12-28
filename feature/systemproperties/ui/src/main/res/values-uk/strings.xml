@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">Безпека й середовище виконання</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">Вплив</string>
     <string name="systemproperties_section_detection_methods">Методи виявлення</string>
     <string name="systemproperties_section_scan_summary">Підсумок сканування</string>
+    <string name="systemproperties_copy_section_security_runtime">Безпека й середовище виконання</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">Профіль збірки</string>
+    <string name="systemproperties_copy_section_source_consistency">Узгодженість джерел</string>
+    <string name="systemproperties_copy_section_cross_check_rules">Правила перехресної перевірки</string>
+    <string name="systemproperties_copy_section_device_info">Інформація про пристрій</string>
+    <string name="systemproperties_copy_section_impact">Вплив</string>
+    <string name="systemproperties_copy_section_detection_methods">Методи виявлення</string>
+    <string name="systemproperties_copy_section_scan_summary">Підсумок сканування</string>
+    <string name="systemproperties_copy_title">Властивості системи</string>
+    <string name="systemproperties_copy_impact_loading">Збираються докази властивостей, завантаження та нативних перехресних перевірок.</string>
+    <string name="systemproperties_copy_impact_cross_check">Суперечності під час перехресної перевірки означають, що різні рівні системи не погоджуються щодо одного стану завантаження або збірки; це вагоміше за одне підозріле значення.</string>
+    <string name="systemproperties_copy_impact_raw_hole">Сирі залишки прогалин у /dev/__properties__ означають, що структура сховища властивостей більше не відповідає звичайному шаблону розподілу лише з додаванням.</string>
+    <string name="systemproperties_copy_impact_api_mismatch">Різні API властивостей повернули різні значення. Це може свідчити про підміну через Hook, проблеми трансляції або розбіжність між фреймворком і нативним рівнем.</string>
+    <string name="systemproperties_copy_impact_clear">Ключові спостережувані властивості відповідали обережним очікуванням для production через кілька шляхів читання.</string>
+    <string name="systemproperties_copy_impact_caveat">Системні властивості залишаються значеннями, доступними для читання програмно, тому навіть узгоджені результати слід поєднувати із сигналами ядра, SU, TEE та пакетів.</string>
+    <string name="systemproperties_copy_method_detail_reflection">Зчитування через reflection android.os.SystemProperties.</string>
+    <string name="systemproperties_copy_method_detail_getprop">Один дамп getprop розбирається один раз і повторно використовується для перехресних перевірок.</string>
+    <string name="systemproperties_copy_method_detail_jvm">Резервне зчитування через System.getProperty.</string>
+    <string name="systemproperties_copy_method_detail_native_libc">Перехресна перевірка властивостей нативної libc через API системних властивостей на основі callback.</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">Значення androidboot.* із /proc/cmdline та /proc/bootconfig.</string>
+    <string name="systemproperties_copy_method_detail_build">Перевіряє Build.TYPE, Build.TAGS і Build.FINGERPRINT.</string>
+    <string name="systemproperties_copy_method_detail_source">Порівняння джерел через reflection, getprop, JVM і нативне libc-зчитування.</string>
 </resources>

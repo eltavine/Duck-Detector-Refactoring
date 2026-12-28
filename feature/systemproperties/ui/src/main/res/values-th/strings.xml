@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">ความปลอดภัยและขณะทำงาน</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">ผลกระทบ</string>
     <string name="systemproperties_section_detection_methods">วิธีการตรวจจับ</string>
     <string name="systemproperties_section_scan_summary">สรุปการสแกน</string>
+    <string name="systemproperties_copy_section_security_runtime">ความปลอดภัยและขณะทำงาน</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">โปรไฟล์บิลด์</string>
+    <string name="systemproperties_copy_section_source_consistency">ความสอดคล้องของแหล่งข้อมูล</string>
+    <string name="systemproperties_copy_section_cross_check_rules">กฎการตรวจสอบข้ามกัน</string>
+    <string name="systemproperties_copy_section_device_info">ข้อมูลอุปกรณ์</string>
+    <string name="systemproperties_copy_section_impact">ผลกระทบ</string>
+    <string name="systemproperties_copy_section_detection_methods">วิธีการตรวจจับ</string>
+    <string name="systemproperties_copy_section_scan_summary">สรุปการสแกน</string>
+    <string name="systemproperties_copy_title">คุณสมบัติระบบ</string>
+    <string name="systemproperties_copy_impact_loading">กำลังรวบรวมหลักฐาน property สถานะการบูต และการตรวจสอบข้ามแบบ native</string>
+    <string name="systemproperties_copy_impact_cross_check">ความขัดแย้งจากการตรวจสอบข้ามแหล่งหมายถึงเลเยอร์ระบบต่าง ๆ ให้ข้อมูลสถานะการบูตหรือ build เดียวกันไม่ตรงกัน ซึ่งหนักแน่นกว่าค่าที่น่าสงสัยเพียงค่าเดียว</string>
+    <string name="systemproperties_copy_impact_raw_hole">ร่องรอยช่องว่างดิบใน /dev/__properties__ หมายความว่า layout ของพื้นที่เก็บ property ไม่ตรงกับรูปแบบการจัดสรรแบบ append-only ตามปกติอีกต่อไป</string>
+    <string name="systemproperties_copy_impact_api_mismatch">API ของ property ต่างกันส่งค่าที่ไม่เหมือนกัน ซึ่งอาจบ่งชี้การปลอมแปลงผ่าน Hook ปัญหาการแปลง หรือความคลาดเคลื่อนระหว่าง framework กับ native</string>
+    <string name="systemproperties_copy_impact_clear">property สำคัญที่สังเกตได้ตรงกับค่าที่คาดไว้สำหรับ production อย่างระมัดระวังจากหลายเส้นทางการอ่าน</string>
+    <string name="systemproperties_copy_impact_caveat">System property ยังคงเป็นค่าที่ซอฟต์แวร์อ่านได้ ดังนั้นแม้ผลจะสอดคล้องกันก็ควรพิจารณาร่วมกับสัญญาณจากเคอร์เนล SU TEE และแพ็กเกจ</string>
+    <string name="systemproperties_copy_method_detail_reflection">การอ่าน android.os.SystemProperties ผ่าน reflection</string>
+    <string name="systemproperties_copy_method_detail_getprop">แยกวิเคราะห์ dump ของ getprop เพียงครั้งเดียวแล้วนำกลับมาใช้ในการตรวจสอบข้ามแหล่ง</string>
+    <string name="systemproperties_copy_method_detail_jvm">การอ่านสำรองผ่าน System.getProperty</string>
+    <string name="systemproperties_copy_method_detail_native_libc">ตรวจสอบ property ของ libc แบบ native โดยใช้ API system property ที่ทำงานผ่าน callback</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">อ่านค่า androidboot.* จาก /proc/cmdline และ /proc/bootconfig</string>
+    <string name="systemproperties_copy_method_detail_build">ตรวจสอบ Build.TYPE, Build.TAGS และ Build.FINGERPRINT</string>
+    <string name="systemproperties_copy_method_detail_source">เปรียบเทียบข้อมูลจากหลายแหล่งผ่าน reflection, getprop, JVM และ libc แบบ native</string>
 </resources>

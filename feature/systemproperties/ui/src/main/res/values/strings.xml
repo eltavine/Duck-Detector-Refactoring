@@ -1,21 +1,5 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="systemproperties_section_security_runtime">Security and runtime</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
     <string name="systemproperties_section_build_profile">Build profile</string>
@@ -25,4 +9,287 @@ limitations under the License.
     <string name="systemproperties_section_impact">Impact</string>
     <string name="systemproperties_section_detection_methods">Detection methods</string>
     <string name="systemproperties_section_scan_summary">Scan summary</string>
+    <string name="systemproperties_copy_title">System Properties</string>
+    <string name="systemproperties_copy_subtitle_loading">security props + raw boot + source cross-checks</string>
+    <string name="systemproperties_copy_subtitle_failed">local property scan failed</string>
+    <string name="systemproperties_copy_subtitle_ready">%1$s rules · %2$s info · %3$s native · %4$s Build</string>
+    <plurals name="systemproperties_copy_subtitle_holes">
+        <item quantity="one">%1$s prop-area hole</item>
+        <item quantity="other">%1$s prop-area holes</item>
+    </plurals>
+    <string name="systemproperties_copy_verdict_loading">Scanning property, boot, and source state</string>
+    <string name="systemproperties_copy_verdict_failed">System Properties scan failed</string>
+    <plurals name="systemproperties_copy_verdict_danger">
+        <item quantity="one">%1$s high-risk property or coherence signal</item>
+        <item quantity="other">%1$s high-risk property or coherence signals</item>
+    </plurals>
+    <plurals name="systemproperties_copy_verdict_warning">
+        <item quantity="one">%1$s property signal needs review</item>
+        <item quantity="other">%1$s property signals need review</item>
+    </plurals>
+    <string name="systemproperties_copy_verdict_reduced">System property scan has reduced coverage</string>
+    <string name="systemproperties_copy_verdict_clear">No risky property or coherence drift</string>
+    <string name="systemproperties_copy_summary_loading">Core security, verified boot, build profile, source consistency, and raw boot cross-checks are collecting local evidence.</string>
+    <string name="systemproperties_copy_summary_failed_fallback">System property scan failed before evidence could be assembled.</string>
+    <string name="systemproperties_copy_summary_danger">Property values, raw boot contradictions, cross-source drift, cross-check drift, or property memory inconsistencies indicate insecure build state, spoofing risk, or modified boot context.</string>
+    <string name="systemproperties_copy_summary_warning">Cross-source drift, cross-property drift, or raw property-area residue suggests a review-worthy build or boot context, even if not every warning means active compromise.</string>
+    <string name="systemproperties_copy_summary_reduced">No risky property or coherence drift surfaced from available probes, but some property checks were incomplete.</string>
+    <string name="systemproperties_copy_summary_clear">Key properties, framework constants, native libc reads, mapped property values, raw boot parameters, and property-area layout stayed aligned.</string>
+    <string name="systemproperties_copy_number">%1$s</string>
+    <string name="systemproperties_copy_value_pending">Pending</string>
+    <string name="systemproperties_copy_value_error">Error</string>
+    <string name="systemproperties_copy_value_failed">Failed</string>
+    <string name="systemproperties_copy_value_none">None</string>
+    <string name="systemproperties_copy_value_clean">Clean</string>
+    <string name="systemproperties_copy_value_aligned">Aligned</string>
+    <string name="systemproperties_copy_value_unavailable">Unavailable</string>
+    <string name="systemproperties_copy_value_not_needed">Not needed</string>
+    <string name="systemproperties_copy_value_review_observations">Review observations</string>
+    <string name="systemproperties_copy_value_allocation_overlap">Allocation overlap (810)</string>
+    <string name="systemproperties_copy_value_partial_coverage">Partial coverage</string>
+    <string name="systemproperties_copy_value_metadata_differs">Metadata differs</string>
+    <string name="systemproperties_copy_value_mismatch">Mismatch</string>
+    <string name="systemproperties_copy_value_contradiction">Contradiction</string>
+    <string name="systemproperties_copy_value_diverged">Diverged</string>
+    <string name="systemproperties_copy_value_drift">Drift</string>
+    <string name="systemproperties_copy_value_type_drift">Type drift</string>
+    <string name="systemproperties_copy_value_tags_drift">Tags drift</string>
+    <string name="systemproperties_copy_value_disabled">Disabled</string>
+    <string name="systemproperties_copy_value_logging">Logging</string>
+    <string name="systemproperties_copy_fact_critical">Critical</string>
+    <string name="systemproperties_copy_fact_review">Review</string>
+    <string name="systemproperties_copy_fact_boot">Boot</string>
+    <string name="systemproperties_copy_fact_build">Build</string>
+    <string name="systemproperties_copy_section_security_runtime">Security and runtime</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">Build profile</string>
+    <string name="systemproperties_copy_section_source_consistency">Source consistency</string>
+    <string name="systemproperties_copy_section_cross_check_rules">Cross-check rules</string>
+    <string name="systemproperties_copy_section_device_info">Device info</string>
+    <string name="systemproperties_copy_section_impact">Impact</string>
+    <string name="systemproperties_copy_section_detection_methods">Detection methods</string>
+    <string name="systemproperties_copy_section_scan_summary">Scan summary</string>
+    <string name="systemproperties_copy_source_line">Source: %1$s</string>
+    <string name="systemproperties_copy_observed_line">Observed: %1$s</string>
+    <string name="systemproperties_copy_inline_separator">%1$s · %2$s</string>
+    <string name="systemproperties_copy_line_join">%1$s\n%2$s</string>
+    <string name="systemproperties_copy_detail_blocks">%1$s\n\n%2$s</string>
+    <string name="systemproperties_copy_info_detail">%1$s\nSource: %2$s\n%3$s</string>
+    <string name="systemproperties_copy_source_label_reflection">Reflection</string>
+    <string name="systemproperties_copy_source_label_getprop">getprop</string>
+    <string name="systemproperties_copy_source_label_jvm">System.getProperty</string>
+    <string name="systemproperties_copy_source_label_build">Build constant</string>
+    <string name="systemproperties_copy_source_label_native_libc">Native libc</string>
+    <string name="systemproperties_copy_source_label_cmdline">/proc/cmdline</string>
+    <string name="systemproperties_copy_source_label_bootconfig">/proc/bootconfig</string>
+    <string name="systemproperties_copy_rule_adb_root_access_control">ADB root access control</string>
+    <string name="systemproperties_copy_rule_system_debuggability">System debuggability</string>
+    <string name="systemproperties_copy_rule_adb_authentication">ADB authentication</string>
+    <string name="systemproperties_copy_rule_adb_root_request">ADB root request</string>
+    <string name="systemproperties_copy_rule_usb_debug_configuration">USB debug configuration</string>
+    <string name="systemproperties_copy_rule_selinux_boot_status">SELinux boot status</string>
+    <string name="systemproperties_copy_rule_selinux_build_status">SELinux build status</string>
+    <string name="systemproperties_copy_rule_verified_boot_state">Verified boot state</string>
+    <string name="systemproperties_copy_rule_bootloader_lock_status">Bootloader lock status</string>
+    <string name="systemproperties_copy_rule_dm_verity_mode">dm-verity mode</string>
+    <string name="systemproperties_copy_rule_vbmeta_device_state">VBMeta device state</string>
+    <string name="systemproperties_copy_rule_vbmeta_hash_algorithm">VBMeta hash algorithm</string>
+    <string name="systemproperties_copy_rule_avb_version">AVB version</string>
+    <string name="systemproperties_copy_rule_vbmeta_invalidate_on_error">VBMeta invalidate on error</string>
+    <string name="systemproperties_copy_rule_system_partition_dm_verity">System partition dm-verity</string>
+    <string name="systemproperties_copy_rule_vendor_partition_dm_verity">Vendor partition dm-verity</string>
+    <string name="systemproperties_copy_rule_product_partition_dm_verity">Product partition dm-verity</string>
+    <string name="systemproperties_copy_rule_system_ext_partition_dm_verity">System_ext partition dm-verity</string>
+    <string name="systemproperties_copy_rule_odm_partition_dm_verity">ODM partition dm-verity</string>
+    <string name="systemproperties_copy_rule_build_type">Build type</string>
+    <string name="systemproperties_copy_rule_build_signature_tags">Build signature tags</string>
+    <string name="systemproperties_copy_rule_build_flavor">Build flavor</string>
+    <string name="systemproperties_copy_rule_device_encryption_state">Device encryption state</string>
+    <string name="systemproperties_copy_rule_oem_unlock_allowed">OEM unlock allowed</string>
+    <string name="systemproperties_copy_rule_oem_unlock_supported">OEM unlock supported</string>
+    <string name="systemproperties_copy_rule_magisk_daemon_service">Magisk daemon service</string>
+    <string name="systemproperties_copy_rule_magisk_service">Magisk service</string>
+    <string name="systemproperties_copy_rule_magisk_hide_status">Magisk Hide status</string>
+    <string name="systemproperties_copy_rule_developer_options_enabled">Developer options enabled</string>
+    <string name="systemproperties_copy_rule_custom_rom_mod_version">Custom ROM mod version</string>
+    <string name="systemproperties_copy_rule_cyanogenmod_or_lineageos_version">CyanogenMod or LineageOS version</string>
+    <string name="systemproperties_copy_rule_lineageos_version">LineageOS version</string>
+    <string name="systemproperties_copy_rule_resurrection_remix_version">Resurrection Remix version</string>
+    <string name="systemproperties_copy_rule_paranoid_android_version">Paranoid Android version</string>
+    <string name="systemproperties_copy_rule_crdroid_version">crDroid version</string>
+    <string name="systemproperties_copy_rule_pixel_experience_version">Pixel Experience version</string>
+    <string name="systemproperties_copy_rule_evolution_x_version">Evolution X version</string>
+    <string name="systemproperties_copy_rule_havoc_os_version">Havoc-OS version</string>
+    <string name="systemproperties_copy_rule_mock_location_allowed">Mock location allowed</string>
+    <string name="systemproperties_copy_rule_warranty_status_samsung">Warranty status (Samsung)</string>
+    <string name="systemproperties_copy_rule_warranty_void_status">Warranty void status</string>
+    <string name="systemproperties_copy_rule_knox_state">Knox state</string>
+    <string name="systemproperties_copy_info_system_fingerprint">System fingerprint</string>
+    <string name="systemproperties_copy_info_boot_image_fingerprint">Boot image fingerprint</string>
+    <string name="systemproperties_copy_info_vendor_fingerprint">Vendor fingerprint</string>
+    <string name="systemproperties_copy_info_system_partition_fingerprint">System partition fingerprint</string>
+    <string name="systemproperties_copy_info_build_display_id">Build display ID</string>
+    <string name="systemproperties_copy_info_android_version">Android version</string>
+    <string name="systemproperties_copy_info_sdk_level">SDK level</string>
+    <string name="systemproperties_copy_info_security_patch">Security patch</string>
+    <string name="systemproperties_copy_info_model">Model</string>
+    <string name="systemproperties_copy_info_brand">Brand</string>
+    <string name="systemproperties_copy_info_device_codename">Device codename</string>
+    <string name="systemproperties_copy_info_manufacturer">Manufacturer</string>
+    <string name="systemproperties_copy_info_manufacturer_for_attestation">Manufacturer for attestation</string>
+    <string name="systemproperties_copy_info_vendor_manufacturer">Vendor manufacturer</string>
+    <string name="systemproperties_copy_info_hardware">Hardware</string>
+    <string name="systemproperties_copy_info_vbmeta_hash_algorithm">VBMeta hash algorithm</string>
+    <string name="systemproperties_copy_info_vbmeta_size">VBMeta size</string>
+    <string name="systemproperties_copy_info_vbmeta_digest">VBMeta digest</string>
+    <string name="systemproperties_copy_info_avb_version">AVB version</string>
+    <string name="systemproperties_copy_build_constant_build_type">Build type constant</string>
+    <string name="systemproperties_copy_build_constant_build_tags">Build signature tags</string>
+    <string name="systemproperties_copy_build_constant_build_fingerprint">Framework fingerprint constant</string>
+    <string name="systemproperties_copy_method_reflection_api">Reflection API</string>
+    <string name="systemproperties_copy_method_getprop_snapshot">getprop snapshot</string>
+    <string name="systemproperties_copy_method_jvm_property_fallback">JVM property fallback</string>
+    <string name="systemproperties_copy_method_native_libc">Native libc</string>
+    <string name="systemproperties_copy_method_raw_boot_params">Raw boot params</string>
+    <string name="systemproperties_copy_method_build_constants">Build constants</string>
+    <string name="systemproperties_copy_method_source_consistency">Source consistency</string>
+    <string name="systemproperties_copy_method_cross_check_rules">Cross-check rules</string>
+    <string name="systemproperties_copy_method_prop_area_layout">Prop area layout</string>
+    <string name="systemproperties_copy_method_property_catalog">Property catalog</string>
+    <string name="systemproperties_copy_method_mapped_property_values">Mapped property values</string>
+    <string name="systemproperties_copy_method_build_property_consistency">Build property consistency</string>
+    <string name="systemproperties_copy_method_property_area_mtimes">Prop area mtimes</string>
+    <plurals name="systemproperties_copy_method_hits">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_fallback">
+        <item quantity="one">%1$s fallback</item>
+        <item quantity="other">%1$s fallbacks</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_danger">
+        <item quantity="one">%1$s danger</item>
+        <item quantity="other">%1$s dangers</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_warning">
+        <item quantity="one">%1$s warning</item>
+        <item quantity="other">%1$s warnings</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_mismatch">
+        <item quantity="one">%1$s mismatch</item>
+        <item quantity="other">%1$s mismatches</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_hole">
+        <item quantity="one">%1$s hole</item>
+        <item quantity="other">%1$s holes</item>
+    </plurals>
+    <string name="systemproperties_copy_method_observed_ratio">%1$s / %2$s observed</string>
+    <string name="systemproperties_copy_method_checked">%1$s checked</string>
+    <string name="systemproperties_copy_method_fully_checked">%1$s of %2$s fully checked</string>
+    <plurals name="systemproperties_copy_method_prop_area_scanned">
+        <item quantity="one">Raw /dev/__properties__ layout scan across %1$s area; readable areas not validated: %2$s.</item>
+        <item quantity="other">Raw /dev/__properties__ layout scan across %1$s areas; readable areas not validated: %2$s.</item>
+    </plurals>
+    <string name="systemproperties_copy_method_prop_area_scan_unavailable">Raw /dev/__properties__ layout scan unavailable.</string>
+    <string name="systemproperties_copy_method_overlap_line">Overlapping or repeated allocations (810): %1$s</string>
+    <plurals name="systemproperties_copy_method_catalog_detail">
+        <item quantity="one">Security rule matches plus %1$s info-only property.</item>
+        <item quantity="other">Security rule matches plus %1$s info-only properties.</item>
+    </plurals>
+    <string name="systemproperties_copy_method_detail_reflection">android.os.SystemProperties reflection reads.</string>
+    <string name="systemproperties_copy_method_detail_getprop">Single getprop dump parsed once and reused for cross-checks.</string>
+    <string name="systemproperties_copy_method_detail_jvm">System.getProperty fallback reads.</string>
+    <string name="systemproperties_copy_method_detail_native_libc">Native libc property cross-checks using the callback-based system property API.</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">androidboot.* values from /proc/cmdline and /proc/bootconfig.</string>
+    <string name="systemproperties_copy_method_detail_build">Build.TYPE, Build.TAGS, and Build.FINGERPRINT checks.</string>
+    <string name="systemproperties_copy_method_detail_source">Cross-source comparison across reflection, getprop, JVM, and native libc reads.</string>
+    <string name="systemproperties_copy_method_detail_cross_check">Fingerprint-tail, raw-boot, and lock-state coherence checks.</string>
+    <plurals name="systemproperties_copy_method_mapped_detail">
+        <item quantity="one">Compares values from %1$s independently mapped property area with libc. Unreadable areas, invalid data, and values changing during the check are skipped.</item>
+        <item quantity="other">Compares values from %1$s independently mapped property areas with libc. Unreadable areas, invalid data, and values changing during the check are skipped.</item>
+    </plurals>
+    <string name="systemproperties_copy_method_consistency_intro">Compares each Build field with libc and mapped properties using its framework conversion. Unavailable sources and Android 14 unknown attestation fields leave coverage incomplete.</string>
+    <string name="systemproperties_copy_method_consistency_override_active">System property overrides are active. Build comparisons are skipped because zygote reloads fields with different rules; native comparisons remain active.</string>
+    <string name="systemproperties_copy_method_consistency_override_unknown">System property override state is unavailable. Build comparisons are skipped; native comparisons remain active.</string>
+    <string name="systemproperties_copy_method_consistency_unsupported_fields">Fields not present on this system: %1$s</string>
+    <string name="systemproperties_copy_rule_detail_base">%1$s via %2$s</string>
+    <string name="systemproperties_copy_rule_detail_expected">%1$s. Expected safe value: %2$s</string>
+    <string name="systemproperties_copy_rule_detail_cross">%1$s. Cross-checked across %2$s sources.</string>
+    <string name="systemproperties_copy_rule_detail_expected_cross">%1$s. Expected safe value: %2$s. Cross-checked across %3$s sources.</string>
+    <string name="systemproperties_copy_build_detail_matched">Suspicious fingerprint pattern matched \'%1$s\'.</string>
+    <string name="systemproperties_copy_build_detail_collected">Collected from android.os.Build.%1$s.</string>
+    <string name="systemproperties_copy_adb_detail_both_enabled">adbd can remain root because service.adb.root=1 and ro.debuggable=1.</string>
+    <string name="systemproperties_copy_adb_detail_root_only">service.adb.root is set, but ro.debuggable=%1$s means adbd may not actually stay root.</string>
+    <string name="systemproperties_copy_adb_detail_disabled">ADB root property is disabled.</string>
+    <string name="systemproperties_copy_adb_detail_unusual">ADB root property is present but does not match the usual production values.</string>
+    <string name="systemproperties_copy_prop_area_residue_description">Raw property area layout residue</string>
+    <string name="systemproperties_copy_prop_area_metadata_description">Property area metadata observation</string>
+    <plurals name="systemproperties_copy_prop_area_value_holes">
+        <item quantity="one">%1$s hole</item>
+        <item quantity="other">%1$s holes</item>
+    </plurals>
+    <string name="systemproperties_copy_prop_area_found_hole">Found hole in prop area: %1$s</string>
+    <string name="systemproperties_copy_prop_area_detail">Context: %1$s. %2$s. Native /dev/__properties__ layout scan.</string>
+    <string name="systemproperties_copy_mapped_description">Mapped property value differs from libc</string>
+    <string name="systemproperties_copy_mapped_area_line">Mapped area (%1$s): "%2$s"</string>
+    <string name="systemproperties_copy_mapped_area_property">Area property: %1$s</string>
+    <string name="systemproperties_copy_mapped_libc_line">Native libc: %1$s</string>
+    <string name="systemproperties_copy_mapped_libc_missing">Native libc: &lt;missing&gt;</string>
+    <string name="systemproperties_copy_build_mismatch_description">Build, libc and mapped property values disagree</string>
+    <string name="systemproperties_copy_build_mismatch_field">%1$s: %2$s</string>
+    <string name="systemproperties_copy_build_mismatch_unknown">Android 14 unknown attestation field is not compared</string>
+    <string name="systemproperties_copy_build_mismatch_libc">Native libc (Build value): %1$s</string>
+    <string name="systemproperties_copy_build_mismatch_mapped">Mapped area (Build value): %1$s</string>
+    <string name="systemproperties_copy_build_mismatch_used_property">%1$s: libc=%2$s, mapped=%3$s</string>
+    <string name="systemproperties_copy_mtime_note">Not scored. An area\'s mtime moves only when a process takes a write fault on its shared mapping, and it comes from the coarse wall clock, which can still be unset early in boot.</string>
+    <string name="systemproperties_copy_mtime_value_unavailable">Unavailable</string>
+    <string name="systemproperties_copy_mtime_value_all">%1$s recorded</string>
+    <string name="systemproperties_copy_mtime_value_partial">%1$s of %2$s recorded</string>
+    <string name="systemproperties_copy_mtime_observed_fallback">%1$s s + %2$s ns from the epoch</string>
+    <string name="systemproperties_copy_mtime_lstat_failed">lstat failed: %1$s</string>
+    <string name="systemproperties_copy_mtime_not_regular_file">not a regular file</string>
+    <string name="systemproperties_copy_impact_loading">Gathering property, boot, and native cross-check evidence.</string>
+    <string name="systemproperties_copy_impact_failed_fallback">System Properties scan failed.</string>
+    <string name="systemproperties_copy_impact_cross_check">Cross-check contradictions mean different system layers disagree about the same boot or build state, which is stronger than a single suspicious value.</string>
+    <string name="systemproperties_copy_impact_raw_hole">Raw /dev/__properties__ hole residue means the property storage layout no longer matches a normal append-only allocation pattern.</string>
+    <string name="systemproperties_copy_impact_api_mismatch">Different property APIs returned different values. That can indicate hook-based spoofing, translation issues, or framework/native drift.</string>
+    <string name="systemproperties_copy_impact_reduced">Observed properties matched conservative expectations, but some property checks were incomplete.</string>
+    <string name="systemproperties_copy_impact_clear">Observed key properties matched conservative production expectations across multiple read paths.</string>
+    <string name="systemproperties_copy_impact_caveat">System properties are still software-readable values, so even aligned results should be combined with kernel, SU, TEE, and package-level signals.</string>
+    <string name="systemproperties_copy_scan_rules_checked">Rules checked</string>
+    <string name="systemproperties_copy_scan_rules_observed">Rules observed</string>
+    <string name="systemproperties_copy_scan_reflection_hits">Reflection hits</string>
+    <string name="systemproperties_copy_scan_getprop_hits">getprop hits</string>
+    <string name="systemproperties_copy_scan_jvm_hits">JVM hits</string>
+    <string name="systemproperties_copy_scan_native_hits">Native hits</string>
+    <string name="systemproperties_copy_scan_boot_raw">Boot raw</string>
+    <string name="systemproperties_copy_scan_prop_areas_scanned">Prop areas scanned</string>
+    <string name="systemproperties_copy_scan_prop_area_holes">Prop area holes</string>
+    <string name="systemproperties_copy_scan_source_mismatches">Source mismatches</string>
+    <string name="systemproperties_copy_scan_cross_checks">Cross-checks</string>
+    <string name="systemproperties_copy_scan_info_props">Info props</string>
+    <string name="systemproperties_copy_shared_raw_boot_description">Android property disagrees with raw boot parameter</string>
+    <string name="systemproperties_copy_shared_raw_boot_detail">%1$s via %2$s = %3$s\n%4$s = %5$s</string>
+    <string name="systemproperties_copy_shared_verified_boot_description">Verified boot state conflicts with lock state</string>
+    <string name="systemproperties_copy_shared_verified_boot_detail">ro.boot.verifiedbootstate=%1$s\nro.boot.flash.locked=%2$s\nro.boot.vbmeta.device_state=%3$s</string>
+    <string name="systemproperties_copy_shared_build_profile_description">user build reports ro.debuggable=1</string>
+    <string name="systemproperties_copy_shared_build_profile_detail">Effective build type=%1$s\nro.debuggable=%2$s</string>
+    <string name="systemproperties_copy_shared_partition_verification_description">Verified boot state conflicts with partition dm-verity flags</string>
+    <string name="systemproperties_copy_shared_partition_verification_detail">ro.boot.verifiedbootstate=%1$s</string>
+    <string name="systemproperties_copy_shared_partition_disabled_line">Disabled partitions: %1$s</string>
+    <string name="systemproperties_copy_shared_partition_logging_line">Logging partitions: %1$s</string>
+    <string name="systemproperties_copy_shared_source_mismatch_description">Property source mismatch</string>
+    <string name="systemproperties_copy_shared_source_mismatch_observation">%1$s: %2$s</string>
+    <string name="systemproperties_copy_shared_framework_drift_description">Framework constant disagrees with system property</string>
+    <string name="systemproperties_copy_shared_framework_drift_detail">%1$s=%2$s\n%3$s=%4$s</string>
+    <string name="systemproperties_copy_shared_build_type_tail_description">Build type disagrees with fingerprint format tail</string>
+    <string name="systemproperties_copy_shared_build_type_tail_detail">Build.TYPE=%1$s\nFingerprint type=%2$s</string>
+    <string name="systemproperties_copy_shared_build_tags_tail_description">Build tags disagree with fingerprint format tail</string>
+    <string name="systemproperties_copy_shared_build_tags_tail_detail">Build.TAGS=%1$s\nFingerprint tags=%2$s</string>
+    <string name="systemproperties_copy_shared_property_build_type_tail_description">ro.build.type disagrees with fingerprint format tail</string>
+    <string name="systemproperties_copy_shared_property_build_type_tail_detail">ro.build.type=%1$s\nFingerprint type=%2$s</string>
+    <string name="systemproperties_copy_shared_property_build_tags_tail_description">ro.build.tags disagrees with fingerprint format tail</string>
+    <string name="systemproperties_copy_shared_property_build_tags_tail_detail">ro.build.tags=%1$s\nFingerprint tags=%2$s</string>
+    <string name="systemproperties_copy_shared_bootconfig_label">androidboot.* from /proc/bootconfig</string>
+    <string name="systemproperties_copy_shared_cmdline_label">androidboot.* from /proc/cmdline</string>
 </resources>

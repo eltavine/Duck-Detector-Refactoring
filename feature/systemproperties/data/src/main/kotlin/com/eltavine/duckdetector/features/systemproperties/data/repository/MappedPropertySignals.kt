@@ -23,13 +23,21 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodOutcome
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodId
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodResult
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodSemantics
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalEvidence
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalSemantics
 
 internal fun buildRawPropertySignals(
     snapshot: SystemPropertiesNativeSnapshot,
-): List<SystemPropertySignal> {
+): List<SystemPropertySignal> = buildRawPropertyEvidence(snapshot).map { it.signal }
+
+internal fun buildRawPropertyEvidence(
+    snapshot: SystemPropertiesNativeSnapshot,
+): List<SystemPropertiesSignalEvidence> {
     return snapshot.rawPropertyReads.filter { it.areaValue != it.libcValue }.map { read ->
-        SystemPropertySignal(
+        val signal = SystemPropertySignal(
             property = "${read.property} [prop area]",
             description = "Mapped property value differs from libc",
             value = "Mismatch",
@@ -40,6 +48,16 @@ internal fun buildRawPropertySignals(
                     (if (read.areaProperty != read.property) "Area property: ${read.areaProperty}\n" else "") +
                     "Native libc: ${read.libcValue?.let { "\"$it\"" } ?: "<missing>"}",
         )
+        SystemPropertiesSignalEvidence(
+            signal,
+            SystemPropertiesSignalSemantics.MappedProperty(
+                propertyName = read.property,
+                context = read.context,
+                areaProperty = read.areaProperty,
+                areaValue = read.areaValue,
+                libcValue = read.libcValue,
+            ),
+        )
     }
 }
 
@@ -48,7 +66,7 @@ internal fun buildRawPropertyMethod(
 ): SystemPropertiesMethodResult {
     val mismatches = snapshot.rawPropertyReads.count { it.areaValue != it.libcValue }
     return SystemPropertiesMethodResult(
-        label = "Mapped property values",
+        label = SystemPropertiesMethodId.MAPPED_PROPERTY_VALUES.canonicalLabel,
         summary = when {
             mismatches > 0 -> "$mismatches mismatch(es)"
             snapshot.rawPropertyReads.isNotEmpty() -> "${snapshot.rawPropertyReads.size} checked"
@@ -61,5 +79,10 @@ internal fun buildRawPropertyMethod(
         },
         detail = "Compares values from ${snapshot.rawPropertyAreaCount} independently mapped property area(s) with libc. " +
                 "Unreadable areas, invalid data, and values changing during the check are skipped.",
+        semantics = SystemPropertiesMethodSemantics.MappedPropertyValues(
+            mismatchCount = mismatches,
+            checkedCount = snapshot.rawPropertyReads.size,
+            areaCount = snapshot.rawPropertyAreaCount,
+        ),
     )
 }

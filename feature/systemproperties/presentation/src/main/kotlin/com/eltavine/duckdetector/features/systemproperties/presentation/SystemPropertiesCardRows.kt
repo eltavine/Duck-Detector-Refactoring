@@ -204,7 +204,7 @@ internal fun buildInfoRows(report: SystemPropertiesReport): List<SystemPropertie
     }
 }
 
-private fun signalRow(signal: SystemPropertySignal): SystemPropertiesDetailRowModel {
+internal fun signalRow(signal: SystemPropertySignal): SystemPropertiesDetailRowModel {
     val detailLines = buildList {
         add(signal.description)
         add("Source: ${sourceLabel(signal.source)}")
@@ -222,7 +222,7 @@ private fun signalRow(signal: SystemPropertySignal): SystemPropertiesDetailRowMo
     )
 }
 
-private fun infoRow(signal: SystemPropertySignal): SystemPropertiesDetailRowModel {
+internal fun infoRow(signal: SystemPropertySignal): SystemPropertiesDetailRowModel {
     return SystemPropertiesDetailRowModel(
         label = signal.description,
         value = badgeValue(signal.value),

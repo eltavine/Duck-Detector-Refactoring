@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">セキュリティと実行時</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">影響</string>
     <string name="systemproperties_section_detection_methods">検出方法</string>
     <string name="systemproperties_section_scan_summary">スキャンの概要</string>
+    <string name="systemproperties_copy_section_security_runtime">セキュリティと実行時</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">ビルドプロファイル</string>
+    <string name="systemproperties_copy_section_source_consistency">情報源の整合性</string>
+    <string name="systemproperties_copy_section_cross_check_rules">相互チェックのルール</string>
+    <string name="systemproperties_copy_section_device_info">端末情報</string>
+    <string name="systemproperties_copy_section_impact">影響</string>
+    <string name="systemproperties_copy_section_detection_methods">検出方法</string>
+    <string name="systemproperties_copy_section_scan_summary">スキャンの概要</string>
+    <string name="systemproperties_copy_title">システムプロパティ</string>
+    <string name="systemproperties_copy_impact_loading">プロパティ、起動状態、ネイティブのクロスチェック証拠を収集中です。</string>
+    <string name="systemproperties_copy_impact_cross_check">クロスチェックの矛盾は、同じ起動状態やビルド状態についてシステムの各レイヤーが異なる情報を示していることを意味し、単一の不審な値より強い証拠です。</string>
+    <string name="systemproperties_copy_impact_raw_hole">/dev/__properties__ の生の穴の残留物は、プロパティストレージの配置が通常の追記専用割り当てパターンと一致しなくなったことを意味します。</string>
+    <string name="systemproperties_copy_impact_api_mismatch">異なるプロパティ API が異なる値を返しました。Hook による偽装、変換の問題、フレームワークとネイティブ層のずれを示す場合があります。</string>
+    <string name="systemproperties_copy_impact_clear">主要なプロパティは、複数の読み取り経路で保守的な製品版の想定と一致しました。</string>
+    <string name="systemproperties_copy_impact_caveat">システムプロパティはソフトウェアから読み取れる値にすぎません。整合している結果でも、カーネル、SU、TEE、パッケージレベルのシグナルと併せて評価してください。</string>
+    <string name="systemproperties_copy_method_detail_reflection">android.os.SystemProperties の reflection 読み取りです。</string>
+    <string name="systemproperties_copy_method_detail_getprop">単一の getprop ダンプを一度だけ解析し、クロスチェックで再利用します。</string>
+    <string name="systemproperties_copy_method_detail_jvm">System.getProperty によるフォールバック読み取りです。</string>
+    <string name="systemproperties_copy_method_detail_native_libc">コールバックベースのシステムプロパティ API を使って、ネイティブ libc のプロパティをクロスチェックします。</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">/proc/cmdline と /proc/bootconfig から androidboot.* の値を取得します。</string>
+    <string name="systemproperties_copy_method_detail_build">Build.TYPE、Build.TAGS、Build.FINGERPRINT を検査します。</string>
+    <string name="systemproperties_copy_method_detail_source">reflection、getprop、JVM、ネイティブ libc の読み取り結果をソース間で比較します。</string>
 </resources>

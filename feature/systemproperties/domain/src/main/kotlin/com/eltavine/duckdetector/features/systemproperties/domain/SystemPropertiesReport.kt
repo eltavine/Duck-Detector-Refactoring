@@ -40,6 +40,8 @@ data class SystemPropertiesMethodResult(
     val summary: String,
     val outcome: SystemPropertiesMethodOutcome,
     val detail: String? = null,
+    /** Typed meaning assigned by the feature producer; null keeps the row verbatim. */
+    val semantics: SystemPropertiesMethodSemantics? = null,
 )
 
 data class SystemPropertiesReport(
@@ -71,6 +73,8 @@ data class SystemPropertiesReport(
     // Null means this snapshot did not run the Build property consistency check
     val buildPropertyConsistencyAvailable: Boolean? = null,
     val propAreaOverlapContexts: List<String> = emptyList(),
+    /** Parallel typed evidence for the signals above; absent means opaque literal signals. */
+    val typedEvidence: SystemPropertiesTypedEvidence = SystemPropertiesTypedEvidence(),
 ) {
     val signals: List<SystemPropertySignal>
         get() = propertySignals + propAreaSignals

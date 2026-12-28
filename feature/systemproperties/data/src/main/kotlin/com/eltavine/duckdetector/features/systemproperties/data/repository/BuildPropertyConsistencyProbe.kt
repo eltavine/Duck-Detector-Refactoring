@@ -16,8 +16,13 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.features.systemproperties.data.rules.BuildPropertyRule
 import com.eltavine.duckdetector.features.systemproperties.data.rules.buildPropertyRules
 import com.eltavine.duckdetector.features.systemproperties.data.rules.expectedValue
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesBuildComparisonEvidence
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesBuildPropertyEvidence
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodId
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodOutcome
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodResult
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodSemantics
+import com.eltavine.duckdetector.features.systemproperties.domain.canonicalDetail
 
 internal class BuildPropertyConsistencyProbe(
     private val rules: List<BuildPropertyRule> = buildPropertyRules(Build.VERSION.SDK_INT, Process.is64Bit()),
@@ -68,24 +73,32 @@ internal class BuildPropertyConsistencyProbe(
                 // A mapped record with null libc means both paired lookups found no property
                 mapped[key]?.let { it.areaValue != it.libcValue } == true
             }
+            val propertyEvidence = usedProperties.map { key ->
+                val read = mapped[key]
+                SystemPropertiesBuildPropertyEvidence(
+                    key = key,
+                    libcValue = libcValue(key),
+                    libcPairedMissing = read != null && read.libcValue == null,
+                    mappedAreaValue = read?.areaValue,
+                    areaProperty = read?.takeIf { it.areaProperty != key }?.areaProperty,
+                )
+            }
+            val evidence = SystemPropertiesBuildComparisonEvidence(
+                field = rule.field,
+                buildValue = buildValue,
+                legacyUnknown = legacyUnknown,
+                libcExpected = libcExpected,
+                mappedExpected = mappedExpected,
+                properties = propertyEvidence,
+            )
             BuildPropertyComparison(
                 field = rule.field,
                 property = property,
                 buildMismatch = buildMismatch,
                 nativeMismatch = nativeMismatch,
                 complete = compareBuild && libcExpected != null && mappedExpected != null,
-                detail = buildString {
-                    appendLine("${rule.field}: ${quoted(buildValue)}")
-                    if (legacyUnknown) appendLine("Android 14 unknown attestation field is not compared")
-                    appendLine("Native libc (Build value): ${quoted(libcExpected)}")
-                    appendLine("Mapped area (Build value): ${quoted(mappedExpected)}")
-                    for (key in usedProperties) {
-                        val read = mapped[key]
-                        val libc = if (read != null && read.libcValue == null) "<missing>" else quoted(libcValue(key))
-                        appendLine("$key: libc=$libc, mapped=${quoted(read?.areaValue)}")
-                        if (read != null && read.areaProperty != key) appendLine("Area property: ${read.areaProperty}")
-                    }
-                }.trimEnd(),
+                detail = evidence.canonicalDetail(),
+                evidence = evidence,
             )
         }
         return BuildPropertyConsistencyResult(comparisons, unsupported, overridesActive)
@@ -99,6 +112,7 @@ internal data class BuildPropertyComparison(
     val nativeMismatch: Boolean,
     val complete: Boolean,
     val detail: String,
+    val evidence: SystemPropertiesBuildComparisonEvidence,
 ) {
     val mismatch: Boolean = buildMismatch || nativeMismatch
 }
@@ -121,7 +135,7 @@ internal data class BuildPropertyConsistencyResult(
         )
     }
     val method: SystemPropertiesMethodResult = SystemPropertiesMethodResult(
-        label = "Build property consistency",
+        label = SystemPropertiesMethodId.BUILD_PROPERTY_CONSISTENCY.canonicalLabel,
         summary = when {
             signals.isNotEmpty() -> "${signals.size} mismatch(es)"
             complete -> "${comparisons.size} checked"
@@ -147,7 +161,12 @@ internal data class BuildPropertyConsistencyResult(
                 append("\n\nFields not present on this system: ${unsupportedFields.joinToString()}")
             }
         },
+        semantics = SystemPropertiesMethodSemantics.BuildPropertyConsistency(
+            comparisons = comparisons.map { it.evidence },
+            unsupportedFields = unsupportedFields,
+            overridesActive = overridesActive,
+            mismatchCount = signals.size,
+            completeCount = comparisons.count { it.complete },
+        ),
     )
 }
-
-private fun quoted(value: String?): String = value?.let { "\"$it\"" } ?: "<unavailable>"

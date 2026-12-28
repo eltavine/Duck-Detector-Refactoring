@@ -17,12 +17,10 @@
 
 package com.eltavine.duckdetector.features.systemproperties.ui.card
 
-import com.eltavine.duckdetector.features.systemproperties.ui.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
@@ -35,136 +33,144 @@ import androidx.compose.material.icons.rounded.SettingsSuggest
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ViewInAr
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
+import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
+import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesFactCopy
+import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesImpactCopy
+import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesRowCopy
 import com.eltavine.duckdetector.features.systemproperties.presentation.model.SystemPropertiesCardModel
-import com.eltavine.duckdetector.features.systemproperties.presentation.model.SystemPropertiesDetailRowModel
-import com.eltavine.duckdetector.features.systemproperties.presentation.model.SystemPropertiesHeaderFact
-import com.eltavine.duckdetector.features.systemproperties.presentation.model.SystemPropertiesHeaderFactModel
-import com.eltavine.duckdetector.features.systemproperties.presentation.model.SystemPropertiesImpactItemModel
 
 @Composable
 internal fun SystemPropertiesDetectorCard(
     model: SystemPropertiesCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.SettingsSuggest,
-        modifier = modifier,
-        headerFacts = {
-            SystemPropertiesCollapsedOverview(model = model)
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.coreRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_security_runtime),
-                icon = Icons.Rounded.Shield,
-                rows = model.coreRows,
-                showDivider = model.bootRows.isNotEmpty() || model.buildRows.isNotEmpty() ||
-                    model.sourceRows.isNotEmpty() || model.consistencyRows.isNotEmpty() || model.infoRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+    val copy = model.cardCopy
+    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
+        DetectorCardFrame(
+            title = copy.title.resolve(),
+            subtitle = copy.subtitle.resolve(),
+            status = model.status,
+            verdict = copy.verdict.resolve(),
+            summary = copy.summary.resolve(),
+            leadingIcon = Icons.Rounded.SettingsSuggest,
+            modifier = modifier,
+            headerFacts = {
+                SystemPropertiesCollapsedOverview(facts = copy.headerFacts)
+            },
+        ) {
+            DetectorSectionGroup {
+                item(visible = copy.coreRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.securityRuntime.resolve(),
+                        icon = Icons.Rounded.Shield,
+                        rows = copy.coreRows,
+                        showDivider = copy.bootRows.isNotEmpty() || copy.buildRows.isNotEmpty() ||
+                            copy.sourceRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
+                            copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.bootRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_verified_boot),
-                icon = Icons.Rounded.VerifiedUser,
-                rows = model.bootRows,
-                showDivider = model.buildRows.isNotEmpty() || model.sourceRows.isNotEmpty() ||
-                    model.consistencyRows.isNotEmpty() || model.infoRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.bootRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.verifiedBoot.resolve(),
+                        icon = Icons.Rounded.VerifiedUser,
+                        rows = copy.bootRows,
+                        showDivider = copy.buildRows.isNotEmpty() || copy.sourceRows.isNotEmpty() ||
+                            copy.consistencyRows.isNotEmpty() || copy.infoRows.isNotEmpty() ||
+                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                            copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.buildRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_build_profile),
-                icon = Icons.Rounded.ViewInAr,
-                rows = model.buildRows,
-                showDivider = model.sourceRows.isNotEmpty() || model.consistencyRows.isNotEmpty() ||
-                    model.infoRows.isNotEmpty() || model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() ||
-                    model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.buildRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.buildProfile.resolve(),
+                        icon = Icons.Rounded.ViewInAr,
+                        rows = copy.buildRows,
+                        showDivider = copy.sourceRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
+                            copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.sourceRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_source_consistency),
-                icon = Icons.AutoMirrored.Rounded.CompareArrows,
-                rows = model.sourceRows,
-                showDivider = model.consistencyRows.isNotEmpty() || model.infoRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.sourceRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.sourceConsistency.resolve(),
+                        icon = Icons.AutoMirrored.Rounded.CompareArrows,
+                        rows = copy.sourceRows,
+                        showDivider = copy.consistencyRows.isNotEmpty() || copy.infoRows.isNotEmpty() ||
+                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                            copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.consistencyRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_cross_check_rules),
-                icon = Icons.AutoMirrored.Rounded.FactCheck,
-                rows = model.consistencyRows,
-                showDivider = model.infoRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.consistencyRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.crossCheckRules.resolve(),
+                        icon = Icons.AutoMirrored.Rounded.FactCheck,
+                        rows = copy.consistencyRows,
+                        showDivider = copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.infoRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_device_info),
-                icon = Icons.Rounded.Fingerprint,
-                rows = model.infoRows,
-                showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.infoRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.deviceInfo.resolve(),
+                        icon = Icons.Rounded.Fingerprint,
+                        rows = copy.infoRows,
+                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                            copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.impactItems.isNotEmpty()) {
-                SystemPropertiesImpactSection(
-                title = stringResource(R.string.systemproperties_section_impact),
-                icon = Icons.Rounded.CrisisAlert,
-                items = model.impactItems,
-                showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.impactItems.isNotEmpty()) {
+                    SystemPropertiesImpactSection(
+                        title = copy.sections.impact.resolve(),
+                        icon = Icons.Rounded.CrisisAlert,
+                        items = copy.impactItems,
+                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.methodRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_detection_methods),
-                icon = Icons.Rounded.Search,
-                rows = model.methodRows,
-                showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
+                item(visible = copy.methodRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.detectionMethods.resolve(),
+                        icon = Icons.Rounded.Search,
+                        rows = copy.methodRows,
+                        showDivider = copy.scanRows.isNotEmpty(),
+                    )
+                }
 
-            item(visible = model.scanRows.isNotEmpty()) {
-                SystemPropertiesDetailSection(
-                title = stringResource(R.string.systemproperties_section_scan_summary),
-                icon = Icons.Rounded.Info,
-                rows = model.scanRows,
-                showDivider = false,
-                )
+                item(visible = copy.scanRows.isNotEmpty()) {
+                    SystemPropertiesDetailSection(
+                        title = copy.sections.scanSummary.resolve(),
+                        icon = Icons.Rounded.Info,
+                        rows = copy.scanRows,
+                        showDivider = false,
+                    )
+                }
             }
         }
     }
@@ -172,12 +178,12 @@ internal fun SystemPropertiesDetectorCard(
 
 @Composable
 private fun SystemPropertiesCollapsedOverview(
-    model: SystemPropertiesCardModel,
+    facts: List<SystemPropertiesFactCopy>,
 ) {
-    val critical = model.headerFacts.firstOrNull { it.fact == SystemPropertiesHeaderFact.CRITICAL } ?: return
-    val review = model.headerFacts.firstOrNull { it.fact == SystemPropertiesHeaderFact.REVIEW } ?: return
-    val boot = model.headerFacts.firstOrNull { it.fact == SystemPropertiesHeaderFact.BOOT } ?: return
-    val build = model.headerFacts.firstOrNull { it.fact == SystemPropertiesHeaderFact.BUILD } ?: return
+    val critical = facts.getOrNull(0) ?: return
+    val review = facts.getOrNull(1) ?: return
+    val boot = facts.getOrNull(2) ?: return
+    val build = facts.getOrNull(3) ?: return
 
     DetectorFactPairsRow(
         topStart = critical.asDetectorFact(),
@@ -188,26 +194,14 @@ private fun SystemPropertiesCollapsedOverview(
 }
 
 @Composable
-private fun SystemPropertiesFactPairCard(
-    primary: SystemPropertiesHeaderFactModel,
-    secondary: SystemPropertiesHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun SystemPropertiesHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+private fun SystemPropertiesFactCopy.asDetectorFact() =
+    DetectorFact(label = label.resolve(), value = value.resolve(), status = status)
 
 @Composable
 private fun SystemPropertiesDetailSection(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    rows: List<SystemPropertiesDetailRowModel>,
+    icon: ImageVector,
+    rows: List<SystemPropertiesRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -229,13 +223,13 @@ private fun SystemPropertiesDetailSection(
 
 @Composable
 private fun SystemPropertiesDetailRow(
-    row: SystemPropertiesDetailRowModel,
+    row: SystemPropertiesRowCopy,
 ) {
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = row.detail?.resolve(),
         detailMonospace = row.detailMonospace,
     )
 }
@@ -243,8 +237,8 @@ private fun SystemPropertiesDetailRow(
 @Composable
 private fun SystemPropertiesImpactSection(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    items: List<SystemPropertiesImpactItemModel>,
+    icon: ImageVector,
+    items: List<SystemPropertiesImpactCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -263,7 +257,7 @@ private fun SystemPropertiesImpactSection(
 
 @Composable
 private fun SystemPropertiesImpactRow(
-    item: SystemPropertiesImpactItemModel,
+    item: SystemPropertiesImpactCopy,
 ) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
@@ -278,7 +272,7 @@ private fun SystemPropertiesImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
