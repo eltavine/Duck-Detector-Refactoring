@@ -39,6 +39,7 @@ import com.eltavine.duckdetector.core.ui.detector.SharedAuditReport
 import com.eltavine.duckdetector.features.tee.detector.TeeDetector
 import com.eltavine.duckdetector.features.tee.detector.TeeRevocationNetworkConsent
 import com.eltavine.duckdetector.features.tee.ui.card.TeeDetectorCard
+import com.eltavine.duckdetector.features.tee.ui.copy.TeeCopyCatalog
 import kotlinx.coroutines.flow.StateFlow
 
 /** The TEE card on the dashboard. */
@@ -50,6 +51,8 @@ val detectorFeature: DetectorFeature = TeeDetectorFeature
  */
 internal object TeeDetectorFeature : DetectorFeature {
     override val id: DetectorId = TeeDetector.id
+
+    override val copyCatalog = TeeCopyCatalog
 
     override val consentCards: List<ConsentCard> = listOf(
         ConsentCard(

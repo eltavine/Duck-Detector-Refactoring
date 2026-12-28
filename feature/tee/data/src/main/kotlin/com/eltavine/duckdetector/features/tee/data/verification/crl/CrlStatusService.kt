@@ -19,15 +19,13 @@ package com.eltavine.duckdetector.features.tee.data.verification.crl
 
 import android.content.Context
 import android.net.ConnectivityManager
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.data.preferences.TeeNetworkPrefs
 import com.eltavine.duckdetector.features.tee.data.preferences.TeeNetworkPrefsStore
 import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
 import com.eltavine.duckdetector.features.tee.domain.TeeNetworkState
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeNetworkCopyKey
 import java.security.cert.X509Certificate
-import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -59,6 +57,7 @@ class CrlStatusService(
             networkState = TeeNetworkState(
                 mode = TeeNetworkMode.INACTIVE,
                 summary = "No certificate chain available for revocation checks.",
+                summaryCopy = TeeText.Message(TeeNetworkCopyKey.NO_CHAIN),
             ),
         )
         if (chains.all { it.isEmpty() }) return chains.map { emptyResult }
@@ -78,6 +77,7 @@ class CrlStatusService(
                     mode = TeeNetworkMode.ERROR,
                     summary = embeddedResult.failure.summary,
                     detail = embeddedResult.failure.detail,
+                    summaryCopy = embeddedResult.failure.summaryCopy,
                 ),
             )
             return chains.map { if (it.isEmpty()) emptyResult else failureResult }
@@ -90,6 +90,7 @@ class CrlStatusService(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.CONSENT_REQUIRED,
                     summary = "Built-in revocation snapshot is active; online refresh is awaiting startup consent.",
+                    summaryCopy = TeeText.Message(TeeNetworkCopyKey.CONSENT_REQUIRED),
                     cacheEntries = embeddedEntries.size,
                     usedCache = true,
                 ),
@@ -102,6 +103,7 @@ class CrlStatusService(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.SKIPPED,
                     summary = "Built-in revocation snapshot is active; online refresh is disabled in Settings.",
+                    summaryCopy = TeeText.Message(TeeNetworkCopyKey.DISABLED),
                     cacheEntries = embeddedEntries.size,
                     usedCache = true,
                 ),
@@ -124,6 +126,7 @@ class CrlStatusService(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.ACTIVE,
                     summary = "Online revocation data refreshed successfully.",
+                    summaryCopy = TeeText.Message(TeeNetworkCopyKey.REFRESHED),
                     detail = joinDetails(
                         preflightDetail?.let { "$it Direct HTTPS fetch still succeeded." },
                         "${downloadResult.entries.size} revocation entries loaded.",
@@ -138,6 +141,7 @@ class CrlStatusService(
                     networkState = TeeNetworkState(
                         mode = TeeNetworkMode.ERROR,
                         summary = "Online CRL refresh failed; built-in revocation snapshot was used.",
+                        summaryCopy = TeeText.Message(TeeNetworkCopyKey.REFRESH_FAILED_FALLBACK),
                         detail = joinDetails(
                             failure.summary,
                             failure.detail,
@@ -245,6 +249,10 @@ class CrlStatusService(
                     baseSummary = networkState.summary,
                     revokedCount = revoked.size,
                 ),
+                summaryCopy = buildRevocationSummaryCopy(
+                    baseSummary = networkState.summaryCopy ?: TeeText.Literal(networkState.summary),
+                    revokedCount = revoked.size,
+                ),
             ),
             revokedCertificates = revoked,
         )
@@ -289,64 +297,6 @@ class CrlStatusService(
         return result
     }
 
-    private fun classifyFailure(throwable: Throwable): CrlFailure {
-        return when (throwable) {
-            is SocketTimeoutException -> CrlFailure(
-                summary = "CRL refresh timed out.",
-                detail = "Google's revocation feed did not respond within ${NETWORK_TIMEOUT_MS / 1000}s.",
-            )
-
-            is UnknownHostException -> CrlFailure(
-                summary = "CRL host lookup failed.",
-                detail = throwable.message ?: "The revocation host could not be resolved.",
-            )
-
-            is HttpStatusException -> CrlFailure(
-                summary = "CRL server returned HTTP ${throwable.statusCode}.",
-                detail = throwable.responseSnippet ?: throwable.statusMessage,
-            )
-
-            is JSONException -> CrlFailure(
-                summary = "CRL response could not be parsed.",
-                detail = throwable.message,
-            )
-
-            is SSLException -> CrlFailure(
-                summary = "CRL TLS handshake failed.",
-                detail = throwable.message,
-            )
-
-            is IOException -> CrlFailure(
-                summary = "CRL connection failed.",
-                detail = throwable.message,
-            )
-
-            else -> CrlFailure(
-                summary = "CRL refresh failed.",
-                detail = throwable.message,
-            )
-        }
-    }
-
-    private fun classifyEmbeddedFailure(throwable: Throwable): CrlFailure {
-        return when (throwable) {
-            is JSONException -> CrlFailure(
-                summary = "Built-in CRL snapshot could not be parsed.",
-                detail = throwable.message,
-            )
-
-            is IOException -> CrlFailure(
-                summary = "Built-in CRL snapshot could not be loaded.",
-                detail = throwable.message,
-            )
-
-            else -> CrlFailure(
-                summary = "Built-in CRL snapshot failed.",
-                detail = throwable.message,
-            )
-        }
-    }
-
     private fun CrlEntry.evidenceKind(serialHex: String): RevokedCertificateEvidenceKind {
         return if (isLocalMassAbuseOverride(serialHex)) {
             RevokedCertificateEvidenceKind.LOCAL_MASS_ABUSE
@@ -383,7 +333,6 @@ class CrlStatusService(
     }
 
     companion object {
-        private const val NETWORK_TIMEOUT_MS = 5_000
         private const val STATUS_REVOKED = "REVOKED"
         private const val STATUS_SUSPENDED = "SUSPENDED"
         private const val LOCAL_MASS_ABUSE_SERIAL = "8616ef30679ed43cc2b43e3c97a2319e"

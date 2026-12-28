@@ -20,6 +20,13 @@ package com.eltavine.duckdetector.features.tee.domain
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCardCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCollapsedCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceItemCopy
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeReportCopy
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeReportCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeTrustCopyKey
 
 data class TeeReport(
     val stage: TeeScanStage,
@@ -49,6 +56,8 @@ data class TeeReport(
     val failureMessage: String? = null,
     /** The grant evidence of the item [summary] quotes, when it quotes a grant probe's item. */
     val summaryGrant: TeeGrantEvidence? = null,
+    /** Typed visible copy of the report; canonical English fields above remain for export/identity. */
+    val copy: TeeReportCopy? = null,
 ) {
     companion object {
         fun loading(): TeeReport = TeeReport(
@@ -65,6 +74,12 @@ data class TeeReport(
             signals = emptyList(),
             sections = emptyList(),
             certificates = emptyList(),
+            copy = TeeReportCopy(
+                headline = TeeText.Message(TeeReportCopyKey.HEADLINE_LOADING),
+                summary = TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING),
+                trustSummary = TeeText.Message(TeeTrustCopyKey.PENDING),
+                collapsedSummary = TeeText.Message(TeeCollapsedCopyKey.LOADING),
+            ),
         )
 
         fun failed(message: String): TeeReport = TeeReport(
@@ -87,12 +102,23 @@ data class TeeReport(
                             title = "Collection failure",
                             body = message,
                             level = TeeSignalLevel.FAIL,
+                            copy = TeeEvidenceItemCopy(
+                                title = TeeText.Message(TeeCardCopyKey.FAILED_COLLECTION_TITLE),
+                                body = TeeText.Literal(message),
+                            ),
                         ),
                     ),
                 ),
             ),
             certificates = emptyList(),
             failureMessage = message,
+            copy = TeeReportCopy(
+                headline = TeeText.Message(TeeReportCopyKey.HEADLINE_FAILED),
+                summary = TeeText.Literal(message),
+                trustSummary = TeeText.Message(TeeTrustCopyKey.UNAVAILABLE),
+                collapsedSummary = TeeText.Message(TeeCollapsedCopyKey.FAILED),
+                failureMessage = TeeText.Literal(message),
+            ),
         )
     }
 }

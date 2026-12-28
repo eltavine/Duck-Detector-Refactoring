@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.domain
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+
 enum class TeePatchGrade {
     UNKNOWN,
     MATCHED,
@@ -103,4 +105,6 @@ data class TeeNetworkState(
     val cacheAgeHours: Long? = null,
     val usedCache: Boolean = false,
     val usingCacheFallback: Boolean = false,
+    /** Typed network summary; null for callers that only provide the canonical summary. */
+    val summaryCopy: TeeText? = null,
 )

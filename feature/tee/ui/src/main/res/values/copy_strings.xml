@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeCardCopyKey owned by this file (ACTION_WITH_COUNTER and FACT_CERTIFICATE_CHAIN reuse existing resources). -->
+    <string name="tee_copy_card_title">TEE</string>
+    <string name="tee_copy_header_verdict">Verdict</string>
+    <string name="tee_copy_header_tier">Tier</string>
+    <string name="tee_copy_header_trust">Trust</string>
+    <string name="tee_copy_header_score">Score</string>
+    <string name="tee_copy_section_signals">Signals</string>
+    <string name="tee_copy_section_facts">Facts</string>
+    <string name="tee_copy_action_details">Details</string>
+    <string name="tee_copy_action_certificates">Certificates</string>
+    <string name="tee_copy_network_label">Network</string>
+    <string name="tee_copy_rkp_badge">RKP</string>
+    <string name="tee_copy_failed_collection_title">Collection failure</string>
+
+    <!-- TeeHeaderValueCopyKey -->
+    <string name="tee_copy_verdict_scanning">Scanning</string>
+    <string name="tee_copy_verdict_aligned_local_review">Aligned + review</string>
+    <string name="tee_copy_verdict_aligned">Aligned</string>
+    <string name="tee_copy_verdict_review">Review</string>
+    <string name="tee_copy_verdict_tampered">Tampered</string>
+    <string name="tee_copy_verdict_broken">Broken</string>
+    <string name="tee_copy_verdict_mixed">Mixed</string>
+    <string name="tee_copy_tier_unknown">Unknown</string>
+    <string name="tee_copy_tier_none">None</string>
+    <string name="tee_copy_tier_software">Software</string>
+    <string name="tee_copy_tier_tee">TEE</string>
+    <string name="tee_copy_tier_strongbox">StrongBox</string>
+    <string name="tee_copy_trust_root_google">Google</string>
+    <string name="tee_copy_trust_root_aosp">AOSP</string>
+    <string name="tee_copy_trust_root_factory">Factory</string>
+    <string name="tee_copy_trust_root_unknown">Unknown</string>
+
+    <!-- TeeEvidenceSectionCopyKey -->
+    <string name="tee_copy_trust">Trust</string>
+    <string name="tee_copy_attestation">Attestation</string>
+    <string name="tee_copy_checks">Checks</string>
+
+    <!-- TeeReportCopyKey -->
+    <string name="tee_copy_headline_consistent_review">Attestation aligned; local probes need review</string>
+    <string name="tee_copy_headline_consistent_native_unavailable">Attestation aligned; native probes did not run</string>
+    <string name="tee_copy_headline_consistent_coverage_limited">Attestation aligned; probe coverage limited</string>
+    <string name="tee_copy_headline_consistent">Local TEE attestation checks aligned</string>
+    <string name="tee_copy_headline_tampered">Policy-backed attestation anomalies were detected</string>
+    <string name="tee_copy_headline_suspicious">Policy-backed attestation evidence needs review</string>
+    <string name="tee_copy_headline_broken">Hardware-backed local verification was not established</string>
+    <string name="tee_copy_headline_inconclusive">Local verification stayed inconclusive</string>
+    <string name="tee_copy_headline_loading">TEE</string>
+    <string name="tee_copy_headline_failed">Local TEE verification failed</string>
+    <string name="tee_copy_summary_consistent_with_indicator">%1$s Attestation and trust-path checks still aligned.</string>
+    <string name="tee_copy_summary_consistent_coverage_limited">Attestation and trust-path checks aligned, but some supplementary probes could not complete.</string>
+    <string name="tee_copy_summary_consistent_native_available">Attestation, trust path, and revocation checks line up.</string>
+    <string name="tee_copy_summary_consistent_native_unavailable">Attestation, trust path, and revocation checks line up, but the native process-side probes did not run.</string>
+    <string name="tee_copy_summary_tampered_fallback">Multiple hard anomaly indicators were raised.</string>
+    <string name="tee_copy_summary_suspicious_fallback">Policy-backed review signals suggest further review.</string>
+    <string name="tee_copy_summary_broken_fallback">Local verification could not establish hardware-backed trust.</string>
+    <string name="tee_copy_summary_inconclusive">Signals were mixed and did not converge on a stable local result.</string>
+    <string name="tee_copy_summary_loading">Collecting local attestation and keystore evidence.</string>
+
+    <!-- TeeCollapsedCopyKey -->
+    <string name="tee_copy_consistent_local_review">Aligned • local review</string>
+    <string name="tee_copy_consistent_native_unavailable">Aligned • native unavailable</string>
+    <string name="tee_copy_consistent_coverage_limited">Aligned • probe coverage limited</string>
+    <string name="tee_copy_consistent_aligned">Checks aligned</string>
+    <string name="tee_copy_broken">No hardware trust</string>
+    <string name="tee_copy_inconclusive">Mixed signals</string>
+    <string name="tee_copy_loading">Scanning</string>
+    <string name="tee_copy_failed">Scan failed</string>
+
+    <!-- TeeAnomalyCountCopyKey -->
+    <plurals name="tee_copy_tampered">
+        <item quantity="one">%1$s policy anomaly</item>
+        <item quantity="other">%1$s policy anomalies</item>
+    </plurals>
+    <plurals name="tee_copy_suspicious">
+        <item quantity="one">%1$s policy review</item>
+        <item quantity="other">%1$s policy reviews</item>
+    </plurals>
+
+    <!-- TeeTrustSummaryCopyKey -->
+    <string name="tee_copy_template">Local trust path: %1$s, chain %2$s%3$s%4$s</string>
+    <string name="tee_copy_chain_verified">verified</string>
+    <string name="tee_copy_chain_issuer_observed">observed issuer (unverified)</string>
+    <string name="tee_copy_chain_issuer_unverified">unverified issuer</string>
+    <string name="tee_copy_chain_invalid">invalid</string>
+    <string name="tee_copy_strongbox_verified">, StrongBox chain verified</string>
+    <string name="tee_copy_strongbox_invalid">, StrongBox chain invalid</string>
+    <string name="tee_copy_strongbox_unavailable">, StrongBox chain unavailable (not verified)</string>
+    <string name="tee_copy_strongbox_issuer_observed">, StrongBox chain observed issuer (unverified)</string>
+    <string name="tee_copy_strongbox_issuer_unverified">, StrongBox chain unverified issuer</string>
+    <string name="tee_copy_rkp_observed">, RKP observed</string>
+    <string name="tee_copy_rkp_invalid_chain">, RKP observed on an invalid local chain</string>
+    <string name="tee_copy_provisioning_review">, provisioning needs review</string>
+
+    <!-- TeeTrustCopyKey -->
+    <string name="tee_copy_pending">Local trust path pending</string>
+    <string name="tee_copy_unavailable">Local trust path unavailable</string>
+
+    <!-- TeeNetworkCopyKey -->
+    <string name="tee_copy_no_chain">No certificate chain available for revocation checks.</string>
+    <string name="tee_copy_consent_required">Built-in revocation snapshot is active; online refresh is awaiting startup consent.</string>
+    <string name="tee_copy_disabled">Built-in revocation snapshot is active; online refresh is disabled in Settings.</string>
+    <string name="tee_copy_refreshed">Online revocation data refreshed successfully.</string>
+    <string name="tee_copy_refresh_failed_fallback">Online CRL refresh failed; built-in revocation snapshot was used.</string>
+    <string name="tee_copy_revocation_not_in_feed">This certificate chain is not present in the revocation feed.</string>
+    <string name="tee_copy_summary_with_verdict">%1$s %2$s</string>
+    <string name="tee_copy_failure_timeout">CRL refresh timed out.</string>
+    <string name="tee_copy_failure_http">CRL server returned HTTP %1$s.</string>
+    <string name="tee_copy_failure_tls">CRL TLS handshake failed.</string>
+    <string name="tee_copy_failure_host">CRL host lookup failed.</string>
+    <string name="tee_copy_failure_parse">CRL response could not be parsed.</string>
+    <string name="tee_copy_failure_connection">CRL connection failed.</string>
+    <string name="tee_copy_failure_other">CRL refresh failed.</string>
+    <string name="tee_copy_embedded_parse_failed">Built-in CRL snapshot could not be parsed.</string>
+    <string name="tee_copy_embedded_load_failed">Built-in CRL snapshot could not be loaded.</string>
+    <string name="tee_copy_embedded_failed">Built-in CRL snapshot failed.</string>
+
+    <!-- TeeNetworkPluralCopyKey -->
+    <plurals name="tee_copy_revocation_revoked">
+        <item quantity="one">This certificate chain matched %1$s revoked/suspended entry.</item>
+        <item quantity="other">This certificate chain matched %1$s revoked/suspended entries.</item>
+    </plurals>
+
+    <!-- TeeFindingCopyKey -->
+    <string name="tee_copy_grant_self_key">Grant self-domain key visibility diverged; open TEE details for stage diagnostics.</string>
+    <string name="tee_copy_grant_self_chain">Grant self-domain certificate chain diverged; open TEE details for stage diagnostics.</string>
+    <string name="tee_copy_grant_isolated_key">Grant isolated-domain key visibility diverged; open TEE details for stage diagnostics.</string>
+    <string name="tee_copy_grant_isolated_crash">Grant isolated-domain runtime crash; open TEE details for stage diagnostics.</string>
+    <string name="tee_copy_grant_isolated_chain">Grant isolated-domain certificate chain diverged; open TEE details for stage diagnostics.</string>
+    <string name="tee_copy_grant_caller_binding">Grant handle caller binding failed; open TEE details for stage diagnostics.</string>
+</resources>

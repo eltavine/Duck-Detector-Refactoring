@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeCardCopyKey -->
+    <string name="tee_copy_card_title">TEE</string>
+    <string name="tee_copy_header_verdict">判定</string>
+    <string name="tee_copy_header_tier">安全等级</string>
+    <string name="tee_copy_header_trust">信任</string>
+    <string name="tee_copy_header_score">评分</string>
+    <string name="tee_copy_section_signals">信号</string>
+    <string name="tee_copy_section_facts">事实</string>
+    <string name="tee_copy_action_details">详情</string>
+    <string name="tee_copy_action_certificates">证书</string>
+    <string name="tee_copy_network_label">网络</string>
+    <string name="tee_copy_rkp_badge">RKP</string>
+    <string name="tee_copy_failed_collection_title">收集失败</string>
+
+    <!-- TeeHeaderValueCopyKey -->
+    <string name="tee_copy_verdict_scanning">扫描中</string>
+    <string name="tee_copy_verdict_aligned_local_review">已对齐，仍需复核</string>
+    <string name="tee_copy_verdict_aligned">一致</string>
+    <string name="tee_copy_verdict_review">需复核</string>
+    <string name="tee_copy_verdict_tampered">已篡改</string>
+    <string name="tee_copy_verdict_broken">失效</string>
+    <string name="tee_copy_verdict_mixed">混合</string>
+    <string name="tee_copy_tier_unknown">未知</string>
+    <string name="tee_copy_tier_none">无</string>
+    <string name="tee_copy_tier_software">软件级</string>
+    <string name="tee_copy_tier_tee">TEE</string>
+    <string name="tee_copy_tier_strongbox">StrongBox</string>
+    <string name="tee_copy_trust_root_google">Google</string>
+    <string name="tee_copy_trust_root_aosp">AOSP</string>
+    <string name="tee_copy_trust_root_factory">厂商</string>
+    <string name="tee_copy_trust_root_unknown">未知</string>
+
+    <!-- TeeEvidenceSectionCopyKey -->
+    <string name="tee_copy_trust">信任</string>
+    <string name="tee_copy_attestation">Attestation</string>
+    <string name="tee_copy_checks">检查</string>
+
+    <!-- TeeReportCopyKey -->
+    <string name="tee_copy_headline_consistent_review">Attestation 结果一致；本地探针仍需复核</string>
+    <string name="tee_copy_headline_consistent_native_unavailable">Attestation 结果一致；原生探针未运行</string>
+    <string name="tee_copy_headline_consistent_coverage_limited">Attestation 结果一致；探针覆盖范围有限</string>
+    <string name="tee_copy_headline_consistent">本地 TEE Attestation 检查结果一致</string>
+    <string name="tee_copy_headline_tampered">检测到有策略依据的 Attestation 异常</string>
+    <string name="tee_copy_headline_suspicious">有策略依据的 Attestation 证据需要复核</string>
+    <string name="tee_copy_headline_broken">未能建立硬件支持的本地验证</string>
+    <string name="tee_copy_headline_inconclusive">本地验证仍未得出确定结论</string>
+    <string name="tee_copy_headline_loading">TEE</string>
+    <string name="tee_copy_headline_failed">本地 TEE 验证失败</string>
+    <string name="tee_copy_summary_consistent_with_indicator">%1$s Attestation 与信任链检查仍保持一致。</string>
+    <string name="tee_copy_summary_consistent_coverage_limited">Attestation 与信任链检查一致，但部分补充探针未能完成。</string>
+    <string name="tee_copy_summary_consistent_native_available">Attestation、信任链和吊销检查结果一致。</string>
+    <string name="tee_copy_summary_consistent_native_unavailable">Attestation、信任链和吊销检查结果一致，但原生进程侧探针未运行。</string>
+    <string name="tee_copy_summary_tampered_fallback">出现了多个强异常指标。</string>
+    <string name="tee_copy_summary_suspicious_fallback">有策略依据的复核信号表明仍需进一步检查。</string>
+    <string name="tee_copy_summary_broken_fallback">本地验证无法建立硬件支持的信任。</string>
+    <string name="tee_copy_summary_inconclusive">各项信号不一致，无法形成稳定的本地结论。</string>
+    <string name="tee_copy_summary_loading">正在收集本地 Attestation 和 Keystore 证据。</string>
+
+    <!-- TeeCollapsedCopyKey -->
+    <string name="tee_copy_consistent_local_review">已对齐 · 本地复核</string>
+    <string name="tee_copy_consistent_native_unavailable">已对齐 · 原生检测不可用</string>
+    <string name="tee_copy_consistent_coverage_limited">已对齐 · 探针覆盖有限</string>
+    <string name="tee_copy_consistent_aligned">检查结果一致</string>
+    <string name="tee_copy_broken">无硬件信任</string>
+    <string name="tee_copy_inconclusive">信号不一致</string>
+    <string name="tee_copy_loading">扫描中</string>
+    <string name="tee_copy_failed">扫描失败</string>
+
+    <!-- TeeAnomalyCountCopyKey -->
+    <plurals name="tee_copy_tampered">
+        <item quantity="one">%1$s 项策略异常</item>
+        <item quantity="other">%1$s 项策略异常</item>
+    </plurals>
+    <plurals name="tee_copy_suspicious">
+        <item quantity="one">%1$s 项策略复核</item>
+        <item quantity="other">%1$s 项策略复核</item>
+    </plurals>
+
+    <!-- TeeTrustSummaryCopyKey -->
+    <string name="tee_copy_template">本地信任路径：%1$s，证书链 %2$s%3$s%4$s</string>
+    <string name="tee_copy_chain_verified">已验证</string>
+    <string name="tee_copy_chain_issuer_observed">观察到签发者（未验证）</string>
+    <string name="tee_copy_chain_issuer_unverified">签发者未验证</string>
+    <string name="tee_copy_chain_invalid">无效</string>
+    <string name="tee_copy_strongbox_verified">，StrongBox 证书链已验证</string>
+    <string name="tee_copy_strongbox_invalid">，StrongBox 证书链无效</string>
+    <string name="tee_copy_strongbox_unavailable">，StrongBox 证书链不可用（未验证）</string>
+    <string name="tee_copy_strongbox_issuer_observed">，StrongBox 证书链观察到签发者（未验证）</string>
+    <string name="tee_copy_strongbox_issuer_unverified">，StrongBox 证书链签发者未验证</string>
+    <string name="tee_copy_rkp_observed">，观察到 RKP</string>
+    <string name="tee_copy_rkp_invalid_chain">，在无效的本地证书链上观察到 RKP</string>
+    <string name="tee_copy_provisioning_review">，Provisioning 需要复核</string>
+
+    <!-- TeeTrustCopyKey -->
+    <string name="tee_copy_pending">本地信任链待检查</string>
+    <string name="tee_copy_unavailable">本地信任链不可用</string>
+
+    <!-- TeeNetworkCopyKey -->
+    <string name="tee_copy_no_chain">没有可用于吊销检查的证书链。</string>
+    <string name="tee_copy_consent_required">内置吊销快照已启用；在线刷新正在等待启动时授权。</string>
+    <string name="tee_copy_disabled">内置吊销快照已启用；在线刷新已在设置中关闭。</string>
+    <string name="tee_copy_refreshed">在线吊销数据已成功刷新。</string>
+    <string name="tee_copy_refresh_failed_fallback">在线 CRL 刷新失败；已改用内置吊销快照。</string>
+    <string name="tee_copy_revocation_not_in_feed">吊销信息源中未包含此证书链。</string>
+    <string name="tee_copy_summary_with_verdict">%1$s %2$s</string>
+    <string name="tee_copy_failure_timeout">CRL 刷新超时。</string>
+    <string name="tee_copy_failure_http">CRL 服务器返回 HTTP %1$s。</string>
+    <string name="tee_copy_failure_tls">CRL TLS 握手失败。</string>
+    <string name="tee_copy_failure_host">CRL 主机查询失败。</string>
+    <string name="tee_copy_failure_parse">无法解析 CRL 响应。</string>
+    <string name="tee_copy_failure_connection">CRL 连接失败。</string>
+    <string name="tee_copy_failure_other">CRL 刷新失败。</string>
+    <string name="tee_copy_embedded_parse_failed">无法解析内置 CRL 快照。</string>
+    <string name="tee_copy_embedded_load_failed">无法加载内置 CRL 快照。</string>
+    <string name="tee_copy_embedded_failed">内置 CRL 快照失败。</string>
+
+    <!-- TeeNetworkPluralCopyKey -->
+    <plurals name="tee_copy_revocation_revoked">
+        <item quantity="one">此证书链匹配到 %1$s 条已吊销或已暂停记录。</item>
+        <item quantity="other">此证书链匹配到 %1$s 条已吊销或已暂停记录。</item>
+    </plurals>
+
+    <!-- TeeFindingCopyKey -->
+    <string name="tee_copy_grant_self_key">Grant 自身域的密钥可见性不一致；请打开 TEE 详情查看阶段诊断。</string>
+    <string name="tee_copy_grant_self_chain">Grant 自身域的证书链不一致；请打开 TEE 详情查看阶段诊断。</string>
+    <string name="tee_copy_grant_isolated_key">Grant 隔离域的密钥可见性不一致；请打开 TEE 详情查看阶段诊断。</string>
+    <string name="tee_copy_grant_isolated_crash">Grant 隔离域发生运行时崩溃；请打开 TEE 详情查看阶段诊断。</string>
+    <string name="tee_copy_grant_isolated_chain">Grant 隔离域的证书链不一致；请打开 TEE 详情查看阶段诊断。</string>
+    <string name="tee_copy_grant_caller_binding">Grant 句柄的调用方绑定失败；请打开 TEE 详情查看阶段诊断。</string>
+</resources>

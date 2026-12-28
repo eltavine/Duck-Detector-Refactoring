@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.tee.domain.TeePatchGrade
 import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceItemCopy
 
 internal fun buildPatchState(artifacts: TeeScanArtifacts): TeePatchState {
     val runtimePatch = Build.VERSION.SECURITY_PATCH?.takeIf { it.isNotBlank() }
@@ -188,6 +189,7 @@ internal fun fact(
     hiddenCopyText: String? = null,
     grant: TeeGrantEvidence? = null,
     topic: TeeEvidenceTopic? = null,
+    copy: TeeEvidenceItemCopy? = null,
 ): TeeEvidenceItem = TeeEvidenceItem(
     title = title,
     body = body,
@@ -195,4 +197,5 @@ internal fun fact(
     hiddenCopyText = hiddenCopyText,
     grant = grant,
     topic = topic,
+    copy = copy,
 )
