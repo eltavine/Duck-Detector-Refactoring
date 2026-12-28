@@ -23,9 +23,7 @@ class LocationRiskCopyCatalogTest {
             assertTrue("$key must bind to a string resource", entry is CopyEntry.Text)
             val id = (entry as CopyEntry.Text).resourceId
             assertTrue("$key must have a nonzero resource id", id != 0)
-            val expected = R.string::class.java
-                .getField("locationrisk_copy_${key.name.lowercase()}")
-                .getInt(null)
+            val expected = expectedResourceId(key)
             assertEquals("$key bound to the wrong resource", expected, id)
             resourceIds += id
         }
@@ -139,6 +137,83 @@ class LocationRiskCopyCatalogTest {
             isNamespaceAware = false
             setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
         }.newDocumentBuilder().parse(this).documentElement
+
+    private fun expectedResourceId(key: LocationRiskCopyKey): Int = when (key) {
+        LocationRiskCopyKey.TITLE -> R.string.locationrisk_copy_title
+        LocationRiskCopyKey.SUBTITLE -> R.string.locationrisk_copy_subtitle
+        LocationRiskCopyKey.VERDICT_LOADING -> R.string.locationrisk_copy_verdict_loading
+        LocationRiskCopyKey.VERDICT_FAILED -> R.string.locationrisk_copy_verdict_failed
+        LocationRiskCopyKey.VERDICT_CONTRACT_MISMATCH -> R.string.locationrisk_copy_verdict_contract_mismatch
+        LocationRiskCopyKey.VERDICT_CACHED_MOCK -> R.string.locationrisk_copy_verdict_cached_mock
+        LocationRiskCopyKey.VERDICT_REFERENCE_PACKAGE -> R.string.locationrisk_copy_verdict_reference_package
+        LocationRiskCopyKey.VERDICT_PARTIAL -> R.string.locationrisk_copy_verdict_partial
+        LocationRiskCopyKey.VERDICT_NO_MISMATCH -> R.string.locationrisk_copy_verdict_no_mismatch
+        LocationRiskCopyKey.VERDICT_NOT_EVALUATED -> R.string.locationrisk_copy_verdict_not_evaluated
+        LocationRiskCopyKey.SUMMARY_FAILED -> R.string.locationrisk_copy_summary_failed
+        LocationRiskCopyKey.SUMMARY_WARNING -> R.string.locationrisk_copy_summary_warning
+        LocationRiskCopyKey.LABEL_FACT_LOCAL_CONTRACTS -> R.string.locationrisk_copy_label_fact_local_contracts
+        LocationRiskCopyKey.LABEL_FACT_CACHED_MOCK_MARKS -> R.string.locationrisk_copy_label_fact_cached_mock_marks
+        LocationRiskCopyKey.LABEL_FACT_REFERENCE_PACKAGE -> R.string.locationrisk_copy_label_fact_reference_package
+        LocationRiskCopyKey.LABEL_FACT_CACHE_ACCESS -> R.string.locationrisk_copy_label_fact_cache_access
+        LocationRiskCopyKey.DETAIL_CONTRACTS -> R.string.locationrisk_copy_detail_contracts
+        LocationRiskCopyKey.DETAIL_CACHED_MOCK_MARKS -> R.string.locationrisk_copy_detail_cached_mock_marks
+        LocationRiskCopyKey.DETAIL_REFERENCE_PACKAGE -> R.string.locationrisk_copy_detail_reference_package
+        LocationRiskCopyKey.DETAIL_CACHE_ACCESS -> R.string.locationrisk_copy_detail_cache_access
+        LocationRiskCopyKey.STATE_OBSERVED -> R.string.locationrisk_copy_state_observed
+        LocationRiskCopyKey.STATE_NOT_OBSERVED -> R.string.locationrisk_copy_state_not_observed
+        LocationRiskCopyKey.STATE_UNAVAILABLE -> R.string.locationrisk_copy_state_unavailable
+        LocationRiskCopyKey.STATE_PERMISSION_LIMITED -> R.string.locationrisk_copy_state_permission_limited
+        LocationRiskCopyKey.STATE_UNSUPPORTED -> R.string.locationrisk_copy_state_unsupported
+        LocationRiskCopyKey.STATE_INCONCLUSIVE -> R.string.locationrisk_copy_state_inconclusive
+        LocationRiskCopyKey.SECTION_CONTRACTS -> R.string.locationrisk_copy_section_contracts
+        LocationRiskCopyKey.SECTION_CACHE -> R.string.locationrisk_copy_section_cache
+        LocationRiskCopyKey.SECTION_PACKAGE -> R.string.locationrisk_copy_section_package
+        LocationRiskCopyKey.SECTION_SCOPE -> R.string.locationrisk_copy_section_scope
+        LocationRiskCopyKey.LABEL_CONTRACT_VALUES -> R.string.locationrisk_copy_label_contract_values
+        LocationRiskCopyKey.LABEL_CONTRACT_OPTIONAL_FIELDS -> R.string.locationrisk_copy_label_contract_optional_fields
+        LocationRiskCopyKey.LABEL_CONTRACT_RESET -> R.string.locationrisk_copy_label_contract_reset
+        LocationRiskCopyKey.LABEL_CONTRACT_MOCK_FLAG -> R.string.locationrisk_copy_label_contract_mock_flag
+        LocationRiskCopyKey.DETAIL_SYNTHETIC -> R.string.locationrisk_copy_detail_synthetic
+        LocationRiskCopyKey.VALUE_NONE -> R.string.locationrisk_copy_value_none
+        LocationRiskCopyKey.DETAIL_SETMOCK -> R.string.locationrisk_copy_detail_setmock
+        LocationRiskCopyKey.DETAIL_SPACE_PREFIX -> R.string.locationrisk_copy_detail_space_prefix
+        LocationRiskCopyKey.DETAIL_COMPOSE_THREE -> R.string.locationrisk_copy_detail_compose_three
+        LocationRiskCopyKey.DETAIL_FAILURE_ACCESS_DENIED -> R.string.locationrisk_copy_detail_failure_access_denied
+        LocationRiskCopyKey.DETAIL_FAILURE_PLATFORM -> R.string.locationrisk_copy_detail_failure_platform
+        LocationRiskCopyKey.DETAIL_FAILURE_PROVIDER_ABSENT -> R.string.locationrisk_copy_detail_failure_provider_absent
+        LocationRiskCopyKey.DETAIL_FAILURE_NO_CACHE -> R.string.locationrisk_copy_detail_failure_no_cache
+        LocationRiskCopyKey.DETAIL_FAILURE_DISABLED_BY_USER -> R.string.locationrisk_copy_detail_failure_disabled_by_user
+        LocationRiskCopyKey.LABEL_CACHE_COLLECTION -> R.string.locationrisk_copy_label_cache_collection
+        LocationRiskCopyKey.ROW_SAMPLE_MOCK_MARKER -> R.string.locationrisk_copy_row_sample_mock_marker
+        LocationRiskCopyKey.ROW_SAMPLE_FRESHNESS -> R.string.locationrisk_copy_row_sample_freshness
+        LocationRiskCopyKey.PROVIDER_GPS -> R.string.locationrisk_copy_provider_gps
+        LocationRiskCopyKey.PROVIDER_NETWORK -> R.string.locationrisk_copy_provider_network
+        LocationRiskCopyKey.PROVIDER_PASSIVE -> R.string.locationrisk_copy_provider_passive
+        LocationRiskCopyKey.PERMISSION_NONE -> R.string.locationrisk_copy_permission_none
+        LocationRiskCopyKey.PERMISSION_APPROXIMATE -> R.string.locationrisk_copy_permission_approximate
+        LocationRiskCopyKey.PERMISSION_PRECISE -> R.string.locationrisk_copy_permission_precise
+        LocationRiskCopyKey.SWITCH_ON -> R.string.locationrisk_copy_switch_on
+        LocationRiskCopyKey.SWITCH_OFF -> R.string.locationrisk_copy_switch_off
+        LocationRiskCopyKey.SWITCH_UNKNOWN -> R.string.locationrisk_copy_switch_unknown
+        LocationRiskCopyKey.AGE_RECENT -> R.string.locationrisk_copy_age_recent
+        LocationRiskCopyKey.AGE_STALE -> R.string.locationrisk_copy_age_stale
+        LocationRiskCopyKey.AGE_FUTURE -> R.string.locationrisk_copy_age_future
+        LocationRiskCopyKey.AGE_UNKNOWN -> R.string.locationrisk_copy_age_unknown
+        LocationRiskCopyKey.VALUE_NOT_SAMPLED -> R.string.locationrisk_copy_value_not_sampled
+        LocationRiskCopyKey.DETAIL_CACHE_COLLECTION -> R.string.locationrisk_copy_detail_cache_collection
+        LocationRiskCopyKey.DETAIL_SAMPLE -> R.string.locationrisk_copy_detail_sample
+        LocationRiskCopyKey.DETAIL_FRESHNESS -> R.string.locationrisk_copy_detail_freshness
+        LocationRiskCopyKey.LABEL_VIRTUAL_LOCATION_PACKAGE -> R.string.locationrisk_copy_label_virtual_location_package
+        LocationRiskCopyKey.LABEL_PACKAGE_VISIBILITY -> R.string.locationrisk_copy_label_package_visibility
+        LocationRiskCopyKey.DETAIL_VIRTUAL_LOCATION_PACKAGE -> R.string.locationrisk_copy_detail_virtual_location_package
+        LocationRiskCopyKey.DETAIL_PACKAGE_VISIBILITY -> R.string.locationrisk_copy_detail_package_visibility
+        LocationRiskCopyKey.LABEL_OBSERVATION_BOUNDARY -> R.string.locationrisk_copy_label_observation_boundary
+        LocationRiskCopyKey.LABEL_LEGITIMATE_CONTEXTS -> R.string.locationrisk_copy_label_legitimate_contexts
+        LocationRiskCopyKey.LABEL_DATA_BUDGET -> R.string.locationrisk_copy_label_data_budget
+        LocationRiskCopyKey.DETAIL_OBSERVATION_BOUNDARY -> R.string.locationrisk_copy_detail_observation_boundary
+        LocationRiskCopyKey.DETAIL_LEGITIMATE_CONTEXTS -> R.string.locationrisk_copy_detail_legitimate_contexts
+        LocationRiskCopyKey.DETAIL_DATA_BUDGET -> R.string.locationrisk_copy_detail_data_budget
+    }
 
     private companion object {
         const val COPY_PREFIX = "locationrisk_copy_"
