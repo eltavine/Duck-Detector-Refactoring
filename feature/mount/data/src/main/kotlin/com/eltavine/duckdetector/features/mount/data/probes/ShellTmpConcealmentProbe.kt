@@ -22,6 +22,7 @@ import android.system.Os
 import android.system.OsConstants
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingGroup
+import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
 import java.io.File
 
@@ -101,6 +102,11 @@ class ShellTmpConcealmentProbe {
                             "target=${entry.target} fs=${entry.fsType} source=${entry.source}"
                         },
                         detailMonospace = true,
+                        kind = if (observation.dedicatedMounts.first().fsType.isBlank()) {
+                            MountFindingKind.SHELL_TMP_DEDICATED_MOUNT_DETECTED
+                        } else {
+                            MountFindingKind.SHELL_TMP_DEDICATED_MOUNT_FS
+                        },
                     ),
                 )
             }
@@ -119,6 +125,13 @@ class ShellTmpConcealmentProbe {
                         group = MountFindingGroup.CONSISTENCY,
                         severity = MountFindingSeverity.INFO,
                         detail = "Parent $PARENT_PATH is visible, but $SHELL_TMP_PATH resolved as ${observation.accessState.name.lowercase()}.",
+                        kind = when (observation.accessState) {
+                            ShellTmpAccessState.MISSING -> MountFindingKind.SHELL_TMP_VIEW_MISSING
+                            ShellTmpAccessState.DENIED -> MountFindingKind.SHELL_TMP_VIEW_DENIED
+                            ShellTmpAccessState.ERROR -> MountFindingKind.SHELL_TMP_VIEW_ERROR
+                            ShellTmpAccessState.ACCESSIBLE -> MountFindingKind.SHELL_TMP_VIEW_ACCESSIBLE
+                        },
+                        copyArgs = listOf(PARENT_PATH, SHELL_TMP_PATH),
                     ),
                 )
             }
@@ -134,6 +147,12 @@ class ShellTmpConcealmentProbe {
                         group = MountFindingGroup.CONSISTENCY,
                         severity = MountFindingSeverity.INFO,
                         detail = "Low-level stat reported $SHELL_TMP_PATH as accessible, but a later Java File query reported exists=${observation.javaExists}, dir=${observation.javaDirectory}. The queries are not atomic.",
+                        kind = MountFindingKind.SHELL_TMP_API_MISMATCH_ACCESSIBLE,
+                        copyArgs = listOf(
+                            SHELL_TMP_PATH,
+                            observation.javaExists.toString(),
+                            observation.javaDirectory.toString(),
+                        ),
                     ),
                 )
             } else if (observation.accessState != ShellTmpAccessState.ACCESSIBLE &&
@@ -147,6 +166,18 @@ class ShellTmpConcealmentProbe {
                         group = MountFindingGroup.CONSISTENCY,
                         severity = MountFindingSeverity.INFO,
                         detail = "Low-level stat reported ${observation.accessState.name.lowercase()} for $SHELL_TMP_PATH, but Java File still reported exists=${observation.javaExists}, dir=${observation.javaDirectory}.",
+                        kind = when (observation.accessState) {
+                            ShellTmpAccessState.MISSING -> MountFindingKind.SHELL_TMP_API_MISMATCH_MISSING
+                            ShellTmpAccessState.DENIED -> MountFindingKind.SHELL_TMP_API_MISMATCH_DENIED
+                            ShellTmpAccessState.ERROR -> MountFindingKind.SHELL_TMP_API_MISMATCH_ERROR
+                            ShellTmpAccessState.ACCESSIBLE -> MountFindingKind.SHELL_TMP_API_MISMATCH_ACCESSIBLE
+                        },
+                        copyArgs = listOf(
+                            observation.accessState.name.lowercase(),
+                            SHELL_TMP_PATH,
+                            observation.javaExists.toString(),
+                            observation.javaDirectory.toString(),
+                        ),
                     ),
                 )
             }

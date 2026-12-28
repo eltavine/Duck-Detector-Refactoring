@@ -252,7 +252,8 @@ namespace duckdetector::mount::detail {
             const std::string &severity,
             const std::string &label,
             const std::string &value,
-            const std::string &detail
+            const std::string &detail,
+            const std::string &kind
     ) {
         const std::string key = group + "|" + label + "|" + value + "|" + detail;
         if (!dedupe.insert(key).second) {
@@ -265,6 +266,7 @@ namespace duckdetector::mount::detail {
                         sanitize_field(label),
                         sanitize_field(value),
                         sanitize_field(detail),
+                        kind,
                 }
         );
     }

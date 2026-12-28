@@ -34,6 +34,7 @@ import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.Zygote
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeState
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
+import com.eltavine.duckdetector.features.mount.domain.MountImpactKind
 import com.eltavine.duckdetector.features.mount.domain.MountImpact
 import com.eltavine.duckdetector.features.mount.domain.MountReport
 import com.eltavine.duckdetector.features.mount.domain.MountRootToken
@@ -151,6 +152,7 @@ class MountRepository(
                     MountImpact(
                         text = "Mount-layer anomalies are strong signals because they describe how the current process actually sees filesystems, overlays, and root-managed bind mounts at runtime.",
                         severity = MountFindingSeverity.DANGER,
+                        kind = MountImpactKind.DANGER_STRONG_SIGNAL,
                     ),
                 )
             }
@@ -159,6 +161,7 @@ class MountRepository(
                     MountImpact(
                         text = "Magisk, Zygisk, KernelSU, or APatch-style mount artifacts can be used to present a cleaner filesystem view to selected apps while keeping root tooling active elsewhere.",
                         severity = MountFindingSeverity.DANGER,
+                        kind = MountImpactKind.ROOT_MANAGER_ARTIFACTS,
                     ),
                 )
             }
@@ -167,6 +170,7 @@ class MountRepository(
                     MountImpact(
                         text = "Writable, overlaid, or loop-backed system mounts were observed. Development remounts can produce these records; they do not identify a root manager or establish verified-boot state.",
                         severity = MountFindingSeverity.WARNING,
+                        kind = MountImpactKind.WRITABLE_OVERLAY_LOOP,
                     ),
                 )
             }
@@ -175,6 +179,7 @@ class MountRepository(
                     MountImpact(
                         text = "Filesystem and statx observations were collected at separate times and may resolve different paths or covering mounts. These observations do not establish mount hiding.",
                         severity = MountFindingSeverity.INFO,
+                        kind = MountImpactKind.FILESYSTEM_STATX_TIMING,
                     ),
                 )
             }
@@ -183,6 +188,7 @@ class MountRepository(
                     MountImpact(
                         text = "Review the listed mount properties in the context of this device and build; a warning alone does not establish root.",
                         severity = MountFindingSeverity.WARNING,
+                        kind = MountImpactKind.WARNING_REVIEW_ONLY,
                     ),
                 )
             }
@@ -191,6 +197,7 @@ class MountRepository(
                     MountImpact(
                         text = "No suspicious mount, overlay, namespace, or root-managed filesystem artifact was visible from the current app context.",
                         severity = MountFindingSeverity.SAFE,
+                        kind = MountImpactKind.NO_SUSPICIOUS_ARTIFACT,
                     ),
                 )
             }
@@ -198,6 +205,7 @@ class MountRepository(
                 MountImpact(
                     text = "Permission-restricted paths and namespace boundaries can hide part of the mount picture, so combine this card with SU, TEE, kernel, and package detectors.",
                     severity = if (snapshot.permissionDenied > 0) MountFindingSeverity.INFO else MountFindingSeverity.INFO,
+                    kind = MountImpactKind.PERMISSION_BOUNDARIES,
                 ),
             )
         }

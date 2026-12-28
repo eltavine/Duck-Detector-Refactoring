@@ -35,6 +35,7 @@ data class MountCardModel(
     val impactItems: List<MountImpactItemModel>,
     val methodRows: List<MountDetailRowModel>,
     val scanRows: List<MountDetailRowModel>,
+    val copy: MountCardCopy? = null,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */

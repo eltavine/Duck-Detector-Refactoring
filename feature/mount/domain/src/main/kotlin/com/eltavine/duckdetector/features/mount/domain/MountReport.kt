@@ -60,11 +60,17 @@ data class MountFinding(
     val detail: String? = null,
     val detailMonospace: Boolean = false,
     val origin: MountFindingOrigin = MountFindingOrigin.RUNTIME,
+    val kind: MountFindingKind? = null,
+    /** Raw producer values referenced by a fixed localized template, in key order. */
+    val copyArgs: List<String> = emptyList(),
+    val anonymousDeviceState: MountAnonymousDeviceState? = null,
+    val namespaceCoverageReasons: List<MountNamespaceCoverageReason> = emptyList(),
 )
 
 data class MountImpact(
     val text: String,
     val severity: MountFindingSeverity,
+    val kind: MountImpactKind? = null,
 )
 
 data class MountMethodResult(
@@ -72,6 +78,13 @@ data class MountMethodResult(
     val summary: String,
     val outcome: MountMethodOutcome,
     val detail: String? = null,
+    val kind: MountMethodKind? = null,
+    val summaryKind: MountMethodSummaryKind? = null,
+    val summaryCount: Int? = null,
+    val detailKind: MountMethodDetailKind? = null,
+    val copyArgs: List<String> = emptyList(),
+    val namespaceAssessment: MountZygoteNextNamespaceAssessment? = null,
+    val namespaceReasons: List<MountNamespaceCoverageReason> = emptyList(),
 )
 
 /** The root manager a cross-process mount view names, as its signature spells it. */

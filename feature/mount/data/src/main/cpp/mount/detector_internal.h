@@ -198,7 +198,8 @@ namespace duckdetector::mount::detail {
             const std::string &severity,
             const std::string &label,
             const std::string &value,
-            const std::string &detail
+            const std::string &detail,
+            const std::string &kind
     );
 
     bool is_system_partition(const std::string &path);

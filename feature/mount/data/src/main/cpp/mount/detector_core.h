@@ -30,6 +30,7 @@ namespace duckdetector::mount {
         std::string label;
         std::string value;
         std::string detail;
+        std::string kind;
     };
 
     struct MountSnapshot {

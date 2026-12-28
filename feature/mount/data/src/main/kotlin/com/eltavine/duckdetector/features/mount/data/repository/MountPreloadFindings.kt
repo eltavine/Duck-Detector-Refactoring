@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.capability.earlypreload.data.EarlyMountPreloadR
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyMountPreloadSignal
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingGroup
+import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingOrigin
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
 
@@ -44,6 +45,7 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                         if (result.mntStringsStatus == "historical_partition_absent") append(" NativeTest Futile Hide bit8: historical partition mount missing; normal mount churn may also explain this.")
                     },
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = MountFindingKind.PRELOAD_MNT_STRINGS_STATUS,
                 ),
             )
         }
@@ -72,6 +74,11 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     ),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = if (result.mntStringsSource.isBlank() && result.mntStringsTarget.isBlank()) {
+                        MountFindingKind.PRELOAD_MNT_STRINGS_RESIDUE_FIXED
+                    } else {
+                        MountFindingKind.PRELOAD_MNT_STRINGS_RESIDUE_RAW
+                    },
                 ),
             )
         }
@@ -95,6 +102,11 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     ),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = if (result.liveMountSource.isBlank()) {
+                        MountFindingKind.PRELOAD_LIVE_MOUNT_FIXED
+                    } else {
+                        MountFindingKind.PRELOAD_LIVE_MOUNT_RAW
+                    },
                 ),
             )
         }
@@ -116,6 +128,7 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     ),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = MountFindingKind.PRELOAD_FUTILE_HIDE,
                 ),
             )
         }
@@ -134,6 +147,7 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     ),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = MountFindingKind.PRELOAD_MOUNT_ID,
                 ),
             )
         }
@@ -151,6 +165,7 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     ),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = MountFindingKind.PRELOAD_MINOR_DEV_GAP,
                 ),
             )
         }
@@ -168,6 +183,7 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     ),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
+                    kind = MountFindingKind.PRELOAD_PEER_GROUP_GAP,
                 ),
             )
         }
@@ -257,6 +273,14 @@ private fun mergeMountIdFinding(
             preloadFinding == null -> MountFindingOrigin.RUNTIME
             runtimeFindings.isEmpty() -> MountFindingOrigin.STARTUP_PRELOAD
             else -> MountFindingOrigin.STARTUP_AND_RUNTIME
+        },
+        kind = when {
+            runtimeFindings.isNotEmpty() && preloadFinding != null ->
+                MountFindingKind.MERGED_MOUNT_ID_STARTUP_RUNTIME
+            runtimeFindings.size > 1 -> MountFindingKind.MERGED_MOUNT_ID_MULTIPLE
+            preloadFinding != null ->
+                preloadFinding.kind ?: MountFindingKind.PRELOAD_MOUNT_ID
+            else -> MountFindingKind.MERGED_MOUNT_ID_DETECTED
         },
     )
 }

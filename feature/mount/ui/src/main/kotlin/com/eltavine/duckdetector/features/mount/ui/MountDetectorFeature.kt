@@ -21,6 +21,9 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.mount.detector.MountDetector
 import com.eltavine.duckdetector.features.mount.ui.card.MountDetectorCard
+import com.eltavine.duckdetector.features.mount.ui.copy.MountCopyCatalog
 
 /** The Mount card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(MountDetector) { model -> MountDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(MountDetector, copyCatalog = MountCopyCatalog) { model ->
+    MountDetectorCard(model = model)
+}

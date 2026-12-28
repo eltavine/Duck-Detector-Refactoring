@@ -26,12 +26,15 @@ data class MountNativeFinding(
     val label: String,
     val value: String,
     val detail: String,
+    /** Producer-owned semantic token; absent on payloads from older native builds. */
+    val kind: String? = null,
 )
 
 data class MountNativeSnapshot(
     val available: Boolean = false,
     val anonymousDeviceState: MountAnonymousDeviceState = MountAnonymousDeviceState.NOT_COLLECTED,
     val anonymousDeviceDetail: String = "",
+    val anonymousDeviceDetailOmitted: Boolean = false,
     val mountsReadable: Boolean = false,
     val mountInfoReadable: Boolean = false,
     val mapsReadable: Boolean = false,

@@ -84,7 +84,8 @@ namespace duckdetector::mount {
             if (!visible && stat("/debug_ramdisk", &ramdiskStat) == 0 &&
                 stat("/", &rootStat) == 0 && ramdiskStat.st_dev != rootStat.st_dev) {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "INFO", "Debug ramdisk device",
-                            "Observation", "Different device from root without an exact mountinfo target; legitimate covering mounts or debug images can explain this.");
+                            "Observation", "Different device from root without an exact mountinfo target; legitimate covering mounts or debug images can explain this.",
+                            "DEBUG_RAMDISK_DEVICE");
             }
         }
         detect_hybrid_paths(snapshot, dedupe);
@@ -155,7 +156,8 @@ namespace duckdetector::mount {
                 << sanitize_field(finding.severity) << '\t'
                 << sanitize_field(finding.label) << '\t'
                 << sanitize_field(finding.value) << '\t'
-                << sanitize_field(finding.detail) << '\n';
+                << sanitize_field(finding.detail) << '\t'
+                << sanitize_field(finding.kind) << '\n';
         }
 
         return out.str();

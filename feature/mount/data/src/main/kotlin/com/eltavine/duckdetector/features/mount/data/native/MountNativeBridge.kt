@@ -62,6 +62,7 @@ open class MountNativeBridge(
                                 label = parts[2],
                                 value = parts[3],
                                 detail = parts[4],
+                                kind = parts.getOrNull(5)?.takeIf { it.isNotBlank() },
                             )
                         }
                     }
@@ -80,6 +81,7 @@ open class MountNativeBridge(
             snapshot = snapshot.copy(
                 anonymousDeviceState = MountAnonymousDeviceState.UNAVAILABLE,
                 anonymousDeviceDetail = "The native anonymous-device result omitted its diagnostic detail.",
+                anonymousDeviceDetailOmitted = true,
             )
         }
         return snapshot.copy(findings = findings)

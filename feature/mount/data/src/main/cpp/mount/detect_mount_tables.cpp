@@ -79,7 +79,7 @@ namespace duckdetector::mount::detail {
                         "DANGER",
                         hasLabel("Magisk") ? "Magisk mounts" : "Root mount artifact",
                         entry.target,
-                        entry.source + " -> " + entry.target + " (" + entry.fsType + ")"
+                        entry.source + " -> " + entry.target + " (" + entry.fsType + ")", hasLabel("Magisk") ? "MAGISK_MOUNTS" : "ROOT_MOUNT_ARTIFACT_MOUNTS"
                 );
             }
 
@@ -94,7 +94,7 @@ namespace duckdetector::mount::detail {
                             "WARNING",
                             "System RW",
                             entry.target,
-                            "Mount options: " + entry.options
+                            "Mount options: " + entry.options, "SYSTEM_RW"
                     );
                 }
 
@@ -108,7 +108,7 @@ namespace duckdetector::mount::detail {
                             "WARNING",
                             "Overlay mount",
                             entry.target,
-                            entry.source + " -> " + entry.target + " (" + entry.fsType + ")"
+                            entry.source + " -> " + entry.target + " (" + entry.fsType + ")", "OVERLAY_MOUNT"
                     );
                 }
 
@@ -123,7 +123,7 @@ namespace duckdetector::mount::detail {
                             "WARNING",
                             "Loop device mount",
                             entry.target,
-                            entry.source + " -> " + entry.target
+                            entry.source + " -> " + entry.target, "LOOP_DEVICE_MOUNT"
                     );
                 }
 
@@ -139,7 +139,7 @@ namespace duckdetector::mount::detail {
                             "INFO",
                             "Mount source",
                             entry.target,
-                            "Source=" + entry.source + ". A source pathname does not establish dm-verity state."
+                            "Source=" + entry.source + ". A source pathname does not establish dm-verity state.", "MOUNT_SOURCE"
                     );
                 }
             }
@@ -154,7 +154,7 @@ namespace duckdetector::mount::detail {
                         "INFO",
                         "Tmpfs mount",
                         entry.target,
-                        entry.source + " -> " + entry.target + " (" + entry.options + ")"
+                        entry.source + " -> " + entry.target + " (" + entry.options + ")", "TMPFS_MOUNT_MOUNTS"
                 );
             }
 
@@ -168,7 +168,7 @@ namespace duckdetector::mount::detail {
                         "DANGER",
                         "Root manager mount source",
                         entry.target,
-                        entry.source + " -> " + entry.target
+                        entry.source + " -> " + entry.target, "ROOT_MANAGER_MOUNT_SOURCE"
                 );
             }
 
@@ -181,7 +181,7 @@ namespace duckdetector::mount::detail {
                         "DANGER",
                         "Magic-mount source",
                         entry.target,
-                        entry.source + " -> " + entry.target
+                        entry.source + " -> " + entry.target, "MAGIC_MOUNT_SOURCE"
                 );
             }
         }
@@ -202,7 +202,7 @@ namespace duckdetector::mount::detail {
             if (!rootLabels.empty()) {
                 add_finding(
                         snapshot, dedupe, "CONSISTENCY", "DANGER", "Root mount artifact",
-                        entry.target, "root=" + entry.root + ", source=" + entry.source
+                        entry.target, "root=" + entry.root + ", source=" + entry.source, "ROOT_MOUNT_ARTIFACT_MOUNTINFO"
                 );
             }
             const std::string optionalJoined = join_optional_fields(entry.optionalFields);
@@ -218,7 +218,7 @@ namespace duckdetector::mount::detail {
                         "INFO",
                         "Mount root subset",
                         entry.target,
-                        "root=" + entry.root + ", source=" + entry.source
+                        "root=" + entry.root + ", source=" + entry.source, "MOUNT_ROOT_SUBSET"
                 );
             }
 
@@ -235,7 +235,7 @@ namespace duckdetector::mount::detail {
                         "INFO",
                         "SELinux mount context",
                         entry.target,
-                        entry.superOptions
+                        entry.superOptions, "SELINUX_MOUNT_CONTEXT"
                 );
             }
 
@@ -252,7 +252,10 @@ namespace duckdetector::mount::detail {
                         "Private",
                         optionalJoined.empty()
                         ? "No shared/master propagation markers were present on the root mount."
-                        : optionalJoined
+                        : optionalJoined,
+                        optionalJoined.empty()
+                        ? "ROOT_MOUNT_PROPAGATION_PRIVATE"
+                        : "ROOT_MOUNT_PROPAGATION_MARKERS"
                 );
             }
         }
@@ -267,7 +270,8 @@ namespace duckdetector::mount::detail {
                     "INFO",
                     "Mount ID discontinuity",
                     "Observed",
-                    observation.detail()
+                    observation.detail(),
+                    "MOUNT_ID_OBSERVED"
             );
         }
         // Same original bit4/bit16 predicate as startup. Bit8 needs a
@@ -279,24 +283,28 @@ namespace duckdetector::mount::detail {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER", "NativeTest peer group gap",
                             "Missing master IDs exceed allowance",
                             std::to_string(environment.missingPeers) + " missing, " +
-                            std::to_string(environment.allowedMissingPeers) + " allowed. Original environment heuristic.");
+                            std::to_string(environment.allowedMissingPeers) + " allowed. Original environment heuristic.",
+                            "NATIVE_PEER_GROUP_GAP");
             }
             if (environment.minorGap) {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER", "NativeTest minor device gap",
                             environment.minorTarget, "Expected minor " + std::to_string(environment.expectedMinor) +
-                            ", observed " + std::to_string(environment.observedMinor) + ". Original environment heuristic.");
+                            ", observed " + std::to_string(environment.observedMinor) + ". Original environment heuristic.",
+                            "NATIVE_MINOR_DEVICE_GAP");
             }
             const auto legacy = common::observe_nativetest_mount_id_paths(entries);
             snapshot.mountIdLoopholeDetected |= legacy.legacyBits != 0;
             for (const auto &detail: legacy.explanations) {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "INFO",
                             "Mount ID discontinuity", "NativeTest original bit",
-                            detail + ". Mount ID gaps alone do not identify hiding.");
+                            detail + ". Mount ID gaps alone do not identify hiding.",
+                            "MOUNT_ID_ORIGINAL_BIT");
             }
         } else {
             add_finding(snapshot, dedupe, "CONSISTENCY", "INFO",
                         "NativeTest mount ID coverage", "Unavailable",
-                        "Incomplete mountinfo capture; no original bit4/bit16 result can be established.");
+                        "Incomplete mountinfo capture; no original bit4/bit16 result can be established.",
+                        "MOUNT_ID_COVERAGE_UNAVAILABLE");
         }
 
 #ifdef __NR_statx
@@ -340,7 +348,8 @@ namespace duckdetector::mount::detail {
                                     ", resolved statx mount ID=" +
                                     std::to_string(stx.stx_mnt_id) +
                                     ". A covered mount or symlink can legitimately resolve "
-                                    "to another ID. Not standalone Root evidence.");
+                                    "to another ID. Not standalone Root evidence.",
+                                    "STATX_DATA_MOUNT_ID");
                     }
                 }
                 const bool mountRootFlagKnown =
@@ -357,7 +366,8 @@ namespace duckdetector::mount::detail {
                             "statx mount root",
                             check.path,
                             std::string(check.label) +
-                            " reports the VFS mount-root attribute; this is not an integrity violation."
+                            " reports the VFS mount-root attribute; this is not an integrity violation.",
+                            "STATX_MOUNT_ROOT"
                     );
                 }
 
@@ -373,7 +383,8 @@ namespace duckdetector::mount::detail {
                             "statx mount ID observation", check.path,
                             "statx=" + std::to_string(stx.stx_mnt_id) +
                             " was not in the earlier mountinfo capture. The captures are not atomic; "
-                            "mount changes or incomplete visibility must be excluded before inferring tampering."
+                            "mount changes or incomplete visibility must be excluded before inferring tampering.",
+                            "STATX_MOUNT_ID_OBSERVATION"
                     );
                 }
             }

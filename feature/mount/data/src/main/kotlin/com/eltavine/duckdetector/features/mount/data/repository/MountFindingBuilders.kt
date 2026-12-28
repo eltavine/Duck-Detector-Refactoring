@@ -23,6 +23,7 @@ import com.eltavine.duckdetector.features.mount.data.native.MountNativeSnapshot
 import com.eltavine.duckdetector.features.mount.data.probes.ShellTmpConcealmentProbeResult
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingGroup
+import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
 import com.eltavine.duckdetector.features.mount.domain.MountZygoteNextExposure
 import com.eltavine.duckdetector.features.mount.domain.MountZygoteNextNamespaceAssessment
@@ -43,6 +44,7 @@ internal fun MountRepository.buildFindings(
             severity = finding.severity.toSeverity(),
             detail = finding.detail.takeIf { it.isNotBlank() },
             detailMonospace = shouldRenderMonospace(finding),
+            kind = finding.kind?.let(MountFindingKind::fromToken),
         )
     }
 
@@ -58,6 +60,12 @@ internal fun MountRepository.buildFindings(
                     "Anonymous-device diagnostic detail was not collected."
                 },
                 detailMonospace = true,
+                kind = if (snapshot.anonymousDeviceDetail.isBlank()) {
+                    MountFindingKind.ANONYMOUS_DEVICE_MINORS_FALLBACK
+                } else {
+                    MountFindingKind.ANONYMOUS_DEVICE_MINORS
+                },
+                anonymousDeviceState = snapshot.anonymousDeviceState,
             ),
         )
         if (!snapshot.initNamespaceReadable) {
@@ -69,6 +77,7 @@ internal fun MountRepository.buildFindings(
                     group = MountFindingGroup.CONSISTENCY,
                     severity = MountFindingSeverity.INFO,
                     detail = "Reading /proc/1/ns/mnt is normally blocked for unprivileged apps, so namespace comparison coverage is partial.",
+                    kind = MountFindingKind.INIT_NAMESPACE_ACCESS,
                 ),
             )
         }
@@ -81,10 +90,18 @@ internal fun MountRepository.buildFindings(
                     group = MountFindingGroup.CONSISTENCY,
                     severity = MountFindingSeverity.INFO,
                     detail = "Accessible checks: ${snapshot.permissionAccessible}/${snapshot.permissionTotal}. Permission-denied checks: ${snapshot.permissionDenied}. Restricted visibility is not evidence of root.",
+                    kind = MountFindingKind.PERMISSION_COVERAGE,
+                    copyArgs = listOf(
+                        snapshot.permissionAccessible.toString(),
+                        snapshot.permissionTotal.toString(),
+                        snapshot.permissionDenied.toString(),
+                    ),
                 ),
             )
         }
-        if (snapshot.overlayfsKernelSupport && mapped.none { it.label == "Overlayfs kernel support" }) {
+        if (snapshot.overlayfsKernelSupport &&
+            mapped.none { it.kind == MountFindingKind.OVERLAYFS_KERNEL_SUPPORT }
+        ) {
             add(
                 MountFinding(
                     id = "overlayfs_support",
@@ -93,6 +110,7 @@ internal fun MountRepository.buildFindings(
                     group = MountFindingGroup.FILESYSTEM,
                     severity = MountFindingSeverity.INFO,
                     detail = "Kernel overlayfs support exists. This only matters when combined with suspicious mount behavior.",
+                    kind = MountFindingKind.OVERLAYFS_KERNEL_SUPPORT,
                 ),
             )
         }
@@ -128,6 +146,8 @@ internal fun MountRepository.buildZygoteNextFindings(
                     group = MountFindingGroup.CONSISTENCY,
                     severity = MountFindingSeverity.INFO,
                     detail = zygoteNext.namespaceAssessmentDetail,
+                    kind = MountFindingKind.ZYGOTE_NAMESPACE_OBSERVATION,
+                    namespaceCoverageReasons = zygoteNext.namespaceCoverageReasons,
                 ),
             )
         }
@@ -144,6 +164,7 @@ internal fun MountRepository.buildZygoteNextFindings(
                             "[${marker.fileSystemType}; root=${marker.mountRoot}; source=${marker.source}]"
                     },
                     detailMonospace = true,
+                    kind = MountFindingKind.ZYGOTE_ROOT_MOUNT_EXPOSURE,
                 ),
             )
         }
