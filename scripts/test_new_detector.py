@@ -117,6 +117,13 @@ class NewDetectorTest(unittest.TestCase):
                          {"domain", "data", "presentation", "detector", "ui"})
         self.assertEqual(modified, {CATALOG})
 
+    def test_presentation_exposes_the_copy_contract_inherited_from_detector_headline(self) -> None:
+        for name, options in (("demo", []), ("nativedemo", ["--native"])):
+            result = self.scaffold(name, *options)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            build = self.read(f"feature/{name}/presentation/build.gradle.kts")
+            self.assertIn('api(project(":core:copy"))', [line.strip() for line in build.splitlines()])
+
     def test_catalog_keeps_its_first_two_detectors_and_orders_the_rest_by_id(self) -> None:
         first_two = self.catalog_ids()[:2]
         for name in ("aaaa", "mmmm", "zzzz"):
