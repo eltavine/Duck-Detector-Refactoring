@@ -90,12 +90,12 @@ limitations under the License.
     </plurals>
     <string name="dangerousapps_copy_summary_visibility_restricted">createPackageContext + ZipFile, open APK descriptor, and storage-side probes still ran, but a clean result may under-report installed tools when PackageManager visibility is scoped.</string>
     <string name="dangerousapps_copy_summary_visibility_unknown_fallback">PackageManager inventory was unavailable or anomalous, so package absence is inconclusive.</string>
-    <string name="dangerousapps_copy_summary_behavior_incomplete">No behavior mismatch was established, but some checks were partial, unavailable or inconclusive. Review each check's scope and controls.</string>
+    <string name="dangerousapps_copy_summary_behavior_incomplete">No behavior mismatch was established, but some checks were partial, unavailable or inconclusive. Review each check\'s scope and controls.</string>
     <string name="dangerousapps_copy_summary_thanox_incomplete">The Thanox IPC check was unavailable or its reply could not be identified. No package presence or concealment is inferred from this response.</string>
     <string name="dangerousapps_copy_summary_history_incomplete">The package change history query did not complete successfully. Its missing evidence cannot establish that monitored packages have not appeared.</string>
     <plurals name="dangerousapps_copy_summary_history_matched">
-        <item quantity="one">This boot's package change history includes %1$s monitored package. Current installation and running state are unconfirmed; normal removal can leave the same evidence.</item>
-        <item quantity="other">This boot's package change history includes %1$s monitored packages. Current installation and running state are unconfirmed; normal removal can leave the same evidence.</item>
+        <item quantity="one">This boot\'s package change history includes %1$s monitored package. Current installation and running state are unconfirmed; normal removal can leave the same evidence.</item>
+        <item quantity="other">This boot\'s package change history includes %1$s monitored packages. Current installation and running state are unconfirmed; normal removal can leave the same evidence.</item>
     </plurals>
     <string name="dangerousapps_copy_summary_no_hits">PackageManager, createPackageContext + ZipFile, open APK descriptors, storage, loopback, IPC, accessibility, and native package-path probes did not surface known high-risk tools.</string>
     <string name="dangerousapps_copy_fact_targets">Targets</string>
