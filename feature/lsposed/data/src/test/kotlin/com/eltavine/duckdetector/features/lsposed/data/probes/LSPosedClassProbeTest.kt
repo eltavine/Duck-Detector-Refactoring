@@ -47,9 +47,10 @@ class LSPosedClassProbeTest {
 
     @Test
     fun `ordinary Resources hierarchy stays clear`() {
-        val result = probe.evaluate(candidateLoaders = setOf(null)) { className, _ ->
-            throw ClassNotFoundException(className)
-        }
+        val result = probe.evaluate(
+            candidateLoaders = setOf(null),
+            findClass = { className, _ -> throw ClassNotFoundException(className) },
+        )
 
         assertTrue(result.signals.isEmpty())
         assertEquals(0, result.hitCount)
