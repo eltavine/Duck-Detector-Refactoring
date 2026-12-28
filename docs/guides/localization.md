@@ -106,6 +106,14 @@ counts and nested messages before Android formats the outer sentence. Android se
 translation and plural category for the resources' current locale, including the default-English
 fallback for missing translations.
 
+Use `%s` (preferably positional, such as `%1$s`) for every typed-copy argument, including values
+described by a numeric `TextArg`. Never use `%d`, `%f` or another conversion in a resource bound to
+`CopyEntry.Text` or `CopyEntry.Plural`; Android receives a `String` and throws
+`IllegalFormatConversionException` at runtime. Write `%%` for a literal percent sign in formatted
+typed copy. `check-copy-placeholders.py` validates the default and translated resources reached by
+production catalogs, and skips resources that opt out of format expansion with
+`formatted="false"`.
+
 Two catalogs that bind the same key are rejected where `DetectorFeatures` is initialized. Share a
 message through a common catalog or core module rather than binding it twice. A missing binding or
 an entry of the wrong kind (a message bound to `plurals`, for example) throws

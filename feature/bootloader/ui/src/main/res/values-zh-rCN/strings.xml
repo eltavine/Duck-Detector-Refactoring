@@ -137,10 +137,10 @@ limitations under the License.
     <string name="bootloader_copy_value_consistent">一致</string>
     <string name="bootloader_copy_value_partial">部分</string>
     <string name="bootloader_copy_value_needs_review">需复核</string>
-    <string name="bootloader_copy_summary_catalog_observed">已读取 %1$d / %2$d 项</string>
-    <string name="bootloader_copy_summary_hits">命中 %1$d 项</string>
-    <string name="bootloader_copy_summary_mismatches">有 %1$d 处不一致</string>
-    <string name="bootloader_copy_summary_findings">有 %1$d 个问题</string>
+    <string name="bootloader_copy_summary_catalog_observed">已读取 %1$s / %2$s 项</string>
+    <string name="bootloader_copy_summary_hits">命中 %1$s 项</string>
+    <string name="bootloader_copy_summary_mismatches">有 %1$s 处不一致</string>
+    <string name="bootloader_copy_summary_findings">有 %1$s 个问题</string>
     <string name="bootloader_copy_detail_state_verified">证明结果报告了已验证的启动链，且设备处于已锁定状态。</string>
     <string name="bootloader_copy_detail_state_verified_properties">启动属性表明设备已锁定，且与验证启动链不矛盾，但证明 RootOfTrust 不可用。</string>
     <string name="bootloader_copy_detail_state_self_signed">启动验证成功，但信任根由用户管理，而非 OEM 根。</string>

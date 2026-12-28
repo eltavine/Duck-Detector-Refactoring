@@ -28,30 +28,30 @@ limitations under the License.
     <string name="virtualization_copy_title">虚拟化</string>
     <string name="virtualization_copy_subtitle_loading">系统属性 + 构建 + 运行时产物 + 辅助进程 + 蜜罐</string>
     <string name="virtualization_copy_subtitle_failed">本地虚拟化扫描失败</string>
-    <string name="virtualization_copy_subtitle_ready">%1$d 环境 · %2$d 转译 · %3$d 运行时</string>
-    <string name="virtualization_copy_subtitle_suffix_dex"> · %1$d 个 dex</string>
-    <string name="virtualization_copy_subtitle_suffix_uid"> · %1$d 个 UID</string>
+    <string name="virtualization_copy_subtitle_ready">%1$s 环境 · %2$s 转译 · %3$s 运行时</string>
+    <string name="virtualization_copy_subtitle_suffix_dex"> · %1$s 个 dex</string>
+    <string name="virtualization_copy_subtitle_suffix_uid"> · %1$s 个 UID</string>
     <plurals name="virtualization_copy_subtitle_suffix_traps">
-        <item quantity="one"> · %1$d 次蜜罐命中</item>
-        <item quantity="other"> · %1$d 次蜜罐命中</item>
+        <item quantity="one"> · %1$s 次蜜罐命中</item>
+        <item quantity="other"> · %1$s 次蜜罐命中</item>
     </plurals>
     <plurals name="virtualization_copy_subtitle_suffix_host_apps">
-        <item quantity="one"> · %1$d 个宿主应用</item>
-        <item quantity="other"> · %1$d 个宿主应用</item>
+        <item quantity="one"> · %1$s 个宿主应用</item>
+        <item quantity="other"> · %1$s 个宿主应用</item>
     </plurals>
     <string name="virtualization_copy_verdict_loading">正在扫描虚拟化与转译状态</string>
     <string name="virtualization_copy_verdict_failed">虚拟化扫描失败</string>
     <plurals name="virtualization_copy_verdict_danger">
-        <item quantity="one">%1$d 项直接虚拟化信号</item>
-        <item quantity="other">%1$d 项直接虚拟化信号</item>
+        <item quantity="one">%1$s 项直接虚拟化信号</item>
+        <item quantity="other">%1$s 项直接虚拟化信号</item>
     </plurals>
     <plurals name="virtualization_copy_verdict_warning">
-        <item quantity="one">%1$d 项虚拟化信号需要复核</item>
-        <item quantity="other">%1$d 项虚拟化信号需要复核</item>
+        <item quantity="one">%1$s 项虚拟化信号需要复核</item>
+        <item quantity="other">%1$s 项虚拟化信号需要复核</item>
     </plurals>
     <plurals name="virtualization_copy_verdict_host_only">
-        <item quantity="one">%1$d 个佐证宿主应用</item>
-        <item quantity="other">%1$d 个佐证宿主应用</item>
+        <item quantity="one">%1$s 个佐证宿主应用</item>
+        <item quantity="other">%1$s 个佐证宿主应用</item>
     </plurals>
     <string name="virtualization_copy_verdict_reduced">虚拟化扫描覆盖不完整</string>
     <string name="virtualization_copy_verdict_clear">未发现直接虚拟化信号</string>
@@ -79,10 +79,10 @@ limitations under the License.
     <string name="virtualization_copy_value_unknown">未知</string>
     <string name="virtualization_copy_value_yes">是</string>
     <string name="virtualization_copy_value_no">否</string>
-    <string name="virtualization_copy_value_count">%1$d</string>
+    <string name="virtualization_copy_value_count">%1$s</string>
     <plurals name="virtualization_copy_value_hit_count">
-        <item quantity="one">%1$d 项命中</item>
-        <item quantity="other">%1$d 项命中</item>
+        <item quantity="one">%1$s 项命中</item>
+        <item quantity="other">%1$s 项命中</item>
     </plurals>
     <string name="virtualization_copy_value_loaded">已加载</string>
     <string name="virtualization_copy_value_not_available">不适用</string>
@@ -142,33 +142,33 @@ limitations under the License.
     <string name="virtualization_copy_method_asm_honeypots">ASM 蜜罐</string>
     <string name="virtualization_copy_method_syscall_pack">诱饵系统调用包</string>
     <plurals name="virtualization_copy_method_summary_hits">
-        <item quantity="one">%1$d 项命中</item>
-        <item quantity="other">%1$d 项命中</item>
+        <item quantity="one">%1$s 项命中</item>
+        <item quantity="other">%1$s 项命中</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_info_hits">
-        <item quantity="one">%1$d 项信息命中</item>
-        <item quantity="other">%1$d 项信息命中</item>
+        <item quantity="one">%1$s 项信息命中</item>
+        <item quantity="other">%1$s 项信息命中</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_drift_hits">
-        <item quantity="one">%1$d 项漂移命中</item>
-        <item quantity="other">%1$d 项漂移命中</item>
+        <item quantity="one">%1$s 项漂移命中</item>
+        <item quantity="other">%1$s 项漂移命中</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_corroborating_apps">
-        <item quantity="one">%1$d 个佐证应用</item>
-        <item quantity="other">%1$d 个佐证应用</item>
+        <item quantity="one">%1$s 个佐证应用</item>
+        <item quantity="other">%1$s 个佐证应用</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_suspicious_traps">
-        <item quantity="one">%1$d 个可疑陷阱</item>
-        <item quantity="other">%1$d 个可疑陷阱</item>
+        <item quantity="one">%1$s 个可疑陷阱</item>
+        <item quantity="other">%1$s 个可疑陷阱</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_suspicious_syscalls">
-        <item quantity="one">%1$d 个可疑系统调用</item>
-        <item quantity="other">%1$d 个可疑系统调用</item>
+        <item quantity="one">%1$s 个可疑系统调用</item>
+        <item quantity="other">%1$s 个可疑系统调用</item>
     </plurals>
     <string name="virtualization_copy_method_properties_detail">检查系统属性、Build 字段以及 ServiceManager 客户机服务。</string>
     <string name="virtualization_copy_method_properties_detail_failure">ServiceManager 查询失败，错误为 %1$s，因此本结果可能缺少客户机服务。</string>
-    <string name="virtualization_copy_method_properties_detail_services">已列出服务：%1$d</string>
-    <string name="virtualization_copy_method_dex_detail_entries">类路径条目：%1$d%2$s</string>
+    <string name="virtualization_copy_method_properties_detail_services">已列出服务：%1$s</string>
+    <string name="virtualization_copy_method_dex_detail_entries">类路径条目：%1$s%2$s</string>
     <string name="virtualization_copy_method_runtime_detail">从当前进程收集 /proc/self/maps、/proc/self/fd、mountinfo、直接设备节点及原始挂载锚点。</string>
     <string name="virtualization_copy_method_graphics_detail">创建离屏 EGL 上下文并检查 GL_VENDOR、GL_RENDERER 和 GL_VERSION。</string>
     <string name="virtualization_copy_method_native_bridge_detail">检查 ART 原生桥接属性以及 libhoudini、libnb、libndk_translation 等转译运行时库。</string>
@@ -183,7 +183,7 @@ limitations under the License.
     <string name="virtualization_copy_signal_preload_authfs_runtime">authfs 运行时</string>
     <string name="virtualization_copy_signal_preload_native_bridge">原生桥接</string>
     <string name="virtualization_copy_signal_preload_detail">来源=启动预加载%1$s</string>
-    <string name="virtualization_copy_signal_attempts_format">%1$d/%2$d</string>
+    <string name="virtualization_copy_signal_attempts_format">%1$s/%2$s</string>
     <string name="virtualization_copy_signal_label_host_dex_path">宿主 dex 路径</string>
     <string name="virtualization_copy_signal_label_prepended_dex">前置第三方 dex</string>
     <string name="virtualization_copy_signal_label_classpath_mismatch">类路径/来源不匹配</string>

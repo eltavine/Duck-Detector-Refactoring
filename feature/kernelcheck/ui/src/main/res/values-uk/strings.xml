@@ -101,15 +101,15 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">Методи виявлення</string>
     <string name="kernelcheck_section_scan_summary">Підсумок сканування</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="one">%1$d груп ключових слів · %2$d правил cmdline · %3$s</item>
-        <item quantity="few">%1$d груп ключових слів · %2$d правил cmdline · %3$s</item>
-        <item quantity="many">%1$d груп ключових слів · %2$d правил cmdline · %3$s</item>
-        <item quantity="other">%1$d груп ключових слів · %2$d правил cmdline · %3$s</item>
+        <item quantity="one">%1$s груп ключових слів · %2$s правил cmdline · %3$s</item>
+        <item quantity="few">%1$s груп ключових слів · %2$s правил cmdline · %3$s</item>
+        <item quantity="many">%1$s груп ключових слів · %2$s правил cmdline · %3$s</item>
+        <item quantity="other">%1$s груп ключових слів · %2$s правил cmdline · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="one">ZWC і %1$d перевірених ігнорованих кодових точок було заблоковано.</item>
-        <item quantity="few">ZWC і %1$d перевірених ігнорованих кодових точок було заблоковано.</item>
-        <item quantity="many">ZWC і %1$d перевірених ігнорованих кодових точок було заблоковано.</item>
-        <item quantity="other">ZWC і %1$d перевірених ігнорованих кодових точок було заблоковано.</item>
+        <item quantity="one">ZWC і %1$s перевірених ігнорованих кодових точок було заблоковано.</item>
+        <item quantity="few">ZWC і %1$s перевірених ігнорованих кодових точок було заблоковано.</item>
+        <item quantity="many">ZWC і %1$s перевірених ігнорованих кодових точок було заблоковано.</item>
+        <item quantity="other">ZWC і %1$s перевірених ігнорованих кодових точок було заблоковано.</item>
     </plurals>
 </resources>

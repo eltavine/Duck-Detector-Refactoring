@@ -160,6 +160,13 @@ resource name instead of dropping them. Do not machine-translate new copy into u
 as part of a migration. Keep placeholders positional and identical in every translation; use
 `plurals` for counts.
 
+Typed copy always supplies `String` arguments, even for counts. Its resources must use string
+conversions (`%1$s`, ...), never `%d` or another non-string conversion; such a resource compiles
+and can pass a placeholder-count test, but crashes in `Resources` when rendered. Use `%%` for a
+literal percent in formatted copy. Run `scripts/check-copy-placeholders.py` (and its self-test)
+after adding or carrying a binding; it follows production `CopyEntry` catalogs into every locale
+resource and ignores resources marked `formatted="false"`.
+
 Before carrying a legacy translation, check that its text actually belongs to the target language.
 Historically some old locale tables contained values shifted from another language (for example
 Chinese text in `values-ar`, or Arabic and Chinese values under other locales). Such values must not

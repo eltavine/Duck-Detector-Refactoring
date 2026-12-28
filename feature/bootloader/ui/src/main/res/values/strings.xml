@@ -137,10 +137,10 @@ limitations under the License.
     <string name="bootloader_copy_value_consistent">Consistent</string>
     <string name="bootloader_copy_value_partial">Partial</string>
     <string name="bootloader_copy_value_needs_review">Needs review</string>
-    <string name="bootloader_copy_summary_catalog_observed">%1$d / %2$d observed</string>
-    <string name="bootloader_copy_summary_hits">%1$d hit(s)</string>
-    <string name="bootloader_copy_summary_mismatches">%1$d mismatch(es)</string>
-    <string name="bootloader_copy_summary_findings">%1$d finding(s)</string>
+    <string name="bootloader_copy_summary_catalog_observed">%1$s / %2$s observed</string>
+    <string name="bootloader_copy_summary_hits">%1$s hit(s)</string>
+    <string name="bootloader_copy_summary_mismatches">%1$s mismatch(es)</string>
+    <string name="bootloader_copy_summary_findings">%1$s finding(s)</string>
     <string name="bootloader_copy_detail_state_verified">Attestation reported a verified boot chain rooted in a locked device state.</string>
     <string name="bootloader_copy_detail_state_verified_properties">Boot properties indicate a locked device and do not contradict a verified boot chain, but attestation RootOfTrust was unavailable.</string>
     <string name="bootloader_copy_detail_state_self_signed">Boot verification succeeded against a user-managed root of trust rather than the OEM root.</string>

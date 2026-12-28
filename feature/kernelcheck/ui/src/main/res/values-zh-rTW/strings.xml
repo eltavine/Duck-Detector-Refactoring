@@ -101,9 +101,9 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">偵測方法</string>
     <string name="kernelcheck_section_scan_summary">掃描摘要</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="other">%1$d 個關鍵字類別 · %2$d 條 cmdline 規則 · %3$s</item>
+        <item quantity="other">%1$s 個關鍵字類別 · %2$s 條 cmdline 規則 · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="other">ZWC 及 %1$d 個經過測試的可忽略碼點均已封鎖。</item>
+        <item quantity="other">ZWC 及 %1$s 個經過測試的可忽略碼點均已封鎖。</item>
     </plurals>
 </resources>

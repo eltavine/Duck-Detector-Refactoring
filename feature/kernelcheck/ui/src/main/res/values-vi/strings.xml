@@ -101,9 +101,9 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">Phương pháp phát hiện</string>
     <string name="kernelcheck_section_scan_summary">Tóm tắt quét</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="other">%1$d nhóm từ khóa · %2$d quy tắc cmdline · %3$s</item>
+        <item quantity="other">%1$s nhóm từ khóa · %2$s quy tắc cmdline · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="other">ZWC và %1$d code point có thể bỏ qua đã được kiểm tra và chặn.</item>
+        <item quantity="other">ZWC và %1$s code point có thể bỏ qua đã được kiểm tra và chặn.</item>
     </plurals>
 </resources>

@@ -28,30 +28,30 @@ limitations under the License.
     <string name="virtualization_copy_title">Virtualization</string>
     <string name="virtualization_copy_subtitle_loading">properties + build + runtime artifacts + helper process + honeypots</string>
     <string name="virtualization_copy_subtitle_failed">local virtualization scan failed</string>
-    <string name="virtualization_copy_subtitle_ready">%1$d env · %2$d translation · %3$d runtime</string>
-    <string name="virtualization_copy_subtitle_suffix_dex"> · %1$d dex</string>
-    <string name="virtualization_copy_subtitle_suffix_uid"> · %1$d uid</string>
+    <string name="virtualization_copy_subtitle_ready">%1$s env · %2$s translation · %3$s runtime</string>
+    <string name="virtualization_copy_subtitle_suffix_dex"> · %1$s dex</string>
+    <string name="virtualization_copy_subtitle_suffix_uid"> · %1$s uid</string>
     <plurals name="virtualization_copy_subtitle_suffix_traps">
-        <item quantity="one"> · %1$d trap hit</item>
-        <item quantity="other"> · %1$d trap hits</item>
+        <item quantity="one"> · %1$s trap hit</item>
+        <item quantity="other"> · %1$s trap hits</item>
     </plurals>
     <plurals name="virtualization_copy_subtitle_suffix_host_apps">
-        <item quantity="one"> · %1$d host app</item>
-        <item quantity="other"> · %1$d host apps</item>
+        <item quantity="one"> · %1$s host app</item>
+        <item quantity="other"> · %1$s host apps</item>
     </plurals>
     <string name="virtualization_copy_verdict_loading">Scanning virtualization and translation state</string>
     <string name="virtualization_copy_verdict_failed">Virtualization scan failed</string>
     <plurals name="virtualization_copy_verdict_danger">
-        <item quantity="one">%1$d direct virtualization signal</item>
-        <item quantity="other">%1$d direct virtualization signals</item>
+        <item quantity="one">%1$s direct virtualization signal</item>
+        <item quantity="other">%1$s direct virtualization signals</item>
     </plurals>
     <plurals name="virtualization_copy_verdict_warning">
-        <item quantity="one">%1$d virtualization signal needs review</item>
-        <item quantity="other">%1$d virtualization signals need review</item>
+        <item quantity="one">%1$s virtualization signal needs review</item>
+        <item quantity="other">%1$s virtualization signals need review</item>
     </plurals>
     <plurals name="virtualization_copy_verdict_host_only">
-        <item quantity="one">%1$d corroborating host app</item>
-        <item quantity="other">%1$d corroborating host apps</item>
+        <item quantity="one">%1$s corroborating host app</item>
+        <item quantity="other">%1$s corroborating host apps</item>
     </plurals>
     <string name="virtualization_copy_verdict_reduced">Virtualization scan has reduced coverage</string>
     <string name="virtualization_copy_verdict_clear">No direct virtualization signal</string>
@@ -79,10 +79,10 @@ limitations under the License.
     <string name="virtualization_copy_value_unknown">Unknown</string>
     <string name="virtualization_copy_value_yes">Yes</string>
     <string name="virtualization_copy_value_no">No</string>
-    <string name="virtualization_copy_value_count">%1$d</string>
+    <string name="virtualization_copy_value_count">%1$s</string>
     <plurals name="virtualization_copy_value_hit_count">
-        <item quantity="one">%1$d hit</item>
-        <item quantity="other">%1$d hits</item>
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
     </plurals>
     <string name="virtualization_copy_value_loaded">Loaded</string>
     <string name="virtualization_copy_value_not_available">N/A</string>
@@ -142,33 +142,33 @@ limitations under the License.
     <string name="virtualization_copy_method_asm_honeypots">ASM honeypots</string>
     <string name="virtualization_copy_method_syscall_pack">Sacrificial syscall pack</string>
     <plurals name="virtualization_copy_method_summary_hits">
-        <item quantity="one">%1$d hit</item>
-        <item quantity="other">%1$d hits</item>
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_info_hits">
-        <item quantity="one">%1$d info hit</item>
-        <item quantity="other">%1$d info hits</item>
+        <item quantity="one">%1$s info hit</item>
+        <item quantity="other">%1$s info hits</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_drift_hits">
-        <item quantity="one">%1$d drift hit</item>
-        <item quantity="other">%1$d drift hits</item>
+        <item quantity="one">%1$s drift hit</item>
+        <item quantity="other">%1$s drift hits</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_corroborating_apps">
-        <item quantity="one">%1$d corroborating app</item>
-        <item quantity="other">%1$d corroborating apps</item>
+        <item quantity="one">%1$s corroborating app</item>
+        <item quantity="other">%1$s corroborating apps</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_suspicious_traps">
-        <item quantity="one">%1$d suspicious trap</item>
-        <item quantity="other">%1$d suspicious traps</item>
+        <item quantity="one">%1$s suspicious trap</item>
+        <item quantity="other">%1$s suspicious traps</item>
     </plurals>
     <plurals name="virtualization_copy_method_summary_suspicious_syscalls">
-        <item quantity="one">%1$d suspicious syscall</item>
-        <item quantity="other">%1$d suspicious syscalls</item>
+        <item quantity="one">%1$s suspicious syscall</item>
+        <item quantity="other">%1$s suspicious syscalls</item>
     </plurals>
     <string name="virtualization_copy_method_properties_detail">Checks system properties, Build fields, and ServiceManager guest services.</string>
     <string name="virtualization_copy_method_properties_detail_failure">ServiceManager lookups failed with %1$s, so guest services may be missing from this result.</string>
-    <string name="virtualization_copy_method_properties_detail_services">Listed services: %1$d</string>
-    <string name="virtualization_copy_method_dex_detail_entries">Class path entries: %1$d%2$s</string>
+    <string name="virtualization_copy_method_properties_detail_services">Listed services: %1$s</string>
+    <string name="virtualization_copy_method_dex_detail_entries">Class path entries: %1$s%2$s</string>
     <string name="virtualization_copy_method_runtime_detail">Collects /proc/self/maps, /proc/self/fd, mountinfo, direct device nodes, and raw mount anchors from the current process.</string>
     <string name="virtualization_copy_method_graphics_detail">Builds an off-screen EGL context and inspects GL_VENDOR, GL_RENDERER, and GL_VERSION.</string>
     <string name="virtualization_copy_method_native_bridge_detail">Checks ART native bridge properties and translated runtime libraries such as libhoudini, libnb, and libndk_translation.</string>
@@ -183,7 +183,7 @@ limitations under the License.
     <string name="virtualization_copy_signal_preload_authfs_runtime">authfs runtime</string>
     <string name="virtualization_copy_signal_preload_native_bridge">Native bridge</string>
     <string name="virtualization_copy_signal_preload_detail">Source=startup preload%1$s</string>
-    <string name="virtualization_copy_signal_attempts_format">%1$d/%2$d</string>
+    <string name="virtualization_copy_signal_attempts_format">%1$s/%2$s</string>
     <string name="virtualization_copy_signal_label_host_dex_path">Host dex path</string>
     <string name="virtualization_copy_signal_label_prepended_dex">Prepended third-party dex</string>
     <string name="virtualization_copy_signal_label_classpath_mismatch">Classpath/source mismatch</string>

@@ -139,7 +139,7 @@ limitations under the License.
     <string name="kernelcheck_copy_method_unsupported_abi">不支持的 ABI</string>
     <string name="kernelcheck_copy_method_affinity_unavailable">CPU 亲和性不可用</string>
     <string name="kernelcheck_copy_method_cpuid_unavailable">CPUID 模拟不可用</string>
-    <string name="kernelcheck_copy_cpu_partial">部分（%1$d/%2$d 个 CPU）</string>
+    <string name="kernelcheck_copy_cpu_partial">部分（%1$s/%2$s 个 CPU）</string>
     <string name="kernelcheck_copy_detail_arm64_unsupported_abi">固定到指定 CPU 的 MIDR_EL1 比较仅在 ARM64 上可用。</string>
     <string name="kernelcheck_copy_detail_arm64_affinity_unavailable">无法读取当前线程的 CPU 亲和性，因此无法安全地进行同 CPU 比较。</string>
     <string name="kernelcheck_copy_detail_arm64_cpuid_unavailable">内核未声明 HWCAP_CPUID，因此 EL0 无法模拟读取 MIDR_EL1，也就没有寄存器值可与缓存标识进行比较。</string>
@@ -170,27 +170,27 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">检测方法</string>
     <string name="kernelcheck_section_scan_summary">扫描摘要</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="other">%1$d 个关键词类别 · %2$d 条 cmdline 规则 · %3$s</item>
+        <item quantity="other">%1$s 个关键词类别 · %2$s 条 cmdline 规则 · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_verdict_hard">
-        <item quantity="other">发现 %1$d 个可疑内核信号</item>
+        <item quantity="other">发现 %1$s 个可疑内核信号</item>
     </plurals>
     <plurals name="kernelcheck_copy_identity_consistent">
-        <item quantity="other">一致（%1$d）</item>
+        <item quantity="other">一致（%1$s）</item>
     </plurals>
     <plurals name="kernelcheck_copy_reads_agree">
-        <item quantity="other">%1$d 个读数一致</item>
+        <item quantity="other">%1$s 个读数一致</item>
     </plurals>
     <plurals name="kernelcheck_copy_cpu_agree">
-        <item quantity="other">%1$d 个 CPU 一致</item>
+        <item quantity="other">%1$s 个 CPU 一致</item>
     </plurals>
     <plurals name="kernelcheck_copy_arm64_mismatch_value">
-        <item quantity="other">发现 %1$d 个核心不一致</item>
+        <item quantity="other">发现 %1$s 个核心不一致</item>
     </plurals>
     <plurals name="kernelcheck_copy_cmdline_hits_value">
-        <item quantity="other">%1$d 处命中</item>
+        <item quantity="other">%1$s 处命中</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="other">ZWC 与测试的 %1$d 个可忽略码点均被拦截。</item>
+        <item quantity="other">ZWC 与测试的 %1$s 个可忽略码点均被拦截。</item>
     </plurals>
 </resources>

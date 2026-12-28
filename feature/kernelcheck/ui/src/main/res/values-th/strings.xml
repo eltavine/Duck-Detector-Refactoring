@@ -101,9 +101,9 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">วิธีการตรวจจับ</string>
     <string name="kernelcheck_section_scan_summary">สรุปการสแกน</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="other">กลุ่มคำหลัก %1$d กลุ่ม · กฎ cmdline %2$d ข้อ · %3$s</item>
+        <item quantity="other">กลุ่มคำหลัก %1$s กลุ่ม · กฎ cmdline %2$s ข้อ · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="other">บล็อก ZWC และ codepoint ที่ละเว้นได้ซึ่งทดสอบแล้ว %1$d จุด</item>
+        <item quantity="other">บล็อก ZWC และ codepoint ที่ละเว้นได้ซึ่งทดสอบแล้ว %1$s จุด</item>
     </plurals>
 </resources>

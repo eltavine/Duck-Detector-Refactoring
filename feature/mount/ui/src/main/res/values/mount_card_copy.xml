@@ -259,63 +259,63 @@
     <string name="mount_card_impact_divergent">Different processes expose different mount tables to the isolated observer, which can indicate selective mount hiding.</string>
     <string name="mount_card_impact_failed_default">Mount scan failed.</string>
     <plurals name="mount_card_subtitle_ready">
-        <item quantity="one">Ready: %1$d mount · %2$d mountinfo · %3$d map lines</item>
-        <item quantity="other">Ready: %1$d mounts · %2$d mountinfo · %3$d map lines</item>
+        <item quantity="one">Ready: %1$s mount · %2$s mountinfo · %3$s map lines</item>
+        <item quantity="other">Ready: %1$s mounts · %2$s mountinfo · %3$s map lines</item>
     </plurals>
     <plurals name="mount_card_verdict_critical_mount">
-        <item quantity="one">%1$d critical mount signal</item>
-        <item quantity="other">%1$d critical mount signals</item>
+        <item quantity="one">%1$s critical mount signal</item>
+        <item quantity="other">%1$s critical mount signals</item>
     </plurals>
     <plurals name="mount_card_verdict_critical_startup">
-        <item quantity="one">%1$d critical startup signal</item>
-        <item quantity="other">%1$d critical startup signals</item>
+        <item quantity="one">%1$s critical startup signal</item>
+        <item quantity="other">%1$s critical startup signals</item>
     </plurals>
     <plurals name="mount_card_verdict_review_mount">
-        <item quantity="one">%1$d mount signal needs review</item>
-        <item quantity="other">%1$d mount signals need review</item>
+        <item quantity="one">%1$s mount signal needs review</item>
+        <item quantity="other">%1$s mount signals need review</item>
     </plurals>
     <plurals name="mount_card_verdict_review_startup">
-        <item quantity="one">%1$d startup signal needs review</item>
-        <item quantity="other">%1$d startup signals need review</item>
+        <item quantity="one">%1$s startup signal needs review</item>
+        <item quantity="other">%1$s startup signals need review</item>
     </plurals>
     <plurals name="mount_card_value_percent">
-        <item quantity="one">%1$d%%</item>
-        <item quantity="other">%1$d%%</item>
+        <item quantity="one">%1$s%%</item>
+        <item quantity="other">%1$s%%</item>
     </plurals>
     <plurals name="mount_card_count">
-        <item quantity="one">%1$d</item>
-        <item quantity="other">%1$d</item>
+        <item quantity="one">%1$s</item>
+        <item quantity="other">%1$s</item>
     </plurals>
     <plurals name="mount_card_count_views">
-        <item quantity="one">%1$d view</item>
-        <item quantity="other">%1$d views</item>
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
     </plurals>
     <plurals name="mount_card_count_hits">
-        <item quantity="one">%1$d hit</item>
-        <item quantity="other">%1$d hits</item>
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
     </plurals>
     <plurals name="mount_card_count_signals">
-        <item quantity="one">%1$d signal</item>
-        <item quantity="other">%1$d signals</item>
+        <item quantity="one">%1$s signal</item>
+        <item quantity="other">%1$s signals</item>
     </plurals>
     <plurals name="mount_card_count_review_items">
-        <item quantity="one">%1$d review item</item>
-        <item quantity="other">%1$d review items</item>
+        <item quantity="one">%1$s review item</item>
+        <item quantity="other">%1$s review items</item>
     </plurals>
     <plurals name="mount_card_count_root_mounts">
-        <item quantity="one">%1$d root mount</item>
-        <item quantity="other">%1$d root mounts</item>
+        <item quantity="one">%1$s root mount</item>
+        <item quantity="other">%1$s root mounts</item>
     </plurals>
     <plurals name="mount_card_count_mounts">
-        <item quantity="one">%1$d mount</item>
-        <item quantity="other">%1$d mounts</item>
+        <item quantity="one">%1$s mount</item>
+        <item quantity="other">%1$s mounts</item>
     </plurals>
     <plurals name="mount_card_count_mountinfo">
-        <item quantity="one">%1$d mountinfo entry</item>
-        <item quantity="other">%1$d mountinfo entries</item>
+        <item quantity="one">%1$s mountinfo entry</item>
+        <item quantity="other">%1$s mountinfo entries</item>
     </plurals>
     <plurals name="mount_card_count_map_lines">
-        <item quantity="one">%1$d map line</item>
-        <item quantity="other">%1$d map lines</item>
+        <item quantity="one">%1$s map line</item>
+        <item quantity="other">%1$s map lines</item>
     </plurals>
 </resources>

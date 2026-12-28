@@ -259,63 +259,63 @@
     <string name="mount_card_impact_divergent">不同进程向隔离观察者暴露了不同的挂载表，这可能表明存在选择性挂载隐藏。</string>
     <string name="mount_card_impact_failed_default">挂载扫描失败。</string>
     <plurals name="mount_card_subtitle_ready">
-        <item quantity="one">已就绪：%1$d 个挂载点 · %2$d 条 mountinfo · %3$d 行映射</item>
-        <item quantity="other">已就绪：%1$d 个挂载点 · %2$d 条 mountinfo · %3$d 行映射</item>
+        <item quantity="one">已就绪：%1$s 个挂载点 · %2$s 条 mountinfo · %3$s 行映射</item>
+        <item quantity="other">已就绪：%1$s 个挂载点 · %2$s 条 mountinfo · %3$s 行映射</item>
     </plurals>
     <plurals name="mount_card_verdict_critical_mount">
-        <item quantity="one">%1$d 个严重挂载信号</item>
-        <item quantity="other">%1$d 个严重挂载信号</item>
+        <item quantity="one">%1$s 个严重挂载信号</item>
+        <item quantity="other">%1$s 个严重挂载信号</item>
     </plurals>
     <plurals name="mount_card_verdict_critical_startup">
-        <item quantity="one">%1$d 个严重启动信号</item>
-        <item quantity="other">%1$d 个严重启动信号</item>
+        <item quantity="one">%1$s 个严重启动信号</item>
+        <item quantity="other">%1$s 个严重启动信号</item>
     </plurals>
     <plurals name="mount_card_verdict_review_mount">
-        <item quantity="one">%1$d 个挂载信号需要复核</item>
-        <item quantity="other">%1$d 个挂载信号需要复核</item>
+        <item quantity="one">%1$s 个挂载信号需要复核</item>
+        <item quantity="other">%1$s 个挂载信号需要复核</item>
     </plurals>
     <plurals name="mount_card_verdict_review_startup">
-        <item quantity="one">%1$d 个启动信号需要复核</item>
-        <item quantity="other">%1$d 个启动信号需要复核</item>
+        <item quantity="one">%1$s 个启动信号需要复核</item>
+        <item quantity="other">%1$s 个启动信号需要复核</item>
     </plurals>
     <plurals name="mount_card_value_percent">
-        <item quantity="one">%1$d%%</item>
-        <item quantity="other">%1$d%%</item>
+        <item quantity="one">%1$s%%</item>
+        <item quantity="other">%1$s%%</item>
     </plurals>
     <plurals name="mount_card_count">
-        <item quantity="one">%1$d</item>
-        <item quantity="other">%1$d</item>
+        <item quantity="one">%1$s</item>
+        <item quantity="other">%1$s</item>
     </plurals>
     <plurals name="mount_card_count_views">
-        <item quantity="one">%1$d 个视图</item>
-        <item quantity="other">%1$d 个视图</item>
+        <item quantity="one">%1$s 个视图</item>
+        <item quantity="other">%1$s 个视图</item>
     </plurals>
     <plurals name="mount_card_count_hits">
-        <item quantity="one">%1$d 次命中</item>
-        <item quantity="other">%1$d 次命中</item>
+        <item quantity="one">%1$s 次命中</item>
+        <item quantity="other">%1$s 次命中</item>
     </plurals>
     <plurals name="mount_card_count_signals">
-        <item quantity="one">%1$d 个信号</item>
-        <item quantity="other">%1$d 个信号</item>
+        <item quantity="one">%1$s 个信号</item>
+        <item quantity="other">%1$s 个信号</item>
     </plurals>
     <plurals name="mount_card_count_review_items">
-        <item quantity="one">%1$d 个待复核项</item>
-        <item quantity="other">%1$d 个待复核项</item>
+        <item quantity="one">%1$s 个待复核项</item>
+        <item quantity="other">%1$s 个待复核项</item>
     </plurals>
     <plurals name="mount_card_count_root_mounts">
-        <item quantity="one">%1$d 个根挂载</item>
-        <item quantity="other">%1$d 个根挂载</item>
+        <item quantity="one">%1$s 个根挂载</item>
+        <item quantity="other">%1$s 个根挂载</item>
     </plurals>
     <plurals name="mount_card_count_mounts">
-        <item quantity="one">%1$d 个挂载点</item>
-        <item quantity="other">%1$d 个挂载点</item>
+        <item quantity="one">%1$s 个挂载点</item>
+        <item quantity="other">%1$s 个挂载点</item>
     </plurals>
     <plurals name="mount_card_count_mountinfo">
-        <item quantity="one">%1$d 条 mountinfo</item>
-        <item quantity="other">%1$d 条 mountinfo</item>
+        <item quantity="one">%1$s 条 mountinfo</item>
+        <item quantity="other">%1$s 条 mountinfo</item>
     </plurals>
     <plurals name="mount_card_count_map_lines">
-        <item quantity="one">%1$d 行映射</item>
-        <item quantity="other">%1$d 行映射</item>
+        <item quantity="one">%1$s 行映射</item>
+        <item quantity="other">%1$s 行映射</item>
     </plurals>
 </resources>

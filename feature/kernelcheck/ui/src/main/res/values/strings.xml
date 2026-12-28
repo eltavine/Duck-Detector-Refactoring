@@ -139,7 +139,7 @@ limitations under the License.
     <string name="kernelcheck_copy_method_unsupported_abi">Unsupported ABI</string>
     <string name="kernelcheck_copy_method_affinity_unavailable">Affinity unavailable</string>
     <string name="kernelcheck_copy_method_cpuid_unavailable">CPUID emulation unavailable</string>
-    <string name="kernelcheck_copy_cpu_partial">Partial (%1$d/%2$d CPUs)</string>
+    <string name="kernelcheck_copy_cpu_partial">Partial (%1$s/%2$s CPUs)</string>
     <string name="kernelcheck_copy_detail_arm64_unsupported_abi">Pinned MIDR_EL1 comparison is available only on ARM64.</string>
     <string name="kernelcheck_copy_detail_arm64_affinity_unavailable">The current thread\'s CPU affinity could not be read, so a same-CPU comparison was not safe.</string>
     <string name="kernelcheck_copy_detail_arm64_cpuid_unavailable">The kernel does not advertise HWCAP_CPUID, so EL0 has no MRS emulation for MIDR_EL1 and no register value exists to compare against the cached identity.</string>
@@ -170,35 +170,35 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">Detection methods</string>
     <string name="kernelcheck_section_scan_summary">Scan summary</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="one">%1$d keyword families · %2$d cmdline rules · %3$s</item>
-        <item quantity="other">%1$d keyword families · %2$d cmdline rules · %3$s</item>
+        <item quantity="one">%1$s keyword families · %2$s cmdline rules · %3$s</item>
+        <item quantity="other">%1$s keyword families · %2$s cmdline rules · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_verdict_hard">
-        <item quantity="one">%1$d suspicious kernel signal</item>
-        <item quantity="other">%1$d suspicious kernel signals</item>
+        <item quantity="one">%1$s suspicious kernel signal</item>
+        <item quantity="other">%1$s suspicious kernel signals</item>
     </plurals>
     <plurals name="kernelcheck_copy_identity_consistent">
-        <item quantity="one">Consistent (%1$d)</item>
-        <item quantity="other">Consistent (%1$d)</item>
+        <item quantity="one">Consistent (%1$s)</item>
+        <item quantity="other">Consistent (%1$s)</item>
     </plurals>
     <plurals name="kernelcheck_copy_reads_agree">
-        <item quantity="one">%1$d read agrees</item>
-        <item quantity="other">%1$d reads agree</item>
+        <item quantity="one">%1$s read agrees</item>
+        <item quantity="other">%1$s reads agree</item>
     </plurals>
     <plurals name="kernelcheck_copy_cpu_agree">
-        <item quantity="one">%1$d CPU agrees</item>
-        <item quantity="other">%1$d CPUs agree</item>
+        <item quantity="one">%1$s CPU agrees</item>
+        <item quantity="other">%1$s CPUs agree</item>
     </plurals>
     <plurals name="kernelcheck_copy_arm64_mismatch_value">
-        <item quantity="one">%1$d core mismatch</item>
-        <item quantity="other">%1$d core mismatches</item>
+        <item quantity="one">%1$s core mismatch</item>
+        <item quantity="other">%1$s core mismatches</item>
     </plurals>
     <plurals name="kernelcheck_copy_cmdline_hits_value">
-        <item quantity="one">%1$d hit</item>
-        <item quantity="other">%1$d hits</item>
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="one">ZWC and %1$d tested ignorable codepoint was blocked.</item>
-        <item quantity="other">ZWC and %1$d tested ignorable codepoints were blocked.</item>
+        <item quantity="one">ZWC and %1$s tested ignorable codepoint was blocked.</item>
+        <item quantity="other">ZWC and %1$s tested ignorable codepoints were blocked.</item>
     </plurals>
 </resources>

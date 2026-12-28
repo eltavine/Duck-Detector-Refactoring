@@ -100,13 +100,13 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">Métodos de detecção</string>
     <string name="kernelcheck_section_scan_summary">Resumo da verificação</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="one">%1$d famílias de palavras-chave · %2$d regras de cmdline · %3$s</item>
-        <item quantity="many">%1$d famílias de palavras-chave · %2$d regras de cmdline · %3$s</item>
-        <item quantity="other">%1$d famílias de palavras-chave · %2$d regras de cmdline · %3$s</item>
+        <item quantity="one">%1$s famílias de palavras-chave · %2$s regras de cmdline · %3$s</item>
+        <item quantity="many">%1$s famílias de palavras-chave · %2$s regras de cmdline · %3$s</item>
+        <item quantity="other">%1$s famílias de palavras-chave · %2$s regras de cmdline · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="one">ZWC e %1$d codepoints ignoráveis testados foram bloqueados.</item>
-        <item quantity="many">ZWC e %1$d codepoints ignoráveis testados foram bloqueados.</item>
-        <item quantity="other">ZWC e %1$d codepoints ignoráveis testados foram bloqueados.</item>
+        <item quantity="one">ZWC e %1$s codepoints ignoráveis testados foram bloqueados.</item>
+        <item quantity="many">ZWC e %1$s codepoints ignoráveis testados foram bloqueados.</item>
+        <item quantity="other">ZWC e %1$s codepoints ignoráveis testados foram bloqueados.</item>
     </plurals>
 </resources>

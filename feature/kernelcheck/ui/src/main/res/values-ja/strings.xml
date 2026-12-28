@@ -101,9 +101,9 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">検出方法</string>
     <string name="kernelcheck_section_scan_summary">スキャンの概要</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="other">%1$d 種類のキーワード群 · %2$d 件の cmdline ルール · %3$s</item>
+        <item quantity="other">%1$s 種類のキーワード群 · %2$s 件の cmdline ルール · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="other">ZWC とテスト済みの不可視コードポイント %1$d 個がブロックされました。</item>
+        <item quantity="other">ZWC とテスト済みの不可視コードポイント %1$s 個がブロックされました。</item>
     </plurals>
 </resources>

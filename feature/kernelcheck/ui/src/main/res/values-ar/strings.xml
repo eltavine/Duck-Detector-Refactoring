@@ -100,19 +100,19 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">طرق الكشف</string>
     <string name="kernelcheck_section_scan_summary">ملخص الفحص</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="zero">%1$d عائلات كلمات مفتاحية · %2$d قواعد cmdline · %3$s</item>
-        <item quantity="one">%1$d عائلات كلمات مفتاحية · %2$d قواعد cmdline · %3$s</item>
-        <item quantity="two">%1$d عائلات كلمات مفتاحية · %2$d قواعد cmdline · %3$s</item>
-        <item quantity="few">%1$d عائلات كلمات مفتاحية · %2$d قواعد cmdline · %3$s</item>
-        <item quantity="many">%1$d عائلات كلمات مفتاحية · %2$d قواعد cmdline · %3$s</item>
-        <item quantity="other">%1$d عائلات كلمات مفتاحية · %2$d قواعد cmdline · %3$s</item>
+        <item quantity="zero">%1$s عائلات كلمات مفتاحية · %2$s قواعد cmdline · %3$s</item>
+        <item quantity="one">%1$s عائلات كلمات مفتاحية · %2$s قواعد cmdline · %3$s</item>
+        <item quantity="two">%1$s عائلات كلمات مفتاحية · %2$s قواعد cmdline · %3$s</item>
+        <item quantity="few">%1$s عائلات كلمات مفتاحية · %2$s قواعد cmdline · %3$s</item>
+        <item quantity="many">%1$s عائلات كلمات مفتاحية · %2$s قواعد cmdline · %3$s</item>
+        <item quantity="other">%1$s عائلات كلمات مفتاحية · %2$s قواعد cmdline · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="zero">تم حظر ZWC و%1$d من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
-        <item quantity="one">تم حظر ZWC و%1$d من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
-        <item quantity="two">تم حظر ZWC و%1$d من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
-        <item quantity="few">تم حظر ZWC و%1$d من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
-        <item quantity="many">تم حظر ZWC و%1$d من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
-        <item quantity="other">تم حظر ZWC و%1$d من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
+        <item quantity="zero">تم حظر ZWC و%1$s من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
+        <item quantity="one">تم حظر ZWC و%1$s من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
+        <item quantity="two">تم حظر ZWC و%1$s من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
+        <item quantity="few">تم حظر ZWC و%1$s من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
+        <item quantity="many">تم حظر ZWC و%1$s من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
+        <item quantity="other">تم حظر ZWC و%1$s من نقاط الترميز القابلة للتجاهل التي خضعت للاختبار.</item>
     </plurals>
 </resources>

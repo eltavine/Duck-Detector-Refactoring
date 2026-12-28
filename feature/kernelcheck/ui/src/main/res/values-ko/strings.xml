@@ -101,9 +101,9 @@ limitations under the License.
     <string name="kernelcheck_section_detection_methods">탐지 방법</string>
     <string name="kernelcheck_section_scan_summary">검사 요약</string>
     <plurals name="kernelcheck_copy_subtitle_ready">
-        <item quantity="other">키워드 계열 %1$d개 · cmdline 규칙 %2$d개 · %3$s</item>
+        <item quantity="other">키워드 계열 %1$s개 · cmdline 규칙 %2$s개 · %3$s</item>
     </plurals>
     <plurals name="kernelcheck_copy_detail_cve_patched">
-        <item quantity="other">ZWC 및 테스트한 무시 가능한 코드 포인트 %1$d개가 차단되었습니다.</item>
+        <item quantity="other">ZWC 및 테스트한 무시 가능한 코드 포인트 %1$s개가 차단되었습니다.</item>
     </plurals>
 </resources>
