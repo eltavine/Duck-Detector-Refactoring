@@ -54,6 +54,7 @@ registerInstallerCanaryAssets(
 generateDetectorCards(packageName = "com.eltavine.duckdetector.ui")
 
 dependencies {
+    implementation(project(":core:copy"))
     implementation(libs.uihelper)
     implementation(libs.androidx.annotation)
     implementation(libs.glasmio.core)

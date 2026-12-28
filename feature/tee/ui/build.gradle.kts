@@ -25,6 +25,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
     implementation(libs.uihelper)
     implementation(project(":capability:attestation:domain"))
     api(project(":core:detector"))

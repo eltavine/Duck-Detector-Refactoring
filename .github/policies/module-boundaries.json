@@ -80,6 +80,7 @@
             "detector"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:report",
             ":core:scan",
@@ -159,6 +160,7 @@
       "kind": "android-library",
       "ui": false,
       "allowed_project_dependencies": [
+        ":core:copy",
         ":core:evidence",
         ":core:report",
         ":core:scan"
