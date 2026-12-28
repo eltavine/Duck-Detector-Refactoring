@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,8 +50,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.components.toSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardCopy
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsCardModel
 import com.eltavine.duckdetector.features.dangerousapps.presentation.model.DangerousAppsDetailRowCopy
@@ -69,91 +66,89 @@ internal fun DangerousAppsDetectorCard(
     var showTargetsDialog by rememberSaveable { mutableStateOf(false) }
     val copy = model.cardCopy
 
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        DangerousAppsTargetsDialog(
-            show = showTargetsDialog,
-            copy = copy.targetsDialog,
-            onDismiss = { showTargetsDialog = false },
+DangerousAppsTargetsDialog(
+    show = showTargetsDialog,
+    copy = copy.targetsDialog,
+    onDismiss = { showTargetsDialog = false },
+)
+
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.Apps,
+    modifier = modifier,
+    headerFacts = {
+        DangerousAppsOverview(facts = copy.headerFacts)
+    },
+    footerActions = {
+        DetectorActionButton(
+            label = copy.viewTargetsAction.resolve(),
+            icon = Icons.Rounded.Apps,
+            onClick = { showTargetsDialog = true },
+            modifier = Modifier.fillMaxWidth(),
         )
+    },
+) {
+    copy.hmaAlert?.let { hmaAlert ->
+        DangerousAppsHmaSection(
+            alert = hmaAlert,
+        )
+    }
 
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.Apps,
-            modifier = modifier,
-            headerFacts = {
-                DangerousAppsOverview(facts = copy.headerFacts)
-            },
-            footerActions = {
-                DetectorActionButton(
-                    label = copy.viewTargetsAction.resolve(),
-                    icon = Icons.Rounded.Apps,
-                    onClick = { showTargetsDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-        ) {
-            copy.hmaAlert?.let { hmaAlert ->
-                DangerousAppsHmaSection(
-                    alert = hmaAlert,
-                )
+    DetectorSectionGroup {
+        item {
+            DetectorSectionFrame(
+                stateKey = "dangerousapps.packages",
+                title = copy.sections.packages.resolve(),
+                icon = Icons.Rounded.Shield,
+                severity = model.packageSectionSeverity?.toSectionSeverity(),
+            ) {
+                DangerousAppsPackageSection(copy = copy)
             }
-
-            DetectorSectionGroup {
-                item {
-                    DetectorSectionFrame(
-                        stateKey = "dangerousapps.packages",
-                        title = copy.sections.packages.resolve(),
-                        icon = Icons.Rounded.Shield,
-                        severity = model.packageSectionSeverity?.toSectionSeverity(),
-                    ) {
-                        DangerousAppsPackageSection(copy = copy)
-                    }
-                }
-                copy.packageHistory?.let { history ->
-                    item {
-                        DetectorSectionFrame(
-                            stateKey = "dangerousapps.history",
-                            title = copy.sections.history.resolve(),
-                            icon = Icons.Rounded.Search,
-                        ) {
-                            DangerousAppsPackageHistorySection(history = history)
-                        }
-                    }
-                }
-                item(visible = copy.impactRows.isNotEmpty()) {
-                    DangerousAppsDetailSection(
-                        sectionKey = "dangerousapps.impact",
-                        title = copy.sections.impact.resolve(),
-                        icon = Icons.Rounded.CrisisAlert,
-                        rows = copy.impactRows,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.contextRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    DangerousAppsDetailSection(
-                        sectionKey = "dangerousapps.methods",
-                        title = copy.sections.methods.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.contextRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.contextRows.isNotEmpty()) {
-                    DangerousAppsDetailSection(
-                        sectionKey = "dangerousapps.scan",
-                        title = copy.sections.scan.resolve(),
-                        icon = Icons.Rounded.Info,
-                        rows = copy.contextRows,
-                        showDivider = false,
-                    )
+        }
+        copy.packageHistory?.let { history ->
+            item {
+                DetectorSectionFrame(
+                    stateKey = "dangerousapps.history",
+                    title = copy.sections.history.resolve(),
+                    icon = Icons.Rounded.Search,
+                ) {
+                    DangerousAppsPackageHistorySection(history = history)
                 }
             }
         }
+        item(visible = copy.impactRows.isNotEmpty()) {
+            DangerousAppsDetailSection(
+                sectionKey = "dangerousapps.impact",
+                title = copy.sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                rows = copy.impactRows,
+                showDivider = copy.methodRows.isNotEmpty() || copy.contextRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            DangerousAppsDetailSection(
+                sectionKey = "dangerousapps.methods",
+                title = copy.sections.methods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.contextRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.contextRows.isNotEmpty()) {
+            DangerousAppsDetailSection(
+                sectionKey = "dangerousapps.scan",
+                title = copy.sections.scan.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.contextRows,
+                showDivider = false,
+            )
+        }
     }
+}
 }
 
 @Composable

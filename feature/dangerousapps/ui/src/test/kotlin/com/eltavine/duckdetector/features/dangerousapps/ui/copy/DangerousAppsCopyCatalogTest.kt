@@ -111,7 +111,7 @@ class DangerousAppsCopyCatalogTest {
             .toList()
         assertTrue(uiSources.isNotEmpty())
         val cardSource = read(root, "$cardDir/card/DangerousAppsDetectorCard.kt")
-        assertTrue(cardSource.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse("Card must not install the legacy detector copy scope", cardSource.contains("DetectorCopyScope"))
         assertTrue(cardSource.contains("copy.title.resolve()"))
         assertTrue(feature.contains("copyCatalog = DangerousAppsCopyCatalog"))
         val source = uiSources.joinToString("\n") { it.readText() }
@@ -119,6 +119,7 @@ class DangerousAppsCopyCatalogTest {
         assertFalse("UI must not read legacy feature resources directly", source.contains("R.string.dangerousapps_"))
         assertFalse("UI must not read legacy plural resources directly", source.contains("R.plurals.dangerousapps_"))
         assertFalse("UI must not reference shared detector_copy resources", source.contains("detector_copy_"))
+        assertFalse("UI must not call the legacy localization helper", source.contains("localizeDetectorCopy"))
         assertFalse("UI must not reference the new resource names directly", source.contains("dangerousapps_copy_"))
     }
 

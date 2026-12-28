@@ -22,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Source-audit guard for the SELinux card's typed-copy root scope and removal of legacy calls. */
+/** Source-audit guard for the SELinux card's typed-copy catalog and removal of legacy calls. */
 class SelinuxCopyUsageTest {
 
     private val featureRoot: File by lazy { resolveFeatureRoot() }
@@ -30,11 +30,11 @@ class SelinuxCopyUsageTest {
     private val card: String by lazy { readRelative("ui/src/main/kotlin/com/eltavine/duckdetector/features/selinux/ui/card/SelinuxDetectorCard.kt") }
     private val feature: String by lazy { readRelative("ui/src/main/kotlin/com/eltavine/duckdetector/features/selinux/ui/SelinuxDetectorFeature.kt") }
 
-    @Test fun featureExportsTheFeatureOwnedCatalogAndCardRootScopeResolvesIt() {
+    @Test fun featureExportsTheFeatureOwnedCatalogAndCardUsesItWithoutLegacyScope() {
         assertTrue(feature.contains("copyCatalog = SelinuxCopyCatalog"))
         assertTrue(feature.contains("SelinuxDetectorCard(model = model)"))
         assertTrue(card.contains("requireNotNull(model.copy)"))
-        assertTrue(card.contains("CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved)"))
+        assertFalse("card must not install the removed detector copy scope", card.contains("DetectorCopyScope"))
         assertTrue(card.contains("SelinuxSectionCopyKey.SECURITY_STATE"))
         assertTrue(card.contains("SelinuxSectionCopyKey.REFERENCE"))
     }

@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,8 +47,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixCardModel
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixDetailRowCopy
@@ -81,80 +78,76 @@ internal fun PlayIntegrityFixDetectorCard(
     val methodRows = copy.methodRows
     val scanRows = copy.scanRows
 
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.VerifiedUser,
-            modifier = modifier,
-            headerFacts = {
-                PlayIntegrityFixCollapsedOverview(model = model)
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = propertyRows.isNotEmpty()) {
-                    PlayIntegrityFixDetailSection(
-                        title = spoofPropertiesTitle,
-                        icon = Icons.Rounded.Shield,
-                        rows = propertyRows,
-                        showDivider = consistencyRows.isNotEmpty() || nativeRows.isNotEmpty() ||
-                            impactItems.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.VerifiedUser,
+    modifier = modifier,
+    headerFacts = {
+        PlayIntegrityFixCollapsedOverview(model = model)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = propertyRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = spoofPropertiesTitle,
+                icon = Icons.Rounded.Shield,
+                rows = propertyRows,
+                showDivider = consistencyRows.isNotEmpty() || nativeRows.isNotEmpty() ||
+                    impactItems.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = consistencyRows.isNotEmpty()) {
-                    PlayIntegrityFixDetailSection(
-                        title = consistencyTitle,
-                        icon = Icons.AutoMirrored.Rounded.CompareArrows,
-                        rows = consistencyRows,
-                        showDivider = nativeRows.isNotEmpty() || impactItems.isNotEmpty() ||
-                            methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = consistencyRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = consistencyTitle,
+                icon = Icons.AutoMirrored.Rounded.CompareArrows,
+                rows = consistencyRows,
+                showDivider = nativeRows.isNotEmpty() || impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = nativeRows.isNotEmpty()) {
-                    PlayIntegrityFixDetailSection(
-                        title = runtimeTracesTitle,
-                        icon = Icons.Rounded.Memory,
-                        rows = nativeRows,
-                        showDivider = impactItems.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = nativeRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = runtimeTracesTitle,
+                icon = Icons.Rounded.Memory,
+                rows = nativeRows,
+                showDivider = impactItems.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = impactItems.isNotEmpty()) {
-                    PlayIntegrityFixImpactSection(
-                        title = impactTitle,
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = impactItems,
-                        showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = impactItems.isNotEmpty()) {
+            PlayIntegrityFixImpactSection(
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                items = impactItems,
+                showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = methodRows.isNotEmpty()) {
-                    PlayIntegrityFixDetailSection(
-                        title = methodTitle,
-                        icon = Icons.Rounded.Search,
-                        rows = methodRows,
-                        showDivider = scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = methodRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = methodTitle,
+                icon = Icons.Rounded.Search,
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = scanRows.isNotEmpty()) {
-                    PlayIntegrityFixDetailSection(
-                        title = scanTitle,
-                        icon = Icons.Rounded.Info,
-                        rows = scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+        item(visible = scanRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = scanTitle,
+                icon = Icons.Rounded.Info,
+                rows = scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

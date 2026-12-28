@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,8 +50,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesFactCopy
 import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesImpactCopy
@@ -65,115 +62,113 @@ internal fun SystemPropertiesDetectorCard(
     modifier: Modifier = Modifier,
 ) {
     val copy = model.cardCopy
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.SettingsSuggest,
-            modifier = modifier,
-            headerFacts = {
-                SystemPropertiesCollapsedOverview(facts = copy.headerFacts)
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.coreRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.securityRuntime.resolve(),
-                        icon = Icons.Rounded.Shield,
-                        rows = copy.coreRows,
-                        showDivider = copy.bootRows.isNotEmpty() || copy.buildRows.isNotEmpty() ||
-                            copy.sourceRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
-                            copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.SettingsSuggest,
+    modifier = modifier,
+    headerFacts = {
+        SystemPropertiesCollapsedOverview(facts = copy.headerFacts)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.coreRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.securityRuntime.resolve(),
+                icon = Icons.Rounded.Shield,
+                rows = copy.coreRows,
+                showDivider = copy.bootRows.isNotEmpty() || copy.buildRows.isNotEmpty() ||
+                    copy.sourceRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
+                    copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.bootRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.verifiedBoot.resolve(),
-                        icon = Icons.Rounded.VerifiedUser,
-                        rows = copy.bootRows,
-                        showDivider = copy.buildRows.isNotEmpty() || copy.sourceRows.isNotEmpty() ||
-                            copy.consistencyRows.isNotEmpty() || copy.infoRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.bootRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.verifiedBoot.resolve(),
+                icon = Icons.Rounded.VerifiedUser,
+                rows = copy.bootRows,
+                showDivider = copy.buildRows.isNotEmpty() || copy.sourceRows.isNotEmpty() ||
+                    copy.consistencyRows.isNotEmpty() || copy.infoRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.buildRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.buildProfile.resolve(),
-                        icon = Icons.Rounded.ViewInAr,
-                        rows = copy.buildRows,
-                        showDivider = copy.sourceRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
-                            copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.buildRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.buildProfile.resolve(),
+                icon = Icons.Rounded.ViewInAr,
+                rows = copy.buildRows,
+                showDivider = copy.sourceRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
+                    copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.sourceRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.sourceConsistency.resolve(),
-                        icon = Icons.AutoMirrored.Rounded.CompareArrows,
-                        rows = copy.sourceRows,
-                        showDivider = copy.consistencyRows.isNotEmpty() || copy.infoRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.sourceRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.sourceConsistency.resolve(),
+                icon = Icons.AutoMirrored.Rounded.CompareArrows,
+                rows = copy.sourceRows,
+                showDivider = copy.consistencyRows.isNotEmpty() || copy.infoRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.consistencyRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.crossCheckRules.resolve(),
-                        icon = Icons.AutoMirrored.Rounded.FactCheck,
-                        rows = copy.consistencyRows,
-                        showDivider = copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.consistencyRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.crossCheckRules.resolve(),
+                icon = Icons.AutoMirrored.Rounded.FactCheck,
+                rows = copy.consistencyRows,
+                showDivider = copy.infoRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.infoRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.deviceInfo.resolve(),
-                        icon = Icons.Rounded.Fingerprint,
-                        rows = copy.infoRows,
-                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.infoRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.deviceInfo.resolve(),
+                icon = Icons.Rounded.Fingerprint,
+                rows = copy.infoRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    SystemPropertiesImpactSection(
-                        title = copy.sections.impact.resolve(),
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = copy.impactItems,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            SystemPropertiesImpactSection(
+                title = copy.sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.detectionMethods.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.detectionMethods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    SystemPropertiesDetailSection(
-                        title = copy.sections.scanSummary.resolve(),
-                        icon = Icons.Rounded.Info,
-                        rows = copy.scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            SystemPropertiesDetailSection(
+                title = copy.sections.scanSummary.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

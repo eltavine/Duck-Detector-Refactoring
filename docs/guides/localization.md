@@ -4,12 +4,12 @@ Detector copy is split into two halves. Pure-JVM presentation code describes wha
 without choosing a language; each feature's ui module supplies the Android resources for those
 messages; and the app resolves them while rendering with the active locale.
 
-The framework is in place. Existing cards are migrated incrementally and keep the legacy
-`localizeDetectorCopy` path only until their own messages move to copy keys. Export models
+Detector cards and dashboard-owned text use typed copy throughout. The former
+`localizeDetectorCopy` dictionary and detector-copy scopes have been removed. Export models
 (`DetectorReport`) and exported reports stay in canonical English; notifications and the
 dashboard's detector-sourced rows render the typed copy shared through `DetectorSummary`.
-For the end-to-end procedure, testing checklist and parallel-work rules for migrating an existing
-detector, see the [localization migration playbook](localization-migration.md).
+For the end-to-end procedure, testing checklist and parallel-work rules for adding or extending
+detector copy, see the [localization migration playbook](localization-migration.md).
 
 ## The pieces
 
@@ -134,9 +134,8 @@ crosses feature boundaries as pure descriptors and is resolved only by the app-w
 
 `typedCopy == null` means a card has not wired the shared contract yet. Consumers may render the
 canonical strings as an explicit single fallback, without a locale dictionary lookup or reverse
-mapping from English text to keys. Components that receive already-resolved detector copy must
-still declare `DetectorCopyScope.Resolved`; the dashboard finding row does this around each
-detector-sourced value while leaving its shared-component chrome outside that scope.
+mapping from English text to keys. Shared components render the strings they receive verbatim;
+they never translate, parse or branch on display text.
 
 ## Rules
 
@@ -151,28 +150,18 @@ detector-sourced value while leaving its shared-component chrome outside that sc
   Do not invent a copy key for a value that is never translated.
 - Export blocks remain canonical English. Localization is a presentation concern and does not
   change `DetectorReport`, the headless SDK, or the scan lifecycle.
-- Do not add new call sites of `localizeDetectorCopy`; it is the legacy compatibility path for
-  cards that have not been migrated yet.
+- Do not reintroduce the removed `localizeDetectorCopy` dictionary or detector-copy scope
+  wrappers. Every visible string uses typed copy or remains explicit raw evidence.
 
-## Scope of migrated copy
+## Passing resolved copy through shared components
 
-Shared UI components still pass their incoming text through `localizeDetectorCopy` by default, so a
-migrated card must declare that its values have already been resolved. Otherwise a translated
-value or a raw literal that happens to equal an English dictionary entry could be translated a
-second time.
+Resolve every value that crosses a shared component boundary through its `UiText` descriptor
+first. Shared components accept display text as-is, so resolving once in the owning feature is
+the complete rendering contract. A raw literal that happens to equal a translated phrase stays
+unchanged, and a translated value is never looked up a second time.
 
-- `LocalDetectorCopyScope` defaults to `DetectorCopyScope.Legacy`; unmigrated cards and previews
-  keep their existing behavior and need no change.
-- Wrap the root of a migrated card in
-  `CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved)` and resolve
-  every value that crosses a shared component boundary through its `UiText` descriptor first.
-- Migrate one complete card at a time. If a row still passes canonical English from a legacy field,
-  opt back into `DetectorCopyScope.Legacy` in the smallest composable that owns that row until the
-  row is migrated; a completed card has no such exceptions.
-
-The scope only prevents double translation. It does not translate canonical strings, modify export
-models or relax the rule against adding new legacy lookup call sites. Keep deciding what to show
-from typed state; the scope is purely a rendering boundary.
+Keep deciding what to show from typed state. Presentation models carry the locale-independent
+descriptor; only the feature ui binding and app-wide resolver turn it into display text.
 
 ## Testing
 
@@ -188,7 +177,9 @@ Run the focused checks with:
 ```
 
 When adding a feature, also verify the card in the target language on a device or emulator, including
-a plural with zero, one and several items.
+a plural with zero, one and several items. Run the repository guards and the app build as well:
+translation parity, Kotlin compilation and Android resource flattening check different parts of the
+contract.
 
 Dashboard and notification tests pass a fake `CopyResolver` and assert that typed descriptors from
 the summary are resolved instead of the canonical fields. Dashboard copy boundary tests also

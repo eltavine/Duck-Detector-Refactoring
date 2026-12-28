@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SyncAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,8 +48,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.virtualization.presentation.model.VirtualizationCardModel
 import com.eltavine.duckdetector.features.virtualization.presentation.model.VirtualizationFactCopy
@@ -67,117 +64,113 @@ internal fun VirtualizationDetectorCard(
     val subtitle = copy.subtitle.resolve()
     val verdict = copy.verdict.resolve()
     val summary = copy.summary.resolve()
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Dns,
-            modifier = modifier,
-            headerFacts = {
-                VirtualizationCollapsedOverview(copy.headerFacts)
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.environmentRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.environmentTitle.resolve(),
-                        Icons.Rounded.Info,
-                        copy.environmentRows,
-                        showDivider = copy.runtimeRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
-                            copy.honeypotRows.isNotEmpty() || copy.hostAppRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.runtimeRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.runtimeTitle.resolve(),
-                        Icons.Rounded.Memory,
-                        copy.runtimeRows,
-                        showDivider = copy.consistencyRows.isNotEmpty() || copy.honeypotRows.isNotEmpty() ||
-                            copy.hostAppRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.consistencyRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.consistencyTitle.resolve(),
-                        Icons.Rounded.SyncAlt,
-                        copy.consistencyRows,
-                        showDivider = copy.honeypotRows.isNotEmpty() || copy.hostAppRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.honeypotRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.honeypotTitle.resolve(),
-                        Icons.Rounded.Search,
-                        copy.honeypotRows,
-                        showDivider = copy.hostAppRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.hostAppRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.hostAppsTitle.resolve(),
-                        Icons.Rounded.FolderZip,
-                        copy.hostAppRows,
-                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    VirtualizationImpactSection(
-                        copy.impactTitle.resolve(),
-                        Icons.Rounded.CrisisAlert,
-                        copy.impactItems,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty() ||
-                            copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.methodsTitle.resolve(),
-                        Icons.Rounded.Search,
-                        copy.methodRows,
-                        showDivider = copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    VirtualizationDetailSection(
-                        copy.scanTitle.resolve(),
-                        Icons.Rounded.Info,
-                        copy.scanRows,
-                        showDivider = copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.references.isNotEmpty()) {
-                    DetectorSectionFrame(
-                        title = copy.referencesTitle.resolve(),
-                        icon = Icons.AutoMirrored.Rounded.MenuBook,
-                        showDivider = false,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            copy.references.forEach { reference ->
-                                WrapSafeText(
-                                    text = reference.resolve(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Dns,
+    modifier = modifier,
+    headerFacts = {
+        VirtualizationCollapsedOverview(copy.headerFacts)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.environmentRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.environmentTitle.resolve(),
+                Icons.Rounded.Info,
+                copy.environmentRows,
+                showDivider = copy.runtimeRows.isNotEmpty() || copy.consistencyRows.isNotEmpty() ||
+                    copy.honeypotRows.isNotEmpty() || copy.hostAppRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.runtimeRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.runtimeTitle.resolve(),
+                Icons.Rounded.Memory,
+                copy.runtimeRows,
+                showDivider = copy.consistencyRows.isNotEmpty() || copy.honeypotRows.isNotEmpty() ||
+                    copy.hostAppRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.consistencyRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.consistencyTitle.resolve(),
+                Icons.Rounded.SyncAlt,
+                copy.consistencyRows,
+                showDivider = copy.honeypotRows.isNotEmpty() || copy.hostAppRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.honeypotRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.honeypotTitle.resolve(),
+                Icons.Rounded.Search,
+                copy.honeypotRows,
+                showDivider = copy.hostAppRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.hostAppRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.hostAppsTitle.resolve(),
+                Icons.Rounded.FolderZip,
+                copy.hostAppRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            VirtualizationImpactSection(
+                copy.impactTitle.resolve(),
+                Icons.Rounded.CrisisAlert,
+                copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty() ||
+                    copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.methodsTitle.resolve(),
+                Icons.Rounded.Search,
+                copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            VirtualizationDetailSection(
+                copy.scanTitle.resolve(),
+                Icons.Rounded.Info,
+                copy.scanRows,
+                showDivider = copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.references.isNotEmpty()) {
+            DetectorSectionFrame(
+                title = copy.referencesTitle.resolve(),
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                showDivider = false,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    copy.references.forEach { reference ->
+                        WrapSafeText(
+                            text = reference.resolve(),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
         }
     }
+}
 }
 
 @Composable

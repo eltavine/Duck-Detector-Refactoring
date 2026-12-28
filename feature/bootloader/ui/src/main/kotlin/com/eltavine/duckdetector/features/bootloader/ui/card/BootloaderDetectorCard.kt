@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -54,8 +53,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardAssessment
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderCardModel
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderDetailRowCopy
@@ -87,109 +84,105 @@ internal fun BootloaderDetectorCard(
         BootloaderCardAssessment.CONSISTENCY_REVIEW ->
             stringResource(R.string.bootloader_widevine_consistency_review)
     }
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Lock,
-            leadingBadgeIcon = if (model.showConsistencyQuestionIcon) {
-                Icons.Rounded.QuestionMark
-            } else {
-                null
-            },
-            leadingBadgeStatus = model.assessmentStatus,
-            leadingBadgeContentDescription = consistencyDescription,
-            modifier = modifier,
-            headerFacts = {
-                BootloaderCollapsedOverview(model = model)
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = stateRows.isNotEmpty()) {
-                    BootloaderDetailSection(
-                        title = stringResource(R.string.bootloader_section_boot_state),
-                        icon = Icons.Rounded.VerifiedUser,
-                        rows = stateRows,
-                        showDivider = attestationRows.isNotEmpty() ||
-                            propertyRows.isNotEmpty() ||
-                            consistencyRows.isNotEmpty() ||
-                            impactItems.isNotEmpty() ||
-                            methodRows.isNotEmpty() ||
-                            scanRows.isNotEmpty(),
-                    )
-                }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Lock,
+    leadingBadgeIcon = if (model.showConsistencyQuestionIcon) {
+        Icons.Rounded.QuestionMark
+    } else {
+        null
+    },
+    leadingBadgeStatus = model.assessmentStatus,
+    leadingBadgeContentDescription = consistencyDescription,
+    modifier = modifier,
+    headerFacts = {
+        BootloaderCollapsedOverview(model = model)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = stateRows.isNotEmpty()) {
+            BootloaderDetailSection(
+                title = stringResource(R.string.bootloader_section_boot_state),
+                icon = Icons.Rounded.VerifiedUser,
+                rows = stateRows,
+                showDivider = attestationRows.isNotEmpty() ||
+                    propertyRows.isNotEmpty() ||
+                    consistencyRows.isNotEmpty() ||
+                    impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() ||
+                    scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = attestationRows.isNotEmpty()) {
-                    BootloaderDetailSection(
-                        title = stringResource(R.string.bootloader_section_attestation),
-                        icon = Icons.Rounded.Key,
-                        rows = attestationRows,
-                        showDivider = propertyRows.isNotEmpty() ||
-                            consistencyRows.isNotEmpty() ||
-                            impactItems.isNotEmpty() ||
-                            methodRows.isNotEmpty() ||
-                            scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = attestationRows.isNotEmpty()) {
+            BootloaderDetailSection(
+                title = stringResource(R.string.bootloader_section_attestation),
+                icon = Icons.Rounded.Key,
+                rows = attestationRows,
+                showDivider = propertyRows.isNotEmpty() ||
+                    consistencyRows.isNotEmpty() ||
+                    impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() ||
+                    scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = propertyRows.isNotEmpty()) {
-                    BootloaderDetailSection(
-                        title = stringResource(R.string.bootloader_section_boot_properties),
-                        icon = Icons.Rounded.Settings,
-                        rows = propertyRows,
-                        showDivider = consistencyRows.isNotEmpty() ||
-                            impactItems.isNotEmpty() ||
-                            methodRows.isNotEmpty() ||
-                            scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = propertyRows.isNotEmpty()) {
+            BootloaderDetailSection(
+                title = stringResource(R.string.bootloader_section_boot_properties),
+                icon = Icons.Rounded.Settings,
+                rows = propertyRows,
+                showDivider = consistencyRows.isNotEmpty() ||
+                    impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() ||
+                    scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = consistencyRows.isNotEmpty()) {
-                    BootloaderDetailSection(
-                        title = stringResource(R.string.bootloader_section_consistency),
-                        icon = Icons.AutoMirrored.Rounded.FactCheck,
-                        rows = consistencyRows,
-                        showDivider = impactItems.isNotEmpty() ||
-                            methodRows.isNotEmpty() ||
-                            scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = consistencyRows.isNotEmpty()) {
+            BootloaderDetailSection(
+                title = stringResource(R.string.bootloader_section_consistency),
+                icon = Icons.AutoMirrored.Rounded.FactCheck,
+                rows = consistencyRows,
+                showDivider = impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() ||
+                    scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = impactItems.isNotEmpty()) {
-                    BootloaderImpactSection(
-                        title = stringResource(R.string.bootloader_section_impact),
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = impactItems,
-                        showDivider = methodRows.isNotEmpty() ||
-                            scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = impactItems.isNotEmpty()) {
+            BootloaderImpactSection(
+                title = stringResource(R.string.bootloader_section_impact),
+                icon = Icons.Rounded.CrisisAlert,
+                items = impactItems,
+                showDivider = methodRows.isNotEmpty() ||
+                    scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = methodRows.isNotEmpty()) {
-                    BootloaderDetailSection(
-                        title = stringResource(R.string.bootloader_section_detection_methods),
-                        icon = Icons.Rounded.Search,
-                        rows = methodRows,
-                        showDivider = scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = methodRows.isNotEmpty()) {
+            BootloaderDetailSection(
+                title = stringResource(R.string.bootloader_section_detection_methods),
+                icon = Icons.Rounded.Search,
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = scanRows.isNotEmpty()) {
-                    BootloaderDetailSection(
-                        title = stringResource(R.string.bootloader_section_scan_summary),
-                        icon = Icons.Rounded.Info,
-                        rows = scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+        item(visible = scanRows.isNotEmpty()) {
+            BootloaderDetailSection(
+                title = stringResource(R.string.bootloader_section_scan_summary),
+                icon = Icons.Rounded.Info,
+                rows = scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,8 +48,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoSectionKind
 import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoCardCopy
 import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoCardModel
@@ -68,33 +65,29 @@ internal fun DeviceInfoCard(
     val subtitle = copy.subtitle.resolve()
     val verdict = copy.verdict.resolve()
     val summary = copy.summary.resolve()
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.PhoneAndroid,
-            modifier = modifier,
-            headerFacts = {
-                DeviceInfoHeader(copy.headerFacts)
-            },
-        ) {
-            DetectorSectionGroup {
-                copy.sections.forEachIndexed { index, section ->
-                    item {
-                        DeviceInfoSection(
-                            copy = section,
-                            showDivider = index < copy.sections.lastIndex,
-                        )
-                    }
-                }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.PhoneAndroid,
+    modifier = modifier,
+    headerFacts = {
+        DeviceInfoHeader(copy.headerFacts)
+    },
+) {
+    DetectorSectionGroup {
+        copy.sections.forEachIndexed { index, section ->
+            item {
+                DeviceInfoSection(
+                    copy = section,
+                    showDivider = index < copy.sections.lastIndex,
+                )
             }
         }
     }
+}
 }
 
 @Composable

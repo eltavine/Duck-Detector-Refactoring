@@ -58,13 +58,13 @@ class SuiCopyCatalogTest {
     }
 
     @Test
-    fun `feature exports the typed catalog and card root resolves through the copy scope`() {
+    fun `feature exports the typed catalog and card resolves through its owned copy`() {
         val feature = source("feature/sui/ui/src/main/kotlin/com/eltavine/duckdetector/features/sui/ui/SuiDetectorFeature.kt")
         val card = source("feature/sui/ui/src/main/kotlin/com/eltavine/duckdetector/features/sui/ui/card/SuiDetectorCard.kt")
         assertTrue(feature.contains("CardDetectorFeature("))
         assertTrue(feature.contains("detector = SuiDetector"))
         assertTrue(feature.contains("copyCatalog = SuiCopyCatalog"))
-        assertTrue(card.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse(card.contains("DetectorCopyScope"))
         assertTrue(card.contains("copy.title.resolve()"))
         listOf("stringResource(", "pluralStringResource(", "localizeDetectorCopy(", "R.string.", "R.plurals.", "TextArg.Raw")
             .forEach { assertFalse("SuiDetectorCard must not use $it", card.contains(it)) }

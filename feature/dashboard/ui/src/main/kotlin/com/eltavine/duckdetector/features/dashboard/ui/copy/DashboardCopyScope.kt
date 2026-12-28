@@ -23,11 +23,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.eltavine.duckdetector.core.copy.CopyResolver
 import com.eltavine.duckdetector.core.ui.copy.AndroidCopyResolver
 import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 
 /**
- * Provides the dashboard-owned typed copy resolver and marks the subtree as resolved.
+ * Provides the dashboard-owned typed copy resolver.
  *
  * Keep this scope around dashboard-owned copy only. It must never wrap detector cards, the
  * device profile card or DETECTOR-sourced finding rows: those rely on the app-level resolver and
@@ -38,7 +36,6 @@ internal fun DashboardOwnedCopy(content: @Composable () -> Unit) {
     val resolver = rememberDashboardCopyResolver()
     CompositionLocalProvider(
         LocalCopyResolver provides resolver,
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
         content = content,
     )
 }

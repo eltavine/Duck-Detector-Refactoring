@@ -41,7 +41,6 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import com.eltavine.duckdetector.core.ui.model.HighlightItemModel
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 
@@ -54,8 +53,8 @@ public fun HighlightRow(
 
     if (LocalUiMode.current == UiMode.Glasmio) {
         GlasmioHighlightRow(
-            title = localizeDetectorCopy(item.title),
-            detail = localizeDetectorCopy(item.detail),
+            title = item.title,
+            detail = item.detail,
             icon = appearance.icon,
             iconTint = appearance.iconTint,
             modifier = modifier,
@@ -98,7 +97,7 @@ public fun HighlightRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WrapSafeText(
-                        text = localizeDetectorCopy(item.title),
+                        text = item.title,
                         modifier = Modifier.weight(1f),
                         style = DuckTypography.CalloutEmphasized,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -106,7 +105,7 @@ public fun HighlightRow(
                     CompactStatusBadge(status = item.status)
                 }
                 WrapSafeText(
-                    text = localizeDetectorCopy(item.detail),
+                    text = item.detail,
                     modifier = Modifier.fillMaxWidth(),
                     style = DuckTypography.PanelSupporting,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

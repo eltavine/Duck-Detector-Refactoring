@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,8 +46,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomFactCopy
 import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomImpactCopy
@@ -62,77 +59,75 @@ internal fun CustomRomDetectorCard(
 ) {
     val copy = model.cardCopy
     val sections = copy.sections
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.Build,
-            modifier = modifier,
-            headerFacts = { CustomRomCollapsedOverview(facts = copy.headerFacts) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.buildRows.isNotEmpty()) {
-                    CustomRomDetailSection(
-                        title = sections.buildSignals.resolve(),
-                        icon = Icons.Rounded.Build,
-                        rows = copy.buildRows,
-                        showDivider = copy.runtimeRows.isNotEmpty() || copy.frameworkRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.Build,
+    modifier = modifier,
+    headerFacts = { CustomRomCollapsedOverview(facts = copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.buildRows.isNotEmpty()) {
+            CustomRomDetailSection(
+                title = sections.buildSignals.resolve(),
+                icon = Icons.Rounded.Build,
+                rows = copy.buildRows,
+                showDivider = copy.runtimeRows.isNotEmpty() || copy.frameworkRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.runtimeRows.isNotEmpty()) {
-                    CustomRomDetailSection(
-                        title = sections.runtimeSignals.resolve(),
-                        icon = Icons.Rounded.Apps,
-                        rows = copy.runtimeRows,
-                        showDivider = copy.frameworkRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.runtimeRows.isNotEmpty()) {
+            CustomRomDetailSection(
+                title = sections.runtimeSignals.resolve(),
+                icon = Icons.Rounded.Apps,
+                rows = copy.runtimeRows,
+                showDivider = copy.frameworkRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.frameworkRows.isNotEmpty()) {
-                    CustomRomDetailSection(
-                        title = sections.frameworkTraces.resolve(),
-                        icon = Icons.Rounded.Folder,
-                        rows = copy.frameworkRows,
-                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.frameworkRows.isNotEmpty()) {
+            CustomRomDetailSection(
+                title = sections.frameworkTraces.resolve(),
+                icon = Icons.Rounded.Folder,
+                rows = copy.frameworkRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    CustomRomImpactSection(
-                        title = sections.impact.resolve(),
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = copy.impactItems,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            CustomRomImpactSection(
+                title = sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    CustomRomDetailSection(
-                        title = sections.methods.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            CustomRomDetailSection(
+                title = sections.methods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    CustomRomDetailSection(
-                        title = sections.scanSummary.resolve(),
-                        icon = Icons.Rounded.Info,
-                        rows = copy.scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            CustomRomDetailSection(
+                title = sections.scanSummary.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

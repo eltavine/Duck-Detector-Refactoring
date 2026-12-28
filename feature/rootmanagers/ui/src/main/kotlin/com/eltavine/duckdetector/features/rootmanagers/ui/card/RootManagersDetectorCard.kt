@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,8 +40,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersCardModel
 import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersDetailRowCopy
 import com.eltavine.duckdetector.features.rootmanagers.ui.R
@@ -58,70 +55,66 @@ internal fun RootManagersDetectorCard(
     val subtitle = copy.subtitle.resolve()
     val verdict = copy.verdict.resolve()
     val summary = copy.summary.resolve()
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Policy,
-            modifier = modifier,
-            headerFacts = { RootManagersOverview(copy.headerFacts) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.entryRows.isNotEmpty()) {
-                    RootManagersRowSection(
-                        sectionKey = "rootmanagers.matches",
-                        title = copy.sections.matches.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.entryRows,
-                        showDivider = copy.profileRows.isNotEmpty() || copy.impactRows.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.profileRows.isNotEmpty()) {
-                    RootManagersRowSection(
-                        sectionKey = "rootmanagers.profiles",
-                        title = copy.sections.profiles.resolve(),
-                        icon = Icons.Rounded.Policy,
-                        rows = copy.profileRows,
-                        showDivider = copy.impactRows.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.impactRows.isNotEmpty()) {
-                    RootManagersRowSection(
-                        sectionKey = "rootmanagers.impact",
-                        title = copy.sections.impact.resolve(),
-                        icon = Icons.Rounded.CrisisAlert,
-                        rows = copy.impactRows,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    RootManagersRowSection(
-                        sectionKey = "rootmanagers.methods",
-                        title = copy.sections.methods.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    RootManagersRowSection(
-                        sectionKey = "rootmanagers.scan",
-                        title = copy.sections.scan.resolve(),
-                        icon = Icons.Rounded.Info,
-                        rows = copy.scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Policy,
+    modifier = modifier,
+    headerFacts = { RootManagersOverview(copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.entryRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.matches",
+                title = copy.sections.matches.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.entryRows,
+                showDivider = copy.profileRows.isNotEmpty() || copy.impactRows.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.profileRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.profiles",
+                title = copy.sections.profiles.resolve(),
+                icon = Icons.Rounded.Policy,
+                rows = copy.profileRows,
+                showDivider = copy.impactRows.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.impactRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.impact",
+                title = copy.sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                rows = copy.impactRows,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.methods",
+                title = copy.sections.methods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.scan",
+                title = copy.sections.scan.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
@@ -35,8 +34,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeCardModel
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeDetailRowCopy
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeHeaderFactCopy
@@ -61,59 +58,55 @@ internal fun AdbRuntimeDetectorCard(
     val methodRows = copy.methodRows
     val scanRows = copy.scanRows
 
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Search,
-            modifier = modifier,
-            headerFacts = { AdbRuntimeOverview(headerFacts) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = signalRows.isNotEmpty()) {
-                    AdbRuntimeRowSection(
-                        sectionKey = "adbruntime.inconsistencies",
-                        title = inconsistenciesTitle,
-                        icon = Icons.Rounded.Policy,
-                        rows = signalRows,
-                        showDivider = impactRows.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = impactRows.isNotEmpty()) {
-                    AdbRuntimeRowSection(
-                        sectionKey = "adbruntime.impact",
-                        title = impactTitle,
-                        icon = Icons.Rounded.CrisisAlert,
-                        rows = impactRows,
-                        showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = methodRows.isNotEmpty()) {
-                    AdbRuntimeRowSection(
-                        sectionKey = "adbruntime.methods",
-                        title = methodsTitle,
-                        icon = Icons.Rounded.Search,
-                        rows = methodRows,
-                        showDivider = scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = scanRows.isNotEmpty()) {
-                    AdbRuntimeRowSection(
-                        sectionKey = "adbruntime.scan",
-                        title = scanTitle,
-                        icon = Icons.Rounded.Info,
-                        rows = scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Search,
+    modifier = modifier,
+    headerFacts = { AdbRuntimeOverview(headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = signalRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.inconsistencies",
+                title = inconsistenciesTitle,
+                icon = Icons.Rounded.Policy,
+                rows = signalRows,
+                showDivider = impactRows.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = impactRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.impact",
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                rows = impactRows,
+                showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = methodRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.methods",
+                title = methodsTitle,
+                icon = Icons.Rounded.Search,
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = scanRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.scan",
+                title = scanTitle,
+                icon = Icons.Rounded.Info,
+                rows = scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

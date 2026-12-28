@@ -17,7 +17,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,8 +37,6 @@ import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.mount.presentation.copy.MountCopyKey
 import com.eltavine.duckdetector.features.mount.presentation.model.MountCardCopy
@@ -56,45 +53,43 @@ internal fun MountDetectorCard(model: MountCardModel, modifier: Modifier = Modif
     val subtitle = copy.subtitle.resolve()
     val verdict = copy.verdict.resolve()
     val summary = copy.summary.resolve()
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Storage,
-            modifier = modifier,
-            headerFacts = { MountHeaderFacts(copy) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.procMountViewRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_isolated_process, Icons.Rounded.AccountTree, copy.procMountViewRows)
-                }
-                item(visible = copy.artifactRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_root_artifacts, Icons.Rounded.FolderOpen, copy.artifactRows)
-                }
-                item(visible = copy.runtimeRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_runtime_mounts, Icons.Rounded.Storage, copy.runtimeRows)
-                }
-                item(visible = copy.filesystemRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_filesystem, Icons.Rounded.Memory, copy.filesystemRows)
-                }
-                item(visible = copy.consistencyRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_namespace_consistency, Icons.Rounded.AccountTree, copy.consistencyRows)
-                }
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    MountImpactSection(copy.impactItems)
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_detection_methods, Icons.Rounded.Search, copy.methodRows)
-                }
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    MountDetailSection(R.string.mount_section_scan_summary, Icons.Rounded.Info, copy.scanRows, showDivider = false)
-                }
-            }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Storage,
+    modifier = modifier,
+    headerFacts = { MountHeaderFacts(copy) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.procMountViewRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_isolated_process, Icons.Rounded.AccountTree, copy.procMountViewRows)
+        }
+        item(visible = copy.artifactRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_root_artifacts, Icons.Rounded.FolderOpen, copy.artifactRows)
+        }
+        item(visible = copy.runtimeRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_runtime_mounts, Icons.Rounded.Storage, copy.runtimeRows)
+        }
+        item(visible = copy.filesystemRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_filesystem, Icons.Rounded.Memory, copy.filesystemRows)
+        }
+        item(visible = copy.consistencyRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_namespace_consistency, Icons.Rounded.AccountTree, copy.consistencyRows)
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            MountImpactSection(copy.impactItems)
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_detection_methods, Icons.Rounded.Search, copy.methodRows)
+        }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_scan_summary, Icons.Rounded.Info, copy.scanRows, showDivider = false)
         }
     }
+}
 }
 
 @Composable

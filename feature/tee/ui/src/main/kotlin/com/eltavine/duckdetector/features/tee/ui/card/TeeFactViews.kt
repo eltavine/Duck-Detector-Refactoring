@@ -138,7 +138,6 @@ internal fun TeeHighlightPill(
                 text = text,
                 style = DuckTypography.Caption,
                 color = MaterialTheme.colorScheme.onSurface,
-                localize = false,
             )
         }
         return
@@ -184,7 +183,6 @@ internal fun TeeHighlightPill(
             text = text,
             style = DuckTypography.Caption,
             color = contentColor,
-            localize = false,
         )
     }
 }

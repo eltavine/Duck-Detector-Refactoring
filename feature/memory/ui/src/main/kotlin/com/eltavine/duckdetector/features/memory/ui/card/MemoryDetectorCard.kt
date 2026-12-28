@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,8 +54,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryHeaderFactCopy
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryImpactCopy
@@ -82,94 +79,90 @@ internal fun MemoryDetectorCard(
         onDismiss = { showIntegrityDialog = false },
     )
 
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.Memory,
-            modifier = modifier,
-            headerFacts = { MemoryCollapsedOverview(facts = copy.headerFacts) },
-            footerActions = {
-                if (integrityVisible) {
-                    DetectorActionButton(
-                        label = copy.inspector.action.resolve(),
-                        icon = Icons.Rounded.VerifiedUser,
-                        onClick = { showIntegrityDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = integrityVisible) {
-                    MemoryIntegritySection(
-                        title = copy.sections.integrity.resolve(),
-                        overview = copy.integrity,
-                        showDivider = copy.hookRows.isNotEmpty() || copy.mappingRows.isNotEmpty() ||
-                            copy.loaderRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.hookRows.isNotEmpty()) {
-                    MemoryDetailSection(
-                        title = copy.sections.hooks.resolve(),
-                        icon = Icons.Rounded.Memory,
-                        rows = copy.hookRows,
-                        showDivider = copy.mappingRows.isNotEmpty() || copy.loaderRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.mappingRows.isNotEmpty()) {
-                    MemoryDetailSection(
-                        title = copy.sections.mappings.resolve(),
-                        icon = Icons.Rounded.Map,
-                        rows = copy.mappingRows,
-                        showDivider = copy.loaderRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.loaderRows.isNotEmpty()) {
-                    MemoryDetailSection(
-                        title = copy.sections.loader.resolve(),
-                        icon = Icons.Rounded.Visibility,
-                        rows = copy.loaderRows,
-                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    MemoryImpactSection(
-                        title = copy.sections.impact.resolve(),
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = copy.impactItems,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    MemoryDetailSection(
-                        title = copy.sections.methods.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    MemoryDetailSection(
-                        title = copy.sections.scan.resolve(),
-                        icon = Icons.Rounded.Info,
-                        rows = copy.scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.Memory,
+    modifier = modifier,
+    headerFacts = { MemoryCollapsedOverview(facts = copy.headerFacts) },
+    footerActions = {
+        if (integrityVisible) {
+            DetectorActionButton(
+                label = copy.inspector.action.resolve(),
+                icon = Icons.Rounded.VerifiedUser,
+                onClick = { showIntegrityDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = integrityVisible) {
+            MemoryIntegritySection(
+                title = copy.sections.integrity.resolve(),
+                overview = copy.integrity,
+                showDivider = copy.hookRows.isNotEmpty() || copy.mappingRows.isNotEmpty() ||
+                    copy.loaderRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.hookRows.isNotEmpty()) {
+            MemoryDetailSection(
+                title = copy.sections.hooks.resolve(),
+                icon = Icons.Rounded.Memory,
+                rows = copy.hookRows,
+                showDivider = copy.mappingRows.isNotEmpty() || copy.loaderRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.mappingRows.isNotEmpty()) {
+            MemoryDetailSection(
+                title = copy.sections.mappings.resolve(),
+                icon = Icons.Rounded.Map,
+                rows = copy.mappingRows,
+                showDivider = copy.loaderRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.loaderRows.isNotEmpty()) {
+            MemoryDetailSection(
+                title = copy.sections.loader.resolve(),
+                icon = Icons.Rounded.Visibility,
+                rows = copy.loaderRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            MemoryImpactSection(
+                title = copy.sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            MemoryDetailSection(
+                title = copy.sections.methods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            MemoryDetailSection(
+                title = copy.sections.scan.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

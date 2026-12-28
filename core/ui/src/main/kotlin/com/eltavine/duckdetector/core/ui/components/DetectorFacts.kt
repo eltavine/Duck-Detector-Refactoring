@@ -44,7 +44,6 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
@@ -228,8 +227,8 @@ private fun DetectorFactLine(
 private fun GlassFact(fact: DetectorFact) {
     val appearance = fact.status?.let { rememberStatusAppearance(it) }
     GlasmioFactLine(
-        label = localizeDetectorCopy(fact.label),
-        value = localizeDetectorCopy(fact.value),
+        label = fact.label,
+        value = fact.value,
         icon = appearance?.icon,
         iconTint = appearance?.iconTint ?: Color.Unspecified,
     )

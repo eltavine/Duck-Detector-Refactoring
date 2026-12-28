@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
@@ -36,8 +35,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.heapExportOnDoubleTap
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.heapresidue.detector.HeapResidueDetector
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueDetailRowCopy
 import com.eltavine.duckdetector.features.heapresidue.presentation.model.HeapResidueCardModel
@@ -60,59 +57,55 @@ internal fun HeapResidueDetectorCard(
     val impactRows = copy.impactRows
     val methodRows = copy.methodRows
     val scanRows = copy.scanRows
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Search,
-            modifier = modifier,
-            headerFacts = { HeapResidueOverview(copy.headerFacts) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = signalRows.isNotEmpty()) {
-                    HeapResidueRowSection(
-                        sectionKey = "heapresidue.signals",
-                        title = signalsTitle,
-                        icon = Icons.Rounded.Policy,
-                        rows = signalRows,
-                        showDivider = impactRows.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = impactRows.isNotEmpty()) {
-                    HeapResidueRowSection(
-                        sectionKey = "heapresidue.impact",
-                        title = impactTitle,
-                        icon = Icons.Rounded.CrisisAlert,
-                        rows = impactRows,
-                        showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = methodRows.isNotEmpty()) {
-                    HeapResidueRowSection(
-                        sectionKey = "heapresidue.methods",
-                        title = methodsTitle,
-                        icon = Icons.Rounded.Search,
-                        rows = methodRows,
-                        showDivider = scanRows.isNotEmpty(),
-                    )
-                }
-                item(visible = scanRows.isNotEmpty()) {
-                    HeapResidueRowSection(
-                        sectionKey = "heapresidue.scan",
-                        title = scanTitle,
-                        icon = Icons.Rounded.Info,
-                        rows = scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Search,
+    modifier = modifier,
+    headerFacts = { HeapResidueOverview(copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = signalRows.isNotEmpty()) {
+            HeapResidueRowSection(
+                sectionKey = "heapresidue.signals",
+                title = signalsTitle,
+                icon = Icons.Rounded.Policy,
+                rows = signalRows,
+                showDivider = impactRows.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = impactRows.isNotEmpty()) {
+            HeapResidueRowSection(
+                sectionKey = "heapresidue.impact",
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                rows = impactRows,
+                showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = methodRows.isNotEmpty()) {
+            HeapResidueRowSection(
+                sectionKey = "heapresidue.methods",
+                title = methodsTitle,
+                icon = Icons.Rounded.Search,
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = scanRows.isNotEmpty()) {
+            HeapResidueRowSection(
+                sectionKey = "heapresidue.scan",
+                title = scanTitle,
+                icon = Icons.Rounded.Info,
+                rows = scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,8 +47,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckCardModel
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckDetailRowCopy
@@ -64,80 +61,78 @@ internal fun KernelCheckDetectorCard(
 ) {
     val copy = model.copy
     val sections = copy.sections
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.DeveloperBoard,
-            modifier = modifier,
-            headerFacts = {
-                KernelCheckCollapsedOverview(facts = copy.headerFacts)
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.identityRows.isNotEmpty()) {
-                    KernelCheckDetailSection(
-                        title = sections.identity.resolve(),
-                        icon = Icons.Rounded.Description,
-                        rows = copy.identityRows,
-                        showDivider = copy.anomalyRows.isNotEmpty() || copy.behaviorRows.isNotEmpty() ||
-                            copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.DeveloperBoard,
+    modifier = modifier,
+    headerFacts = {
+        KernelCheckCollapsedOverview(facts = copy.headerFacts)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.identityRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.identity.resolve(),
+                icon = Icons.Rounded.Description,
+                rows = copy.identityRows,
+                showDivider = copy.anomalyRows.isNotEmpty() || copy.behaviorRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.anomalyRows.isNotEmpty()) {
-                    KernelCheckDetailSection(
-                        title = sections.anomalies.resolve(),
-                        icon = Icons.Rounded.Warning,
-                        rows = copy.anomalyRows,
-                        showDivider = copy.behaviorRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
-                            copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.anomalyRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.anomalies.resolve(),
+                icon = Icons.Rounded.Warning,
+                rows = copy.anomalyRows,
+                showDivider = copy.behaviorRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.behaviorRows.isNotEmpty()) {
-                    KernelCheckDetailSection(
-                        title = sections.behavior.resolve(),
-                        icon = Icons.Rounded.BugReport,
-                        rows = copy.behaviorRows,
-                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.behaviorRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.behavior.resolve(),
+                icon = Icons.Rounded.BugReport,
+                rows = copy.behaviorRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    KernelCheckImpactSection(
-                        title = sections.impact.resolve(),
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = copy.impactItems,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            KernelCheckImpactSection(
+                title = sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    KernelCheckDetailSection(
-                        title = sections.methods.resolve(),
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.methods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = copy.scanRows.isNotEmpty()) {
-                    KernelCheckDetailSection(
-                        title = sections.scan.resolve(),
-                        icon = Icons.Rounded.Info,
-                        rows = copy.scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.scan.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

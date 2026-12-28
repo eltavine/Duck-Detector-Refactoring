@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -48,8 +47,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxSectionCopyKey
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxCardCopy
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxCardModel
@@ -89,88 +86,86 @@ internal fun SelinuxDetectorCard(
     val hasAfterPolicy = copy.auditRows.isNotEmpty() || copy.auditNotes.isNotEmpty() ||
         copy.deviceRows.isNotEmpty() || copy.references.isNotEmpty()
     val hasAfterAudit = copy.deviceRows.isNotEmpty() || copy.references.isNotEmpty()
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Security,
-            modifier = modifier,
-            headerFacts = { SelinuxCollapsedOverview(copy) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.stateRows.isNotEmpty()) {
-                    SelinuxDetailSection(
-                        title = stateTitle,
-                        icon = Icons.Rounded.AdminPanelSettings,
-                        rows = copy.stateRows,
-                        showDivider = hasAfterState,
-                    )
-                }
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    SelinuxImpactSection(
-                        title = impactTitle,
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = copy.impactItems,
-                        showDivider = hasAfterImpact,
-                    )
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    SelinuxDetailSection(
-                        title = methodsTitle,
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = hasAfterMethods,
-                    )
-                }
-                item(visible = copy.policyRows.isNotEmpty() || copy.policyNotes.isNotEmpty()) {
-                    SelinuxPolicySection(
-                        title = policyTitle,
-                        rows = copy.policyRows,
-                        notes = copy.policyNotes,
-                        showDivider = hasAfterPolicy,
-                    )
-                }
-                item(visible = copy.auditRows.isNotEmpty() || copy.auditNotes.isNotEmpty()) {
-                    SelinuxPolicySection(
-                        title = auditTitle,
-                        icon = Icons.AutoMirrored.Rounded.FactCheck,
-                        rows = copy.auditRows,
-                        notes = copy.auditNotes,
-                        showDivider = hasAfterAudit,
-                    )
-                }
-                item(visible = copy.deviceRows.isNotEmpty()) {
-                    SelinuxDetailSection(
-                        title = deviceTitle,
-                        icon = Icons.Rounded.Info,
-                        rows = copy.deviceRows,
-                        showDivider = copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.references.isNotEmpty()) {
-                    DetectorSectionFrame(
-                        title = referenceTitle,
-                        icon = Icons.AutoMirrored.Rounded.MenuBook,
-                        showDivider = false,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            copy.references.forEach { reference ->
-                                WrapSafeText(
-                                    text = reference.resolve(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Security,
+    modifier = modifier,
+    headerFacts = { SelinuxCollapsedOverview(copy) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.stateRows.isNotEmpty()) {
+            SelinuxDetailSection(
+                title = stateTitle,
+                icon = Icons.Rounded.AdminPanelSettings,
+                rows = copy.stateRows,
+                showDivider = hasAfterState,
+            )
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            SelinuxImpactSection(
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = hasAfterImpact,
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            SelinuxDetailSection(
+                title = methodsTitle,
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = hasAfterMethods,
+            )
+        }
+        item(visible = copy.policyRows.isNotEmpty() || copy.policyNotes.isNotEmpty()) {
+            SelinuxPolicySection(
+                title = policyTitle,
+                rows = copy.policyRows,
+                notes = copy.policyNotes,
+                showDivider = hasAfterPolicy,
+            )
+        }
+        item(visible = copy.auditRows.isNotEmpty() || copy.auditNotes.isNotEmpty()) {
+            SelinuxPolicySection(
+                title = auditTitle,
+                icon = Icons.AutoMirrored.Rounded.FactCheck,
+                rows = copy.auditRows,
+                notes = copy.auditNotes,
+                showDivider = hasAfterAudit,
+            )
+        }
+        item(visible = copy.deviceRows.isNotEmpty()) {
+            SelinuxDetailSection(
+                title = deviceTitle,
+                icon = Icons.Rounded.Info,
+                rows = copy.deviceRows,
+                showDivider = copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.references.isNotEmpty()) {
+            DetectorSectionFrame(
+                title = referenceTitle,
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                showDivider = false,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    copy.references.forEach { reference ->
+                        WrapSafeText(
+                            text = reference.resolve(),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
         }
     }
+}
 }
 
 @Composable

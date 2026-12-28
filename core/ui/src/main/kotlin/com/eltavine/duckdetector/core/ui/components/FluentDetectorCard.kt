@@ -60,7 +60,6 @@ import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
@@ -146,7 +145,7 @@ internal fun FluentDetectorCardHeader(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             WrapSafeText(
-                text = localizeDetectorCopy(title),
+                text = title,
                 style = adaptiveHeadlineStyle(MaterialTheme.typography.titleMedium),
                 color = scheme.onSurface,
                 maxLines = 2,
@@ -154,7 +153,7 @@ internal fun FluentDetectorCardHeader(
             )
             if (verdict.isNotBlank()) {
                 WrapSafeText(
-                    text = localizeDetectorCopy(verdict),
+                    text = verdict,
                     style = adaptiveFootnoteStyle(MaterialTheme.typography.bodySmall),
                     color = scheme.onSurfaceVariant,
                     maxLines = 2,
@@ -279,7 +278,7 @@ private fun FluentSummaryNoteBox(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     WrapSafeText(
-        text = localizeDetectorCopy(summary),
+        text = summary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 4.dp),
@@ -312,14 +311,14 @@ private fun FluentVerdictBanner(
     ) {
         if (headline.isNotBlank()) {
             WrapSafeText(
-                text = localizeDetectorCopy(headline),
+                text = headline,
                 style = adaptiveHeadlineStyle(MaterialTheme.typography.titleMedium),
                 color = scheme.onSurface,
             )
         }
         if (supporting.isNotBlank()) {
             WrapSafeText(
-                text = localizeDetectorCopy(supporting),
+                text = supporting,
                 style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
                 color = if (status.severity == DetectionSeverity.INFO) scheme.onSurfaceVariant else scheme.onSurface,
             )

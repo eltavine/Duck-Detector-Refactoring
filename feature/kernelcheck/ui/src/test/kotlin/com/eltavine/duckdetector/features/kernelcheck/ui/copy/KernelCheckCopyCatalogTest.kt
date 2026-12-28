@@ -81,14 +81,14 @@ class KernelCheckCopyCatalogTest {
     }
 
     @Test
-    fun `feature binds the catalog and the card resolves every string through the resolved scope`() {
+    fun `feature binds the catalog and the card resolves every string through its owned copy`() {
         val feature = detectorFeature as CardDetectorFeature<*, *>
         assertSame(KernelCheckCopyCatalog, feature.copyCatalog)
         assertEquals(KernelCheckCopyCatalog.size, feature.copyCatalog.size)
 
         val card = source("feature/kernelcheck/ui/src/main/kotlin/com/eltavine/duckdetector/features/kernelcheck/ui/card/KernelCheckDetectorCard.kt")
         val featureSource = source("feature/kernelcheck/ui/src/main/kotlin/com/eltavine/duckdetector/features/kernelcheck/ui/KernelCheckDetectorFeature.kt")
-        assertTrue(card.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse("The card must not install the legacy detector copy scope", card.contains("DetectorCopyScope"))
         assertTrue(card.contains("model.copy"))
         assertFalse("The card must not call stringResource directly", Regex("""stringResource\s*\(""").containsMatchIn(card))
         assertFalse("The card must not read Android resources directly", Regex("""\bR\.(string|plurals)\.""").containsMatchIn(card))

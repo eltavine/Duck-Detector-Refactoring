@@ -59,14 +59,13 @@ class DashboardCopyBoundaryTest {
     }
 
     @Test
-    fun `resolved dashboard scope is provided only by the owned copy boundary`() {
+    fun `dashboard copy boundary provides its own resolver without a detector copy scope`() {
         val scope = sources.getValue("copy/DashboardCopyScope.kt")
-        assertTrue(scope.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse(scope.contains("DetectorCopyScope"))
         assertTrue(scope.contains("LocalCopyResolver provides resolver"))
-        assertFalse(scope.contains("DetectorCopyScope.Legacy"))
         for ((path, source) in sources) {
             if (path != "copy/DashboardCopyScope.kt") {
-                assertFalse("$path must not declare its own resolved scope", source.contains("DetectorCopyScope.Resolved"))
+                assertFalse("$path must not use a detector copy scope", source.contains("DetectorCopyScope"))
             }
         }
     }
@@ -118,8 +117,8 @@ class DashboardCopyBoundaryTest {
         assertTrue(materialDetectorBranch.contains("headline = content.headline"))
         assertTrue(materialDetectorBranch.contains("detail = content.detail"))
         assertFalse("detector-sourced rows must not select the dashboard-only resolver", materialDetectorBranch.contains("DashboardOwnedCopy"))
-        assertFalse("detector-sourced rows must not open a dashboard-only scope", glasmioDetectorBranch.contains("DetectorCopyScope"))
-        assertFalse("detector-sourced rows must not open a dashboard-only scope", materialDetectorBranch.contains("DetectorCopyScope"))
+        assertFalse("detector-sourced rows must not use a detector copy scope", glasmioDetectorBranch.contains("DetectorCopyScope"))
+        assertFalse("detector-sourced rows must not use a detector copy scope", materialDetectorBranch.contains("DetectorCopyScope"))
         val scopedBlocks = DASHBOARD_SCOPED.findAll(findings).map { it.value }.toList()
         assertEquals(4, scopedBlocks.size)
         assertEquals(
@@ -148,7 +147,7 @@ class DashboardCopyBoundaryTest {
         const val UI_PACKAGE_PATH =
             "feature/dashboard/ui/src/main/kotlin/com/eltavine/duckdetector/features/dashboard/ui"
         const val LEGACY_ADAPTER = "copy/LegacyDetectorSourceCopy.kt"
-        val LEGACY_SYMBOL = Regex("LegacyDetectorSource|DetectorSourceLegacyScope|legacyDetectorSourceText|localizeDetectorCopy")
+        val LEGACY_SYMBOL = Regex("LegacyDetectorSource|DetectorSourceLegacyScope|legacyDetectorSourceText|localizeDetectorCopy|DetectorCopyScope")
         val RESOURCE_REF = Regex("R\\.string\\.(dashboard_[a-zA-Z0-9_]+)")
         val SCOPED_WRAPPER = Regex("DashboardOwnedCopy\\s*\\{")
         val DASHBOARD_SCOPED = Regex("DashboardOwnedCopy\\s*\\{[^{}]*\\}")

@@ -111,7 +111,7 @@ class SystemPropertiesCopyCatalogTest {
             .toList()
         assertTrue(uiSources.isNotEmpty())
         val cardSource = read(root, "$uiDir/card/SystemPropertiesDetectorCard.kt")
-        assertTrue(cardSource.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse("Card must not install the legacy detector copy scope", cardSource.contains("DetectorCopyScope"))
         assertTrue(cardSource.contains("copy.title.resolve()"))
         assertTrue(feature.contains("copyCatalog = SystemPropertiesCopyCatalog"))
         val source = uiSources.joinToString("\n") { it.readText() }

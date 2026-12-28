@@ -1,14 +1,14 @@
 # Migrating detector copy to typed localization
 
-This is the working playbook for moving an existing detector card from the legacy
-`localizeDetectorCopy` dictionary to the typed localization framework. Read
+This is the working playbook for moving detector copy to the typed localization framework and
+adding copy to a migrated card. The former `localizeDetectorCopy` dictionary and detector-copy
+scopes have been removed. Read
 [Localizing detector copy](localization.md) first for the runtime contract, descriptor types and
 resource-binding API. This document covers how to execute one detector migration without changing
 detector semantics or leaving half of a card behind.
 
-The migration is incremental **per detector**, not per card region. A migrated card owns all of its
-visible copy. Shared components and unmigrated cards continue to work through the legacy path.
-Typed copy leaves a feature only through the shared summary contract
+The migration unit is **one complete detector**, not one card region. A migrated card owns all of
+its visible copy. Typed copy leaves a feature only through the shared summary contract
 (`DetectorHeadline.typedCopy` to `DetectorSummary.typedCopy`), which dashboard findings and scan
 notifications resolve with the app-wide resolver. Export models (`DetectorReport`), the headless SDK
 and canonical English card fields remain canonical.
@@ -20,8 +20,8 @@ another detector.
 ## Non-negotiable rules
 
 1. **One work unit owns one feature.** Edit only `feature/<name>/` unless the task explicitly assigns
-   shared work. Do not edit the app composition root, shared `:core:ui` copy code, other features or
-   the legacy dictionaries. The exported `detectorFeature` in the feature's ui module passes its own
+   shared work. Do not edit the app composition root, shared `:core:ui` copy code or other features.
+   The exported `detectorFeature` in the feature's ui module passes its own
    catalog, and the generated app wiring already merges every feature catalog.
 2. **Presentation stays pure JVM.** Keys, copy models, mappers and mapper tests belong in
    `feature/<name>/presentation` and may use `:core:copy` types only. `R`, resource ids, `Context`,
@@ -32,9 +32,9 @@ another detector.
    attach typed copy beside them or in the existing `copy` slot, and expose that complete copy as
    `DetectorHeadline.typedCopy` so `DetectorSummary` can publish it to the dashboard and
    notifications. Export reports stay canonical English.
-4. **No legacy escape hatches.** Do not add a `localizeDetectorCopy` call, a text-driven heuristic,
-   a resource lookup in presentation or a new entry/relaxation in
-   `.github/policies/text-protocols.json`.
+4. **No legacy escape hatches.** Do not add a `localizeDetectorCopy` call, a detector-copy scope, a
+   text-driven heuristic, a resource lookup in presentation or a new entry/relaxation in
+   `.github/policies/text-protocols.json`. The old bridge and its allowlist entries are gone.
 5. **Decide from typed values.** Never inspect, compare, search, strip or construct branch decisions
    from English or resolved text. If the wording needs to know which kind of finding, verdict,
    method, quantity or impact it is, carry an enum, flag, count or another typed value from the
@@ -49,9 +49,8 @@ another detector.
    leave rows behind for a later pass. Partial migrations require scope exceptions in the UI and
    create a second round of model, mapper and test churn; the Bootloader pilot proved this. Build the
    complete copy model and mapper in one change.
-8. **Keep legacy resources.** Do not delete `detector_copy_*` resources, legacy maps or global
-   fallbacks from `:core:ui`. Other detectors still consume them and a later cleanup will remove
-   them after the last consumer is gone.
+8. **No legacy resources.** Do not add `detector_copy_*` resources, legacy maps, fallback
+   dictionaries or scope markers. New copy belongs to the owning feature's typed catalog.
 
 ## Reference implementation: Bootloader
 
@@ -181,12 +180,9 @@ must decode Android backslash escapes (`\'`, `\"`, `\\`, `\n`, `\t`) before comp
 table compiles.
 
 Update the card Composable so every visible string resolves through `UiText.resolve()` or a new
-feature-owned `R.string`/`R.plurals`. The root of a fully migrated card must declare
-`DetectorCopyScope.Resolved` with `LocalDetectorCopyScope` so shared components do not send already
-localized messages or raw literals through the legacy dictionary. Do not opt individual legacy rows
-back into `Legacy` scope once the card is complete; finish their migration instead. If a shared
-component still performs legacy lookup on its inputs, verify and test that the resolved scope covers
-it.
+feature-owned `R.string`/`R.plurals`. Shared components render their input verbatim; there is no
+detector-copy scope marker to install around a card or individual rows. Guard tests should reject
+references to the removed dictionary and scope APIs.
 
 No app-level change should be needed: `DetectorFeatures` merges every feature's catalog and
 `MainActivity` supplies the resolver. If the feature's exported object lacks a catalog, add it in

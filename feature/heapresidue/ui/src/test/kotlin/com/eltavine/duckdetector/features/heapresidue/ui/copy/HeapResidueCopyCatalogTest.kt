@@ -115,7 +115,8 @@ class HeapResidueCopyCatalogTest {
             }
             source ?: error("Cannot locate $path")
         }
-        assertTrue(source.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse(source.contains("DetectorCopyScope"))
+        assertFalse(source.contains("localizeDetectorCopy"))
         assertTrue(source.contains("copyCatalog = HeapResidueCopyCatalog"))
         assertFalse(Regex("""stringResource\s*\(""").containsMatchIn(source))
         assertFalse(source.contains("detector_copy_"))

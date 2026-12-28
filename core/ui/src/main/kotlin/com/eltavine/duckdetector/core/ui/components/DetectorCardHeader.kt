@@ -49,7 +49,6 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioExpandableCardHeader
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveExpandIcon
@@ -153,8 +152,8 @@ internal fun DetectorCardHeader(
         },
         glasmio = {
             GlasmioExpandableCardHeader(
-                title = localizeDetectorCopy(title),
-                subtitle = verdict.takeIf { it.isNotBlank() }?.let { localizeDetectorCopy(it) },
+                title = title,
+                subtitle = verdict.takeIf { it.isNotBlank() }?.let { it },
                 transition = requireNotNull(glassExpansion),
                 expanded = isExpanded,
                 onToggle = toggleExpanded,

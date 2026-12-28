@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,8 +49,6 @@ import com.eltavine.duckdetector.core.ui.components.MetricChip
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.model.MetricChipModel
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeDetailRowCopy
 import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeHeaderFactCopy
@@ -78,49 +75,45 @@ internal fun ArtRuntimeDetectorCard(
         onDismiss = { showInspectorDialog = false },
     )
 
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.DeveloperMode,
-            modifier = modifier,
-            headerFacts = { ArtRuntimeCollapsedOverview(facts = copy.headerFacts) },
-            footerActions = {
-                if (model.inspectorVisible) {
-                    DetectorActionButton(
-                        label = copy.inspectorAction.resolve(),
-                        icon = Icons.Rounded.AccountTree,
-                        onClick = { showInspectorDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-        ) {
-            DetectorSectionGroup {
-                val hasContent: (ArtRuntimeSectionCopy) -> Boolean = { section ->
-                    when (section.kind) {
-                        ArtRuntimeSectionKind.TELEMETRY -> copy.metrics.isNotEmpty()
-                        else -> section.rows.isNotEmpty()
-                    }
-                }
-                copy.sections.forEachIndexed { index, section ->
-                    item(visible = hasContent(section)) {
-                        ArtRuntimeSectionContent(
-                            section = section,
-                            metrics = copy.metrics,
-                            showDivider = section.kind != ArtRuntimeSectionKind.SCAN &&
-                                copy.sections.drop(index + 1).any(hasContent),
-                        )
-                    }
-                }
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.DeveloperMode,
+    modifier = modifier,
+    headerFacts = { ArtRuntimeCollapsedOverview(facts = copy.headerFacts) },
+    footerActions = {
+        if (model.inspectorVisible) {
+            DetectorActionButton(
+                label = copy.inspectorAction.resolve(),
+                icon = Icons.Rounded.AccountTree,
+                onClick = { showInspectorDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    },
+) {
+    DetectorSectionGroup {
+        val hasContent: (ArtRuntimeSectionCopy) -> Boolean = { section ->
+            when (section.kind) {
+                ArtRuntimeSectionKind.TELEMETRY -> copy.metrics.isNotEmpty()
+                else -> section.rows.isNotEmpty()
+            }
+        }
+        copy.sections.forEachIndexed { index, section ->
+            item(visible = hasContent(section)) {
+                ArtRuntimeSectionContent(
+                    section = section,
+                    metrics = copy.metrics,
+                    showDivider = section.kind != ArtRuntimeSectionKind.SCAN &&
+                        copy.sections.drop(index + 1).any(hasContent),
+                )
             }
         }
     }
+}
 }
 
 @Composable

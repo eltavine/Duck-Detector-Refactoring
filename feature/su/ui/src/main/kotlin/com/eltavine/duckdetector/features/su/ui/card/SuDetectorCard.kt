@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,8 +48,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.su.presentation.model.SuCardCopy
 import com.eltavine.duckdetector.features.su.presentation.model.SuCardModel
@@ -75,72 +72,68 @@ internal fun SuDetectorCard(
     val impactItems = copy.impactItems
     val methodRows = copy.methodRows
     val scanRows = copy.scanRows
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.AdminPanelSettings,
-            miuixLeadingIcon = ImageVector.vectorResource(R.drawable.ic_kernelsu),
-            modifier = modifier,
-            headerFacts = {
-                SuCollapsedOverview(copy = copy)
-            },
-        ) {
-            DetectorSectionGroup {
-                item(visible = artifactRows.isNotEmpty()) {
-                    SuDetailSection(
-                        title = stringResource(R.string.su_section_root_artifacts),
-                        icon = Icons.Rounded.Shield,
-                        rows = artifactRows,
-                        showDivider = contextRows.isNotEmpty() || impactItems.isNotEmpty() ||
-                            methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.AdminPanelSettings,
+    miuixLeadingIcon = ImageVector.vectorResource(R.drawable.ic_kernelsu),
+    modifier = modifier,
+    headerFacts = {
+        SuCollapsedOverview(copy = copy)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = artifactRows.isNotEmpty()) {
+            SuDetailSection(
+                title = stringResource(R.string.su_section_root_artifacts),
+                icon = Icons.Rounded.Shield,
+                rows = artifactRows,
+                showDivider = contextRows.isNotEmpty() || impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = contextRows.isNotEmpty()) {
-                    SuDetailSection(
-                        title = stringResource(R.string.su_section_native_context),
-                        icon = Icons.Rounded.Policy,
-                        rows = contextRows,
-                        showDivider = impactItems.isNotEmpty() || methodRows.isNotEmpty() ||
-                            scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = contextRows.isNotEmpty()) {
+            SuDetailSection(
+                title = stringResource(R.string.su_section_native_context),
+                icon = Icons.Rounded.Policy,
+                rows = contextRows,
+                showDivider = impactItems.isNotEmpty() || methodRows.isNotEmpty() ||
+                    scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = impactItems.isNotEmpty()) {
-                    SuImpactSection(
-                        title = stringResource(R.string.su_section_impact),
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = impactItems,
-                        showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = impactItems.isNotEmpty()) {
+            SuImpactSection(
+                title = stringResource(R.string.su_section_impact),
+                icon = Icons.Rounded.CrisisAlert,
+                items = impactItems,
+                showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = methodRows.isNotEmpty()) {
-                    SuDetailSection(
-                        title = stringResource(R.string.su_section_detection_methods),
-                        icon = Icons.Rounded.Search,
-                        rows = methodRows,
-                        showDivider = scanRows.isNotEmpty(),
-                    )
-                }
+        item(visible = methodRows.isNotEmpty()) {
+            SuDetailSection(
+                title = stringResource(R.string.su_section_detection_methods),
+                icon = Icons.Rounded.Search,
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
 
-                item(visible = scanRows.isNotEmpty()) {
-                    SuDetailSection(
-                        title = stringResource(R.string.su_section_scan_summary),
-                        icon = Icons.Rounded.Info,
-                        rows = scanRows,
-                        showDivider = false,
-                    )
-                }
-            }
+        item(visible = scanRows.isNotEmpty()) {
+            SuDetailSection(
+                title = stringResource(R.string.su_section_scan_summary),
+                icon = Icons.Rounded.Info,
+                rows = scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable

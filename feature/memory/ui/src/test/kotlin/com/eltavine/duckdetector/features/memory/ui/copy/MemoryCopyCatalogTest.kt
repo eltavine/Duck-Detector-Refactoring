@@ -126,14 +126,14 @@ class MemoryCopyCatalogTest {
     }
 
     @Test
-    fun `card and feature bind the memory catalog and render through resolved copy scope`() {
+    fun `card and feature bind the memory catalog and render through their owned copy catalog`() {
         val card = readSource(
             "feature/memory/ui/src/main/kotlin/com/eltavine/duckdetector/features/memory/ui/card/MemoryDetectorCard.kt",
         )
         val feature = readSource(
             "feature/memory/ui/src/main/kotlin/com/eltavine/duckdetector/features/memory/ui/MemoryDetectorFeature.kt",
         )
-        assertTrue(card.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse(card.contains("DetectorCopyScope"))
         assertTrue(feature.contains("copyCatalog = MemoryCopyCatalog"))
         val source = "$card\n$feature"
         assertFalse(Regex("""stringResource\s*\(""").containsMatchIn(source))

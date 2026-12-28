@@ -96,10 +96,11 @@ class CustomRomCopyCatalogTest {
     }
 
     @Test
-    fun featureBindsTheCatalogAndCardResolvesThroughTheDetectorCopyScope() {
+    fun featureBindsTheCatalogAndCardResolvesThroughItsOwnCopyScope() {
         val card = source("feature/customrom/ui/src/main/kotlin/com/eltavine/duckdetector/features/customrom/ui/card/CustomRomDetectorCard.kt")
         val feature = source("feature/customrom/ui/src/main/kotlin/com/eltavine/duckdetector/features/customrom/ui/CustomRomDetectorFeature.kt")
-        assertTrue(card.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse(card.contains("DetectorCopyScope"))
+        assertFalse(card.contains("localizeDetectorCopy"))
         assertTrue(card.contains(".resolve()"))
         assertFalse(Regex("""stringResource\s*\(""").containsMatchIn(card))
         assertFalse(card.contains("detector_copy_"))

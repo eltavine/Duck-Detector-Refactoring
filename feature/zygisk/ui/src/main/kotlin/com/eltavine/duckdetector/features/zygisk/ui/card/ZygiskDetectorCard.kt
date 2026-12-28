@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SyncAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,8 +48,6 @@ import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskCardModel
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskDetailRowCopy
@@ -75,75 +72,71 @@ internal fun ZygiskDetectorCard(
     val signalsTitle = copy.signalsSectionTitle.resolve()
     val referencesTitle = copy.referencesSectionTitle.resolve()
 
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = title,
-            subtitle = subtitle,
-            status = model.status,
-            verdict = verdict,
-            summary = summary,
-            leadingIcon = Icons.Rounded.Code,
-            modifier = modifier,
-            headerFacts = { ZygiskCollapsedOverview(copy.headerFacts) },
-        ) {
-            DetectorSectionGroup {
-                item(visible = copy.stateRows.isNotEmpty()) {
-                    ZygiskDetailSection(
-                        title = stateTitle,
-                        icon = Icons.Rounded.Info,
-                        rows = copy.stateRows,
-                        showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
-                            copy.signalRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.impactItems.isNotEmpty()) {
-                    ZygiskImpactSection(
-                        title = impactTitle,
-                        icon = Icons.Rounded.CrisisAlert,
-                        items = copy.impactItems,
-                        showDivider = copy.methodRows.isNotEmpty() || copy.signalRows.isNotEmpty() ||
-                            copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.methodRows.isNotEmpty()) {
-                    ZygiskDetailSection(
-                        title = methodsTitle,
-                        icon = Icons.Rounded.Search,
-                        rows = copy.methodRows,
-                        showDivider = copy.signalRows.isNotEmpty() || copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.signalRows.isNotEmpty()) {
-                    ZygiskDetailSection(
-                        title = signalsTitle,
-                        icon = Icons.Rounded.Memory,
-                        rows = copy.signalRows,
-                        showDivider = copy.references.isNotEmpty(),
-                    )
-                }
-                item(visible = copy.references.isNotEmpty()) {
-                    DetectorSectionFrame(
-                        title = referencesTitle,
-                        icon = Icons.AutoMirrored.Rounded.MenuBook,
-                        showDivider = false,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            copy.references.forEach { reference ->
-                                WrapSafeText(
-                                    text = reference.resolve(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Code,
+    modifier = modifier,
+    headerFacts = { ZygiskCollapsedOverview(copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.stateRows.isNotEmpty()) {
+            ZygiskDetailSection(
+                title = stateTitle,
+                icon = Icons.Rounded.Info,
+                rows = copy.stateRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.signalRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            ZygiskImpactSection(
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.signalRows.isNotEmpty() ||
+                    copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            ZygiskDetailSection(
+                title = methodsTitle,
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.signalRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.signalRows.isNotEmpty()) {
+            ZygiskDetailSection(
+                title = signalsTitle,
+                icon = Icons.Rounded.Memory,
+                rows = copy.signalRows,
+                showDivider = copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.references.isNotEmpty()) {
+            DetectorSectionFrame(
+                title = referencesTitle,
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                showDivider = false,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    copy.references.forEach { reference ->
+                        WrapSafeText(
+                            text = reference.resolve(),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
         }
     }
+}
 }
 
 @Composable

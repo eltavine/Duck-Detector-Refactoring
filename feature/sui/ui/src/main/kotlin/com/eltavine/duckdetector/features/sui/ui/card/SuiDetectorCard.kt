@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SyncAlt
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,8 +46,6 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
 import com.eltavine.duckdetector.features.sui.presentation.copy.SuiHeaderFactCopy
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiCardModel
@@ -57,45 +54,41 @@ import com.eltavine.duckdetector.features.sui.presentation.model.SuiHeaderFact
 @Composable
 internal fun SuiDetectorCard(model: SuiCardModel, modifier: Modifier = Modifier) {
     val copy = model.copy
-    CompositionLocalProvider(
-        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
-    ) {
-        DetectorCardFrame(
-            title = copy.title.resolve(),
-            subtitle = copy.subtitle.resolve(),
-            status = model.status,
-            verdict = copy.verdict.resolve(),
-            summary = copy.summary.resolve(),
-            leadingIcon = Icons.Rounded.AccountTree,
-            modifier = modifier,
-            headerFacts = { SuiCollapsedOverview(copy.headerFacts) },
-        ) {
-            DetectorSectionGroup {
-                copy.sections.forEachIndexed { index, section ->
-                    item {
-                        DetectorSectionFrame(
-                            title = section.title.resolve(),
-                            icon = section.group.icon(),
-                            severity = highestSectionSeverity(section.rows.map { it.status }),
-                            stateKey = "sui." + section.group.name,
-                            showDivider = index < copy.sections.lastIndex,
-                        ) {
-                            section.rows.forEachIndexed { rowIndex, row ->
-                                DetectorDetailRowBlock(
-                                    label = row.label.resolve(),
-                                    value = row.value.resolve(),
-                                    status = row.status,
-                                    detail = row.detail?.resolve(),
-                                    detailMonospace = row.detailMonospace,
-                                )
-                                if (rowIndex < section.rows.lastIndex) DetectorHairline()
-                            }
-                        }
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.AccountTree,
+    modifier = modifier,
+    headerFacts = { SuiCollapsedOverview(copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        copy.sections.forEachIndexed { index, section ->
+            item {
+                DetectorSectionFrame(
+                    title = section.title.resolve(),
+                    icon = section.group.icon(),
+                    severity = highestSectionSeverity(section.rows.map { it.status }),
+                    stateKey = "sui." + section.group.name,
+                    showDivider = index < copy.sections.lastIndex,
+                ) {
+                    section.rows.forEachIndexed { rowIndex, row ->
+                        DetectorDetailRowBlock(
+                            label = row.label.resolve(),
+                            value = row.value.resolve(),
+                            status = row.status,
+                            detail = row.detail?.resolve(),
+                            detailMonospace = row.detailMonospace,
+                        )
+                        if (rowIndex < section.rows.lastIndex) DetectorHairline()
                     }
                 }
             }
         }
     }
+}
 }
 
 @Composable

@@ -89,15 +89,12 @@ class TeeFoundationCopyGuardTest {
     }
 
     @Test
-    fun featureExportsTeeCopyCatalogAndCardInstallsResolvedScope() {
+    fun featureExportsTeeCopyCatalogAndCardUsesOwnedCopyWithoutLegacyScope() {
         val feature = File(root, "$uiPackage/TeeDetectorFeature.kt").readText()
         assertTrue(feature.contains("import com.eltavine.duckdetector.features.tee.ui.copy.TeeCopyCatalog"))
         assertTrue(feature.contains("override val copyCatalog = TeeCopyCatalog"))
         val card = File(root, "$uiPackage/card/TeeDetectorCard.kt").readText()
-        assertTrue(
-            card.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"),
-        )
-        assertFalse(card.contains("DetectorCopyScope.Unresolved"))
+        assertFalse("card must not install a detector copy scope", card.contains("DetectorCopyScope"))
     }
 
     @Test

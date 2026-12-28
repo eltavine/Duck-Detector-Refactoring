@@ -2,11 +2,11 @@
 <resources>
     <string name="selinux_copy_row_collection_failed">采集失败：%1$s（AVC 子进程）。</string>
     <string name="selinux_copy_row_no_parent">未收集到父进程时序样本；这不代表未检测到。</string>
-    <string name="selinux_copy_row_preamble">A=无效类型，B=等长换行前缀；两者都必须返回 EINVAL。512 对 AB/BA 配对，32 次预热；使用 CLOCK_MONOTONIC_RAW；配对 A−B &gt; 0 ns 为正向，0 ns 为基线，&lt; 0 ns 为负向。分块计数仅用于诊断。在 preload 父进程中测量，且不改变 CPU 亲和性。允许在已完成的配对之间切换 CPU。不完整测量通常判为无法确定；但仅发生迁移的样本若至少包含 256 对已接受配对、A−B 为正，且至少 90% 的配对中 A 较慢，则除外。一次留存的 preload 即视为一次测量。</string>
+    <string name="selinux_copy_row_preamble" formatted="false">A=无效类型，B=等长换行前缀；两者都必须返回 EINVAL。512 对 AB/BA 配对，32 次预热；使用 CLOCK_MONOTONIC_RAW；配对 A−B &gt; 0 ns 为正向，0 ns 为基线，&lt; 0 ns 为负向。分块计数仅用于诊断。在 preload 父进程中测量，且不改变 CPU 亲和性。允许在已完成的配对之间切换 CPU。不完整测量通常判为无法确定；但仅发生迁移的样本若至少包含 256 对已接受配对、A−B 为正，且至少 90% 的配对中 A 较慢，则除外。一次留存的 preload 即视为一次测量。</string>
     <string name="selinux_copy_row_parent">父进程 preload（PID=%1$s，入口 CPU=%2$s）：A−B=%3$s；A=%4$s，B=%5$s；A 较慢=%6$s/%7$s；分块正/负/零=%8$s/%9$s/%10$s；迁移=%11$s；完成=%12$s；errno=%13$s。</string>
     <string name="selinux_copy_row_parent_protocol_current">该父进程样本提供时序判定结果。</string>
     <string name="selinux_copy_row_parent_protocol_legacy">旧版绑核父进程诊断；不可用于 PoC 分类。</string>
-    <string name="selinux_copy_row_parent_migration_partial">仅发生迁移的不完整样本满足 A 较慢比例至少 90% 的标准。</string>
+    <string name="selinux_copy_row_parent_migration_partial" formatted="false">仅发生迁移的不完整样本满足 A 较慢比例至少 90% 的标准。</string>
     <string name="selinux_copy_row_parent_partial_diagnostic">不完整样本的中位数仅用于诊断。</string>
     <string name="selinux_copy_row_parent_missing">父进程 preload：不适用（未收集）。</string>
     <string name="selinux_copy_row_child">绑定 CPU 的子进程诊断（PID=%1$s，CPU=%2$s）：配对 A−B=%3$s；A=%4$s，B=%5$s；A 较慢=%6$s/%7$s；分块正/负/零=%8$s/%9$s/%10$s；CPU 迁移=%11$s；采集=%12$s。</string>

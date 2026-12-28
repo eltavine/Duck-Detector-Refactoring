@@ -71,12 +71,12 @@ class RootManagersCopyCatalogTest {
     }
 
     @Test
-    fun `card resolves only typed copy and exposes the resolved scope`() {
+    fun `card resolves only typed copy without the legacy copy scope`() {
         val card = repositoryFile(
             "feature/rootmanagers/ui/src/main/kotlin/com/eltavine/duckdetector/" +
                 "features/rootmanagers/ui/card/RootManagersDetectorCard.kt",
         ).readText()
-        assertTrue(card.contains("LocalDetectorCopyScope provides DetectorCopyScope.Resolved"))
+        assertFalse(card.contains("DetectorCopyScope"))
         assertTrue(card.contains("val copy = model.cardCopy"))
         listOf("title", "subtitle", "verdict", "summary").forEach { field ->
             assertTrue("card must resolve copy.$field", card.contains("copy.$field.resolve()"))

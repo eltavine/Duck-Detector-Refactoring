@@ -36,11 +36,8 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCardActionGroup
 import com.eltavine.duckdetector.core.ui.copy.resolve
-import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
-import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -78,98 +75,96 @@ internal fun TeeDetectorCard(
     modifier: Modifier = Modifier,
 ) {
     val cardCopy = model.visibleCopy()
-    CompositionLocalProvider(LocalDetectorCopyScope provides DetectorCopyScope.Resolved) {
-        // Keep the dialog composables mounted while show changes to false. Native MIUIX
-        // overlays need the same instance to finish their transition before releasing the host.
-        TeeDetailsDialog(
-            show = showDetailsDialog,
-            exportText = model.exportText,
-            certificateCount = model.certificateSummary.certificates.size,
-            onDismiss = onDismissDetails,
-        )
+// Keep the dialog composables mounted while show changes to false. Native MIUIX
+// overlays need the same instance to finish their transition before releasing the host.
+TeeDetailsDialog(
+    show = showDetailsDialog,
+    exportText = model.exportText,
+    certificateCount = model.certificateSummary.certificates.size,
+    onDismiss = onDismissDetails,
+)
 
-        TeeCertificatesDialog(
-            show = showCertificatesDialog,
-            label = model.certificateSummary.visibleLabel().resolve(),
-            count = model.certificateSummary.visibleCount().resolve(),
-            certificates = model.certificateSummary.certificates,
-            onDismiss = onDismissCertificates,
-        )
+TeeCertificatesDialog(
+    show = showCertificatesDialog,
+    label = model.certificateSummary.visibleLabel().resolve(),
+    count = model.certificateSummary.visibleCount().resolve(),
+    certificates = model.certificateSummary.certificates,
+    onDismiss = onDismissCertificates,
+)
 
-        val isFluent = LocalUiMode.current == UiMode.Fluent
-        val fluentStatusRows = model.highlightSignals.takeIf { isFluent }.orEmpty()
-        DetectorCardFrame(
-            title = cardCopy.title.resolve(),
-            subtitle = cardCopy.subtitle.resolve(),
-            status = model.status,
-            verdict = cardCopy.verdict.resolve(),
-            summary = cardCopy.summary.resolve(),
-            leadingIcon = Icons.Rounded.Fingerprint,
-            modifier = modifier,
-            expanded = model.isExpanded,
-            onExpandedChange = onExpandedChange,
-            deduplicateFluentVerdict = true,
-            headerFacts = {
-                TeeCollapsedOverview(model = model)
-            },
-            footerActions = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TeeNetworkBanner(model = model)
-                    val labels = model.actions.map { action -> action.visibleLabel().resolve() }
-                    AdaptiveCardActionGroup(
-                        labels = labels,
-                        weights = model.actions.map { action ->
-                            when (action.id) {
-                                TeeFooterActionId.DETAILS -> 0.8f
-                                TeeFooterActionId.CERTIFICATES -> 1.2f
-                                TeeFooterActionId.RESCAN -> 1f
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        labelStyle = DuckTypography.ActionLabel,
-                    ) { index, buttonModifier ->
-                        TeeFooterButton(
-                            action = model.actions[index],
-                            label = labels[index],
-                            onClick = onFooterAction,
-                            modifier = buttonModifier,
-                        )
+val isFluent = LocalUiMode.current == UiMode.Fluent
+val fluentStatusRows = model.highlightSignals.takeIf { isFluent }.orEmpty()
+DetectorCardFrame(
+    title = cardCopy.title.resolve(),
+    subtitle = cardCopy.subtitle.resolve(),
+    status = model.status,
+    verdict = cardCopy.verdict.resolve(),
+    summary = cardCopy.summary.resolve(),
+    leadingIcon = Icons.Rounded.Fingerprint,
+    modifier = modifier,
+    expanded = model.isExpanded,
+    onExpandedChange = onExpandedChange,
+    deduplicateFluentVerdict = true,
+    headerFacts = {
+        TeeCollapsedOverview(model = model)
+    },
+    footerActions = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TeeNetworkBanner(model = model)
+            val labels = model.actions.map { action -> action.visibleLabel().resolve() }
+            AdaptiveCardActionGroup(
+                labels = labels,
+                weights = model.actions.map { action ->
+                    when (action.id) {
+                        TeeFooterActionId.DETAILS -> 0.8f
+                        TeeFooterActionId.CERTIFICATES -> 1.2f
+                        TeeFooterActionId.RESCAN -> 1f
                     }
-                }
-            },
-        ) {
-            if (isFluent) {
-                if (fluentStatusRows.isNotEmpty()) {
-                    FluentTeeStatusTable(rows = fluentStatusRows)
-                }
-            } else if (model.highlightSignals.isNotEmpty()) {
-                FlowRow(
-                    modifier = Modifier.padding(
-                        horizontal = adaptiveValue(material = 0.dp, miuix = 12.dp),
-                        vertical = 8.dp,
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    model.highlightSignals.forEach { signal ->
-                        TeeHighlightPill(signal = signal)
-                    }
-                }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                labelStyle = DuckTypography.ActionLabel,
+            ) { index, buttonModifier ->
+                TeeFooterButton(
+                    action = model.actions[index],
+                    label = labels[index],
+                    onClick = onFooterAction,
+                    modifier = buttonModifier,
+                )
             }
-
-            DetectorSectionGroup {
-                model.factGroups.forEachIndexed { index, group ->
-                    item {
-                        TeeFactGroup(
-                            group = group,
-                            stateKey = "tee-fact-$index",
-                            showDivider = index < model.factGroups.lastIndex,
-                        )
-                    }
-                }
+        }
+    },
+) {
+    if (isFluent) {
+        if (fluentStatusRows.isNotEmpty()) {
+            FluentTeeStatusTable(rows = fluentStatusRows)
+        }
+    } else if (model.highlightSignals.isNotEmpty()) {
+        FlowRow(
+            modifier = Modifier.padding(
+                horizontal = adaptiveValue(material = 0.dp, miuix = 12.dp),
+                vertical = 8.dp,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            model.highlightSignals.forEach { signal ->
+                TeeHighlightPill(signal = signal)
             }
         }
     }
+
+    DetectorSectionGroup {
+        model.factGroups.forEachIndexed { index, group ->
+            item {
+                TeeFactGroup(
+                    group = group,
+                    stateKey = "tee-fact-$index",
+                    showDivider = index < model.factGroups.lastIndex,
+                )
+            }
+        }
+    }
+}
 }
 
 @Composable

@@ -238,7 +238,6 @@ internal fun FluentTeeStatusTable(
                             text = label,
                             style = labelStyle,
                             color = labelColor,
-                            localize = false,
                         )
                     }
                 }
@@ -269,7 +268,6 @@ internal fun FluentTeeStatusTable(
                                 style = valueStyle,
                                 color = valueColor,
                                 textAlign = TextAlign.End,
-                                localize = false,
                             )
                         }
                     }
