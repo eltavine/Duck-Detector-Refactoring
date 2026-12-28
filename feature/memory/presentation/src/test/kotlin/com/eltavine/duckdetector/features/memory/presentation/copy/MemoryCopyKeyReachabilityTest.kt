@@ -21,6 +21,8 @@ import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionEntry
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionTitleKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryFailureKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
@@ -96,11 +98,26 @@ class MemoryCopyKeyReachabilityTest {
         )
         val regions = MemoryExecRegionKind.entries.map {
             MemoryExecRegionEntry(it, "raw title", "raw summary")
-        }
+        } + MemoryExecRegionEntry(
+            MemoryExecRegionKind.TRAMPOLINE_SLAB,
+            "[anonymous r-x]",
+            "raw summary",
+            MemoryExecRegionTitleKind.ANONYMOUS_RX,
+        )
         return listOf(
             MemoryReport.loading(),
             MemoryReport.failed("raw failure"),
             MemoryReport.failed("ignored").copy(errorMessage = null),
+            MemoryReport.failed("Memory scan failed.", MemoryFailureKind.SCAN_FAILED),
+            MemoryReport.failed(
+                "Native memory snapshot was unavailable.",
+                MemoryFailureKind.NATIVE_SNAPSHOT_UNAVAILABLE,
+            ),
+            MemoryReport.failed(
+                "Native memory snapshot was unavailable: timeout",
+                MemoryFailureKind.NATIVE_SNAPSHOT_UNAVAILABLE,
+                "timeout",
+            ),
             ready(),
             ready(nativeAvailable = false),
             ready(findings = listOf(finding(MemoryFindingSection.HOOK, MemoryFindingSeverity.MEDIUM))),

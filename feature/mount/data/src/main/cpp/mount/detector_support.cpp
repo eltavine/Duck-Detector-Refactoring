@@ -245,6 +245,56 @@ namespace duckdetector::mount::detail {
         return entries;
     }
 
+    std::vector<MountCopyPartRecord> legacy_mount_id_copy_parts(const std::string &explanation) {
+        auto numeric = [](const std::string &value) {
+            return !value.empty() && std::all_of(value.begin(), value.end(), [](unsigned char c) {
+                return std::isdigit(c) != 0;
+            });
+        };
+        const std::string bit4 = "NativeTest bit4 ART successor: mount ";
+        if (starts_with(explanation, bit4)) {
+            const std::string body = explanation.substr(bit4.size());
+            const auto arrow = body.find(" -> ");
+            const auto open = body.find(" (", arrow);
+            if (arrow != std::string::npos && open != std::string::npos && body.back() == ')') {
+                const std::string from = body.substr(0, arrow);
+                const std::string to = body.substr(arrow + 4, open - arrow - 4);
+                if (numeric(from) && numeric(to)) {
+                    return {{"NATIVE_MOUNT_ID_BIT4",
+                             {from, to, body.substr(open + 2, body.size() - open - 3)}}};
+                }
+            }
+            return {};
+        }
+        const std::string bit8 = "NativeTest bit8 historical-mount successor: ";
+        if (starts_with(explanation, bit8)) {
+            const std::string body = explanation.substr(bit8.size());
+            const auto arrow = body.find(" -> ");
+            const auto at = body.find(" at ", arrow);
+            if (arrow != std::string::npos && at != std::string::npos) {
+                const std::string from = body.substr(0, arrow);
+                const std::string to = body.substr(arrow + 4, at - arrow - 4);
+                if (numeric(from) && numeric(to)) {
+                    return {{"NATIVE_MOUNT_ID_BIT8", {from, to, body.substr(at + 4)}}};
+                }
+            }
+            return {};
+        }
+        const std::string bit16 = "NativeTest bit16 data_mirror predecessor missing: ";
+        if (starts_with(explanation, bit16)) {
+            const std::string body = explanation.substr(bit16.size());
+            const auto after = body.find(" after ");
+            if (after != std::string::npos) {
+                const std::string missing = body.substr(0, after);
+                const std::string previous = body.substr(after + 7);
+                if (numeric(missing) && numeric(previous)) {
+                    return {{"NATIVE_MOUNT_ID_BIT16", {missing, previous}}};
+                }
+            }
+        }
+        return {};
+    }
+
     void add_finding(
             MountSnapshot &snapshot,
             std::unordered_set<std::string> &dedupe,
@@ -253,7 +303,8 @@ namespace duckdetector::mount::detail {
             const std::string &label,
             const std::string &value,
             const std::string &detail,
-            const std::string &kind
+            const std::string &kind,
+            std::vector<MountCopyPartRecord> copyParts
     ) {
         const std::string key = group + "|" + label + "|" + value + "|" + detail;
         if (!dedupe.insert(key).second) {
@@ -267,6 +318,7 @@ namespace duckdetector::mount::detail {
                         sanitize_field(value),
                         sanitize_field(detail),
                         kind,
+                        std::move(copyParts),
                 }
         );
     }

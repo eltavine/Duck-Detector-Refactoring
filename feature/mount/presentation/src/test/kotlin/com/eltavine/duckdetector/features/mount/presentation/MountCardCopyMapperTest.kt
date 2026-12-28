@@ -92,7 +92,7 @@ class MountCardCopyMapperTest {
         val first = copy.methodRows[0]
         assertEquals(UiText.Message(Key.METHOD_PATH_PROBES), first.label)
         assertEquals(UiText.Plural(Key.COUNT_HITS, 3, listOf(TextArg.Count(3))), first.value)
-        assertEquals(UiText.Message(Key.METHOD_DETAIL_PATH, listOf(TextArg.Literal("/proc/raw path"))), first.detail)
+        assertEquals(UiText.Message(Key.METHOD_DETAIL_PATH), first.detail)
         assertTrue(first.detailMonospace)
         val second = copy.methodRows[1]
         assertEquals(UiText.Message(Key.METHOD_SHELL_TMP), second.label)

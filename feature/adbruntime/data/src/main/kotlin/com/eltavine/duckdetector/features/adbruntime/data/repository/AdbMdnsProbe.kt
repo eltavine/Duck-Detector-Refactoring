@@ -23,6 +23,7 @@ import android.content.pm.PackageManager
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsServiceKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
@@ -52,6 +53,7 @@ internal class AdbMdnsProbe(
             return AdbMdnsSnapshot(
                 state = AdbProbeState.PERMISSION_REQUIRED,
                 detail = "Android 17+ requires ACCESS_LOCAL_NETWORK for silent NsdManager discovery.",
+                detailNote = AdbMdnsDetailNote.PermissionRequirement,
             )
         }
         val kinds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -75,7 +77,11 @@ internal class AdbMdnsProbe(
 
     private suspend fun discover(kinds: List<AdbMdnsServiceKind>): AdbMdnsSnapshot {
         val nsd = context.getSystemService(NsdManager::class.java)
-            ?: return AdbMdnsSnapshot(state = AdbProbeState.UNAVAILABLE, detail = "NsdManager is unavailable.")
+            ?: return AdbMdnsSnapshot(
+                state = AdbProbeState.UNAVAILABLE,
+                detail = "NsdManager is unavailable.",
+                detailNote = AdbMdnsDetailNote.NsdManagerUnavailable,
+            )
         val tally = AdbMdnsTally(kinds)
         val events = Channel<DiscoveryEvent>(Channel.UNLIMITED)
         val listeners = kinds.associateWith { kind -> discoveryListener(kind, events) }
@@ -88,6 +94,7 @@ internal class AdbMdnsProbe(
                         kind = kind,
                         detail = failure.message ?: "NsdManager could not browse ${kind.serviceType}.",
                         permission = false,
+                        note = AdbMdnsDetailNote.BrowseFailed(kind.serviceType, failure.message),
                     )
                 }
             }
@@ -104,6 +111,7 @@ internal class AdbMdnsProbe(
                             detail = "NsdManager discovery for ${event.kind.serviceType} failed to start: " +
                                 event.errorCode,
                             permission = isPermissionDenied(event.errorCode),
+                            note = AdbMdnsDetailNote.DiscoveryStartFailed(event.kind.serviceType, event.errorCode),
                         )
 
                         is DiscoveryEvent.Found -> resolveInto(nsd, event, tally)
@@ -125,6 +133,7 @@ internal class AdbMdnsProbe(
                 detail = "NsdManager saw ${kind.serviceType} but could not resolve it: " +
                     (outcome.errorCode?.toString() ?: outcome.message),
                 permission = outcome.errorCode?.let(::isPermissionDenied) == true,
+                note = AdbMdnsDetailNote.ResolveFailed(kind.serviceType, outcome.errorCode, outcome.message),
             )
 
             is ResolveOutcome.Resolved -> {

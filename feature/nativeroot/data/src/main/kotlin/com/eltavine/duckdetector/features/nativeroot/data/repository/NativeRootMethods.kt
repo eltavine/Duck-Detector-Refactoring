@@ -26,12 +26,15 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.TempRootArtifac
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
 internal fun buildMethods(
     snapshot: NativeRootNativeSnapshot,
     findings: List<NativeRootFinding>,
     shellTmpDetail: String,
     rootProcessDetail: String,
+    shellTmpDetailCopy: UiText? = null,
+    rootProcessDetailCopy: UiText? = null,
     cgroupResult: CgroupProcessLeakProbeResult,
     mountNamespaceResult: MountNamespaceDriftProbeResult,
     managerFingerprintResult: KernelSuManagerFingerprintProbeResult,
@@ -55,6 +58,8 @@ internal fun buildMethods(
         typedFindings,
         shellTmpDetail,
         rootProcessDetail,
+        shellTmpDetailCopy,
+        rootProcessDetailCopy,
         cgroupResult,
         mountNamespaceResult,
         managerFingerprintResult,
@@ -79,6 +84,8 @@ internal class NativeRootMethodEvidence(
     val findings: List<NativeRootFinding>,
     val shellTmpDetail: String,
     val rootProcessDetail: String,
+    val shellTmpDetailCopy: UiText?,
+    val rootProcessDetailCopy: UiText?,
     val cgroupResult: CgroupProcessLeakProbeResult,
     val mountNamespaceResult: MountNamespaceDriftProbeResult,
     val managerFingerprintResult: KernelSuManagerFingerprintProbeResult,

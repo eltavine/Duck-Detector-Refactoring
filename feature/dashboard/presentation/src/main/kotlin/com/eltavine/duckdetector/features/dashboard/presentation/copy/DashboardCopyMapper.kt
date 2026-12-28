@@ -37,7 +37,7 @@ object DashboardCopyMapper {
 
     fun overviewCopy(
         verdict: OverviewVerdict,
-        focusTitles: List<String>,
+        focusTitles: List<UiText>,
         metrics: List<DashboardOverviewMetricModel>,
         titleDescribesCompletedScan: Boolean,
         scanDurationMillis: Long?,
@@ -143,13 +143,13 @@ object DashboardCopyMapper {
     private fun detectorDetailCopy(copy: DetectorHeadlineCopy): List<UiText> =
         copy.findingDetail?.let(::listOf) ?: copy.summaryParagraphs
 
-    private fun summaryCopy(verdict: OverviewVerdict, focusTitles: List<String>): UiText {
+    private fun summaryCopy(verdict: OverviewVerdict, focusTitles: List<UiText>): UiText {
         val focus: UiText = when (focusTitles.size) {
             0 -> UiText.Literal("")
-            1 -> UiText.Literal(focusTitles.first())
+            1 -> focusTitles.first()
             else -> UiText.Message(
                 DashboardCopyKey.FOCUS_PAIR,
-                listOf(TextArg.Literal(focusTitles[0]), TextArg.Literal(focusTitles[1])),
+                listOf(TextArg.Nested(focusTitles[0]), TextArg.Nested(focusTitles[1])),
             )
         }
         return when (verdict) {

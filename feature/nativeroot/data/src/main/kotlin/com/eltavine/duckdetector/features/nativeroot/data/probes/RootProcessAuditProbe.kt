@@ -18,13 +18,17 @@
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 import java.io.IOException
 
@@ -35,6 +39,7 @@ data class RootProcessAuditProbeResult(
     val findings: List<NativeRootFinding>,
     val detail: String,
     val identity: NativeRootMethodResult? = null,
+    val detailCopy: UiText? = null,
 ) {
     val hitCount: Int
         get() = findings.size
@@ -52,7 +57,11 @@ internal data class RootProcessSample(
 class RootProcessAuditProbe {
     private val packageAudit = BoundedBinderCall<NativeRootMethodResult>({ reason ->
         NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY, "Unavailable",
-            NativeRootMethodOutcome.SUPPORT, reason)
+            NativeRootMethodOutcome.SUPPORT, reason,
+            NativeRootMethodCopy(
+                summary = UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
+                detail = UiText.Literal(reason),
+            ))
     })
 
     fun run(): RootProcessAuditProbeResult = collect(null)
@@ -67,6 +76,9 @@ class RootProcessAuditProbe {
                     deniedCount = 0,
                     findings = emptyList(),
                     detail = "Could not enumerate $PROC_ROOT.",
+                    detailCopy = UiText.Message(
+                        NativeRootCopyId.ROOT_PROCESS_ENV_ENUM_FAILED, TextArg.Literal(PROC_ROOT),
+                    ),
                 )
 
         val samples = mutableListOf<RootProcessSample>()
@@ -112,12 +124,18 @@ class RootProcessAuditProbe {
             toFinding(sample)
         }
 
+        val checked = samples.count { (it.statmPages ?: 0L) > 0L }
         return RootProcessAuditProbeResult(
             available = true,
-            checkedCount = samples.count { (it.statmPages ?: 0L) > 0L },
+            checkedCount = checked,
             deniedCount = deniedCount,
             findings = findings,
-            detail = "Checked ${samples.count { (it.statmPages ?: 0L) > 0L }} process status/statm pair(s); denied=$deniedCount.",
+            detail = "Checked $checked process status/statm pair(s); denied=$deniedCount.",
+            detailCopy = UiText.Message(
+                NativeRootCopyId.ROOT_PROCESS_ENV_CHECKED,
+                TextArg.Literal(checked.toString()),
+                TextArg.Literal(deniedCount.toString()),
+            ),
         )
     }
 

@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.dashboard.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -70,6 +71,11 @@ data class DashboardOverviewModel(
     val metrics: List<DashboardOverviewMetricModel>,
     val verdict: OverviewVerdict,
     val focusTitles: List<String> = emptyList(),
+    /**
+     * Typed focus titles aligned with [focusTitles]: the detector's published title when available,
+     * otherwise its canonical title as an explicit literal fallback.
+     */
+    val focusTitleCopies: List<UiText> = focusTitles.map { UiText.Literal(it) },
     val scanDurationMillis: Long? = null,
     val scanCompletedAtEpochMillis: Long? = null,
     /** True when [title] reports the completion time and duration of a finished scan. */
@@ -78,7 +84,7 @@ data class DashboardOverviewModel(
     /** Typed, locale-independent copy for the overview surface; canonical fields stay for export. */
     val copy: DashboardOverviewCopy = DashboardCopyMapper.overviewCopy(
         verdict = verdict,
-        focusTitles = focusTitles,
+        focusTitles = focusTitleCopies,
         metrics = metrics,
         titleDescribesCompletedScan = titleDescribesCompletedScan,
         scanDurationMillis = scanDurationMillis,
@@ -138,6 +144,7 @@ fun buildDashboardOverview(
 
     val focus = prioritizedContributions(contributions).take(2)
     val focusTitles = focus.map { it.title }
+    val focusTitleCopies = focus.map { it.typedCopy?.title ?: UiText.Literal(it.title) }
 
     val verdict = when {
         dangerCount > 0 -> OverviewVerdict.DANGER
@@ -171,6 +178,7 @@ fun buildDashboardOverview(
         status = DetectorStatus(verdict.severity, verdict.infoKind),
         verdict = verdict,
         focusTitles = focusTitles,
+        focusTitleCopies = focusTitleCopies,
         scanDurationMillis = scanDurationMillis,
         scanCompletedAtEpochMillis = scanCompletedAtEpochMillis,
         titleDescribesCompletedScan = titleDescribesCompletedScan,

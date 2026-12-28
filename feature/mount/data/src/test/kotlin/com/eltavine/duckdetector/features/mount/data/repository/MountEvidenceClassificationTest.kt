@@ -24,6 +24,8 @@ import com.eltavine.duckdetector.features.mount.data.native.MountNativeBridge
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeFinding
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeSnapshot
 import com.eltavine.duckdetector.features.mount.domain.MountAnonymousDeviceState
+import com.eltavine.duckdetector.features.mount.domain.MountFindingDetailKind
+import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
 import com.eltavine.duckdetector.features.mount.domain.MountMethodOutcome
 import com.eltavine.duckdetector.features.mount.domain.toDetectorStatus
@@ -103,6 +105,19 @@ class MountEvidenceClassificationTest {
             report.methods.single { it.label == "Anonymous device minors" }.outcome)
         assertEquals(DetectorStatus.allClear(), report.toDetectorStatus())
     }
+
+    @Test
+    fun `omitted anonymous diagnostics use the typed fallback instead of the bridge fallback sentence`() =
+        runBlocking {
+            val report = scan(baseline.copy(
+                anonymousDeviceState = MountAnonymousDeviceState.UNAVAILABLE,
+                anonymousDeviceDetail = "The native anonymous-device result omitted its diagnostic detail.",
+                anonymousDeviceDetailOmitted = true,
+            ))
+            val observation = report.findings.single { it.id == "anonymous_device_minors" }
+            assertEquals(MountFindingKind.ANONYMOUS_DEVICE_MINORS_FALLBACK, observation.kind)
+            assertEquals(MountFindingDetailKind.ANONYMOUS_DEVICE_FALLBACK, observation.detailKind)
+        }
 
     @Test
     fun `limited anonymous device coverage never becomes a clean method or all clear report`() = runBlocking {

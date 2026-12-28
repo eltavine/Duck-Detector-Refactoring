@@ -16,6 +16,7 @@ import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderObserv
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbeResult
+import com.eltavine.duckdetector.features.lsposed.data.probes.detailCopy
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbackProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedLogcatProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedRuntimeArtifactProbeResult
@@ -181,7 +182,7 @@ internal fun LSPosedRepository.buildMethods(
             outcome = probeOutcome(runtimeArtifactResult.signals, runtimeArtifactResult.available),
             detail = runtimeArtifactResult.failureReason
                 ?: "Scans /proc/self/net/unix, /proc/self/fd, and environment variables for LSPosed/Xposed runtime residue that leaks into the current app process.",
-            detailCopy = runtimeArtifactResult.failureReason?.let(::lsposedLiteral)
+            detailCopy = runtimeArtifactResult.failureCopy
                 ?: lsposedText(LSPosedCopyKey.MD_RUNTIME_ARTIFACTS),
         ),
         LSPosedMethod.LOGCAT_LEAKS.result(
@@ -190,7 +191,7 @@ internal fun LSPosedRepository.buildMethods(
             outcome = probeOutcome(logcatResult.signals, logcatResult.available),
             detail = logcatResult.failureReason
                 ?: "Samples recent logcat buffers for LSPosed tags, control messages, bridge traces, and org.lsposed.daemon process leakage without requesting extra permissions.",
-            detailCopy = logcatResult.failureReason?.let(::lsposedLiteral)
+            detailCopy = logcatResult.failureCopy
                 ?: lsposedText(LSPosedCopyKey.MD_LOGCAT_LEAKS),
         ),
         LSPosedMethod.DIRTY_SEPOLICY.result(
@@ -198,7 +199,7 @@ internal fun LSPosedRepository.buildMethods(
             summaryCopy = dirtyPolicyResult.summaryCopy(),
             outcome = dirtyPolicyResult.outcome,
             detail = dirtyPolicyResult.detail,
-            detailCopy = lsposedLiteral(dirtyPolicyResult.detail),
+            detailCopy = dirtyPolicyResult.detailCopy,
         ),
         startupIo.method(),
         LSPosedMethod.NATIVE_MAPS.result(
@@ -259,7 +260,7 @@ internal fun LSPosedRepository.buildMethods(
                 LSPosedCopyKey.MD_NATIVE_HEAP,
                 lsposedLiteral(nativeSnapshot.heapPhase),
                 heapAssessment.classification.copyLabel(),
-                lsposedLiteral(heapAssessment.reasoning),
+                heapAssessment.reasoningCopy ?: lsposedLiteral(heapAssessment.reasoning),
             ),
         ),
         LSPosedMethod.ART_CLASSLOADERS.result(

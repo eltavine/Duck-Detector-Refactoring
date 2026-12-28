@@ -44,7 +44,8 @@ class SystemPropertiesRepository(
     override suspend fun scan(): SystemPropertiesReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                SystemPropertiesReport.failed(throwable.message ?: "System Properties scan failed.")
+                throwable.message?.let(SystemPropertiesReport::failed)
+                    ?: SystemPropertiesReport.scanFailed()
             }
     }
 
@@ -133,9 +134,7 @@ class SystemPropertiesRepository(
             propAreaOverlapContexts.isEmpty() &&
             !nativeSnapshot.propAreaAvailable
         ) {
-            return SystemPropertiesReport.failed(
-                "No readable system properties, raw boot parameters, or build constants were collected.",
-            )
+            return SystemPropertiesReport.noEvidence()
         }
 
         val observedRuleCount =

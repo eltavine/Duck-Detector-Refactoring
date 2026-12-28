@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.features.customrom.data.native.CustomRomNativeBridge
 import com.eltavine.duckdetector.features.customrom.data.rules.CustomRomCatalog
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomLabel
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationFinding
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomPackageVisibility
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomReport
@@ -49,7 +50,11 @@ class CustomRomRepository(
     override suspend fun scan(): CustomRomReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                CustomRomReport.failed(throwable.message ?: "Custom ROM scan failed.")
+                val rawMessage = throwable.message
+                CustomRomReport.failed(
+                    message = rawMessage ?: "Custom ROM scan failed.",
+                    fallback = rawMessage == null,
+                )
             }
     }
 
@@ -107,6 +112,25 @@ class CustomRomRepository(
                 add("Custom ROM")
             }
         }.toList()
+        val detectedRomLabels = buildMap {
+            listOf(
+                propertyFindings,
+                buildFindings,
+                packageFindings,
+                serviceFindings,
+                reflectionFindings,
+                platformFileFindings,
+                resourceInjectionFindings,
+                policyFindings,
+                overlayFindings,
+                symbolFindings,
+            ).forEach { findings ->
+                findings.forEach { finding -> finding.romLabel?.let { put(finding.romName, it) } }
+            }
+            if ("Custom ROM" in detectedRoms) {
+                put("Custom ROM", CustomRomLabel.CUSTOM_ROM)
+            }
+        }
 
         val methods = buildMethods(
             propertyFindings = propertyFindings,
@@ -165,6 +189,7 @@ class CustomRomRepository(
             propertyAreaContextCount = nativeSnapshot.propertyAreaContextCount,
             propertyAreaAnomalyCount = nativeSnapshot.propertyAreaAnomalyCount,
             propertyAreaItemAnomalyCount = nativeSnapshot.propertyAreaItemAnomalyCount,
+            detectedRomLabels = detectedRomLabels,
         )
     }
 
@@ -181,6 +206,7 @@ class CustomRomRepository(
                 romName = signature.romName,
                 signal = signature.property,
                 detail = value,
+                romLabel = signature.romLabel,
             )
         }.distinct()
     }
@@ -233,6 +259,7 @@ class CustomRomRepository(
                 romName = signature.romName,
                 signal = signature.appName,
                 detail = signature.packageName,
+                romLabel = signature.romLabel,
             )
         }.distinct()
     }

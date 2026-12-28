@@ -89,6 +89,9 @@ limitations under the License.
     <string name="playintegrityfix_copy_label_spoofed_fingerprint">伪装的指纹</string>
     <string name="playintegrityfix_copy_label_spoofed_security_patch">伪装的安全补丁</string>
     <string name="playintegrityfix_copy_label_source_mismatch">%1$s 来源不一致</string>
+    <string name="playintegrityfix_copy_label_trace_keystore_associated_pif">与 Keystore 关联的 PIF 痕迹</string>
+    <string name="playintegrityfix_copy_label_trace_pixel_props_runtime">Pixel 属性运行时痕迹</string>
+    <string name="playintegrityfix_copy_label_trace_pif_runtime">PIF 运行时痕迹</string>
     <string name="playintegrityfix_copy_row_consistency_alignment">Reflection/getprop/native 一致性</string>
     <string name="playintegrityfix_copy_row_native_maps_trace">maps 运行时 trace</string>
     <string name="playintegrityfix_copy_row_native_libc_residue">Native libc 残留</string>

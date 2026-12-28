@@ -115,7 +115,7 @@ class DashboardCopyResolutionTest {
         for ((verdict, englishSummary, chineseSummary) in summaries) {
             val copy = DashboardCopyMapper.overviewCopy(
                 verdict = verdict,
-                focusTitles = listOf("TEE"),
+                focusTitles = listOf(UiText.Literal("TEE")),
                 metrics = emptyList(),
                 titleDescribesCompletedScan = false,
                 scanDurationMillis = null,

@@ -191,6 +191,108 @@ internal fun producerValuesCatalog(): AndroidCopyCatalog =
                 CopyEntry.Text(R.string.tee_copy_val_cert_issuer_not_evaluated)
             TeeValueCopyKey.VAL_CERT_CRL_CLEAN ->
                 CopyEntry.Text(R.string.tee_copy_val_cert_crl_clean)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_BRAND ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_brand)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_DEVICE ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_device)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_PRODUCT ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_product)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_MANUFACTURER ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_manufacturer)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_MODEL ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_model)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_SERIAL ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_serial)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_IMEI ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_imei)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_SECOND_IMEI ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_second_imei)
+            TeeValueCopyKey.VAL_DEVICE_LABEL_MEID ->
+                CopyEntry.Text(R.string.tee_copy_val_device_label_meid)
+            TeeValueCopyKey.VAL_BOOT_REASON_DIGEST_MISMATCH ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_digest_mismatch)
+            TeeValueCopyKey.VAL_BOOT_REASON_DIGEST_MISSING ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_digest_missing)
+            TeeValueCopyKey.VAL_BOOT_REASON_HASH_ZEROS ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_hash_zeros)
+            TeeValueCopyKey.VAL_BOOT_REASON_KEY_ZEROS ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_key_zeros)
+            TeeValueCopyKey.VAL_BOOT_REASON_FAILED ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_failed)
+            TeeValueCopyKey.VAL_BOOT_REASON_UNVERIFIED ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_unverified)
+            TeeValueCopyKey.VAL_BOOT_REASON_VERIFIED_UNLOCKED ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_verified_unlocked)
+            TeeValueCopyKey.VAL_BOOT_REASON_PROPS_UNAVAILABLE ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_props_unavailable)
+            TeeValueCopyKey.VAL_BOOT_REASON_STATE_ONLY ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_state_only)
+            TeeValueCopyKey.VAL_BOOT_REASON_NO_ATTESTED_HASH ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_no_attested_hash)
+            TeeValueCopyKey.VAL_BOOT_REASON_RUNTIME_UNAVAILABLE ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_runtime_unavailable)
+            TeeValueCopyKey.VAL_BOOT_REASON_MATCHED ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_matched)
+            TeeValueCopyKey.VAL_BOOT_REASON_ROOT_MISSING ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_root_missing)
+            TeeValueCopyKey.VAL_BOOT_REASON_UNAVAILABLE ->
+                CopyEntry.Text(R.string.tee_copy_val_boot_reason_unavailable)
+            TeeValueCopyKey.VAL_ISOLATED_NOT_RUN ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_not_run)
+            TeeValueCopyKey.VAL_ISOLATED_DIGEST_INVALID ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_digest_invalid)
+            TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MISMATCH ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_trusted_mismatch)
+            TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE_TRUSTED ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_main_unavailable_trusted)
+            TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_main_unavailable)
+            TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_process_mismatch)
+            TeeValueCopyKey.VAL_ISOLATED_ALL_ZERO ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_all_zero)
+            TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MATCH ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_trusted_match)
+            TeeValueCopyKey.VAL_ISOLATED_MATCH ->
+                CopyEntry.Text(R.string.tee_copy_val_isolated_match)
+            TeeValueCopyKey.VAL_RKP_META_NOT_AUTHENTICATED ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_meta_not_authenticated)
+            TeeValueCopyKey.VAL_RKP_META_METADATA ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_meta_metadata)
+            TeeValueCopyKey.VAL_RKP_META_NOT_DECODED ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_meta_not_decoded)
+            TeeValueCopyKey.VAL_RKP_META_NOT_INCLUDED ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_meta_not_included)
+            TeeValueCopyKey.VAL_RKP_META_INFORMATIONAL ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_meta_informational)
+            TeeValueCopyKey.VAL_RKP_ISSUE_NO_METADATA ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_issue_no_metadata)
+            TeeValueCopyKey.VAL_RKP_ISSUE_NO_GOOGLE_ROOT ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_issue_no_google_root)
+            TeeValueCopyKey.VAL_RKP_ISSUE_LOCAL_SIGNATURES ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_issue_local_signatures)
+            TeeValueCopyKey.VAL_RKP_ISSUE_CA_ROLES ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_issue_ca_roles)
+            TeeValueCopyKey.VAL_RKP_ISSUE_NO_ISSUANCE_PROFILE ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_issue_no_issuance_profile)
+            TeeValueCopyKey.VAL_RKP_ISSUE_REVOKED ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_issue_revoked)
+            TeeValueCopyKey.VAL_RKP_PARSE_TOO_LARGE ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_too_large)
+            TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_not_der_cbor)
+            TeeValueCopyKey.VAL_RKP_PARSE_KEY_NOT_TEXT ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_key_not_text)
+            TeeValueCopyKey.VAL_RKP_PARSE_KEY1_ABSENT ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_key1_absent)
+            TeeValueCopyKey.VAL_RKP_PARSE_KEY1_COUNT ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_key1_count)
+            TeeValueCopyKey.VAL_RKP_PARSE_KEY5_DEPTH ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_key5_depth)
+            TeeValueCopyKey.VAL_RKP_PARSE_KEY5_TRUNCATED ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_key5_truncated)
+            TeeValueCopyKey.VAL_RKP_PARSE_KEY4_ABSENT ->
+                CopyEntry.Text(R.string.tee_copy_val_rkp_parse_key4_absent)
         }
     }
 

@@ -41,18 +41,41 @@ namespace duckdetector::playintegrityfix {
         return "WARNING";
     }
 
+    const char *to_string(const TraceLabelKind label_kind) {
+        switch (label_kind) {
+            case TraceLabelKind::kRaw:
+                return "RAW";
+            case TraceLabelKind::kKeystoreAssociatedPif:
+                return "KEYSTORE_ASSOCIATED_PIF";
+            case TraceLabelKind::kPixelPropsRuntime:
+                return "PIXEL_PROPS_RUNTIME";
+            case TraceLabelKind::kPifRuntime:
+                return "PIF_RUNTIME";
+        }
+        return "RAW";
+    }
+
     std::string encode_snapshot(const Snapshot &snapshot) {
         std::ostringstream output;
         output << "AVAILABLE=" << (snapshot.available ? '1' : '0') << '\n';
         for (const auto &[key, value]: snapshot.native_properties) {
             output << "PROP=" << key << "|" << escape_value(value) << '\n';
         }
-        for (const RuntimeTrace &trace: snapshot.runtime_traces) {
+        for (std::size_t index = 0; index < snapshot.runtime_traces.size(); ++index) {
+            const RuntimeTrace &trace = snapshot.runtime_traces[index];
             output << "TRACE="
                    << to_string(trace.severity) << '\t'
                    << trace.label << '\t'
                    << escape_value(trace.detail)
                    << '\n';
+            // Additive companion record keyed by the trace ordinal. Readers that only
+            // know AVAILABLE/PROP/TRACE ignore it, and TRACE itself keeps its old shape.
+            if (trace.label_kind != TraceLabelKind::kRaw) {
+                output << "TRACE_KIND="
+                       << index << '\t'
+                       << to_string(trace.label_kind)
+                       << '\n';
+            }
         }
         return output.str();
     }

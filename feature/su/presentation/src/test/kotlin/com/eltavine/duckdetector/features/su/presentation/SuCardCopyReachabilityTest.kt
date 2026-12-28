@@ -2,6 +2,7 @@ package com.eltavine.duckdetector.features.su.presentation
 
 import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.features.su.domain.SuFailureKind
 import com.eltavine.duckdetector.features.su.domain.SuMethodDetail
 import com.eltavine.duckdetector.features.su.domain.SuMethodKind
 import com.eltavine.duckdetector.features.su.domain.SuMethodOutcome
@@ -17,6 +18,11 @@ class SuCardCopyReachabilityTest {
     private fun reachableCopies() = listOf(
         suCopy(stage = SuStage.LOADING),
         suCopy(stage = SuStage.FAILED, errorMessage = null),
+        suCopy(
+            stage = SuStage.FAILED,
+            errorMessage = "SU scan failed.",
+            failureKind = SuFailureKind.SCAN_FAILED,
+        ),
         suCopy(),
         suCopy(nativeAvailable = false),
         suCopy(selfContext = "", nativeAvailable = false),

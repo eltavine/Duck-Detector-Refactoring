@@ -36,9 +36,11 @@ internal fun buildPropertyFindings(
             id = "prop_${spec.property}",
             label = propertyLabel(spec.property),
             value = propertyBadgeValue(spec.property, value),
+            valueSpec = propertyBadgeValueCopy(spec.property, value),
             group = BootloaderFindingGroup.PROPERTIES,
             severity = propertySeverity(spec.property, value, propertyContext),
             detail = buildPropertyDetail(spec.property, read, propertyContext),
+            detailSpec = buildPropertyDetailCopy(spec.property, read, propertyContext.isSamsungDevice),
             detailMonospace = propertyDetailMonospace(spec.property),
         )
     }

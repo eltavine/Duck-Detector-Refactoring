@@ -26,6 +26,12 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStartupIo
 import com.eltavine.duckdetector.features.lsposed.domain.StartupIoState
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import java.util.Locale
 
 private fun LSPosedStartupIo.details() = buildString {
@@ -59,6 +65,53 @@ private fun LSPosedStartupIo.details() = buildString {
     }
 }
 
+private fun LSPosedStartupIo.detailsCopy(): LSPosedText {
+    if (!supported) return lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_UNSUPPORTED)
+    val pairLines = pairs.joinToString("\n") { pair ->
+        "syscr  ${pair.ordinary.syscr} − ${pair.isolated.syscr} = ${pair.readDelta}\n" +
+            "syscw  ${pair.ordinary.syscw} − ${pair.isolated.syscw} = ${pair.writeDelta}"
+    }
+    val counters = lsposedText(
+        LSPosedRuntimeCopyKey.RT_STARTUP_COUNTERS,
+        lsposedLiteral(pairs.size.toString()),
+        lsposedLiteral(pairLines),
+    )
+    val median = medianWriteDelta?.let {
+        lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_MEDIAN, lsposedLiteral(it.toString()))
+    } ?: lsposedLiteral("")
+    val normal = reference
+    val result = comparison
+    val tail = when {
+        state == StartupIoState.UNAVAILABLE ->
+            lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_INCOMPLETE)
+        normal == null || result == null ->
+            lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_NO_REFERENCE)
+        else -> lsposedText(
+            LSPosedRuntimeCopyKey.RT_STARTUP_SCORE,
+            lsposedLiteral(normal.name),
+            lsposedLiteral(normal.size.toString()),
+            lsposedLiteral(result.firstQuartile.toString()),
+            lsposedLiteral(result.median.toString()),
+            lsposedLiteral(result.thirdQuartile.toString()),
+            lsposedLiteral(result.upperFence.toString()),
+            lsposedLiteral(result.projectedMaximum.toString()),
+            lsposedLiteral(result.reviewBoundary.toString()),
+            lsposedLiteral(result.wins.toString()),
+            lsposedLiteral(result.comparisons.toString()),
+            lsposedLiteral(result.ties.toString()),
+            lsposedLiteral(String.format(Locale.ROOT, "%.3f", result.superiority)),
+            lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_CLOSING_NOTE),
+        )
+    }
+    return lsposedText(
+        LSPosedRuntimeCopyKey.RT_STARTUP_DETAIL,
+        error?.let { lsposedLiteral("$it\n") } ?: lsposedLiteral(""),
+        counters,
+        median,
+        tail,
+    )
+}
+
 internal fun LSPosedStartupIo.signal(): LSPosedSignal? = if (state != StartupIoState.REVIEW) null else LSPosedSignal(
     id = "lsposed_startup_io",
     probe = LSPosedProbe.STARTUP_IO,
@@ -67,6 +120,13 @@ internal fun LSPosedStartupIo.signal(): LSPosedSignal? = if (state != StartupIoS
     group = LSPosedSignalGroup.RUNTIME,
     severity = LSPosedSignalSeverity.WARNING,
     detail = details(),
+).localized(
+    label = lsposedText(LSPosedCopyKey.ML_STARTUP_IO),
+    value = lsposedText(
+        LSPosedRuntimeCopyKey.RT_STARTUP_SIGNAL_VALUE,
+        lsposedLiteral(pairs.joinToString { it.writeDelta.toString() }),
+    ),
+    detail = detailsCopy(),
 )
 
 internal fun LSPosedStartupIo.method(): LSPosedMethodResult {
@@ -78,5 +138,21 @@ internal fun LSPosedStartupIo.method(): LSPosedMethodResult {
         StartupIoState.NO_MATCH -> "No match" to LSPosedMethodOutcome.INFO
         StartupIoState.REVIEW -> "Repeated write gap" to LSPosedMethodOutcome.WARNING
     }
-    return LSPosedMethodResult(LSPosedMethod.STARTUP_IO, summary, outcome, details())
+    val summaryCopy = when (state) {
+        StartupIoState.UNSUPPORTED -> lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_UNSUPPORTED_SUMMARY)
+        StartupIoState.UNAVAILABLE -> lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_UNAVAILABLE_SUMMARY)
+        StartupIoState.INCONCLUSIVE -> lsposedText(
+            if (reference == null) LSPosedRuntimeCopyKey.RT_STARTUP_NO_MATCH_REFERENCE_SUMMARY
+            else LSPosedRuntimeCopyKey.RT_STARTUP_INCONCLUSIVE_SUMMARY,
+        )
+        StartupIoState.NO_MATCH -> lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_NO_MATCH_SUMMARY)
+        StartupIoState.REVIEW -> lsposedText(LSPosedRuntimeCopyKey.RT_STARTUP_REVIEW_SUMMARY)
+    }
+    return LSPosedMethod.STARTUP_IO.result(
+        summary = summary,
+        summaryCopy = summaryCopy,
+        outcome = outcome,
+        detail = details(),
+        detailCopy = detailsCopy(),
+    )
 }

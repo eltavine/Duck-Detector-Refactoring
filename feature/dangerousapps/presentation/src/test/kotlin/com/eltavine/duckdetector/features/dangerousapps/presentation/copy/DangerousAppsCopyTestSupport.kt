@@ -23,11 +23,13 @@ import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppCateg
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppFinding
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppTarget
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsReport
+import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsIssue
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsStage
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousDetectionMethod
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousDetectionMethodKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorCheck
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
 import com.eltavine.duckdetector.features.dangerousapps.domain.PackageChangeHistory
@@ -62,7 +64,15 @@ internal fun check(
     detail: String = "check detail",
     packages: List<String> = emptyList(),
     uids: List<Int> = emptyList(),
-): HmaBehaviorCheck = HmaBehaviorCheck(kind, state, detail, packages, uids)
+    explanation: HmaBehaviorDetail? = null,
+): HmaBehaviorCheck = HmaBehaviorCheck(
+    kind = kind,
+    state = state,
+    detail = detail,
+    packages = packages,
+    uids = uids,
+    explanation = explanation,
+)
 
 internal fun readyReport(
     targets: List<DangerousAppTarget> = emptyList(),
@@ -74,6 +84,7 @@ internal fun readyReport(
     lowPm: Boolean = false,
     sharedDenied: Boolean = false,
     issues: List<String> = emptyList(),
+    issueDetails: List<DangerousAppsIssue> = emptyList(),
     behavior: List<HmaBehaviorCheck> = emptyList(),
     history: PackageChangeHistory = PackageChangeHistory(PackageChangeHistoryState.AVAILABLE),
     thanox: ThanoxIpcReport = ThanoxIpcReport(ThanoxIpcState.NOT_OBSERVED),
@@ -88,6 +99,7 @@ internal fun readyReport(
     hiddenFromPackageManager = hidden,
     probesRan = probes,
     issues = issues,
+    issueDetails = issueDetails,
     behaviorChecks = behavior,
     packageChangeHistory = history,
     thanoxIpc = thanox,

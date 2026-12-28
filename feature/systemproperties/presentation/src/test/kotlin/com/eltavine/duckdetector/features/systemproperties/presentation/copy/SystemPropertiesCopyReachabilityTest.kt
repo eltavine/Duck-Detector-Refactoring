@@ -52,6 +52,8 @@ class SystemPropertiesCopyReachabilityTest {
         collect(loadingReport())
         collect(failedReport(null))
         collect(failedReport("explicit failure"))
+        collect(noEvidenceReport())
+        collect(scanFailedReport())
         collect(readyReport())
         collect(
             readyReport(

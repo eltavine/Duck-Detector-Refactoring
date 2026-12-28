@@ -239,7 +239,7 @@ class LSPosedRepository(
             detail = "${trace.group}\n${trace.detail}",
             detailMonospace = true,
         ).localized(
-            label = lsposedLiteral(trace.label),
+            label = nativeTraceLabelCopy(trace.label),
             value = lsposedText(
                 if (trace.group == "ART") LSPosedCopyKey.SV_ART_REGISTRY else LSPosedCopyKey.SV_MAPPED,
             ),

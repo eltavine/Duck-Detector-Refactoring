@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.core.evidence.FailureName
 import com.eltavine.duckdetector.features.artruntime.data.probes.ArtDebuggerTracerProbe
 import com.eltavine.duckdetector.features.artruntime.data.probes.ArtFrameworkMethodFlagProbe
 import com.eltavine.duckdetector.features.artruntime.data.probes.ArtRuntimeThreadAuditProbe
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeFailureKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodDetail
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodOutcome
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodResult
@@ -49,7 +50,10 @@ class ArtRuntimeRepository(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
-            ArtRuntimeReport.failed(FailureName.describe(failure))
+            ArtRuntimeReport.failed(
+                message = FailureName.describe(failure),
+                failureKind = ArtRuntimeFailureKind.PROBE_FAILED,
+            )
         }
     }
 

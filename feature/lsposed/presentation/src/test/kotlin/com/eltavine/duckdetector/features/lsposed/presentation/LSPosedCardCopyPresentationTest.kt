@@ -11,6 +11,7 @@ package com.eltavine.duckdetector.features.lsposed.presentation
 
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapEvidence
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
@@ -19,12 +20,18 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyId
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedSignalCopy
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral as domainLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText as domainText
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.LSPosedUiCopyKey
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedPlural
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -164,6 +171,119 @@ class LSPosedCardCopyPresentationTest {
     }
 
     @Test
+    fun `runtime diagnostic copy ids survive model mapping without becoming literals`() {
+        val rawLabel = "legacy raw label"
+        val rawValue = "kernel 6.6.30-android15"
+        val rawDetail = "raw evidence line"
+        val typedValue = domainText(
+            LSPosedRuntimeCopyKey.RT_ZYGOTE_DETAIL_COMBINED,
+            domainLiteral("first runtime line"),
+            domainLiteral("second runtime line"),
+        )
+        val report = LSPosedReport.loading().copy(
+            stage = LSPosedStage.READY,
+            signals = listOf(
+                LSPosedSignal(
+                    id = "rt_zygote",
+                    probe = LSPosedProbe.RUNTIME_ARTIFACT,
+                    label = rawLabel,
+                    value = rawValue,
+                    group = LSPosedSignalGroup.RUNTIME,
+                    severity = LSPosedSignalSeverity.WARNING,
+                    detail = rawDetail,
+                    copy = LSPosedSignalCopy(
+                        label = domainText(LSPosedRuntimeCopyKey.RT_ZYGOTE_READPROC_UNKNOWN),
+                        value = typedValue,
+                        detail = domainText(
+                            LSPosedRuntimeCopyKey.RT_ZYGOTE_GROUP_UNAVAILABLE,
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val rowCopy = requireNotNull(mapper.map(report).runtimeRows.single().copy)
+
+        assertEquals(LSPosedRuntimeCopyKey.RT_ZYGOTE_READPROC_UNKNOWN, key(rowCopy.label))
+        assertEquals(
+            UiText.Message(
+                LSPosedUiCopyKey(LSPosedRuntimeCopyKey.RT_ZYGOTE_DETAIL_COMBINED),
+                listOf(
+                    TextArg.Nested(UiText.Literal("first runtime line")),
+                    TextArg.Nested(UiText.Literal("second runtime line")),
+                ),
+            ),
+            rowCopy.value,
+        )
+        assertEquals(
+            UiText.Message(
+                LSPosedUiCopyKey(LSPosedRuntimeCopyKey.RT_ZYGOTE_GROUP_UNAVAILABLE),
+                emptyList(),
+            ),
+            rowCopy.detail,
+        )
+        val uiKey = (rowCopy.value as UiText.Message).key as LSPosedUiCopyKey
+        assertEquals("lsposed_copy_rt_zygote_detail_combined", uiKey.resourceName)
+        assertTrue(rowCopy.label is UiText.Message && rowCopy.value is UiText.Message)
+    }
+
+    @Test
+    fun `heap sample typed detail localizes status wrappers while evidence fields stay raw`() {
+        val sample = LSPosedHeapSample(
+            phase = "runtime",
+            captured = true,
+            available = true,
+            hitCount = 2,
+            scannedRegions = 4,
+            matches = listOf(
+                LSPosedHeapEvidence(
+                    keyword = "LSPosed",
+                    identifier = "org.example.Module",
+                    region = "anon:libc_malloc",
+                    phase = "startup",
+                    sample = "4c 69 62",
+                    regionOffset = 4096,
+                    startupArgumentLike = true,
+                    surroundingToken = "liblspd.so",
+                ),
+            ),
+            mappedBytes = 4096,
+            residentBytes = 2048,
+            readBytes = 1024,
+            budgetExhausted = true,
+            coverageKnown = true,
+            coverageComplete = false,
+        )
+        val typed = sample.describeHeapSampleCopy(LSPosedRuntimeCopyKey.RT_HEAP_LABEL_RUNTIME_SCAN)
+        val keys = collectKeys(typed)
+
+        assertEquals(LSPosedRuntimeCopyKey.RT_HEAP_SAMPLE_WITH_EVIDENCE, key(typed))
+        assertTrue(keys.containsAll(listOf(
+            LSPosedRuntimeCopyKey.RT_HEAP_LABEL_RUNTIME_SCAN,
+            LSPosedRuntimeCopyKey.RT_HEAP_LABEL_PHASE,
+            LSPosedRuntimeCopyKey.RT_HEAP_STATUS_CAPTURED,
+            LSPosedRuntimeCopyKey.RT_HEAP_COVERAGE,
+            LSPosedRuntimeCopyKey.RT_HEAP_COVERAGE_LIMITED,
+            LSPosedRuntimeCopyKey.RT_HEAP_SAMPLE_WITH_EVIDENCE,
+        )))
+        val evidence = collectLiterals(typed).single { it.startsWith("#1 ") }
+        assertTrue(evidence.contains("token=liblspd.so keyword=LSPosed identifier=org.example.Module"))
+        assertTrue(evidence.contains("region=anon:libc_malloc offset=4096 phase=startup sample=4c 69 62"))
+        assertTrue(evidence.contains("startupArgumentLike=true"))
+
+        val absent = LSPosedHeapSample(phase = "", captured = false)
+        val absentCopy = absent.describeHeapSampleCopy(LSPosedRuntimeCopyKey.RT_HEAP_LABEL_EARLY_CAPTURE)
+        val absentKeys = collectKeys(absentCopy)
+        assertEquals(LSPosedRuntimeCopyKey.RT_HEAP_SAMPLE, key(absentCopy))
+        assertTrue(absentKeys.containsAll(listOf(
+            LSPosedRuntimeCopyKey.RT_HEAP_LABEL_EARLY_CAPTURE,
+            LSPosedRuntimeCopyKey.RT_HEAP_STATUS_NOT_CAPTURED,
+            LSPosedRuntimeCopyKey.RT_HEAP_SAMPLE,
+        )))
+        assertFalse(absentKeys.contains(LSPosedRuntimeCopyKey.RT_HEAP_COVERAGE))
+        assertFalse(absentKeys.contains(LSPosedRuntimeCopyKey.RT_HEAP_LABEL_PHASE))
+    }
+
+    @Test
     fun `presentation helpers build typed keys with nested arguments and typed counts`() {
         val nested = lsposedText(
             LSPosedCopyKey.SD_CLASSLOADER_TOKEN,
@@ -190,7 +310,7 @@ class LSPosedCardCopyPresentationTest {
         assertEquals(TextArg.Count(3L), counted.args.first())
     }
 
-    private fun key(text: UiText): LSPosedCopyKey {
+    private fun key(text: UiText): LSPosedCopyId {
         val uiKey = when (text) {
             is UiText.Message -> text.key
             is UiText.Plural -> text.key
@@ -199,23 +319,35 @@ class LSPosedCardCopyPresentationTest {
         return (uiKey as LSPosedUiCopyKey).key
     }
 
-    private fun collectKeys(text: UiText): List<LSPosedCopyKey> = when (text) {
+    private fun collectKeys(text: UiText): List<LSPosedCopyId> = when (text) {
         is UiText.Literal -> emptyList()
         is UiText.Message -> listOf(key(text)) + text.args.flatMap(::collectArgKeys)
         is UiText.Plural -> listOf(key(text)) + text.args.flatMap(::collectArgKeys)
     }
 
-    private fun collectArgKeys(arg: TextArg): List<LSPosedCopyKey> = when (arg) {
+    private fun collectArgKeys(arg: TextArg): List<LSPosedCopyId> = when (arg) {
         is TextArg.Nested -> collectKeys(arg.text)
         is TextArg.Literal, is TextArg.Count -> emptyList()
     }
 
-    private fun collectPlurals(text: UiText): List<Pair<LSPosedCopyKey, Long>> = when (text) {
+    private fun collectPlurals(text: UiText): List<Pair<LSPosedCopyId, Long>> = when (text) {
         is UiText.Literal -> emptyList()
         is UiText.Message -> text.args.filterIsInstance<TextArg.Nested>()
             .flatMap { collectPlurals(it.text) }
         is UiText.Plural -> listOf(key(text) to text.count) +
             text.args.filterIsInstance<TextArg.Nested>().flatMap { collectPlurals(it.text) }
+    }
+
+    private fun collectLiterals(text: UiText): List<String> = when (text) {
+        is UiText.Literal -> listOf(text.value)
+        is UiText.Message -> text.args.flatMap { arg ->
+            when (arg) {
+                is TextArg.Literal -> listOf(arg.value)
+                is TextArg.Nested -> collectLiterals(arg.text)
+                is TextArg.Count -> emptyList()
+            }
+        }
+        is UiText.Plural -> error("Runtime diagnostics are string-only")
     }
 
     private fun com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedCardCopy.sectionTitles(): List<UiText> =

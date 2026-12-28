@@ -110,7 +110,7 @@
     <string name="mount_card_method_detail_startup">检查启动预加载属性、早期挂载列表和元数据观察中的挂载相关标记。</string>
     <string name="mount_card_method_detail_zygote_pending">正在等待 Android 17 zygote_next 原生隔离入口完成挂载探针。</string>
     <string name="mount_card_method_detail_anonymous_fallback">当 Android 17 原生隔离探针不可用时使用回退视图；报告隔离应用视图在无原生启动采样时可见的内容。</string>
-    <string name="mount_card_method_detail_path">检查 %1$s 中的挂载视图、挂载 ID 和 root 管理器指标。</string>
+    <string name="mount_card_method_detail_path">检查 Busybox、/data/adb、调试 ramdisk 载荷标记及混合框架路径中的挂载视图、挂载 ID 和 root 管理器指标。</string>
     <string name="mount_card_method_detail_shell_tmp">检查 %1$s 中是否存在不同于当前应用命名空间的 shell 挂载视图。</string>
     <string name="mount_card_method_detail_mounts">解析 /proc/self/mounts 中的文件系统类型、源设备、选项和 root 相关挂载点。</string>
     <string name="mount_card_method_detail_maps">扫描 /proc/self/maps 中映射到当前进程的 /data/adb、Magisk、Zygisk 或其他 root 管理器路径。</string>
@@ -258,6 +258,47 @@
     <string name="mount_card_impact_root_token">可见进程挂载表中的直接 Root 标记是 Root 挂载层的强证据。</string>
     <string name="mount_card_impact_divergent">不同进程向隔离观察者暴露了不同的挂载表，这可能表明存在选择性挂载隐藏。</string>
     <string name="mount_card_impact_failed_default">挂载扫描失败。</string>
+    <string name="mount_card_value_unsupported">不支持</string>
+    <string name="mount_card_value_inconclusive">无法确定</string>
+    <string name="mount_card_value_gaps_observed">观察到缺口</string>
+    <string name="mount_card_value_no_gaps_observed">未观察到缺口</string>
+    <string name="mount_card_value_unclassified">未分类</string>
+    <string name="mount_card_value_restricted">受限</string>
+    <string name="mount_card_value_present">存在</string>
+    <string name="mount_card_value_visible_early_mount">可见的早期挂载</string>
+    <string name="mount_card_value_negative_ctime_delta">负 ctime 差值</string>
+    <string name="mount_card_value_startup_preload">启动预加载</string>
+    <string name="mount_card_value_sequence_drift">序列漂移</string>
+    <string name="mount_card_value_startup_gap">启动缺口</string>
+    <string name="mount_card_value_startup_and_runtime">启动 + 运行时</string>
+    <string name="mount_card_value_multiple_observations">多次观察</string>
+    <string name="mount_card_value_missing">缺失</string>
+    <string name="mount_card_value_denied">被拒绝</string>
+    <string name="mount_card_value_api_observations_differ">API 观察结果不同</string>
+    <string name="mount_card_finding_state_missing">缺失</string>
+    <string name="mount_card_finding_state_denied">被拒绝</string>
+    <string name="mount_card_finding_state_unavailable">不可用</string>
+    <string name="mount_card_finding_state_accessible">可访问</string>
+    <string name="mount_card_finding_detail_anonymous_device_fallback">未收集到匿名设备诊断详情。</string>
+    <string name="mount_card_finding_detail_init_namespace_scope">非特权应用通常无法读取 /proc/1/ns/mnt，因此命名空间比较覆盖率是部分的。</string>
+    <string name="mount_card_finding_detail_permission_coverage">可访问检查：%1$s/%2$s。权限被拒绝的检查：%3$s。可见性受限不能证明存在 root。</string>
+    <string name="mount_card_finding_detail_overlayfs_kernel_support">内核支持 overlayfs。仅当与可疑挂载行为结合时才有意义。</string>
+    <string name="mount_card_finding_detail_preload_mnt_strings_status">历史 Bionic mntent TLS 样本不是 root 判定。status=%1$s；errno=%2$s。</string>
+    <string name="mount_card_finding_detail_preload_mnt_strings_status_partition_absent">历史 Bionic mntent TLS 样本不是 root 判定。status=%1$s；errno=%2$s。NativeTest Futile Hide bit8：历史分区挂载缺失；正常挂载变动也可能导致此现象。</string>
+    <string name="mount_card_finding_detail_preload_live_mount">%1$s | 在 NativeActivity 预加载期间捕获，并非历史 TLS 残留 | %2$s | %3$s | %4$s</string>
+    <string name="mount_card_finding_detail_preload_mount_id">%1$s | 挂载 ID 不必连续。重复的启动/运行时观察不能证明存在隐藏挂载。</string>
+    <string name="mount_card_finding_detail_shell_tmp_view">父目录 %1$s 可见，但 %2$s 的解析结果为%3$s。</string>
+    <string name="mount_card_finding_detail_shell_tmp_api_mismatch_accessible">底层 stat 报告 %1$s 可访问，但稍后的 Java File 查询报告 exists=%2$s、dir=%3$s。这些查询不是原子的。</string>
+    <string name="mount_card_finding_detail_shell_tmp_api_mismatch_state">底层 stat 报告 %1$s（目标 %2$s），但 Java File 仍报告 exists=%3$s、dir=%4$s。</string>
+    <string name="mount_card_finding_detail_merged_startup_only">启动预加载：%1$s</string>
+    <string name="mount_card_finding_detail_merged_startup_runtime">%1$s %2$s</string>
+    <string name="mount_card_finding_detail_runtime_item">运行时 mountinfo：%1$s。</string>
+    <string name="mount_card_finding_detail_part_join">%1$s %2$s</string>
+    <string name="mount_card_failure_scan">挂载扫描失败。</string>
+    <string name="mount_card_failure_snapshot">原生挂载快照失败。</string>
+    <string name="mount_card_failure_native_unavailable">原生挂载快照不可用。</string>
+    <string name="mount_card_failure_native_unavailable_detail">原生挂载快照不可用：%1$s</string>
+    <string name="mount_card_namespace_assessment_unverified_none">未记录覆盖原因</string>
     <plurals name="mount_card_subtitle_ready">
         <item quantity="one">已就绪：%1$s 个挂载点 · %2$s 条 mountinfo · %3$s 行映射</item>
         <item quantity="other">已就绪：%1$s 个挂载点 · %2$s 条 mountinfo · %3$s 行映射</item>
@@ -318,4 +359,27 @@
         <item quantity="one">%1$s 行映射</item>
         <item quantity="other">%1$s 行映射</item>
     </plurals>
+    <string name="mount_card_finding_statx_mount_id_observation">statx 挂载 ID 观察</string>
+    <string name="mount_card_value_mapped">已映射</string>
+    <string name="mount_card_value_different_from_init">与 init 不同</string>
+    <string name="mount_card_value_matches_init">与 init 相同</string>
+    <string name="mount_card_value_filesystem_mismatch">文件系统不一致</string>
+    <string name="mount_card_value_partial_coverage">部分覆盖</string>
+    <string name="mount_card_value_overlay_view_observation">Overlay 视图观察</string>
+    <string name="mount_card_value_private">私有</string>
+    <string name="mount_card_value_missing_master_ids_exceed_allowance">缺失的 master ID 超出允许数量</string>
+    <string name="mount_card_value_nativetest_original_bit">NativeTest 原始位</string>
+    <string name="mount_card_value_literal_mount_id_differs">字面挂载 ID 不同</string>
+    <string name="mount_card_finding_detail_data_adb_access">应用无法直接读取 /data/adb，在未 root 的情况下这是正常的。</string>
+    <string name="mount_card_finding_detail_namespace_matches">可见的命名空间标识一致；仅凭标识不能确定存在 root 或隔离失败。</string>
+    <string name="mount_card_finding_detail_mount_consistency_readlink">可执行文件 readlink 失败或被截断。</string>
+    <string name="mount_card_finding_detail_mount_consistency_compare">无法完成可执行文件文件系统比较。</string>
+    <string name="mount_card_finding_detail_mount_consistency_partial">观察到 Overlay 文件系统，但挂载表不可用。</string>
+    <string name="mount_card_finding_detail_mount_consistency_overlay">可执行文件解析为 overlayfs；单独的挂载表采集未显示覆盖它的 overlay。这不能证明存在隐藏挂载。</string>
+    <string name="mount_card_finding_detail_root_mount_propagation_private">根挂载上不存在 shared/master 传播标记。</string>
+    <string name="mount_card_finding_detail_mount_id_coverage_unavailable">mountinfo 采集不完整，无法确定原始 bit4/bit16 结果。</string>
+    <string name="mount_card_finding_detail_debug_ramdisk_device">与 root 设备不同，且 mountinfo 中没有精确对应目标；合法的覆盖挂载或调试镜像也可能导致此现象。</string>
+    <string name="mount_card_finding_detail_system_filesystem_overlay">%1$s 解析为 overlayfs。</string>
+    <string name="mount_card_finding_detail_system_tmpfs">%1$s 解析为 tmpfs，这对原厂分区并不常见。</string>
+    <string name="mount_card_finding_detail_statx_mount_root">%1$s 报告了 VFS 挂载根属性；这不是完整性违规。</string>
 </resources>

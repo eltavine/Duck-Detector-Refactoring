@@ -19,6 +19,7 @@
 #define DUCKDETECTOR_NATIVEROOT_PROBES_PERMISSION_BOUNDARY_NETLINK_H
 
 #include "nativeroot/common/types.h"
+#include "nativeroot/common/copy_text.h"
 
 #include <unistd.h>
 
@@ -28,6 +29,8 @@
 namespace duckdetector::nativeroot::permission_boundary {
 
     void append_line(std::string &target, const std::string &line);
+
+    void append_copy_line(ProbeResult &result, const copy::CopyText &line);
 
     // RAII file descriptor wrapper to ensure sockets are always closed.
     class ScopedFd {
@@ -78,6 +81,8 @@ namespace duckdetector::nativeroot::permission_boundary {
     std::string format_mac_address(const unsigned char *mac);
 
     std::string scope_label(const int api_level, const int target_sdk);
+
+    copy::CopyText scope_copy(const int api_level, const int target_sdk);
 
     // Whether this process can dump RTM_GETLINK and read a physical interface's MAC address.
     void check_netlink_link_boundary(ProbeResult &result, const int api_level, const int target_sdk);

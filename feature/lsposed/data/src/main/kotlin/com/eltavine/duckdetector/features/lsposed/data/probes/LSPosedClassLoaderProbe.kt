@@ -81,6 +81,8 @@ class LSPosedClassLoaderProbe {
                         kind = classifyLoader(loaderName),
                         className = loaderName,
                         chainSummary = "depth=$depth · parent=${current.parent?.let { "present" } ?: "root"}",
+                        chainDepth = depth,
+                        parentPresent = current.parent != null,
                     )
                 }
 

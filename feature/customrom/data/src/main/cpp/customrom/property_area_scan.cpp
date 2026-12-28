@@ -76,13 +76,19 @@ namespace customrom::detail {
     void add_area_anomaly(
             PropertyIntegritySnapshot &snapshot,
             const std::string &signal,
-            const std::string &detail
+            const std::string &detail,
+            const int hole_count,
+            std::vector<PropertyIntegrityFinding::HoleRange> hole_ranges
     ) {
         snapshot.findings.push_back(PropertyIntegrityFinding{
                 .category = "Prop area",
                 .signal = signal,
                 .summary = "Abnormal prop area",
                 .detail = detail,
+                .kind = "prop-area",
+                .copy_context = signal,
+                .hole_count = hole_count,
+                .hole_ranges = std::move(hole_ranges),
         });
         if (snapshot.area_anomaly_count < 16) {
             ++snapshot.area_anomaly_count;
@@ -94,13 +100,17 @@ namespace customrom::detail {
             const std::string &category,
             const std::string &signal,
             const std::string &summary,
-            const std::string &detail
+            const std::string &detail,
+            const std::string &kind,
+            const std::string &copy_context
     ) {
         snapshot.findings.push_back(PropertyIntegrityFinding{
                 .category = category,
                 .signal = signal,
                 .summary = summary,
                 .detail = detail,
+                .kind = kind,
+                .copy_context = copy_context,
         });
         if (snapshot.item_anomaly_count < 16) {
             ++snapshot.item_anomaly_count;
@@ -118,7 +128,8 @@ namespace customrom::detail {
                     "Prop serial",
                     property.name,
                     "Abnormal prop serial",
-                    property.context + " serial=" + hex_u32(property.serial)
+                    property.context + " serial=" + hex_u32(property.serial),
+                    "prop-serial"
             );
         }
 
@@ -128,7 +139,9 @@ namespace customrom::detail {
                     "Prop tail",
                     property.name,
                     "Residual prop value",
-                    property.context + " contains data after the first NUL byte"
+                    property.context + " contains data after the first NUL byte",
+                    "prop-tail",
+                    property.context
             );
         }
     }

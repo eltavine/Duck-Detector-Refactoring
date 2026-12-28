@@ -119,6 +119,7 @@ internal fun buildStateFindings(
                     null -> BootloaderFindingSeverity.INFO
                 },
                 detail = lockStateDetail(attestation, propertyContext),
+                detailSpec = lockStateDetailCopy(attestation, propertyContext),
             ),
         )
         add(
@@ -129,6 +130,7 @@ internal fun buildStateFindings(
                 group = BootloaderFindingGroup.STATE,
                 severity = trustRootSeverity(trust),
                 detail = trustRootDetail(trust),
+                detailSpec = trustRootDetailCopy(trust),
             ),
         )
     }

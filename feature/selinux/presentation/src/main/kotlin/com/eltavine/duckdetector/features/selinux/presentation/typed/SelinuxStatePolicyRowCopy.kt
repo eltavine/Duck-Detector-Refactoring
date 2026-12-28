@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCommonCopyK
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxRowsCopyKey
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxImpactCopy
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxRowCopy
+import com.eltavine.duckdetector.features.selinux.presentation.copy.toUiText
 import com.eltavine.duckdetector.features.selinux.presentation.modeStatus
 import com.eltavine.duckdetector.features.selinux.presentation.policyWeaknessStatus
 
@@ -167,7 +168,7 @@ private fun policyClassStatusCopy(policy: SelinuxPolicyAnalysis?): DetectorStatu
 internal fun buildPolicyNotesCopy(policy: SelinuxPolicyAnalysis?): List<SelinuxImpactCopy> =
     policy?.notes?.map { note ->
         SelinuxImpactCopy(
-            text = selRaw(note.text),
+            text = note.textCopy?.toUiText() ?: selRaw(note.text),
             status = policyNoteStatusCopy(note.kind),
         )
     }.orEmpty()

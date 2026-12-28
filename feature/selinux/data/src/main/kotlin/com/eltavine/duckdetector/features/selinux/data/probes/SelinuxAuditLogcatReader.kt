@@ -17,13 +17,50 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxRowsCopyKey
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
 import java.util.concurrent.TimeUnit
 
 data class SelinuxAuditLogcatReadResult(
     val checked: Boolean,
     val output: String,
     val failureReason: String?,
+    val failureReasonCopy: SelinuxText? = null,
 )
+
+internal fun timedOutAuditLogcatRead(): SelinuxAuditLogcatReadResult =
+    SelinuxAuditLogcatReadResult(
+        checked = false,
+        output = "",
+        failureReason = "Recent auditd event logs timed out.",
+        failureReasonCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_LOGCAT_TIMEOUT),
+    )
+
+internal fun unreadableAuditLogcatRead(output: String): SelinuxAuditLogcatReadResult =
+    SelinuxAuditLogcatReadResult(
+        checked = false,
+        output = output,
+        failureReason = "Recent auditd event logs are not readable from the current app context.",
+        failureReasonCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_LOGCAT_NOT_READABLE),
+    )
+
+internal fun failedAuditLogcatRead(throwable: Throwable): SelinuxAuditLogcatReadResult {
+    val denied = throwable.message.isLogAccessDenied()
+    return SelinuxAuditLogcatReadResult(
+        checked = false,
+        output = "",
+        failureReason = when {
+            denied -> "Recent auditd event logs are not readable from the current app context."
+            else -> throwable.message ?: "logcat probe failed"
+        },
+        failureReasonCopy = when {
+            denied -> uiMsg(SelinuxRowsCopyKey.AUDIT_LOGCAT_NOT_READABLE)
+            throwable.message == null -> uiMsg(SelinuxRowsCopyKey.AUDIT_LOGCAT_FAILED)
+            else -> null
+        },
+    )
+}
 
 open class SelinuxAuditLogcatReader {
 
@@ -50,19 +87,11 @@ open class SelinuxAuditLogcatReader {
             val completed = process.waitFor(PROCESS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             if (!completed) {
                 process.destroyForcibly()
-                return SelinuxAuditLogcatReadResult(
-                    checked = false,
-                    output = "",
-                    failureReason = "Recent auditd event logs timed out.",
-                )
+                return timedOutAuditLogcatRead()
             }
 
             if (output.isLogAccessDenied()) {
-                return SelinuxAuditLogcatReadResult(
-                    checked = false,
-                    output = output,
-                    failureReason = "Recent auditd event logs are not readable from the current app context.",
-                )
+                return unreadableAuditLogcatRead(output)
             }
 
             SelinuxAuditLogcatReadResult(
@@ -71,33 +100,25 @@ open class SelinuxAuditLogcatReader {
                 failureReason = null,
             )
         } catch (throwable: Throwable) {
-            SelinuxAuditLogcatReadResult(
-                checked = false,
-                output = "",
-                failureReason = if (throwable.message.isLogAccessDenied()) {
-                    "Recent auditd event logs are not readable from the current app context."
-                } else {
-                    throwable.message ?: "logcat probe failed"
-                },
-            )
+            failedAuditLogcatRead(throwable)
         } finally {
             process?.destroy()
         }
-    }
-
-    private fun String?.isPermissionDenied(): Boolean {
-        return this?.contains("Permission denied", ignoreCase = true) == true ||
-                this?.contains("EACCES", ignoreCase = true) == true
-    }
-
-    private fun String?.isLogAccessDenied(): Boolean {
-        return isPermissionDenied() ||
-                this?.contains("not allowed to read logs", ignoreCase = true) == true ||
-                this?.contains("READ_LOGS", ignoreCase = true) == true
     }
 
     private companion object {
         private const val PROCESS_TIMEOUT_SECONDS = 5L
         private const val AUDIT_LOGCAT_LINE_COUNT = 120
     }
+}
+
+private fun String?.isPermissionDenied(): Boolean {
+    return this?.contains("Permission denied", ignoreCase = true) == true ||
+            this?.contains("EACCES", ignoreCase = true) == true
+}
+
+private fun String?.isLogAccessDenied(): Boolean {
+    return isPermissionDenied() ||
+            this?.contains("not allowed to read logs", ignoreCase = true) == true ||
+            this?.contains("READ_LOGS", ignoreCase = true) == true
 }

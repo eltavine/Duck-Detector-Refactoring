@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 
 data class CgroupProcessLeakProbeResult(
@@ -36,6 +37,7 @@ data class CgroupProcessLeakProbeResult(
     val procDeniedCount: Int,
     val findings: List<NativeRootFinding>,
     val detail: String,
+    val detailCopy: UiText? = null,
 ) {
     val hitCount: Int
         get() = findings.count { it.severity != NativeRootFindingSeverity.INFO }
@@ -124,6 +126,7 @@ class CgroupProcessLeakProbe(
                         group = NativeRootGroup.PROCESS,
                         severity = NativeRootFindingSeverity.WARNING,
                         detailMonospace = true,
+                        copy = cgroupUidMismatchCopy(entry, liveness),
                     )
                 }
             }
@@ -145,6 +148,7 @@ class CgroupProcessLeakProbe(
                         group = NativeRootGroup.PROCESS,
                         severity = NativeRootFindingSeverity.WARNING,
                         detailMonospace = true,
+                        copy = cgroupTokenCopy(entry, rule, liveness),
                     )
                 }
             }
@@ -152,19 +156,21 @@ class CgroupProcessLeakProbe(
             if (contextRule != null) {
                 val key = "context|${contextRule.token}|${entry.uidPath}|${entry.pid}"
                 if (dedupe.add(key)) {
+                    val contextLabel = when {
+                        rule?.label == "LSPosed companion residue" &&
+                                contextRule.token == ":su:" -> "LSPosed root-context process"
+
+                        else -> contextRule.label
+                    }
+                    val contextKind = if (rule?.label == "LSPosed companion residue" && contextRule.token == ":su:") {
+                        NativeRootFindingKind.LSPOSED_ROOT_CONTEXT
+                    } else {
+                        NativeRootFindingKind.RAW
+                    }
                     findings += NativeRootFinding(
                         id = "cgroup_context_${contextRule.token}_${entry.pid}",
-                        label = when {
-                            rule?.label == "LSPosed companion residue" &&
-                                    contextRule.token == ":su:" -> "LSPosed root-context process"
-
-                            else -> contextRule.label
-                        },
-                        kind = if (rule?.label == "LSPosed companion residue" && contextRule.token == ":su:") {
-                            NativeRootFindingKind.LSPOSED_ROOT_CONTEXT
-                        } else {
-                            NativeRootFindingKind.RAW
-                        },
+                        label = contextLabel,
+                        kind = contextKind,
                         value = "PID ${entry.pid}",
                         detail = buildString {
                             append("Native cgroup scan exposed PID ")
@@ -180,6 +186,12 @@ class CgroupProcessLeakProbe(
                         group = NativeRootGroup.PROCESS,
                         severity = NativeRootFindingSeverity.WARNING,
                         detailMonospace = true,
+                        copy = cgroupContextCopy(
+                            entry,
+                            contextRule,
+                            contextKind == NativeRootFindingKind.LSPOSED_ROOT_CONTEXT,
+                            liveness,
+                        ),
                     )
                 }
             }
@@ -224,6 +236,7 @@ class CgroupProcessLeakProbe(
                             NativeRootFindingSeverity.WARNING
                         },
                         detailMonospace = true,
+                        copy = cgroupVisibilityCopy(entry, liveness, pathState),
                     )
                 }
             }
@@ -238,6 +251,19 @@ class CgroupProcessLeakProbe(
             javaView.pidEntriesByPath.values.sumOf { it.size },
         )
 
+        val detail = buildString {
+            append("Checked ")
+            append(pathCheckCount)
+            append(" candidate uid path(s); native accessible=")
+            append(accessiblePathCount)
+            append(", native pid entries=")
+            append(processCheckedCount)
+            append(", native proc denied=")
+            append(nativeSnapshot.procDeniedCount)
+            append(", Java visible paths=")
+            append(javaView.accessiblePaths.size)
+            append('.')
+        }
         return CgroupProcessLeakProbeResult(
             available = nativeSnapshot.available,
             pathCheckCount = pathCheckCount,
@@ -245,19 +271,14 @@ class CgroupProcessLeakProbe(
             processCheckedCount = processCheckedCount,
             procDeniedCount = nativeSnapshot.procDeniedCount,
             findings = findings,
-            detail = buildString {
-                append("Checked ")
-                append(pathCheckCount)
-                append(" candidate uid path(s); native accessible=")
-                append(accessiblePathCount)
-                append(", native pid entries=")
-                append(processCheckedCount)
-                append(", native proc denied=")
-                append(nativeSnapshot.procDeniedCount)
-                append(", Java visible paths=")
-                append(javaView.accessiblePaths.size)
-                append('.')
-            },
+            detail = detail,
+            detailCopy = cgroupResultCopy(
+                pathCheckCount,
+                accessiblePathCount,
+                processCheckedCount,
+                nativeSnapshot.procDeniedCount,
+                javaView.accessiblePaths.size,
+            ),
         )
     }
 

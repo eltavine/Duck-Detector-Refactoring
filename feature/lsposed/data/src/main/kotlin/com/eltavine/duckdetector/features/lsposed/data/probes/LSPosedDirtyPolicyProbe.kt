@@ -25,6 +25,9 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedDirtyPolicyProbeResult(
     /** At least one oracle passed its own checks, so its allowed edges describe the live policy. */
@@ -48,6 +51,7 @@ data class LSPosedDirtyPolicyProbeResult(
     val failureReason: String?,
     val notes: List<String>,
     val signals: List<LSPosedSignal>,
+    val notesCopy: LSPosedText? = null,
 ) {
     val hitCount: Int
         get() = signals.size
@@ -150,6 +154,11 @@ class LSPosedDirtyPolicyProbe {
             add("Native dedicated=${nativeTrack.summary()}")
             add("Java dedicated=${javaTrack.summary()}")
         }
+        val notesCopy = lsposedText(
+            LSPosedRuntimeCopyKey.RT_DIRTY_NOTES,
+            nativeTrack.localizedSummary(),
+            javaTrack.localizedSummary(),
+        )
 
         return LSPosedDirtyPolicyProbeResult(
             available = trusted,
@@ -174,6 +183,7 @@ class LSPosedDirtyPolicyProbe {
             failureReason = failureReason,
             notes = notes,
             signals = aggregatedSignals.distinctBy { it.id },
+            notesCopy = notesCopy,
         )
     }
 
@@ -337,7 +347,7 @@ class LSPosedDirtyPolicyProbe {
         }
     }
 
-    private data class DirtyPolicyTrack(
+    internal data class DirtyPolicyTrack(
         val source: String,
         val trusted: Boolean,
         val available: Boolean,

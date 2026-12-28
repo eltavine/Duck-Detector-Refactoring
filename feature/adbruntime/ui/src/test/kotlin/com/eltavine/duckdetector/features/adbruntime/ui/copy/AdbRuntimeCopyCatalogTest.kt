@@ -148,8 +148,21 @@ class AdbRuntimeCopyCatalogTest {
 
             AdbRuntimeCopyKey.DETAIL_USB_RUNTIME,
             AdbRuntimeCopyKey.DETAIL_MDNS_ENDPOINT,
+            AdbRuntimeCopyKey.DETAIL_MDNS_BROWSE_FAILED,
+            AdbRuntimeCopyKey.DETAIL_MDNS_DISCOVERY_START_FAILED,
+            AdbRuntimeCopyKey.DETAIL_MDNS_RESOLVE_FAILED_CODE,
+            AdbRuntimeCopyKey.DETAIL_MDNS_RESOLVE_FAILED_MESSAGE,
+            AdbRuntimeCopyKey.DETAIL_MDNS_NO_LOCAL_MULTIPLE,
+            AdbRuntimeCopyKey.DETAIL_INIT_SOCKET_PRESENT,
+            AdbRuntimeCopyKey.DETAIL_INIT_SOCKET_PRESENT_DENIED,
+            AdbRuntimeCopyKey.DETAIL_INIT_SOCKET_DIRECTORY_DENIED,
             -> 2
 
+            AdbRuntimeCopyKey.DETAIL_MDNS_BROWSE_FAILED_NO_REASON,
+            AdbRuntimeCopyKey.DETAIL_MDNS_RESOLVE_FAILED_NO_REASON,
+            AdbRuntimeCopyKey.DETAIL_MDNS_NO_LOCAL_SINGLE,
+            AdbRuntimeCopyKey.DETAIL_INIT_SOCKET_ABSENT,
+            AdbRuntimeCopyKey.DETAIL_INIT_SOCKET_UNKNOWN,
             AdbRuntimeCopyKey.DETAIL_PROTOCOL_RAW -> 1
             else -> 0
         }
@@ -216,7 +229,7 @@ class AdbRuntimeCopyCatalogTest {
             AdbRuntimeCopyKey.VERDICT_CONTRADICTIONS,
             AdbRuntimeCopyKey.METHOD_PROTOCOL_SUMMARY,
         )
-        const val COPY_STRING_COUNT = 89
+        const val COPY_STRING_COUNT = 117
         const val CARRIED_TRANSLATION_COUNT = 54
     }
 }

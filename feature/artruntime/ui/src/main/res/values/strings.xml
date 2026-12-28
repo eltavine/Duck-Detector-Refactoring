@@ -47,6 +47,7 @@ limitations under the License.
     <string name="artruntime_copy_verdict_not_evaluated">Not evaluated</string>
     <string name="artruntime_copy_verdict_clean">No ART method-flag or debugger signals</string>
     <string name="artruntime_copy_summary_loading">Auditing pure-Java framework method modifiers, VM debugger state, TracerPid, and process worker threads.</string>
+    <string name="artruntime_copy_summary_failed_probe">ART runtime probe failed: %1$s</string>
     <string name="artruntime_copy_summary_failed_fallback">ART runtime detection failed before evidence was collected.</string>
     <string name="artruntime_copy_summary_danger">High-risk signals indicate pure-Java framework kAccNative mutation, live ptrace/JDWP attachment, or an active instrumentation worker thread.</string>
     <string name="artruntime_copy_summary_warning">No high-confidence ArtMethod flag hook surfaced, but developer JDWP, Seccomp state, or GLib loop threads warrant review.</string>

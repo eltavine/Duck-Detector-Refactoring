@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.memory.data.probes
 
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionEntry
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionTitleKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityAudit
 import java.io.File
 
@@ -77,7 +78,8 @@ class MemoryExecutableMapsAuditProbe(
                     if (entries.count { it.kind == MemoryExecRegionKind.JIT_CODE_CACHE } < MAX_JIT_ENTRIES) {
                         entries += MemoryExecRegionEntry(
                             kind = MemoryExecRegionKind.JIT_CODE_CACHE,
-                            title = path.ifBlank { "ART JIT cache" },
+                            // isJitCacheMapping matched a cache marker, so the path is never blank.
+                            title = path,
                             summary = rangeSummary,
                         )
                     }
@@ -103,6 +105,11 @@ class MemoryExecutableMapsAuditProbe(
                                 kind = MemoryExecRegionKind.TRAMPOLINE_SLAB,
                                 title = path.ifBlank { "[anonymous r-x]" },
                                 summary = rangeSummary,
+                                titleKind = if (path.isBlank()) {
+                                    MemoryExecRegionTitleKind.ANONYMOUS_RX
+                                } else {
+                                    MemoryExecRegionTitleKind.OBSERVED
+                                },
                             )
                         }
                     }

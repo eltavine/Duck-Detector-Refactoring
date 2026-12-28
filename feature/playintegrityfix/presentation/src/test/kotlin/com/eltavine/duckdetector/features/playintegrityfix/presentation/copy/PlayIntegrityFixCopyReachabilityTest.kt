@@ -22,11 +22,13 @@ import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixGroup
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixMethodKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixPropertyCategory
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixReport
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalDetailKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalLabel
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalSeverity
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSource
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSourceReading
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixTraceLabel
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixValueKind
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixCardCopy
 import org.junit.Assert.assertEquals
@@ -41,6 +43,7 @@ class PlayIntegrityFixCopyReachabilityTest {
             loadingReport(),
             failedReport(null),
             failedReport("raw native error\nstack"),
+            PlayIntegrityFixReport.scanFailed(),
             cleanAvailableReport(),
             coverageReport(),
             warningOnlyReport(),
@@ -67,6 +70,14 @@ class PlayIntegrityFixCopyReachabilityTest {
         assertEquals(PlayIntegrityFixSource.entries.toSet(), sources)
         assertEquals(PlayIntegrityFixSignalDetailKind.entries.toSet(), detailKinds)
         assertEquals(PlayIntegrityFixMethodKind.entries.toList(), report.methods.map { it.kind })
+    }
+
+    @Test
+    fun `coverage report exercises every typed native trace label`() {
+        val report = coverageReport()
+
+        assertEquals(PlayIntegrityFixTraceLabel.entries.toSet(), report.nativeSignals.map { it.traceLabelKind }.toSet())
+        assertEquals(report.nativeSignals.size, report.nativeSignals.map { it.id }.toSet().size)
     }
 
     private fun cleanAvailableReport() = readyReport(
@@ -155,25 +166,26 @@ class PlayIntegrityFixCopyReachabilityTest {
                     detailMonospace = true,
                 ),
             ),
-            nativeSignals = listOf(
+            nativeSignals = PlayIntegrityFixTraceLabel.entries.mapIndexed { index, traceLabel ->
                 signal(
-                    id = "native-0",
-                    label = "native raw label",
+                    id = "native-$index",
+                    label = "native raw label $index",
                     value = "Danger raw canonical",
                     group = PlayIntegrityFixGroup.NATIVE,
                     severity = PlayIntegrityFixSignalSeverity.DANGER,
                     source = PlayIntegrityFixSource.NATIVE_MAPS,
                     valueKind = PlayIntegrityFixValueKind.DANGER,
-                    detail = "/data/local/tmp/libproduct.so",
+                    detail = "/data/local/tmp/libproduct-$index.so",
                     detailMonospace = true,
-                ),
-            ),
+                    traceLabelKind = traceLabel,
+                )
+            },
             checkedPropertyCount = 6,
             reflectionHitCount = 2,
             getpropHitCount = 1,
             jvmHitCount = 1,
             nativePropertyHitCount = 1,
-            nativeTraceCount = 2,
+            nativeTraceCount = PlayIntegrityFixTraceLabel.entries.size,
             nativeAvailable = true,
             methods = allMethodKinds(),
         )

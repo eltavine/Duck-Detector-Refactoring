@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.deviceinfo.data.repository.DeviceInfoR
 import com.eltavine.duckdetector.features.deviceinfo.ui.DeviceInfoProfileFeature
 import com.eltavine.duckdetector.sdk.DetectorCatalog
 import com.eltavine.duckdetector.ui.shell.DetectorConsentCard
+import com.eltavine.duckdetector.ui.scan.history.copy.ScanHistoryCopyCatalog
 
 /**
  * The dashboard card of every detector, and the device profile shown under them.
@@ -43,9 +44,9 @@ internal object DetectorFeatures {
 
     val deviceProfile: DeviceProfileFeature = DeviceInfoProfileFeature { context -> DeviceInfoRepository(context) }
 
-    /** Every detector's and the device profile's copy bindings, merged into the app resolver. */
+    /** Every detector's, the device profile's and the app shell's copy bindings. */
     val copyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.merge(
-        all.map { it.copyCatalog } + deviceProfile.copyCatalog,
+        all.map { it.copyCatalog } + deviceProfile.copyCatalog + ScanHistoryCopyCatalog,
     )
 
     /** Every detector's consent cards, in catalog order. */

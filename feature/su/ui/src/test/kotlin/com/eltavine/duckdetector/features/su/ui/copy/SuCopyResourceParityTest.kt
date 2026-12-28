@@ -36,7 +36,15 @@ class SuCopyResourceParityTest {
             .toSet()
 
         assertEquals(expected, defaultResources.strings.keys.filter { it.startsWith("su_copy_") }.toSet())
-        assertEquals(80, expected.size)
+        assertEquals(81, expected.size)
+    }
+
+    @Test
+    fun `fixed scan failure fallback has explicit English and zh rCN copy`() {
+        val name = "su_copy_error_scan_failed"
+
+        assertEquals("SU scan failed.", defaultResources.strings.getValue(name))
+        assertEquals("SU 扫描失败。", zhResources.strings.getValue(name))
     }
 
     @Test
@@ -98,7 +106,7 @@ class SuCopyResourceParityTest {
     @Test
     fun `placeholder counts match mapper arguments for every keyed message`() {
         assertEquals(SuCopyKey.entries.size, EXPECTED_ARGS.keys.size)
-        assertEquals(80, defaultResources.strings.keys.count { it.startsWith("su_copy_") })
+        assertEquals(81, defaultResources.strings.keys.count { it.startsWith("su_copy_") })
         assertEquals(1, defaultResources.plurals.size)
     }
 

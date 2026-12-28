@@ -21,14 +21,21 @@ import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomFindingDetail
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomLabel
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodKind
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodOutcome
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodResult
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodSummary
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationCopy
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationDetail
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationKind
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomPackageVisibility
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomReport
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomStage
+import com.eltavine.duckdetector.features.customrom.domain.PropAreaHoleRange
+import com.eltavine.duckdetector.features.customrom.domain.ResourceMapDevice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -77,6 +84,98 @@ class CustomRomCopyReachabilityTest {
         readyReport(stage = CustomRomStage.LOADING),
         readyReport(stage = CustomRomStage.FAILED),
         readyReport(stage = CustomRomStage.FAILED, errorMessage = "raw failure <x>"),
+        // Typed synthetic labels and typed finding details.
+        readyReport(
+            detectedRoms = listOf("Modified System", "Other Custom ROM", "Native symbol trace"),
+            detectedRomLabels = mapOf(
+                "Modified System" to CustomRomLabel.MODIFIED_SYSTEM,
+                "Other Custom ROM" to CustomRomLabel.OTHER_CUSTOM_ROM,
+                "Native symbol trace" to CustomRomLabel.NATIVE_SYMBOL_TRACE,
+            ),
+            resourceInjectionFindings = listOf(
+                CustomRomFinding(
+                    romName = "Modified System",
+                    signal = "framework-res.apk",
+                    detail = "canonical map detail",
+                    romLabel = CustomRomLabel.MODIFIED_SYSTEM,
+                    detailCopy = CustomRomFindingDetail.ResourceMapInjection(
+                        deviceCount = 2,
+                        devices = listOf(
+                            ResourceMapDevice(deviceId = "00:01", mappingCount = 2),
+                            ResourceMapDevice(deviceId = "00:02", mappingCount = 1),
+                        ),
+                    ),
+                ),
+            ),
+            policyFindings = listOf(
+                CustomRomFinding(
+                    romName = "LineageOS",
+                    signal = "hal_lineage",
+                    detail = "/vendor/etc/selinux/vendor_sepolicy.cil (3 hits)",
+                    detailCopy = CustomRomFindingDetail.PolicyHits(
+                        policyFile = "/vendor/etc/selinux/vendor_sepolicy.cil",
+                        hits = 3,
+                    ),
+                ),
+            ),
+            symbolFindings = listOf(
+                CustomRomFinding(
+                    romName = "Native symbol trace",
+                    signal = "ANetworkSession::threadLoopEv",
+                    detail = "/apex/com.android.media/lib64/libstagefright.so",
+                    romLabel = CustomRomLabel.NATIVE_SYMBOL_TRACE,
+                ),
+            ),
+            modificationFindings = listOf(
+                CustomRomModificationFinding(
+                    category = "Prop area",
+                    signal = "system",
+                    summary = "Abnormal prop area",
+                    detail = "canonical holes",
+                    copy = CustomRomModificationCopy(
+                        kind = CustomRomModificationKind.PROP_AREA,
+                        detail = CustomRomModificationDetail.PropAreaHoles(
+                            context = "system",
+                            holeCount = 4,
+                            ranges = listOf(
+                                PropAreaHoleRange("10", 64),
+                                PropAreaHoleRange("20", 128),
+                                PropAreaHoleRange("30", 256),
+                            ),
+                        ),
+                    ),
+                ),
+                CustomRomModificationFinding(
+                    category = "Prop serial",
+                    signal = "ro.serialno",
+                    summary = "Abnormal prop serial",
+                    detail = "canonical serial",
+                    copy = CustomRomModificationCopy(kind = CustomRomModificationKind.PROP_SERIAL),
+                ),
+                CustomRomModificationFinding(
+                    category = "Prop tail",
+                    signal = "vendor",
+                    summary = "Residual prop value",
+                    detail = "canonical tail",
+                    copy = CustomRomModificationCopy(
+                        kind = CustomRomModificationKind.PROP_TAIL,
+                        detail = CustomRomModificationDetail.ResidualPropTail("vendor"),
+                    ),
+                ),
+                CustomRomModificationFinding(
+                    category = "Bootloader",
+                    signal = "ro.boot.flash.locked",
+                    summary = "Unlocked bootloader",
+                    detail = "ro.boot.flash.locked=0",
+                    copy = CustomRomModificationCopy(kind = CustomRomModificationKind.BOOTLOADER),
+                ),
+            ),
+            methods = listOf(
+                method(CustomRomMethodKind.MODIFICATION_SCAN, CustomRomMethodSummary.SignalCount(4), CustomRomMethodOutcome.DETECTED),
+                method(CustomRomMethodKind.MAPS_INJECTION, CustomRomMethodSummary.TraceCount(2), CustomRomMethodOutcome.DETECTED),
+                method(CustomRomMethodKind.NATIVE_POLICY, CustomRomMethodSummary.HitCount(3), CustomRomMethodOutcome.DETECTED),
+            ),
+        ),
         // Clean full coverage.
         readyReport(),
         // Clean modification detail variants.

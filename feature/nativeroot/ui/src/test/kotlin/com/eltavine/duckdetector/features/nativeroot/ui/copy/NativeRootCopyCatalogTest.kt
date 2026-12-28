@@ -2,6 +2,7 @@ package com.eltavine.duckdetector.features.nativeroot.ui.copy
 
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
+import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 import com.eltavine.duckdetector.features.nativeroot.ui.R
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -15,8 +16,9 @@ class NativeRootCopyCatalogTest {
 
     @Test
     fun `catalog binds every NativeRoot key exactly once`() {
-        assertEquals(NativeRootCopyKey.entries.toSet(), NativeRootCopyCatalog.keys)
-        assertEquals(NativeRootCopyKey.entries.size, NativeRootCopyCatalog.size)
+        val expected = NativeRootCopyKey.entries.toSet() + NativeRootNativeCopyKey.entries.toSet()
+        assertEquals(expected, NativeRootCopyCatalog.keys)
+        assertEquals(NativeRootCopyKey.entries.size + NativeRootNativeCopyKey.entries.size, NativeRootCopyCatalog.size)
     }
 
     @Test
@@ -41,13 +43,21 @@ class NativeRootCopyCatalogTest {
                 }
             }
         }
+        NativeRootNativeCopyKey.entries.forEach { key ->
+            val entry = NativeRootCopyCatalog[key]
+            assertNotNull("unbound native key $key", entry)
+            val resourceId = (entry as CopyEntry.Text).resourceId
+            assertEquals("nativeroot_native_copy_${key.name.lowercase()}", stringIds[resourceId])
+            assertTrue(ids.add(resourceId))
+        }
     }
 
     @Test
     fun `English and simplified Chinese resources cover every binding`() {
-        val en = resources(File("src/main/res/values/strings.xml"))
-        val zh = resources(File("src/main/res/values-zh-rCN/strings.xml"))
-        assertEquals(NativeRootCopyKey.entries.size, en.size)
+        val en = resources(File("src/main/res/values"))
+        val zh = resources(File("src/main/res/values-zh-rCN"))
+        val totalKeys = NativeRootCopyKey.entries.size + NativeRootNativeCopyKey.entries.size
+        assertEquals(totalKeys, en.size)
         assertEquals(en.keys, zh.keys)
         NativeRootCopyKey.entries.forEach { key ->
             val name = "nativeroot_copy_${key.name.lowercase()}"
@@ -75,6 +85,22 @@ class NativeRootCopyCatalogTest {
                 assertEquals("$name/$quantity raw newline", -1, text.indexOf('\n'))
             }
         }
+        NativeRootNativeCopyKey.entries.forEach { key ->
+            val name = "nativeroot_native_copy_${key.name.lowercase()}"
+            assertEquals("$name kind", "string", en[name]?.kind)
+            assertEquals("$name kind", "string", zh[name]?.kind)
+            val enText = en.getValue(name).quantities.getValue("other")
+            val zhText = zh.getValue(name).quantities.getValue("other")
+            assertTrue("$name blank", enText.isNotBlank())
+            assertTrue("$name zh blank", zhText.isNotBlank())
+            assertEquals("$name placeholder parity", placeholders(enText), placeholders(zhText))
+            val indexes = placeholderIndexes(enText)
+            assertEquals("$name placeholder order", (1..indexes.size).toList(), indexes)
+            assertTrue("$name bare percent", !enText.replace(PLACEHOLDER, "").contains("%"))
+            assertTrue("$name zh bare percent", !zhText.replace(PLACEHOLDER, "").contains("%"))
+            assertEquals("$name raw newline", -1, enText.indexOf('\n'))
+            assertEquals("$name zh raw newline", -1, zhText.indexOf('\n'))
+        }
     }
 
     @Test
@@ -95,8 +121,8 @@ class NativeRootCopyCatalogTest {
 
     @Test
     fun `method rows for process and diagnostic probes are translated in English and simplified Chinese`() {
-        val en = resources(File("src/main/res/values/strings.xml"))
-        val zh = resources(File("src/main/res/values-zh-rCN/strings.xml"))
+        val en = resources(File("src/main/res/values"))
+        val zh = resources(File("src/main/res/values-zh-rCN"))
         val expected = mapOf(
             "nativeroot_copy_method_row_self_uids" to ("Process credentials" to "进程凭据"),
             "nativeroot_copy_method_row_privileged_identity" to ("Privileged package identity" to "特权包身份"),
@@ -114,25 +140,30 @@ class NativeRootCopyCatalogTest {
     private fun resourceNames(type: Class<*>): Map<Int, String> =
         type.fields.associate { field -> field.getInt(null) to field.name }
 
-    private fun resources(file: File): Map<String, Entry> {
-        assertTrue("missing ${file.absolutePath}", file.isFile)
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
-        val children = document.documentElement.childNodes
+    private fun resources(directory: File): Map<String, Entry> {
+        assertTrue("missing ${directory.absolutePath}", directory.isDirectory)
         val result = linkedMapOf<String, Entry>()
-        for (index in 0 until children.length) {
-            val element = children.item(index) as? Element ?: continue
-            val name = element.getAttribute("name")
-            if (!name.startsWith("nativeroot_copy_")) continue
-            when (element.tagName) {
-                "string" -> result[name] = Entry("string", mapOf("other" to element.textContent))
-                "plurals" -> {
-                    val quantities = linkedMapOf<String, String>()
-                    val items = element.childNodes
-                    for (itemIndex in 0 until items.length) {
-                        val item = items.item(itemIndex) as? Element ?: continue
-                        quantities[item.getAttribute("quantity")] = item.textContent
+        RESOURCE_FILES.forEach { fileName ->
+            val file = File(directory, fileName)
+            assertTrue("missing ${file.absolutePath}", file.isFile)
+            val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+            val children = document.documentElement.childNodes
+            for (index in 0 until children.length) {
+                val element = children.item(index) as? Element ?: continue
+                val name = element.getAttribute("name")
+                if (!name.startsWith("nativeroot_copy_") && !name.startsWith("nativeroot_native_copy_")) continue
+                assertTrue("duplicate $name", result[name] == null)
+                when (element.tagName) {
+                    "string" -> result[name] = Entry("string", mapOf("other" to element.textContent))
+                    "plurals" -> {
+                        val quantities = linkedMapOf<String, String>()
+                        val items = element.childNodes
+                        for (itemIndex in 0 until items.length) {
+                            val item = items.item(itemIndex) as? Element ?: continue
+                            quantities[item.getAttribute("quantity")] = item.textContent
+                        }
+                        result[name] = Entry("plurals", quantities)
                     }
-                    result[name] = Entry("plurals", quantities)
                 }
             }
         }
@@ -146,6 +177,7 @@ class NativeRootCopyCatalogTest {
         PLACEHOLDER.findAll(text).map { it.groupValues[1].toInt() }.toList()
 
     private companion object {
+        val RESOURCE_FILES = listOf("strings.xml", "nativeroot_runtime_copy.xml", "nativeroot_native_copy.xml")
         val PLURAL_KEYS = setOf(
             NativeRootCopyKey.VERDICT_DANGER_COUNT,
             NativeRootCopyKey.VERDICT_WARNING_COUNT,

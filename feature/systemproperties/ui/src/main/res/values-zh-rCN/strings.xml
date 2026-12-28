@@ -279,4 +279,13 @@
     <string name="systemproperties_copy_shared_property_build_tags_tail_detail">ro.build.tags=%1$s\n指纹中的标签=%2$s</string>
     <string name="systemproperties_copy_shared_bootconfig_label">来自 /proc/bootconfig 的 androidboot.*</string>
     <string name="systemproperties_copy_shared_cmdline_label">来自 /proc/cmdline 的 androidboot.*</string>
+    <string name="systemproperties_copy_summary_no_evidence">未收集到可读取的系统属性、原始启动参数或构建常量。</string>
+    <string name="systemproperties_copy_summary_scan_failed">系统属性扫描失败。</string>
+    <string name="systemproperties_copy_impact_no_evidence">未收集到可读取的系统属性、原始启动参数或构建常量。</string>
+    <string name="systemproperties_copy_impact_scan_failed">系统属性扫描失败。</string>
+    <string name="systemproperties_copy_value_marker_unavailable">&lt;不可用&gt;</string>
+    <string name="systemproperties_copy_value_marker_missing">&lt;缺失&gt;</string>
+    <string name="systemproperties_copy_placeholder_verified_boot_coherence">验证启动一致性</string>
+    <string name="systemproperties_copy_placeholder_build_type_fingerprint_tail">Build.TYPE 与指纹尾部比对</string>
+    <string name="systemproperties_copy_placeholder_prop_area_hole">prop_area 空洞：%1$s</string>
 </resources>

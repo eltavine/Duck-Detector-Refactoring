@@ -57,21 +57,21 @@ class TeeCopyResourceParityTest {
                 null -> error("unbound $key")
             }
         }
-        assertEquals(580, expectedStrings.size)
-        assertEquals(543, english.strings.size)
+        assertEquals(639, expectedStrings.size)
+        assertEquals(602, english.strings.size)
         assertEquals(reusedLegacyKeys, expectedStrings - english.strings.keys)
         assertTrue(englishLegacy.strings.keys.containsAll(reusedLegacyKeys))
         assertEquals(6, expectedPlurals.size)
         assertEquals(expectedStrings, english.strings.keys + reusedLegacyKeys)
         assertEquals(expectedPlurals, english.plurals.keys)
-        assertEquals(586, TeeCopyCatalog.size)
+        assertEquals(645, TeeCopyCatalog.size)
     }
 
     @Test
     fun zhRcnDefinesExactlyTheEnglishKeysAndPluralQuantities() {
         assertEquals(english.strings.keys, chinese.strings.keys)
         assertEquals(english.plurals.keys, chinese.plurals.keys)
-        assertEquals(543, chinese.strings.size)
+        assertEquals(602, chinese.strings.size)
         assertEquals(6, chinese.plurals.size)
         assertTrue(chineseLegacy.strings.keys.containsAll(reusedLegacyKeys))
         english.plurals.forEach { (name, items) ->

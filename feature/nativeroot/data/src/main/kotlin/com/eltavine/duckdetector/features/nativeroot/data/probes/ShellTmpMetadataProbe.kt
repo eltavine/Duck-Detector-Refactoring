@@ -20,16 +20,21 @@ package com.eltavine.duckdetector.features.nativeroot.data.probes
 import android.system.ErrnoException
 import android.system.Os
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
 data class ShellTmpMetadataProbeResult(
     val available: Boolean,
     val checkedCount: Int,
     val findings: List<NativeRootFinding>,
     val detail: String,
+    val detailCopy: UiText? = null,
 ) {
     val hitCount: Int
         get() = findings.count { it.severity != NativeRootFindingSeverity.INFO }
@@ -59,6 +64,11 @@ class ShellTmpMetadataProbe {
                 checkedCount = CHECK_COUNT,
                 findings = emptyList(),
                 detail = "Could not stat $SHELL_TMP_PATH: errno=${error.errno}.",
+                detailCopy = UiText.Message(
+                    NativeRootCopyId.SHELL_TMP_ENV_ERRNO,
+                    TextArg.Literal(SHELL_TMP_PATH),
+                    TextArg.Literal(error.errno.toString()),
+                ),
             )
         } catch (error: Throwable) {
             return ShellTmpMetadataProbeResult(
@@ -66,6 +76,11 @@ class ShellTmpMetadataProbe {
                 checkedCount = CHECK_COUNT,
                 findings = emptyList(),
                 detail = "Could not stat $SHELL_TMP_PATH: ${PlatformFailureName.of(error)}.",
+                detailCopy = UiText.Message(
+                    NativeRootCopyId.SHELL_TMP_ENV_FAILURE,
+                    TextArg.Literal(SHELL_TMP_PATH),
+                    TextArg.Literal(PlatformFailureName.of(error)),
+                ),
             )
         }
 
@@ -81,6 +96,7 @@ class ShellTmpMetadataProbe {
                 checkedCount = CHECK_COUNT,
                 findings = emptyList(),
                 detail = "No shell tmp metadata sample was available.",
+                detailCopy = UiText.Message(NativeRootCopyId.SHELL_TMP_ENV_NO_SAMPLE),
             )
         }
 
@@ -96,6 +112,17 @@ class ShellTmpMetadataProbe {
                         group = NativeRootGroup.PATH,
                         severity = NativeRootFindingSeverity.DANGER,
                         detailMonospace = true,
+                        copy = NativeRootFindingCopy(
+                            label = UiText.Message(NativeRootCopyId.FINDING_SHELL_TMP_OWNER),
+                            detail = UiText.Message(
+                                NativeRootCopyId.SHELL_TMP_OWNER_DETAIL,
+                                TextArg.Literal(EXPECTED_SHELL_ID.toString()),
+                                TextArg.Literal(EXPECTED_SHELL_ID.toString()),
+                                TextArg.Literal(SHELL_TMP_PATH),
+                                TextArg.Literal(sample.uid.toString()),
+                                TextArg.Literal(sample.gid.toString()),
+                            ),
+                        ),
                     ),
                 )
             }
@@ -112,6 +139,15 @@ class ShellTmpMetadataProbe {
                         group = NativeRootGroup.PATH,
                         severity = NativeRootFindingSeverity.DANGER,
                         detailMonospace = true,
+                        copy = NativeRootFindingCopy(
+                            label = UiText.Message(NativeRootCopyId.FINDING_SHELL_TMP_MODE),
+                            detail = UiText.Message(
+                                NativeRootCopyId.SHELL_TMP_MODE_DETAIL,
+                                TextArg.Literal(EXPECTED_MODE.toOctalMode()),
+                                TextArg.Literal(SHELL_TMP_PATH),
+                                TextArg.Literal(mode.toOctalMode()),
+                            ),
+                        ),
                     ),
                 )
             }
@@ -127,18 +163,29 @@ class ShellTmpMetadataProbe {
                         group = NativeRootGroup.PATH,
                         severity = NativeRootFindingSeverity.WARNING,
                         detailMonospace = true,
+                        copy = NativeRootFindingCopy(
+                            label = UiText.Message(NativeRootCopyId.FINDING_SHELL_TMP_INODE),
+                            detail = UiText.Message(
+                                NativeRootCopyId.SHELL_TMP_INODE_DETAIL,
+                                TextArg.Literal(SHELL_TMP_PATH),
+                                TextArg.Literal(sample.inode.toString()),
+                                TextArg.Literal(HIGH_INODE_THRESHOLD.toString()),
+                            ),
+                        ),
                     ),
                 )
             }
         }
 
+        val detail = buildString {
+            append("uid=${sample.uid}, gid=${sample.gid}, mode=${(sample.mode and MODE_MASK).toOctalMode()}, inode=${sample.inode}")
+        }
         return ShellTmpMetadataProbeResult(
             available = true,
             checkedCount = CHECK_COUNT,
             findings = findings,
-            detail = buildString {
-                append("uid=${sample.uid}, gid=${sample.gid}, mode=${(sample.mode and MODE_MASK).toOctalMode()}, inode=${sample.inode}")
-            },
+            detail = detail,
+            detailCopy = UiText.Literal(detail),
         )
     }
 

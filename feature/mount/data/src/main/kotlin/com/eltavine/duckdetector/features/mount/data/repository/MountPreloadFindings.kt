@@ -20,10 +20,12 @@ package com.eltavine.duckdetector.features.mount.data.repository
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyMountPreloadResult
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyMountPreloadSignal
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
+import com.eltavine.duckdetector.features.mount.domain.MountFindingDetailKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingGroup
 import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingOrigin
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
+import com.eltavine.duckdetector.features.mount.domain.MountFindingValueKind
 
 internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFinding> {
     if (!result.available) {
@@ -46,6 +48,12 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     },
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
                     kind = MountFindingKind.PRELOAD_MNT_STRINGS_STATUS,
+                    copyArgs = listOf(result.mntStringsStatus, result.mntStringsErrno.toString()),
+                    detailKind = if (result.mntStringsStatus == "historical_partition_absent") {
+                        MountFindingDetailKind.PRELOAD_MNT_STRINGS_STATUS_PARTITION_ABSENT
+                    } else {
+                        MountFindingDetailKind.PRELOAD_MNT_STRINGS_STATUS
+                    },
                 ),
             )
         }
@@ -79,10 +87,23 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     } else {
                         MountFindingKind.PRELOAD_MNT_STRINGS_RESIDUE_RAW
                     },
+                    valueKind = if (result.mntStringsSource.isBlank() && result.mntStringsTarget.isBlank()) {
+                        MountFindingValueKind.DETECTED
+                    } else {
+                        null
+                    },
+                    copyDetail = preloadMntStringsCopyDetail(result),
                 ),
             )
         }
         if (result.liveMountDetected) {
+            val head = preloadSignalHead(result, EarlyMountPreloadSignal.LIVE_MOUNT)
+            val extras = listOf(
+                "source=${result.liveMountSource}",
+                "target=${result.liveMountTarget}",
+                "fs=${result.liveMountFs}",
+            )
+            val provenance = "Captured during NativeActivity preload, not historical TLS residue"
             add(
                 MountFinding(
                     id = "early_preload_live_mount",
@@ -90,16 +111,7 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     value = result.liveMountSource.ifBlank { "Visible early mount" },
                     group = MountFindingGroup.ARTIFACTS,
                     severity = MountFindingSeverity.DANGER,
-                    detail = preloadSignalDetail(
-                        result = result,
-                        signal = EarlyMountPreloadSignal.LIVE_MOUNT,
-                        extras = listOf(
-                            "Captured during NativeActivity preload, not historical TLS residue",
-                            "source=${result.liveMountSource}",
-                            "target=${result.liveMountTarget}",
-                            "fs=${result.liveMountFs}",
-                        ),
-                    ),
+                    detail = (listOf(head, provenance) + extras).joinToString(separator = " | "),
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
                     kind = if (result.liveMountSource.isBlank()) {
@@ -107,6 +119,14 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     } else {
                         MountFindingKind.PRELOAD_LIVE_MOUNT_RAW
                     },
+                    copyArgs = listOf(head) + extras,
+                    detailKind = MountFindingDetailKind.PRELOAD_LIVE_MOUNT,
+                    valueKind = if (result.liveMountSource.isBlank()) {
+                        MountFindingValueKind.VISIBLE_EARLY_MOUNT
+                    } else {
+                        null
+                    },
+                    copyDetail = preloadLiveMountCopyDetail(result),
                 ),
             )
         }
@@ -129,10 +149,13 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
                     kind = MountFindingKind.PRELOAD_FUTILE_HIDE,
+                    valueKind = MountFindingValueKind.NEGATIVE_CTIME_DELTA,
+                    copyDetail = preloadFutileHideCopyDetail(result),
                 ),
             )
         }
         if (result.mountIdGapDetected) {
+            val head = preloadSignalHead(result, EarlyMountPreloadSignal.MOUNT_ID_GAP)
             add(
                 MountFinding(
                     id = "early_preload_mount_id_loophole",
@@ -140,14 +163,14 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     value = "Startup preload",
                     group = MountFindingGroup.CONSISTENCY,
                     severity = MountFindingSeverity.INFO,
-                    detail = preloadSignalDetail(
-                        result = result,
-                        signal = EarlyMountPreloadSignal.MOUNT_ID_GAP,
-                        extras = listOf(MOUNT_ID_OBSERVATION_EXPLANATION),
-                    ),
+                    detail = "$head | $MOUNT_ID_OBSERVATION_EXPLANATION",
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
                     kind = MountFindingKind.PRELOAD_MOUNT_ID,
+                    copyArgs = listOf(head),
+                    detailKind = MountFindingDetailKind.PRELOAD_MOUNT_ID,
+                    valueKind = MountFindingValueKind.STARTUP_PRELOAD,
+                    copyDetail = preloadMountIdCopyDetail(result),
                 ),
             )
         }
@@ -166,6 +189,8 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
                     kind = MountFindingKind.PRELOAD_MINOR_DEV_GAP,
+                    valueKind = MountFindingValueKind.SEQUENCE_DRIFT,
+                    copyDetail = preloadMinorDevGapCopyDetail(result),
                 ),
             )
         }
@@ -184,6 +209,8 @@ internal fun buildPreloadFindings(result: EarlyMountPreloadResult): List<MountFi
                     detailMonospace = true,
                     origin = MountFindingOrigin.STARTUP_PRELOAD,
                     kind = MountFindingKind.PRELOAD_PEER_GROUP_GAP,
+                    valueKind = MountFindingValueKind.STARTUP_GAP,
+                    copyDetail = preloadPeerGroupGapCopyDetail(result),
                 ),
             )
         }
@@ -243,14 +270,21 @@ private fun mergeMountIdFinding(
         return runtimeFindings.first()
     }
 
+    val preloadRaw = preloadFinding?.let { it.detail ?: it.value }
+    val runtimeRaws = runtimeFindings.map { it.detail ?: it.value }
     val detailParts = buildList {
-        if (preloadFinding != null) {
-            add("Startup preload: ${preloadFinding.detail ?: preloadFinding.value}")
-        }
-        runtimeFindings.forEach { finding ->
-            add("Runtime mountinfo: ${finding.detail ?: finding.value}")
+        if (preloadRaw != null) add("Startup preload: $preloadRaw")
+        runtimeRaws.forEach { raw -> add("Runtime mountinfo: $raw") }
+    }
+    val preloadCopy = preloadFinding?.let { finding ->
+        when (finding.detailKind) {
+            MountFindingDetailKind.PRELOAD_MOUNT_ID -> finding.copyArgs.firstOrNull() ?: preloadRaw.orEmpty()
+            else -> preloadRaw.orEmpty()
         }
     }
+    val bothCaptures = runtimeFindings.isNotEmpty() && preloadFinding != null
+    val multipleRuntime = runtimeFindings.size > 1
+    val copyDetail = mergedPreloadCopyDetail(preloadFinding, runtimeFindings)
 
     return MountFinding(
         id = if (runtimeFindings.isNotEmpty()) {
@@ -282,7 +316,38 @@ private fun mergeMountIdFinding(
                 preloadFinding.kind ?: MountFindingKind.PRELOAD_MOUNT_ID
             else -> MountFindingKind.MERGED_MOUNT_ID_DETECTED
         },
+        copyArgs = when {
+            bothCaptures -> listOf(preloadCopy.orEmpty()) + runtimeRaws
+            multipleRuntime && preloadFinding == null -> runtimeRaws
+            preloadFinding != null -> listOf(preloadCopy.orEmpty())
+            else -> emptyList()
+        },
+        detailKind = when {
+            bothCaptures -> MountFindingDetailKind.MERGED_MOUNT_ID_STARTUP_RUNTIME
+            multipleRuntime && preloadFinding == null -> MountFindingDetailKind.MERGED_MOUNT_ID_MULTIPLE
+            preloadFinding != null -> MountFindingDetailKind.MERGED_MOUNT_ID_STARTUP_ONLY
+            else -> null
+        },
+        valueKind = when {
+            bothCaptures -> MountFindingValueKind.STARTUP_AND_RUNTIME
+            multipleRuntime && preloadFinding == null -> MountFindingValueKind.MULTIPLE_OBSERVATIONS
+            preloadFinding != null -> preloadFinding.valueKind
+            else -> MountFindingValueKind.DETECTED
+        },
+        copyDetail = copyDetail,
     )
+}
+
+private fun preloadSignalHead(
+    result: EarlyMountPreloadResult,
+    signal: EarlyMountPreloadSignal,
+): String {
+    val parts = mutableListOf("Source=startup preload")
+    if (!result.isContextValid) {
+        parts += "context=stale"
+    }
+    parts += result.messagesFor(signal)
+    return parts.joinToString(separator = " | ")
 }
 
 private fun preloadSignalDetail(
@@ -290,13 +355,12 @@ private fun preloadSignalDetail(
     signal: EarlyMountPreloadSignal,
     extras: List<String> = emptyList(),
 ): String {
-    val parts = mutableListOf("Source=startup preload")
-    if (!result.isContextValid) {
-        parts += "context=stale"
-    }
-    parts += result.messagesFor(signal)
+    val parts = mutableListOf(preloadSignalHead(result, signal))
     parts += extras.filter { it.isNotBlank() }
-    if (parts.size == 1 && result.details.isNotBlank()) {
+    val hasOnlySource = result.isContextValid &&
+        result.messagesFor(signal).isEmpty() &&
+        extras.none { it.isNotBlank() }
+    if (hasOnlySource && result.details.isNotBlank()) {
         parts += result.details
     }
     return parts.joinToString(separator = " | ")

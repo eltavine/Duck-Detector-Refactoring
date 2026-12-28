@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionEntry
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionTitleKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
@@ -246,6 +247,29 @@ class MemoryIntegrityCopyMapperTest {
             listOf(msg(MemoryCopyKey.VALUE_CRITICAL), msg(MemoryCopyKey.VALUE_HIGH), msg(MemoryCopyKey.VALUE_REVIEW)),
             rows.map { it.value },
         )
+    }
+
+    @Test
+    fun `anonymous slab title maps to fixed copy while observed mapping names stay literal`() {
+        val observed = MemoryExecRegionEntry(
+            MemoryExecRegionKind.TRAMPOLINE_SLAB,
+            "[anon:dalvik-jit-code-cache]",
+            "raw summary",
+        )
+        val anonymous = MemoryExecRegionEntry(
+            MemoryExecRegionKind.TRAMPOLINE_SLAB,
+            "[anonymous r-x]",
+            "raw summary",
+            MemoryExecRegionTitleKind.ANONYMOUS_RX,
+        )
+        val rows = buildIntegrityCopy(
+            ready(audit = MemoryIntegrityAudit(available = true, entries = listOf(observed, anonymous))),
+        ).regionRows
+
+        assertEquals(UiText.Literal("[anon:dalvik-jit-code-cache]"), rows[0].title)
+        assertEquals(msg(MemoryCopyKey.REGION_TITLE_ANONYMOUS_RX), rows[1].title)
+        assertEquals(msg(MemoryCopyKey.REGION_TRAMPOLINE_SLAB), rows[1].groupLabel)
+        assertEquals(UiText.Literal("raw summary"), rows[1].summary)
     }
 
     @Test

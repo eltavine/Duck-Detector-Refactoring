@@ -38,7 +38,7 @@ class HeapResidueCopyResourceParityTest {
             .filter { it.isPlural() }
             .map { it.resourceName() }
             .toSet()
-        assertEquals(71, expectedStrings.size)
+        assertEquals(72, expectedStrings.size)
         assertEquals(6, expectedPlurals.size)
         assertEquals(expectedStrings, defaultResources.strings.keys)
         assertEquals(expectedPlurals, defaultResources.plurals.keys)
@@ -48,8 +48,15 @@ class HeapResidueCopyResourceParityTest {
     fun `zh rCN defines exactly the same heapresidue copy keys as default english`() {
         assertEquals(defaultResources.strings.keys, zhResources.strings.keys)
         assertEquals(defaultResources.plurals.keys, zhResources.plurals.keys)
-        assertEquals(71, zhResources.strings.size)
+        assertEquals(72, zhResources.strings.size)
         assertEquals(6, zhResources.plurals.size)
+    }
+
+    @Test
+    fun `typed capture timeout keeps canonical english and resolves chinese copy`() {
+        val resource = HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT.resourceName()
+        assertEquals("Heap capture timed out", defaultResources.strings.getValue(resource))
+        assertEquals("堆捕获超时", zhResources.strings.getValue(resource))
     }
 
     @Test
@@ -121,7 +128,7 @@ class HeapResidueCopyResourceParityTest {
             ),
             pluralKeys,
         )
-        assertEquals(HeapResidueCopyKey.entries.size, 71 + 6)
+        assertEquals(HeapResidueCopyKey.entries.size, 72 + 6)
     }
 
     private fun assertPlaceholders(name: String, text: String, expectedArgs: Int) {

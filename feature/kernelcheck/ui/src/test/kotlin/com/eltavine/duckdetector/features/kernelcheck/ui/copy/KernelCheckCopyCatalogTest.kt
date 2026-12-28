@@ -20,7 +20,7 @@ class KernelCheckCopyCatalogTest {
 
     @Test
     fun `catalog binds exactly the kernelcheck copy keys once each`() {
-        assertEquals(162, KernelCheckCopyKey.entries.size)
+        assertEquals(169, KernelCheckCopyKey.entries.size)
         assertEquals(KernelCheckCopyKey.entries.toSet(), KernelCheckCopyCatalog.keys)
         assertEquals(KernelCheckCopyKey.entries.size, KernelCheckCopyCatalog.size)
         assertFalse(KernelCheckCopyCatalog.isEmpty())
@@ -64,7 +64,7 @@ class KernelCheckCopyCatalogTest {
                 ids += id
             }
         }
-        assertEquals(162, ids.size)
+        assertEquals(169, ids.size)
         assertEquals(KernelCheckCopyKey.entries.size, ids.size)
     }
 

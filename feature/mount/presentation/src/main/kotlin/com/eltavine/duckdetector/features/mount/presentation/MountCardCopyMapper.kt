@@ -10,6 +10,9 @@ import com.eltavine.duckdetector.features.mount.presentation.model.*
 
 /** Builds the localized card from typed report facts; raw evidence is never a lookup key. */
 class MountCardCopyMapper {
+    private val findingCopy = MountFindingCopyMapper()
+    private val methodCopy = MountMethodCopyMapper(findingCopy)
+
     fun map(report: MountReport): MountCardCopy {
         val preloadOnly = hasOnlyPreloadEvidence(report)
         return MountCardCopy(
@@ -73,7 +76,7 @@ class MountCardCopyMapper {
             report.procMountViewDivergent ->
                 msg(MountCopyKey.SUMMARY_DIVERGENT, TextArg.Nested(pluralText(MountCopyKey.COUNT_VIEWS, report.procMountViewDistinctCount)))
             report.stage == MountStage.FAILED ->
-                report.errorMessage?.let { UiText.Literal(it) } ?: msg(MountCopyKey.SUMMARY_FAILED_DEFAULT)
+                findingCopy.failureMessage(report) ?: msg(MountCopyKey.SUMMARY_FAILED_DEFAULT)
             preloadOnly && report.dangerFindings.isNotEmpty() -> msg(MountCopyKey.SUMMARY_PRELOAD_DANGER, counts)
             preloadOnly && report.warningFindings.isNotEmpty() -> msg(MountCopyKey.SUMMARY_PRELOAD_WARNING, counts)
             report.dangerFindings.isNotEmpty() -> msg(MountCopyKey.SUMMARY_READY_DANGER)
@@ -141,18 +144,13 @@ class MountCardCopyMapper {
         )
         return findings.map { finding ->
             MountDetailRowCopy(
-                label = finding.kind?.let { findingLabel(it) } ?: UiText.Literal(finding.label),
-                value = UiText.Literal(finding.value),
+                label = finding.kind?.let(findingCopy::label) ?: UiText.Literal(finding.label),
+                value = findingCopy.value(finding),
                 status = severityStatus(finding.severity),
-                detail = finding.detail?.let(UiText::Literal),
+                detail = findingCopy.detail(finding),
                 detailMonospace = finding.detailMonospace,
             )
         }
-    }
-
-    private fun findingLabel(kind: MountFindingKind): UiText {
-        val key = runCatching { MountCopyKey.valueOf("FINDING_${kind.name}") }.getOrNull()
-        return key?.let(::msg) ?: UiText.Literal(kind.name)
     }
 
     private fun procRows(report: MountReport): List<MountDetailRowCopy> {
@@ -201,13 +199,8 @@ class MountCardCopyMapper {
         val zDetail = when {
             marker.isNotBlank() -> UiText.Literal(marker)
             z.state == MountZygoteNextState.UNAVAILABLE && z.errorDetail.isNotBlank() -> UiText.Literal(z.errorDetail)
-            z.state == MountZygoteNextState.READY -> when (z.namespaceAssessment) {
-                MountZygoteNextNamespaceAssessment.LIKELY_INIT -> msg(MountCopyKey.NAMESPACE_ASSESSMENT_LIKELY_INIT)
-                MountZygoteNextNamespaceAssessment.PRIVATE_ANOMALY -> msg(MountCopyKey.NAMESPACE_ASSESSMENT_PRIVATE_ANOMALY)
-                MountZygoteNextNamespaceAssessment.INCONSISTENT -> msg(MountCopyKey.NAMESPACE_ASSESSMENT_INCONSISTENT)
-                MountZygoteNextNamespaceAssessment.UNVERIFIED -> msg(MountCopyKey.NAMESPACE_ASSESSMENT_UNVERIFIED,
-                    lit(z.namespaceAssessmentDetail.ifBlank { "unverified" }))
-            }
+            z.state == MountZygoteNextState.READY ->
+                findingCopy.namespaceAssessment(z.namespaceAssessment, z.namespaceCoverageReasons)
             else -> null
         }
         return listOf(procRow, MountDetailRowCopy(msg(MountCopyKey.HEADER_ZYGOTE_MOUNT_VIEW), zValue, zStatus, zDetail, detailMonospace = marker.isNotBlank()))
@@ -221,7 +214,7 @@ class MountCardCopyMapper {
         if (report.procMountViewTokenHit) add(MountImpactItemCopy(msg(MountCopyKey.IMPACT_ROOT_TOKEN), DetectorStatus.danger()))
         else if (report.procMountViewDivergent) add(MountImpactItemCopy(msg(MountCopyKey.IMPACT_DIVERGENT), DetectorStatus.warning()))
         if (report.stage == MountStage.FAILED) {
-            add(MountImpactItemCopy(report.errorMessage?.let(UiText::Literal) ?: msg(MountCopyKey.IMPACT_FAILED_DEFAULT), statusError()))
+            add(MountImpactItemCopy(findingCopy.failureMessage(report) ?: msg(MountCopyKey.IMPACT_FAILED_DEFAULT), statusError()))
             return@buildList
         }
         report.impacts.filterNot { impact ->
@@ -275,7 +268,7 @@ class MountCardCopyMapper {
                 MountMethodSummaryKind.COVERAGE_UNVERIFIED -> msg(MountCopyKey.SUMMARY_METHOD_COVERAGE_UNVERIFIED)
                 null -> UiText.Literal(result.summary)
             }
-            val detail = methodDetail(result)
+            val detail = methodCopy.detail(result)
             val status = when (result.outcome) {
                 MountMethodOutcome.CLEAN -> DetectorStatus.allClear()
                 MountMethodOutcome.WARNING -> DetectorStatus.warning()
@@ -299,28 +292,6 @@ class MountCardCopyMapper {
         MountMethodKind.FILESYSTEM_PROBES -> MountCopyKey.METHOD_FILESYSTEM_PROBES
         MountMethodKind.STATX_CROSS_CHECK -> MountCopyKey.METHOD_STATX
     })
-
-    private fun methodDetail(result: MountMethodResult): UiText? {
-        if (result.detailKind == MountMethodDetailKind.RAW) return result.detail?.let(UiText::Literal)
-        if (result.detail.isNullOrBlank()) return null
-        val args = result.copyArgs.map { TextArg.Literal(it) }
-        val detail = result.detail
-        val fixed = when (result.detailKind) {
-            MountMethodDetailKind.ANONYMOUS_FALLBACK -> msg(MountCopyKey.METHOD_DETAIL_ANONYMOUS_FALLBACK)
-            else -> when (result.kind) {
-            MountMethodKind.STARTUP_PRELOAD -> msg(MountCopyKey.METHOD_DETAIL_STARTUP)
-            MountMethodKind.PATH_PROBES -> if (args.isNotEmpty()) msg(MountCopyKey.METHOD_DETAIL_PATH, *args.toTypedArray()) else null
-            MountMethodKind.SHELL_TMP -> if (args.isNotEmpty()) msg(MountCopyKey.METHOD_DETAIL_SHELL_TMP, *args.toTypedArray()) else null
-            MountMethodKind.PROC_MOUNTS -> msg(MountCopyKey.METHOD_DETAIL_MOUNTS)
-            MountMethodKind.PROC_MAPS -> msg(MountCopyKey.METHOD_DETAIL_MAPS)
-            MountMethodKind.PROC_MOUNTINFO -> msg(MountCopyKey.METHOD_DETAIL_MOUNTINFO)
-            MountMethodKind.FILESYSTEM_PROBES -> msg(MountCopyKey.METHOD_DETAIL_FILESYSTEM)
-            MountMethodKind.STATX_CROSS_CHECK -> msg(MountCopyKey.METHOD_DETAIL_STATX)
-            else -> null
-            }
-        }
-        return fixed ?: detail?.let(UiText::Literal)
-    }
 
     private fun scanRows(report: MountReport): List<MountDetailRowCopy> {
         val keys = listOf(

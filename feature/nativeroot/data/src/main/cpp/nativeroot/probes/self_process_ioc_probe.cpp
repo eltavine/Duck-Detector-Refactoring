@@ -16,6 +16,7 @@
  */
 
 #include "nativeroot/probes/self_process_ioc_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -58,6 +59,8 @@ namespace duckdetector::nativeroot {
                             .value = context,
                             .detail = "The current app process is already running under the KernelSU su domain.",
                             .severity = Severity::kDanger,
+                            .label_copy = copy::SelfLabelContext(),
+                            .detail_copy = copy::SelfDetailContext(),
                     }
             );
         }
@@ -119,6 +122,9 @@ namespace duckdetector::nativeroot {
                                      " wrapper=" + std::to_string(fdwrapper_count),
                             .detail = "The current app process already holds KernelSU [ksu_driver] or [ksu_fdwrapper] descriptors before privileged escalation.",
                             .severity = Severity::kDanger,
+                            .label_copy = copy::SelfLabelFds(),
+                            .value_copy = copy::SelfValueFds(driver_fd_count, fdwrapper_count),
+                            .detail_copy = copy::SelfDetailFds(),
                     }
             );
         }

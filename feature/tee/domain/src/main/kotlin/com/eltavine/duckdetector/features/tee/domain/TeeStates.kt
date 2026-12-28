@@ -43,11 +43,15 @@ data class TeeRkpState(
     val certsIssued: Int? = null,
     val attestationExtensionCount: Int = 0,
     val consistencyIssue: String? = null,
+    /** Typed explanation of [consistencyIssue]; null for callers that only provide canonical text. */
+    val consistencyIssueCopy: TeeText? = null,
     val abuseLevel: TeeSignalLevel = TeeSignalLevel.INFO,
     val abuseSummary: String? = null,
     /** CBOR diagnostic notation for key 5; its approval fields have no documented CTS semantics. */
     val buildMetadata: String? = null,
     val provisioningInfoIssue: String? = null,
+    /** Typed explanation of [provisioningInfoIssue]; null for callers that only provide canonical text. */
+    val provisioningInfoIssueCopy: TeeText? = null,
     /** Verified Boot state at provisioning time (optional CBOR key 8) */
     val provisioningVerifiedBootState: String? = null,
 )

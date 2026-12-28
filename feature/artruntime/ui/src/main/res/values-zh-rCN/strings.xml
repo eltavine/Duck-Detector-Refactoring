@@ -46,6 +46,7 @@ limitations under the License.
     <string name="artruntime_copy_verdict_not_evaluated">未评估</string>
     <string name="artruntime_copy_verdict_clean">未发现 ART 方法标志或调试器信号</string>
     <string name="artruntime_copy_summary_loading">正在审计纯 Java 框架方法修饰符、VM 调试器状态、TracerPid 以及进程工作线程。</string>
+    <string name="artruntime_copy_summary_failed_probe">ART 运行时探测失败：%1$s</string>
     <string name="artruntime_copy_summary_failed_fallback">ART 运行时检测在采集到证据之前失败。</string>
     <string name="artruntime_copy_summary_danger">高风险信号表明纯 Java 框架的 kAccNative 被篡改、存在活动中的 ptrace/JDWP 附加，或存在活动的插桩工作线程。</string>
     <string name="artruntime_copy_summary_warning">未发现高置信度的 ArtMethod 标志挂钩，但开发者 JDWP、Seccomp 状态或 GLib 事件循环线程需要复核。</string>

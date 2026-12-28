@@ -18,6 +18,7 @@
 #include "nativeroot/probes/kernelpatch_nr_supercall_latency_probe.h"
 #include "nativeroot/probes/kernelpatch_supercall_abi.h"
 #include "nativeroot/probes/kernelpatch_latency_evidence.h"
+#include "nativeroot/common/native_copy.h"
 
 #include "common/seccomp_child.h"
 
@@ -218,6 +219,9 @@ namespace duckdetector::nativeroot {
             result.extra_text = blocked
                     ? "Syscall 45 was blocked by seccomp in the measurement child."
                     : "The measurement child could not start or did not return a result.";
+            result.extra_copy = blocked
+                    ? copy::KpNrDetailSeccompBlocked()
+                    : copy::KpNrDetailChildFailed();
             if (blocked) {
                 result.checked_count = 1;
                 result.denied_count = 1;
@@ -228,6 +232,9 @@ namespace duckdetector::nativeroot {
                         .value = "SIGSYS Received",
                         .detail = "Syscall 45 was blocked by Seccomp on ARM64.",
                         .severity = Severity::kDanger,
+                        .label_copy = copy::SyscallFilteredLabel(),
+                        .value_copy = copy::SyscallFilteredValueSigsys(),
+                        .detail_copy = copy::KpNrDetailSigsysArm64(),
                     }
                 );
             }
@@ -237,6 +244,7 @@ namespace duckdetector::nativeroot {
         result.checked_count = 1;
         if (!latencies.success) {
             result.extra_text = "The latency measurement did not complete.";
+            result.extra_copy = copy::KpNrDetailLatencyIncomplete();
             return result;
         }
         return classify_kernelpatch_latencies(
@@ -249,6 +257,7 @@ namespace duckdetector::nativeroot {
     ProbeResult run_kernelpatch_supercall_latency_check() {
         ProbeResult result;
         result.extra_text = kKernelPatchArm64Only;
+        result.extra_copy = copy::KpNrDetailArm64Only();
         return result;
     }
 

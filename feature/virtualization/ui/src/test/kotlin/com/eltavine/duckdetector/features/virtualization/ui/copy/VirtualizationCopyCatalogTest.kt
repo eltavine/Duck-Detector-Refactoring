@@ -40,9 +40,9 @@ class VirtualizationCopyCatalogTest {
         }
         assertEquals(textIds.size, textIds.toSet().size)
         assertEquals(pluralIds.size, pluralIds.toSet().size)
-        assertEquals(213, textIds.size)
+        assertEquals(221, textIds.size)
         assertEquals(12, pluralIds.size)
-        assertEquals(225, textIds.size + pluralIds.size)
+        assertEquals(233, textIds.size + pluralIds.size)
     }
 
     @Test
@@ -264,6 +264,8 @@ class VirtualizationCopyCatalogTest {
             VirtualizationCopyKey.JOIN_LINES to 2,
             VirtualizationCopyKey.JOIN_BLOCKS to 2,
             VirtualizationCopyKey.JOIN_COMMA to 2,
+            VirtualizationCopyKey.METHOD_HELPER_PROFILE_MISMATCH to 2,
+            VirtualizationCopyKey.METHOD_HELPER_BINDER_CALL_FAILED_WITH_DETAIL to 1,
         ) + PLURAL_KEYS.associateWith { 1 }
     }
 }

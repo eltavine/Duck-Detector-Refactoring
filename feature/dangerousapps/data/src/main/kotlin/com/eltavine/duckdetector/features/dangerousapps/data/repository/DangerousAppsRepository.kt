@@ -33,6 +33,7 @@ import com.eltavine.duckdetector.features.dangerousapps.data.probes.hma.HmaBehav
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppFinding
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppTarget
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsCatalog
+import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsIssue
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsReport
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsStage
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousDetectionMethod
@@ -64,6 +65,7 @@ class DangerousAppsRepository(
                 DangerousAppsReport.failed(
                     targets = DangerousAppsCatalog.targets,
                     message = throwable.message ?: "Dangerous app scan failed.",
+                    issue = if (throwable.message == null) DangerousAppsIssue.ScanFailed else null,
                 )
             }
     }
@@ -74,6 +76,11 @@ class DangerousAppsRepository(
         val packageChangeHistory = packageChangeHistoryProbe.run(targets)
         val detectedApps = linkedMapOf<String, MutableFinding>()
         val issues = mutableListOf<String>()
+        val issueDetails = mutableListOf<DangerousAppsIssue>()
+        fun issue(explanation: DangerousAppsIssue) {
+            issues += explanation.english()
+            issueDetails += explanation
+        }
 
         val packageInventory = PackageVisibilityChecker.inspect(packageInventoryReader)
         // Keep vendor records out of installed findings and the HMA corroboration input.
@@ -87,14 +94,15 @@ class DangerousAppsRepository(
         val suspiciousSharedStorageDenied = detectSharedStorageBaselineDenied()
 
         if (packageVisibility == DangerousPackageVisibility.RESTRICTED) {
-            issues += "PackageManager visibility is restricted on this device profile."
+            issue(DangerousAppsIssue.VisibilityRestricted)
         }
         packageInventory.issue?.let(issues::add)
+        packageInventory.issueDetail?.let(issueDetails::add)
         if (suspiciousLowPmInventory) {
-            issues += "PackageManager returned only $packageManagerVisibleCount visible packages despite a full inventory result. This can happen under HMA-style whitelist filtering."
+            issue(DangerousAppsIssue.LowVisibleInventory(packageManagerVisibleCount))
         }
         if (suspiciousSharedStorageDenied) {
-            issues += "Shared external-storage baseline paths all returned EACCES/EPERM. This suggests shared user gid or related zygote storage groups may have been restricted."
+            issue(DangerousAppsIssue.SharedStorageDenied)
         }
 
         if (packageVisibility == DangerousPackageVisibility.FULL) {
@@ -176,7 +184,7 @@ class DangerousAppsRepository(
             )
         }
         if (nativeDataDirectories == null) {
-            issues += "The native /data/data stat could not run, so apps it alone would find may be missing."
+            issue(DangerousAppsIssue.NativeStatUnavailable)
         }
 
         DangerousAppsCatalog.specialPathDetection.forEach { (path, packageName) ->
@@ -268,6 +276,7 @@ class DangerousAppsRepository(
             hiddenFromPackageManager = hiddenFromPackageManager,
             probesRan = buildProbeList(packageVisibility, nativeDataStatRan = nativeDataDirectories != null),
             issues = issues,
+            issueDetails = issueDetails,
             behaviorChecks = behaviorChecks,
             packageChangeHistory = packageChangeHistory,
             thanoxIpc = thanoxIpc,

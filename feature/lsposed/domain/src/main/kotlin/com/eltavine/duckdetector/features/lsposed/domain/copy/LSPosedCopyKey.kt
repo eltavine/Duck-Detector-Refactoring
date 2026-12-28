@@ -23,7 +23,7 @@ package com.eltavine.duckdetector.features.lsposed.domain.copy
  * Pure domain contract: no presentation or Android dependency. Presentation wraps each key in
  * `LSPosedUiCopyKey` for the UI resolver.
  */
-enum class LSPosedCopyKey {
+enum class LSPosedCopyKey : LSPosedCopyId {
     TITLE,
     SUBTITLE_LOADING,
     SUBTITLE_FAILED,

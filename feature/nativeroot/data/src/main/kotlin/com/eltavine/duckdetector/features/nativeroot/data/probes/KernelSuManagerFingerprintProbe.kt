@@ -27,10 +27,14 @@ import com.eltavine.duckdetector.capability.packageinventory.data.AndroidInstall
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageInventoryReader
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageInventoryResult
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import org.xmlpull.v1.XmlPullParser
 
 private val KERNELSU_MANAGER_PACKAGES = listOf(
@@ -51,6 +55,7 @@ data class KernelSuManagerFingerprintProbeResult(
     val traitHitCount: Int,
     val findings: List<NativeRootFinding>,
     val detail: String,
+    val detailCopy: UiText? = null,
 ) {
     val visibilityRestricted: Boolean
         get() = packageVisibility == InstalledPackageVisibility.RESTRICTED
@@ -81,6 +86,7 @@ class KernelSuManagerFingerprintProbe(
                 traitHitCount = 0,
                 findings = emptyList(),
                 detail = "Context unavailable.",
+                detailCopy = UiText.Message(NativeRootCopyId.MANAGER_ENV_CONTEXT_UNAVAILABLE),
             )
 
         val inventoryResult = (packageInventoryReader
@@ -104,6 +110,13 @@ class KernelSuManagerFingerprintProbe(
                     InstalledPackageVisibility.FULL ->
                         "Known KernelSU manager packages were not visible."
                 },
+                detailCopy = UiText.Message(
+                    when (visibility) {
+                        InstalledPackageVisibility.RESTRICTED -> NativeRootCopyId.MANAGER_ENV_RESTRICTED
+                        InstalledPackageVisibility.UNKNOWN -> NativeRootCopyId.MANAGER_ENV_UNKNOWN
+                        InstalledPackageVisibility.FULL -> NativeRootCopyId.MANAGER_ENV_NOT_VISIBLE
+                    },
+                ),
             )
 
         return evaluate(
@@ -128,7 +141,7 @@ class KernelSuManagerFingerprintProbe(
             }
         }.size
 
-        val detail = buildString {
+        val technicalDetail = buildString {
             append("package=")
             append(snapshot.packageName)
             if (snapshot.versionName.isNotBlank()) {
@@ -145,8 +158,14 @@ class KernelSuManagerFingerprintProbe(
             append(snapshot.appZygoteServices.joinToString(separator = ", ").ifBlank { "<none>" })
             append("\npackageVisibility=")
             append(packageVisibility.name.lowercase())
-            append("\nThis is only a weak corroboration signal. Package visibility, repackaging, or a renamed manager can all hide or alter it.")
         }
+        val detail = technicalDetail +
+            "\nThis is only a weak corroboration signal. Package visibility, repackaging, or a renamed manager can all hide or alter it."
+        val detailCopy = UiText.Message(
+            NativeRootCopyId.APPEND_LINE,
+            TextArg.Literal(technicalDetail),
+            TextArg.Nested(UiText.Message(NativeRootCopyId.MANAGER_ENV_CAVEAT)),
+        )
 
         return KernelSuManagerFingerprintProbeResult(
             available = true,
@@ -163,9 +182,19 @@ class KernelSuManagerFingerprintProbe(
                     group = NativeRootGroup.PACKAGE,
                     severity = NativeRootFindingSeverity.WARNING,
                     detailMonospace = true,
+                    copy = NativeRootFindingCopy(
+                        label = UiText.Message(NativeRootCopyId.FINDING_KSU_MANAGER_MANIFEST),
+                        value = if (traitHitCount > 0) {
+                            UiText.Message(NativeRootCopyId.M_TRAITS_VALUE, TextArg.Literal(traitHitCount.toString()))
+                        } else {
+                            UiText.Message(NativeRootCopyId.VALUE_PRESENT)
+                        },
+                        detail = detailCopy,
+                    ),
                 ),
             ),
             detail = detail,
+            detailCopy = detailCopy,
         )
     }
 

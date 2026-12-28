@@ -16,9 +16,9 @@ class KernelCheckCopyResourceParityTest {
     fun `default and zh rCN define exactly every copy resource and nothing else`() {
         val expectedStrings = KernelCheckCopyKey.entries.filterNot(::isPlural).map(::resourceName).toSet()
         val expectedPlurals = KernelCheckCopyKey.entries.filter(::isPlural).map(::resourceName).toSet()
-        assertEquals(154, expectedStrings.size)
+        assertEquals(161, expectedStrings.size)
         assertEquals(8, expectedPlurals.size)
-        assertEquals(162, expectedStrings.size + expectedPlurals.size)
+        assertEquals(169, expectedStrings.size + expectedPlurals.size)
         assertEquals(expectedStrings, english.strings.keys)
         assertEquals(expectedPlurals, english.plurals.keys)
         assertEquals(expectedStrings, chinese.strings.keys)
@@ -310,6 +310,21 @@ class KernelCheckCopyResourceParityTest {
             KernelCheckCopyKey.PROBE_NOT_EXECUTED to listOf("%1\$s"),
             KernelCheckCopyKey.CPU_PARTIAL to listOf("%1\$s", "%2\$s"),
             KernelCheckCopyKey.CPU_RAW_TAIL to listOf("%1\$s", "%2\$s"),
+            KernelCheckCopyKey.CPU_OBSERVATION_AFFINITY_FAILED to listOf("%1\$s", "%2\$s", "%3\$s", "%4\$s"),
+            KernelCheckCopyKey.CPU_OBSERVATION_CACHED_MIDR_UNAVAILABLE to listOf(
+                "%1\$s", "%2\$s", "%3\$s", "%4\$s",
+            ),
+            KernelCheckCopyKey.CPU_OBSERVATION_MRS_NOT_CONFIRMED to listOf(
+                "%1\$s", "%2\$s", "%3\$s", "%4\$s", "%5\$s",
+            ),
+            KernelCheckCopyKey.CPU_OBSERVATION_MRS_UNSTABLE to listOf(
+                "%1\$s", "%2\$s", "%3\$s", "%4\$s",
+            ),
+            KernelCheckCopyKey.CPU_OBSERVATION_MRS_UNAVAILABLE to listOf(
+                "%1\$s", "%2\$s", "%3\$s", "%4\$s",
+            ),
+            KernelCheckCopyKey.CPU_OBSERVATION_CONSISTENT to listOf("%1\$s", "%2\$s", "%3\$s", "%4\$s"),
+            KernelCheckCopyKey.CPU_OBSERVATION_MISMATCH to listOf("%1\$s", "%2\$s", "%3\$s", "%4\$s"),
             KernelCheckCopyKey.SUBTITLE_READY to listOf("%1\$s", "%2\$s", "%3\$s"),
             KernelCheckCopyKey.VERDICT_HARD to listOf("%1\$s"),
             KernelCheckCopyKey.IDENTITY_CONSISTENT to listOf("%1\$s"),

@@ -64,6 +64,7 @@ data class HmaSeccompUidObservation(
     val lastSuppressed: Int,
     val selfNotified: Boolean,
     val detail: String = "",
+    val phaseDetail: HmaSeccompPhaseDetail? = null,
 )
 
 /**
@@ -76,7 +77,6 @@ data class HmaSeccompUidObservation(
  */
 object HmaSeccompUidPolicy {
     fun evaluate(observation: HmaSeccompUidObservation): HmaBehaviorCheck {
-        val kernel = "Kernel ${observation.kernelMajor}.${observation.kernelMinor}."
         val state = when (observation.evidence) {
             HmaSeccompUidEvidence.NONE ->
                 if (observation.queried > 0 && observation.notified == observation.queried && observation.selfNotified)
@@ -94,62 +94,23 @@ object HmaSeccompUidPolicy {
             HmaSeccompUidEvidence.FAILED -> HmaCheckState.UNAVAILABLE
             HmaSeccompUidEvidence.INCOMPLETE -> HmaCheckState.INCONCLUSIVE
         }
-        val detail = when (observation.evidence) {
-            HmaSeccompUidEvidence.NONE -> if (state != HmaCheckState.CONSISTENT) {
-                "The completed notification claim lacks matching counts or a caller control " +
-                    "(queried=${observation.queried}, notified=${observation.notified}, self=${observation.selfNotified}). $kernel"
-            } else
-                "A NEW_LISTENER filter was installed and all ${observation.queried} " +
-                    "getpriority(PRIO_USER) queries for the caller's app UID range produced notifications; " +
-                    "no higher-priority suppression was observed. $kernel " +
-                    "The probe covers seccomp filters in this process."
-
-            HmaSeccompUidEvidence.FOREIGN_LISTENER ->
-                if (observation.kernelMajor >= 5) {
-                    "seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) returned EBUSY. " +
-                        "The ACK duplicate-listener path returns EBUSY when an existing filter " +
-                        "already carries a listener; an inherited policy can also synthesize errno. $kernel " +
-                        "This is seccomp interference evidence; it does not identify the module."
-                } else {
-                    "seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) returned EBUSY, but $kernel " +
-                        "predates the documented Linux 5.0 user-notification semantics, so the errno " +
-                        "is not interpreted as listener evidence."
-                }
-
-            HmaSeccompUidEvidence.SUPPRESSED_QUERIES -> {
-                val suppressed = (observation.queried - observation.notified).coerceAtLeast(0)
-                "A NEW_LISTENER filter was installed, but $suppressed of " +
-                    "${observation.queried} getpriority(PRIO_USER) queries produced no notification " +
-                    "(first suppressed UID=${observation.firstSuppressed}, " +
-                    "last=${observation.lastSuppressed}). A foreign filter answered them with a lower " +
-                    "action than USER_NOTIF. $kernel " +
-                    "This is seccomp interference evidence; it does not identify the module."
-            }
-
-            HmaSeccompUidEvidence.TRAPPED_QUERY ->
-                "A getpriority(PRIO_USER) query was terminated by a seccomp trap after the " +
-                    "NEW_LISTENER filter was installed; a non-platform filter or an OEM policy refused " +
-                    "the call. $kernel This is seccomp interference evidence; it does not identify the module."
-
-            HmaSeccompUidEvidence.TRAPPED_INSTALL ->
-                "The disposable probe was refused by SIGSYS before reporting its result. The faulting " +
-                    "syscall is unknown, so this is permission-limited coverage. $kernel"
-
-            HmaSeccompUidEvidence.UNSUPPORTED ->
-                "The listener probe did not install: ${observation.detail} $kernel " +
-                    "The running kernel does not expose the documented NEW_LISTENER behavior " +
-                    "(Linux < 5.0) or rejected the probe program."
-
-            HmaSeccompUidEvidence.RESTRICTED ->
-                "The listener probe was permission limited: ${observation.detail} $kernel"
-
-            HmaSeccompUidEvidence.FAILED ->
-                "The listener probe failed: ${observation.detail} $kernel"
-
-            HmaSeccompUidEvidence.INCOMPLETE ->
-                "The listener filter was installed, but the query phase did not complete " +
-                    "(${observation.detail}); query suppression cannot be established. $kernel"
-        }
-        return HmaBehaviorCheck(HmaCheckKind.SECCOMP_UID_FILTER, state, detail)
+        val explanation = HmaSeccompDetail(
+            evidence = observation.evidence,
+            kernelMajor = observation.kernelMajor,
+            kernelMinor = observation.kernelMinor,
+            queried = observation.queried,
+            notified = observation.notified,
+            firstSuppressed = observation.firstSuppressed,
+            lastSuppressed = observation.lastSuppressed,
+            selfNotified = observation.selfNotified,
+            detail = observation.detail,
+            phaseDetail = observation.phaseDetail,
+        )
+        return HmaBehaviorCheck(
+            HmaCheckKind.SECCOMP_UID_FILTER,
+            state,
+            explanation.english(),
+            explanation = explanation,
+        )
     }
 }

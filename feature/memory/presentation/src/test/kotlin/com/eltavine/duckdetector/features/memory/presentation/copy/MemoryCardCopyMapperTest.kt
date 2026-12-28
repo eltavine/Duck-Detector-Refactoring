@@ -225,6 +225,7 @@ class MemoryCardCopyMapperTest {
             MemoryMethodDetail.SIGNAL_HANDLERS to MemoryCopyKey.METHOD_DETAIL_SIGNAL_HANDLERS,
             MemoryMethodDetail.LOADER_VISIBILITY to MemoryCopyKey.METHOD_DETAIL_LOADER_VISIBILITY,
             MemoryMethodDetail.LOADER_VISIBILITY_NO_VDSO to MemoryCopyKey.METHOD_DETAIL_LOADER_VISIBILITY_NO_VDSO,
+            MemoryMethodDetail.JNI_TABLES_UNAVAILABLE to MemoryCopyKey.METHOD_DETAIL_JNI_TABLES_UNAVAILABLE,
         )
         assertEquals(MemoryMethodDetail.entries.toSet(), detailKeys.keys)
         for ((detail, key) in detailKeys) {
@@ -252,7 +253,7 @@ class MemoryCardCopyMapperTest {
         ).methodRows.map { it.icon }
         assertEquals(
             listOf(null, null, MemoryRowIcon.CODE_INTEGRITY, MemoryRowIcon.TRAMPOLINE_JUMP,
-                null, null, MemoryRowIcon.SIGNAL_HANDLER, null),
+                null, null, MemoryRowIcon.SIGNAL_HANDLER, null, null),
             icons,
         )
     }

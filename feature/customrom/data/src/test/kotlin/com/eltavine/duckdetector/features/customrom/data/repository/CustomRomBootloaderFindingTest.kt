@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.customrom.data.repository
 
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -26,7 +27,13 @@ class CustomRomBootloaderFindingTest {
     @Test
     fun `an explicitly unlocked value is a finding`() {
         listOf("0", " unlocked ", "FALSE").forEach { value ->
-            assertEquals(value, "Unlocked bootloader", bootloaderUnlockFinding(value)?.summary)
+            val finding = bootloaderUnlockFinding(value)
+            assertEquals(value, "Unlocked bootloader", finding?.summary)
+            assertEquals(value, CustomRomModificationKind.BOOTLOADER, finding?.copy?.kind)
+            assertNull(value, finding?.copy?.detail)
+            assertEquals("Bootloader", finding?.category)
+            assertEquals("ro.boot.flash.locked", finding?.signal)
+            assertEquals("ro.boot.flash.locked=${value.trim()}", finding?.detail)
         }
     }
 

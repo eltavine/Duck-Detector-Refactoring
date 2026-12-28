@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.memory.data.probes
 
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionTitleKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,5 +58,28 @@ class MemoryExecutableMapsAuditProbeTest {
 
         assertEquals(0, audit.jitCodeCacheCount)
         assertEquals(1, audit.smallAnonExecSlabCount)
+    }
+
+    @Test
+    fun `anonymous slab title is typed while named mappings keep observed titles`() {
+        val maps = listOf(
+            "7b00000000-7b00004000 r-xp 00000000 00:00 0",
+            "7c00000000-7c02000000 r-xp 00000000 00:00 0 [anon:dalvik-jit-code-cache]",
+            "7d00000000-7d00010000 r-xp 00000000 00:05 999 /memfd:lsplant (deleted)",
+        )
+        val entries = probe.evaluate(maps).entries
+
+        val unnamed = entries.single { it.title == "[anonymous r-x]" }
+        assertEquals(MemoryExecRegionKind.TRAMPOLINE_SLAB, unnamed.kind)
+        assertEquals(MemoryExecRegionTitleKind.ANONYMOUS_RX, unnamed.titleKind)
+        assertEquals("0x7b00000000-0x7b00004000 · 16 KiB · r-xp", unnamed.summary)
+
+        val jit = entries.single { it.kind == MemoryExecRegionKind.JIT_CODE_CACHE }
+        assertEquals("[anon:dalvik-jit-code-cache]", jit.title)
+        assertEquals(MemoryExecRegionTitleKind.OBSERVED, jit.titleKind)
+
+        val memfd = entries.single { it.kind == MemoryExecRegionKind.FD_OR_MEMFD_EXEC }
+        assertEquals("/memfd:lsplant (deleted)", memfd.title)
+        assertEquals(MemoryExecRegionTitleKind.OBSERVED, memfd.titleKind)
     }
 }

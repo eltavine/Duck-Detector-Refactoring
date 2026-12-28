@@ -23,7 +23,9 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderContext
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderFamily
+import com.eltavine.duckdetector.features.zygisk.domain.ProviderPolicyFailure
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSummaryKey
@@ -188,12 +190,73 @@ internal fun missingHintReason(context: ProviderContext): UiText = text(
     },
 )
 
-internal fun ruleValueText(value: ProviderRuleState?): UiText {
-    val state = value ?: return text(ZygiskCopyKey.VALUE_UNKNOWN)
-    return literal(state.name)
-}
+internal fun ruleValueText(value: ProviderRuleState?): UiText = text(
+    when (value) {
+        null -> ZygiskCopyKey.VALUE_UNKNOWN
+        ProviderRuleState.ALLOWED -> ZygiskCopyKey.PROVIDER_RULE_ALLOWED
+        ProviderRuleState.DENIED -> ZygiskCopyKey.PROVIDER_RULE_DENIED
+        ProviderRuleState.INVALID_CONTEXT -> ZygiskCopyKey.PROVIDER_RULE_INVALID_CONTEXT
+        ProviderRuleState.CONFLICT -> ZygiskCopyKey.PROVIDER_RULE_CONFLICT
+        ProviderRuleState.UNAVAILABLE -> ZygiskCopyKey.PROVIDER_RULE_UNAVAILABLE
+    },
+)
 
-internal fun comparisonFlag(value: Boolean): UiText = literal(value.toString())
+internal fun flagText(value: Boolean): UiText = text(
+    if (value) ZygiskCopyKey.VALUE_YES else ZygiskCopyKey.VALUE_NO,
+)
+
+internal fun policyFailureText(failure: ProviderPolicyFailure): UiText = text(
+    when (failure) {
+        ProviderPolicyFailure.COLLECTION_FAILED -> ZygiskCopyKey.PROVIDER_FAILURE_COLLECTION_FAILED
+        ProviderPolicyFailure.UNVERIFIED_APP_ZYGOTE -> ZygiskCopyKey.PROVIDER_FAILURE_UNVERIFIED_APP_ZYGOTE
+        ProviderPolicyFailure.ENFORCEMENT_NOT_VERIFIED -> ZygiskCopyKey.PROVIDER_FAILURE_ENFORCEMENT_NOT_VERIFIED
+        ProviderPolicyFailure.POLICY_CONTROLS_FAILED -> ZygiskCopyKey.PROVIDER_FAILURE_POLICY_CONTROLS_FAILED
+        ProviderPolicyFailure.RAW_CHECKS_INCOMPLETE -> ZygiskCopyKey.PROVIDER_FAILURE_RAW_CHECKS_INCOMPLETE
+        ProviderPolicyFailure.INCONSISTENT_GENERATION -> ZygiskCopyKey.PROVIDER_FAILURE_INCONSISTENT_GENERATION
+    },
+)
+
+/**
+ * Localizes only the fixed explanations DuckDetector emits itself. Probe evidence, errno
+ * text, exception messages and unrecognized native codes stay verbatim as
+ * [ZygiskFdTrapDetailKind.RAW].
+ */
+internal fun fdTrapDetailText(
+    kind: ZygiskFdTrapDetailKind,
+    parameter: String,
+    rawDetail: String,
+): UiText = when (kind) {
+    ZygiskFdTrapDetailKind.RAW -> literal(rawDetail)
+    ZygiskFdTrapDetailKind.NOT_RUN -> text(ZygiskCopyKey.FD_TRAP_DETAIL_NOT_RUN)
+    ZygiskFdTrapDetailKind.SETUP_FAILED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SETUP_FAILED, raw(parameter))
+    ZygiskFdTrapDetailKind.SETUP_WRITE_FAILED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SETUP_WRITE_FAILED)
+    ZygiskFdTrapDetailKind.SETUP_PREPARED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SETUP_PREPARED)
+    ZygiskFdTrapDetailKind.VERIFY_EBADF -> text(ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_EBADF)
+    ZygiskFdTrapDetailKind.VERIFY_FSTAT_FAILED ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_FSTAT_FAILED, raw(parameter))
+    ZygiskFdTrapDetailKind.VERIFY_DRIFT -> text(ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_DRIFT)
+    ZygiskFdTrapDetailKind.VERIFY_UNSTABLE_TARGET -> text(ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_UNSTABLE_TARGET)
+    ZygiskFdTrapDetailKind.VERIFY_SURVIVED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_SURVIVED, raw(parameter))
+    ZygiskFdTrapDetailKind.SERVICE_NULL_DESCRIPTOR -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_NULL_DESCRIPTOR)
+    ZygiskFdTrapDetailKind.SERVICE_VERIFICATION_FAILED ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_VERIFICATION_FAILED)
+    ZygiskFdTrapDetailKind.NATIVE_BRIDGE_UNAVAILABLE ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_NATIVE_BRIDGE_UNAVAILABLE)
+    ZygiskFdTrapDetailKind.SERVICE_TIMEOUT -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_TIMEOUT)
+    ZygiskFdTrapDetailKind.SERVICE_STOPPED_BEFORE_CONNECT ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_STOPPED_BEFORE_CONNECT)
+    ZygiskFdTrapDetailKind.SERVICE_NULL_BINDER -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_NULL_BINDER)
+    ZygiskFdTrapDetailKind.SERVICE_NATIVE_UNAVAILABLE ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_NATIVE_UNAVAILABLE)
+    ZygiskFdTrapDetailKind.BINDER_CALL_FAILED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_BINDER_CALL_FAILED)
+    ZygiskFdTrapDetailKind.SERVICE_BINDING_DIED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_BINDING_DIED)
+    ZygiskFdTrapDetailKind.SERVICE_BIND_FAILED -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SERVICE_BIND_FAILED)
+    ZygiskFdTrapDetailKind.SKIPPED_DEBUGGER -> text(ZygiskCopyKey.FD_TRAP_DETAIL_SKIPPED_DEBUGGER)
+    ZygiskFdTrapDetailKind.NATIVE_HELPER_UNAVAILABLE ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_NATIVE_HELPER_UNAVAILABLE)
+    ZygiskFdTrapDetailKind.DETAILS_UNAVAILABLE ->
+        text(ZygiskCopyKey.FD_TRAP_DETAIL_DETAILS_UNAVAILABLE)
+}
 
 internal fun joinTwo(first: UiText, second: UiText): UiText =
     text(ZygiskCopyKey.LIST_JOIN_TWO, nested(first), nested(second))

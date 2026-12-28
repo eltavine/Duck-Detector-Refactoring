@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.zygisk.data.fdtrap
 
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
+
 data class ZygiskFdTrapDetectionResult(
     val available: Boolean,
     val detected: Boolean,
@@ -25,12 +27,16 @@ data class ZygiskFdTrapDetectionResult(
     val summary: String,
     val detail: String,
     val error: String? = null,
+    val detailKind: ZygiskFdTrapDetailKind = ZygiskFdTrapDetailKind.RAW,
+    val detailParameter: String = "",
 ) {
     companion object {
         fun fromResultCode(
             resultCode: Int,
             detail: String,
             error: String? = null,
+            detailKind: ZygiskFdTrapDetailKind = ZygiskFdTrapDetailKind.RAW,
+            detailParameter: String = "",
         ): ZygiskFdTrapDetectionResult {
             return when (resultCode) {
                 ZygiskFdTrapNativeBridge.RESULT_CLEAN -> ZygiskFdTrapDetectionResult(
@@ -41,6 +47,8 @@ data class ZygiskFdTrapDetectionResult(
                     summary = "Clean",
                     detail = detail,
                     error = error,
+                    detailKind = detailKind,
+                    detailParameter = detailParameter,
                 )
 
                 ZygiskFdTrapNativeBridge.RESULT_EBADF -> ZygiskFdTrapDetectionResult(
@@ -51,6 +59,8 @@ data class ZygiskFdTrapDetectionResult(
                     summary = "Closed during specialization",
                     detail = detail,
                     error = error,
+                    detailKind = detailKind,
+                    detailParameter = detailParameter,
                 )
 
                 ZygiskFdTrapNativeBridge.RESULT_CORRUPTION -> ZygiskFdTrapDetectionResult(
@@ -61,6 +71,8 @@ data class ZygiskFdTrapDetectionResult(
                     summary = "Trap signature mismatch",
                     detail = detail,
                     error = error,
+                    detailKind = detailKind,
+                    detailParameter = detailParameter,
                 )
 
                 ZygiskFdTrapNativeBridge.RESULT_PROCFS_ANOMALY -> ZygiskFdTrapDetectionResult(
@@ -71,6 +83,8 @@ data class ZygiskFdTrapDetectionResult(
                     summary = "Descriptor state drift",
                     detail = detail,
                     error = error,
+                    detailKind = detailKind,
+                    detailParameter = detailParameter,
                 )
 
                 else -> ZygiskFdTrapDetectionResult(
@@ -87,6 +101,8 @@ data class ZygiskFdTrapDetectionResult(
                     },
                     detail = detail,
                     error = error,
+                    detailKind = detailKind,
+                    detailParameter = detailParameter,
                 )
             }
         }

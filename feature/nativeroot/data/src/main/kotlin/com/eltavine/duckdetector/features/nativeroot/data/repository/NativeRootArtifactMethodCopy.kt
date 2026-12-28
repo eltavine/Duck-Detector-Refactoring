@@ -76,7 +76,11 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             }
             val prose = message(NativeRootCopyId.M_MOUNT_DRIFT_DETAIL)
             copyDetail = if (m.detail.isNotBlank()) {
-                message(NativeRootCopyId.M_MOUNT_DRIFT_DETAIL_RAW, TextArg.Nested(prose), TextArg.Literal(m.detail))
+                message(
+                    NativeRootCopyId.M_MOUNT_DRIFT_DETAIL_RAW,
+                    TextArg.Nested(prose),
+                    TextArg.Nested(m.detailCopy ?: literal(m.detail)),
+                )
             } else prose
         }
         NativeRootMethod.KSU_MANAGER_FINGERPRINT -> {
@@ -90,7 +94,11 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             }
             val prose = message(NativeRootCopyId.M_MANAGER_FP_DETAIL)
             copyDetail = if (m.detail.isNotBlank()) {
-                message(NativeRootCopyId.M_MANAGER_FP_DETAIL_RAW, TextArg.Nested(prose), TextArg.Literal(m.detail))
+                message(
+                    NativeRootCopyId.M_MANAGER_FP_DETAIL_RAW,
+                    TextArg.Nested(prose),
+                    TextArg.Nested(m.detailCopy ?: literal(m.detail)),
+                )
             } else prose
         }
         NativeRootMethod.KSU_THRONE_HUNT -> {
@@ -122,23 +130,53 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
                 c.snapshot.available -> message(NativeRootCopyId.VALUE_CLEAN)
                 else -> message(NativeRootCopyId.VALUE_UNAVAILABLE)
             }
-            fun section(key: NativeRootCopyId, value: String) =
-                if (value.isBlank()) literal("") else message(key, TextArg.Literal(value))
+            fun section(key: NativeRootCopyId, value: String, copy: UiText?) =
+                if (value.isBlank()) literal("") else message(key, TextArg.Nested(copy ?: literal(value)))
             copyDetail = message(
                 NativeRootCopyId.M_RUNTIME_DETAIL,
-                TextArg.Nested(section(NativeRootCopyId.M_SECTION_SHELL_TMP, c.shellTmpDetail)),
-                TextArg.Nested(section(NativeRootCopyId.M_SECTION_PROCESS_AUDIT, c.rootProcessDetail)),
-                TextArg.Nested(section(NativeRootCopyId.M_SECTION_CGROUP_AUDIT, c.cgroupResult.detail)),
-                TextArg.Nested(section(NativeRootCopyId.M_SECTION_MOUNT_DRIFT, c.mountNamespaceResult.detail)),
-                TextArg.Nested(section(NativeRootCopyId.M_SECTION_MANAGER_FP, c.managerFingerprintResult.detail)),
+                TextArg.Nested(
+                    section(NativeRootCopyId.M_SECTION_SHELL_TMP, c.shellTmpDetail, c.shellTmpDetailCopy),
+                ),
+                TextArg.Nested(
+                    section(NativeRootCopyId.M_SECTION_PROCESS_AUDIT, c.rootProcessDetail, c.rootProcessDetailCopy),
+                ),
+                TextArg.Nested(
+                    section(NativeRootCopyId.M_SECTION_CGROUP_AUDIT, c.cgroupResult.detail, c.cgroupResult.detailCopy),
+                ),
+                TextArg.Nested(
+                    section(
+                        NativeRootCopyId.M_SECTION_MOUNT_DRIFT,
+                        c.mountNamespaceResult.detail,
+                        c.mountNamespaceResult.detailCopy,
+                    ),
+                ),
+                TextArg.Nested(
+                    section(
+                        NativeRootCopyId.M_SECTION_MANAGER_FP,
+                        c.managerFingerprintResult.detail,
+                        c.managerFingerprintResult.detailCopy,
+                    ),
+                ),
             )
         }
         NativeRootMethod.CGROUP_LEAKAGE -> {
             val m = c.cgroupResult
             copySummary = if (m.hitCount > 0) plural(NativeRootCopyId.PLURAL_HIT_COUNT, m.hitCount.toLong())
             else message(if (m.available) NativeRootCopyId.VALUE_CLEAN else NativeRootCopyId.VALUE_UNAVAILABLE)
-            val suffix = if (m.detail.isBlank()) "" else " ${m.detail}"
-            copyDetail = message(NativeRootCopyId.M_CGROUP_DETAIL, TextArg.Literal(suffix))
+            copyDetail = if (m.detail.isBlank()) {
+                message(NativeRootCopyId.M_CGROUP_DETAIL, TextArg.Literal(""))
+            } else {
+                message(
+                    NativeRootCopyId.M_CGROUP_DETAIL,
+                    TextArg.Nested(
+                        message(
+                            NativeRootCopyId.APPEND_LINE,
+                            TextArg.Literal(" "),
+                            TextArg.Nested(m.detailCopy ?: literal(m.detail)),
+                        ),
+                    ),
+                )
+            }
         }
         NativeRootMethod.KERNEL_TRACES -> {
             copySummary = if (c.kernelFindings.isNotEmpty())

@@ -126,7 +126,10 @@ class DashboardFindingCopyMapperTest {
                     TextArg.Nested(
                         UiText.Message(
                             DashboardCopyKey.FOCUS_PAIR,
-                            listOf(TextArg.Literal("TEE"), TextArg.Literal("Soter")),
+                            listOf(
+                                TextArg.Nested(UiText.Literal("TEE")),
+                                TextArg.Nested(UiText.Literal("Soter")),
+                            ),
                         ),
                     ),
                 ),

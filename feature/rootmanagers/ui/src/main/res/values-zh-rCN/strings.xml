@@ -133,4 +133,24 @@ limitations under the License.
     <string name="rootmanagers_copy_detail_identity_unverified">身份尚未验证。仅凭权限所有者信息不能确认存在 Root 管理器。</string>
     <string name="rootmanagers_copy_label_owner_directory_coordinates">所有者目录坐标</string>
     <string name="rootmanagers_copy_detail_user_ids_searched">已搜索 UID 0–999。挂载命名空间和访问限制可能隐藏实际存在的目录。</string>
+    <string name="rootmanagers_copy_issue_launcher_service_unavailable">此设备未提供 LauncherApps 服务。</string>
+    <string name="rootmanagers_copy_issue_profile_list_denied">平台拒绝提供用户配置文件列表：%1$s</string>
+    <string name="rootmanagers_copy_issue_no_accessible_profiles">平台未返回任何可访问的用户配置文件。</string>
+    <string name="rootmanagers_copy_issue_no_profile_with_launcher_activity">没有可访问的用户配置文件返回启动器 Activity。</string>
+    <string name="rootmanagers_copy_issue_profile_denied">用户配置文件 %1$s 被拒绝访问：%2$s</string>
+    <string name="rootmanagers_copy_issue_profile_no_launcher_activity">用户配置文件 %1$s 未返回启动器 Activity，因此未被观察。</string>
+    <string name="rootmanagers_copy_issue_package_sweep_unavailable">已安装软件包扫描不可用：%1$s</string>
+    <string name="rootmanagers_copy_issue_zygote_preload_field_unavailable">无法解析 zygote preload 字段，因此未读取 zygote 锚点。</string>
+    <string name="rootmanagers_copy_issue_certificates_missing">%1$s 个应用未返回签名信息。</string>
+    <string name="rootmanagers_copy_issue_payload_directories_unreadable">%1$s 个原生库目录无法读取。</string>
+    <string name="rootmanagers_copy_list_newline">%1$s\n%2$s</string>
+    <string name="rootmanagers_copy_canary_detail_researched_platform_range">已研究的平台范围：Android 13–17。</string>
+    <string name="rootmanagers_copy_canary_detail_host_signed_asset_missing">缺少由主机签名的安装器金丝雀资源。</string>
+    <string name="rootmanagers_copy_canary_detail_update_packages_permission_missing">主机未持有 UPDATE_PACKAGES_WITHOUT_USER_ACTION 权限。</string>
+    <string name="rootmanagers_copy_canary_detail_source_install_authorization_unavailable">来源安装授权不可用；未打开任何设置界面。</string>
+    <string name="rootmanagers_copy_canary_detail_another_probe_owns_session">另一个探测任务正在占用安装器会话。</string>
+    <string name="rootmanagers_copy_canary_detail_rate_limit_cooldown">两次安装检查之间至少等待 %1$s 秒。</string>
+    <string name="rootmanagers_copy_canary_detail_unexpected_installation_success">安装意外成功；请停用此实验。</string>
+    <string name="rootmanagers_copy_canary_detail_installer_status">安装器返回状态 %1$s，旧版状态 %2$s；未获得经过验证的权限所有者结果。</string>
+    <string name="rootmanagers_copy_canary_detail_callback_timed_out">安装器回调超时。</string>
 </resources>

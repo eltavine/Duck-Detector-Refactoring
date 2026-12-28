@@ -37,6 +37,7 @@ val HeapResidueCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(HeapRes
             CopyEntry.Text(R.string.heapresidue_copy_verdict_target_traces_observed)
         HeapResidueCopyKey.SUMMARY_LOADING -> CopyEntry.Text(R.string.heapresidue_copy_summary_loading)
         HeapResidueCopyKey.SUMMARY_FAILED -> CopyEntry.Text(R.string.heapresidue_copy_summary_failed)
+        HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT -> CopyEntry.Text(R.string.heapresidue_copy_failure_capture_timeout)
         HeapResidueCopyKey.SUMMARY_NOT_EVALUATED -> CopyEntry.Text(R.string.heapresidue_copy_summary_not_evaluated)
         HeapResidueCopyKey.SUMMARY_UNSUPPORTED -> CopyEntry.Text(R.string.heapresidue_copy_summary_unsupported)
         HeapResidueCopyKey.SUMMARY_UNAVAILABLE -> CopyEntry.Text(R.string.heapresidue_copy_summary_unavailable)

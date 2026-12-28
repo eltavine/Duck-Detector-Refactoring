@@ -31,7 +31,7 @@ class SuCopyCatalogTest {
 
     @Test
     fun `catalog binds exactly the su copy keys once each`() {
-        assertEquals(81, SuCopyKey.entries.size)
+        assertEquals(82, SuCopyKey.entries.size)
         assertEquals(SuCopyKey.entries.toSet(), SuCopyCatalog.keys)
         assertEquals(SuCopyKey.entries.size, SuCopyCatalog.size)
         assertFalse(SuCopyCatalog.isEmpty())
@@ -63,7 +63,7 @@ class SuCopyCatalogTest {
             }
         }
 
-        assertEquals(80, textIds.size)
+        assertEquals(81, textIds.size)
         assertEquals(1, pluralIds.size)
         assertEquals(entries.size, allIds.toSet().size)
         assertTrue(textIds.none { it == 0 })

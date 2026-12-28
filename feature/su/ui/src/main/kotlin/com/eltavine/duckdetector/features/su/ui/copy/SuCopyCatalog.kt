@@ -39,6 +39,7 @@ val SuCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(SuCopyKey.entrie
         SuCopyKey.VERDICT_NO_INDICATORS -> CopyEntry.Text(R.string.su_copy_verdict_no_indicators)
         SuCopyKey.SUMMARY_LOADING -> CopyEntry.Text(R.string.su_copy_summary_loading)
         SuCopyKey.SUMMARY_FAILED -> CopyEntry.Text(R.string.su_copy_summary_failed)
+        SuCopyKey.ERROR_SCAN_FAILED -> CopyEntry.Text(R.string.su_copy_error_scan_failed)
         SuCopyKey.SUMMARY_DAEMON_FOOTPRINTS -> CopyEntry.Text(R.string.su_copy_summary_daemon_footprints)
         SuCopyKey.SUMMARY_ABNORMAL_CONTEXT -> CopyEntry.Text(R.string.su_copy_summary_abnormal_context)
         SuCopyKey.SUMMARY_SU_BINARIES -> CopyEntry.Text(R.string.su_copy_summary_su_binaries)

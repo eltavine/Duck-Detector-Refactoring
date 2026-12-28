@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import com.eltavine.duckdetector.core.scan.ScanExecutionGate
 import com.eltavine.duckdetector.core.platform.TimingWorkerGate
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
 
 class NativeRootNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -84,10 +85,11 @@ class NativeRootNativeBridge(
 
         var snapshot = NativeRootNativeSnapshot()
         val findings = mutableListOf<NativeRootNativeFinding>()
+        val findingCopyWires = mutableMapOf<Int, List<String>>()
 
         raw.lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
+            .map { it.trimEnd('\r') }
+            .filter { it.isNotBlank() }
             .forEach { line ->
                 when {
                     line.startsWith("FINDING=") -> {
@@ -103,6 +105,14 @@ class NativeRootNativeBridge(
                         }
                     }
 
+                    line.startsWith("FINDING_COPY=") -> {
+                        val parts = line.removePrefix("FINDING_COPY=").split('\t', limit = 4)
+                        val index = parts.firstOrNull()?.toIntOrNull()
+                        if (parts.size == 4 && index != null && index >= 0) {
+                            findingCopyWires[index] = parts.drop(1)
+                        }
+                    }
+
                     line.contains('=') -> {
                         val key = line.substringBefore('=')
                         val value = line.substringAfter('=')
@@ -111,7 +121,24 @@ class NativeRootNativeBridge(
                 }
             }
 
-        return snapshot.copy(findings = findings)
+        val typedFindings = findings.mapIndexed { index, finding ->
+            finding.withWireCopy(findingCopyWires[index]) ?: finding
+        }
+        return snapshot.copy(findings = typedFindings)
+    }
+
+    /**
+     * Attaches typed copy only when the label wire parses; value and detail fall back to raw
+     * independently so a partially usable record never hides evidence.
+     */
+    private fun NativeRootNativeFinding.withWireCopy(wires: List<String>?): NativeRootNativeFinding? {
+        if (wires == null) return null
+        val label = NativeRootNativeCopyWire.parse(wires[0].decodeValue()) ?: return null
+        val value = wires[1].decodeValue().takeIf { it.isNotEmpty() }
+            ?.let(NativeRootNativeCopyWire::parse)
+        val detail = wires[2].decodeValue().takeIf { it.isNotEmpty() }
+            ?.let(NativeRootNativeCopyWire::parse)
+        return copy(copy = NativeRootFindingCopy(label = label, value = value, detail = detail))
     }
 
     private fun NativeRootNativeSnapshot.applyEntry(
@@ -130,6 +157,9 @@ class NativeRootNativeBridge(
             "KERNELPATCH_SIDE_CHANNEL_ATTACK" -> copy(kernelPatchSideChannel = value.asBool())
             "KERNELPATCH_SIDE_CHANNEL_AVAILABLE" -> copy(kernelPatchSideChannelAvailable = value.asBool())
             "KERNELPATCH_SIDE_CHANNEL_DETAIL" -> copy(kernelPatchSideChannelDetail = value.decodeValue())
+            "KERNELPATCH_SIDE_CHANNEL_DETAIL_COPY" -> copy(
+                kernelPatchSideChannelDetailCopy = NativeRootNativeCopyWire.parse(value.decodeValue())
+            )
             "KERNELPATCH_SUPERKEY" -> copy(kernelPatchSuperkey = value.asBool())
             "KERNELPATCH_SUPERKEY_AVAILABLE" -> copy(kernelPatchSuperkeyAvailable = value.asBool())
             "KERNELPATCH_SUPERKEY_CHECKED" -> copy(
@@ -141,6 +171,9 @@ class NativeRootNativeBridge(
             )
 
             "KERNELPATCH_SUPERKEY_DETAIL" -> copy(kernelPatchSuperkeyDetail = value.decodeValue())
+            "KERNELPATCH_SUPERKEY_DETAIL_COPY" -> copy(
+                kernelPatchSuperkeyDetailCopy = NativeRootNativeCopyWire.parse(value.decodeValue())
+            )
             "DEVPTS_ABNORMAL_PERMISSION_FOUND" -> copy(devptsAbnormalPermission = value.asBool())
             "DEVPTS_ABNORMAL_PERMISSION_AVAILABLE" -> copy(devptsAbnormalPermissionAvailable = value.asBool())
             "DEVPTS_ABNORMAL_PERMISSION_CHECKED" -> copy(
@@ -154,9 +187,15 @@ class NativeRootNativeBridge(
             )
 
             "DEVPTS_ABNORMAL_PERMISSION_DETAIL" -> copy(devptsAbnormalPermissionDetail = value.decodeValue())
+            "DEVPTS_ABNORMAL_PERMISSION_DETAIL_COPY" -> copy(
+                devptsAbnormalPermissionDetailCopy = NativeRootNativeCopyWire.parse(value.decodeValue())
+            )
             "PERMISSION_BOUNDARY_FOUND" -> copy(permissionBoundaryDetected = value.asBool())
             "PERMISSION_BOUNDARY_AVAILABLE" -> copy(permissionBoundaryAvailable = value.asBool())
             "PERMISSION_BOUNDARY_DETAIL" -> copy(permissionBoundaryDetail = value.decodeValue())
+            "PERMISSION_BOUNDARY_DETAIL_COPY" -> copy(
+                permissionBoundaryDetailCopy = NativeRootNativeCopyWire.parse(value.decodeValue())
+            )
             "KSU_SUPERCALL_ATTEMPTED" -> copy(ksuSupercallAttempted = value.asBool())
             "KSU_SUPERCALL_HIT" -> copy(ksuSupercallProbeHit = value.asBool())
             "KSU_SUPERCALL_BLOCKED" -> copy(ksuSupercallBlocked = value.asBool())
@@ -168,6 +207,9 @@ class NativeRootNativeBridge(
             "SUSFS_HIT" -> copy(susfsProbeHit = value.asBool())
             "SUSFS_OUTCOME" -> copy(susfsProbeOutcome = SusfsProbeOutcome.fromCode(value.toLongOrNull()))
             "SUSFS_DETAIL" -> copy(susfsProbeDetail = value.decodeValue())
+            "SUSFS_DETAIL_COPY" -> copy(
+                susfsProbeDetailCopy = NativeRootNativeCopyWire.parse(value.decodeValue())
+            )
             "SELF_SU_DOMAIN" -> copy(selfSuDomain = value.asBool())
             "SELF_CONTEXT" -> copy(selfContext = value.decodeValue())
             "SELF_KSU_DRIVER_FDS" -> copy(

@@ -28,6 +28,8 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
 import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
@@ -40,6 +42,7 @@ data class LSPosedZygotePermissionProbeResult(
     val mismatchCount: Int,
     val detail: String,
     val isolatedReadproc: LSPosedReadprocState = LSPosedReadprocState.UNKNOWN,
+    val detailCopy: LSPosedText? = null,
 )
 
 class LSPosedZygotePermissionProbe {
@@ -62,6 +65,7 @@ class LSPosedZygotePermissionProbe {
                 auditedGrantCount = 0,
                 mismatchCount = 0,
                 detail = "No currently granted permission in this app maps to the audited zygote-assigned supplemental GID set.",
+                detailCopy = lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_NO_RULES),
             )
         }
 
@@ -72,6 +76,7 @@ class LSPosedZygotePermissionProbe {
                 auditedGrantCount = auditedRules.size,
                 mismatchCount = 0,
                 detail = "Could not read /proc/self/status Groups:, so the current process GID set could not be audited.",
+                detailCopy = lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_UNREADABLE),
             )
 
         val mismatches = auditedRules.mapNotNull { rule ->
@@ -102,6 +107,15 @@ class LSPosedZygotePermissionProbe {
                     append(". Current groups: ")
                     append(currentGids.sorted().joinToString(" "))
                 },
+                detailCopy = lsposedText(
+                    LSPosedRuntimeCopyKey.RT_ZYGOTE_CLEAN_SUMMARY,
+                    lsposedLiteral(
+                        auditedRules.joinToString { rule ->
+                            "${rule.shortLabel} -> ${rule.expectedGids.joinToString { gid -> "${gid.label} (${gid.id})" }}"
+                        },
+                    ),
+                    lsposedLiteral(currentGids.sorted().joinToString(" ")),
+                ),
             )
         }
 
@@ -143,6 +157,10 @@ class LSPosedZygotePermissionProbe {
             )
         }
 
+        val mismatchLines = mismatches.joinToString("\n") { mismatch ->
+            " - ${mismatch.rule.permission} missing " +
+                mismatch.missingGids.joinToString { gid -> "${gid.label} (${gid.id})" }
+        }
         return LSPosedZygotePermissionProbeResult(
             signals = signals,
             available = true,
@@ -165,6 +183,11 @@ class LSPosedZygotePermissionProbe {
                 append("Current groups: ")
                 append(currentGids.sorted().joinToString(" "))
             }.trim(),
+            detailCopy = lsposedText(
+                LSPosedRuntimeCopyKey.RT_ZYGOTE_MISMATCH_SUMMARY,
+                lsposedLiteral(mismatchLines),
+                lsposedLiteral(currentGids.sorted().joinToString(" ")),
+            ),
         )
     }
 

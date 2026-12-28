@@ -34,12 +34,17 @@ internal class ZygiskProviderCopyMapper {
     }
 
     fun detailLines(configuration: ZygiskProviderObservation): List<UiText> = buildList {
-        val bridge = configuration.bridgePrefix?.let { raw(it.toString()) }
+        val bridge = configuration.bridgePrefix?.let { nested(flagText(it)) }
             ?: nested(text(ZygiskCopyKey.VALUE_UNKNOWN))
         add(text(ZygiskCopyKey.PROVIDER_DETAIL_BRIDGE, bridge))
         add(text(ZygiskCopyKey.PROVIDER_DETAIL_LOCK, nested(ruleValueText(configuration.unshareLock))))
         add(text(ZygiskCopyKey.PROVIDER_DETAIL_SOCKET, nested(ruleValueText(configuration.zygiskSocket))))
-        configuration.policyError?.let { add(literal(it)) }
+        val failure = configuration.policyFailure
+        if (failure != null) {
+            add(policyFailureText(failure))
+        } else {
+            configuration.policyError?.let { add(literal(it)) }
+        }
         add(text(ZygiskCopyKey.PROVIDER_DETAIL_TAIL))
     }
 

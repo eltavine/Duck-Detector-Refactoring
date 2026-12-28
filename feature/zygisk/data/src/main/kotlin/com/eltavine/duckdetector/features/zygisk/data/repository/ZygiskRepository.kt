@@ -40,6 +40,7 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapSignalMethod
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReferenceKind
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSemantic
 import java.io.File
@@ -64,6 +65,7 @@ class ZygiskRepository(
                 ZygiskFdTrapDetectionResult.fromResultCode(
                     resultCode = ZygiskFdTrapNativeBridge.RESULT_SKIPPED,
                     detail = "FD trap was skipped because the app process is running under a debugger or Android Studio startup agent, which distorts specialization behavior and has been unstable on this device.",
+                    detailKind = ZygiskFdTrapDetailKind.SKIPPED_DEBUGGER,
                 )
             } else {
                 withContext(Dispatchers.IO) { fdTrapManager.detect(appContext) }
@@ -134,7 +136,11 @@ class ZygiskRepository(
                 detail = fdTrap.detail,
                 direct = true,
                 detailMonospace = fdTrap.detail.shouldUseMonospace(),
-                copySemantic = ZygiskSignalSemantic.FdTrap(fdTrap.signalMethod()),
+                copySemantic = ZygiskSignalSemantic.FdTrap(
+                    method = fdTrap.signalMethod(),
+                    detailKind = fdTrap.detailKind,
+                    detailParameter = fdTrap.detailParameter,
+                ),
             )
         }
         rows += snapshot.traces.mapIndexed { index, trace ->

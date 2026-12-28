@@ -1,0 +1,208 @@
+# Native Root probe copy catalog: code<TAB>English<TAB>zh-rCN.
+# The C++ side only emits the code and typed arguments (generated header native_copy.h).
+prctl_label	KernelSU prctl	KernelSU prctl 探测
+prctl_value_version	v%1$s	v%1$s
+prctl_value_response	Response	响应
+prctl_value_errno	errno=%1$s	errno=%1$s
+prctl_detail_version	prctl(0xDEADBEEF, 2) returned KernelSU version %1$s.	prctl(0xDEADBEEF, 2) 返回了 KernelSU 版本 %1$s。
+prctl_detail_unexpected_errno	KernelSU magic prctl returned an unexpected errno instead of EINVAL/ENOSYS.	KernelSU magic prctl 返回了非预期的 errno（应为 EINVAL/ENOSYS）。
+prctl_detail_alternative	KernelSU magic prctl accepted alternative command %1$s and returned %2$s.	KernelSU magic prctl 接受了替代命令 %1$s，并返回 %2$s。
+self_label_context	Self SELinux context	自身 SELinux 上下文
+self_detail_context	The current app process is already running under the KernelSU su domain.	当前应用进程已在 KernelSU su 域中运行。
+self_label_fds	Self KSU file descriptors	自身 KSU 文件描述符
+self_value_fds	driver=%1$s wrapper=%2$s	driver=%1$s wrapper=%2$s
+self_detail_fds	The current app process already holds KernelSU [ksu_driver] or [ksu_fdwrapper] descriptors before privileged escalation.	当前应用进程在提权前已持有 KernelSU [ksu_driver] 或 [ksu_fdwrapper] 文件描述符。
+susfs_detail_uid_root	Not run: the process already has uid 0.	未运行：该进程已拥有 uid 0。
+susfs_detail_no_lower_uid	Not run: no lower uid to request.	未运行：没有可请求的更低 uid。
+susfs_detail_fork_failed	Not run: fork failed (errno=%1$s).	未运行：fork 失败（errno=%1$s）。
+susfs_detail_waitpid_failed	Not observed: waitpid failed (errno=%1$s).	未观测：waitpid 失败（errno=%1$s）。
+susfs_detail_attempt	Current UID %1$s, attempted setresuid(%2$s).	当前 UID %1$s，已尝试 setresuid(%2$s)。
+susfs_detail_killed_full	Current UID %1$s, attempted setresuid(%2$s). Child was killed by SIGKILL instead of returning EPERM.	当前 UID %1$s，已尝试 setresuid(%2$s)。子进程被 SIGKILL 终止，而不是返回 EPERM。
+susfs_detail_seccomp_full	Current UID %1$s, attempted setresuid(%2$s). Seccomp refused setresuid in the child, so the kernel's answer was not observed.	当前 UID %1$s，已尝试 setresuid(%2$s)。Seccomp 在子进程中拒绝了 setresuid，因此未观测到内核的应答。
+susfs_detail_changed_uid_full	Current UID %1$s, attempted setresuid(%2$s). Child unexpectedly changed UID successfully.	当前 UID %1$s，已尝试 setresuid(%2$s)。子进程意外成功更改了 UID。
+susfs_detail_denied_full	Current UID %1$s, attempted setresuid(%2$s). The kernel refused it, as it should for an unprivileged app.	当前 UID %1$s，已尝试 setresuid(%2$s)。内核拒绝了该请求，这符合非特权应用的预期。
+susfs_detail_unknown_full	Current UID %1$s, attempted setresuid(%2$s). The child ended without reporting how the kernel answered.	当前 UID %1$s，已尝试 setresuid(%2$s)。子进程结束时未报告内核的应答。
+susfs_label_side_channel	SUSFS side-channel	SUSFS 旁路通道
+susfs_value_sigkill	SIGKILL	SIGKILL
+susfs_label_privilege_change	setresuid privilege change	setresuid 权限变更
+susfs_value_unexpected_success	Unexpected success	意外的成功
+common_value_yes	yes	是
+common_value_no	no	否
+common_value_met	met	达到
+common_value_not_met	not met	未达到
+kp_latency_detail_unavailable_samples	Unavailable: latency samples must be finite and positive.	不可用：延迟样本必须是有限正数。
+kp_latency_detail_unavailable_ratio	Unavailable: the latency ratio must be finite and positive.	不可用：延迟比值必须是有限正数。
+kp_latency_detail_ratio	Key path: %1$s us, empty key: %2$s us, diff: %3$s us, ratio: %4$s, same-core: %5$s. NativeTest >= 2.0: %6$s (reference only; different workload). Supporting timing evidence only; this ratio neither identifies nor excludes KernelPatch.	密钥路径：%1$s us，空密钥：%2$s us，差值：%3$s us，比值：%4$s，同核：%5$s。NativeTest >= 2.0：%6$s（仅供参考；负载不同）。仅为辅助时序证据；该比值既不能确认也不能排除 KernelPatch。
+kp_latency_label_ratio	Supercall key-length timing ratio	Supercall 密钥长度时序比值
+kp_latency_value_elevated	Elevated ratio (supporting evidence)	比值偏高（辅助证据）
+kp_nr_detail_seccomp_blocked	Syscall 45 was blocked by seccomp in the measurement child.	系统调用 45 在测量子进程中被 seccomp 拦截。
+kp_nr_detail_child_failed	The measurement child could not start or did not return a result.	测量子进程无法启动或未返回结果。
+syscall_filtered_label	System Call Filtered	系统调用被过滤
+syscall_filtered_value_sigsys	SIGSYS Received	收到 SIGSYS
+kp_nr_detail_sigsys_arm64	Syscall 45 was blocked by Seccomp on ARM64.	系统调用 45 在 ARM64 上被 Seccomp 拦截。
+kp_nr_detail_latency_incomplete	The latency measurement did not complete.	延迟测量未完成。
+kp_nr_detail_arm64_only	Not run: KernelPatch's supercall is syscall 45 of the arm64 table, which this ABI does not call.	未运行：KernelPatch 的 supercall 是 arm64 系统调用表中的 45 号调用，当前 ABI 不会调用它。
+common_value_detected	Detected	已检测到
+kp_superkey_label_read	KernelPatch superkey read	KernelPatch superkey 读取
+kp_superkey_detail_sigsys	Seccomp trapped the child process with SIGSYS, so the probe was blocked by Seccomp on ARM64.	Seccomp 以 SIGSYS 拦截了子进程，因此该探测在 ARM64 上被 Seccomp 阻止。
+kp_superkey_detail_probe	Probed attempts: %1$s, page faulted in: %2$s, pre-resident: %3$s, control resident: %4$s, control unmapped: %5$s, page unmapped: %6$s, mincore errors: %7$s, kernel: %8$s, faulting-uaccess scope: %9$s, usable: %10$s	探测尝试：%1$s，缺页载入：%2$s，预先驻留：%3$s，对照驻留：%4$s，对照取消映射：%5$s，页面取消映射：%6$s，mincore 错误：%7$s，内核：%8$s，faulting-uaccess 范围：%9$s，可用：%10$s
+ksu_supercall_label	KSU supercall	KSU supercall
+ksu_supercall_value_version	v%1$s	v%1$s
+ksu_supercall_detail	A sacrificial child installed temporary [ksu_driver] and KSU_IOCTL_GET_INFO returned version %1$s.\nFlags:%2$s\nFeatures max: %3$s\nSafe mode: %4$s	一次性子进程安装了临时 [ksu_driver]，KSU_IOCTL_GET_INFO 返回版本 %1$s。\n标志：%2$s\n最大特性：%3$s\n安全模式：%4$s
+ksu_supercall_flags_plain	%1$s%2$s	%1$s%2$s
+ksu_supercall_flags_pr	%1$s%2$s, PR build	%1$s%2$s, PR 构建
+ksu_supercall_flags_manager	%1$s%2$s, manager context	%1$s%2$s, 管理器上下文
+ksu_supercall_flags_pr_manager	%1$s%2$s, PR build, manager context	%1$s%2$s, PR 构建, 管理器上下文
+ksu_supercall_flag_lkm	\u0020LKM	\u0020LKM
+ksu_supercall_flag_non_lkm	\u0020non-LKM	\u0020非 LKM
+ksu_supercall_flag_late_load	, late-load	, 延迟加载
+ksu_supercall_flag_early_load	, early-load	, 早期加载
+ksu_supercall_safe_mode	Safe mode: %1$s	安全模式：%1$s
+ksu_supercall_safe_mode_enabled	enabled	已启用
+ksu_supercall_safe_mode_disabled	disabled	已禁用
+ksu_supercall_safe_mode_unavailable	unavailable	不可用
+ksu_safe_mode_label	KSU safe mode	KSU 安全模式
+ksu_safe_mode_value_enabled	Enabled	已启用
+ksu_safe_mode_detail_enabled	KSU_IOCTL_CHECK_SAFEMODE reported safe mode enabled.	KSU_IOCTL_CHECK_SAFEMODE 报告安全模式已启用。
+devpts_value_abnormal	Abnormal Permission Detected	检测到异常权限
+devpts_detail_test	Test: %1$s\n	测试：%1$s\n
+devpts_detail_owner	Owner: %1$s\n	所有者：%1$s\n
+devpts_detail_root_pty	Found ROOT PTY\n	发现 ROOT PTY\n
+devpts_detail_selinux	SELinux: %1$s\n	SELinux：%1$s\n
+devpts_detail_selinux_empty	<empty>	<空>
+devpts_detail_ksu_domain	Found KernelSU file Domain\n	发现 KernelSU file 域\n
+devpts_detail_selinux_unavailable	SELinux: unavailable errno=%1$s\n	SELinux：不可用 errno=%1$s\n
+devpts_detail_error	Test: %1$s\n%2$s errno=%3$s\n\n	测试：%1$s\n%2$s errno=%3$s\n\n
+devpts_step_lstat_failed	lstat failed	lstat 失败
+devpts_step_posix_openpt_failed	posix_openpt failed	posix_openpt 失败
+devpts_step_grantpt_failed	grantpt failed	grantpt 失败
+devpts_step_unlockpt_failed	unlockpt failed	unlockpt 失败
+devpts_step_ptsname_failed	ptsname failed	ptsname 失败
+text_join	%1$s%2$s	%1$s%2$s
+common_newline	\n	\n
+property_label_ksu	KernelSU property	KernelSU 属性
+property_label_ksu_version	KernelSU version property	KernelSU 版本属性
+property_label_apatch	APatch property	APatch 属性
+property_label_apatch_version	APatch version property	APatch 版本属性
+property_label_kpatch	KernelPatch property	KernelPatch 属性
+property_value_set	Set	已设置
+kernel_label_symbols	Kernel symbols	内核符号
+kernel_label_modules	Kernel modules	内核模块
+kernel_label_identity	Kernel identity	内核标识
+kernel_value_hits	%1$s hit(s)	%1$s 项命中
+kernel_detail_kallsyms	/proc/kallsyms matched: %1$s	/proc/kallsyms 匹配：%1$s
+kernel_detail_modules	/proc/modules matched: %1$s	/proc/modules 匹配：%1$s
+kernel_detail_uname	uname matched: %1$s	uname 匹配：%1$s
+process_label_kernelsu	KernelSU process	KernelSU 进程
+process_label_apatch	APatch process	APatch 进程
+process_label_kpatch	KernelPatch process	KernelPatch 进程
+process_label_magisk	Magisk process	Magisk 进程
+process_detail_pid	PID %1$s: %2$s	PID %1$s：%2$s
+path_value_present	Present	存在
+path_detail	Category: %1$s\nConfirmations: %2$s/3\nEvidence: %3$s\n%4$s	类别：%1$s\n确认次数：%2$s/3\n证据：%3$s\n%4$s
+path_evidence_none	none	无
+path_category_root_manager	Root manager	Root 管理器
+path_category_shell_tmp_artifact	Shell tmp artifact	Shell 临时工件
+path_category_system_artifact	System artifact	系统工件
+path_category_external_artifact	External staging artifact	外部暂存工件
+path_category_residue	Residue	残留
+path_label_kernelsu_daemon	KernelSU daemon	KernelSU 守护进程
+path_label_kernelsu_directory	KernelSU directory	KernelSU 目录
+path_label_kernelsu_binaries	KernelSU binaries	KernelSU 二进制文件
+path_label_kernelsu_modules	KernelSU modules	KernelSU 模块
+path_label_apatch_daemon	APatch daemon	APatch 守护进程
+path_label_apatch_directory	APatch directory	APatch 目录
+path_label_apatch_binaries	APatch binaries	APatch 二进制文件
+path_label_apatch_modules	APatch modules	APatch 模块
+path_label_apatch_residue	APatch residue	APatch 残留
+path_label_magisk_directory	Magisk directory	Magisk 目录
+path_label_magisk_daemon	Magisk daemon	Magisk 守护进程
+path_label_magisk_hidden_dir	Magisk hidden dir	Magisk 隐藏目录
+path_label_stryker_residue	Stryker residue	Stryker 残留
+path_label_appretention_residue	AppRetention residue	AppRetention 残留
+path_label_luckys_tmp_residue	Luckys tmp residue	Luckys 临时残留
+path_label_input_devices_tmp_residue	Input devices tmp residue	Input devices 临时残留
+path_label_hyperceiler_tmp_residue	HyperCeiler tmp residue	HyperCeiler 临时残留
+path_label_simplehook_tmp_residue	simpleHook tmp residue	simpleHook 临时残留
+path_label_disabled_all_google_services_residue	DisabledAllGoogleServices residue	DisabledAllGoogleServices 残留
+path_label_mio_residue	MIO residue	MIO 残留
+path_label_dna_residue	DNA residue	DNA 残留
+path_label_cleaner_starter_residue	Cleaner starter residue	Cleaner starter 残留
+path_label_byyang_tmp_residue	Byyang tmp residue	Byyang 临时残留
+path_label_mount_mask_residue	Mount mask residue	Mount mask 残留
+path_label_mount_mark_residue	Mount mark residue	Mount mark 残留
+path_label_script_tmp_residue	Script tmp residue	Script 临时残留
+path_label_luckys_residue	Luckys residue	Luckys 残留
+path_label_horae_control_residue	Horae control residue	Horae control 残留
+path_label_gpu_freq_table_residue	GPU freq table residue	GPU 频率表残留
+path_label_advanced_download_residue	Advanced download residue	Advanced download 残留
+path_label_advanced_documents_residue	Advanced documents residue	Advanced documents 残留
+path_label_noactive_residue	NoActive residue	NoActive 残留
+path_label_freezer_residue	Freezer residue	Freezer 残留
+path_label_naki_external_residue	Naki external residue	Naki 外部残留
+path_label_swap_config_residue	Swap config residue	Swap config 残留
+path_label_resetprop_tmp_residue	resetprop tmp residue	resetprop 临时残留
+pboundary_scope	API %1$s, targetSdk %2$s	API %1$s，targetSdk %2$s
+pboundary_value_unavailable	Unavailable	不可用
+pboundary_link_not_applicable	Netlink link boundary: not applicable, Android lets this process send RTM_GETLINK (%1$s).\n	Netlink 链路边界：不适用，Android 允许该进程发送 RTM_GETLINK（%1$s）。\n
+pboundary_link_socket_failed	Netlink link boundary: not evaluated, socket creation failed (errno=%1$s).\n	Netlink 链路边界：未评估，套接字创建失败（errno=%1$s）。\n
+pboundary_link_enforced	Netlink link boundary: enforced, SELinux denied RTM_GETLINK (EACCES).\n	Netlink 链路边界：已强制执行，SELinux 拒绝了 RTM_GETLINK（EACCES）。\n
+pboundary_link_send_failed	Netlink link boundary: not evaluated, sendto failed (errno=%1$s).\n	Netlink 链路边界：未评估，sendto 失败（errno=%1$s）。\n
+pboundary_link_mac_exposed	Netlink link boundary: not enforced, physical MAC exposed on %1$s (%2$s).\n	Netlink 链路边界：未强制执行，物理 MAC 已在 %1$s 上暴露（%2$s）。\n
+pboundary_link_label_mac_leak	AF_NETLINK MAC Leak	AF_NETLINK MAC 泄漏
+pboundary_link_value_mac_exposed	Hardware MAC Exposed (%1$s)	硬件 MAC 已暴露（%1$s）
+pboundary_link_detail_mac_exposed	SELinux answered RTM_GETLINK and exposed the physical MAC of %1$s (%2$s) although AOSP policy and CTS require a denial for this process (%3$s).	SELinux 应答了 RTM_GETLINK 并暴露了 %1$s 的物理 MAC（%2$s），尽管 AOSP 策略与 CTS 要求拒绝该进程（%3$s）。
+pboundary_link_label_send_accepted	RTM_GETLINK send accepted	RTM_GETLINK 发送被接受
+pboundary_link_value_unexpected_send	Unexpected send permission	意外的发送权限
+pboundary_link_detail_send_accepted	The restricted app's complete RTM_GETLINK request was accepted; NativeTest reports a permission-loophole positive even without a physical MAC response. No root-family attribution.	受限应用的完整 RTM_GETLINK 请求被接受；即使没有物理 MAC 响应，NativeTest 也会报告权限漏洞阳性。无法归因于任何 root 家族。
+pboundary_link_send_accepted_no_mac	Netlink link boundary: send accepted; no physical MAC confirmed (NativeTest permission-loophole positive).\n	Netlink 链路边界：发送被接受；未确认任何物理 MAC（NativeTest 权限漏洞阳性）。\n
+pboundary_link_label_coverage_limited	RTM_GETLINK send coverage limited	RTM_GETLINK 发送覆盖范围有限
+pboundary_link_detail_coverage_limited	Send accepted, but the caller's applicable untrusted-app domain could not be verified.	发送被接受，但无法验证调用方适用的 untrusted-app 域。
+pboundary_link_send_accepted_domain_unverified	Netlink link boundary: send accepted; caller domain not verified for an auxiliary verdict.\n	Netlink 链路边界：发送被接受；调用方域未验证，无法给出辅助判定。\n
+pboundary_neigh_not_applicable	Netlink neigh boundary: not applicable, Android lets this process send RTM_GETNEIGH (%1$s).\n	Netlink 邻居边界：不适用，Android 允许该进程发送 RTM_GETNEIGH（%1$s）。\n
+pboundary_neigh_socket_failed	Netlink neigh boundary: not evaluated, socket creation failed (errno=%1$s).\n	Netlink 邻居边界：未评估，套接字创建失败（errno=%1$s）。\n
+pboundary_neigh_enforced	Netlink neigh boundary: enforced, SELinux denied RTM_GETNEIGH (EACCES).\n	Netlink 邻居边界：已强制执行，SELinux 拒绝了 RTM_GETNEIGH（EACCES）。\n
+pboundary_neigh_send_failed	Netlink neigh boundary: not evaluated, sendto failed (errno=%1$s).\n	Netlink 邻居边界：未评估，sendto 失败（errno=%1$s）。\n
+pboundary_neigh_label_neighbor_leak	AF_NETLINK Neighbor Leak	AF_NETLINK 邻居泄漏
+pboundary_neigh_value_arp_neighbor_exposed	Hardware ARP/Neighbor Exposed	硬件 ARP/邻居已暴露
+pboundary_neigh_detail_leak	SELinux answered RTM_GETNEIGH and exposed a LAN neighbour (%1$s -> %2$s) although AOSP policy and CTS require a denial for this process (%3$s).	SELinux 应答了 RTM_GETNEIGH 并暴露了局域网邻居（%1$s -> %2$s），尽管 AOSP 策略与 CTS 要求拒绝该进程（%3$s）。
+pboundary_neigh_leak	Netlink neigh boundary: not enforced, LAN neighbour exposed (%1$s %2$s).\n	Netlink 邻居边界：未强制执行，局域网邻居已暴露（%1$s %2$s）。\n
+pboundary_neigh_no_leak	Netlink neigh boundary: not enforced, RTM_GETNEIGH was answered but exposed no unicast neighbour.\n	Netlink 邻居边界：未强制执行，RTM_GETNEIGH 已被应答但未暴露任何单播邻居。\n
+common_value_unavailable	Unavailable	不可用
+sulist_label	Procfs child atime observation	Procfs 子进程 atime 观察
+sulist_value_elevated	Elevated difference	差异偏高
+sulist_value_below	Below threshold	低于阈值
+sulist_detail_trigger_failed	Triggered child group, procfs stat, or cleanup failed: errno=%1$s	触发组子进程、procfs stat 或清理失败：errno=%1$s
+sulist_detail_control_failed	Control child group, procfs stat, or cleanup failed: errno=%1$s	对照组子进程、procfs stat 或清理失败：errno=%1$s
+sulist_conclusion_positive	NativeTest FindSulist positive	NativeTest FindSulist 阳性
+sulist_conclusion_below	NativeTest FindSulist below threshold	NativeTest FindSulist 低于阈值
+sulist_detail	Earlier than reference: trigger=%1$s/25, control=%2$s/25; difference=%3$s; legacy cutoff >= %4$s: %5$s. Groups (trigger/control): [%6$s]/[%7$s]; PR_SET_DUMPABLE=1 applied only to child; inode lifetime and atime policy can explain either result. %8$s; not proof of a particular root family.	早于参考时间：触发组=%1$s/25，对照组=%2$s/25；差值=%3$s；遗留阈值 >= %4$s：%5$s。各组（触发/对照）：[%6$s]/[%7$s]；PR_SET_DUMPABLE=1 仅应用于子进程；inode 生命周期与 atime 策略都可能解释任一结果。%8$s；不能证明属于某个特定 root 家族。
+legacy_mincore_label	NativeTest APatch mincore	NativeTest APatch mincore 观测
+legacy_timing_label	NativeTest APatch timing	NativeTest APatch 时序观测
+legacy_value_met	Legacy APatch threshold met	达到旧版 APatch 阈值
+legacy_mincore_detail_uname_failed	Cannot establish legacy kernel applicability.	无法确定旧版内核的适用性。
+legacy_mincore_detail_failed	Original mincore observation failed (Error 510).	原始 mincore 观测失败（错误 510）。
+legacy_mincore_detail_independent	Independent original mincore page-residency differential.	独立的原始 mincore 页面驻留差分观测。
+legacy_timing_detail_unfinished	Original 20x10-svc comparison could not finish (errno=%1$s); no negative verdict.	原始 20x10 次 svc 比较未能完成（errno=%1$s）；不作出否定结论。
+legacy_timing_detail_invalid_ratio	Original 20-pair sorted median ratio was invalid; not an evaluated negative.	原始 20 对排序中位比值无效；不视为已评估的阴性结果。
+legacy_timing_detail_result	NativeTest ARM64 syscall 45: 20 alternating groups of 10 raw svc; sorted median ratio=%1$s (original >=2.0). Mincore is reported independently.	NativeTest ARM64 系统调用 45：20 组交替执行的 10 次原始 svc；排序中位比值=%1$s（原始阈值 >=2.0）。Mincore 结果单独报告。
+legacy_timing_detail_arm64_only	The original timing syscall workload only applies to AArch64.	原始时序系统调用负载仅适用于 AArch64。
+timing_value_below	Below threshold	低于阈值
+timing_value_unsupported_abi	Unsupported ABI	不支持的 ABI
+statx_label_unavailable	statx/fstatat latency unavailable	statx/fstatat 延迟不可用
+statx_label_timing	statx/fstatat timing observation	statx/fstatat 时序观测
+statx_value_unsupported_android	Unsupported Android	不支持的 Android 版本
+statx_value_inconclusive	Inconclusive	无结论
+statx_value_elevated	Elevated ratio	比值偏高
+statx_detail_requires_android11	Requires Android 11 or later.	需要 Android 11 或更高版本。
+statx_detail_child_failed	Child probe was refused, interrupted or timed out (errno=%1$s). No root inference.	子进程探测被拒绝、中断或超时（errno=%1$s）。不据此推断 root。
+statx_detail_sample_invalid	Invalid control or clock sample; errors=%1$s/%2$s. No root inference.	对照或时钟采样无效；errors=%1$s/%2$s。不据此推断 root。
+statx_detail_ratio_invalid	Invalid median ratio.	中位比值无效。
+statx_detail_timing_arm64	%1$s interleaved groups of %2$s calls; fstatat/statx median ratio=%3$s; NativeTest ARM64 CNTVCT 10-svc workload; NativeTest cutoff >= %4$s. Timing alone cannot identify KernelSU.	%1$s 组交替执行的 %2$s 次调用；fstatat/statx 中位比值=%3$s；NativeTest ARM64 CNTVCT 10-svc 负载；NativeTest 阈值 >= %4$s。仅凭时序无法识别 KernelSU。
+statx_detail_timing_monotonic	%1$s interleaved groups of %2$s calls; fstatat/statx median ratio=%3$s; non-ARM64 monotonic fallback (not strict workload parity); NativeTest cutoff >= %4$s. Timing alone cannot identify KernelSU.	%1$s 组交替执行的 %2$s 次调用；fstatat/statx 中位比值=%3$s；非 ARM64 的单调时钟回退（并非严格等价的负载）；NativeTest 阈值 >= %4$s。仅凭时序无法识别 KernelSU。
+statx_detail_syscalls_required	Both syscall numbers are required.	需要同时具备两个系统调用号。
+throne_hunt_detail_inotify_init_failed	inotify_init failed: %1$s	inotify_init 失败：%1$s
+throne_hunt_detail_add_watch_denied	inotify_add_watch denied for %1$s: %2$s	inotify_add_watch 被拒绝，目录 %1$s：%2$s
+throne_hunt_detail_watching	Watching %1$s for unattributed directory IN_OPEN/IN_ACCESS.	正在监视 %1$s，等待无法归因的目录 IN_OPEN/IN_ACCESS 事件。
+throne_hunt_detail_no_watch	No inherited throne hunt watch descriptor.	没有继承的 throne hunt 监视描述符。
+throne_hunt_detail_counts	directory IN_OPEN=%1$s IN_ACCESS=%2$s raw=%3$s	目录 IN_OPEN=%1$s IN_ACCESS=%2$s 原始事件=%3$s

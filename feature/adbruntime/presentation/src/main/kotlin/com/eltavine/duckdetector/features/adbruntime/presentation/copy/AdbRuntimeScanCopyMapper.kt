@@ -49,7 +49,7 @@ internal object AdbRuntimeScanCopyMapper {
             infoCopyRow(
                 labelKey = AdbRuntimeCopyKey.ROW_PROBE,
                 value = copyText(AdbRuntimeCopyKey.VALUE_UNAVAILABLE),
-                detail = report.unavailableReason?.let { listOf(UiText.Literal(it)) }.orEmpty(),
+                detail = listOfNotNull(unavailableDetailText(report.unavailableNote, report.unavailableReason)),
             ),
             mdnsCopyRow(report.latestMdns),
         )

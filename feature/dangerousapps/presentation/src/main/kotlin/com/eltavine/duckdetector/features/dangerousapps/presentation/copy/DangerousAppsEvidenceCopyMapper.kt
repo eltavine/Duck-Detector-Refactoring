@@ -81,7 +81,7 @@ internal fun dangerousAppsContextRowsCopy(report: DangerousAppsReport): List<Dan
                     },
                 ),
                 status = report.toDetectorStatus(),
-                detail = report.issues.firstOrNull()?.let(::raw),
+                detail = dangerousAppsIssueSummaryCopy(report),
             ),
         )
     }
@@ -175,7 +175,7 @@ internal fun dangerousAppsContextRowsCopy(report: DangerousAppsReport): List<Dan
                     label = message(DangerousAppsCopyKey.CONTEXT_SCAN_ISSUES),
                     value = message(DangerousAppsCopyKey.VALUE_COUNT, count(report.issues.size)),
                     status = DetectorStatus.info(InfoKind.SUPPORT),
-                    detail = raw(report.issues.joinToString("\n")),
+                    detail = dangerousAppsIssuesCopy(report),
                 ),
             )
         }
@@ -236,7 +236,7 @@ internal fun dangerousAppsMethodRowsCopy(report: DangerousAppsReport): List<Dang
                 HmaCheckState.UNSUPPORTED, HmaCheckState.INCONCLUSIVE,
                 HmaCheckState.PERMISSION_LIMITED, HmaCheckState.PARTIAL -> DetectorStatus.info(InfoKind.SUPPORT)
             },
-            detail = raw(check.detail),
+            detail = check.explanation?.copyText() ?: raw(check.detail),
             detailAppendix = buildList {
                 if (check.packages.isNotEmpty()) {
                     add(
@@ -299,7 +299,7 @@ private fun thanoxRowCopy(report: ThanoxIpcReport): DangerousAppsDetailRowCopy {
             },
         ),
         status = status,
-        detail = message(
+        detail = report.detailKind?.copyText() ?: message(
             when (report.state) {
                 ThanoxIpcState.NOT_COLLECTED -> DangerousAppsCopyKey.THANOX_DETAIL_NOT_COLLECTED
                 ThanoxIpcState.NOT_OBSERVED -> DangerousAppsCopyKey.THANOX_DETAIL_NOT_OBSERVED
@@ -312,7 +312,22 @@ private fun thanoxRowCopy(report: ThanoxIpcReport): DangerousAppsDetailRowCopy {
             report.observedDescriptor?.let { descriptor ->
                 add(message(DangerousAppsCopyKey.THANOX_RETURNED_INTERFACE, rawArg(descriptor)))
             }
-            report.detail?.let { rawDetail -> add(raw(rawDetail)) }
+            report.detail?.let { rawDetail ->
+                if (report.detailKind == null) add(raw(rawDetail))
+            }
         },
     )
+}
+
+internal fun dangerousAppsIssueSummaryCopy(report: DangerousAppsReport): UiText? =
+    report.issueDetails.firstOrNull()?.copyText() ?: report.issues.firstOrNull()?.let(::raw)
+
+internal fun dangerousAppsIssuesCopy(report: DangerousAppsReport): UiText? {
+    if (report.issues.isEmpty()) return null
+    if (report.issueDetails.size != report.issues.size) return raw(report.issues.joinToString("\n"))
+    return report.issueDetails
+        .map { it.copyText() }
+        .reduce { accumulated, item ->
+            message(DangerousAppsCopyKey.LIST_JOIN_LINES, nested(accumulated), nested(item))
+        }
 }

@@ -92,7 +92,7 @@ internal fun nativeTimingStatsSummary(artifacts: TeeScanArtifacts): String? {
     }.takeIf { it.isNotEmpty() }?.joinToString(separator = " • ")
 }
 
-private fun formatNanoseconds(valueNs: Long): String {
+internal fun formatNanoseconds(valueNs: Long): String {
     return when {
         valueNs >= 1_000_000L -> String.format(Locale.US, "%.2fms", valueNs / 1_000_000.0)
         valueNs >= 100L -> String.format(Locale.US, "%.1fus", valueNs / 1_000.0)
@@ -100,7 +100,7 @@ private fun formatNanoseconds(valueNs: Long): String {
     }
 }
 
-private fun formatRatioPercent(percent: Int): String {
+internal fun formatRatioPercent(percent: Int): String {
     return String.format(Locale.US, "%.2fx", percent / 100.0)
 }
 

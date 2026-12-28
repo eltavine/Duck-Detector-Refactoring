@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditNoteKind
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxReport
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCommonCopyKey
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxRowsCopyKey
+import com.eltavine.duckdetector.features.selinux.presentation.copy.toUiText
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxImpactCopy
 import com.eltavine.duckdetector.features.selinux.presentation.model.SelinuxRowCopy
 import com.eltavine.duckdetector.features.selinux.presentation.auditIntegrityStatus
@@ -107,10 +108,11 @@ internal fun buildAuditRowsCopy(analysis: SelinuxAuditIntegrityAnalysis?): List<
         rows += evidenceRow(hit, selMsg(SelinuxRowsCopyKey.AUDIT_RESIDUE_READABLE), DetectorStatus.warning())
     }
     analysis.residueHits.forEach { hit ->
-        val detail = listOfNotNull(hit.value.takeIf { it.isNotBlank() }, hit.detail)
+        val detail = hit.detailCopy?.toUiText()?.let(::listOf)
+            ?: listOfNotNull(hit.value.takeIf { it.isNotBlank() }, hit.detail)
                 .joinToString(" | ").takeIf { it.isNotBlank() }?.let { listOf(selRaw(it)) }
         rows += SelinuxRowCopy(
-            label = selRaw(hit.label),
+            label = hit.labelCopy?.toUiText() ?: selRaw(hit.label),
             value = selMsg(SelinuxRowsCopyKey.AUDIT_RESIDUE_READABLE),
             status = if (hit.strongSignal) DetectorStatus.warning()
             else DetectorStatus.info(InfoKind.SUPPORT),
@@ -145,15 +147,18 @@ private fun evidenceCountRow(
 
 private fun evidenceRow(hit: SelinuxAuditEvidence, defaultReadable: UiText, status: DetectorStatus): SelinuxRowCopy =
     SelinuxRowCopy(
-        label = selRaw(hit.label),
-        value = hit.value.takeIf { it.isNotBlank() }?.let(::selRaw) ?: defaultReadable,
+        label = hit.labelCopy?.toUiText() ?: selRaw(hit.label),
+        value = hit.valueCopy?.toUiText()
+            ?: hit.value.takeIf { it.isNotBlank() }?.let(::selRaw)
+            ?: defaultReadable,
         status = status,
-        detail = hit.detail?.let(::selRaw)?.let { listOf(it) }.orEmpty(),
+        detail = hit.detailCopy?.toUiText()?.let(::listOf)
+            ?: hit.detail?.let(::selRaw)?.let { listOf(it) }.orEmpty(),
     )
 
 internal fun buildAuditNotesCopy(analysis: SelinuxAuditIntegrityAnalysis?): List<SelinuxImpactCopy> =
     analysis?.notes?.map { note ->
-        SelinuxImpactCopy(selRaw(note.text), auditNoteStatus(note.kind))
+        SelinuxImpactCopy(note.textCopy?.toUiText() ?: selRaw(note.text), auditNoteStatus(note.kind))
     }.orEmpty()
 
 private fun auditNoteStatus(kind: SelinuxAuditNoteKind): DetectorStatus = when (kind) {

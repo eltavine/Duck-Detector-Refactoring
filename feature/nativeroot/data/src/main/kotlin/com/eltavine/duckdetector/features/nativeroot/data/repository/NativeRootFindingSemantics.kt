@@ -46,7 +46,7 @@ internal fun NativeRootFinding.withTypedSemantics(): NativeRootFinding {
         NativeRootFindingKind.RTM_COVERAGE_LIMITED -> NativeRootPermissionBoundaryOutcome.COVERAGE_LIMITED
         else -> NativeRootPermissionBoundaryOutcome.NONE
     }
-    val labelKey = kind.toCopyId() ?: return copy(coverage = typedCoverage, permissionBoundaryOutcome = typedPermission)
+    val labelKey = kind.toCopyId()
     val typedValue = when (kind) {
         NativeRootFindingKind.APP_PTY -> when (legacyPtyOutcome) {
             NativeRootLegacyPtyOutcome.DETECTED -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
@@ -54,10 +54,16 @@ internal fun NativeRootFinding.withTypedSemantics(): NativeRootFinding {
         }
         else -> null
     }
+    val existing = copy
+    val typedCopy = when {
+        existing != null -> existing.copy(value = existing.value ?: typedValue)
+        labelKey != null -> NativeRootFindingCopy(label = UiText.Message(labelKey), value = typedValue)
+        else -> null
+    }
     return copy(
         coverage = typedCoverage,
         permissionBoundaryOutcome = typedPermission,
-        copy = NativeRootFindingCopy(label = UiText.Message(labelKey), value = typedValue),
+        copy = typedCopy,
     )
 }
 

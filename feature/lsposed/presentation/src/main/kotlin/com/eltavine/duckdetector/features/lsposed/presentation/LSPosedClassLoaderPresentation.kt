@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedPlural
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedText
@@ -143,7 +144,7 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
             summary = entry.chainSummary,
             copy = LSPosedClassLoaderRowCopy(
                 groupLabel = entry.kind.copyLabel(),
-                summary = lsposedLiteral(entry.chainSummary),
+                summary = entry.chainSummaryCopy(),
             ),
         )
     }
@@ -166,6 +167,22 @@ internal fun buildClassLoaderOverview(report: LSPosedReport): LSPosedClassLoader
             showScopeHint = showScopeVerificationHint,
             metrics = listOf(artMetric, jvmMetric, gapMetric),
             loaderRows = loaderRows,
+        ),
+    )
+}
+
+/** Typed chain provenance; older snapshots without structured fields stay literal. */
+internal fun com.eltavine.duckdetector.features.lsposed.domain.LSPosedDiscoveredClassLoader
+    .chainSummaryCopy(): com.eltavine.duckdetector.core.copy.UiText {
+    val depth = chainDepth
+    val parent = parentPresent
+    if (depth == null || parent == null) return lsposedLiteral(chainSummary)
+    return lsposedText(
+        LSPosedRuntimeCopyKey.RT_CLASSLOADER_CHAIN_SUMMARY,
+        lsposedLiteral(depth.toString()),
+        lsposedText(
+            if (parent) LSPosedRuntimeCopyKey.RT_CLASSLOADER_PARENT_PRESENT
+            else LSPosedRuntimeCopyKey.RT_CLASSLOADER_PARENT_ROOT,
         ),
     )
 }

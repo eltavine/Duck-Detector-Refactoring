@@ -218,6 +218,7 @@ public val MountCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(MountC
         MountCopyKey.FINDING_MOUNT_ID_COVERAGE_UNAVAILABLE -> CopyEntry.Text(R.string.mount_card_finding_mount_id_coverage_unavailable)
         MountCopyKey.FINDING_STATX_DATA_MOUNT_ID -> CopyEntry.Text(R.string.mount_card_finding_statx_data_mount_id)
         MountCopyKey.FINDING_STATX_MOUNT_ROOT -> CopyEntry.Text(R.string.mount_card_finding_statx_mount_root)
+        MountCopyKey.FINDING_STATX_MOUNT_ID_OBSERVATION -> CopyEntry.Text(R.string.mount_card_finding_statx_mount_id_observation)
         MountCopyKey.FINDING_STATX_MOUNT_ID_DIFFERS -> CopyEntry.Text(R.string.mount_card_finding_statx_mount_id_differs)
         MountCopyKey.FINDING_ANONYMOUS_DEVICE_MINORS -> CopyEntry.Text(R.string.mount_card_finding_anonymous_device_minors)
         MountCopyKey.FINDING_ANONYMOUS_DEVICE_MINORS_FALLBACK -> CopyEntry.Text(R.string.mount_card_finding_anonymous_device_minors_fallback)
@@ -289,5 +290,99 @@ public val MountCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(MountC
         MountCopyKey.SECTION_IMPACT -> CopyEntry.Text(R.string.mount_section_impact)
         MountCopyKey.SECTION_DETECTION_METHODS -> CopyEntry.Text(R.string.mount_section_detection_methods)
         MountCopyKey.SECTION_SCAN_SUMMARY -> CopyEntry.Text(R.string.mount_section_scan_summary)
+        MountCopyKey.VALUE_UNSUPPORTED -> CopyEntry.Text(R.string.mount_card_value_unsupported)
+        MountCopyKey.VALUE_INCONCLUSIVE -> CopyEntry.Text(R.string.mount_card_value_inconclusive)
+        MountCopyKey.VALUE_GAPS_OBSERVED -> CopyEntry.Text(R.string.mount_card_value_gaps_observed)
+        MountCopyKey.VALUE_NO_GAPS_OBSERVED -> CopyEntry.Text(R.string.mount_card_value_no_gaps_observed)
+        MountCopyKey.VALUE_UNCLASSIFIED -> CopyEntry.Text(R.string.mount_card_value_unclassified)
+        MountCopyKey.VALUE_RESTRICTED -> CopyEntry.Text(R.string.mount_card_value_restricted)
+        MountCopyKey.VALUE_PRESENT -> CopyEntry.Text(R.string.mount_card_value_present)
+        MountCopyKey.VALUE_VISIBLE_EARLY_MOUNT -> CopyEntry.Text(R.string.mount_card_value_visible_early_mount)
+        MountCopyKey.VALUE_NEGATIVE_CTIME_DELTA -> CopyEntry.Text(R.string.mount_card_value_negative_ctime_delta)
+        MountCopyKey.VALUE_STARTUP_PRELOAD -> CopyEntry.Text(R.string.mount_card_value_startup_preload)
+        MountCopyKey.VALUE_SEQUENCE_DRIFT -> CopyEntry.Text(R.string.mount_card_value_sequence_drift)
+        MountCopyKey.VALUE_STARTUP_GAP -> CopyEntry.Text(R.string.mount_card_value_startup_gap)
+        MountCopyKey.VALUE_STARTUP_AND_RUNTIME -> CopyEntry.Text(R.string.mount_card_value_startup_and_runtime)
+        MountCopyKey.VALUE_MULTIPLE_OBSERVATIONS -> CopyEntry.Text(R.string.mount_card_value_multiple_observations)
+        MountCopyKey.VALUE_MISSING -> CopyEntry.Text(R.string.mount_card_value_missing)
+        MountCopyKey.VALUE_DENIED -> CopyEntry.Text(R.string.mount_card_value_denied)
+        MountCopyKey.VALUE_API_OBSERVATIONS_DIFFER -> CopyEntry.Text(R.string.mount_card_value_api_observations_differ)
+        MountCopyKey.VALUE_MAPPED -> CopyEntry.Text(R.string.mount_card_value_mapped)
+        MountCopyKey.VALUE_DIFFERENT_FROM_INIT -> CopyEntry.Text(R.string.mount_card_value_different_from_init)
+        MountCopyKey.VALUE_MATCHES_INIT -> CopyEntry.Text(R.string.mount_card_value_matches_init)
+        MountCopyKey.VALUE_FILESYSTEM_MISMATCH -> CopyEntry.Text(R.string.mount_card_value_filesystem_mismatch)
+        MountCopyKey.VALUE_PARTIAL_COVERAGE -> CopyEntry.Text(R.string.mount_card_value_partial_coverage)
+        MountCopyKey.VALUE_OVERLAY_VIEW_OBSERVATION -> CopyEntry.Text(R.string.mount_card_value_overlay_view_observation)
+        MountCopyKey.VALUE_PRIVATE -> CopyEntry.Text(R.string.mount_card_value_private)
+        MountCopyKey.VALUE_MISSING_MASTER_IDS_EXCEED_ALLOWANCE ->
+            CopyEntry.Text(R.string.mount_card_value_missing_master_ids_exceed_allowance)
+        MountCopyKey.VALUE_NATIVETEST_ORIGINAL_BIT -> CopyEntry.Text(R.string.mount_card_value_nativetest_original_bit)
+        MountCopyKey.VALUE_LITERAL_MOUNT_ID_DIFFERS -> CopyEntry.Text(R.string.mount_card_value_literal_mount_id_differs)
+        MountCopyKey.FINDING_STATE_MISSING -> CopyEntry.Text(R.string.mount_card_finding_state_missing)
+        MountCopyKey.FINDING_STATE_DENIED -> CopyEntry.Text(R.string.mount_card_finding_state_denied)
+        MountCopyKey.FINDING_STATE_UNAVAILABLE -> CopyEntry.Text(R.string.mount_card_finding_state_unavailable)
+        MountCopyKey.FINDING_STATE_ACCESSIBLE -> CopyEntry.Text(R.string.mount_card_finding_state_accessible)
+        MountCopyKey.FINDING_DETAIL_ANONYMOUS_DEVICE_FALLBACK -> CopyEntry.Text(R.string.mount_card_finding_detail_anonymous_device_fallback)
+        MountCopyKey.FINDING_DETAIL_INIT_NAMESPACE_SCOPE -> CopyEntry.Text(R.string.mount_card_finding_detail_init_namespace_scope)
+        MountCopyKey.FINDING_DETAIL_PERMISSION_COVERAGE -> CopyEntry.Text(R.string.mount_card_finding_detail_permission_coverage)
+        MountCopyKey.FINDING_DETAIL_OVERLAYFS_KERNEL_SUPPORT -> CopyEntry.Text(R.string.mount_card_finding_detail_overlayfs_kernel_support)
+        MountCopyKey.FINDING_DETAIL_PRELOAD_MNT_STRINGS_STATUS -> CopyEntry.Text(R.string.mount_card_finding_detail_preload_mnt_strings_status)
+        MountCopyKey.FINDING_DETAIL_PRELOAD_MNT_STRINGS_STATUS_PARTITION_ABSENT -> CopyEntry.Text(R.string.mount_card_finding_detail_preload_mnt_strings_status_partition_absent)
+        MountCopyKey.FINDING_DETAIL_PRELOAD_LIVE_MOUNT -> CopyEntry.Text(R.string.mount_card_finding_detail_preload_live_mount)
+        MountCopyKey.FINDING_DETAIL_PRELOAD_MOUNT_ID -> CopyEntry.Text(R.string.mount_card_finding_detail_preload_mount_id)
+        MountCopyKey.FINDING_DETAIL_SHELL_TMP_VIEW -> CopyEntry.Text(R.string.mount_card_finding_detail_shell_tmp_view)
+        MountCopyKey.FINDING_DETAIL_SHELL_TMP_API_MISMATCH_ACCESSIBLE -> CopyEntry.Text(R.string.mount_card_finding_detail_shell_tmp_api_mismatch_accessible)
+        MountCopyKey.FINDING_DETAIL_SHELL_TMP_API_MISMATCH_STATE -> CopyEntry.Text(R.string.mount_card_finding_detail_shell_tmp_api_mismatch_state)
+        MountCopyKey.FINDING_DETAIL_MERGED_STARTUP_ONLY -> CopyEntry.Text(R.string.mount_card_finding_detail_merged_startup_only)
+        MountCopyKey.FINDING_DETAIL_MERGED_STARTUP_RUNTIME -> CopyEntry.Text(R.string.mount_card_finding_detail_merged_startup_runtime)
+        MountCopyKey.FINDING_DETAIL_RUNTIME_ITEM -> CopyEntry.Text(R.string.mount_card_finding_detail_runtime_item)
+        MountCopyKey.FINDING_DETAIL_PART_JOIN -> CopyEntry.Text(R.string.mount_card_finding_detail_part_join)
+        MountCopyKey.FINDING_DETAIL_DATA_ADB_ACCESS -> CopyEntry.Text(R.string.mount_card_finding_detail_data_adb_access)
+        MountCopyKey.FINDING_DETAIL_NAMESPACE_MATCHES -> CopyEntry.Text(R.string.mount_card_finding_detail_namespace_matches)
+        MountCopyKey.FINDING_DETAIL_MOUNT_CONSISTENCY_READLINK ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_mount_consistency_readlink)
+        MountCopyKey.FINDING_DETAIL_MOUNT_CONSISTENCY_COMPARE ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_mount_consistency_compare)
+        MountCopyKey.FINDING_DETAIL_MOUNT_CONSISTENCY_PARTIAL ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_mount_consistency_partial)
+        MountCopyKey.FINDING_DETAIL_MOUNT_CONSISTENCY_OVERLAY ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_mount_consistency_overlay)
+        MountCopyKey.FINDING_DETAIL_ROOT_MOUNT_PROPAGATION_PRIVATE ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_root_mount_propagation_private)
+        MountCopyKey.FINDING_DETAIL_MOUNT_ID_COVERAGE_UNAVAILABLE ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_mount_id_coverage_unavailable)
+        MountCopyKey.FINDING_DETAIL_DEBUG_RAMDISK_DEVICE ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_debug_ramdisk_device)
+        MountCopyKey.FINDING_DETAIL_SYSTEM_FILESYSTEM_OVERLAY ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_system_filesystem_overlay)
+        MountCopyKey.FINDING_DETAIL_SYSTEM_TMPFS ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_system_tmpfs)
+        MountCopyKey.FINDING_DETAIL_STATX_MOUNT_ROOT ->
+            CopyEntry.Text(R.string.mount_card_finding_detail_statx_mount_root)
+        MountCopyKey.FAILURE_SCAN -> CopyEntry.Text(R.string.mount_card_failure_scan)
+        MountCopyKey.FAILURE_SNAPSHOT -> CopyEntry.Text(R.string.mount_card_failure_snapshot)
+        MountCopyKey.FAILURE_NATIVE_UNAVAILABLE -> CopyEntry.Text(R.string.mount_card_failure_native_unavailable)
+        MountCopyKey.FAILURE_NATIVE_UNAVAILABLE_DETAIL -> CopyEntry.Text(R.string.mount_card_failure_native_unavailable_detail)
+        MountCopyKey.NAMESPACE_ASSESSMENT_UNVERIFIED_NONE -> CopyEntry.Text(R.string.mount_card_namespace_assessment_unverified_none)
+        MountCopyKey.FINDING_DETAIL_PRELOAD_JOIN, MountCopyKey.FINDING_DETAIL_RUNTIME_PART,
+        MountCopyKey.PART_MOUNT_SOURCE_DMVERITY, MountCopyKey.PART_SYSTEM_RW_MOUNT_OPTIONS,
+        MountCopyKey.PART_MOUNT_ID_OBSERVATION, MountCopyKey.PART_NATIVE_PEER_GROUP_GAP,
+        MountCopyKey.PART_NATIVE_MINOR_DEVICE_GAP, MountCopyKey.PART_NATIVE_MOUNT_ID_BIT4,
+        MountCopyKey.PART_NATIVE_MOUNT_ID_BIT8, MountCopyKey.PART_NATIVE_MOUNT_ID_BIT16,
+        MountCopyKey.PART_STATX_DATA_MOUNT_ID, MountCopyKey.PART_STATX_MOUNT_ID_OBSERVATION,
+        MountCopyKey.PART_ANON_COMPLETE_CAPTURE, MountCopyKey.PART_ANON_NO_FLOOR,
+        MountCopyKey.PART_ANON_NO_CEILING, MountCopyKey.PART_ANON_EXTERNAL_STORAGE_UNAVAILABLE,
+        MountCopyKey.PART_ANON_ANCHOR_ORDER, MountCopyKey.PART_ANON_WINDOW,
+        MountCopyKey.PART_ANON_APP_BOUNDARY, MountCopyKey.PART_ANON_TOO_FEW,
+        MountCopyKey.PART_ANON_GAP, MountCopyKey.PART_ANON_GAP_RUNS,
+        MountCopyKey.PART_ANON_ONLY_FIRST_EIGHT, MountCopyKey.PART_ANON_OVERLAY_RECORDS,
+        MountCopyKey.PART_ANON_LIMITS, MountCopyKey.PART_PRELOAD_SOURCE,
+        MountCopyKey.PART_PRELOAD_STALE_CONTEXT, MountCopyKey.PART_PRELOAD_RESIDUE_MNT_STRINGS_MOUNT,
+        MountCopyKey.PART_PRELOAD_LIVE_MOUNT_MESSAGE, MountCopyKey.PART_PRELOAD_LIVE_MOUNT_CONTEXT,
+        MountCopyKey.PART_PRELOAD_FUTILE_HIDE_NS_MTIME, MountCopyKey.PART_PRELOAD_FUTILE_HIDE_MOUNTINFO_MTIME,
+        MountCopyKey.PART_PRELOAD_MOUNT_ID_NOTE, MountCopyKey.PART_PRELOAD_MINOR_DEV_GAP_EXPECTED,
+        MountCopyKey.PART_PRELOAD_MINOR_DEV_GAP_TMPFS, MountCopyKey.PART_PRELOAD_PEER_GROUP_GAP,
+        MountCopyKey.PART_PRELOAD_MOUNT_ID_BIT4, MountCopyKey.PART_PRELOAD_MOUNT_ID_BIT8,
+        MountCopyKey.PART_PRELOAD_MOUNT_ID_BIT16 -> mountCopyPartEntry(key)
     }
 }

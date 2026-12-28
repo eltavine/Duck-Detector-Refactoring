@@ -222,4 +222,93 @@ limitations under the License.
     <string name="dangerousapps_copy_section_methods">检测方法</string>
     <string name="dangerousapps_copy_section_scan">扫描摘要</string>
     <string name="dangerousapps_copy_no_package_hits">未命中任何软件包</string>
+    <string name="dangerousapps_copy_issue_scan_failed">危险应用扫描失败。</string>
+    <string name="dangerousapps_copy_issue_visibility_restricted">此设备配置下的 PackageManager 可见性受限。</string>
+    <string name="dangerousapps_copy_issue_low_visible_inventory">尽管获取到完整清单结果，PackageManager 仅返回了 %1$s 个可见软件包。这可能发生在 HMA 式白名单过滤下。</string>
+    <string name="dangerousapps_copy_issue_shared_storage_denied">共享外部存储基线路径全部返回 EACCES/EPERM。这暗示共享用户 gid 或相关 zygote 存储组可能已被限制。</string>
+    <string name="dangerousapps_copy_issue_native_stat_unavailable">原生 /data/data stat 无法运行，因此仅由它发现的应用程序可能缺失。</string>
+    <string name="dangerousapps_copy_issue_inventory_self_absent">PackageManager 清单未包含此应用，因此软件包缺失无法定论。</string>
+    <string name="dangerousapps_copy_issue_package_manager_unavailable">PackageManager 清单不可用：%1$s</string>
+    <string name="dangerousapps_copy_thanox_detail_service_unavailable">系统 dropbox 服务不可用。</string>
+    <string name="dangerousapps_copy_thanox_detail_service_query_failed">无法查询系统 dropbox 服务。</string>
+    <string name="dangerousapps_copy_thanox_detail_transaction_not_handled">Thanox 事务未被处理。</string>
+    <string name="dangerousapps_copy_thanox_detail_empty_reply">该事务返回了空回复。</string>
+    <string name="dangerousapps_copy_thanox_detail_no_server_binder">回复中不包含服务端 Binder。</string>
+    <string name="dangerousapps_copy_thanox_detail_interface_mismatch">返回的 Binder 未提供 Thanox 接口。</string>
+    <string name="dangerousapps_copy_thanox_detail_ipc_denied">IPC 查询被拒绝。</string>
+    <string name="dangerousapps_copy_thanox_detail_ipc_unavailable">IPC 传输或返回的 Binder 不可用。</string>
+    <string name="dangerousapps_copy_thanox_detail_malformed_reply">IPC 回复格式错误或无法识别。</string>
+    <string name="dangerousapps_copy_hma_boolean_true">是</string>
+    <string name="dangerousapps_copy_hma_boolean_false">否</string>
+    <string name="dangerousapps_copy_hma_value_not_collected">未收集</string>
+    <string name="dangerousapps_copy_hma_value_none">无</string>
+    <string name="dangerousapps_copy_hma_call_outcome_security_exception">SecurityException</string>
+    <string name="dangerousapps_copy_hma_call_outcome_returned">已返回</string>
+    <string name="dangerousapps_copy_hma_call_outcome_name_not_found">未找到（NameNotFoundException）</string>
+    <string name="dangerousapps_copy_hma_call_outcome_failed">失败</string>
+    <string name="dangerousapps_copy_hma_call_outcome_unavailable">不可用</string>
+    <string name="dangerousapps_copy_hma_behavior_unsupported_api">尚未验证 API %1$s 的平台语义。</string>
+    <string name="dangerousapps_copy_hma_behavior_target_scope">目标范围：%1$s/%2$s；API %3$s。</string>
+    <string name="dangerousapps_copy_hma_behavior_appended">%1$s %2$s</string>
+    <string name="dangerousapps_copy_hma_probe_caller_outside_range">调用方超出普通应用程序 UID 范围。</string>
+    <string name="dangerousapps_copy_hma_probe_native_seccomp_unavailable">原生 seccomp 监听器探测不可用：%1$s</string>
+    <string name="dangerousapps_copy_hma_probe_uid_task_visibility_permission">需要完整的软件包可见性才能比较 UID 任务与软件包关联。</string>
+    <string name="dangerousapps_copy_hma_probe_uid_task_native_status">原生子进程状态=%1$s，errno/signal=%2$s。%3$s</string>
+    <string name="dangerousapps_copy_hma_probe_uid_permission_visibility">实验性 UID 权限比较需要完整的软件包可见性。</string>
+    <string name="dangerousapps_copy_hma_probe_android17_permission_disabled">在 Android 17 QPR2 及更高版本上，UID 权限比较已禁用（SDK_INT_FULL=%1$s）。</string>
+    <string name="dangerousapps_copy_hma_probe_permission_semantics_required">需要已审核的 Android 15–17 权限语义、普通调用方 UID 以及非 instant 权限定义。</string>
+    <string name="dangerousapps_copy_hma_probe_uid_permission_unavailable">实验性 UID 权限比较不可用：%1$s</string>
+    <string name="dangerousapps_copy_hma_broadcast_initial_failure">初始调用方软件包回调对照检查失败（%1$s）；已跳过目标调用。</string>
+    <string name="dangerousapps_copy_hma_broadcast_completion">%1$s/%2$s 个目标完成了成对调用；%3$s 个调用方对照检查在调用前、调用间和调用后通过。目标结果：超时 %4$s 个、拒绝 %5$s 个、失败 %6$s 个。达到批次截止时间=%7$s。失败的对照检查：%8$s。%9$s 个目标在交错对照检查通过的情况下反复错过回调截止时间。这是一项置信度较低的时序观察，不能证明存在 Hook 或永久性回调丢失。</string>
+    <string name="dangerousapps_copy_hma_broadcast_mismatch">%1$s/%2$s 个目标完成了成对调用；%3$s 个调用方对照检查在调用前、调用间和调用后通过。目标结果：超时 %4$s 个、拒绝 %5$s 个、失败 %6$s 个。达到批次截止时间=%7$s。失败的对照检查：%8$s。%9$s 次重复的标志、结果载荷或回调 Intent 不一致。缺失回调不能证明存在语义不一致。</string>
+    <string name="dangerousapps_copy_hma_ime_restricted">需要完整的软件包可见性才能比较当前默认输入法。</string>
+    <string name="dangerousapps_copy_hma_ime_visibility_unknown">软件包可见性未知；未评估当前默认输入法比较。</string>
+    <string name="dangerousapps_copy_hma_ime_not_collected">未收集当前默认输入法来源。</string>
+    <string name="dangerousapps_copy_hma_ime_comparison_unavailable">当前默认输入法比较不可用：%1$s。</string>
+    <string name="dangerousapps_copy_hma_ime_no_selection">未选择当前默认输入法。</string>
+    <string name="dangerousapps_copy_hma_ime_registry_not_collected">未收集当前用户的输入法注册表。</string>
+    <string name="dangerousapps_copy_hma_ime_selected_not_registered">所选输入法 %1$s 不在当前用户的输入法注册表中。</string>
+    <string name="dangerousapps_copy_hma_ime_registered_and_visible">当前默认输入法 %1$s 已注册，且其软件包对 getPackageInfo 可见。</string>
+    <string name="dangerousapps_copy_hma_ime_query_denied">PackageManager 拒绝了当前默认输入法软件包查询。</string>
+    <string name="dangerousapps_copy_hma_ime_query_incomplete">当前默认输入法软件包查询未完成：%1$s。</string>
+    <string name="dangerousapps_copy_hma_ime_changed_or_unconfirmed">软件包查询后默认输入法发生变更或未得到确认；不归因于可见性不一致。</string>
+    <string name="dangerousapps_copy_hma_ime_recheck_not_collected">软件包查询后未收集输入法注册复查结果。</string>
+    <string name="dangerousapps_copy_hma_ime_package_no_longer_registered">软件包查询后默认输入法软件包不再处于注册状态。</string>
+    <string name="dangerousapps_copy_hma_ime_remains_registered_missing_package">在 getPackageInfo 对 %2$s 返回 NameNotFoundException 前后，当前默认输入法 %1$s 始终保持注册。</string>
+    <string name="dangerousapps_copy_hma_uid_visibility_detail">%1$s/10000 个普通应用 UID 已针对此 Android 用户查询；%2$s 个任务 UID 中，有 %3$s 个反复缺少可见的软件包关联。首个 UID=%4$s；已查询调用方=%5$s；对照检查通过=%6$s；复查失败=%7$s；达到复查上限=%8$s。最新查询失败=%9$s；%10$s。Instant 应用可见性与 OEM 策略也可能隐藏关联。这不能识别隐藏的软件包或 HMA。</string>
+    <string name="dangerousapps_copy_hma_uid_permission_detail">已针对此 Android 用户查询 %1$s/10000 个普通应用 UID；首个 UID=%2$s；对照检查通过=%3$s；新发现 %4$s 项权限/关联不一致；不稳定候选=%5$s；达到候选上限=%6$s。非 instant 权限：%7$s。%8$s 仅作实验性证据；这不能识别 HMA 或某个软件包。阴性结果不能排除不含这些权限的软件包。失败=%9$s；%10$s</string>
+    <string name="dangerousapps_copy_hma_uid_permission_finding">UID %1$s：%2$s</string>
+    <string name="dangerousapps_copy_hma_uid_correlation_detail">共享任务/权限 UID：%1$s。两项比较均使用软件包关联；相关性不会增加独立的 HMA 置信度。</string>
+    <string name="dangerousapps_copy_hma_seccomp_claim_unverified">已完成的通知声明缺少匹配的计数或调用方对照检查（已查询=%1$s，已通知=%2$s，自身=%3$s）。内核 %4$s.%5$s。</string>
+    <string name="dangerousapps_copy_hma_seccomp_no_suppression">已安装 NEW_LISTENER 过滤器，调用方应用 UID 范围内全部 %1$s 次 getpriority(PRIO_USER) 查询均产生了通知；未观察到更高优先级的抑制。内核 %2$s.%3$s。此探测仅覆盖本进程内的 seccomp 过滤器。</string>
+    <string name="dangerousapps_copy_hma_seccomp_foreign_listener">seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) 返回 EBUSY。当已有过滤器携带监听器时，ACK 的重复监听器路径会返回 EBUSY；继承的策略也可以合成 errno。内核 %1$s.%2$s。这是 seccomp 干扰证据；不能识别具体模块。</string>
+    <string name="dangerousapps_copy_hma_seccomp_foreign_listener_old_kernel">seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) 返回 EBUSY，但内核 %1$s.%2$s 早于文档记载的 Linux 5.0 用户通知语义，因此不将该 errno 解释为监听器证据。</string>
+    <string name="dangerousapps_copy_hma_seccomp_suppressed_queries">已安装 NEW_LISTENER 过滤器，但 %2$s 次 getpriority(PRIO_USER) 查询中有 %1$s 次未产生通知（首个被抑制的 UID=%3$s，最后一个=%4$s）。外部过滤器以低于 USER_NOTIF 的动作应答了这些查询。内核 %5$s.%6$s。这是 seccomp 干扰证据；不能识别具体模块。</string>
+    <string name="dangerousapps_copy_hma_seccomp_trapped_query">安装 NEW_LISTENER 过滤器后，一次 getpriority(PRIO_USER) 查询被 seccomp trap 终止；非平台过滤器或 OEM 策略拒绝了该调用。内核 %1$s.%2$s。这是 seccomp 干扰证据；不能识别具体模块。</string>
+    <string name="dangerousapps_copy_hma_seccomp_trapped_install">一次性探测在报告结果前即被 SIGSYS 拒绝。触发故障的系统调用未知，因此这属于权限受限的覆盖范围。内核 %1$s.%2$s。</string>
+    <string name="dangerousapps_copy_hma_seccomp_unsupported">监听器探测未能安装：%1$s。内核 %2$s.%3$s。当前运行的内核未提供文档记载的 NEW_LISTENER 行为（Linux &lt; 5.0），或拒绝了探测程序。</string>
+    <string name="dangerousapps_copy_hma_seccomp_restricted">监听器探测受权限限制：%1$s。内核 %2$s.%3$s。</string>
+    <string name="dangerousapps_copy_hma_seccomp_failed">监听器探测失败：%1$s。内核 %2$s.%3$s。</string>
+    <string name="dangerousapps_copy_hma_seccomp_incomplete">监听器过滤器已安装，但查询阶段未完成（%1$s）；无法确认查询是否被抑制。内核 %2$s.%3$s。</string>
+    <string name="dangerousapps_copy_hma_control_strict_mode_not_applicable">StrictMode 观察不适用。</string>
+    <string name="dangerousapps_copy_hma_control_strict_mode_no_eligible">未提供符合条件的 StrictMode 调用栈。远程帧未评估。</string>
+    <string name="dangerousapps_copy_hma_control_strict_mode_observed">类服务 StrictMode 调用栈=%1$s，桥接标记=%2$s，跨越 %3$s 次查询。来源与模块未知。</string>
+    <string name="dangerousapps_copy_hma_control_package_replies">自身 / 两个独立随机名称 / 自身：%1$s。意外的回复不能证明已安装或存在特定的隐藏模块。</string>
+    <string name="dangerousapps_copy_hma_exception_control_outcomes">调用方软件包对照结果：%1$s / %2$s；两者都必须抛出 SecurityException。</string>
+    <string name="dangerousapps_copy_hma_exception_mismatch">在权限对照检查之间对 %1$s 个软件包检查了两次；重复异常不一致 %2$s 次。结果：%3$s。</string>
+    <string name="dangerousapps_copy_hma_exception_outcome_count">%1$s=%2$s</string>
+    <string name="dangerousapps_copy_hma_behavior_package_control_busy">上一个 Binder 调用仍在运行</string>
+    <string name="dangerousapps_copy_hma_behavior_package_control_deadline">Binder 调用已超过期限；未启动替代工作线程</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_install_returned">监听器安装返回 errno %1$s（%2$s）。</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_install_refused">监听器安装被拒绝，errno 为 %1$s（%2$s）。</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_child_ended">原生子进程未报告监听器结果即结束（errno/信号 %1$s）。</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_query_incomplete">查询结果=%1$s，错误=%2$s，通知数=%3$s，协调器错误=%4$s。</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_completed">已完成</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_trapped">被陷阱捕获</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_signaled">被信号终止</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_timeout">超时</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_failure">失败</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_not_run">未运行</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_unknown">未知</string>
+    <string name="dangerousapps_copy_list_join_lines">%1$s\n%2$s</string>
 </resources>

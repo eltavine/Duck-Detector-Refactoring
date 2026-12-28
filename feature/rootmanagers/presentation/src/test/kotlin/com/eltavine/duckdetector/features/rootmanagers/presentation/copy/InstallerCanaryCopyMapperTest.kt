@@ -20,13 +20,16 @@ package com.eltavine.duckdetector.features.rootmanagers.presentation.copy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryDetail
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryLocation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryObservation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryState
 import com.eltavine.duckdetector.features.rootmanagers.presentation.installerCanaryDiagnostic
 import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCopyFixtures.assertLiteral
 import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCopyFixtures.assertStatus
+import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCopyFixtures.count
 import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCopyFixtures.messageOf
+import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCopyFixtures.nested
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -151,6 +154,136 @@ class InstallerCanaryCopyMapperTest {
         ).joinToString("\n")
 
         assertEquals(expected, installCanaryFirstRow(observation).hiddenCopyText)
+    }
+
+    @Test
+    fun fixedTypedDetailsMapToTheirOwnCopyKeysWithoutArguments() {
+        val expected = listOf(
+            InstallerCanaryDetail.ResearchedPlatformRange to
+                RootManagersCopyKey.CANARY_DETAIL_RESEARCHED_PLATFORM_RANGE,
+            InstallerCanaryDetail.HostSignedAssetMissing to
+                RootManagersCopyKey.CANARY_DETAIL_HOST_SIGNED_ASSET_MISSING,
+            InstallerCanaryDetail.UpdatePackagesPermissionMissing to
+                RootManagersCopyKey.CANARY_DETAIL_UPDATE_PACKAGES_PERMISSION_MISSING,
+            InstallerCanaryDetail.SourceInstallAuthorizationUnavailable to
+                RootManagersCopyKey.CANARY_DETAIL_SOURCE_INSTALL_AUTHORIZATION_UNAVAILABLE,
+            InstallerCanaryDetail.AnotherProbeOwnsSession to
+                RootManagersCopyKey.CANARY_DETAIL_ANOTHER_PROBE_OWNS_SESSION,
+            InstallerCanaryDetail.UnexpectedInstallationSuccess to
+                RootManagersCopyKey.CANARY_DETAIL_UNEXPECTED_INSTALLATION_SUCCESS,
+            InstallerCanaryDetail.CallbackTimedOut to
+                RootManagersCopyKey.CANARY_DETAIL_CALLBACK_TIMED_OUT,
+        )
+        for ((kind, key) in expected) {
+            val observation = InstallerCanaryObservation(
+                state = InstallerCanaryState.UNAVAILABLE,
+                detail = kind.canonicalEnglish(),
+                detailKind = kind,
+            )
+            val row = installCanaryFirstRow(observation)
+            val detail = messageOf(requireNotNull(row.detail), key)
+            assertTrue(detail.args.isEmpty())
+            assertEquals(false, row.detailMonospace)
+            val raw = requireNotNull(row.hiddenCopyText)
+            assertEquals(installerCanaryDiagnostic(observation), raw)
+            assertTrue(raw.contains(kind.canonicalEnglish()))
+        }
+    }
+
+    @Test
+    fun parameterizedTypedDetailsPassNumbersThroughCountArguments() {
+        val cooldown = InstallerCanaryDetail.RateLimitCooldown(60)
+        val cooldownRow = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.THROTTLED,
+                detail = cooldown.canonicalEnglish(),
+                detailKind = cooldown,
+            ),
+        )
+        val cooldownDetail = messageOf(
+            requireNotNull(cooldownRow.detail),
+            RootManagersCopyKey.CANARY_DETAIL_RATE_LIMIT_COOLDOWN,
+        )
+        assertEquals(60L, count(cooldownDetail.args.single()))
+
+        val legacyKnown = InstallerCanaryDetail.InstallerStatus(publicStatus = 4, legacyStatus = -127)
+        val knownRow = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.INCONCLUSIVE,
+                detail = legacyKnown.canonicalEnglish(),
+                detailKind = legacyKnown,
+            ),
+        )
+        val knownDetail = messageOf(
+            requireNotNull(knownRow.detail),
+            RootManagersCopyKey.CANARY_DETAIL_INSTALLER_STATUS,
+        )
+        assertEquals(listOf(4L, -127L), knownDetail.args.map(::count))
+        assertTrue(knownRow.hiddenCopyText?.contains(legacyKnown.canonicalEnglish()) == true)
+
+        val legacyMissing = InstallerCanaryDetail.InstallerStatus(publicStatus = 1, legacyStatus = null)
+        val missingRow = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.INCONCLUSIVE,
+                detail = legacyMissing.canonicalEnglish(),
+                detailKind = legacyMissing,
+            ),
+        )
+        val missingDetail = messageOf(
+            requireNotNull(missingRow.detail),
+            RootManagersCopyKey.CANARY_DETAIL_INSTALLER_STATUS,
+        )
+        assertEquals(2, missingDetail.args.size)
+        assertEquals(1L, count(missingDetail.args[0]))
+        val legacyUnavailable = messageOf(nested(missingDetail.args[1]), RootManagersCopyKey.VALUE_UNAVAILABLE)
+        assertTrue(legacyUnavailable.args.isEmpty())
+    }
+
+    @Test
+    fun rawMissingOrStaleDetailKindsStayLiteralInsteadOfBorrowingTypedCopy() {
+        val raw = InstallerCanaryDetail.Raw("raw canary failure E_X")
+        val rawRow = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.UNAVAILABLE,
+                detail = raw.canonicalEnglish(),
+                detailKind = raw,
+            ),
+        )
+        assertLiteral(requireNotNull(rawRow.detail), "raw canary failure E_X")
+
+        val noKind = installCanaryFirstRow(
+            InstallerCanaryObservation(state = InstallerCanaryState.UNAVAILABLE, detail = "legacy raw detail"),
+        )
+        assertLiteral(requireNotNull(noKind.detail), "legacy raw detail")
+
+        val canonicalWithoutKind = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.TIMED_OUT,
+                detail = InstallerCanaryDetail.CallbackTimedOut.canonicalEnglish(),
+            ),
+        )
+        assertLiteral(
+            requireNotNull(canonicalWithoutKind.detail),
+            InstallerCanaryDetail.CallbackTimedOut.canonicalEnglish(),
+        )
+
+        val stale = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.TIMED_OUT,
+                detail = "raw detail from a different path E_X",
+                detailKind = InstallerCanaryDetail.CallbackTimedOut,
+            ),
+        )
+        assertLiteral(requireNotNull(stale.detail), "raw detail from a different path E_X")
+
+        val absent = installCanaryFirstRow(
+            InstallerCanaryObservation(
+                state = InstallerCanaryState.TIMED_OUT,
+                detail = null,
+                detailKind = InstallerCanaryDetail.CallbackTimedOut,
+            ),
+        )
+        assertNull(absent.detail)
     }
 
     private fun installCanaryFirstRow(

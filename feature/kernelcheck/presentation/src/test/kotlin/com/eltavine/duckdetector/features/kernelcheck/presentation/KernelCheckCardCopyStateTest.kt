@@ -37,7 +37,6 @@ import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.KernelCh
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.KernelCheckCopyKey
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.cveDefaultDetailText
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.cveDetailText
-import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.findingDetailCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.findingLabelCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.findingValueCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.kcCount
@@ -47,7 +46,6 @@ import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.kcPlural
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.kcRaw
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.probeDetailText
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,7 +80,7 @@ class KernelCheckCardCopyStateTest {
         copy.identityRows.forEach {
             assertEquals(kcMessage(KernelCheckCopyKey.STATE_PENDING), it.value)
             assertEquals(support, it.status)
-            assertNull(it.detail)
+            assertTrue(it.detail.isEmpty())
             assertTrue(it.detailMonospace)
         }
         assertEquals(
@@ -100,7 +98,7 @@ class KernelCheckCardCopyStateTest {
         copy.methodRows.forEach {
             assertEquals(kcMessage(KernelCheckCopyKey.STATE_PENDING), it.value)
             assertEquals(support, it.status)
-            assertNull(it.detail)
+            assertTrue(it.detail.isEmpty())
         }
         assertEquals(
             listOf(
@@ -143,7 +141,7 @@ class KernelCheckCardCopyStateTest {
         }
         failed.identityRows.forEach {
             assertEquals(kcMessage(KernelCheckCopyKey.STATE_ERROR), it.value)
-            assertNull(it.detail)
+            assertTrue(it.detail.isEmpty())
             assertTrue(it.detailMonospace)
         }
         (failed.anomalyRows + failed.behaviorRows + failed.scanRows).forEach {
@@ -221,13 +219,19 @@ class KernelCheckCardCopyStateTest {
         )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_UNAVAILABLE), cleanWithNoData.identityRows[0].value)
         assertEquals(
-            kcMessage(KernelCheckCopyKey.IDENTITY_NO_DATA, kcRaw("uname -a")),
+            listOf(kcMessage(KernelCheckCopyKey.IDENTITY_NO_DATA, kcRaw("uname -a"))),
             cleanWithNoData.identityRows[0].detail,
         )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_CLEAN), cleanWithNoData.anomalyRows.single().value)
-        assertEquals(kcMessage(KernelCheckCopyKey.ANOMALIES_NONE_NATIVE), cleanWithNoData.anomalyRows.single().detail)
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.ANOMALIES_NONE_NATIVE)),
+            cleanWithNoData.anomalyRows.single().detail,
+        )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_PROTECTED), cleanWithNoData.behaviorRows[1].value)
-        assertEquals(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_HIDDEN), cleanWithNoData.behaviorRows[1].detail)
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_HIDDEN)),
+            cleanWithNoData.behaviorRows[1].detail,
+        )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_LOADED), cleanWithNoData.scanRows.last().value)
         assertEquals(DetectorStatus.allClear(), cleanWithNoData.scanRows.last().status)
 
@@ -242,10 +246,16 @@ class KernelCheckCardCopyStateTest {
             fallback.headerFacts.map { it.value },
         )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_LIMITED), fallback.anomalyRows.single().value)
-        assertEquals(kcMessage(KernelCheckCopyKey.ANOMALIES_NONE_FALLBACK), fallback.anomalyRows.single().detail)
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.ANOMALIES_NONE_FALLBACK)),
+            fallback.anomalyRows.single().detail,
+        )
         assertEquals(support, fallback.anomalyRows.single().status)
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_UNAVAILABLE), fallback.behaviorRows[1].value)
-        assertEquals(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_UNVERIFIED), fallback.behaviorRows[1].detail)
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_UNVERIFIED)),
+            fallback.behaviorRows[1].detail,
+        )
         assertEquals(kcMessage(KernelCheckCopyKey.VERDICT_REDUCED), fallback.verdict)
         assertEquals(kcMessage(KernelCheckCopyKey.SUMMARY_REDUCED), fallback.summary)
         assertEquals(

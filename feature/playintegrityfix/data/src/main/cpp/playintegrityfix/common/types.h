@@ -29,10 +29,21 @@ namespace duckdetector::playintegrityfix {
         kWarning,
     };
 
+    // Stable semantic identity of the trace's display label. The English label
+    // stays in the payload for canonical reports; this kind lets the presentation
+    // layer localize only self-authored labels while raw/unknown labels stay literal.
+    enum class TraceLabelKind {
+        kRaw,
+        kKeystoreAssociatedPif,
+        kPixelPropsRuntime,
+        kPifRuntime,
+    };
+
     struct RuntimeTrace {
         std::string label;
         std::string detail;
         TraceSeverity severity = TraceSeverity::kWarning;
+        TraceLabelKind label_kind = TraceLabelKind::kRaw;
     };
 
     struct Snapshot {
@@ -42,6 +53,8 @@ namespace duckdetector::playintegrityfix {
     };
 
     const char *to_string(TraceSeverity severity);
+
+    const char *to_string(TraceLabelKind label_kind);
 
 }  // namespace duckdetector::playintegrityfix
 

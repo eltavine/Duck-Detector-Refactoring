@@ -175,4 +175,122 @@ limitations under the License.
     <string name="bootloader_copy_impact_widevine_parity">Java 与原生实现的读取结果不一致，可能意味着存在 MediaDrm 钩子、伪造或厂商框架异常。</string>
     <string name="bootloader_copy_impact_no_adverse_signal">没有引导加载程序或验证启动信号表明启动链已解锁或存在明显矛盾。</string>
     <string name="bootloader_copy_impact_cross_layer_caution">引导加载程序证据仍应与 TEE、内核、SU、软件包及属性检测器的结果结合解读，因为现代伪造手段常常跨多个层级分散信号。</string>
+
+    <string name="bootloader_copy_detail_lock_root">派生自证明中的 RootOfTrust.deviceLocked。</string>
+    <string name="bootloader_copy_detail_lock_properties">派生自 %1$s。</string>
+    <string name="bootloader_copy_detail_lock_none">未发现可靠的锁定状态证据。</string>
+    <string name="bootloader_copy_detail_trust_chain">证书链长度：%1$s。根证书分类：%2$s。</string>
+    <string name="bootloader_copy_detail_trust_fingerprint">根证书指纹：%1$s</string>
+    <string name="bootloader_copy_detail_issuer_mismatch">证书 %1$s 的颁发者与证书 %2$s 的主体不匹配。</string>
+    <string name="bootloader_copy_detail_validity_expired_legacy">证书 %1$s 已过期（旧版 Google 出厂证书链；除非被吊销，否则仍受信任）。</string>
+    <string name="bootloader_copy_detail_validity_enforced">证书 %1$s 的有效性问题：%2$s。</string>
+    <string name="bootloader_copy_detail_attestation_tier_length">证书链长度：%1$s。</string>
+    <string name="bootloader_copy_detail_attestation_tier_challenge">挑战值与生成的随机数匹配。</string>
+    <string name="bootloader_copy_detail_chain_signatures">证书链签名有效：%1$s。</string>
+    <string name="bootloader_copy_detail_chain_google_root">匹配到 Google 证明根证书。</string>
+    <string name="bootloader_copy_detail_key_attestation_roots">RootOfTrust 可用性：%1$s。</string>
+    <string name="bootloader_copy_detail_boot_consistency_unavailable">由于缺少证明的信任根，无法检查启动一致性。</string>
+    <string name="bootloader_copy_detail_boot_consistency_vbmeta_mismatch">证明中的 verifiedBootHash 与 ro.boot.vbmeta.digest 不匹配。</string>
+    <string name="bootloader_copy_detail_boot_consistency_vbmeta_missing">证明中存在 verifiedBootHash，但 ro.boot.vbmeta.digest 为空。</string>
+    <string name="bootloader_copy_detail_boot_consistency_hash_zeros">证明中的 verifiedBootHash 全为零。</string>
+    <string name="bootloader_copy_detail_boot_consistency_key_zeros">证明中的 verifiedBootKey 全为零。</string>
+    <string name="bootloader_copy_detail_boot_consistency_failed">证明报告 Failed；AOSP 不保证此状态下的其他 RootOfTrust 字段。</string>
+    <string name="bootloader_copy_detail_boot_consistency_unverified">证明报告 Unverified；AOSP 允许 verifiedBootKey 全为零，且已跳过运行时 vbmeta 比较。</string>
+    <string name="bootloader_copy_detail_boot_consistency_verified_unlocked">证明报告 Verified，但 deviceLocked=false；AOSP 允许经批准的测试设备处于此状态，因此未标记异常。</string>
+    <string name="bootloader_copy_detail_boot_consistency_prop_unavailable">启动一致性检查无法读取 ro.boot.vbmeta.digest。</string>
+    <string name="bootloader_copy_detail_boot_consistency_not_compared">已记录启动状态 %1$s，但未与运行时 vbmeta 比较。</string>
+    <string name="bootloader_copy_detail_boot_consistency_no_hash">证明未提供 verifiedBootHash，无法进行运行时比较。</string>
+    <string name="bootloader_copy_detail_boot_consistency_runtime_unavailable">运行时 vbmeta 摘要不可用，无法比较。</string>
+    <string name="bootloader_copy_detail_boot_consistency_matched">证明中的 verifiedBootHash 与 ro.boot.vbmeta.digest 匹配。</string>
+    <string name="bootloader_copy_value_partition_enforcing">强制执行</string>
+    <string name="bootloader_copy_value_partition_logging">仅记录</string>
+    <string name="bootloader_copy_value_partition_disabled">已禁用</string>
+    <string name="bootloader_copy_value_warranty_intact">完好</string>
+    <string name="bootloader_copy_value_warranty_tripped">已触发</string>
+    <string name="bootloader_copy_value_empty_input_digest">空输入摘要</string>
+    <string name="bootloader_copy_source_reflection">反射</string>
+    <string name="bootloader_copy_source_getprop">getprop</string>
+    <string name="bootloader_copy_source_jvm">System.getProperty</string>
+    <string name="bootloader_copy_source_build">Build 常量</string>
+    <string name="bootloader_copy_source_native_libc">原生 libc</string>
+    <string name="bootloader_copy_source_cmdline">/proc/cmdline</string>
+    <string name="bootloader_copy_source_bootconfig">/proc/bootconfig</string>
+    <string name="bootloader_copy_detail_property_source">来源：%1$s</string>
+    <string name="bootloader_copy_detail_property_warranty_samsung">Samsung Knox warranty_bit 是硬件电子保险丝：0 表示完好，1 表示已触发。</string>
+    <string name="bootloader_copy_detail_property_warranty_generic">warranty_bit 主要在 Samsung 设备上有意义。</string>
+    <string name="bootloader_copy_detail_property_knox">Samsung Knox 状态通常报告 NORMAL 或 TRIPPED。</string>
+    <string name="bootloader_copy_detail_property_vbmeta_digest">当 RootOfTrust 可用时，与证明中的 verifiedBootHash 比较。</string>
+    <string name="bootloader_copy_detail_property_vbmeta_empty_digest">这是空输入的 %1$s 摘要。libavb 摘要的是已加载的 vbmeta 镜像，因此验证启动不会产生该值。</string>
+    <string name="bootloader_copy_detail_property_veritymode">dm-verity 模式通常对应 enforcing、logging 或 disabled。</string>
+    <string name="bootloader_copy_detail_property_partition">分区值通常对应：1=enforcing，2=logging，0=disabled。</string>
+    <string name="bootloader_copy_detail_property_cross_checked">已跨 %1$s 个来源交叉检查。</string>
+    <string name="bootloader_copy_detail_property_observed">观测值：%1$s</string>
+    <string name="bootloader_copy_signal_description_raw_boot_mismatch">Android 属性与原始启动参数不一致</string>
+    <string name="bootloader_copy_signal_value_raw_boot_mismatch">矛盾</string>
+    <string name="bootloader_copy_signal_label_raw_boot_mismatch">%1$s 与 %2$s 不一致</string>
+    <string name="bootloader_copy_detail_signal_raw_boot_mismatch">%1$s（经 %2$s）= %3$s\n%4$s = %5$s</string>
+    <string name="bootloader_copy_boot_source_bootconfig">来自 /proc/bootconfig 的 androidboot.*</string>
+    <string name="bootloader_copy_boot_source_cmdline">来自 /proc/cmdline 的 androidboot.*</string>
+    <string name="bootloader_copy_signal_label_verified_boot_coherence">验证启动与锁定状态一致性</string>
+    <string name="bootloader_copy_signal_description_verified_boot_coherence">验证启动状态与锁定状态冲突</string>
+    <string name="bootloader_copy_signal_value_contradiction">矛盾</string>
+    <string name="bootloader_copy_detail_signal_verified_boot_coherence">ro.boot.verifiedbootstate=%1$s\nro.boot.flash.locked=%2$s\nro.boot.vbmeta.device_state=%3$s</string>
+    <string name="bootloader_copy_signal_label_build_profile_coherence">构建配置一致性</string>
+    <string name="bootloader_copy_signal_description_build_profile_coherence">user 构建报告 ro.debuggable=1</string>
+    <string name="bootloader_copy_detail_signal_build_profile_coherence">生效构建类型=%1$s\nro.debuggable=%2$s</string>
+    <string name="bootloader_copy_signal_label_partition_coherence">分区校验一致性</string>
+    <string name="bootloader_copy_signal_description_partition_coherence">验证启动状态与分区 dm-verity 标志冲突</string>
+    <string name="bootloader_copy_detail_signal_partition_state">ro.boot.verifiedbootstate=%1$s</string>
+    <string name="bootloader_copy_detail_signal_partition_disabled">已禁用分区：%1$s</string>
+    <string name="bootloader_copy_detail_signal_partition_logging">仅记录分区：%1$s</string>
+    <string name="bootloader_copy_signal_description_source_mismatch">属性来源不一致</string>
+    <string name="bootloader_copy_signal_value_diverged">存在分歧</string>
+    <string name="bootloader_copy_detail_signal_source_line">%1$s：%2$s</string>
+    <string name="bootloader_copy_signal_description_framework_drift">框架常量与系统属性不一致</string>
+    <string name="bootloader_copy_signal_value_drift">存在偏差</string>
+    <string name="bootloader_copy_signal_label_framework_drift">%1$s 与 %2$s 不一致</string>
+    <string name="bootloader_copy_detail_signal_framework_drift">%1$s=%2$s\n%3$s=%4$s</string>
+    <string name="bootloader_copy_signal_label_build_type_tail">Build.TYPE 与指纹尾部不一致</string>
+    <string name="bootloader_copy_signal_description_build_type_tail">构建类型与指纹格式尾部不一致</string>
+    <string name="bootloader_copy_signal_value_type_drift">类型偏差</string>
+    <string name="bootloader_copy_detail_signal_build_type_tail">Build.TYPE=%1$s\n指纹类型=%2$s</string>
+    <string name="bootloader_copy_signal_label_build_tags_tail">Build.TAGS 与指纹尾部不一致</string>
+    <string name="bootloader_copy_signal_description_build_tags_tail">构建标签与指纹格式尾部不一致</string>
+    <string name="bootloader_copy_signal_value_tags_drift">标签偏差</string>
+    <string name="bootloader_copy_detail_signal_build_tags_tail">Build.TAGS=%1$s\n指纹标签=%2$s</string>
+    <string name="bootloader_copy_signal_label_property_build_type_tail">ro.build.type 与指纹尾部不一致</string>
+    <string name="bootloader_copy_signal_description_property_build_type_tail">ro.build.type 与指纹格式尾部不一致</string>
+    <string name="bootloader_copy_detail_signal_property_build_type_tail">ro.build.type=%1$s\n指纹类型=%2$s</string>
+    <string name="bootloader_copy_signal_label_property_build_tags_tail">ro.build.tags 与指纹尾部不一致</string>
+    <string name="bootloader_copy_signal_description_property_build_tags_tail">ro.build.tags 与指纹格式尾部不一致</string>
+    <string name="bootloader_copy_detail_signal_property_build_tags_tail">ro.build.tags=%1$s\n指纹标签=%2$s</string>
+    <string name="bootloader_copy_value_unsupported">不支持</string>
+    <string name="bootloader_copy_value_security_level_unavailable">安全级别不可用</string>
+    <string name="bootloader_copy_value_widevine_sentinel_and_lower_session">哨兵 ID 且会话级别更低</string>
+    <string name="bootloader_copy_value_widevine_sentinel_system_id">哨兵系统 ID</string>
+    <string name="bootloader_copy_value_widevine_lower_session">更低的安全会话级别</string>
+    <string name="bootloader_copy_value_widevine_session_inconclusive">会话结果不确定</string>
+    <string name="bootloader_copy_value_widevine_session_level_unavailable">会话级别不可用</string>
+    <string name="bootloader_copy_value_widevine_max_session_constrained">最高安全级别受限</string>
+    <string name="bootloader_copy_value_widevine_system_id_unavailable">系统 ID 不可用</string>
+    <string name="bootloader_copy_value_native_unavailable">原生路径不可用</string>
+    <string name="bootloader_copy_detail_widevine_no_verdict">无法确认 Widevine 支持情况，因此未给出凭据结论。</string>
+    <string name="bootloader_copy_detail_widevine_credential">声明级别：%1$s；Java 系统 ID：%2$s；video/mp4 HW_SECURE_ALL 能力：%3$s；最高会话：%4$s；凭据可用性：%5$s；本地密钥请求：%6$s；启动上下文：%7$s。</string>
+    <string name="bootloader_copy_detail_widevine_credential_errors">声明级别：%1$s；Java 系统 ID：%2$s；video/mp4 HW_SECURE_ALL 能力：%3$s；最高会话：%4$s；凭据可用性：%5$s；本地密钥请求：%6$s；启动上下文：%7$s；脱敏错误：%8$s。</string>
+    <string name="bootloader_copy_detail_widevine_context_unlocked">独立的 RootOfTrust 状态为已解锁</string>
+    <string name="bootloader_copy_detail_widevine_context_locked">独立启动状态显示为已锁定</string>
+    <string name="bootloader_copy_detail_widevine_context_inconclusive">独立启动状态无法确定</string>
+    <string name="bootloader_copy_token_unavailable">不可用</string>
+    <string name="bootloader_copy_token_available">可用</string>
+    <string name="bootloader_copy_token_supported">支持</string>
+    <string name="bootloader_copy_token_unsupported">不支持</string>
+    <string name="bootloader_copy_token_unavailable_upper">不可用</string>
+    <string name="bootloader_copy_detail_widevine_parity_values">securityLevel(Java=%1$s, NDK=%2$s)；systemId(Java=%3$s, NDK=%4$s)。</string>
+    <string name="bootloader_copy_detail_widevine_parity_native_unavailable">NDK 属性路径不可用，因此未评估 Java 与原生实现的一致性。</string>
+    <string name="bootloader_copy_detail_widevine_parity_mismatch">Java 与 NDK 对 %1$s 的读取结果不同；可能存在钩子、伪造或框架不一致。%2$s</string>
+    <string name="bootloader_copy_detail_widevine_parity_partial">Java 或 NDK 路径上的一个或多个厂商属性不可用。%1$s</string>
+    <string name="bootloader_copy_detail_widevine_method_line">%1$s：%2$s。%3$s</string>
+    <string name="bootloader_copy_detail_join_line">%1$s\n%2$s</string>
+    <string name="bootloader_copy_detail_join_space">%1$s %2$s</string>
+    <string name="bootloader_copy_detail_key_attestation_root_available">RootOfTrust 可用性：%1$s。</string>
 </resources>

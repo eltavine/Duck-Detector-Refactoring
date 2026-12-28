@@ -92,6 +92,9 @@ limitations under the License.
     <string name="playintegrityfix_copy_label_spoofed_fingerprint">Spoofed fingerprint</string>
     <string name="playintegrityfix_copy_label_spoofed_security_patch">Spoofed security patch</string>
     <string name="playintegrityfix_copy_label_source_mismatch">%1$s source mismatch</string>
+    <string name="playintegrityfix_copy_label_trace_keystore_associated_pif">Keystore-associated PIF trace</string>
+    <string name="playintegrityfix_copy_label_trace_pixel_props_runtime">Pixel props runtime trace</string>
+    <string name="playintegrityfix_copy_label_trace_pif_runtime">PIF runtime trace</string>
     <string name="playintegrityfix_copy_row_consistency_alignment">Reflection/getprop/native alignment</string>
     <string name="playintegrityfix_copy_row_native_maps_trace">Maps runtime trace</string>
     <string name="playintegrityfix_copy_row_native_libc_residue">Native libc residue</string>

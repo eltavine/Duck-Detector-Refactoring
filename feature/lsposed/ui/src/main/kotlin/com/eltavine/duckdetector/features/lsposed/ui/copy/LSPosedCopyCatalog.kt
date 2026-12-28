@@ -15,11 +15,11 @@ import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.LSPosedUiCopyKey
 import com.eltavine.duckdetector.features.lsposed.ui.R
 
-/** Binds every LSPosed copy key to a feature-owned Android resource. */
-val LSPosedCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(
+/** Binds the static card copy keys to feature-owned Android resources. */
+internal val LSPosedBaseCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(
     LSPosedCopyKey.entries.map(::LSPosedUiCopyKey),
 ) { uiKey ->
-    when (val key = uiKey.key) {
+    when (val key = uiKey.key as LSPosedCopyKey) {
         LSPosedCopyKey.TITLE -> CopyEntry.Text(R.string.lsposed_copy_title)
         LSPosedCopyKey.SUBTITLE_LOADING -> CopyEntry.Text(R.string.lsposed_copy_subtitle_loading)
         LSPosedCopyKey.SUBTITLE_FAILED -> CopyEntry.Text(R.string.lsposed_copy_subtitle_failed)

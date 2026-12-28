@@ -29,7 +29,32 @@ data class KernelCheckFindingSemantics(
     val args: List<String> = emptyList(),
     val rawDetail: Boolean = false,
     val identityDivergences: List<KernelCheckIdentityDivergence> = emptyList(),
+    val cpuObservations: List<KernelCheckCpuObservationDetail> = emptyList(),
+    val cvePatchState: KernelCheckCvePatchState? = null,
+    val cveDetail: KernelCheckCveDetail? = null,
 )
+
+/**
+ * One ARM64 CPU identity observation. Register values are kept in the exact form shown by the
+ * canonical diagnostic, while [state] selects the localized fixed explanation.
+ */
+data class KernelCheckCpuObservationDetail(
+    val cpu: Int,
+    val cachedMidr: String?,
+    val cachedSource: String,
+    val mrsMidr: String?,
+    val state: KernelCheckCpuObservationState,
+)
+
+sealed interface KernelCheckCpuObservationState {
+    data object AffinityFailed : KernelCheckCpuObservationState
+    data object CachedMidrUnavailable : KernelCheckCpuObservationState
+    data class MrsNotConfirmed(val readsOffCpu: Int) : KernelCheckCpuObservationState
+    data object MrsUnstable : KernelCheckCpuObservationState
+    data object MrsUnavailable : KernelCheckCpuObservationState
+    data object Consistent : KernelCheckCpuObservationState
+    data object Mismatch : KernelCheckCpuObservationState
+}
 
 /** Typed explanation for one field whose reads disagree, plus the raw read lines behind it. */
 data class KernelCheckIdentityDivergence(
@@ -111,8 +136,14 @@ sealed interface KernelCheckMethodDetailCopy {
     data object NoIdentityPair : KernelCheckMethodDetailCopy
     data object Arm64UnsupportedAbi : KernelCheckMethodDetailCopy
     data object Arm64AffinityUnavailable : KernelCheckMethodDetailCopy
-    data class Arm64CpuidUnavailable(val rawTail: String? = null) : KernelCheckMethodDetailCopy
+    data class Arm64CpuidUnavailable(
+        val rawTail: String? = null,
+        val observations: List<KernelCheckCpuObservationDetail> = emptyList(),
+    ) : KernelCheckMethodDetailCopy
     data object Arm64NoComparableCpu : KernelCheckMethodDetailCopy
+    data class Arm64CpuObservations(
+        val observations: List<KernelCheckCpuObservationDetail>,
+    ) : KernelCheckMethodDetailCopy
     data class FindingTemplate(val finding: KernelCheckFinding) : KernelCheckMethodDetailCopy
     data class CveDetail(val detail: KernelCheckCveDetail) : KernelCheckMethodDetailCopy
 }

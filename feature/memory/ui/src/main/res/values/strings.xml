@@ -53,6 +53,8 @@ limitations under the License.
     <string name="memory_copy_verdict_clean">No hook-like memory signals</string>
     <string name="memory_copy_summary_loading">This detector checks symbol resolution, function entry bytes, executable mappings, suspicious memfd or deleted libraries, signal handlers, and loader visibility.</string>
     <string name="memory_copy_summary_failed_fallback">Memory detection failed before native evidence could be assembled.</string>
+    <string name="memory_copy_summary_failed_native_snapshot">Native memory snapshot was unavailable.</string>
+    <string name="memory_copy_summary_failed_native_snapshot_detail">Native memory snapshot was unavailable: %1$s</string>
     <string name="memory_copy_summary_danger">High-risk findings point to hook-like code redirection, suspicious executable mappings, or loader-visible runtime artifacts.</string>
     <string name="memory_copy_summary_review">The current process memory stayed mostly clean, but there are still runtime indicators that deserve review.</string>
     <string name="memory_copy_summary_reduced">Some native memory observations were unavailable or inconclusive, so the absence of high-risk findings is not a complete negative.</string>
@@ -85,6 +87,8 @@ limitations under the License.
     <string name="memory_copy_slice_unavailable_detail">Native memory evidence was unavailable, so this slice could not be verified.</string>
     <string name="memory_copy_impact_gathering">Gathering local runtime memory evidence.</string>
     <string name="memory_copy_impact_failed_fallback">Memory scan failed.</string>
+    <string name="memory_copy_impact_failed_native_snapshot">Native memory snapshot was unavailable, so runtime memory could not be evaluated.</string>
+    <string name="memory_copy_impact_failed_native_snapshot_detail">Native memory snapshot was unavailable, so runtime memory could not be evaluated: %1$s</string>
     <string name="memory_copy_impact_danger_direct">Hook-like entry changes, deleted executable loaders, or anonymous signal handlers are stronger runtime tampering signals than filesystem-only artifacts.</string>
     <string name="memory_copy_impact_danger_scope">This card only sees the current app process, so it should be read together with mount, SU, kernel, and TEE evidence.</string>
     <string name="memory_copy_impact_review_weaker">The findings here are weaker than a direct hook or deleted loader hit, but they still mean the runtime view is not fully boring.</string>
@@ -169,6 +173,7 @@ limitations under the License.
     <string name="memory_copy_region_trampoline_slab">Anonymous r-x slab (&lt;256 KiB)</string>
     <string name="memory_copy_region_jit_code_cache">ART / JIT code cache</string>
     <string name="memory_copy_region_fd_or_memfd_exec">FD / memfd executable</string>
+    <string name="memory_copy_region_title_anonymous_rx">[anonymous r-x]</string>
     <string name="memory_copy_inspector_action">Inspect executable memory (%1$s)</string>
     <string name="memory_copy_inspector_title">Executable memory inspector</string>
     <string name="memory_copy_inspector_summary">Core ELF .text verification, external process_vm_readv state, ARM64 trampoline branches, and executable VMA slices.</string>

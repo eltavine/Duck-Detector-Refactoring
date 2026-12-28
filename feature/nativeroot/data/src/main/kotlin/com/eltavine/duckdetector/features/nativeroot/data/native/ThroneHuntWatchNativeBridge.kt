@@ -99,6 +99,12 @@ open class ThroneHuntWatchNativeBridge(
                         detail = NativePayloadCodec.decodeValue(value),
                     )
 
+                    "WATCH_DETAIL_COPY" -> snapshot.copy(
+                        detailCopy = NativeRootNativeCopyWire.parse(
+                            NativePayloadCodec.decodeValue(value),
+                        ),
+                    )
+
                     else -> snapshot
                 }
             }
@@ -149,6 +155,12 @@ open class ThroneHuntWatchNativeBridge(
 
                     "EVENT_DETAIL" -> summary.copy(
                         detail = NativePayloadCodec.decodeValue(value),
+                    )
+
+                    "EVENT_DETAIL_COPY" -> summary.copy(
+                        detailCopy = NativeRootNativeCopyWire.parse(
+                            NativePayloadCodec.decodeValue(value),
+                        ),
                     )
 
                     else -> summary

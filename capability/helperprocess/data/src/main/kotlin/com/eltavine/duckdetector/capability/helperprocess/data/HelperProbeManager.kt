@@ -65,7 +65,7 @@ public open class HelperProbeManager(
                 context = appContext,
                 onConnected = HelperProbeProxy::readVbmetaDigest,
                 onNullBinder = { IsolatedVbmetaRead(detail = "Helper returned a null Binder.") },
-                onError = { IsolatedVbmetaRead(detail = it) },
+                onError = { IsolatedVbmetaRead(detail = it.detail) },
             )
         } ?: IsolatedVbmetaRead(detail = "Isolated property read timed out.")
     }
@@ -86,6 +86,7 @@ public open class HelperProbeManager(
         } ?: HelperProcessSnapshot(
             available = false,
             errorDetail = "Virtualization helper process timed out.",
+            failure = HelperProcessFailure(HelperProcessFailureKind.TIMEOUT),
         )
     }
 
@@ -108,7 +109,7 @@ public open class HelperProbeManager(
                     SacrificialSyscallPackResult(
                         available = true,
                         supported = false,
-                        detail = error,
+                        detail = error.detail,
                     )
                 },
             )
@@ -133,13 +134,15 @@ public open class HelperProbeManager(
                     available = false,
                     profile = expectedProfile,
                     errorDetail = "Detector service returned a null binder.",
+                    failure = HelperProcessFailure(HelperProcessFailureKind.NULL_BINDER),
                 )
             },
             onError = { error ->
                 HelperProcessSnapshot(
                     available = false,
                     profile = expectedProfile,
-                    errorDetail = error,
+                    errorDetail = error.detail,
+                    failure = error.failure,
                 )
             },
         )
@@ -147,6 +150,10 @@ public open class HelperProbeManager(
             snapshot.copy(
                 available = false,
                 errorDetail = "Helper profile mismatch. expected=$expectedProfile actual=${snapshot.profile}",
+                failure = HelperProcessFailure(
+                    HelperProcessFailureKind.PROFILE_MISMATCH,
+                    detailArgs = listOf(expectedProfile.name, snapshot.profile.name),
+                ),
             )
         } else {
             snapshot
@@ -161,12 +168,17 @@ public open class HelperProbeManager(
         context: Context,
         onConnected: (HelperProbeProxy) -> T,
         onNullBinder: () -> T,
-        onError: (String) -> T,
+        onError: (RemoteCallError) -> T,
     ): T {
         repeat(BIND_ATTEMPTS) {
             bindOnce(context, onConnected, onNullBinder, onError)?.let { result -> return result }
         }
-        return onError("The system stopped the helper service before it connected, on both attempts.")
+        return onError(
+            RemoteCallError(
+                detail = "The system stopped the helper service before it connected, on both attempts.",
+                failure = HelperProcessFailure(HelperProcessFailureKind.BIND_ATTEMPTS_EXHAUSTED),
+            ),
+        )
     }
 
     // Null when the binding died before the helper service connected.
@@ -174,7 +186,7 @@ public open class HelperProbeManager(
         context: Context,
         onConnected: (HelperProbeProxy) -> T,
         onNullBinder: () -> T,
-        onError: (String) -> T,
+        onError: (RemoteCallError) -> T,
     ): T? = suspendCancellableCoroutine { continuation ->
         val bindAttemptFinished = AtomicBoolean(false)
         val cleanupRequested = AtomicBoolean(false)
@@ -211,7 +223,18 @@ public open class HelperProbeManager(
                     val proxy = HelperProbeProxy(service)
                     finish(onConnected(proxy))
                 } catch (throwable: Throwable) {
-                    finish(onError(throwable.message ?: "Binder call failed."))
+                    val detail = throwable.message
+                    finish(
+                        onError(
+                            RemoteCallError(
+                                detail = detail ?: "Binder call failed.",
+                                failure = HelperProcessFailure(
+                                    kind = HelperProcessFailureKind.BINDER_CALL_FAILED,
+                                    detailArgs = listOfNotNull(detail),
+                                ),
+                            ),
+                        ),
+                    )
                 }
             }
 
@@ -222,7 +245,12 @@ public open class HelperProbeManager(
             override fun onBindingDied(name: ComponentName?) {
                 finish(
                     if (connected.get()) {
-                        onError("The helper service binding died before it answered.")
+                        onError(
+                            RemoteCallError(
+                                detail = "The helper service binding died before it answered.",
+                                failure = HelperProcessFailure(HelperProcessFailureKind.BINDING_DIED),
+                            ),
+                        )
                     } else {
                         null
                     },
@@ -269,10 +297,22 @@ public open class HelperProbeManager(
         }
 
         if (!bound) {
-            finish(onError("The dedicated virtualization probe process could not be bound."))
+            finish(
+                onError(
+                    RemoteCallError(
+                        detail = "The dedicated virtualization probe process could not be bound.",
+                        failure = HelperProcessFailure(HelperProcessFailureKind.BIND_FAILED),
+                    ),
+                ),
+            )
             return@suspendCancellableCoroutine
         }
     }
+
+    private data class RemoteCallError(
+        val detail: String,
+        val failure: HelperProcessFailure?,
+    )
 
     public companion object {
         private const val ISOLATED_INSTANCE_NAME = "duck_mount_view"

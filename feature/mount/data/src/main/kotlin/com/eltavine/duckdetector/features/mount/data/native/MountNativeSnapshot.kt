@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.mount.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
 import com.eltavine.duckdetector.features.mount.domain.MountAnonymousDeviceState
+import com.eltavine.duckdetector.features.mount.domain.MountCopyPart
 
 data class MountNativeFinding(
     val group: String,
@@ -28,12 +29,15 @@ data class MountNativeFinding(
     val detail: String,
     /** Producer-owned semantic token; absent on payloads from older native builds. */
     val kind: String? = null,
+    /** Structured fixed diagnostic prose; raw arguments stay literal. */
+    val copyDetail: MountCopyPart? = null,
 )
 
 data class MountNativeSnapshot(
     val available: Boolean = false,
     val anonymousDeviceState: MountAnonymousDeviceState = MountAnonymousDeviceState.NOT_COLLECTED,
     val anonymousDeviceDetail: String = "",
+    val anonymousDeviceDetailCopy: MountCopyPart? = null,
     val anonymousDeviceDetailOmitted: Boolean = false,
     val mountsReadable: Boolean = false,
     val mountInfoReadable: Boolean = false,

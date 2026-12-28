@@ -240,7 +240,7 @@ internal fun buildMethods(
                     countArg(crossProcessSignals.size),
                 )
             },
-            detailCopy = if (remoteSnapshot.errorDetail.isBlank()) {
+            detailCopy = helperFailureCopy(remoteSnapshot) ?: if (remoteSnapshot.errorDetail.isBlank()) {
                 message(VirtualizationCopyId.METHOD_CROSS_PROCESS_DETAIL_FALLBACK)
             } else {
                 null
@@ -271,7 +271,7 @@ internal fun buildMethods(
                     countArg(isolatedSignals.size),
                 )
             },
-            detailCopy = if (isolatedSnapshot.errorDetail.isBlank()) {
+            detailCopy = helperFailureCopy(isolatedSnapshot) ?: if (isolatedSnapshot.errorDetail.isBlank()) {
                 message(VirtualizationCopyId.METHOD_ISOLATED_DETAIL_FALLBACK)
             } else {
                 null

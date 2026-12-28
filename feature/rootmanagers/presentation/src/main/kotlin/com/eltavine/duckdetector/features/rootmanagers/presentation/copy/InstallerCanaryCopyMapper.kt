@@ -17,9 +17,11 @@
 
 package com.eltavine.duckdetector.features.rootmanagers.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryDetail
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryObservation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryState
 import com.eltavine.duckdetector.features.rootmanagers.presentation.installerCanaryDiagnostic
@@ -53,7 +55,7 @@ internal fun installerCanaryRowsCopy(observation: InstallerCanaryObservation): L
                 label = message(RootManagersCopyKey.LABEL_INSTALLER_PERMISSION_PROBE),
                 value = value,
                 status = status,
-                detail = observation.detail?.let(UiText::Literal),
+                detail = detailCopy(observation.detail, observation.detailKind),
                 hiddenCopyText = diagnostic,
             ),
         )
@@ -82,5 +84,44 @@ internal fun installerCanaryRowsCopy(observation: InstallerCanaryObservation): L
                 ),
             )
         }
+    }
+}
+
+private fun detailCopy(detail: String?, kind: InstallerCanaryDetail?): UiText? {
+    if (detail == null) return null
+    val typed = kind?.takeIf { candidate -> candidate.canonicalEnglish() == detail }
+    return when (typed) {
+        null, is InstallerCanaryDetail.Raw -> UiText.Literal(detail)
+        InstallerCanaryDetail.ResearchedPlatformRange -> message(
+            RootManagersCopyKey.CANARY_DETAIL_RESEARCHED_PLATFORM_RANGE,
+        )
+        InstallerCanaryDetail.HostSignedAssetMissing -> message(
+            RootManagersCopyKey.CANARY_DETAIL_HOST_SIGNED_ASSET_MISSING,
+        )
+        InstallerCanaryDetail.UpdatePackagesPermissionMissing -> message(
+            RootManagersCopyKey.CANARY_DETAIL_UPDATE_PACKAGES_PERMISSION_MISSING,
+        )
+        InstallerCanaryDetail.SourceInstallAuthorizationUnavailable -> message(
+            RootManagersCopyKey.CANARY_DETAIL_SOURCE_INSTALL_AUTHORIZATION_UNAVAILABLE,
+        )
+        InstallerCanaryDetail.AnotherProbeOwnsSession -> message(
+            RootManagersCopyKey.CANARY_DETAIL_ANOTHER_PROBE_OWNS_SESSION,
+        )
+        is InstallerCanaryDetail.RateLimitCooldown -> message(
+            RootManagersCopyKey.CANARY_DETAIL_RATE_LIMIT_COOLDOWN,
+            countArg(typed.seconds),
+        )
+        InstallerCanaryDetail.UnexpectedInstallationSuccess -> message(
+            RootManagersCopyKey.CANARY_DETAIL_UNEXPECTED_INSTALLATION_SUCCESS,
+        )
+        is InstallerCanaryDetail.InstallerStatus -> message(
+            RootManagersCopyKey.CANARY_DETAIL_INSTALLER_STATUS,
+            countArg(typed.publicStatus),
+            typed.legacyStatus?.let(::countArg)
+                ?: TextArg.Nested(message(RootManagersCopyKey.VALUE_UNAVAILABLE)),
+        )
+        InstallerCanaryDetail.CallbackTimedOut -> message(
+            RootManagersCopyKey.CANARY_DETAIL_CALLBACK_TIMED_OUT,
+        )
     }
 }

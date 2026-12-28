@@ -33,7 +33,7 @@ class CustomRomCopyCatalogTest {
 
     @Test
     fun catalogBindsExactlyTheCustomRomCopyKeysOnceEach() {
-        assertEquals(120, CustomRomCopyKey.entries.size)
+        assertEquals(143, CustomRomCopyKey.entries.size)
         assertEquals(CustomRomCopyKey.entries.toSet(), CustomRomCopyCatalog.keys)
         assertEquals(CustomRomCopyKey.entries.size, CustomRomCopyCatalog.size)
         assertFalse(CustomRomCopyCatalog.isEmpty())
@@ -49,7 +49,7 @@ class CustomRomCopyCatalogTest {
     @Test
     fun onlyPluralKeysAreBoundToPluralResources() {
         val pluralKeys = CustomRomCopyKey.entries.filter { it.name.startsWith("PLURAL_") }
-        assertEquals(7, pluralKeys.size)
+        assertEquals(11, pluralKeys.size)
         assertEquals(
             setOf(
                 CustomRomCopyKey.PLURAL_VERDICT_MODIFICATIONS,
@@ -59,6 +59,10 @@ class CustomRomCopyCatalogTest {
                 CustomRomCopyKey.PLURAL_METHOD_PACKAGES,
                 CustomRomCopyKey.PLURAL_METHOD_SERVICES,
                 CustomRomCopyKey.PLURAL_METHOD_TRACES,
+                CustomRomCopyKey.PLURAL_FINDING_HOLES,
+                CustomRomCopyKey.PLURAL_FINDING_RESOURCE_MAP_DEVICES,
+                CustomRomCopyKey.PLURAL_FINDING_RESOURCE_MAP_MAPPINGS,
+                CustomRomCopyKey.PLURAL_FINDING_POLICY_HITS,
             ),
             pluralKeys.toSet(),
         )
@@ -76,8 +80,8 @@ class CustomRomCopyCatalogTest {
         val textIds = entries.values.filterIsInstance<CopyEntry.Text>().map { it.resourceId }
         val pluralIds = entries.values.filterIsInstance<CopyEntry.Plural>().map { it.resourceId }
         val allIds = textIds + pluralIds
-        assertEquals(113, textIds.size)
-        assertEquals(7, pluralIds.size)
+        assertEquals(132, textIds.size)
+        assertEquals(11, pluralIds.size)
         assertEquals(entries.size, allIds.toSet().size)
         assertTrue(textIds.none { it == 0 })
         assertTrue(pluralIds.none { it == 0 })

@@ -52,6 +52,22 @@ Java_com_eltavine_duckdetector_features_zygisk_data_fdtrap_ZygiskFdTrapNativeBri
     return env->NewStringUTF(duckdetector::zygisk::get_trap_details().c_str());
 }
 
+extern "C" JNIEXPORT jint JNICALL
+Java_com_eltavine_duckdetector_features_zygisk_data_fdtrap_ZygiskFdTrapNativeBridge_nativeGetTrapDetailKind(
+        JNIEnv *,
+        jobject
+) {
+    return duckdetector::zygisk::get_trap_detail_kind();
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_eltavine_duckdetector_features_zygisk_data_fdtrap_ZygiskFdTrapNativeBridge_nativeGetTrapDetailParameter(
+        JNIEnv *env,
+        jobject
+) {
+    return env->NewStringUTF(duckdetector::zygisk::get_trap_detail_parameter().c_str());
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_eltavine_duckdetector_features_zygisk_data_fdtrap_ZygiskFdTrapNativeBridge_nativeCleanupTrapFd(
         JNIEnv *,

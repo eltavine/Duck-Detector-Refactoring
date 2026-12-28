@@ -211,7 +211,7 @@ internal fun VirtualizationRepository.buildImpacts(
                 message(
                     VirtualizationCopyId.IMPACT_SIGNAL_DETAIL,
                     textArg(signal.labelCopy ?: VirtualizationCopyText.Literal(signal.label)),
-                    rawArg(firstDetail),
+                    textArg(signal.detailCopy ?: VirtualizationCopyText.Literal(firstDetail)),
                 )
             } else {
                 signal.labelCopy

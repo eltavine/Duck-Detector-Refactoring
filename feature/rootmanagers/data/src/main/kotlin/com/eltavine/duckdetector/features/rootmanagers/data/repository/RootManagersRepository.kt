@@ -36,6 +36,7 @@ import com.eltavine.duckdetector.features.rootmanagers.domain.ObservedApp
 import com.eltavine.duckdetector.features.rootmanagers.domain.ProfileScanState
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagerEntryRules
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersCoverage
+import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersIssue
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersProfileScan
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersReport
 import kotlin.coroutines.cancellation.CancellationException
@@ -75,28 +76,49 @@ class RootManagersRepository(private val context: Context) : DetectorScanner<Roo
             payloadDirectoriesRead = inspector.payloadDirectoriesRead,
             payloadDirectoryFailures = inspector.payloadDirectoryFailures,
         )
-        val issues = buildList {
+        val issueKinds = buildList {
             (launcher as? LauncherEnumerationResult.Enumerated)?.issues?.let(::addAll)
-            sweep.issue?.let(::add)
+            (sweep.issueKind ?: sweep.issue?.let(RootManagersIssue::Raw))?.let(::add)
             if (!inspector.zygotePreloadAvailable) {
-                add("The zygote preload field could not be resolved, so the zygote anchor was not read.")
+                add(RootManagersIssue.ZygotePreloadFieldUnavailable)
             }
             if (coverage.certificateReadFailures > 0) {
-                add("${coverage.certificateReadFailures} app(s) returned no signing information.")
+                add(RootManagersIssue.CertificateReadFailures(coverage.certificateReadFailures))
             }
             if (coverage.payloadDirectoryFailures > 0) {
-                add("${coverage.payloadDirectoryFailures} native library director(ies) could not be read.")
+                add(RootManagersIssue.PayloadDirectoryFailures(coverage.payloadDirectoryFailures))
             }
         }
+        val issues = issueKinds.map(RootManagersIssue::canonicalEnglish)
         return when (launcher) {
             is LauncherEnumerationResult.Enumerated ->
-                RootManagersReport.evaluated(entries, profileScans, coverage, issues)
+                RootManagersReport.evaluated(
+                    entries = entries,
+                    profileScans = profileScans,
+                    coverage = coverage,
+                    issues = issues,
+                    issueKinds = issueKinds,
+                )
 
             is LauncherEnumerationResult.Unavailable ->
-                RootManagersReport.unavailable(launcher.reason, entries, profileScans, coverage, issues)
+                RootManagersReport.unavailable(
+                    reason = launcher.reason,
+                    entries = entries,
+                    profileScans = profileScans,
+                    coverage = coverage,
+                    issues = issues,
+                    issueKinds = issueKinds,
+                )
 
             is LauncherEnumerationResult.Undecidable ->
-                RootManagersReport.undecidable(launcher.reason, entries, profileScans, coverage, issues)
+                RootManagersReport.undecidable(
+                    reason = launcher.reason,
+                    entries = entries,
+                    profileScans = profileScans,
+                    coverage = coverage,
+                    issues = issues,
+                    issueKinds = issueKinds,
+                )
         }
     }
 

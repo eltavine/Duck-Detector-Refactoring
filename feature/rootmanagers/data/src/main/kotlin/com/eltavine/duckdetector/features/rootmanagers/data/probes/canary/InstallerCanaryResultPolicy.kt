@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.rootmanagers.data.probes.canary
 
+import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryDetail
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryObservation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryState
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryTarget
@@ -36,9 +37,14 @@ internal object InstallerCanaryResultPolicy {
         message: String?,
     ): InstallerCanaryObservation {
         if (publicStatus == -1) return InstallerCanaryObservation(InstallerCanaryState.USER_ACTION_REQUIRED)
-        if (publicStatus == 0) return InstallerCanaryObservation(
-            InstallerCanaryState.UNEXPECTED_SUCCESS, detail = "Unexpected installation success; disable this experiment.",
-        )
+        if (publicStatus == 0) {
+            val detail = InstallerCanaryDetail.UnexpectedInstallationSuccess
+            return InstallerCanaryObservation(
+                InstallerCanaryState.UNEXPECTED_SUCCESS,
+                detail = detail.canonicalEnglish(),
+                detailKind = detail,
+            )
+        }
         val duplicate = "INSTALL_FAILED_DUPLICATE_PERMISSION: Package $installerPackage attempting to redeclare permission $PERMISSION already owned by "
         if (publicStatus == 5 && legacyStatus == DUPLICATE_PERMISSION && message?.startsWith(duplicate) == true) {
             val owner = message.removePrefix(duplicate)
@@ -51,9 +57,11 @@ internal object InstallerCanaryResultPolicy {
         if (publicStatus == 1 && legacyStatus == BAD_PERMISSION_GROUP && message == missing) {
             return InstallerCanaryObservation(InstallerCanaryState.PERMISSION_NOT_OBSERVED)
         }
+        val detail = InstallerCanaryDetail.InstallerStatus(publicStatus, legacyStatus)
         return InstallerCanaryObservation(
             InstallerCanaryState.INCONCLUSIVE,
-            detail = "Installer returned status $publicStatus, legacy ${legacyStatus ?: "unavailable"}; no verified permission-owner result.",
+            detail = detail.canonicalEnglish(),
+            detailKind = detail,
         )
     }
 }

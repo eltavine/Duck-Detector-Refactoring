@@ -75,12 +75,12 @@ internal class CustomRomBuildRuntimeCopyMapper {
         if (report.propertyFindings.isEmpty()) {
             add(CustomRomRowCopy(message(CustomRomCopyKey.LABEL_SYSTEM_PROPERTIES), message(CustomRomCopyKey.VALUE_CLEAN), DetectorStatus.allClear()))
         } else {
-            addAll(report.propertyFindings.map(::findingRow))
+            addAll(report.propertyFindings.map { customRomFindingRow(report, it) })
         }
         if (report.buildFindings.isEmpty()) {
             add(CustomRomRowCopy(message(CustomRomCopyKey.LABEL_BUILD_FIELDS), message(CustomRomCopyKey.VALUE_CLEAN), DetectorStatus.allClear()))
         } else {
-            addAll(report.buildFindings.map(::findingRow))
+            addAll(report.buildFindings.map { customRomFindingRow(report, it) })
         }
         if (report.modificationFindings.isEmpty()) {
             val available = report.propertyAreaAvailable
@@ -131,7 +131,7 @@ internal class CustomRomBuildRuntimeCopyMapper {
                 },
             )
         } else {
-            addAll(report.packageFindings.map(::findingRow))
+            addAll(report.packageFindings.map { customRomFindingRow(report, it) })
         }
         if (report.serviceFindings.isEmpty()) {
             add(
@@ -157,30 +157,39 @@ internal class CustomRomBuildRuntimeCopyMapper {
                 ),
             )
         } else {
-            addAll(report.serviceFindings.map(::findingRow))
+            addAll(report.serviceFindings.map { customRomFindingRow(report, it) })
         }
         if (report.reflectionFindings.isEmpty()) {
             add(CustomRomRowCopy(message(CustomRomCopyKey.LABEL_REFLECTION), message(CustomRomCopyKey.VALUE_CLEAN), DetectorStatus.allClear()))
         } else {
-            addAll(report.reflectionFindings.map(::findingRow))
+            addAll(report.reflectionFindings.map { customRomFindingRow(report, it) })
         }
     }
 
-    private fun findingRow(finding: CustomRomFinding): CustomRomRowCopy = CustomRomRowCopy(
-        label = literal(finding.signal),
-        value = literal(finding.romName),
-        status = DetectorStatus.warning(),
-        detail = listOf(literal(finding.detail)),
-        detailMonospace = true,
-    )
-
-    private fun modificationFindingRow(finding: CustomRomModificationFinding): CustomRomRowCopy = CustomRomRowCopy(
-        label = literal(finding.signal),
-        value = literal(finding.summary),
-        status = DetectorStatus.warning(),
-        detail = listOf(message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.category), raw(finding.detail))),
-        detailMonospace = true,
-    )
+    private fun modificationFindingRow(finding: CustomRomModificationFinding): CustomRomRowCopy {
+        if (finding.copy == null) {
+            return CustomRomRowCopy(
+                label = literal(finding.signal),
+                value = literal(finding.summary),
+                status = DetectorStatus.warning(),
+                detail = listOf(message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.category), raw(finding.detail))),
+                detailMonospace = true,
+            )
+        }
+        return CustomRomRowCopy(
+            label = literal(finding.signal),
+            value = modificationSummaryCopy(finding) ?: literal(finding.summary),
+            status = DetectorStatus.warning(),
+            detail = listOf(
+                message(
+                    CustomRomCopyKey.DETAIL_METHOD_COLON,
+                    nested(modificationCategoryCopy(finding) ?: literal(finding.category)),
+                    nested(modificationDetailCopy(finding)),
+                ),
+            ),
+            detailMonospace = true,
+        )
+    }
 
     private fun placeholderRows(
         labels: List<CustomRomCopyKey>,

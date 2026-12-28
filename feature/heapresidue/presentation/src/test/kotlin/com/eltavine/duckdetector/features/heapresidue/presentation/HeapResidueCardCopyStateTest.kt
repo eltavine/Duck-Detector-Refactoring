@@ -90,6 +90,32 @@ class HeapResidueCardCopyStateTest {
     }
 
     @Test
+    fun typedCaptureTimeoutUsesCopyKeyInSummaryAndProbeDetail() {
+        val report = HeapResidueReport.captureTimedOut()
+        val copy = copyOf(report)
+        copy.summary.assertMessage(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT)
+        val detail = copy.scanRows.last()
+        detail.label.assertMessage(HeapResidueCopyKey.ROW_PROBE_DETAIL)
+        detail.value.assertMessage(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT)
+        assertEquals(error, detail.status)
+        assertEquals("Heap capture timed out", report.errorMessage)
+    }
+
+    @Test
+    fun rawTimeoutTextAndReadyDiagnosticsStayLiteral() {
+        val raw = "Heap capture timed out"
+        val failedRaw = copyOf(HeapResidueReport.failed(raw))
+        failedRaw.summary.assertLiteral(raw)
+        failedRaw.scanRows.last().value.assertLiteral(raw)
+
+        val readyCopy = copyOf(
+            HeapResidueReport(HeapResidueStage.READY, HeapResidueOutcome.UNAVAILABLE, errorMessage = raw),
+        )
+        readyCopy.summary.assertMessage(HeapResidueCopyKey.SUMMARY_UNAVAILABLE)
+        readyCopy.scanRows.last().value.assertLiteral(raw)
+    }
+
+    @Test
     fun headerFactsShowPendingWhileLoading() {
         val rows = copyOf(HeapResidueReport.loading()).headerFacts
         assertEquals(

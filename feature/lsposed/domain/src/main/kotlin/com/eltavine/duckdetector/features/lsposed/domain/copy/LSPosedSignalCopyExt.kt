@@ -14,7 +14,7 @@ fun LSPosedSignal.localized(
 ): LSPosedSignal = copy(copy = LSPosedSignalCopy(label = label, value = value, detail = detail))
 
 fun LSPosedSignal.localized(
-    labelKey: LSPosedCopyKey,
+    labelKey: LSPosedCopyId,
     vararg labelArgs: LSPosedText,
     value: LSPosedText = lsposedLiteral(this.value),
     detail: LSPosedText = lsposedLiteral(this.detail),

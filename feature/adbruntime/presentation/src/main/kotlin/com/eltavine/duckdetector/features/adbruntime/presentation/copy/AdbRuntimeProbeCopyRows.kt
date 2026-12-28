@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbDaemonState
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbInitSocketSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbJdwpSocketSnapshot
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsServiceKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
@@ -46,8 +47,13 @@ internal fun initSocketCopyRow(sample: AdbRuntimeSample): AdbRuntimeDetailRowCop
     val socket = sample.initSocket
     val stopped = sample.properties.daemonState == AdbDaemonState.STOPPED
     val value = initSocketValue(socket, stopped)
+    val note = socket.detailNote
     val detail = buildList {
-        socket.detail?.takeIf { it.isNotBlank() }?.let { add(UiText.Literal(it)) }
+        if (note != null) {
+            add(initSocketDetailNoteText(note))
+        } else {
+            socket.detail?.takeIf { it.isNotBlank() }?.let { add(UiText.Literal(it)) }
+        }
         if (stopped && socket.present == true) {
             add(copyText(AdbRuntimeCopyKey.DETAIL_INIT_SOCKET_STOPPED))
         }
@@ -106,16 +112,22 @@ internal fun usbRuntimeCopyRow(sample: AdbRuntimeSample): AdbRuntimeDetailRowCop
     }
     val connected = TextArg.Literal(usb.connected?.toString() ?: "?")
     val configured = TextArg.Literal(usb.configured?.toString() ?: "?")
+    val note = usb.detailNote
     val rawDetail = usb.detail
-    val detail = if (rawDetail == null) {
-        copyText(AdbRuntimeCopyKey.DETAIL_USB_RUNTIME, connected, configured)
-    } else {
-        copyText(
+    val detail = when {
+        note != null -> copyText(
+            AdbRuntimeCopyKey.DETAIL_USB_RUNTIME_WITH_RAW,
+            connected,
+            configured,
+            TextArg.Nested(usbDetailNoteText(note)),
+        )
+        rawDetail != null -> copyText(
             AdbRuntimeCopyKey.DETAIL_USB_RUNTIME_WITH_RAW,
             connected,
             configured,
             TextArg.Literal(rawDetail),
         )
+        else -> copyText(AdbRuntimeCopyKey.DETAIL_USB_RUNTIME, connected, configured)
     }
     return AdbRuntimeDetailRowCopy(
         label = copyText(AdbRuntimeCopyKey.ROW_USB_RUNTIME),
@@ -137,6 +149,7 @@ internal fun mdnsCopyRow(mdns: AdbMdnsSnapshot): AdbRuntimeDetailRowCopy {
         AdbProbeState.NOT_PROBED -> copyText(AdbRuntimeCopyKey.VALUE_NOT_PROBED)
         AdbProbeState.UNAVAILABLE -> copyText(AdbRuntimeCopyKey.VALUE_UNAVAILABLE)
     }
+    val note = mdns.detailNote
     val detail = buildList {
         if (mdns.address != null && mdns.port != null) {
             add(
@@ -150,9 +163,21 @@ internal fun mdnsCopyRow(mdns: AdbMdnsSnapshot): AdbRuntimeDetailRowCopy {
         if (mdns.state == AdbProbeState.PERMISSION_REQUIRED) {
             add(copyText(AdbRuntimeCopyKey.DETAIL_MDNS_PERMISSION))
         }
-        mdns.detail?.takeIf { it.isNotBlank() }?.let { add(UiText.Literal(it)) }
-        mdns.protocol.detail?.takeIf { it.isNotBlank() }?.let {
-            add(copyText(AdbRuntimeCopyKey.DETAIL_PROTOCOL_RAW, TextArg.Literal(it)))
+        when {
+            note == null -> mdns.detail?.takeIf { it.isNotBlank() }?.let { add(UiText.Literal(it)) }
+            mdns.state == AdbProbeState.PERMISSION_REQUIRED &&
+                note == AdbMdnsDetailNote.PermissionRequirement -> Unit
+            else -> add(mdnsDetailNoteText(note))
+        }
+        val protocol = mdns.protocol
+        protocol.detail?.takeIf { it.isNotBlank() }?.let { raw ->
+            val protocolNote = protocol.detailNote
+            val argument = if (protocolNote == null) {
+                TextArg.Literal(raw)
+            } else {
+                TextArg.Nested(protocolDetailNoteText(protocolNote))
+            }
+            add(copyText(AdbRuntimeCopyKey.DETAIL_PROTOCOL_RAW, argument))
         }
     }
     val status = if (mdns.state == AdbProbeState.OBSERVED && !mdns.localServiceObserved) {

@@ -175,6 +175,21 @@ internal fun producerChecksCatalog(): AndroidCopyCatalog =
             TeeCheckValueCopyKey.CHK_NATIVE_TRACING -> CopyEntry.Text(R.string.tee_copy_chk_native_tracing)
             TeeCheckValueCopyKey.CHK_NATIVE_MAPPINGS -> CopyEntry.Text(R.string.tee_copy_chk_native_mappings)
             TeeCheckValueCopyKey.CHK_NATIVE_REVIEW -> CopyEntry.Text(R.string.tee_copy_chk_native_review)
+            TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_probes_did_not_run)
+            TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN_DETAIL ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_probes_did_not_run_detail)
+            TeeCheckValueCopyKey.CHK_NATIVE_CLEAN -> CopyEntry.Text(R.string.tee_copy_chk_native_clean)
+            TeeCheckValueCopyKey.CHK_NATIVE_TIMING_SUSPICIOUS_RUNS ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_timing_suspicious_runs)
+            TeeCheckValueCopyKey.CHK_NATIVE_TIMING_MEDIAN_GAP ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_timing_median_gap)
+            TeeCheckValueCopyKey.CHK_NATIVE_TIMING_GAP_MAD ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_timing_gap_mad)
+            TeeCheckValueCopyKey.CHK_NATIVE_TIMING_NOISE_FLOOR ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_timing_noise_floor)
+            TeeCheckValueCopyKey.CHK_NATIVE_TIMING_MEDIAN_RATIO ->
+                CopyEntry.Text(R.string.tee_copy_chk_native_timing_median_ratio)
         }
     }
 

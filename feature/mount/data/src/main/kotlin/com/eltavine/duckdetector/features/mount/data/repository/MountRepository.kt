@@ -34,6 +34,7 @@ import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.Zygote
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeState
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
+import com.eltavine.duckdetector.features.mount.domain.MountFailureKind
 import com.eltavine.duckdetector.features.mount.domain.MountImpactKind
 import com.eltavine.duckdetector.features.mount.domain.MountImpact
 import com.eltavine.duckdetector.features.mount.domain.MountReport
@@ -58,7 +59,12 @@ class MountRepository(
     override suspend fun scan(): MountReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                MountReport.failed(throwable.message ?: "Mount scan failed.")
+                val message = throwable.message
+                if (message != null) {
+                    MountReport.failed(message)
+                } else {
+                    MountReport.failed("Mount scan failed.", MountFailureKind.SCAN_FAILED)
+                }
             }
     }
 
@@ -67,8 +73,14 @@ class MountRepository(
         val procMountView = isolatedProbeManager.collectProcMountView()
         val zygoteNext = zygoteNextProbeManager.collect().toMountReport()
         val snapshot = snapshotResult.getOrElse { throwable ->
+            val message = throwable.message
             return buildFailedReport(
-                message = throwable.message ?: "Native mount snapshot failed.",
+                message = message ?: "Native mount snapshot failed.",
+                failureKind = if (message == null) {
+                    MountFailureKind.SNAPSHOT_FAILED
+                } else {
+                    MountFailureKind.MESSAGE
+                },
                 procMountView = procMountView,
                 zygoteNext = zygoteNext,
             )
@@ -76,8 +88,11 @@ class MountRepository(
         val preloadResult = preloadResultProvider()
         val shellTmpResult = shellTmpConcealmentProbe.run()
         if (!snapshot.available) {
+            val detail = snapshot.collection.detail.takeIf { it.isNotBlank() }
             return buildFailedReport(
                 message = snapshot.collection.explain("Native mount snapshot was unavailable"),
+                failureKind = MountFailureKind.SNAPSHOT_UNAVAILABLE,
+                failureDetail = detail,
                 procMountView = procMountView,
                 zygoteNext = zygoteNext,
             )
@@ -116,10 +131,12 @@ class MountRepository(
 
     private fun buildFailedReport(
         message: String,
+        failureKind: MountFailureKind = MountFailureKind.MESSAGE,
+        failureDetail: String? = null,
         procMountView: HelperProcessSnapshot,
         zygoteNext: MountZygoteNextReport,
     ): MountReport {
-        return MountReport.failed(message).copy(
+        return MountReport.failed(message, failureKind, failureDetail).copy(
             findings = buildZygoteNextFindings(zygoteNext),
             methods = listOf(buildZygoteNextMethod(zygoteNext)),
             zygoteNext = zygoteNext,

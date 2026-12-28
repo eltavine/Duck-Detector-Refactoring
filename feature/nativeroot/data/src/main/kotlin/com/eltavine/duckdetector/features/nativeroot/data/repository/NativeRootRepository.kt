@@ -43,14 +43,18 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.lookupPackageId
 import com.eltavine.duckdetector.features.nativeroot.data.probes.observePagePair
 import com.eltavine.duckdetector.features.nativeroot.data.probes.readSelfCredentials
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -102,7 +106,11 @@ class NativeRootRepository(
             observePagePair(appContext, snapshot),
             diagnosticSocketCheck(snapshot.selfContext, Build.VERSION.SDK_INT),
             rootProcessResult.identity ?: NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY,
-                "Unavailable", NativeRootMethodOutcome.SUPPORT, "No package context or process enumeration."),
+                "Unavailable", NativeRootMethodOutcome.SUPPORT, "No package context or process enumeration.",
+                copy = NativeRootMethodCopy(
+                    summary = UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
+                    detail = UiText.Message(NativeRootCopyId.PRIVILEGED_IDENTITY_ENV_UNAVAILABLE),
+                )),
         )
         val cgroupResult = cgroupProcessLeakProbe.run()
         val mountNamespaceResult = mountNamespaceDriftProbe.run()
@@ -143,6 +151,13 @@ class NativeRootRepository(
                     else -> NativeRootGroup.PROCESS
                 },
                 severity = NativeRootFindingSeverity.WARNING,
+                copy = check.copy?.let {
+                    NativeRootFindingCopy(
+                        label = it.label ?: check.method.displayLabel(),
+                        value = it.summary,
+                        detail = it.detail,
+                    )
+                },
             )
         }
         val allFindings = findings + warnings
@@ -184,12 +199,17 @@ class NativeRootRepository(
                 findings = allFindings,
                 shellTmpDetail = shellTmpResult.detail,
                 rootProcessDetail = rootProcessResult.detail,
+                shellTmpDetailCopy = shellTmpResult.detailCopy,
+                rootProcessDetailCopy = rootProcessResult.detailCopy,
                 cgroupResult = cgroupResult,
                 mountNamespaceResult = mountNamespaceResult,
                 managerFingerprintResult = managerFingerprintResult,
                 tempRootArtifactResult = tempRootArtifactResult,
                 throneHuntResult = throneHuntResult,
-            ) + checks,
+            ) + checks.map { check ->
+                val current = check.copy ?: return@map check
+                check.copy(copy = current.copy(label = check.method.displayLabel()))
+            },
             kernelPatchSideChannel = snapshot.kernelPatchSideChannel,
             kernelPatchSuperkey = snapshot.kernelPatchSuperkey,
             kernelPatchSuperkeyAvailable = snapshot.kernelPatchSuperkeyAvailable,
@@ -251,6 +271,7 @@ class NativeRootRepository(
             group = groupFromRaw(group),
             severity = severityFromRaw(severity),
             detailMonospace = true,
+            copy = copy,
         )
     }
 

@@ -21,8 +21,10 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesBuildConstantId
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesFailureKind
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesInfoLabel
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodId
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesReport
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesRuleId
 
 /** Builders that keep all copy composition inside the typed [UiText] contract. */
@@ -34,6 +36,22 @@ internal object SystemPropertiesCopyText {
         UiText.Plural(key, count.toLong(), args.toList())
 
     fun raw(value: String): UiText = UiText.Literal(value)
+
+    /**
+     * Feature-authored failure explanations use catalog copy; only MESSAGE carries a
+     * producer-supplied diagnostic, which must stay verbatim and is never inferred from text.
+     */
+    fun failureText(
+        report: SystemPropertiesReport,
+        noEvidence: SystemPropertiesCopyKey,
+        scanFailed: SystemPropertiesCopyKey,
+        fallback: SystemPropertiesCopyKey,
+    ): UiText = when (report.failureKind) {
+        SystemPropertiesFailureKind.NO_EVIDENCE -> message(noEvidence)
+        SystemPropertiesFailureKind.SCAN_FAILED -> message(scanFailed)
+        SystemPropertiesFailureKind.MESSAGE ->
+            report.errorMessage?.let { raw(it) } ?: message(fallback)
+    }
 
     fun rawArg(value: String): TextArg = TextArg.Literal(value)
 

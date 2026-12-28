@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.artruntime.presentation.copy
 
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeFailureKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodDetail
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodOutcome
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodResult
@@ -42,12 +43,13 @@ class ArtRuntimeCopyReachabilityTest {
         val reached = fixtureReports().flatMap { mapper.map(it).copyKeys() }.toSet()
         val missing = ArtRuntimeCopyKey.entries.toSet() - reached
         assertEquals("Copy keys without a reachable mapping branch: $missing", emptySet<ArtRuntimeCopyKey>(), missing)
-        assertEquals(93, ArtRuntimeCopyKey.entries.size)
+        assertEquals(94, ArtRuntimeCopyKey.entries.size)
     }
 
     private fun fixtureReports(): List<ArtRuntimeReport> = listOf(
         ArtRuntimeReport.loading(),
         ArtRuntimeReport.failed("error detail"),
+        ArtRuntimeReport.failed("IllegalStateException: probe error", ArtRuntimeFailureKind.PROBE_FAILED),
         ArtRuntimeReport(stage = ArtRuntimeStage.FAILED, probed = false),
         cleanReport(),
         cleanReport().copy(probed = false),

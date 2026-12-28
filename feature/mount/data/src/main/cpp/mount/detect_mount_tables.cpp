@@ -87,15 +87,9 @@ namespace duckdetector::mount::detail {
                 const bool isRw = starts_with(lowerOptions, "rw,") || lowerOptions == "rw";
                 if (isRw) {
                     snapshot.systemRwDetected = true;
-                    add_finding(
-                            snapshot,
-                            dedupe,
-                            "RUNTIME",
-                            "WARNING",
-                            "System RW",
-                            entry.target,
-                            "Mount options: " + entry.options, "SYSTEM_RW"
-                    );
+                    add_finding(snapshot, dedupe, "RUNTIME", "WARNING", "System RW", entry.target,
+                                "Mount options: " + entry.options, "SYSTEM_RW",
+                                {{"SYSTEM_RW_MOUNT_OPTIONS", {entry.options}}});
                 }
 
                 if ((lowerFs == "overlay" || lowerFs == "overlayfs") &&
@@ -132,15 +126,10 @@ namespace duckdetector::mount::detail {
                     lowerFs != "overlay" &&
                     lowerFs != "overlayfs") {
 
-                    add_finding(
-                            snapshot,
-                            dedupe,
-                            "RUNTIME",
-                            "INFO",
-                            "Mount source",
-                            entry.target,
-                            "Source=" + entry.source + ". A source pathname does not establish dm-verity state.", "MOUNT_SOURCE"
-                    );
+                    add_finding(snapshot, dedupe, "RUNTIME", "INFO", "Mount source", entry.target,
+                                "Source=" + entry.source +
+                                ". A source pathname does not establish dm-verity state.",
+                                "MOUNT_SOURCE", {{"MOUNT_SOURCE_DMVERITY", {entry.source}}});
                 }
             }
 
@@ -263,16 +252,11 @@ namespace duckdetector::mount::detail {
         const auto observations = common::observe_mount_id_discontinuities(entries);
         snapshot.mountIdLoopholeDetected = !observations.empty();
         for (const auto &observation: observations) {
-            add_finding(
-                    snapshot,
-                    dedupe,
-                    "CONSISTENCY",
-                    "INFO",
-                    "Mount ID discontinuity",
-                    "Observed",
-                    observation.detail(),
-                    "MOUNT_ID_OBSERVED"
-            );
+            add_finding(snapshot, dedupe, "CONSISTENCY", "INFO", "Mount ID discontinuity",
+                        "Observed", observation.detail(), "MOUNT_ID_OBSERVED",
+                        {{"MOUNT_ID_OBSERVATION",
+                          {observation.previousTarget, std::to_string(observation.previousId),
+                           observation.currentTarget, std::to_string(observation.currentId)}}});
         }
         // Same original bit4/bit16 predicate as startup. Bit8 needs a
         // captured pre-getmntent historical target; none exists at runtime.
@@ -283,14 +267,20 @@ namespace duckdetector::mount::detail {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER", "NativeTest peer group gap",
                             "Missing master IDs exceed allowance",
                             std::to_string(environment.missingPeers) + " missing, " +
-                            std::to_string(environment.allowedMissingPeers) + " allowed. Original environment heuristic.",
-                            "NATIVE_PEER_GROUP_GAP");
+                            std::to_string(environment.allowedMissingPeers) +
+                            " allowed. Original environment heuristic.",
+                            "NATIVE_PEER_GROUP_GAP",
+                            {{"NATIVE_PEER_GROUP_GAP", {std::to_string(environment.missingPeers),
+                                                         std::to_string(environment.allowedMissingPeers)}}});
             }
             if (environment.minorGap) {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "DANGER", "NativeTest minor device gap",
-                            environment.minorTarget, "Expected minor " + std::to_string(environment.expectedMinor) +
-                            ", observed " + std::to_string(environment.observedMinor) + ". Original environment heuristic.",
-                            "NATIVE_MINOR_DEVICE_GAP");
+                            environment.minorTarget, "Expected minor " +
+                            std::to_string(environment.expectedMinor) + ", observed " +
+                            std::to_string(environment.observedMinor) + ". Original environment heuristic.",
+                            "NATIVE_MINOR_DEVICE_GAP",
+                            {{"NATIVE_MINOR_DEVICE_GAP", {std::to_string(environment.expectedMinor),
+                                                           std::to_string(environment.observedMinor)}}});
             }
             const auto legacy = common::observe_nativetest_mount_id_paths(entries);
             snapshot.mountIdLoopholeDetected |= legacy.legacyBits != 0;
@@ -298,7 +288,7 @@ namespace duckdetector::mount::detail {
                 add_finding(snapshot, dedupe, "CONSISTENCY", "INFO",
                             "Mount ID discontinuity", "NativeTest original bit",
                             detail + ". Mount ID gaps alone do not identify hiding.",
-                            "MOUNT_ID_ORIGINAL_BIT");
+                            "MOUNT_ID_ORIGINAL_BIT", legacy_mount_id_copy_parts(detail));
             }
         } else {
             add_finding(snapshot, dedupe, "CONSISTENCY", "INFO",
@@ -349,7 +339,9 @@ namespace duckdetector::mount::detail {
                                     std::to_string(stx.stx_mnt_id) +
                                     ". A covered mount or symlink can legitimately resolve "
                                     "to another ID. Not standalone Root evidence.",
-                                    "STATX_DATA_MOUNT_ID");
+                                    "STATX_DATA_MOUNT_ID",
+                                    {{"STATX_DATA_MOUNT_ID",
+                                      {std::to_string(literalId), std::to_string(stx.stx_mnt_id)}}});
                     }
                 }
                 const bool mountRootFlagKnown =
@@ -384,7 +376,8 @@ namespace duckdetector::mount::detail {
                             "statx=" + std::to_string(stx.stx_mnt_id) +
                             " was not in the earlier mountinfo capture. The captures are not atomic; "
                             "mount changes or incomplete visibility must be excluded before inferring tampering.",
-                            "STATX_MOUNT_ID_OBSERVATION"
+                            "STATX_MOUNT_ID_OBSERVATION",
+                            {{"STATX_MOUNT_ID_OBSERVATION", {std::to_string(stx.stx_mnt_id)}}}
                     );
                 }
             }

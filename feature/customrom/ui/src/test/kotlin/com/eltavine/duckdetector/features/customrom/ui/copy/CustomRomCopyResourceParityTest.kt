@@ -33,8 +33,8 @@ class CustomRomCopyResourceParityTest {
     fun defaultEnglishResourcesContainEveryStringAndPluralWithNoStaleKeys() {
         val expectedStrings = CustomRomCopyKey.entries.filter { !it.isPlural() }.map { it.resourceName() }.toSet()
         val expectedPlurals = CustomRomCopyKey.entries.filter { it.isPlural() }.map { it.resourceName() }.toSet()
-        assertEquals(113, expectedStrings.size)
-        assertEquals(7, expectedPlurals.size)
+        assertEquals(132, expectedStrings.size)
+        assertEquals(11, expectedPlurals.size)
         assertEquals(expectedStrings, defaultResources.strings.keys)
         assertEquals(expectedPlurals, defaultResources.plurals.keys)
     }
@@ -43,8 +43,8 @@ class CustomRomCopyResourceParityTest {
     fun zhRcnDefinesExactlyTheSameKeysAsDefaultEnglish() {
         assertEquals(defaultResources.strings.keys, zhResources.strings.keys)
         assertEquals(defaultResources.plurals.keys, zhResources.plurals.keys)
-        assertEquals(113, zhResources.strings.size)
-        assertEquals(7, zhResources.plurals.size)
+        assertEquals(132, zhResources.strings.size)
+        assertEquals(11, zhResources.plurals.size)
     }
 
     @Test
@@ -62,8 +62,8 @@ class CustomRomCopyResourceParityTest {
                 }
             }
         }
-        assertEquals(14, defaultResources.plurals.values.sumOf { it.items.size })
-        assertEquals(7, zhResources.plurals.values.sumOf { it.items.size })
+        assertEquals(22, defaultResources.plurals.values.sumOf { it.items.size })
+        assertEquals(11, zhResources.plurals.values.sumOf { it.items.size })
     }
 
     @Test
@@ -84,7 +84,7 @@ class CustomRomCopyResourceParityTest {
             assertSequentialPlaceholders("zh-rCN:$name", chinese, chinesePlaceholders)
             if (englishPlaceholders.isNotEmpty()) placeholderKeys++
         }
-        assertEquals(19, placeholderKeys)
+        assertEquals(27, placeholderKeys)
         assertEquals(
             setOf("1", "2", "3", "4"),
             defaultResources.strings.keys.flatMap { name ->
@@ -96,7 +96,7 @@ class CustomRomCopyResourceParityTest {
     @Test
     fun pluralsDefineTheRightQuantitiesAndMatchingPlaceholders() {
         val pluralKeys = CustomRomCopyKey.entries.filter { it.isPlural() }
-        assertEquals(7, pluralKeys.size)
+        assertEquals(11, pluralKeys.size)
         pluralKeys.forEach { key ->
             val name = key.resourceName()
             val english = defaultResources.plurals.getValue(name)

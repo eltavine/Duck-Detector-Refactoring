@@ -84,6 +84,10 @@ internal fun failedReport(
     errorMessage: String? = "raw scan failure",
 ): SystemPropertiesReport = Report.failed(errorMessage ?: "placeholder").copy(errorMessage = errorMessage)
 
+internal fun noEvidenceReport(): SystemPropertiesReport = Report.noEvidence()
+
+internal fun scanFailedReport(): SystemPropertiesReport = Report.scanFailed()
+
 internal fun collectKeys(copy: SystemPropertiesCardCopy): Set<CopyKey> =
     collectTexts(copy).mapNotNullTo(mutableSetOf()) { text ->
         when (text) {

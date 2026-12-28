@@ -37,7 +37,6 @@ import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.KernelCh
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.KernelCheckCopyKey
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.cveDefaultDetailText
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.cveDetailText
-import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.findingDetailCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.findingLabelCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.findingValueCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.kcCount
@@ -47,7 +46,6 @@ import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.kcPlural
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.kcRaw
 import com.eltavine.duckdetector.features.kernelcheck.presentation.copy.probeDetailText
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -151,7 +149,10 @@ class KernelCheckCardCopyBranchTest {
         assertEquals(DetectorStatus.warning(), review.headerFacts[2].status)
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_EXPOSED), review.behaviorRows[1].value)
         assertEquals(DetectorStatus.warning(), review.behaviorRows[1].status)
-        assertEquals(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_DISABLED), review.behaviorRows[1].detail)
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_DISABLED)),
+            review.behaviorRows[1].detail,
+        )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_PATCHED), review.scanRows[4].value)
         assertEquals(DetectorStatus.allClear(), review.scanRows[4].status)
         assertEquals(
@@ -172,18 +173,21 @@ class KernelCheckCardCopyBranchTest {
             assertEquals(support, copy.behaviorRows[0].status)
         }
         assertEquals(
-            kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_UNPATCHED),
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_UNPATCHED)),
             mapper.map(kcReadyReport(cvePatchState = KernelCheckCvePatchState.UNPATCHED)).behaviorRows[0].detail,
         )
         assertEquals(
-            kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_PARTIAL),
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_PARTIAL)),
             mapper.map(kcReadyReport(cvePatchState = KernelCheckCvePatchState.PARTIALLY_PATCHED)).behaviorRows[0].detail,
         )
 
         val inconclusive = mapper.map(kcReadyReport(cvePatchState = KernelCheckCvePatchState.INCONCLUSIVE))
         assertEquals(kcMessage(KernelCheckCopyKey.VERDICT_INCONCLUSIVE), inconclusive.verdict)
         assertEquals(kcMessage(KernelCheckCopyKey.SUMMARY_INCONCLUSIVE), inconclusive.summary)
-        assertEquals(kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_INCONCLUSIVE), inconclusive.behaviorRows[0].detail)
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_INCONCLUSIVE)),
+            inconclusive.behaviorRows[0].detail,
+        )
         assertEquals(kcMessage(KernelCheckCopyKey.STATE_INCONCLUSIVE), inconclusive.headerFacts[2].value)
         assertEquals(
             listOf(
@@ -194,10 +198,16 @@ class KernelCheckCardCopyBranchTest {
         )
 
         val rawDetail = mapper.map(kcReadyReport(cvePatchDetail = "raw sentence"))
-        assertEquals(UiText.Literal("raw sentence"), rawDetail.behaviorRows[0].detail)
+        assertEquals(listOf(UiText.Literal("raw sentence")), rawDetail.behaviorRows[0].detail)
         val typedDetail = mapper.map(kcReadyReport(cveDetailCopy = KernelCheckCveDetail.Patched(7)))
-        assertEquals(kcPlural(KernelCheckCopyKey.DETAIL_CVE_PATCHED, 7, kcCount(7)), typedDetail.behaviorRows[0].detail)
-        assertEquals(kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_PATCHED), mapper.map(kcReadyReport()).behaviorRows[0].detail)
+        assertEquals(
+            listOf(kcPlural(KernelCheckCopyKey.DETAIL_CVE_PATCHED, 7, kcCount(7))),
+            typedDetail.behaviorRows[0].detail,
+        )
+        assertEquals(
+            listOf(kcMessage(KernelCheckCopyKey.DETAIL_CVE_DEFAULT_PATCHED)),
+            mapper.map(kcReadyReport()).behaviorRows[0].detail,
+        )
     }
 
     @Test fun subtitleUsesTypedCountsAndNativeSourceCopy() {

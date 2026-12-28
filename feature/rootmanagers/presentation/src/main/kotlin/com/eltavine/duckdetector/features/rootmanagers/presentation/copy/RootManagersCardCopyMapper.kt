@@ -34,6 +34,7 @@ import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootMa
 internal class RootManagersCardCopyMapper {
     private val rows = RootManagersRowsCopyMapper()
     private val overview = RootManagersOverviewCopyMapper(rows)
+    private val issueCopy = RootManagersIssueCopyMapper()
 
     fun map(report: RootManagersReport): RootManagersCardCopy {
         val outcome = report.outcome()
@@ -88,7 +89,7 @@ internal class RootManagersCardCopyMapper {
 
     private fun summary(report: RootManagersReport, outcome: RootManagersOutcome): UiText = when (outcome) {
         RootManagersOutcome.SCANNING -> message(RootManagersCopyKey.SUMMARY_SCANNING)
-        RootManagersOutcome.FAILED -> report.issues.firstOrNull()?.let(UiText::Literal)
+        RootManagersOutcome.FAILED -> issueCopy.first(report)
             ?: message(RootManagersCopyKey.SUMMARY_FAILED)
         RootManagersOutcome.CONCEALED_MANAGER -> message(
             RootManagersCopyKey.SUMMARY_CONCEALED_MANAGER,
@@ -107,7 +108,7 @@ internal class RootManagersCardCopyMapper {
             TextArg.Nested(message(RootManagersCopyKey.SUMMARY_PERMISSION_ANCHOR_DETAIL)),
         )
         RootManagersOutcome.WEAK_MATCH -> message(RootManagersCopyKey.SUMMARY_WEAK_MATCH)
-        RootManagersOutcome.ENUMERATION_UNAVAILABLE -> report.issues.firstOrNull()?.let(UiText::Literal)
+        RootManagersOutcome.ENUMERATION_UNAVAILABLE -> issueCopy.first(report)
             ?: message(RootManagersCopyKey.SUMMARY_ENUMERATION_UNAVAILABLE)
         RootManagersOutcome.PROFILES_NOT_ENUMERATED ->
             message(RootManagersCopyKey.SUMMARY_PROFILES_NOT_ENUMERATED)

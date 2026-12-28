@@ -34,6 +34,10 @@
     <string name="customrom_copy_value_unsupported">不支持</string>
     <string name="customrom_copy_value_loaded">已加载</string>
     <string name="customrom_copy_value_custom_rom">自定义 ROM</string>
+    <string name="customrom_copy_value_other_custom_rom">其他自定义 ROM</string>
+    <string name="customrom_copy_value_modified_system">已修改的系统</string>
+    <string name="customrom_copy_value_native_symbol_trace">原生符号痕迹</string>
+    <string name="customrom_copy_value_rom_joined">%1$s/%2$s</string>
     <string name="customrom_copy_value_rom_overflow">+%1$s</string>
     <string name="customrom_copy_value_layout_error">布局错误 (810)</string>
     <string name="customrom_copy_value_partial_coverage">部分覆盖</string>
@@ -114,6 +118,21 @@
     <string name="customrom_copy_section_impact">影响</string>
     <string name="customrom_copy_section_methods">检测方法</string>
     <string name="customrom_copy_section_scan_summary">扫描摘要</string>
+    <string name="customrom_copy_modification_category_prop_area">属性区域</string>
+    <string name="customrom_copy_modification_category_prop_serial">属性序列号</string>
+    <string name="customrom_copy_modification_category_prop_tail">属性尾部</string>
+    <string name="customrom_copy_modification_category_bootloader">引导加载程序</string>
+    <string name="customrom_copy_modification_summary_prop_area">属性区域异常</string>
+    <string name="customrom_copy_modification_summary_prop_serial">属性序列号异常</string>
+    <string name="customrom_copy_modification_summary_prop_tail">属性值存在残留</string>
+    <string name="customrom_copy_modification_summary_bootloader">引导加载程序已解锁</string>
+    <string name="customrom_copy_detail_modification_prop_tail">%1$s 在首个 NUL 字节之后仍包含数据</string>
+    <string name="customrom_copy_detail_modification_prop_area_holes">%1$s：%2$s；范围 %3$s</string>
+    <string name="customrom_copy_detail_modification_prop_area_holes_more">%1$s，……</string>
+    <string name="customrom_copy_detail_finding_range_join">%1$s、%2$s</string>
+    <string name="customrom_copy_detail_finding_resource_map_devices">framework-res.apk 映射自 %1$s（可能存在叠加层注入）</string>
+    <string name="customrom_copy_detail_finding_resource_map_device">设备 %1$s：%2$s</string>
+    <string name="customrom_copy_detail_finding_policy_hits">%1$s（%2$s）</string>
     <plurals name="customrom_copy_plural_verdict_modifications">
         <item quantity="other">%1$s 个修改信号</item>
     </plurals>
@@ -134,5 +153,17 @@
     </plurals>
     <plurals name="customrom_copy_plural_method_traces">
         <item quantity="other">%1$s 条痕迹</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_holes">
+        <item quantity="other">%1$s 个空洞</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_resource_map_devices">
+        <item quantity="other">%1$s 个设备</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_resource_map_mappings">
+        <item quantity="other">%1$s 次映射</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_policy_hits">
+        <item quantity="other">%1$s 次命中</item>
     </plurals>
 </resources>

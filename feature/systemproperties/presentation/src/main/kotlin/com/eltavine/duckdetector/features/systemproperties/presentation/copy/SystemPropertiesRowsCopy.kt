@@ -19,17 +19,18 @@ package com.eltavine.duckdetector.features.systemproperties.presentation.copy
 
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertyCategory
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
+import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.core.evidence.DetectorStatus
+import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesReport
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalEvidence
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalSemantics
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesStage
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesTypedEvidence
-import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.evidence.InfoKind
-import com.eltavine.duckdetector.features.systemproperties.presentation.infoRow
-import com.eltavine.duckdetector.features.systemproperties.presentation.signalRow
 import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesCopyKey as Key
 import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesCopyText as Text
+import com.eltavine.duckdetector.features.systemproperties.presentation.infoRow
+import com.eltavine.duckdetector.features.systemproperties.presentation.signalRow
 
 internal data class SystemPropertiesRowsCopy(
     val coreRows: List<SystemPropertiesRowCopy>,
@@ -121,7 +122,7 @@ private fun infoRows(
 
 private fun placeholderRowsCopy(
     stage: SystemPropertiesStage,
-    labels: List<String>,
+    labels: List<UiText>,
     monospace: Boolean,
 ): List<SystemPropertiesRowCopy> {
     val value = if (stage == SystemPropertiesStage.FAILED) Key.VALUE_ERROR else Key.VALUE_PENDING
@@ -132,7 +133,7 @@ private fun placeholderRowsCopy(
     }
     return labels.map { label ->
         SystemPropertiesRowCopy(
-            label = Text.raw(label),
+            label = label,
             value = Text.message(value),
             status = status,
             detailMonospace = monospace,
@@ -140,20 +141,21 @@ private fun placeholderRowsCopy(
     }
 }
 
-private fun labelsFor(categories: Set<SystemPropertyCategory>): List<String> = when {
+private fun labelsFor(categories: Set<SystemPropertyCategory>): List<UiText> = when {
     SystemPropertyCategory.SECURITY_CORE in categories ->
-        listOf("ro.secure", "ro.debuggable", "service.adb.root", "init.svc.magisk_daemon")
+        listOf("ro.secure", "ro.debuggable", "service.adb.root", "init.svc.magisk_daemon").map(Text::raw)
     SystemPropertyCategory.VERIFIED_BOOT in categories ->
-        listOf("ro.boot.verifiedbootstate", "ro.boot.flash.locked", "partition.system.verified")
+        listOf("ro.boot.verifiedbootstate", "ro.boot.flash.locked", "partition.system.verified").map(Text::raw)
     SystemPropertyCategory.BUILD_PROFILE in categories ->
-        listOf("ro.build.type", "ro.build.tags", "Build.TAGS", "Build.FINGERPRINT")
+        listOf("ro.build.type", "ro.build.tags", "Build.TAGS", "Build.FINGERPRINT").map(Text::raw)
     SystemPropertyCategory.SOURCE_CONSISTENCY in categories ->
-        listOf("ro.boot.verifiedbootstate", "ro.build.type")
+        listOf("ro.boot.verifiedbootstate", "ro.build.type").map(Text::raw)
     else -> listOf(
-        "Verified boot coherence",
-        "Build.TYPE <> fingerprint tail",
-        "prop_area hole: u:object_r:shell_prop:s0",
+        Text.message(Key.PLACEHOLDER_VERIFIED_BOOT_COHERENCE),
+        Text.message(Key.PLACEHOLDER_BUILD_TYPE_FINGERPRINT_TAIL),
+        Text.message(Key.PLACEHOLDER_PROP_AREA_HOLE, Text.rawArg("u:object_r:shell_prop:s0")),
     )
 }
 
 private val INFO_PLACEHOLDER_LABELS = listOf("ro.product.model", "ro.build.version.security_patch", "ro.build.fingerprint")
+    .map(Text::raw)

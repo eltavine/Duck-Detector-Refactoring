@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.adbruntime.data.repository
 
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsServiceKind
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
 
@@ -36,7 +37,7 @@ internal val AdbMdnsServiceKind.serviceType: String
  */
 internal class AdbMdnsTally(private val kinds: List<AdbMdnsServiceKind>) {
     private val localServices = mutableMapOf<AdbMdnsServiceKind, AdbMdnsSnapshot>()
-    private val failures = linkedMapOf<AdbMdnsServiceKind, String>()
+    private val failures = linkedMapOf<AdbMdnsServiceKind, Failure>()
     private val notBrowsing = mutableSetOf<AdbMdnsServiceKind>()
     private var permissionDenied: AdbMdnsSnapshot? = null
 
@@ -50,13 +51,23 @@ internal class AdbMdnsTally(private val kinds: List<AdbMdnsServiceKind>) {
             return browsing.isEmpty() || browsing.first() in localServices
         }
 
-    fun discoveryFailed(kind: AdbMdnsServiceKind, detail: String, permission: Boolean) {
+    fun discoveryFailed(
+        kind: AdbMdnsServiceKind,
+        detail: String,
+        permission: Boolean,
+        note: AdbMdnsDetailNote? = null,
+    ) {
         notBrowsing += kind
-        recordFailure(kind, detail, permission)
+        recordFailure(kind, detail, permission, note)
     }
 
-    fun resolveFailed(kind: AdbMdnsServiceKind, detail: String, permission: Boolean) {
-        recordFailure(kind, detail, permission)
+    fun resolveFailed(
+        kind: AdbMdnsServiceKind,
+        detail: String,
+        permission: Boolean,
+        note: AdbMdnsDetailNote? = null,
+    ) {
+        recordFailure(kind, detail, permission, note)
     }
 
     fun localServiceResolved(kind: AdbMdnsServiceKind, serviceName: String?, address: String, port: Int) {
@@ -75,25 +86,43 @@ internal class AdbMdnsTally(private val kinds: List<AdbMdnsServiceKind>) {
     fun snapshot(): AdbMdnsSnapshot {
         kinds.firstOrNull(localServices::containsKey)?.let { kind -> return localServices.getValue(kind) }
         permissionDenied?.let { return it }
-        failures.entries.firstOrNull()?.let { (kind, detail) ->
-            return AdbMdnsSnapshot(state = AdbProbeState.UNAVAILABLE, serviceKind = kind, detail = detail)
+        failures.entries.firstOrNull()?.let { (kind, failure) ->
+            return AdbMdnsSnapshot(
+                state = AdbProbeState.UNAVAILABLE,
+                serviceKind = kind,
+                detail = failure.detail,
+                detailNote = failure.note,
+            )
         }
+        val serviceTypes = kinds.map { it.serviceType }
         return AdbMdnsSnapshot(
             state = AdbProbeState.NOT_OBSERVED,
-            detail = "No local ${kinds.joinToString(" or ") { it.serviceType }} service was resolved " +
+            detail = "No local ${serviceTypes.joinToString(" or ")} service was resolved " +
                 "during the discovery window.",
+            detailNote = AdbMdnsDetailNote.NoLocalService(
+                primary = serviceTypes.firstOrNull().orEmpty(),
+                secondary = serviceTypes.getOrNull(1),
+            ),
         )
     }
 
-    private fun recordFailure(kind: AdbMdnsServiceKind, detail: String, permission: Boolean) {
+    private fun recordFailure(
+        kind: AdbMdnsServiceKind,
+        detail: String,
+        permission: Boolean,
+        note: AdbMdnsDetailNote?,
+    ) {
         if (!permission) {
-            failures.putIfAbsent(kind, detail)
+            failures.putIfAbsent(kind, Failure(detail, note))
         } else if (permissionDenied == null) {
             permissionDenied = AdbMdnsSnapshot(
                 state = AdbProbeState.PERMISSION_REQUIRED,
                 serviceKind = kind,
                 detail = detail,
+                detailNote = note,
             )
         }
     }
+
+    private data class Failure(val detail: String, val note: AdbMdnsDetailNote?)
 }

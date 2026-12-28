@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
 import com.eltavine.duckdetector.features.bootloader.data.rules.BootloaderCatalog
 import com.eltavine.duckdetector.features.bootloader.data.widevine.WidevineBootloaderEvidence
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderCopyId
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderEvidenceMode
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFinding
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingSeverity
@@ -36,6 +37,8 @@ import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodKind
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodOutcome
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodResult
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderState
+import com.eltavine.duckdetector.features.bootloader.domain.bootloaderCopy
+import com.eltavine.duckdetector.features.bootloader.domain.rawCopyArg
 
 internal fun buildMethods(
     evidenceMode: BootloaderEvidenceMode,
@@ -76,6 +79,14 @@ internal fun buildMethods(
             },
             detail = attestation.errorMessage
                 ?: "RootOfTrust availability: ${attestation.rootOfTrust != null}.",
+            detailSpec = if (attestation.errorMessage == null) {
+                bootloaderCopy(
+                    BootloaderCopyId.DETAIL_KEY_ATTESTATION_ROOT_AVAILABLE,
+                    rawCopyArg((attestation.rootOfTrust != null).toString()),
+                )
+            } else {
+                null
+            },
         ),
         BootloaderMethodResult(
             label = "Certificate trust",
@@ -97,6 +108,7 @@ internal fun buildMethods(
                 else -> BootloaderMethodOutcome.CLEAN
             },
             detail = buildChainDetail(trust),
+            detailSpec = chainDetailCopy(trust),
         ),
         BootloaderMethodResult(
             label = "Boot consistency",
@@ -112,6 +124,7 @@ internal fun buildMethods(
                 else -> BootloaderMethodOutcome.SUPPORT
             },
             detail = bootConsistency.detail,
+            detailSpec = bootConsistencyDetailCopy(bootConsistency, attestation),
         ),
         BootloaderMethodResult(
             label = "Property catalog",

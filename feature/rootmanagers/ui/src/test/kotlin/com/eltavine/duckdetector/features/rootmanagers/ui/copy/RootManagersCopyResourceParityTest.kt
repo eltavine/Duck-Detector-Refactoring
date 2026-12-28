@@ -32,9 +32,9 @@ class RootManagersCopyResourceParityTest {
 
     @Test
     fun `default english contains every card copy plus retained consent and clipboard strings`() {
-        assertEquals(107, RootManagersCopyKey.entries.size)
+        assertEquals(127, RootManagersCopyKey.entries.size)
         assertEquals(expectedDefaultKeys(), defaultResources.strings.keys)
-        assertEquals(116, defaultResources.strings.size)
+        assertEquals(136, defaultResources.strings.size)
         assertTrue(defaultResources.plurals.isEmpty())
         defaultResources.strings.forEach { (name, text) ->
             assertTrue("default:$name must not be blank", text.isNotBlank())
@@ -45,12 +45,13 @@ class RootManagersCopyResourceParityTest {
     fun `simplified chinese defines exactly the same keys with complete translations`() {
         assertEquals(defaultResources.strings.keys, zhResources.strings.keys)
         assertEquals(defaultResources.plurals.keys, zhResources.plurals.keys)
-        assertEquals(116, zhResources.strings.size)
+        assertEquals(136, zhResources.strings.size)
         assertTrue(zhResources.plurals.isEmpty())
         val symbolicOnly = setOf(
             RootManagersCopyKey.LIST_COMMA,
             RootManagersCopyKey.COUNT_VALUE,
             RootManagersCopyKey.VALUE_COUNT_OF_COUNT,
+            RootManagersCopyKey.LIST_NEWLINE,
         ).map { it.resourceName() }.toSet()
         RootManagersCopyKey.entries
             .filter { it !in SECTION_KEYS }
@@ -61,7 +62,7 @@ class RootManagersCopyResourceParityTest {
                 if (name !in symbolicOnly) {
                     assertTrue("zh:$name must contain Chinese text but was '$text'", HAN.containsMatchIn(text))
                 }
-                if (key != RootManagersCopyKey.COUNT_VALUE) {
+                if (key != RootManagersCopyKey.COUNT_VALUE && key != RootManagersCopyKey.LIST_NEWLINE) {
                     assertFalse("zh:$name must not silently reuse English", text == defaultResources.strings[name])
                 }
             }
@@ -207,6 +208,15 @@ class RootManagersCopyResourceParityTest {
             RootManagersCopyKey.ENTRY_PAYLOAD to 1,
             RootManagersCopyKey.VALUE_COUNT_OF_COUNT to 2,
             RootManagersCopyKey.VALUE_COUNT_READ_FAILED to 2,
+            RootManagersCopyKey.ISSUE_PROFILE_LIST_DENIED to 1,
+            RootManagersCopyKey.ISSUE_PROFILE_DENIED to 2,
+            RootManagersCopyKey.ISSUE_PROFILE_NO_LAUNCHER_ACTIVITY to 1,
+            RootManagersCopyKey.ISSUE_PACKAGE_SWEEP_UNAVAILABLE to 1,
+            RootManagersCopyKey.ISSUE_CERTIFICATES_MISSING to 1,
+            RootManagersCopyKey.ISSUE_PAYLOAD_DIRECTORIES_UNREADABLE to 1,
+            RootManagersCopyKey.LIST_NEWLINE to 2,
+            RootManagersCopyKey.CANARY_DETAIL_RATE_LIMIT_COOLDOWN to 1,
+            RootManagersCopyKey.CANARY_DETAIL_INSTALLER_STATUS to 2,
         )
 
         val OTHER_LOCALES = listOf("ar", "ja", "ko", "pt-rBR", "th", "uk", "vi", "zh-rTW")
@@ -242,6 +252,26 @@ class RootManagersCopyResourceParityTest {
             RootManagersCopyKey.LIST_COMMA,
             RootManagersCopyKey.COUNT_VALUE,
             RootManagersCopyKey.ANCHOR_LABEL,
+            RootManagersCopyKey.ISSUE_LAUNCHER_SERVICE_UNAVAILABLE,
+            RootManagersCopyKey.ISSUE_PROFILE_LIST_DENIED,
+            RootManagersCopyKey.ISSUE_NO_ACCESSIBLE_PROFILES,
+            RootManagersCopyKey.ISSUE_NO_PROFILE_WITH_LAUNCHER_ACTIVITY,
+            RootManagersCopyKey.ISSUE_PROFILE_DENIED,
+            RootManagersCopyKey.ISSUE_PROFILE_NO_LAUNCHER_ACTIVITY,
+            RootManagersCopyKey.ISSUE_PACKAGE_SWEEP_UNAVAILABLE,
+            RootManagersCopyKey.ISSUE_ZYGOTE_PRELOAD_FIELD_UNAVAILABLE,
+            RootManagersCopyKey.ISSUE_CERTIFICATES_MISSING,
+            RootManagersCopyKey.ISSUE_PAYLOAD_DIRECTORIES_UNREADABLE,
+            RootManagersCopyKey.LIST_NEWLINE,
+            RootManagersCopyKey.CANARY_DETAIL_RESEARCHED_PLATFORM_RANGE,
+            RootManagersCopyKey.CANARY_DETAIL_HOST_SIGNED_ASSET_MISSING,
+            RootManagersCopyKey.CANARY_DETAIL_UPDATE_PACKAGES_PERMISSION_MISSING,
+            RootManagersCopyKey.CANARY_DETAIL_SOURCE_INSTALL_AUTHORIZATION_UNAVAILABLE,
+            RootManagersCopyKey.CANARY_DETAIL_ANOTHER_PROBE_OWNS_SESSION,
+            RootManagersCopyKey.CANARY_DETAIL_RATE_LIMIT_COOLDOWN,
+            RootManagersCopyKey.CANARY_DETAIL_UNEXPECTED_INSTALLATION_SUCCESS,
+            RootManagersCopyKey.CANARY_DETAIL_INSTALLER_STATUS,
+            RootManagersCopyKey.CANARY_DETAIL_CALLBACK_TIMED_OUT,
         )
 
         val LEGACY_CARRIED_KEYS: Set<String> = RootManagersCopyKey.entries

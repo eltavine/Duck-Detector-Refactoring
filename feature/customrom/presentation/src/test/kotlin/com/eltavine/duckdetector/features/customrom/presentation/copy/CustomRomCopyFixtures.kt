@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.customrom.presentation.copy
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomLabel
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodResult
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationFinding
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomPackageVisibility
@@ -63,8 +64,10 @@ internal fun List<CustomRomFactCopy>.factFor(key: CustomRomCopyKey): CustomRomFa
 internal fun readyReport(
     stage: CustomRomStage = CustomRomStage.READY,
     errorMessage: String? = null,
+    errorMessageIsFallback: Boolean = false,
     packageVisibility: CustomRomPackageVisibility = CustomRomPackageVisibility.FULL,
     detectedRoms: List<String> = emptyList(),
+    detectedRomLabels: Map<String, CustomRomLabel> = emptyMap(),
     propertyFindings: List<CustomRomFinding> = emptyList(),
     buildFindings: List<CustomRomFinding> = emptyList(),
     modificationFindings: List<CustomRomModificationFinding> = emptyList(),
@@ -121,6 +124,8 @@ internal fun readyReport(
     serviceScanAvailable = serviceScanAvailable,
     methods = methods,
     errorMessage = errorMessage,
+    errorMessageIsFallback = errorMessageIsFallback,
+    detectedRomLabels = detectedRomLabels,
     propertyAreaContextCount = propertyAreaContextCount,
     propertyAreaParseFailures = propertyAreaParseFailures,
     propertyAreaOverlapContexts = propertyAreaOverlapContexts,

@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityF
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalDetailKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalLabel
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSource
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixTraceLabel
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixValueKind
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixDetailRowCopy
 
@@ -48,12 +49,23 @@ internal object PlayIntegrityFixSignalCopyMapper {
                 args = listOf(TextArg.Nested(labelMessage(mismatchKind))),
             )
         }
-        val kind = signal.labelKind ?: return UiText.Literal(signal.label)
-        return labelMessage(kind)
+        val propertyKind = signal.labelKind
+        if (propertyKind != null) {
+            return labelMessage(propertyKind)
+        }
+        val traceKind = signal.traceLabelKind
+        if (traceKind != null) {
+            return traceLabelMessage(traceKind)
+        }
+        return UiText.Literal(signal.label)
     }
 
     private fun labelMessage(kind: PlayIntegrityFixSignalLabel): UiText.Message {
         return UiText.Message(labelKey(kind))
+    }
+
+    private fun traceLabelMessage(kind: PlayIntegrityFixTraceLabel): UiText.Message {
+        return UiText.Message(traceLabelKey(kind))
     }
 
     private fun value(signal: PlayIntegrityFixSignal): UiText {
@@ -190,6 +202,18 @@ internal object PlayIntegrityFixSignalCopyMapper {
             PlayIntegrityFixSignalLabel.SPOOFED_SDK_LEVEL -> PlayIntegrityFixCopyKey.LABEL_SPOOFED_SDK_LEVEL
             PlayIntegrityFixSignalLabel.SPOOFED_FINGERPRINT -> PlayIntegrityFixCopyKey.LABEL_SPOOFED_FINGERPRINT
             PlayIntegrityFixSignalLabel.SPOOFED_SECURITY_PATCH -> PlayIntegrityFixCopyKey.LABEL_SPOOFED_SECURITY_PATCH
+        }
+    }
+
+    private fun traceLabelKey(kind: PlayIntegrityFixTraceLabel): PlayIntegrityFixCopyKey {
+        return when (kind) {
+            PlayIntegrityFixTraceLabel.KEYSTORE_ASSOCIATED_PIF ->
+                PlayIntegrityFixCopyKey.LABEL_TRACE_KEYSTORE_ASSOCIATED_PIF
+
+            PlayIntegrityFixTraceLabel.PIXEL_PROPS_RUNTIME ->
+                PlayIntegrityFixCopyKey.LABEL_TRACE_PIXEL_PROPS_RUNTIME
+
+            PlayIntegrityFixTraceLabel.PIF_RUNTIME -> PlayIntegrityFixCopyKey.LABEL_TRACE_PIF_RUNTIME
         }
     }
 

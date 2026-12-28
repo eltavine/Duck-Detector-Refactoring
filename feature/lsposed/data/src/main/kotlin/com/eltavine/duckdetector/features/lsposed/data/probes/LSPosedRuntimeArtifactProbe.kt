@@ -22,14 +22,19 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
 import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedPlural
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import java.io.File
 
 data class LSPosedRuntimeArtifactProbeResult(
     val signals: List<LSPosedSignal>,
     val available: Boolean,
     val failureReason: String? = null,
+    val failureCopy: LSPosedText? = null,
 ) {
     val hitCount: Int
         get() = signals.size
@@ -125,6 +130,16 @@ class LSPosedRuntimeArtifactProbe(
             ?.distinct()
             ?.takeIf { it.isNotEmpty() }
             ?.let { hits ->
+                val kind = when {
+                    hits.all { it.kind == EnvMatchKind.NAME } -> LSPosedRuntimeCopyKey.RT_ENV_NAME_DETAIL
+                    hits.all { it.kind == EnvMatchKind.VALUE } -> LSPosedRuntimeCopyKey.RT_ENV_VALUE_DETAIL
+                    else -> LSPosedRuntimeCopyKey.RT_ENV_MIXED_DETAIL
+                }
+                val rendered = if (kind == LSPosedRuntimeCopyKey.RT_ENV_MIXED_DETAIL) {
+                    hits.joinToString("\n") { "${it.kind.tag}: ${it.rendered}" }
+                } else {
+                    hits.joinToString("\n") { it.rendered }
+                }
                 signals += LSPosedSignal(
                     id = "runtime_environment",
                     probe = LSPosedProbe.RUNTIME_ARTIFACT,
@@ -132,11 +147,12 @@ class LSPosedRuntimeArtifactProbe(
                     value = "${hits.size} hit(s)",
                     group = LSPosedSignalGroup.RUNTIME,
                     severity = LSPosedSignalSeverity.WARNING,
-                    detail = hits.joinToString(separator = "\n"),
+                    detail = hits.joinToString(separator = "\n") { it.rendered },
                     detailMonospace = true,
                 ).localized(
                     LSPosedCopyKey.SL_ENVIRONMENT_VARIABLES,
                     value = lsposedPlural(LSPosedCopyKey.SV_HIT_COUNT, hits.size),
+                    detail = lsposedText(kind, lsposedLiteral(rendered)),
                 )
             }
 
@@ -144,7 +160,10 @@ class LSPosedRuntimeArtifactProbe(
         return LSPosedRuntimeArtifactProbeResult(
             signals = signals,
             available = available,
-            failureReason = if (available) null else "Runtime artifact inputs were not readable from the current app context."
+            failureReason = if (available) null else "Runtime artifact inputs were not readable from the current app context.",
+            failureCopy = if (available) null else lsposedText(
+                LSPosedRuntimeCopyKey.RT_RUNTIME_ARTIFACTS_FAILURE,
+            ),
         )
     }
 
@@ -152,7 +171,7 @@ class LSPosedRuntimeArtifactProbe(
         key: String,
         value: String,
         excludePatterns: List<String>,
-    ): String? {
+    ): EnvHit? {
         val rendered = "$key=$value"
         if (shouldExclude(rendered, excludePatterns)) {
             return null
@@ -161,10 +180,23 @@ class LSPosedRuntimeArtifactProbe(
         val lowerKey = key.lowercase()
         val lowerValue = value.lowercase()
         return when {
-            containsFrameworkToken(lowerKey) -> "Name: $rendered".trimToPreview()
-            containsFrameworkToken(lowerValue) -> "Value: $rendered".trimToPreview()
+            containsFrameworkToken(lowerKey) -> EnvHit(
+                "Name: $rendered".trimToPreview(),
+                EnvMatchKind.NAME,
+            )
+            containsFrameworkToken(lowerValue) -> EnvHit(
+                "Value: $rendered".trimToPreview(),
+                EnvMatchKind.VALUE,
+            )
             else -> null
         }
+    }
+
+    private data class EnvHit(val rendered: String, val kind: EnvMatchKind)
+
+    private enum class EnvMatchKind(val tag: String) {
+        NAME("name"),
+        VALUE("value"),
     }
 
     private fun buildExcludePatterns(

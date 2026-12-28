@@ -33,7 +33,7 @@ class DangerousAppsCopyCatalogTest {
 
     @Test
     fun `catalog binds exactly the dangerousapps copy keys once each`() {
-        assertEquals(166, DangerousAppsCopyKey.entries.size)
+        assertEquals(255, DangerousAppsCopyKey.entries.size)
         assertEquals(DangerousAppsCopyKey.entries.toSet(), DangerousAppsCopyCatalog.keys)
         assertEquals(DangerousAppsCopyKey.entries.size, DangerousAppsCopyCatalog.size)
         assertFalse(DangerousAppsCopyCatalog.isEmpty())
@@ -82,7 +82,7 @@ class DangerousAppsCopyCatalogTest {
                 is CopyEntry.Plural -> entry.resourceId
             }
         }
-        assertEquals(153, textIds.size)
+        assertEquals(242, textIds.size)
         assertEquals(13, pluralIds.size)
         assertEquals(entries.size, allIds.toSet().size)
         assertTrue(textIds.none { it == 0 })

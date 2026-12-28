@@ -158,11 +158,17 @@ namespace {
         return count;
     }
 
-    std::vector<std::string> parse_map_injection() {
-        std::vector<std::string> findings;
+    struct MapInjectionSnapshot {
+        int device_count = 0;
+        std::vector<std::pair<std::string, int>> devices;
+        std::vector<std::string> detail_lines;
+    };
+
+    MapInjectionSnapshot parse_map_injection() {
+        MapInjectionSnapshot snapshot;
         std::string content;
         if (!read_file("/proc/self/maps", content)) {
-            return findings;
+            return snapshot;
         }
 
         struct MappingInfo {
@@ -227,18 +233,20 @@ namespace {
         }
 
         if (device_mappings.size() >= 3 || has_custom_rom_path) {
-            findings.emplace_back(
+            snapshot.device_count = static_cast<int>(device_mappings.size());
+            snapshot.detail_lines.emplace_back(
                     "framework-res.apk mapped from " + std::to_string(device_mappings.size()) +
                     " devices (possible overlay injection)"
             );
             for (const auto &[device_id, info]: device_mappings) {
-                findings.emplace_back(
+                snapshot.devices.emplace_back(device_id, info.count);
+                snapshot.detail_lines.emplace_back(
                         "Device " + device_id + ": " + std::to_string(info.count) + " mappings"
                 );
             }
         }
 
-        return findings;
+        return snapshot;
     }
 
     jstring to_jstring(JNIEnv *env, const std::string &value) {
@@ -295,16 +303,21 @@ Java_com_eltavine_duckdetector_features_customrom_data_native_CustomRomNativeBri
         output << "PROPAREA_OVERLAP=" << escape_line(context) << "\n";
     }
 
-    const auto map_injection_lines = parse_map_injection();
-    if (!map_injection_lines.empty()) {
+    const auto map_injection = parse_map_injection();
+    if (!map_injection.detail_lines.empty()) {
         std::ostringstream detail;
-        for (size_t index = 0; index < map_injection_lines.size(); ++index) {
+        for (size_t index = 0; index < map_injection.detail_lines.size(); ++index) {
             if (index > 0) {
                 detail << "\\n";
             }
-            detail << map_injection_lines[index];
+            detail << map_injection.detail_lines[index];
         }
         output << "MAP=Modified System|framework-res.apk|" << detail.str() << "\n";
+        output << "MAP_META=" << map_injection.device_count;
+        for (const auto &[device_id, count]: map_injection.devices) {
+            output << "|" << count << "|" << escape_line(device_id);
+        }
+        output << "\n";
     }
 
     for (const auto &finding: property_integrity.findings) {
@@ -312,6 +325,15 @@ Java_com_eltavine_duckdetector_features_customrom_data_native_CustomRomNativeBri
                << escape_line(finding.signal) << "|"
                << escape_line(finding.summary) << "|"
                << escape_line(finding.detail) << "\n";
+        if (!finding.kind.empty()) {
+            output << "MODIFICATION_META=" << escape_line(finding.kind) << "|"
+                   << escape_line(finding.copy_context) << "|" << finding.hole_count << "|"
+                   << finding.hole_ranges.size();
+            for (const auto &range: finding.hole_ranges) {
+                output << "|" << range.offset << ":" << range.length;
+            }
+            output << "\n";
+        }
     }
 
     for (const auto &finding: kPlatformFiles) {

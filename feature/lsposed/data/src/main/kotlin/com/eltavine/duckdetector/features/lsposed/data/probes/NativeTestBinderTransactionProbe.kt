@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
 import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
@@ -47,6 +48,29 @@ internal object NativeTestBinderTransactionProbe {
         val signals = classifyRatios(snapshot.ratios, snapshot.verdicts)
         val limited = snapshot.coverageLimited || targets.any { snapshot.verdicts[it] == null }
         val detail = snapshot.detailFor(targets)
+        val detailCopy = snapshot.error?.let { lsposedLiteral(it) } ?: run {
+            val targetTexts = targets.map { target ->
+                lsposedText(
+                    LSPosedRuntimeCopyKey.RT_TIMING_TARGET,
+                    lsposedLiteral(displayName(target)),
+                    snapshot.ratios[target]?.let { lsposedLiteral(it.toString()) }
+                        ?: lsposedText(LSPosedRuntimeCopyKey.RT_TIMING_PENDING),
+                    lsposedLiteral(target.cutoff.toString()),
+                )
+            }
+            lsposedText(
+                LSPosedRuntimeCopyKey.RT_TIMING_DETAIL,
+                lsposedLiteral(snapshot.completedRounds.toString()),
+                lsposedLiteral(snapshot.newRounds.toString()),
+                if (snapshot.completedRounds == 20 && snapshot.newRounds == 0) {
+                    lsposedText(LSPosedRuntimeCopyKey.RT_TIMING_REUSED)
+                } else {
+                    lsposedLiteral("")
+                },
+                lsposedText(LSPosedRuntimeCopyKey.RT_TIMING_TARGETS, targetTexts[0], targetTexts[1], targetTexts[2]),
+                lsposedLiteral(snapshot.rawDetail?.let { "; $it" } ?: ""),
+            )
+        }
         val summaryCopy = when {
             snapshot.error != null -> lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE)
             signals.isNotEmpty() -> lsposedText(
@@ -68,7 +92,7 @@ internal object NativeTestBinderTransactionProbe {
             },
             detail = detail,
             summaryCopy = summaryCopy,
-            detailCopy = lsposedLiteral(detail),
+            detailCopy = detailCopy,
             outcome = when {
                 signals.isNotEmpty() -> LSPosedMethodOutcome.DETECTED
                 !limited -> LSPosedMethodOutcome.CLEAN

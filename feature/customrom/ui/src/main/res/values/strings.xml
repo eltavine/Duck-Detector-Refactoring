@@ -34,6 +34,10 @@
     <string name="customrom_copy_value_unsupported">Unsupported</string>
     <string name="customrom_copy_value_loaded">Loaded</string>
     <string name="customrom_copy_value_custom_rom">Custom ROM</string>
+    <string name="customrom_copy_value_other_custom_rom">Other Custom ROM</string>
+    <string name="customrom_copy_value_modified_system">Modified System</string>
+    <string name="customrom_copy_value_native_symbol_trace">Native symbol trace</string>
+    <string name="customrom_copy_value_rom_joined">%1$s/%2$s</string>
     <string name="customrom_copy_value_rom_overflow">+%1$s</string>
     <string name="customrom_copy_value_layout_error">Layout error (810)</string>
     <string name="customrom_copy_value_partial_coverage">Partial coverage</string>
@@ -114,6 +118,21 @@
     <string name="customrom_copy_section_impact">Impact</string>
     <string name="customrom_copy_section_methods">Detection methods</string>
     <string name="customrom_copy_section_scan_summary">Scan summary</string>
+    <string name="customrom_copy_modification_category_prop_area">Prop area</string>
+    <string name="customrom_copy_modification_category_prop_serial">Prop serial</string>
+    <string name="customrom_copy_modification_category_prop_tail">Prop tail</string>
+    <string name="customrom_copy_modification_category_bootloader">Bootloader</string>
+    <string name="customrom_copy_modification_summary_prop_area">Abnormal prop area</string>
+    <string name="customrom_copy_modification_summary_prop_serial">Abnormal prop serial</string>
+    <string name="customrom_copy_modification_summary_prop_tail">Residual prop value</string>
+    <string name="customrom_copy_modification_summary_bootloader">Unlocked bootloader</string>
+    <string name="customrom_copy_detail_modification_prop_tail">%1$s contains data after the first NUL byte</string>
+    <string name="customrom_copy_detail_modification_prop_area_holes">%1$s: %2$s; ranges %3$s</string>
+    <string name="customrom_copy_detail_modification_prop_area_holes_more">%1$s, …</string>
+    <string name="customrom_copy_detail_finding_range_join">%1$s, %2$s</string>
+    <string name="customrom_copy_detail_finding_resource_map_devices">framework-res.apk mapped from %1$s (possible overlay injection)</string>
+    <string name="customrom_copy_detail_finding_resource_map_device">Device %1$s: %2$s</string>
+    <string name="customrom_copy_detail_finding_policy_hits">%1$s (%2$s)</string>
     <plurals name="customrom_copy_plural_verdict_modifications">
         <item quantity="one">%1$s modification signal</item>
         <item quantity="other">%1$s modification signals</item>
@@ -141,5 +160,21 @@
     <plurals name="customrom_copy_plural_method_traces">
         <item quantity="one">%1$s trace</item>
         <item quantity="other">%1$s traces</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_holes">
+        <item quantity="one">%1$s hole</item>
+        <item quantity="other">%1$s holes</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_resource_map_devices">
+        <item quantity="one">%1$s device</item>
+        <item quantity="other">%1$s devices</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_resource_map_mappings">
+        <item quantity="one">%1$s mapping</item>
+        <item quantity="other">%1$s mappings</item>
+    </plurals>
+    <plurals name="customrom_copy_plural_finding_policy_hits">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
     </plurals>
 </resources>

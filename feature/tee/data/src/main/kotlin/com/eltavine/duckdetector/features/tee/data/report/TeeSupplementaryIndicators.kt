@@ -47,7 +47,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 "Boot consistency",
                 artifacts.isolatedVbmeta.detail,
                 TeeSignalLevel.WARN,
-                copy = evidenceCopy(TeeRowCopyKey.ROW_BOOT_CONSISTENCY, rawBody(artifacts.isolatedVbmeta.detail)),
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_BOOT_CONSISTENCY,
+                    artifacts.isolatedVbmeta.detailCopy
+                        ?: rawBody(artifacts.isolatedVbmeta.detail),
+                ),
             )
         )
     }

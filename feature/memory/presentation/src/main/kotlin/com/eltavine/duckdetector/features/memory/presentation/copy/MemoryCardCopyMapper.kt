@@ -17,9 +17,11 @@
 
 package com.eltavine.duckdetector.features.memory.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryFailureKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
@@ -98,14 +100,32 @@ class MemoryCardCopyMapper {
 
     private fun buildSummary(report: MemoryReport): UiText = when (report.stage) {
         MemoryStage.LOADING -> copyText(MemoryCopyKey.SUMMARY_LOADING)
-        MemoryStage.FAILED -> report.errorMessage?.let(::literalText)
-            ?: copyText(MemoryCopyKey.SUMMARY_FAILED_FALLBACK)
+        MemoryStage.FAILED -> failedDiagnosticCopy(
+            report,
+            fallback = MemoryCopyKey.SUMMARY_FAILED_FALLBACK,
+            nativeUnavailable = MemoryCopyKey.SUMMARY_FAILED_NATIVE_SNAPSHOT,
+            nativeUnavailableDetail = MemoryCopyKey.SUMMARY_FAILED_NATIVE_SNAPSHOT_DETAIL,
+        )
         MemoryStage.READY -> when {
             report.dangerFindingCount > 0 -> copyText(MemoryCopyKey.SUMMARY_DANGER)
             report.reviewFindingCount > 0 -> copyText(MemoryCopyKey.SUMMARY_REVIEW)
             report.reducedCoverage() -> copyText(MemoryCopyKey.SUMMARY_REDUCED)
             else -> copyText(MemoryCopyKey.SUMMARY_CLEAN)
         }
+    }
+
+    private fun failedDiagnosticCopy(
+        report: MemoryReport,
+        fallback: MemoryCopyKey,
+        nativeUnavailable: MemoryCopyKey,
+        nativeUnavailableDetail: MemoryCopyKey,
+    ): UiText = when (report.failureKind) {
+        MemoryFailureKind.MESSAGE -> report.errorMessage?.let(::literalText) ?: copyText(fallback)
+        MemoryFailureKind.SCAN_FAILED -> copyText(fallback)
+        MemoryFailureKind.NATIVE_SNAPSHOT_UNAVAILABLE -> report.failureDetail
+            ?.takeIf { it.isNotBlank() }
+            ?.let { copyText(nativeUnavailableDetail, TextArg.Literal(it)) }
+            ?: copyText(nativeUnavailable)
     }
 
     private fun MemoryReport.reducedCoverage(): Boolean =
@@ -282,8 +302,12 @@ class MemoryCardCopyMapper {
         )
         MemoryStage.FAILED -> listOf(
             MemoryImpactCopy(
-                text = report.errorMessage?.let(::literalText)
-                    ?: copyText(MemoryCopyKey.IMPACT_FAILED_FALLBACK),
+                text = failedDiagnosticCopy(
+                    report,
+                    fallback = MemoryCopyKey.IMPACT_FAILED_FALLBACK,
+                    nativeUnavailable = MemoryCopyKey.IMPACT_FAILED_NATIVE_SNAPSHOT,
+                    nativeUnavailableDetail = MemoryCopyKey.IMPACT_FAILED_NATIVE_SNAPSHOT_DETAIL,
+                ),
                 status = DetectorStatus.info(InfoKind.ERROR),
             ),
         )

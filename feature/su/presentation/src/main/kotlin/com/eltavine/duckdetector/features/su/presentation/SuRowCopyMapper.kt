@@ -32,8 +32,8 @@ internal fun buildArtifactRowsCopy(report: SuReport): List<SuDetailRowCopy> = wh
         pendingRow(SuCopyKey.ROW_SU_BINARIES),
     )
     SuStage.FAILED -> listOf(
-        failedRow(SuCopyKey.ROW_ROOT_DAEMONS, report.errorMessage),
-        failedRow(SuCopyKey.ROW_SU_BINARIES, report.errorMessage),
+        failedRow(SuCopyKey.ROW_ROOT_DAEMONS, report),
+        failedRow(SuCopyKey.ROW_SU_BINARIES, report),
     )
     SuStage.READY -> listOf(
         SuDetailRowCopy(
@@ -67,13 +67,13 @@ internal fun buildContextRowsCopy(report: SuReport): List<SuDetailRowCopy> = whe
         ),
     )
     SuStage.FAILED -> listOf(
-        failedRow(SuCopyKey.ROW_SELF_CONTEXT, report.errorMessage),
-        failedRow(SuCopyKey.ROW_SUSPICIOUS_PROCESSES, report.errorMessage),
+        failedRow(SuCopyKey.ROW_SELF_CONTEXT, report),
+        failedRow(SuCopyKey.ROW_SUSPICIOUS_PROCESSES, report),
         SuDetailRowCopy(
             label = UiText.Message(SuCopyKey.ROW_PROBE_PATH),
             value = UiText.Message(SuCopyKey.VALUE_UNAVAILABLE),
             status = DetectorStatus.info(InfoKind.ERROR),
-            detail = report.errorMessage?.let(UiText::Literal),
+            detail = failureDetailCopy(report),
         ),
     )
     SuStage.READY -> listOf(
@@ -124,9 +124,9 @@ private fun pendingRow(label: SuCopyKey): SuDetailRowCopy = SuDetailRowCopy(
     status = DetectorStatus.info(InfoKind.SUPPORT),
 )
 
-private fun failedRow(label: SuCopyKey, errorMessage: String?): SuDetailRowCopy = SuDetailRowCopy(
+private fun failedRow(label: SuCopyKey, report: SuReport): SuDetailRowCopy = SuDetailRowCopy(
     label = UiText.Message(label),
     value = UiText.Message(SuCopyKey.VALUE_ERROR),
     status = DetectorStatus.info(InfoKind.ERROR),
-    detail = errorMessage?.let(UiText::Literal),
+    detail = failureDetailCopy(report),
 )

@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeFailureKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeReport
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
@@ -73,8 +74,7 @@ class ArtRuntimeCardCopyMapper {
 
     private fun buildSummary(report: ArtRuntimeReport): UiText = when (report.stage) {
         ArtRuntimeStage.LOADING -> text(ArtRuntimeCopyKey.SUMMARY_LOADING)
-        ArtRuntimeStage.FAILED -> report.errorMessage?.let(UiText::Literal)
-            ?: text(ArtRuntimeCopyKey.SUMMARY_FAILED_FALLBACK)
+        ArtRuntimeStage.FAILED -> failedSummary(report)
         ArtRuntimeStage.READY -> when {
             report.dangerCount > 0 -> text(ArtRuntimeCopyKey.SUMMARY_DANGER)
             report.warningCount > 0 -> text(ArtRuntimeCopyKey.SUMMARY_WARNING)
@@ -83,10 +83,22 @@ class ArtRuntimeCardCopyMapper {
         }
     }
 
+    private fun failedSummary(report: ArtRuntimeReport): UiText = when (report.failureKind) {
+        // A probe exception is a known cause; only its technical detail stays verbatim.
+        ArtRuntimeFailureKind.PROBE_FAILED -> report.errorMessage
+            ?.takeIf { it.isNotBlank() }
+            ?.let { text(ArtRuntimeCopyKey.SUMMARY_FAILED_PROBE, raw(it)) }
+            ?: text(ArtRuntimeCopyKey.SUMMARY_FAILED_FALLBACK)
+        // Unclassified diagnostics have no typed cause and are preserved verbatim.
+        ArtRuntimeFailureKind.MESSAGE -> report.errorMessage?.let(UiText::Literal)
+            ?: text(ArtRuntimeCopyKey.SUMMARY_FAILED_FALLBACK)
+    }
+
     private fun unavailableSummary(report: ArtRuntimeReport): UiText =
         when (report.unavailableKind) {
             ArtRuntimeUnavailableReason.RUNTIME_FILES_UNOBSERVED ->
                 text(ArtRuntimeCopyKey.SUMMARY_UNAVAILABLE_RUNTIME_FILES)
+            // Legacy/unknown diagnostics have no typed cause and stay verbatim.
             null -> report.unavailableReason?.let(UiText::Literal)
                 ?: text(ArtRuntimeCopyKey.SUMMARY_UNAVAILABLE_FALLBACK)
         }

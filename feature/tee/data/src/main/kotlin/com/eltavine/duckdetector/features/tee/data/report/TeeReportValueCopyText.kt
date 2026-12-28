@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValuePluralCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 
 /** Typed counterparts of the trust-path and revocation value producers. */
 internal fun certificatePathCopy(artifacts: TeeScanArtifacts): TeeText = copyMessage(
@@ -95,7 +96,7 @@ internal fun bootConsistencyCopy(artifacts: TeeScanArtifacts): TeeText {
             result.runtimeComparisonPerformed -> TeeValueCopyKey.VAL_BOOT_MATCHED_DETAIL
             else -> TeeValueCopyKey.VAL_BOOT_STATE_ONLY_DETAIL
         },
-        rawArg(result.detail),
+        nested(bootConsistencyDetailCopy(artifacts)),
     )
     return if (artifacts.isolatedVbmeta.state == IsolatedVbmetaState.NOT_RUN) {
         main
@@ -103,9 +104,61 @@ internal fun bootConsistencyCopy(artifacts: TeeScanArtifacts): TeeText {
         copyMessage(
             TeeValueCopyKey.VAL_BOOT_WITH_ISOLATED,
             nested(main),
-            rawArg(artifacts.isolatedVbmeta.detail),
+            nested(artifacts.isolatedVbmeta.detailCopy ?: rawBody(artifacts.isolatedVbmeta.detail)),
         )
     }
+}
+
+/**
+ * Typed counterpart of the boot consistency detail sentence. The shared capability result only
+ * carries aggregate flags, so the sentence is derived from the same public flags and snapshot
+ * fields that the capability probe used. Raw evidence (digest values, property names) stays out
+ * of the translated text.
+ */
+internal fun bootConsistencyDetailCopy(artifacts: TeeScanArtifacts): TeeText {
+    val result = artifacts.bootConsistency
+    val root = artifacts.snapshot.rootOfTrust ?: return when (result.detail) {
+        DEFAULT_UNAVAILABLE_DETAIL -> copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_UNAVAILABLE)
+        else -> copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_ROOT_MISSING)
+    }
+    val issues = buildList {
+        if (result.vbmetaDigestMismatch) add(copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_DIGEST_MISMATCH))
+        if (result.vbmetaDigestMissingWhileAttestedHashPresent) {
+            add(copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_DIGEST_MISSING))
+        }
+        if (result.verifiedBootHashAllZeros) add(copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_HASH_ZEROS))
+        if (result.verifiedBootKeyAllZeros) add(copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_KEY_ZEROS))
+    }
+    if (issues.isNotEmpty()) return joinWith(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, issues)
+    val state = root.verifiedBootState?.trim()?.lowercase()
+    val comparesRuntimeDigest = state == "verified" || state == "self-signed"
+    return when {
+        state == "failed" -> copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_FAILED)
+        state == "unverified" -> copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_UNVERIFIED)
+        state == "verified" && root.deviceLocked == false ->
+            copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_VERIFIED_UNLOCKED)
+        !result.runtimePropsAvailable -> copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_PROPS_UNAVAILABLE)
+        !comparesRuntimeDigest -> copyMessage(
+            TeeValueCopyKey.VAL_BOOT_REASON_STATE_ONLY,
+            nested(bootStateCopy(root.verifiedBootState)),
+        )
+        normalizedHexOrNull(root.verifiedBootHashHex) == null ->
+            copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_NO_ATTESTED_HASH)
+        result.runtimeVbmetaDigest == null ->
+            copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_RUNTIME_UNAVAILABLE)
+        else -> copyMessage(TeeValueCopyKey.VAL_BOOT_REASON_MATCHED)
+    }
+}
+
+private const val DEFAULT_UNAVAILABLE_DETAIL = "Boot consistency check unavailable."
+
+private fun normalizedHexOrNull(raw: String?): String? {
+    val cleaned = raw
+        ?.filterNot { it.isWhitespace() || it == ':' }
+        ?.lowercase()
+        ?.takeIf { it.isNotBlank() }
+        ?: return null
+    return cleaned.takeIf { value -> value.all { it in '0'..'9' || it in 'a'..'f' } }
 }
 
 /** Typed counterparts of the attestation value producers. */
@@ -128,10 +181,13 @@ internal fun tierValueCopy(artifacts: TeeScanArtifacts): TeeText {
 
 internal fun versionsCopy(snapshot: AttestationSnapshot): TeeText = copyMessage(
     TeeValueCopyKey.VAL_VERSIONS,
-    rawArg(snapshot.attestationVersion?.toString() ?: "n/a"),
-    rawArg(snapshot.keymasterVersion?.toString() ?: "n/a"),
-    rawArg(snapshot.osVersion ?: "n/a"),
+    versionValueCopy(snapshot.attestationVersion?.toString()),
+    versionValueCopy(snapshot.keymasterVersion?.toString()),
+    versionValueCopy(snapshot.osVersion),
 )
+
+private fun versionValueCopy(value: String?): TeeTextArg =
+    value?.let(::rawArg) ?: nested(copyMessage(TeeValueCopyKey.VAL_NOT_APPLICABLE))
 
 internal fun challengeCopy(snapshot: AttestationSnapshot): TeeText = when {
     snapshot.trustedAttestationIndex == null || snapshot.errorMessage != null ->
@@ -146,14 +202,7 @@ internal fun challengeCopy(snapshot: AttestationSnapshot): TeeText = when {
 
 internal fun verifiedBootCopy(snapshot: AttestationSnapshot): TeeText {
     val root = snapshot.rootOfTrust ?: return copyMessage(TeeValueCopyKey.VAL_UNAVAILABLE)
-    val state = when (val rawState = root.verifiedBootState) {
-        "Verified" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_VERIFIED)
-        "Unverified" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_UNVERIFIED)
-        "SelfSigned" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_SELF_SIGNED)
-        "Failed" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_FAILED)
-        "Unknown", null -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_UNKNOWN)
-        else -> rawBody(rawState)
-    }
+    val state = bootStateCopy(root.verifiedBootState)
     val lock = copyMessage(
         when (root.deviceLocked) {
             true -> TeeValueCopyKey.VAL_LOCK_LOCKED
@@ -165,8 +214,19 @@ internal fun verifiedBootCopy(snapshot: AttestationSnapshot): TeeText {
     return joinCopy(state, lock, hash)
 }
 
+private fun bootStateCopy(rawState: String?): TeeText {
+    return when (rawState) {
+        "Verified" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_VERIFIED)
+        "Unverified" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_UNVERIFIED)
+        "SelfSigned" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_SELF_SIGNED)
+        "Failed" -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_FAILED)
+        "Unknown", null -> copyMessage(TeeValueCopyKey.VAL_BOOT_STATE_UNKNOWN)
+        else -> rawBody(rawState)
+    }
+}
+
 internal fun deviceInfoCopy(snapshot: AttestationSnapshot): TeeText {
-    val labels = snapshot.deviceInfo.asDisplayMap().keys.joinToString(separator = ", ")
+    val labels = deviceInfoLabelCopies(snapshot)
     return if (labels.isEmpty()) {
         copyMessage(
             if (snapshot.deviceUniqueAttestation) {
@@ -175,10 +235,29 @@ internal fun deviceInfoCopy(snapshot: AttestationSnapshot): TeeText {
                 TeeValueCopyKey.VAL_DEVICE_NOT_INCLUDED
             },
         )
-    } else if (snapshot.deviceUniqueAttestation) {
-        copyMessage(TeeValueCopyKey.VAL_DEVICE_UNIQUE_SUFFIX, rawArg(labels))
     } else {
-        rawBody(labels)
+        val joined = joinWith(TeeValueCopyKey.VAL_LIST_COMMA_SPACE_PAIR, labels)
+        if (snapshot.deviceUniqueAttestation) {
+            copyMessage(TeeValueCopyKey.VAL_DEVICE_UNIQUE_SUFFIX, nested(joined))
+        } else {
+            joined
+        }
+    }
+}
+
+/** Mirrors `AttestedDeviceInfo.asDisplayMap()` key order without exposing the English map keys. */
+private fun deviceInfoLabelCopies(snapshot: AttestationSnapshot): List<TeeText> {
+    val info = snapshot.deviceInfo
+    return buildList {
+        info.brand?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_BRAND)) }
+        info.device?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_DEVICE)) }
+        info.product?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_PRODUCT)) }
+        info.manufacturer?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_MANUFACTURER)) }
+        info.model?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_MODEL)) }
+        info.serial?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_SERIAL)) }
+        info.imei?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_IMEI)) }
+        info.secondImei?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_SECOND_IMEI)) }
+        info.meid?.let { add(copyMessage(TeeValueCopyKey.VAL_DEVICE_LABEL_MEID)) }
     }
 }
 

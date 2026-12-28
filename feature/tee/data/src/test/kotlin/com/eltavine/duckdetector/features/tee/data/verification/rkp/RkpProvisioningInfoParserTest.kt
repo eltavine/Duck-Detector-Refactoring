@@ -107,7 +107,7 @@ class RkpProvisioningInfoParserTest {
 
     @Test
     fun `invalid DER wrapping is reported without escaping into the scan`() {
-        for (der in listOf("", "a0", "04", "0480a00000", "0402a0", "0401a000", "3000")) {
+        for (der in listOf("", "a0", "04", "0480a00000", "0402a0", "040101", "3000")) {
             assertNotNull(der, parser.parse(hex(der)).issue)
         }
     }

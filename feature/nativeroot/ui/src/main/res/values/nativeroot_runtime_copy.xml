@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nativeroot_copy_cgroup_label_lsposed_companion">LSPosed companion residue</string>
+    <string name="nativeroot_copy_cgroup_label_residue_process">%1$s residue process</string>
+    <string name="nativeroot_copy_cgroup_label_root_domain_context">Root-domain process context</string>
+    <string name="nativeroot_copy_cgroup_label_process_context">%1$s process context</string>
+    <string name="nativeroot_copy_cgroup_uid_mismatch_detail">Cgroup path %1$s places PID %2$s under uid_%3$s, but /proc/%4$s/status reported uid=%5$s.%6$s%7$s</string>
+    <string name="nativeroot_copy_cgroup_token_detail">Native cgroup scan exposed a suspicious process token under %1$s.%2$s%3$s</string>
+    <string name="nativeroot_copy_cgroup_context_detail">Native cgroup scan exposed PID %1$s under %2$s with suspicious SELinux context %3$s.%4$s%5$s</string>
+    <string name="nativeroot_copy_cgroup_visibility_detail_confirmed">Java File view did not expose PID %1$s under %2$s, but native getdents did%3$s; native syscall liveness confirmed PID existence.%4$s%5$s</string>
+    <string name="nativeroot_copy_cgroup_visibility_detail_unconfirmed">Java File view did not expose PID %1$s under %2$s, but native getdents did%3$s; syscall liveness did not confirm PID existence.%4$s%5$s</string>
+    <string name="nativeroot_copy_cgroup_liveness_confirmed">\nLiveness: %1$s</string>
+    <string name="nativeroot_copy_cgroup_liveness_unconfirmed">\nLiveness: unconfirmed</string>
+    <string name="nativeroot_copy_cgroup_visibility_pid_count">(native pidCount=%1$s)</string>
+    <string name="nativeroot_copy_cgroup_result_detail">Checked %1$s candidate uid path(s); native accessible=%2$s, native pid entries=%3$s, native proc denied=%4$s, Java visible paths=%5$s.</string>
+    <string name="nativeroot_copy_shell_tmp_owner_detail">Expected shell:shell (%1$s:%2$s) for %3$s, but found %4$s:%5$s.</string>
+    <string name="nativeroot_copy_shell_tmp_mode_detail">Expected mode %1$s for %2$s, but found %3$s.</string>
+    <string name="nativeroot_copy_shell_tmp_inode_detail">The inode for %1$s is %2$s, above the heuristic review threshold %3$s. This is weaker than owner/mode drift and can also reflect deletion or recreation history.</string>
+    <string name="nativeroot_copy_shell_tmp_env_errno">Could not stat %1$s: errno=%2$s.</string>
+    <string name="nativeroot_copy_shell_tmp_env_failure">Could not stat %1$s: %2$s.</string>
+    <string name="nativeroot_copy_shell_tmp_env_no_sample">No shell tmp metadata sample was available.</string>
+    <string name="nativeroot_copy_root_process_env_enum_failed">Could not enumerate %1$s.</string>
+    <string name="nativeroot_copy_root_process_env_checked">Checked %1$s process status/statm pair(s); denied=%2$s.</string>
+    <string name="nativeroot_copy_privileged_identity_env_unavailable">No package context or process enumeration.</string>
+    <string name="nativeroot_copy_self_uids_summary_zero">UID 0 observed</string>
+    <string name="nativeroot_copy_self_uids_summary_mismatch">Different UIDs</string>
+    <string name="nativeroot_copy_self_uids_summary_incomplete">Incomplete credentials</string>
+    <string name="nativeroot_copy_self_uids_summary_consistent">Consistent</string>
+    <string name="nativeroot_copy_self_uids_detail">Process leader real/effective/saved/fs=%1$s. Calling thread UID=%2$s, getresuid=%3$s. Namespace-relative, non-atomic observations cannot establish how credentials were acquired.</string>
+    <string name="nativeroot_copy_self_uids_status_malformed">Missing, duplicate or malformed Uid field</string>
+    <string name="nativeroot_copy_self_uids_status_permission_denied">Permission denied</string>
+    <string name="nativeroot_copy_self_uids_thread_unavailable">native bridge unavailable</string>
+    <string name="nativeroot_copy_self_uids_thread_errno">errno=%1$s</string>
+    <string name="nativeroot_copy_self_uids_thread_invalid">invalid result</string>
+    <string name="nativeroot_copy_priv_summary_name_overlap">Name overlap</string>
+    <string name="nativeroot_copy_priv_summary_no_candidates">No visible candidates</string>
+    <string name="nativeroot_copy_priv_summary_partial">Partial</string>
+    <string name="nativeroot_copy_priv_summary_no_overlap">No visible overlap</string>
+    <string name="nativeroot_copy_priv_detail">Visible UID 0 package names=%1$s, queried=%2$s, unresolved=%3$s, inaccessible records=%4$s, incomplete=%5$s. %6$sOnly original priv-app paths are compared. Updated system packages are unresolved. A name can be shared or reused. An overlap does not prove ownership, privileged permissions or impersonation.</string>
+    <string name="nativeroot_copy_sock_diag_summary_unsupported">Unsupported</string>
+    <string name="nativeroot_copy_sock_diag_summary_denied">Creation denied</string>
+    <string name="nativeroot_copy_sock_diag_summary_allowed">Creation allowed</string>
+    <string name="nativeroot_copy_sock_diag_summary_close_failed">Allowed, close failed</string>
+    <string name="nativeroot_copy_sock_diag_summary_restricted">Platform access restricted</string>
+    <string name="nativeroot_copy_sock_diag_not_evaluated">Not evaluated</string>
+    <string name="nativeroot_copy_sock_diag_no_baseline">No policy baseline for API %1$s.</string>
+    <string name="nativeroot_copy_sock_diag_domain_unconfirmed">An applicable ordinary untrusted_app domain could not be confirmed.</string>
+    <string name="nativeroot_copy_sock_diag_detail">NETLINK_SOCK_DIAG creation only. API %1$s, %2$s, %3$s. No connection data requested. Denial does not identify the enforcing layer. Success does not prove access to socket records.</string>
+    <string name="nativeroot_copy_page_pair_summary_differs">Residency differs</string>
+    <string name="nativeroot_copy_page_pair_summary_agree">Observations agree</string>
+    <string name="nativeroot_copy_page_pair_detail">Resident pages in ordinary process %1$s/%2$s, isolated process %3$s/%4$s. Sequential samples run under different security policies. A difference cannot identify a hiding module.</string>
+    <string name="nativeroot_copy_page_pair_reason_no_scope">Ordinary process lacks complete controls or supported ABI/kernel scope.</string>
+    <string name="nativeroot_copy_page_pair_reason_missing_sample">Isolated sample missing or malformed.</string>
+    <string name="nativeroot_copy_page_pair_reason_seccomp">The isolated child was blocked by seccomp.</string>
+    <string name="nativeroot_copy_page_pair_reason_out_of_scope">Isolated sample outside scope or missing complete controls.</string>
+    <string name="nativeroot_copy_page_pair_reason_app_context">Ordinary app context required.</string>
+    <string name="nativeroot_copy_page_pair_reason_unexpected_reply">Unexpected response or sender.</string>
+    <string name="nativeroot_copy_page_pair_reason_invalid_reply">Invalid isolated reply.</string>
+    <string name="nativeroot_copy_page_pair_reason_disconnected">Isolated service disconnected.</string>
+    <string name="nativeroot_copy_page_pair_reason_no_isolation">Service could not confirm isolation.</string>
+    <string name="nativeroot_copy_page_pair_reason_binding_died">Isolated binding died.</string>
+    <string name="nativeroot_copy_page_pair_reason_bind_refused">Isolated service binding refused.</string>
+    <string name="nativeroot_copy_page_pair_reason_timeout">Isolated sample timed out.</string>
+    <string name="nativeroot_copy_pty_value_rejected">Rejected</string>
+    <string name="nativeroot_copy_pty_detail_app_unavailable">App context, supported Android or native library unavailable</string>
+    <string name="nativeroot_copy_pty_detail_no_service">Package service unavailable</string>
+    <string name="nativeroot_copy_pty_detail_control_path">Ordinary FD control did not return the caller\'s package path</string>
+    <string name="nativeroot_copy_pty_detail_deadline_transfer">Deadline exceeded before PTY transfer</string>
+    <string name="nativeroot_copy_pty_detail_no_pty">Fresh app-labelled PTY not available</string>
+    <string name="nativeroot_copy_pty_detail_unhandled">NativeTest PTY Binder transaction returned without DeadObjectException, even though transact was unhandled.</string>
+    <string name="nativeroot_copy_pty_detail_deadline_before_tx">PTY deadline exceeded before transaction</string>
+    <string name="nativeroot_copy_pty_detail_prep_failed">PTY parcel preparation failed</string>
+    <string name="nativeroot_copy_pty_detail_other_exception">NativeTest PTY Binder returned an exception other than DeadObjectException.</string>
+    <string name="nativeroot_copy_pty_detail_no_dead_object">NativeTest PTY Binder transaction returned without DeadObjectException.</string>
+    <string name="nativeroot_copy_pty_detail_invalid_control">Invalid regular FD control</string>
+    <string name="nativeroot_copy_pty_detail_paths_match">Package service returned the same package paths through the app PTY; NativeTest permission-loophole predicate matched.</string>
+    <string name="nativeroot_copy_pty_detail_unverified_output">PTY Binder transaction returned without DeadObjectException; NativeTest treats this as a permission-loophole positive, even though the package output was not verified.</string>
+    <string name="nativeroot_copy_pty_detail_rejected">PTY transfer failed while regular FD controls succeeded before and after. This does not identify a specific SELinux denial.</string>
+    <string name="nativeroot_copy_pty_detail_inconclusive">PTY transfer response or repeated control was inconclusive</string>
+    <string name="nativeroot_copy_pty_detail_retained">%1$s Retained process-lifetime positive; current observation: %2$s (%3$s).</string>
+    <string name="nativeroot_copy_mount_env_unreadable">Could not read the current process mount namespace or anchor mounts.</string>
+    <string name="nativeroot_copy_mount_env_no_data">The isolated helper process did not return mount namespace data.</string>
+    <string name="nativeroot_copy_mount_env_detail_compared">mainNamespace=%1$s\nisolatedNamespace=%2$s\nCompared /apex, /system, and /vendor anchor mounts between the main app process and an isolated helper process.</string>
+    <string name="nativeroot_copy_mount_env_detail_drift">mainNamespace=%1$s\nisolatedNamespace=%2$s\nCompared /apex, /system, and /vendor anchor mounts between the main app process and an isolated helper process.\n%3$s</string>
+    <string name="nativeroot_copy_mount_env_detail_only_inode">mainNamespace=%1$s\nisolatedNamespace=%2$s\nCompared /apex, /system, and /vendor anchor mounts between the main app process and an isolated helper process.\nOnly mount namespace inode drift was comparable.</string>
+    <string name="nativeroot_copy_mount_env_detail_matched">mainNamespace=%1$s\nisolatedNamespace=%2$s\nCompared /apex, /system, and /vendor anchor mounts between the main app process and an isolated helper process.\nSemantic anchor mounts matched.</string>
+    <string name="nativeroot_copy_manager_env_context_unavailable">Context unavailable.</string>
+    <string name="nativeroot_copy_manager_env_restricted">PackageManager visibility is restricted, so known KernelSU manager packages may be hidden.</string>
+    <string name="nativeroot_copy_manager_env_unknown">PackageManager inventory was unavailable or anomalous, so package absence is inconclusive.</string>
+    <string name="nativeroot_copy_manager_env_not_visible">Known KernelSU manager packages were not visible.</string>
+    <string name="nativeroot_copy_manager_env_caveat">\nThis is only a weak corroboration signal. Package visibility, repackaging, or a renamed manager can all hide or alter it.</string>
+    <string name="nativeroot_copy_append_line">%1$s%2$s</string>
+    <string name="nativeroot_copy_temp_root_detail_artifact">File \"%1$s\" in %2$s is a known temporary root infrastructure artifact (ksud/temp_su/ksu-helper/ksu-payload).</string>
+    <string name="nativeroot_copy_temp_root_detail_cve">File \"%1$s\" in %2$s matches the CVE-2026-43499 temp root tooling, so that tooling was staged on this device.</string>
+</resources>

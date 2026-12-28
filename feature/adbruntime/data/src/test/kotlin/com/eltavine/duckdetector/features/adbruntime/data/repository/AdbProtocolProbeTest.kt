@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.adbruntime.data.repository
 
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsServiceKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolResponseKind
 import java.io.InputStream
 import java.net.InetAddress
@@ -46,6 +47,11 @@ class AdbProtocolProbeTest {
             assertTrue(snapshot.confirmed)
             assertEquals(AdbProbeState.OBSERVED, snapshot.state)
             assertEquals(AdbProtocolResponseKind.AUTH_TOKEN, snapshot.responseKind)
+            assertEquals(
+                "The local listener answered A_CNXN with an ADB AUTH token.",
+                snapshot.detail,
+            )
+            assertEquals(AdbProtocolDetailNote.AUTH_TOKEN_RESPONSE, snapshot.detailNote)
         }
     }
 
@@ -65,6 +71,11 @@ class AdbProtocolProbeTest {
         }.also { snapshot ->
             assertTrue(snapshot.confirmed)
             assertEquals(AdbProtocolResponseKind.CONNECT, snapshot.responseKind)
+            assertEquals(
+                "The local listener answered with a valid ADB CNXN banner.",
+                snapshot.detail,
+            )
+            assertEquals(AdbProtocolDetailNote.CONNECT_RESPONSE, snapshot.detailNote)
         }
     }
 
@@ -82,6 +93,8 @@ class AdbProtocolProbeTest {
         }.also { snapshot ->
             assertFalse(snapshot.confirmed)
             assertEquals(AdbProbeState.NOT_OBSERVED, snapshot.state)
+            assertEquals("The listener returned an invalid ADB header.", snapshot.detail)
+            assertEquals(AdbProtocolDetailNote.INVALID_HEADER, snapshot.detailNote)
         }
     }
 
@@ -96,6 +109,11 @@ class AdbProtocolProbeTest {
             assertTrue(snapshot.confirmed)
             assertEquals(AdbProbeState.OBSERVED, snapshot.state)
             assertEquals(AdbProtocolResponseKind.START_TLS, snapshot.responseKind)
+            assertEquals(
+                "The local listener answered A_CNXN with the ADB START_TLS packet.",
+                snapshot.detail,
+            )
+            assertEquals(AdbProtocolDetailNote.START_TLS_RESPONSE, snapshot.detailNote)
         }
     }
 
@@ -123,6 +141,8 @@ class AdbProtocolProbeTest {
         )
 
         assertEquals(AdbProbeState.UNAVAILABLE, snapshot.state)
+        assertEquals("The advertised ADB endpoint was not valid.", snapshot.detail)
+        assertEquals(AdbProtocolDetailNote.INVALID_ENDPOINT, snapshot.detailNote)
     }
 
     @Test
@@ -134,6 +154,11 @@ class AdbProtocolProbeTest {
         }.also { snapshot ->
             assertFalse(snapshot.confirmed)
             assertEquals(AdbProbeState.NOT_OBSERVED, snapshot.state)
+            assertEquals(
+                "The local listener did not return the expected ADB first packet for this service type.",
+                snapshot.detail,
+            )
+            assertEquals(AdbProtocolDetailNote.UNEXPECTED_PACKET, snapshot.detailNote)
         }
     }
 

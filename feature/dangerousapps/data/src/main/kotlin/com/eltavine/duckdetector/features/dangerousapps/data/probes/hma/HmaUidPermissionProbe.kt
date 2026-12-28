@@ -23,12 +23,16 @@ import android.content.pm.PermissionInfo
 import android.os.Build
 import android.os.Process
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaAndroid17PermissionDisabledDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorCheck
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaPermissionSemanticsRequiredDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidPermissionUnavailableDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidPermissionEvidence
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidPermissionObservation
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidPermissionPolicy
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidPermissionVisibilityDetail
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 
@@ -63,8 +67,13 @@ internal class HmaUidPermissionProbe(
     suspend fun run(visibility: DangerousPackageVisibility): HmaBehaviorCheck {
         coroutineContext.ensureActive()
         val kind = HmaCheckKind.UID_PERMISSION_VISIBILITY
-        if (visibility != DangerousPackageVisibility.FULL) return HmaBehaviorCheck(
-            kind, HmaCheckState.PERMISSION_LIMITED, "Full package visibility is required for the experimental UID permission comparison.")
+        if (visibility != DangerousPackageVisibility.FULL) {
+            val explanation = HmaUidPermissionVisibilityDetail
+            return HmaBehaviorCheck(
+                kind, HmaCheckState.PERMISSION_LIMITED, explanation.english(),
+                explanation = explanation,
+            )
+        }
         val identity = try {
             caller()
         } catch (failure: Exception) {
@@ -73,13 +82,14 @@ internal class HmaUidPermissionProbe(
             return failed(failure)
         }
         if (identity.sdkFull >= ANDROID_17_QPR2_SDK_FULL) {
-            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED,
-                "UID permission comparison is disabled on Android 17 QPR2 and later " +
-                    "(SDK_INT_FULL=${identity.sdkFull}).")
+            val explanation = HmaAndroid17PermissionDisabledDetail(identity.sdkFull)
+            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED, explanation.english(),
+                explanation = explanation)
         }
         if (identity.sdk !in 35..37 || identity.uid % 100000 !in 10000..19999 || !identity.nonInstantDefinitions) {
-            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED,
-                "Requires reviewed Android 15–17 permission semantics, an ordinary caller UID and non-instant permission definitions.")
+            val explanation = HmaPermissionSemanticsRequiredDetail
+            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED, explanation.english(),
+                explanation = explanation)
         }
         val firstUid = identity.uid / 100000 * 100000 + 10000
         var checked = 0
@@ -136,8 +146,13 @@ internal class HmaUidPermissionProbe(
 
     private fun failed(cause: Throwable): HmaBehaviorCheck {
         val failure = HmaUidCallFailure.from(cause)
-        return HmaBehaviorCheck(HmaCheckKind.UID_PERMISSION_VISIBILITY, failure.state,
-            "Experimental UID permission comparison unavailable: ${failure.detail}")
+        val explanation = HmaUidPermissionUnavailableDetail(failure.detail)
+        return HmaBehaviorCheck(
+            HmaCheckKind.UID_PERMISSION_VISIBILITY,
+            failure.state,
+            explanation.english(),
+            explanation = explanation,
+        )
     }
 
     private companion object {

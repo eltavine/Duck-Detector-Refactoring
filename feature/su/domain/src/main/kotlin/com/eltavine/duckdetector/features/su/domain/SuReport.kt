@@ -88,6 +88,13 @@ data class SuMethodResult(
     val detailFacts: SuMethodDetail = SuMethodDetail.None,
 )
 
+enum class SuFailureKind {
+    /** [SuReport.errorMessage] is the raw exception message and stays literal technical evidence. */
+    MESSAGE,
+    /** The scan had no exception message; the fixed text in [SuReport.errorMessage] is only a canonical fallback. */
+    SCAN_FAILED,
+}
+
 data class SuReport(
     val stage: SuStage,
     val suBinaries: List<String>,
@@ -104,6 +111,7 @@ data class SuReport(
     val deniedProcessCount: Int,
     val methods: List<SuMethodResult>,
     val errorMessage: String? = null,
+    val failureKind: SuFailureKind = SuFailureKind.MESSAGE,
 ) {
     val hasRootIndicators: Boolean
         get() = suBinaries.isNotEmpty() || daemons.isNotEmpty() || selfContextAbnormal || suspiciousProcesses.isNotEmpty()
@@ -143,5 +151,11 @@ data class SuReport(
                 errorMessage = message,
             )
         }
+
+        /**
+         * Keeps the fixed English text in canonical reports while letting presentation localize the
+         * message-less failure. Raw exception messages must continue to use [failed].
+         */
+        fun scanFailed(): SuReport = failed("SU scan failed.").copy(failureKind = SuFailureKind.SCAN_FAILED)
     }
 }

@@ -20,6 +20,8 @@ package com.eltavine.duckdetector.features.customrom.presentation.copy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomFindingDetail
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodKind
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodOutcome
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodResult
@@ -135,13 +137,9 @@ internal class CustomRomMethodsCopyMapper {
         CustomRomMethodKind.REFLECTION_SCAN -> mappedLines(report.reflectionFindings) { finding ->
             message(CustomRomCopyKey.DETAIL_METHOD_FIELD_EQUALS, raw(finding.signal), raw(finding.detail))
         }
-        CustomRomMethodKind.MAPS_INJECTION -> mappedLines(report.resourceInjectionFindings) { finding ->
-            message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.signal), raw(finding.detail))
-        }
+        CustomRomMethodKind.MAPS_INJECTION -> resourceInjectionDetail(report)
         CustomRomMethodKind.NATIVE_FILES -> nativeFilesDetail(report)
-        CustomRomMethodKind.NATIVE_POLICY -> mappedLines(report.policyFindings) { finding ->
-            message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.romName), raw(finding.detail))
-        }
+        CustomRomMethodKind.NATIVE_POLICY -> policyDetail(report)
         CustomRomMethodKind.NATIVE_SYMBOLS -> when {
             report.symbolFindings.isNotEmpty() -> mappedLines(report.symbolFindings) { finding ->
                 message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.signal), raw(finding.detail))
@@ -157,13 +155,23 @@ internal class CustomRomMethodsCopyMapper {
         val lines = mutableListOf<UiText>()
         if (report.modificationFindings.isNotEmpty()) {
             report.modificationFindings.forEach { finding ->
-                lines += message(
-                    CustomRomCopyKey.DETAIL_METHOD_MODIFICATION_FINDING,
-                    raw(finding.category),
-                    raw(finding.signal),
-                    raw(finding.summary),
-                    raw(finding.detail),
-                )
+                if (finding.copy == null) {
+                    lines += message(
+                        CustomRomCopyKey.DETAIL_METHOD_MODIFICATION_FINDING,
+                        raw(finding.category),
+                        raw(finding.signal),
+                        raw(finding.summary),
+                        raw(finding.detail),
+                    )
+                } else {
+                    lines += message(
+                        CustomRomCopyKey.DETAIL_METHOD_MODIFICATION_FINDING,
+                        nested(modificationCategoryCopy(finding) ?: literal(finding.category)),
+                        raw(finding.signal),
+                        nested(modificationSummaryCopy(finding) ?: literal(finding.summary)),
+                        nested(modificationDetailCopy(finding)),
+                    )
+                }
             }
             if (report.propertyAreaParseFailures > 0) {
                 lines += message(
@@ -201,6 +209,35 @@ internal class CustomRomMethodsCopyMapper {
             )
         }
         return listOf(message(CustomRomCopyKey.DETAIL_MODIFICATION_UNAVAILABLE))
+    }
+
+    private fun resourceInjectionDetail(report: CustomRomReport): List<UiText>? =
+        report.resourceInjectionFindings.takeIf { it.isNotEmpty() }?.flatMap { finding ->
+            val detail = finding.detailCopy as? CustomRomFindingDetail.ResourceMapInjection
+                ?: return@flatMap listOf(
+                    message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.signal), raw(finding.detail)),
+                )
+            resourceMapDetailLines(detail).mapIndexed { index, line ->
+                if (index == 0) {
+                    message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.signal), nested(line))
+                } else {
+                    line
+                }
+            }
+        }
+
+    private fun policyDetail(report: CustomRomReport): List<UiText>? =
+        report.policyFindings.takeIf { it.isNotEmpty() }?.map { policyFindingLine(report, it) }
+
+    private fun policyFindingLine(report: CustomRomReport, finding: CustomRomFinding): UiText {
+        val label = finding.romLabel ?: report.detectedRomLabels[finding.romName]
+        val hits = finding.detailCopy as? CustomRomFindingDetail.PolicyHits
+        if (label == null && hits == null) {
+            return message(CustomRomCopyKey.DETAIL_METHOD_COLON, raw(finding.romName), raw(finding.detail))
+        }
+        val name = romLabelCopy(label) ?: literal(finding.romName)
+        val detail = hits?.let(::policyHitsCopy) ?: literal(finding.detail)
+        return message(CustomRomCopyKey.DETAIL_METHOD_COLON, nested(name), nested(detail))
     }
 
     private fun nativeFilesDetail(report: CustomRomReport): List<UiText>? = buildList {

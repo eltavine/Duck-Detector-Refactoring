@@ -175,6 +175,14 @@ limitations under the License.
     <string name="virtualization_copy_method_cross_process_detail_fallback">Compares regular helper-process paths, mount anchors, and artifact sets against the main process and startup preload.</string>
     <string name="virtualization_copy_method_isolated_detail_fallback">Compares the isolated process against the main process for host residue, namespace drift, and anchor-mount divergence.</string>
     <string name="virtualization_copy_method_host_apps_detail_fallback">Checks known virtualization host packages via PackageManager, FUSE paths, native /data stats, and special paths.</string>
+    <string name="virtualization_copy_method_helper_timeout">Virtualization helper process timed out.</string>
+    <string name="virtualization_copy_method_helper_null_binder">Detector service returned a null binder.</string>
+    <string name="virtualization_copy_method_helper_profile_mismatch">Helper profile mismatch. expected=%1$s actual=%2$s</string>
+    <string name="virtualization_copy_method_helper_bind_attempts_exhausted">The system stopped the helper service before it connected, on both attempts.</string>
+    <string name="virtualization_copy_method_helper_binding_died">The helper service binding died before it answered.</string>
+    <string name="virtualization_copy_method_helper_bind_failed">The dedicated virtualization probe process could not be bound.</string>
+    <string name="virtualization_copy_method_helper_binder_call_failed">Helper Binder call failed.</string>
+    <string name="virtualization_copy_method_helper_binder_call_failed_with_detail">Helper Binder call failed: %1$s</string>
     <string name="virtualization_copy_signal_preload_format">Startup preload %1$s</string>
     <string name="virtualization_copy_signal_preload_qemu_property">QEMU property</string>
     <string name="virtualization_copy_signal_preload_emulator_hardware">Emulator hardware</string>

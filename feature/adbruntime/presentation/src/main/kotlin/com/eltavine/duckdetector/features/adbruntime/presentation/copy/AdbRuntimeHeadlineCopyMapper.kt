@@ -55,7 +55,7 @@ internal object AdbRuntimeHeadlineCopyMapper {
         AdbRuntimeStage.READY -> when {
             findings.isNotEmpty() -> copyText(AdbRuntimeCopyKey.SUMMARY_FINDINGS)
             report.isAdbActive() -> copyText(AdbRuntimeCopyKey.SUMMARY_ACTIVE)
-            !report.probed -> report.unavailableReason?.let(UiText::Literal)
+            !report.probed -> unavailableDetailText(report.unavailableNote, report.unavailableReason)
                 ?: copyText(AdbRuntimeCopyKey.SUMMARY_UNPROBED)
             else -> copyText(AdbRuntimeCopyKey.SUMMARY_CLEAN)
         }

@@ -32,7 +32,7 @@ public class BoundedBinderCall<T>(
 
     public fun run(block: (expired: () -> Boolean) -> T): T {
         val cancelled = AtomicBoolean(false)
-        if (!busy.compareAndSet(false, true)) return unavailable("Previous Binder call is still running")
+        if (!busy.compareAndSet(false, true)) return unavailable(BUSY_REASON)
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
         val task = try {
             val expired = { cancelled.get() || System.nanoTime() - deadline >= 0 }
@@ -56,11 +56,19 @@ public class BoundedBinderCall<T>(
             task.get(timeoutMillis, TimeUnit.MILLISECONDS)
         } catch (_: TimeoutException) {
             cancelled.set(true)
-            unavailable("Binder deadline exceeded; no replacement worker started")
+            unavailable(DEADLINE_EXCEEDED_REASON)
         } catch (e: Exception) {
             cancelled.set(true)
             if (e is InterruptedException) Thread.currentThread().interrupt()
             unavailable(PlatformFailureName.of(e))
         }
+    }
+
+    public companion object {
+        /** The single in-flight worker has not finished; no second Binder call is issued. */
+        public const val BUSY_REASON: String = "Previous Binder call is still running"
+        /** The caller deadline elapsed; the in-flight call is not replaced. */
+        public const val DEADLINE_EXCEEDED_REASON: String =
+            "Binder deadline exceeded; no replacement worker started"
     }
 }

@@ -74,7 +74,7 @@ internal fun zygotePermissionMethod(result: LSPosedZygotePermissionProbeResult):
             result.detail,
         detailCopy = lsposedText(
             LSPosedCopyKey.MD_ZYGOTE_PERMISSIONS,
-            lsposedLiteral(result.detail),
+            result.detailCopy ?: lsposedLiteral(result.detail),
         ),
     )
 }

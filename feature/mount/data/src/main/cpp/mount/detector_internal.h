@@ -199,8 +199,11 @@ namespace duckdetector::mount::detail {
             const std::string &label,
             const std::string &value,
             const std::string &detail,
-            const std::string &kind
+            const std::string &kind,
+            std::vector<MountCopyPartRecord> copyParts = {}
     );
+
+    std::vector<MountCopyPartRecord> legacy_mount_id_copy_parts(const std::string &explanation);
 
     bool is_system_partition(const std::string &path);
 

@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,17 @@ namespace customrom {
         std::string signal;
         std::string summary;
         std::string detail;
+        // Producer kind ("prop-area", "prop-serial", "prop-tail") lets presentation localize
+        // synthesized copy without parsing the canonical English fields above.
+        std::string kind;
+        // Context used only to explain a typed detail; never replaces canonical detail.
+        std::string copy_context;
+        int hole_count = 0;
+        struct HoleRange {
+            uint64_t offset = 0;
+            uint64_t length = 0;
+        };
+        std::vector<HoleRange> hole_ranges;
     };
 
     struct PropertyIntegritySnapshot {

@@ -134,4 +134,24 @@ limitations under the License.
     <string name="rootmanagers_copy_detail_identity_unverified">Identity unverified. Permission ownership alone does not establish a root manager.</string>
     <string name="rootmanagers_copy_label_owner_directory_coordinates">Owner directory coordinates</string>
     <string name="rootmanagers_copy_detail_user_ids_searched">User IDs 0–999 searched. Mount namespaces and access restrictions can hide existing directories.</string>
+    <string name="rootmanagers_copy_issue_launcher_service_unavailable">This device exposes no LauncherApps service.</string>
+    <string name="rootmanagers_copy_issue_profile_list_denied">The platform denied the profile list: %1$s</string>
+    <string name="rootmanagers_copy_issue_no_accessible_profiles">The platform returned no accessible profiles.</string>
+    <string name="rootmanagers_copy_issue_no_profile_with_launcher_activity">No accessible profile returned a launcher activity.</string>
+    <string name="rootmanagers_copy_issue_profile_denied">Profile %1$s was denied: %2$s</string>
+    <string name="rootmanagers_copy_issue_profile_no_launcher_activity">Profile %1$s returned no launcher activity, so it was not observed.</string>
+    <string name="rootmanagers_copy_issue_package_sweep_unavailable">The installed-package sweep was unavailable: %1$s</string>
+    <string name="rootmanagers_copy_issue_zygote_preload_field_unavailable">The zygote preload field could not be resolved, so the zygote anchor was not read.</string>
+    <string name="rootmanagers_copy_issue_certificates_missing">%1$s app(s) returned no signing information.</string>
+    <string name="rootmanagers_copy_issue_payload_directories_unreadable">%1$s native library director(ies) could not be read.</string>
+    <string name="rootmanagers_copy_list_newline">%1$s\n%2$s</string>
+    <string name="rootmanagers_copy_canary_detail_researched_platform_range">Researched platform range: Android 13–17.</string>
+    <string name="rootmanagers_copy_canary_detail_host_signed_asset_missing">A host-signed installer canary asset is not available.</string>
+    <string name="rootmanagers_copy_canary_detail_update_packages_permission_missing">The host does not hold UPDATE_PACKAGES_WITHOUT_USER_ACTION.</string>
+    <string name="rootmanagers_copy_canary_detail_source_install_authorization_unavailable">Source-install authorization is unavailable; no settings screen was opened.</string>
+    <string name="rootmanagers_copy_canary_detail_another_probe_owns_session">Another probe owns the installer session.</string>
+    <string name="rootmanagers_copy_canary_detail_rate_limit_cooldown">Wait at least %1$s seconds between installation checks.</string>
+    <string name="rootmanagers_copy_canary_detail_unexpected_installation_success">Unexpected installation success; disable this experiment.</string>
+    <string name="rootmanagers_copy_canary_detail_installer_status">Installer returned status %1$s, legacy %2$s; no verified permission-owner result.</string>
+    <string name="rootmanagers_copy_canary_detail_callback_timed_out">Installer callback timed out.</string>
 </resources>

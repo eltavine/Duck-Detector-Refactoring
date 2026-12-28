@@ -81,7 +81,9 @@ internal class ZygiskMethodCopyMapper {
         is ZygiskMethodSemantic.FdTrap -> Content(
             value = methodSummaryText(semantic.summaryKey),
             detail = listOf(
-                semantic.detail?.let(::literal) ?: text(ZygiskCopyKey.METHOD_DETAIL_FD_TRAP_FALLBACK),
+                semantic.detail?.let {
+                    fdTrapDetailText(semantic.detailKind, semantic.detailParameter, it)
+                } ?: text(ZygiskCopyKey.METHOD_DETAIL_FD_TRAP_FALLBACK),
             ),
         )
         is ZygiskMethodSemantic.NativeSnapshot -> fixed(
@@ -169,8 +171,8 @@ internal class ZygiskMethodCopyMapper {
                 ZygiskCopyKey.METHOD_DETAIL_SOLIST_ACCOUNTING,
                 nested(base),
                 state,
-                raw(accounting.countersEvaluated.toString()),
-                raw(accounting.allocatorEvaluated.toString()),
+                nested(flagText(accounting.countersEvaluated)),
+                nested(flagText(accounting.allocatorEvaluated)),
                 count(accounting.dlpiAdds),
                 count(accounting.dlpiSubs),
                 count(accounting.observedEntries),

@@ -160,4 +160,12 @@
     <string name="tee_copy_chk_native_tracing">跟踪</string>
     <string name="tee_copy_chk_native_mappings">映射</string>
     <string name="tee_copy_chk_native_review">复核</string>
+    <string name="tee_copy_chk_native_probes_did_not_run">原生进程侧探针未运行。</string>
+    <string name="tee_copy_chk_native_probes_did_not_run_detail">原生进程侧探针未运行：%1$s</string>
+    <string name="tee_copy_chk_native_clean">正常</string>
+    <string name="tee_copy_chk_native_timing_suspicious_runs">%1$s/%2$s 次可疑运行</string>
+    <string name="tee_copy_chk_native_timing_median_gap">中位间隔 %1$s</string>
+    <string name="tee_copy_chk_native_timing_gap_mad">间隔 MAD %1$s</string>
+    <string name="tee_copy_chk_native_timing_noise_floor">噪声下限 %1$s</string>
+    <string name="tee_copy_chk_native_timing_median_ratio">中位比值 %1$s</string>
 </resources>

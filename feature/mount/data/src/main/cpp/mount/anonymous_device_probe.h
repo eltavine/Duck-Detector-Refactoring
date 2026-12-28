@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include "mount/copy_part_record.h"
 #include <string>
 #include <vector>
 
@@ -19,6 +20,7 @@ namespace duckdetector::mount::detail {
     struct AnonymousDeviceObservation {
         AnonymousDeviceState state = AnonymousDeviceState::Unavailable;
         std::string detail;
+        std::vector<MountCopyPartRecord> copyParts;
     };
 
     AnonymousDeviceObservation observe_anonymous_devices(

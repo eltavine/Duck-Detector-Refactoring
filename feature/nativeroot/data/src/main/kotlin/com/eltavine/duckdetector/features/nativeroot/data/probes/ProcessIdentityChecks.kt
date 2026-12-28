@@ -6,9 +6,13 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Process
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -17,9 +21,13 @@ internal fun readSelfCredentials(thread: LongArray?): NativeRootMethodResult {
     val status = try {
         File("/proc/self/status").readText()
     } catch (failure: IOException) {
-        return evaluateCredentials("", Process.myUid(), thread, PlatformFailureName.of(failure))
+        val reason = PlatformFailureName.of(failure)
+        return evaluateCredentials("", Process.myUid(), thread, reason, UiText.Literal(reason))
     } catch (_: SecurityException) {
-        return evaluateCredentials("", Process.myUid(), thread, "Permission denied")
+        return evaluateCredentials(
+            "", Process.myUid(), thread, "Permission denied",
+            UiText.Message(NativeRootCopyId.SELF_UIDS_STATUS_PERMISSION_DENIED),
+        )
     }
     return evaluateCredentials(status, Process.myUid(), thread)
 }
@@ -40,6 +48,7 @@ internal fun evaluateCredentials(
     caller: Int,
     thread: LongArray?,
     statusFailure: String = "Missing, duplicate or malformed Uid field",
+    statusFailureCopy: UiText = UiText.Message(NativeRootCopyId.SELF_UIDS_STATUS_MALFORMED),
 ): NativeRootMethodResult {
     val leader = leaderUids(status)
     val current = thread?.takeIf { it.size == 4 && it[0] == 0L }?.drop(1)
@@ -55,6 +64,14 @@ internal fun evaluateCredentials(
         incomplete -> "Incomplete credentials"
         else -> "Consistent"
     }
+    val summaryCopy = UiText.Message(
+        when {
+            zero -> NativeRootCopyId.SELF_UIDS_SUMMARY_ZERO
+            mismatch -> NativeRootCopyId.SELF_UIDS_SUMMARY_MISMATCH
+            incomplete -> NativeRootCopyId.SELF_UIDS_SUMMARY_INCOMPLETE
+            else -> NativeRootCopyId.SELF_UIDS_SUMMARY_CONSISTENT
+        },
+    )
     val outcome = when {
         zero || mismatch -> NativeRootMethodOutcome.WARNING
         incomplete -> NativeRootMethodOutcome.SUPPORT
@@ -66,11 +83,27 @@ internal fun evaluateCredentials(
         thread.size == 4 && thread[0] > 0 -> "errno=${thread[0]}"
         else -> "invalid result"
     }
+    val leaderDetailCopy = leader?.joinToString("/")?.let(UiText::Literal) ?: statusFailureCopy
+    val threadDetailCopy = current?.joinToString("/")?.let(UiText::Literal) ?: when {
+        thread == null -> UiText.Message(NativeRootCopyId.SELF_UIDS_THREAD_UNAVAILABLE)
+        thread.size == 4 && thread[0] > 0 ->
+            UiText.Message(NativeRootCopyId.SELF_UIDS_THREAD_ERRNO, TextArg.Literal(thread[0].toString()))
+        else -> UiText.Message(NativeRootCopyId.SELF_UIDS_THREAD_INVALID)
+    }
     return NativeRootMethodResult(
         NativeRootMethod.SELF_UIDS, summary, outcome,
         "Process leader real/effective/saved/fs=$leaderDetail. " +
             "Calling thread UID=$caller, getresuid=$threadDetail. " +
             "Namespace-relative, non-atomic observations cannot establish how credentials were acquired.",
+        copy = NativeRootMethodCopy(
+            summary = summaryCopy,
+            detail = UiText.Message(
+                NativeRootCopyId.SELF_UIDS_DETAIL,
+                TextArg.Nested(leaderDetailCopy),
+                TextArg.Literal(caller.toString()),
+                TextArg.Nested(threadDetailCopy),
+            ),
+        ),
     )
 }
 
@@ -120,14 +153,24 @@ internal fun auditPrivilegedNames(
         it.uid == null || it.statmPages == null || (it.uid == 0 && it.statmPages > 0 && it.cmdline.isBlank())
     }
     val limited = candidates.isEmpty() || unresolved > 0 || candidates.size > 24 || denied > 0 || incomplete > 0
+    val summary = when {
+        conflicts.isNotEmpty() -> "Name overlap"
+        candidates.isEmpty() -> "No visible candidates"
+        limited -> "Partial"
+        else -> "No visible overlap"
+    }
+    val summaryCopy = UiText.Message(
+        when {
+            conflicts.isNotEmpty() -> NativeRootCopyId.PRIV_SUMMARY_NAME_OVERLAP
+            candidates.isEmpty() -> NativeRootCopyId.PRIV_SUMMARY_NO_CANDIDATES
+            limited -> NativeRootCopyId.PRIV_SUMMARY_PARTIAL
+            else -> NativeRootCopyId.PRIV_SUMMARY_NO_OVERLAP
+        },
+    )
+    val conflictText = conflicts.joinToString(postfix = if (conflicts.isEmpty()) "" else ". ")
     return NativeRootMethodResult(
         NativeRootMethod.PRIVILEGED_IDENTITY,
-        when {
-            conflicts.isNotEmpty() -> "Name overlap"
-            candidates.isEmpty() -> "No visible candidates"
-            limited -> "Partial"
-            else -> "No visible overlap"
-        },
+        summary,
         when {
             conflicts.isNotEmpty() -> NativeRootMethodOutcome.WARNING
             limited -> NativeRootMethodOutcome.SUPPORT
@@ -135,8 +178,20 @@ internal fun auditPrivilegedNames(
         },
         "Visible UID 0 package names=${candidates.size}, queried=${minOf(24, candidates.size)}, " +
             "unresolved=$unresolved, inaccessible records=$denied, incomplete=$incomplete. " +
-            conflicts.joinToString(postfix = if (conflicts.isEmpty()) "" else ". ") +
+            conflictText +
             "Only original priv-app paths are compared. Updated system packages are unresolved. A name can be shared or reused. " +
             "An overlap does not prove ownership, privileged permissions or impersonation.",
+        copy = NativeRootMethodCopy(
+            summary = summaryCopy,
+            detail = UiText.Message(
+                NativeRootCopyId.PRIV_DETAIL,
+                TextArg.Literal(candidates.size.toString()),
+                TextArg.Literal(minOf(24, candidates.size).toString()),
+                TextArg.Literal(unresolved.toString()),
+                TextArg.Literal(denied.toString()),
+                TextArg.Literal(incomplete.toString()),
+                TextArg.Literal(conflictText),
+            ),
+        ),
     )
 }

@@ -73,6 +73,7 @@ data class UsbRuntimeSnapshot(
     val configured: Boolean? = null,
     val functions: Set<String> = emptySet(),
     val detail: String? = null,
+    val detailNote: AdbUsbDetailNote? = null,
 ) {
     val adbFunctionEnabled: Boolean get() = "adb" in functions
 }
@@ -92,6 +93,7 @@ data class AdbProtocolSnapshot(
     val state: AdbProbeState = AdbProbeState.NOT_PROBED,
     val responseKind: AdbProtocolResponseKind? = null,
     val detail: String? = null,
+    val detailNote: AdbProtocolDetailNote? = null,
 ) {
     val confirmed: Boolean
         get() = state == AdbProbeState.OBSERVED && responseKind != null
@@ -117,6 +119,7 @@ data class AdbInitSocketSnapshot(
     val state: AdbProbeState,
     val presence: AdbSocketPresence = AdbSocketPresence.UNKNOWN,
     val detail: String? = null,
+    val detailNote: AdbInitSocketDetailNote? = null,
 ) {
     val present: Boolean?
         get() = when (presence) {
@@ -162,6 +165,7 @@ data class AdbMdnsSnapshot(
     val port: Int? = null,
     val protocol: AdbProtocolSnapshot = AdbProtocolSnapshot(),
     val detail: String? = null,
+    val detailNote: AdbMdnsDetailNote? = null,
 ) {
     val localServiceObserved: Boolean get() = state == AdbProbeState.OBSERVED && port != null
 }
@@ -190,6 +194,7 @@ data class AdbRuntimeReport(
     val probed: Boolean,
     val unavailableReason: String? = null,
     val errorMessage: String? = null,
+    val unavailableNote: AdbUnavailableNote? = null,
 ) {
     val latestMdns: AdbMdnsSnapshot
         get() = mdnsSamples.lastOrNull() ?: AdbMdnsSnapshot(AdbProbeState.NOT_PROBED)

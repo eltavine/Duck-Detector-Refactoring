@@ -138,33 +138,46 @@ internal class KernelCheckMethodRowCopyMapper {
         }
     }
 
-    private fun methodDetailCopy(result: KernelCheckMethodResult): UiText? {
+    private fun methodDetailCopy(result: KernelCheckMethodResult): List<UiText> {
         val copy: KernelCheckMethodDetailCopy = result.copy?.detail
-            ?: return result.detail?.let(UiText::Literal)
+            ?: return result.detail?.let { listOf(UiText.Literal(it)) }.orEmpty()
         return when (copy) {
-            is KernelCheckMethodDetailCopy.FindingTemplate ->
-                findingDetailCopy(copy.finding) ?: result.detail?.let(UiText::Literal)
+            is KernelCheckMethodDetailCopy.FindingTemplate -> findingDetailLines(copy.finding)
+                .ifEmpty { result.detail?.let { listOf(UiText.Literal(it)) }.orEmpty() }
 
-            is KernelCheckMethodDetailCopy.CveDetail -> cveDetailText(copy.detail)
-            KernelCheckMethodDetailCopy.NoIdentityPair -> kcMessage(KernelCheckCopyKey.DETAIL_NO_IDENTITY_PAIR)
+            is KernelCheckMethodDetailCopy.CveDetail -> listOf(cveDetailText(copy.detail))
+            KernelCheckMethodDetailCopy.NoIdentityPair ->
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_NO_IDENTITY_PAIR))
+
             KernelCheckMethodDetailCopy.Arm64UnsupportedAbi ->
-                kcMessage(KernelCheckCopyKey.DETAIL_ARM64_UNSUPPORTED_ABI)
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_ARM64_UNSUPPORTED_ABI))
 
             KernelCheckMethodDetailCopy.Arm64AffinityUnavailable ->
-                kcMessage(KernelCheckCopyKey.DETAIL_ARM64_AFFINITY_UNAVAILABLE)
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_ARM64_AFFINITY_UNAVAILABLE))
 
             is KernelCheckMethodDetailCopy.Arm64CpuidUnavailable -> {
                 val base = kcMessage(KernelCheckCopyKey.DETAIL_ARM64_CPUID_UNAVAILABLE)
                 val tail = copy.rawTail
-                if (tail.isNullOrBlank()) {
-                    base
-                } else {
-                    kcMessage(KernelCheckCopyKey.CPU_RAW_TAIL, kcNested(base), kcRaw(tail))
+                when {
+                    copy.observations.isNotEmpty() ->
+                        listOf(base) + copy.observations.map(::cpuObservationCopy)
+
+                    tail.isNullOrBlank() -> listOf(base)
+                    else -> listOf(
+                        kcMessage(
+                            KernelCheckCopyKey.CPU_RAW_TAIL,
+                            kcNested(base),
+                            kcRaw(tail),
+                        ),
+                    )
                 }
             }
 
+            is KernelCheckMethodDetailCopy.Arm64CpuObservations ->
+                copy.observations.map(::cpuObservationCopy)
+
             KernelCheckMethodDetailCopy.Arm64NoComparableCpu ->
-                kcMessage(KernelCheckCopyKey.DETAIL_ARM64_NO_COMPARABLE_CPU)
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_ARM64_NO_COMPARABLE_CPU))
         }
     }
 

@@ -111,6 +111,6 @@ internal class ZygiskStartupCopyMapper {
         count(comparison.wins),
         count(comparison.ties),
         count(comparison.comparisons),
-        raw(comparison.withinControls.toString()),
+        nested(flagText(comparison.withinControls)),
     )
 }

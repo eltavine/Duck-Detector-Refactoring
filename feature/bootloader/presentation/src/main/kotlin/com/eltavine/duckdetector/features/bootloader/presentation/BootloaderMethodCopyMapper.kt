@@ -167,6 +167,7 @@ internal fun methodDetail(
     result: BootloaderMethodResult,
 ): UiText? {
     val detail = result.detail ?: return null
+    result.detailSpec?.let { return renderBootloaderCopy(it) }
     val key = when (kind) {
         BootloaderMethodKind.PROPERTY_CATALOG -> BootloaderCopyKey.DETAIL_METHOD_PROPERTY_CATALOG
         BootloaderMethodKind.REFLECTION_API -> BootloaderCopyKey.DETAIL_METHOD_REFLECTION_API

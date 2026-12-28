@@ -21,6 +21,8 @@ import com.eltavine.duckdetector.features.kernelcheck.data.native.Arm64CpuIdenti
 import com.eltavine.duckdetector.features.kernelcheck.data.native.Arm64CpuIdentityProbeStatus
 import com.eltavine.duckdetector.features.kernelcheck.data.native.CachedCpuIdentitySource
 import com.eltavine.duckdetector.features.kernelcheck.data.native.MrsReadState
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCpuObservationDetail
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCpuObservationState
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSemantics
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
@@ -56,6 +58,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                     normalizeMidr(observation.mrsMidr!!, observation.cachedSource)
         }
         val detail = observations.joinToString(separator = "\n", transform = ::formatObservation)
+        val observationDetails = observations.map(::observationDetail)
         val hasCompleteCoverage = status == Arm64CpuIdentityProbeStatus.COMPLETED &&
                 observations.isNotEmpty() &&
                 comparable.size == observations.size
@@ -67,7 +70,10 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 value = "${it.size} core mismatch(es)",
                 detail = detail,
                 severity = KernelCheckFindingSeverity.HARD,
-                semantics = KernelCheckFindingSemantics(count = it.size),
+                semantics = KernelCheckFindingSemantics(
+                    count = it.size,
+                    cpuObservations = observationDetails,
+                ),
             )
         }
 
@@ -79,6 +85,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 detail = detail,
                 copy = KernelCheckMethodCopy(
                     summary = KernelCheckMethodSummaryCopy.CpuMismatch(mismatches.size),
+                    detail = KernelCheckMethodDetailCopy.Arm64CpuObservations(observationDetails),
                 ),
             )
 
@@ -89,6 +96,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 detail = detail,
                 copy = KernelCheckMethodCopy(
                     summary = KernelCheckMethodSummaryCopy.CpuAgree(comparable.size),
+                    detail = KernelCheckMethodDetailCopy.Arm64CpuObservations(observationDetails),
                 ),
             )
 
@@ -99,6 +107,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                     comparable = comparable.size,
                     total = observations.size,
                 ),
+                detailCopy = KernelCheckMethodDetailCopy.Arm64CpuObservations(observationDetails),
             )
 
             status == Arm64CpuIdentityProbeStatus.UNSUPPORTED_ABI -> supportMethod(
@@ -132,7 +141,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 },
                 summaryCopy = KernelCheckMethodSummaryCopy.CpuidEmulationUnavailable,
                 detailCopy = KernelCheckMethodDetailCopy.Arm64CpuidUnavailable(
-                    rawTail = detail.takeIf { it.isNotBlank() },
+                    observations = observationDetails,
                 ),
             )
 
@@ -145,7 +154,7 @@ class Arm64CpuIdentityConsistencyEvaluator {
                 detailCopy = if (detail.isBlank()) {
                     KernelCheckMethodDetailCopy.Arm64NoComparableCpu
                 } else {
-                    null
+                    KernelCheckMethodDetailCopy.Arm64CpuObservations(observationDetails)
                 },
             )
         }
@@ -165,21 +174,18 @@ class Arm64CpuIdentityConsistencyEvaluator {
     }
 
     private fun formatObservation(observation: Arm64CpuIdentityObservation): String {
-        val state = when {
-            !observation.affinitySucceeded -> "affinity failed"
-            observation.cachedMidr == null -> "cached MIDR unavailable"
-            observation.mrsReadState == MrsReadState.UNATTRIBUTED ->
-                "MRS read not confirmed on this CPU (${observation.readsOffCpu} ran elsewhere)"
+        val state = when (val typedState = observationState(observation)) {
+            KernelCheckCpuObservationState.AffinityFailed -> "affinity failed"
+            KernelCheckCpuObservationState.CachedMidrUnavailable -> "cached MIDR unavailable"
+            is KernelCheckCpuObservationState.MrsNotConfirmed ->
+                "MRS read not confirmed on this CPU (${typedState.readsOffCpu} ran elsewhere)"
 
-            observation.mrsReadState == MrsReadState.UNSTABLE ->
+            KernelCheckCpuObservationState.MrsUnstable ->
                 "MIDR_EL1 changed between reads on this CPU"
 
-            observation.mrsReadState != MrsReadState.VERIFIED ||
-                    observation.mrsMidr == null -> "MRS MIDR_EL1 unavailable"
-
-            normalizeMidr(observation.cachedMidr, observation.cachedSource) ==
-                    normalizeMidr(observation.mrsMidr, observation.cachedSource) -> "consistent"
-            else -> "mismatch"
+            KernelCheckCpuObservationState.MrsUnavailable -> "MRS MIDR_EL1 unavailable"
+            KernelCheckCpuObservationState.Consistent -> "consistent"
+            KernelCheckCpuObservationState.Mismatch -> "mismatch"
         }
         return buildString {
             append("CPU ")
@@ -194,6 +200,41 @@ class Arm64CpuIdentityConsistencyEvaluator {
             append(state)
         }
     }
+
+    private fun observationState(
+        observation: Arm64CpuIdentityObservation,
+    ): KernelCheckCpuObservationState {
+        val cachedMidr = observation.cachedMidr
+        val mrsMidr = observation.mrsMidr
+        return when {
+            !observation.affinitySucceeded -> KernelCheckCpuObservationState.AffinityFailed
+            cachedMidr == null -> KernelCheckCpuObservationState.CachedMidrUnavailable
+            observation.mrsReadState == MrsReadState.UNATTRIBUTED ->
+                KernelCheckCpuObservationState.MrsNotConfirmed(observation.readsOffCpu)
+
+            observation.mrsReadState == MrsReadState.UNSTABLE ->
+                KernelCheckCpuObservationState.MrsUnstable
+
+            observation.mrsReadState != MrsReadState.VERIFIED || mrsMidr == null ->
+                KernelCheckCpuObservationState.MrsUnavailable
+
+            normalizeMidr(cachedMidr, observation.cachedSource) ==
+                    normalizeMidr(mrsMidr, observation.cachedSource) ->
+                KernelCheckCpuObservationState.Consistent
+
+            else -> KernelCheckCpuObservationState.Mismatch
+        }
+    }
+
+    private fun observationDetail(
+        observation: Arm64CpuIdentityObservation,
+    ): KernelCheckCpuObservationDetail = KernelCheckCpuObservationDetail(
+        cpu = observation.cpu,
+        cachedMidr = observation.cachedMidr.formatObservedMidr(),
+        cachedSource = observation.cachedSource.label,
+        mrsMidr = observation.mrsMidr.formatObservedMidr(),
+        state = observationState(observation),
+    )
 
     private fun supportMethod(
         summary: String,
@@ -210,9 +251,10 @@ class Arm64CpuIdentityConsistencyEvaluator {
         )
     }
 
-    private fun Long?.formatMidr(): String {
-        return this?.let { "0x${it.toString(radix = 16).padStart(8, '0')}" } ?: "N/A"
-    }
+    private fun Long?.formatObservedMidr(): String? =
+        this?.let { "0x${it.toString(radix = 16).padStart(8, '0')}" }
+
+    private fun Long?.formatMidr(): String = formatObservedMidr() ?: "N/A"
 
     private val CachedCpuIdentitySource.label: String
         get() = when (this) {

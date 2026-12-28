@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.rootmanagers.presentation.copy
 
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
 import com.eltavine.duckdetector.features.rootmanagers.domain.CertificateFingerprint
+import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryDetail
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryLocation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryObservation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryState
@@ -26,6 +27,7 @@ import com.eltavine.duckdetector.features.rootmanagers.domain.ProfileScanState
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagerAnchor
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagerConfidence
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersEnumerationState
+import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersIssue
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersReport
 import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersStage
 import com.eltavine.duckdetector.features.rootmanagers.presentation.copy.RootManagersCopyFixtures.completeCoverage
@@ -112,5 +114,54 @@ class RootManagersCopyKeyReachabilityTest {
         for (state in InstallerCanaryState.entries) {
             add(healthyReport().copy(installerCanary = InstallerCanaryObservation(state = state)))
         }
+        val typedIssues = typedIssues()
+        add(
+            RootManagersReport.evaluated(
+                entries = emptyList(),
+                profileScans = listOf(scan()),
+                coverage = completeCoverage(),
+                issues = typedIssues.map(RootManagersIssue::canonicalEnglish),
+                issueKinds = typedIssues,
+            ),
+        )
+        add(RootManagersReport.unavailable(RootManagersIssue.ProfileListDenied("SecurityException: denied")))
+        add(RootManagersReport.undecidable(RootManagersIssue.NoAccessibleProfiles))
+        listOf<Pair<InstallerCanaryDetail, InstallerCanaryState>>(
+            InstallerCanaryDetail.ResearchedPlatformRange to InstallerCanaryState.UNSUPPORTED,
+            InstallerCanaryDetail.HostSignedAssetMissing to InstallerCanaryState.UNAVAILABLE,
+            InstallerCanaryDetail.UpdatePackagesPermissionMissing to InstallerCanaryState.UNAVAILABLE,
+            InstallerCanaryDetail.SourceInstallAuthorizationUnavailable to InstallerCanaryState.USER_ACTION_REQUIRED,
+            InstallerCanaryDetail.AnotherProbeOwnsSession to InstallerCanaryState.THROTTLED,
+            InstallerCanaryDetail.RateLimitCooldown(60) to InstallerCanaryState.THROTTLED,
+            InstallerCanaryDetail.UnexpectedInstallationSuccess to InstallerCanaryState.UNEXPECTED_SUCCESS,
+            InstallerCanaryDetail.InstallerStatus(4, -127) to InstallerCanaryState.INCONCLUSIVE,
+            InstallerCanaryDetail.InstallerStatus(1, null) to InstallerCanaryState.INCONCLUSIVE,
+            InstallerCanaryDetail.CallbackTimedOut to InstallerCanaryState.TIMED_OUT,
+            InstallerCanaryDetail.Raw("raw canary failure") to InstallerCanaryState.UNAVAILABLE,
+        ).forEach { (kind, state) ->
+            add(
+                healthyReport().copy(
+                    installerCanary = InstallerCanaryObservation(
+                        state = state,
+                        detail = kind.canonicalEnglish(),
+                        detailKind = kind,
+                    ),
+                ),
+            )
+        }
     }
+
+    private fun typedIssues(): List<RootManagersIssue> = listOf(
+        RootManagersIssue.LauncherServiceUnavailable,
+        RootManagersIssue.ProfileListDenied("SecurityException: denied"),
+        RootManagersIssue.NoAccessibleProfiles,
+        RootManagersIssue.NoAccessibleProfileWithLauncherActivity,
+        RootManagersIssue.ProfileDenied(10, "SecurityException: profile denied"),
+        RootManagersIssue.ProfileWithoutLauncherActivity(10),
+        RootManagersIssue.PackageSweepUnavailable("SecurityException: sweep denied"),
+        RootManagersIssue.ZygotePreloadFieldUnavailable,
+        RootManagersIssue.CertificateReadFailures(3),
+        RootManagersIssue.PayloadDirectoryFailures(2),
+        RootManagersIssue.Raw("raw technical issue"),
+    )
 }

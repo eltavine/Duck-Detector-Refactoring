@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.memory.presentation.copy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionTitleKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
@@ -158,7 +159,10 @@ internal fun buildIntegrityCopy(report: MemoryReport): MemoryIntegrityOverviewCo
     val regionRows = audit.entries.map { entry ->
         MemoryExecRegionCopy(
             groupLabel = copyText(entry.kind.copyKey()),
-            title = literalText(entry.title),
+            title = when (entry.titleKind) {
+                MemoryExecRegionTitleKind.OBSERVED -> literalText(entry.title)
+                MemoryExecRegionTitleKind.ANONYMOUS_RX -> copyText(MemoryCopyKey.REGION_TITLE_ANONYMOUS_RX)
+            },
             summary = literalText(entry.summary),
         )
     }

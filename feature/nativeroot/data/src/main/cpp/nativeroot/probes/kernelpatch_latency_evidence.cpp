@@ -18,6 +18,7 @@
 #include "nativeroot/probes/kernelpatch_latency_evidence.h"
 #include "nativeroot/probes/legacy_timing_thresholds.h"
 #include "nativeroot/probes/kernelpatch_nr_supercall_latency_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <cmath>
 #include <cstdio>
@@ -31,6 +32,12 @@ namespace duckdetector::nativeroot {
         // common multiplicative scaling, but not additive syscall overhead or differing
         // path-lookup costs. Until broader calibration exists, 3.0 is diagnostic only.
         constexpr double kElevatedRatio = 3.0;
+
+        std::string fixed_decimal(const double value, const int precision) {
+            char buffer[32];
+            std::snprintf(buffer, sizeof(buffer), "%.*f", precision, value);
+            return buffer;
+        }
     }
 
     ProbeResult classify_kernelpatch_latencies(double full_us, double empty_us, bool pinned) {
@@ -39,12 +46,14 @@ namespace duckdetector::nativeroot {
         if (!std::isfinite(full_us) || !std::isfinite(empty_us) ||
             full_us <= 0.0 || empty_us <= 0.0) {
             result.extra_text = "Unavailable: latency samples must be finite and positive.";
+            result.extra_copy = copy::KpLatencyDetailUnavailableSamples();
             return result;
         }
 
         const double ratio = full_us / empty_us;
         if (!std::isfinite(ratio) || ratio <= 0.0) {
             result.extra_text = "Unavailable: the latency ratio must be finite and positive.";
+            result.extra_copy = copy::KpLatencyDetailUnavailableRatio();
             return result;
         }
 
@@ -56,6 +65,17 @@ namespace duckdetector::nativeroot {
                  full_us, empty_us, full_us - empty_us, ratio, pinned ? "yes" : "no",
                  legacy_timing::inclusive_ratio(ratio, legacy_timing::kAPatchRatio) == legacy_timing::Threshold::kMet ? "met" : "not met");
         result.extra_text = detail;
+        const copy::CopyText ratio_copy = copy::KpLatencyDetailRatio(
+                fixed_decimal(full_us, 4),
+                fixed_decimal(empty_us, 4),
+                fixed_decimal(full_us - empty_us, 4),
+                fixed_decimal(ratio, 2),
+                pinned ? copy::CopyArg(copy::CommonValueYes()) : copy::CopyArg(copy::CommonValueNo()),
+                legacy_timing::inclusive_ratio(ratio, legacy_timing::kAPatchRatio) == legacy_timing::Threshold::kMet
+                        ? copy::CopyArg(copy::CommonValueMet())
+                        : copy::CopyArg(copy::CommonValueNotMet())
+        );
+        result.extra_copy = ratio_copy;
 
         if (ratio > kElevatedRatio) {
             result.hit_count = 1;
@@ -65,6 +85,9 @@ namespace duckdetector::nativeroot {
                     .value = "Elevated ratio (supporting evidence)",
                     .detail = detail,
                     .severity = Severity::kWarning,
+                    .label_copy = copy::KpLatencyLabelRatio(),
+                    .value_copy = copy::KpLatencyValueElevated(),
+                    .detail_copy = ratio_copy,
             });
         }
         return result;

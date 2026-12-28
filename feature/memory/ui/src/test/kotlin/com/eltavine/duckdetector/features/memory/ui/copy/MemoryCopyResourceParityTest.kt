@@ -32,13 +32,13 @@ class MemoryCopyResourceParityTest {
     fun `default and simplified Chinese define every copy key with the exact string plural split`() {
         val expectedStrings = MemoryCopyKey.entries.filterNot { it in PLURAL_ARITY }.map(::resourceName).toSet()
         val expectedPlurals = MemoryCopyKey.entries.filter { it in PLURAL_ARITY }.map(::resourceName).toSet()
-        assertEquals(118, expectedStrings.size)
+        assertEquals(123, expectedStrings.size)
         assertEquals(6, expectedPlurals.size)
         LETTER_LOCALES.forEach { locale ->
             val resources = parse(locale)
             assertEquals("$locale copy string keys", expectedStrings, resources.copyStrings.keys)
             assertEquals("$locale copy plural keys", expectedPlurals, resources.copyPlurals.keys)
-            assertEquals("$locale total string keys", 140, resources.strings.size)
+            assertEquals("$locale total string keys", 145, resources.strings.size)
             assertEquals("$locale total plural keys", 6, resources.plurals.size)
         }
     }
@@ -273,12 +273,14 @@ class MemoryCopyResourceParityTest {
             MemoryCopyKey.SUMMARY_VALUE_CHECKED_UNVERIFIED to 2,
             MemoryCopyKey.SUMMARY_VALUE_EXT_VERIFIED to 1,
             MemoryCopyKey.SUMMARY_VALUE_IN_PROC_CLEAN to 1,
+            MemoryCopyKey.SUMMARY_FAILED_NATIVE_SNAPSHOT_DETAIL to 1,
             MemoryCopyKey.VALUE_PARTIAL to 1,
             MemoryCopyKey.VALUE_CLEAN_COUNT to 1,
             MemoryCopyKey.SCAN_ELF_TEXT_UNVERIFIED to 2,
             MemoryCopyKey.SCAN_ELF_TEXT_PROCESS_VM to 1,
             MemoryCopyKey.SCAN_ELF_TEXT_IN_PROC to 1,
             MemoryCopyKey.INSPECTOR_ACTION to 1,
+            MemoryCopyKey.IMPACT_FAILED_NATIVE_SNAPSHOT_DETAIL to 1,
         )
         val PLURAL_ARITY = mapOf(
             MemoryCopyKey.VERDICT_DANGER to 1,

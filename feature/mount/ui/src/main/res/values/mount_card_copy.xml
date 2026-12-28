@@ -110,7 +110,7 @@
     <string name="mount_card_method_detail_startup">Checks startup preload properties, early mount lists, and metadata observations for mount-related tokens.</string>
     <string name="mount_card_method_detail_zygote_pending">Waiting for the Android 17 zygote_next native isolated entry point to finish its mount probes.</string>
     <string name="mount_card_method_detail_anonymous_fallback">Fallback view when Android 17 native isolated probes are unavailable; reports what the isolated app view can see without native startup sampling.</string>
-    <string name="mount_card_method_detail_path">Checks %1$s for mount views, mount IDs, and root-manager indicators.</string>
+    <string name="mount_card_method_detail_path">Checks Busybox, /data/adb, debug ramdisk payload markers, and hybrid framework paths for mount views, mount IDs, and root-manager indicators.</string>
     <string name="mount_card_method_detail_shell_tmp">Checks %1$s for a shell-mount view distinct from the current app namespace.</string>
     <string name="mount_card_method_detail_mounts">Parses /proc/self/mounts for filesystem types, source devices, options, and root-related mount points.</string>
     <string name="mount_card_method_detail_maps">Scans /proc/self/maps for paths under /data/adb, Magisk, Zygisk, or other root-manager locations mapped into this process.</string>
@@ -258,6 +258,47 @@
     <string name="mount_card_impact_root_token">A direct root token in a visible process mount table is strong evidence of a root-managed mount layer.</string>
     <string name="mount_card_impact_divergent">Different processes expose different mount tables to the isolated observer, which can indicate selective mount hiding.</string>
     <string name="mount_card_impact_failed_default">Mount scan failed.</string>
+    <string name="mount_card_value_unsupported">Unsupported</string>
+    <string name="mount_card_value_inconclusive">Inconclusive</string>
+    <string name="mount_card_value_gaps_observed">Gaps observed</string>
+    <string name="mount_card_value_no_gaps_observed">No gaps observed</string>
+    <string name="mount_card_value_unclassified">unclassified</string>
+    <string name="mount_card_value_restricted">Restricted</string>
+    <string name="mount_card_value_present">Present</string>
+    <string name="mount_card_value_visible_early_mount">Visible early mount</string>
+    <string name="mount_card_value_negative_ctime_delta">Negative ctime delta</string>
+    <string name="mount_card_value_startup_preload">Startup preload</string>
+    <string name="mount_card_value_sequence_drift">Sequence drift</string>
+    <string name="mount_card_value_startup_gap">Startup gap</string>
+    <string name="mount_card_value_startup_and_runtime">Startup + runtime</string>
+    <string name="mount_card_value_multiple_observations">Multiple observations</string>
+    <string name="mount_card_value_missing">Missing</string>
+    <string name="mount_card_value_denied">Denied</string>
+    <string name="mount_card_value_api_observations_differ">API observations differ</string>
+    <string name="mount_card_finding_state_missing">missing</string>
+    <string name="mount_card_finding_state_denied">denied</string>
+    <string name="mount_card_finding_state_unavailable">unavailable</string>
+    <string name="mount_card_finding_state_accessible">accessible</string>
+    <string name="mount_card_finding_detail_anonymous_device_fallback">Anonymous-device diagnostic detail was not collected.</string>
+    <string name="mount_card_finding_detail_init_namespace_scope">Reading /proc/1/ns/mnt is normally blocked for unprivileged apps, so namespace comparison coverage is partial.</string>
+    <string name="mount_card_finding_detail_permission_coverage">Accessible checks: %1$s/%2$s. Permission-denied checks: %3$s. Restricted visibility is not evidence of root.</string>
+    <string name="mount_card_finding_detail_overlayfs_kernel_support">Kernel overlayfs support exists. This only matters when combined with suspicious mount behavior.</string>
+    <string name="mount_card_finding_detail_preload_mnt_strings_status">A historical Bionic mntent TLS sample is not a root verdict. status=%1$s; errno=%2$s.</string>
+    <string name="mount_card_finding_detail_preload_mnt_strings_status_partition_absent">A historical Bionic mntent TLS sample is not a root verdict. status=%1$s; errno=%2$s. NativeTest Futile Hide bit8: historical partition mount missing; normal mount churn may also explain this.</string>
+    <string name="mount_card_finding_detail_preload_live_mount">%1$s | Captured during NativeActivity preload, not historical TLS residue | %2$s | %3$s | %4$s</string>
+    <string name="mount_card_finding_detail_preload_mount_id">%1$s | Mount IDs need not be consecutive. Repeated startup/runtime observations do not establish hidden mounts.</string>
+    <string name="mount_card_finding_detail_shell_tmp_view">Parent %1$s is visible, but %2$s resolved as %3$s.</string>
+    <string name="mount_card_finding_detail_shell_tmp_api_mismatch_accessible">Low-level stat reported %1$s as accessible, but a later Java File query reported exists=%2$s, dir=%3$s. The queries are not atomic.</string>
+    <string name="mount_card_finding_detail_shell_tmp_api_mismatch_state">Low-level stat reported %1$s for %2$s, but Java File still reported exists=%3$s, dir=%4$s.</string>
+    <string name="mount_card_finding_detail_merged_startup_only">Startup preload: %1$s</string>
+    <string name="mount_card_finding_detail_merged_startup_runtime">%1$s %2$s</string>
+    <string name="mount_card_finding_detail_runtime_item">Runtime mountinfo: %1$s.</string>
+    <string name="mount_card_finding_detail_part_join">%1$s %2$s</string>
+    <string name="mount_card_failure_scan">Mount scan failed.</string>
+    <string name="mount_card_failure_snapshot">Native mount snapshot failed.</string>
+    <string name="mount_card_failure_native_unavailable">Native mount snapshot was unavailable.</string>
+    <string name="mount_card_failure_native_unavailable_detail">Native mount snapshot was unavailable: %1$s</string>
+    <string name="mount_card_namespace_assessment_unverified_none">no coverage reason was recorded</string>
     <plurals name="mount_card_subtitle_ready">
         <item quantity="one">Ready: %1$s mount · %2$s mountinfo · %3$s map lines</item>
         <item quantity="other">Ready: %1$s mounts · %2$s mountinfo · %3$s map lines</item>
@@ -318,4 +359,27 @@
         <item quantity="one">%1$s map line</item>
         <item quantity="other">%1$s map lines</item>
     </plurals>
+    <string name="mount_card_finding_statx_mount_id_observation">statx mount ID observation</string>
+    <string name="mount_card_value_mapped">Mapped</string>
+    <string name="mount_card_value_different_from_init">Different from init</string>
+    <string name="mount_card_value_matches_init">Matches init</string>
+    <string name="mount_card_value_filesystem_mismatch">Filesystem mismatch</string>
+    <string name="mount_card_value_partial_coverage">Partial coverage</string>
+    <string name="mount_card_value_overlay_view_observation">Overlay view observation</string>
+    <string name="mount_card_value_private">Private</string>
+    <string name="mount_card_value_missing_master_ids_exceed_allowance">Missing master IDs exceed allowance</string>
+    <string name="mount_card_value_nativetest_original_bit">NativeTest original bit</string>
+    <string name="mount_card_value_literal_mount_id_differs">Literal mount ID differs</string>
+    <string name="mount_card_finding_detail_data_adb_access">The app could not read /data/adb directly, which is normal without root.</string>
+    <string name="mount_card_finding_detail_namespace_matches">The visible namespace identities match; identity alone does not establish root or failed isolation.</string>
+    <string name="mount_card_finding_detail_mount_consistency_readlink">Executable readlink failed or was truncated.</string>
+    <string name="mount_card_finding_detail_mount_consistency_compare">Executable filesystem comparison could not complete.</string>
+    <string name="mount_card_finding_detail_mount_consistency_partial">Overlay filesystem observed; mount table unavailable.</string>
+    <string name="mount_card_finding_detail_mount_consistency_overlay">Executable resolves to overlayfs; the separate mount-table capture did not expose a covering overlay. This does not establish a hidden mount.</string>
+    <string name="mount_card_finding_detail_root_mount_propagation_private">No shared/master propagation markers were present on the root mount.</string>
+    <string name="mount_card_finding_detail_mount_id_coverage_unavailable">Incomplete mountinfo capture; no original bit4/bit16 result can be established.</string>
+    <string name="mount_card_finding_detail_debug_ramdisk_device">Different device from root without an exact mountinfo target; legitimate covering mounts or debug images can explain this.</string>
+    <string name="mount_card_finding_detail_system_filesystem_overlay">%1$s resolved to overlayfs.</string>
+    <string name="mount_card_finding_detail_system_tmpfs">%1$s resolved to tmpfs, which is unusual for stock partitions.</string>
+    <string name="mount_card_finding_detail_statx_mount_root">%1$s reports the VFS mount-root attribute; this is not an integrity violation.</string>
 </resources>

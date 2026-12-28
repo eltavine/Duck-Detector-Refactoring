@@ -191,5 +191,179 @@ val DangerousAppsCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(Dange
         DangerousAppsCopyKey.SECTION_METHODS -> CopyEntry.Text(R.string.dangerousapps_copy_section_methods)
         DangerousAppsCopyKey.SECTION_SCAN -> CopyEntry.Text(R.string.dangerousapps_copy_section_scan)
         DangerousAppsCopyKey.NO_PACKAGE_HITS -> CopyEntry.Text(R.string.dangerousapps_copy_no_package_hits)
+        DangerousAppsCopyKey.ISSUE_SCAN_FAILED -> CopyEntry.Text(R.string.dangerousapps_copy_issue_scan_failed)
+        DangerousAppsCopyKey.ISSUE_VISIBILITY_RESTRICTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_issue_visibility_restricted)
+        DangerousAppsCopyKey.ISSUE_LOW_VISIBLE_INVENTORY ->
+            CopyEntry.Text(R.string.dangerousapps_copy_issue_low_visible_inventory)
+        DangerousAppsCopyKey.ISSUE_SHARED_STORAGE_DENIED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_issue_shared_storage_denied)
+        DangerousAppsCopyKey.ISSUE_NATIVE_STAT_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_issue_native_stat_unavailable)
+        DangerousAppsCopyKey.ISSUE_INVENTORY_SELF_ABSENT ->
+            CopyEntry.Text(R.string.dangerousapps_copy_issue_inventory_self_absent)
+        DangerousAppsCopyKey.ISSUE_PACKAGE_MANAGER_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_issue_package_manager_unavailable)
+        DangerousAppsCopyKey.THANOX_DETAIL_SERVICE_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_service_unavailable)
+        DangerousAppsCopyKey.THANOX_DETAIL_SERVICE_QUERY_FAILED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_service_query_failed)
+        DangerousAppsCopyKey.THANOX_DETAIL_TRANSACTION_NOT_HANDLED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_transaction_not_handled)
+        DangerousAppsCopyKey.THANOX_DETAIL_EMPTY_REPLY ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_empty_reply)
+        DangerousAppsCopyKey.THANOX_DETAIL_NO_SERVER_BINDER ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_no_server_binder)
+        DangerousAppsCopyKey.THANOX_DETAIL_INTERFACE_MISMATCH ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_interface_mismatch)
+        DangerousAppsCopyKey.THANOX_DETAIL_IPC_DENIED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_ipc_denied)
+        DangerousAppsCopyKey.THANOX_DETAIL_IPC_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_ipc_unavailable)
+        DangerousAppsCopyKey.THANOX_DETAIL_MALFORMED_REPLY ->
+            CopyEntry.Text(R.string.dangerousapps_copy_thanox_detail_malformed_reply)
+        DangerousAppsCopyKey.HMA_BOOLEAN_TRUE -> CopyEntry.Text(R.string.dangerousapps_copy_hma_boolean_true)
+        DangerousAppsCopyKey.HMA_BOOLEAN_FALSE -> CopyEntry.Text(R.string.dangerousapps_copy_hma_boolean_false)
+        DangerousAppsCopyKey.HMA_VALUE_NOT_COLLECTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_value_not_collected)
+        DangerousAppsCopyKey.HMA_VALUE_NONE -> CopyEntry.Text(R.string.dangerousapps_copy_hma_value_none)
+        DangerousAppsCopyKey.HMA_CALL_OUTCOME_SECURITY_EXCEPTION ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_call_outcome_security_exception)
+        DangerousAppsCopyKey.HMA_CALL_OUTCOME_RETURNED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_call_outcome_returned)
+        DangerousAppsCopyKey.HMA_CALL_OUTCOME_NAME_NOT_FOUND ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_call_outcome_name_not_found)
+        DangerousAppsCopyKey.HMA_CALL_OUTCOME_FAILED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_call_outcome_failed)
+        DangerousAppsCopyKey.HMA_CALL_OUTCOME_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_call_outcome_unavailable)
+        DangerousAppsCopyKey.HMA_BEHAVIOR_UNSUPPORTED_API ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_behavior_unsupported_api)
+        DangerousAppsCopyKey.HMA_BEHAVIOR_TARGET_SCOPE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_behavior_target_scope)
+        DangerousAppsCopyKey.HMA_BEHAVIOR_APPENDED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_behavior_appended)
+        DangerousAppsCopyKey.HMA_PROBE_CALLER_OUTSIDE_RANGE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_caller_outside_range)
+        DangerousAppsCopyKey.HMA_PROBE_NATIVE_SECCOMP_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_native_seccomp_unavailable)
+        DangerousAppsCopyKey.HMA_PROBE_UID_TASK_VISIBILITY_PERMISSION ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_uid_task_visibility_permission)
+        DangerousAppsCopyKey.HMA_PROBE_UID_TASK_NATIVE_STATUS ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_uid_task_native_status)
+        DangerousAppsCopyKey.HMA_PROBE_UID_PERMISSION_VISIBILITY ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_uid_permission_visibility)
+        DangerousAppsCopyKey.HMA_PROBE_ANDROID17_PERMISSION_DISABLED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_android17_permission_disabled)
+        DangerousAppsCopyKey.HMA_PROBE_PERMISSION_SEMANTICS_REQUIRED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_permission_semantics_required)
+        DangerousAppsCopyKey.HMA_PROBE_UID_PERMISSION_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_probe_uid_permission_unavailable)
+        DangerousAppsCopyKey.HMA_BROADCAST_INITIAL_FAILURE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_broadcast_initial_failure)
+        DangerousAppsCopyKey.HMA_BROADCAST_COMPLETION ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_broadcast_completion)
+        DangerousAppsCopyKey.HMA_BROADCAST_MISMATCH ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_broadcast_mismatch)
+        DangerousAppsCopyKey.HMA_IME_RESTRICTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_restricted)
+        DangerousAppsCopyKey.HMA_IME_VISIBILITY_UNKNOWN ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_visibility_unknown)
+        DangerousAppsCopyKey.HMA_IME_NOT_COLLECTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_not_collected)
+        DangerousAppsCopyKey.HMA_IME_COMPARISON_UNAVAILABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_comparison_unavailable)
+        DangerousAppsCopyKey.HMA_IME_NO_SELECTION ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_no_selection)
+        DangerousAppsCopyKey.HMA_IME_REGISTRY_NOT_COLLECTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_registry_not_collected)
+        DangerousAppsCopyKey.HMA_IME_SELECTED_NOT_REGISTERED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_selected_not_registered)
+        DangerousAppsCopyKey.HMA_IME_REGISTERED_AND_VISIBLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_registered_and_visible)
+        DangerousAppsCopyKey.HMA_IME_QUERY_DENIED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_query_denied)
+        DangerousAppsCopyKey.HMA_IME_QUERY_INCOMPLETE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_query_incomplete)
+        DangerousAppsCopyKey.HMA_IME_CHANGED_OR_UNCONFIRMED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_changed_or_unconfirmed)
+        DangerousAppsCopyKey.HMA_IME_RECHECK_NOT_COLLECTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_recheck_not_collected)
+        DangerousAppsCopyKey.HMA_IME_PACKAGE_NO_LONGER_REGISTERED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_package_no_longer_registered)
+        DangerousAppsCopyKey.HMA_IME_REMAINS_REGISTERED_MISSING_PACKAGE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_ime_remains_registered_missing_package)
+        DangerousAppsCopyKey.HMA_UID_VISIBILITY_DETAIL ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_uid_visibility_detail)
+        DangerousAppsCopyKey.HMA_UID_PERMISSION_DETAIL ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_uid_permission_detail)
+        DangerousAppsCopyKey.HMA_UID_PERMISSION_FINDING ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_uid_permission_finding)
+        DangerousAppsCopyKey.HMA_UID_CORRELATION_DETAIL ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_uid_correlation_detail)
+        DangerousAppsCopyKey.HMA_SECCOMP_CLAIM_UNVERIFIED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_claim_unverified)
+        DangerousAppsCopyKey.HMA_SECCOMP_NO_SUPPRESSION ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_no_suppression)
+        DangerousAppsCopyKey.HMA_SECCOMP_FOREIGN_LISTENER ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_foreign_listener)
+        DangerousAppsCopyKey.HMA_SECCOMP_FOREIGN_LISTENER_OLD_KERNEL ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_foreign_listener_old_kernel)
+        DangerousAppsCopyKey.HMA_SECCOMP_SUPPRESSED_QUERIES ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_suppressed_queries)
+        DangerousAppsCopyKey.HMA_SECCOMP_TRAPPED_QUERY ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_trapped_query)
+        DangerousAppsCopyKey.HMA_SECCOMP_TRAPPED_INSTALL ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_trapped_install)
+        DangerousAppsCopyKey.HMA_SECCOMP_UNSUPPORTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_unsupported)
+        DangerousAppsCopyKey.HMA_SECCOMP_RESTRICTED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_restricted)
+        DangerousAppsCopyKey.HMA_SECCOMP_FAILED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_failed)
+        DangerousAppsCopyKey.HMA_SECCOMP_INCOMPLETE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_incomplete)
+        DangerousAppsCopyKey.HMA_SECCOMP_PHASE_INSTALL_RETURNED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_phase_install_returned)
+        DangerousAppsCopyKey.HMA_SECCOMP_PHASE_INSTALL_REFUSED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_phase_install_refused)
+        DangerousAppsCopyKey.HMA_SECCOMP_PHASE_CHILD_ENDED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_phase_child_ended)
+        DangerousAppsCopyKey.HMA_SECCOMP_PHASE_QUERY_INCOMPLETE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_phase_query_incomplete)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_COMPLETED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_completed)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_TRAPPED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_trapped)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_SIGNALED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_signaled)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_TIMEOUT ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_timeout)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_FAILURE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_failure)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_NOT_RUN ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_not_run)
+        DangerousAppsCopyKey.HMA_SECCOMP_QUERY_UNKNOWN ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_seccomp_query_unknown)
+        DangerousAppsCopyKey.HMA_BEHAVIOR_PACKAGE_CONTROL_BUSY ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_behavior_package_control_busy)
+        DangerousAppsCopyKey.HMA_BEHAVIOR_PACKAGE_CONTROL_DEADLINE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_behavior_package_control_deadline)
+        DangerousAppsCopyKey.HMA_CONTROL_STRICT_MODE_NOT_APPLICABLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_control_strict_mode_not_applicable)
+        DangerousAppsCopyKey.HMA_CONTROL_STRICT_MODE_NO_ELIGIBLE ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_control_strict_mode_no_eligible)
+        DangerousAppsCopyKey.HMA_CONTROL_STRICT_MODE_OBSERVED ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_control_strict_mode_observed)
+        DangerousAppsCopyKey.HMA_CONTROL_PACKAGE_REPLIES ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_control_package_replies)
+        DangerousAppsCopyKey.HMA_EXCEPTION_CONTROL_OUTCOMES ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_exception_control_outcomes)
+        DangerousAppsCopyKey.HMA_EXCEPTION_MISMATCH ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_exception_mismatch)
+        DangerousAppsCopyKey.HMA_EXCEPTION_OUTCOME_COUNT ->
+            CopyEntry.Text(R.string.dangerousapps_copy_hma_exception_outcome_count)
+        DangerousAppsCopyKey.LIST_JOIN_LINES ->
+            CopyEntry.Text(R.string.dangerousapps_copy_list_join_lines)
     }
 }

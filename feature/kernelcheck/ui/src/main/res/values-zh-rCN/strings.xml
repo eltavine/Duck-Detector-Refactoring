@@ -144,6 +144,13 @@ limitations under the License.
     <string name="kernelcheck_copy_detail_arm64_affinity_unavailable">无法读取当前线程的 CPU 亲和性，因此无法安全地进行同 CPU 比较。</string>
     <string name="kernelcheck_copy_detail_arm64_cpuid_unavailable">内核未声明 HWCAP_CPUID，因此 EL0 无法模拟读取 MIDR_EL1，也就没有寄存器值可与缓存标识进行比较。</string>
     <string name="kernelcheck_copy_cpu_raw_tail">%1$s\n%2$s</string>
+    <string name="kernelcheck_copy_cpu_observation_affinity_failed">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，CPU 亲和性绑定失败</string>
+    <string name="kernelcheck_copy_cpu_observation_cached_midr_unavailable">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，未取得缓存的 MIDR</string>
+    <string name="kernelcheck_copy_cpu_observation_mrs_not_confirmed">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，MRS 读取未在该 CPU 上得到确认（另有 %5$s 次在其他 CPU 上执行）</string>
+    <string name="kernelcheck_copy_cpu_observation_mrs_unstable">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，同一 CPU 上的多次读取之间 MIDR_EL1 发生变化</string>
+    <string name="kernelcheck_copy_cpu_observation_mrs_unavailable">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，MRS 读取的 MIDR_EL1 不可用</string>
+    <string name="kernelcheck_copy_cpu_observation_consistent">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，一致</string>
+    <string name="kernelcheck_copy_cpu_observation_mismatch">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，不一致</string>
     <string name="kernelcheck_copy_detail_arm64_no_comparable_cpu">没有任何逻辑 CPU 同时提供了缓存 MIDR 和在该 CPU 上确认的模拟 MIDR_EL1 读取值。</string>
     <string name="kernelcheck_copy_detail_no_identity_pair">没有任何内核身份字段同时具备两个可读取的数据来源，因此无法进行交叉验证。</string>
     <string name="kernelcheck_copy_impact_gathering">正在收集本地内核证据。</string>

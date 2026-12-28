@@ -35,7 +35,12 @@ internal fun buildImpactItemsCopy(report: SystemPropertiesReport): List<SystemPr
         )
         SystemPropertiesStage.FAILED -> listOf(
             SystemPropertiesImpactCopy(
-                report.errorMessage?.let(Text::raw) ?: Text.message(Key.IMPACT_FAILED_FALLBACK),
+                Text.failureText(
+                    report,
+                    noEvidence = Key.IMPACT_NO_EVIDENCE,
+                    scanFailed = Key.IMPACT_SCAN_FAILED,
+                    fallback = Key.IMPACT_FAILED_FALLBACK,
+                ),
                 DetectorStatus.info(InfoKind.ERROR),
             ),
         )

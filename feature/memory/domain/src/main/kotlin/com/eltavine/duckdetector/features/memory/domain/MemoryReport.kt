@@ -23,6 +23,21 @@ enum class MemoryStage {
     FAILED,
 }
 
+/**
+ * Typed cause of a failed Memory scan. [errorMessage] stays the canonical diagnostic;
+ * presentation localizes only causes whose message is a fixed harness description.
+ */
+enum class MemoryFailureKind {
+    /** Unclassified diagnostic; [MemoryReport.errorMessage] is displayed verbatim. */
+    MESSAGE,
+
+    /** The scan threw without a technical message; the fixed failure copy applies. */
+    SCAN_FAILED,
+
+    /** The native snapshot collector reported the snapshot as unavailable. */
+    NATIVE_SNAPSHOT_UNAVAILABLE,
+}
+
 enum class MemoryFindingSection {
     HOOK,
     INTEGRITY,
@@ -131,6 +146,9 @@ data class MemoryReport(
     val crossSegmentJumpCount: Int = 0,
     val integrityAudit: MemoryIntegrityAudit = MemoryIntegrityAudit(),
     val errorMessage: String? = null,
+    val failureKind: MemoryFailureKind = MemoryFailureKind.MESSAGE,
+    /** Technical collector or probe detail kept verbatim when the failure copy takes a placeholder. */
+    val failureDetail: String? = null,
 ) {
     val dangerFindingCount: Int
         get() = findings.count { it.severity == MemoryFindingSeverity.CRITICAL || it.severity == MemoryFindingSeverity.HIGH }
@@ -185,12 +203,18 @@ data class MemoryReport(
             )
         }
 
-        fun failed(message: String): MemoryReport {
+        fun failed(
+            message: String?,
+            failureKind: MemoryFailureKind = MemoryFailureKind.MESSAGE,
+            failureDetail: String? = null,
+        ): MemoryReport {
             return loading().copy(
                 stage = MemoryStage.FAILED,
                 nativeAvailable = false,
                 jumpScanAvailable = false,
                 errorMessage = message,
+                failureKind = failureKind,
+                failureDetail = failureDetail,
             )
         }
     }

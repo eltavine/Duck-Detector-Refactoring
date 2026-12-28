@@ -12,6 +12,7 @@
     <string name="heapresidue_copy_verdict_target_traces_observed">Target argument traces observed</string>
     <string name="heapresidue_copy_summary_loading">Capturing a fresh isolated-process heap.</string>
     <string name="heapresidue_copy_summary_failed">The isolated heap probe failed before evaluation completed.</string>
+    <string name="heapresidue_copy_failure_capture_timeout">Heap capture timed out</string>
     <string name="heapresidue_copy_summary_not_evaluated">No snapshot evaluation has completed. Historical coverage is unknown.</string>
     <string name="heapresidue_copy_summary_unsupported">This release predates the audited Android 12 to 17 baselines and is unsupported.</string>
     <string name="heapresidue_copy_summary_unavailable">The isolated heap probe was unavailable. No absence conclusion is possible.</string>

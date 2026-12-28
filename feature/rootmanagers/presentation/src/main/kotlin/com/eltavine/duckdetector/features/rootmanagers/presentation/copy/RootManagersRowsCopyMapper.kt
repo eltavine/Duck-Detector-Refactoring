@@ -37,6 +37,7 @@ import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootMa
 /** Typed copy for entry, profile and scan rows; hidden diagnostics reuse raw canonical evidence. */
 internal class RootManagersRowsCopyMapper {
     private val rawRows = RootManagersRows()
+    private val issueCopy = RootManagersIssueCopyMapper()
 
     fun entryRow(entry: RootManagerEntry): RootManagersDetailRowCopy = RootManagersDetailRowCopy(
         label = UiText.Literal("${entry.displayName} (${entry.packageName})"),
@@ -139,7 +140,7 @@ internal class RootManagersRowsCopyMapper {
                     label = RootManagersCopyKey.LABEL_ISSUES,
                     value = countText(report.issues.size),
                     status = DetectorStatus.info(InfoKind.SUPPORT),
-                    detail = UiText.Literal(report.issues.joinToString(separator = "\n")),
+                    detail = issueCopy.detail(report),
                 ))
             }
         }

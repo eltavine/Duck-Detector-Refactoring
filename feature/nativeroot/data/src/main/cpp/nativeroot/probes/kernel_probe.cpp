@@ -23,6 +23,7 @@
 #include <sys/utsname.h>
 
 #include "nativeroot/common/io_utils.h"
+#include "nativeroot/common/native_copy.h"
 
 namespace duckdetector::nativeroot {
     namespace {
@@ -64,7 +65,9 @@ namespace duckdetector::nativeroot {
         void append_source_finding(
                 ProbeResult &result,
                 const char *label,
+                const copy::CopyText &label_copy,
                 const char *detail_prefix,
+                copy::CopyText (*detail_builder)(copy::CopyArg),
                 const std::vector<std::string> &matches
         ) {
             if (matches.empty()) {
@@ -72,14 +75,18 @@ namespace duckdetector::nativeroot {
             }
             result.hit_count += 1;
             std::ostringstream detail;
+            std::string joined;
             detail << detail_prefix << ": ";
             for (size_t index = 0; index < matches.size(); ++index) {
                 if (index > 0) {
                     detail << ", ";
+                    joined += ", ";
                 }
                 detail << matches[index];
+                joined += matches[index];
                 apply_token_flags(matches[index], result.flags);
             }
+            const copy::CopyText detail_copy = detail_builder(joined);
             result.findings.push_back(
                     Finding{
                             .group = "KERNEL",
@@ -87,6 +94,9 @@ namespace duckdetector::nativeroot {
                             .value = std::to_string(matches.size()) + " hit(s)",
                             .detail = detail.str(),
                             .severity = Severity::kWarning,
+                            .label_copy = label_copy,
+                            .value_copy = copy::KernelValueHits(matches.size()),
+                            .detail_copy = detail_copy,
                     }
             );
         }
@@ -98,11 +108,13 @@ namespace duckdetector::nativeroot {
         result.checked_count = 3;
 
         const std::string kallsyms = read_text_file("/proc/kallsyms", 196608);
-        append_source_finding(result, "Kernel symbols", "/proc/kallsyms matched",
+        append_source_finding(result, "Kernel symbols", copy::KernelLabelSymbols(),
+                              "/proc/kallsyms matched", &copy::KernelDetailKallsyms,
                               collect_matches(kallsyms));
 
         const std::string modules = read_text_file("/proc/modules", 32768);
-        append_source_finding(result, "Kernel modules", "/proc/modules matched",
+        append_source_finding(result, "Kernel modules", copy::KernelLabelModules(),
+                              "/proc/modules matched", &copy::KernelDetailModules,
                               collect_matches(modules));
 
         struct utsname uts{};
@@ -110,7 +122,8 @@ namespace duckdetector::nativeroot {
             std::string identity(uts.release);
             identity.push_back('\n');
             identity += uts.version;
-            append_source_finding(result, "Kernel identity", "uname matched",
+            append_source_finding(result, "Kernel identity", copy::KernelLabelIdentity(),
+                                  "uname matched", &copy::KernelDetailUname,
                                   collect_matches(identity));
         }
 

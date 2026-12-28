@@ -55,6 +55,9 @@ internal class WidevineCredentialRepository(
                     severity = finding.severity.toFindingSeverity(),
                     detail = finding.detail,
                     corroborating = finding.corroborating,
+                    labelSpec = finding.labelCopy,
+                    valueSpec = finding.valueCopy,
+                    detailSpec = finding.detailCopy,
                 )
             },
             impacts = assessment.impact?.let { impact ->
@@ -84,6 +87,7 @@ internal class WidevineCredentialRepository(
                 summary = assessment.methodSummary,
                 outcome = assessment.methodSeverity.toMethodOutcome(),
                 detail = assessment.methodDetail,
+                detailSpec = assessment.methodDetailCopy,
             ),
             anomalyCount = assessment.anomalyCount,
         )

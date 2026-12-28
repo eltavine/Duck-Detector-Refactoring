@@ -98,7 +98,9 @@ namespace customrom::detail {
     void add_area_anomaly(
             PropertyIntegritySnapshot &snapshot,
             const std::string &signal,
-            const std::string &detail
+            const std::string &detail,
+            int hole_count = 0,
+            std::vector<PropertyIntegrityFinding::HoleRange> hole_ranges = {}
     );
 
     void add_property_anomaly(
@@ -106,7 +108,9 @@ namespace customrom::detail {
             const std::string &category,
             const std::string &signal,
             const std::string &summary,
-            const std::string &detail
+            const std::string &detail,
+            const std::string &kind = {},
+            const std::string &copy_context = {}
     );
 
     void inspect_property(

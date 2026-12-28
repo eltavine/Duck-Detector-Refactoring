@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lsposed_copy_rt_native_maps_lsposed">LSPosed runtime mapping</string>
+    <string name="lsposed_copy_rt_native_maps_org_lsposed">LSPosed package mapping</string>
+    <string name="lsposed_copy_rt_native_maps_libxposed">libXposed runtime mapping</string>
+    <string name="lsposed_copy_rt_native_maps_xposedbridge">XposedBridge runtime mapping</string>
+    <string name="lsposed_copy_rt_native_maps_xposed_api">Xposed API runtime mapping</string>
+    <string name="lsposed_copy_rt_native_maps_lsplant">LSPlant runtime mapping</string>
+    <string name="lsposed_copy_rt_native_maps_lspd_dex">LSPosed dex mapping</string>
+    <string name="lsposed_copy_rt_native_maps_lspd_so">LSPosed native mapping</string>
+    <string name="lsposed_copy_rt_native_maps_liblspd">LSPosed bridge mapping</string>
+    <string name="lsposed_copy_rt_native_maps_edxposed">EdXposed runtime mapping</string>
+    <string name="lsposed_copy_rt_native_maps_libedxp">EdXposed native mapping</string>
+    <string name="lsposed_copy_rt_native_maps_lspatch">LSPatch runtime mapping</string>
+    <string name="lsposed_copy_rt_native_heap_residual">Heap residual</string>
+    <string name="lsposed_copy_rt_native_art_above_baseline">Above-baseline ART ClassLoader count</string>
+
+    <string name="lsposed_copy_rt_heap_status_captured">Captured</string>
+    <string name="lsposed_copy_rt_heap_status_not_captured">Not captured</string>
+    <string name="lsposed_copy_rt_heap_status_incomplete">Incomplete / unavailable</string>
+    <string name="lsposed_copy_rt_heap_label_runtime_scan">Runtime scan</string>
+    <string name="lsposed_copy_rt_heap_label_early_capture">NativeActivity startup capture</string>
+    <string name="lsposed_copy_rt_heap_label_phase">%1$s (%2$s)</string>
+    <string name="lsposed_copy_rt_heap_sample">%1$s: %2$s; regions=%3$s; hits=%4$s region(s); recorded evidence=%5$s%6$s</string>
+    <string name="lsposed_copy_rt_heap_sample_with_evidence">%1$s: %2$s; regions=%3$s; hits=%4$s region(s); recorded evidence=%5$s%6$s\nEvidence:\n%7$s</string>
+    <string name="lsposed_copy_rt_heap_coverage">; resident_read=%1$s/%2$s bytes; mapped=%3$s bytes; resident_coverage=%4$s; budget_exhausted=%5$s; legacy-window fallback may read nonresident pages</string>
+    <string name="lsposed_copy_rt_heap_coverage_complete">complete</string>
+    <string name="lsposed_copy_rt_heap_coverage_limited">limited</string>
+
+    <string name="lsposed_copy_rt_classloader_chain_summary">depth=%1$s · parent=%2$s</string>
+    <string name="lsposed_copy_rt_classloader_parent_present">present</string>
+    <string name="lsposed_copy_rt_classloader_parent_root">root</string>
+    <string name="lsposed_copy_rt_bridge_field_detail">Field: %1$s\nValue: %2$s</string>
+    <string name="lsposed_copy_rt_env_name_detail">Name match:\n%1$s</string>
+    <string name="lsposed_copy_rt_env_value_detail">Value match:\n%1$s</string>
+    <string name="lsposed_copy_rt_env_mixed_detail">Environment match:\n%1$s</string>
+    <string name="lsposed_copy_rt_package_metadata_detail">Package: %1$s\nMeta-data: %2$s</string>
+    <string name="lsposed_copy_rt_runtime_artifacts_failure">Runtime artifact inputs were not readable from the current app context.</string>
+    <string name="lsposed_copy_rt_logcat_failure">Recent log buffers are not readable from the current app context.</string>
+    <string name="lsposed_copy_rt_timing_detail">NativeTest original activity Binder: %1$s/20 complete rounds; 100 transacts/batch; action=2; new rounds this scan=%2$s; %3$s%4$s%5$s</string>
+    <string name="lsposed_copy_rt_timing_reused">Reused completed lifetime sample; </string>
+    <string name="lsposed_copy_rt_timing_pending">pending</string>
+    <string name="lsposed_copy_rt_timing_target">%1$s=%2$s (>%3$s)</string>
+    <string name="lsposed_copy_rt_timing_targets">%1$s, %2$s, %3$s</string>
+    <string name="lsposed_copy_rt_rule_allowed">allowed</string>
+    <string name="lsposed_copy_rt_rule_denied">denied</string>
+    <string name="lsposed_copy_rt_rule_unknown">unknown</string>
+    <string name="lsposed_copy_rt_yes">yes</string>
+    <string name="lsposed_copy_rt_no">no</string>
+    <string name="lsposed_copy_rt_passed">passed</string>
+    <string name="lsposed_copy_rt_failed">failed</string>
+    <string name="lsposed_copy_rt_stable">stable</string>
+    <string name="lsposed_copy_rt_unstable">unstable</string>
+    <string name="lsposed_copy_rt_dirty_detail">Runs DirtySepolicy-style access queries through the existing app_zygote SELinux carrier. The LSPosed-specific rule is untrusted_app -\u003e lsposed_file:file read.\nCarrier=%1$s | carrier state=%2$s | carrier match=%3$s | controls=%4$s | repeatability=%5$s | query=%6$s\naccess control=%7$s | negative control rejected=%8$s | system_server execmem=%9$s | Magisk binder=%10$s | KernelSU file read=%11$s | LSPosed file read=%12$s%13$s</string>
+    <string name="lsposed_copy_rt_zygote_no_rules">No currently granted permission in this app maps to the audited zygote-assigned supplemental GID set.</string>
+    <string name="lsposed_copy_rt_zygote_unreadable">Could not read /proc/self/status Groups:, so the current process GID set could not be audited.</string>
+    <string name="lsposed_copy_rt_zygote_clean_summary">Audited granted permissions against /proc/self/status Groups: %1$s. Current groups: %2$s</string>
+    <string name="lsposed_copy_rt_zygote_mismatch_summary">Granted permission/GID mismatches detected:\n%1$s\nCurrent groups: %2$s</string>
+    <string name="lsposed_copy_rt_zygote_detail_combined">%1$s\n\n%2$s</string>
+    <string name="lsposed_copy_rt_zygote_readproc_unknown">Isolated readproc: %1$s</string>
+    <string name="lsposed_copy_rt_zygote_readproc_present">Isolated readproc (GID 3009) is present. Groups: %1$s</string>
+    <string name="lsposed_copy_rt_zygote_readproc_missing">The plain isolated helper is missing readproc (GID 3009). Groups: %1$s. The reviewed AOSP system zygote path preserves this group. This group difference does not prove ptrace or identify an injection framework.</string>
+    <string name="lsposed_copy_rt_zygote_group_unavailable">Isolated group check unavailable</string>
+    <string name="lsposed_copy_rt_zygote_group_not_isolated">Group snapshot is not from an isolated process</string>
+    <string name="lsposed_copy_rt_zygote_group_parent_mismatch">App and isolated helper have different zygote parents</string>
+    <string name="lsposed_copy_rt_zygote_group_groups_unreadable">Isolated supplementary groups could not be read</string>
+    <string name="lsposed_copy_rt_startup_detail">%1$s%2$s%3$s%4$s</string>
+    <string name="lsposed_copy_rt_startup_unsupported">Reviewed for Android 15, ARM64, kernel 6.6 and a default Application only.</string>
+    <string name="lsposed_copy_rt_startup_counters">%1$s pair(s) ordinary − isolated:\n%2$s</string>
+    <string name="lsposed_copy_rt_startup_median">Median paired Δsyscw %1$s\n</string>
+    <string name="lsposed_copy_rt_startup_incomplete">Incomplete or invalid data. No rank score.</string>
+    <string name="lsposed_copy_rt_startup_no_reference">No matching LSPosed-disabled calibration. No rank score.</string>
+    <string name="lsposed_copy_rt_startup_closing_note">Each ordinary count must exceed all projections and Q3 + 1.5 × IQR. Projections reuse this scan’s isolated counts. The score describes rank separation. Reads are diagnostic only.</string>
+    <string name="lsposed_copy_rt_startup_score">%1$s · %2$s measured role differences\nProjected ordinary syscw · Q1 %3$s, median %4$s, Q3 %5$s, upper fence %6$s\nProjected maximum %7$s · review above %8$s\nHigher %9$s/%10$s, ties %11$s, rank score %12$s\n%13$s</string>
+    <string name="lsposed_copy_rt_startup_unsupported_summary">Unsupported</string>
+    <string name="lsposed_copy_rt_startup_unavailable_summary">Unavailable</string>
+    <string name="lsposed_copy_rt_startup_no_match_reference_summary">No matched reference</string>
+    <string name="lsposed_copy_rt_startup_inconclusive_summary">Inconclusive</string>
+    <string name="lsposed_copy_rt_startup_no_match_summary">No match</string>
+    <string name="lsposed_copy_rt_startup_review_summary">Repeated write gap</string>
+    <string name="lsposed_copy_rt_startup_signal_detail">Cold-start write gap observed across isolated/ordinary pairs: %1$s</string>
+    <string name="lsposed_copy_rt_startup_signal_value">Δsyscw %1$s</string>
+    <string name="lsposed_copy_rt_carrier_ok">ok</string>
+    <string name="lsposed_copy_rt_carrier_untrusted">untrusted</string>
+    <string name="lsposed_copy_rt_track_trusted">trusted</string>
+    <string name="lsposed_copy_rt_track_untrusted">untrusted</string>
+    <string name="lsposed_copy_rt_track_unavailable">unavailable</string>
+    <string name="lsposed_copy_rt_dirty_track">%1$s dedicated=%2$s carrier=%3$s controls=%4$s stable=%5$s%6$s</string>
+    <string name="lsposed_copy_rt_dirty_notes">%1$s\n%2$s</string>
+    <string name="lsposed_copy_rt_dirty_failure">\n%1$s</string>
+    <string name="lsposed_copy_rt_dirty_notes_block">\n%1$s</string>
+    <string name="lsposed_copy_rt_dirty_append">%1$s%2$s</string>
+</resources>

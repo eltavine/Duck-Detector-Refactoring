@@ -30,6 +30,8 @@ data class InstallerCanaryObservation(
     val locations: List<InstallerCanaryLocation> = emptyList(),
     /** Errno counts include ENOENT: a namespace-hidden path is not evidence of absence. */
     val directoryErrors: Map<Int, Int> = emptyMap(),
+    /** Typed meaning of [detail]; an absent or mismatched kind leaves [detail] literal. */
+    val detailKind: InstallerCanaryDetail? = null,
 ) {
     val evaluated: Boolean get() = state == InstallerCanaryState.PERMISSION_OWNER_OBSERVED ||
         state == InstallerCanaryState.PERMISSION_NOT_OBSERVED

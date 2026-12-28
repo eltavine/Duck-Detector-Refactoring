@@ -51,6 +51,7 @@ import com.eltavine.duckdetector.startup.legal.AgreementScreen
 import com.eltavine.duckdetector.startup.StartupPolicyReviewStore
 import com.eltavine.duckdetector.core.ui.components.AlphaBuildBanner
 import com.eltavine.duckdetector.core.ui.components.ScreenshotWatermarkOverlay
+import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
 import com.eltavine.duckdetector.features.update.data.AutomaticUpdateCheckStore
 import com.eltavine.duckdetector.integrity.FailStopPreference
 import com.eltavine.duckdetector.ui.shell.AppDestination
@@ -61,6 +62,7 @@ import io.github.xiaotong6666.uihelper.dialog.AdaptiveSceneDialogHost
 import io.github.xiaotong6666.uihelper.dialog.rememberAdaptiveSceneDecisionState
 import io.github.xiaotong6666.uihelper.glasmio.AdaptiveBackdropHost
 import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
+import com.eltavine.duckdetector.ui.scan.history.copy.ScanHistoryFailureCopyMapper
 import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import java.io.File
 import java.io.IOException
@@ -111,6 +113,7 @@ internal fun DuckDetectorApp(
     }
     val scanHistory by scanHistoryJournal.counts.collectAsStateWithLifecycle()
     val historyIssue by scanHistoryJournal.issue.collectAsStateWithLifecycle()
+    val copyResolver = LocalCopyResolver.current
     var dismissedHistoryIssue by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(scanHistoryJournal) {
         try {
@@ -344,9 +347,8 @@ internal fun DuckDetectorApp(
                                     issue.discardedRecords,
                                     issue.backupName,
                                 )
-                                is ScanHistoryJournal.Issue.Failed -> stringResource(
-                                    R.string.scan_history_failed,
-                                    issue.reason,
+                                is ScanHistoryJournal.Issue.Failed -> copyResolver.resolve(
+                                    ScanHistoryFailureCopyMapper.failureCopy(issue.reason),
                                 )
                             },
                         )

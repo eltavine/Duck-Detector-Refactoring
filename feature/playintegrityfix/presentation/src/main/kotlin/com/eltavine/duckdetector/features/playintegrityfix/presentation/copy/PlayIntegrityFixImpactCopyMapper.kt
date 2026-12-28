@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.playintegrityfix.presentation.copy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixFailureKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixReport
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalSeverity
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixStage
@@ -38,8 +39,7 @@ internal object PlayIntegrityFixImpactCopyMapper {
 
             PlayIntegrityFixStage.FAILED -> listOf(
                 PlayIntegrityFixImpactCopy(
-                    text = report.errorMessage?.let { UiText.Literal(it) }
-                        ?: UiText.Message(PlayIntegrityFixCopyKey.IMPACT_FAILED),
+                    text = failedText(report),
                     status = DetectorStatus.info(InfoKind.ERROR),
                 ),
             )
@@ -102,6 +102,15 @@ internal object PlayIntegrityFixImpactCopyMapper {
                 }
             }
         }
+    }
+
+    /** Fixed scanner failures localize; verbatim exception messages and missing text fall back safely. */
+    private fun failedText(report: PlayIntegrityFixReport): UiText {
+        if (report.failureKind == PlayIntegrityFixFailureKind.SCAN_FAILED) {
+            return UiText.Message(PlayIntegrityFixCopyKey.IMPACT_FAILED)
+        }
+        return report.errorMessage?.let { UiText.Literal(it) }
+            ?: UiText.Message(PlayIntegrityFixCopyKey.IMPACT_FAILED)
     }
 
     private fun impact(

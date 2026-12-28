@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mount_card_finding_detail_preload_join">%1$s | %2$s</string>
+    <string name="mount_card_finding_detail_runtime_part">Runtime mountinfo: %1$s</string>
+    <string name="mount_card_part_mount_source_dmverity">Source=%1$s. A source pathname does not establish dm-verity state.</string>
+    <string name="mount_card_part_system_rw_mount_options">Mount options: %1$s</string>
+    <string name="mount_card_part_mount_id_observation">Adjacent mountinfo records: %1$s (ID %2$s) -> %3$s (ID %4$s). Mount IDs need not be consecutive; this does not establish hidden mounts.</string>
+    <string name="mount_card_part_native_peer_group_gap">%1$s missing, %2$s allowed. Original environment heuristic.</string>
+    <string name="mount_card_part_native_minor_device_gap">Expected minor %1$s, observed %2$s. Original environment heuristic.</string>
+    <string name="mount_card_part_native_mount_id_bit4">NativeTest bit4 ART successor: mount %1$s -> %2$s (%3$s). Mount ID gaps alone do not identify hiding.</string>
+    <string name="mount_card_part_native_mount_id_bit8">NativeTest bit8 historical-mount successor: %1$s -> %2$s at %3$s. Mount ID gaps alone do not identify hiding.</string>
+    <string name="mount_card_part_native_mount_id_bit16">NativeTest bit16 data_mirror predecessor missing: %1$s after %2$s. Mount ID gaps alone do not identify hiding.</string>
+    <string name="mount_card_part_statx_data_mount_id">Original FindMountInfoLoophole predicate: last literal /data/data mount ID=%1$s, resolved statx mount ID=%2$s. A covered mount or symlink can legitimately resolve to another ID. Not standalone Root evidence.</string>
+    <string name="mount_card_part_statx_mount_id_observation">statx=%1$s was not in the earlier mountinfo capture. The captures are not atomic; mount changes or incomplete visibility must be excluded before inferring tampering.</string>
+    <string name="mount_card_part_anon_complete_capture">A complete, valid /proc/self/mountinfo capture is required.</string>
+    <string name="mount_card_part_anon_no_floor">No usable tmpfs/cgroup floor.</string>
+    <string name="mount_card_part_anon_no_ceiling">No accessible FUSE ceiling for this user.</string>
+    <string name="mount_card_part_anon_external_storage_unavailable">The external-storage path for the current user is unavailable.</string>
+    <string name="mount_card_part_anon_anchor_order">Anchor order is not usable: %1$s=0:%2$s, %3$s=0:%4$s.</string>
+    <string name="mount_card_part_anon_window">Window: %1$s=0:%2$s .. %3$s=0:%4$s; visible unique devices=%5$s. Only interior intervals between visible devices are compared.</string>
+    <string name="mount_card_part_anon_app_boundary">Window stops before app-private tmpfs churn; coverage is partial. FUSE ceiling: %1$s=0:%2$s.</string>
+    <string name="mount_card_part_anon_too_few">Too few interior devices to compare.</string>
+    <string name="mount_card_part_anon_gap">Gap 0:%1$s..0:%2$s between %3$s and %4$s.</string>
+    <string name="mount_card_part_anon_gap_runs">Gap runs=%1$s.</string>
+    <string name="mount_card_part_anon_only_first_eight">Only the first eight ranges are shown.</string>
+    <string name="mount_card_part_anon_overlay_records">Overlayfs records=%1$s; layer pseudo-devices cannot be fully accounted for from this view.</string>
+    <string name="mount_card_part_anon_limits">Released IDs, kernel-only allocations and other namespaces can explain gaps. These are non-atomic observations, not proof of root or Vector; bind mounts reuse a superblock and may leave no additional anonymous device number.</string>
+    <string name="mount_card_part_preload_source">Source=startup preload</string>
+    <string name="mount_card_part_preload_stale_context">context=stale</string>
+    <string name="mount_card_part_preload_residue_mnt_strings_mount">Historical TLS mount: %1$s -> %2$s (%3$s)</string>
+    <string name="mount_card_part_preload_live_mount_message">Visible early mount: %1$s -> %2$s (%3$s)</string>
+    <string name="mount_card_part_preload_live_mount_context">Captured during NativeActivity preload, not historical TLS residue</string>
+    <string name="mount_card_part_preload_futile_hide_ns_mtime">ns/mnt inode ctime observation: delta=%1$s ns</string>
+    <string name="mount_card_part_preload_futile_hide_mountinfo_mtime">mountinfo inode ctime observation: delta=%1$s ns</string>
+    <string name="mount_card_part_preload_mount_id_note">Mount IDs need not be consecutive; repeated startup/runtime observations do not establish hidden mounts.</string>
+    <string name="mount_card_part_preload_minor_dev_gap_expected">Previous minor + 1=%1$s, got %2$s at %3$s</string>
+    <string name="mount_card_part_preload_minor_dev_gap_tmpfs">Tmpfs minor lies between /dev and /sys: %1$s (minor %2$s)</string>
+    <string name="mount_card_part_preload_peer_group_gap">Unrepresented group IDs=%1$s. Peer group IDs are global and need not be consecutive in this namespace.</string>
+    <string name="mount_card_part_preload_mount_id_bit4">NativeTest bit4 ART successor: mount %1$s -> %2$s (%3$s). Historical bit condition only: mount IDs may be reused or skipped.</string>
+    <string name="mount_card_part_preload_mount_id_bit8">NativeTest bit8 historical-mount successor: %1$s -> %2$s at %3$s. Historical bit condition only: mount IDs may be reused or skipped.</string>
+    <string name="mount_card_part_preload_mount_id_bit16">NativeTest bit16 data_mirror predecessor missing: %1$s after %2$s. Historical bit condition only: mount IDs may be reused or skipped.</string>
+</resources>

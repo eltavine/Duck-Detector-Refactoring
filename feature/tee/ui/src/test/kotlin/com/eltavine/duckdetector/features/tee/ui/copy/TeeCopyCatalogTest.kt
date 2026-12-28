@@ -71,7 +71,7 @@ class TeeCopyCatalogTest {
 
     @Test
     fun `catalog binds every tee key exactly once`() {
-        assertEquals("TEE-A/B/C plus typed skipped-detail keys is 586 bindings", 586, allKeys.size)
+        assertEquals("TEE-A/B/C plus typed skipped-detail and runtime producer keys is 645 bindings", 645, allKeys.size)
         assertEquals("key enums must not share names", allKeys.size, allKeys.toSet().size)
         val catalogKeys = TeeCopyCatalog.keys.map { (it as TeeUiCopyKey).key }
         assertEquals(allKeys.toSet(), catalogKeys.toSet())

@@ -70,6 +70,8 @@ internal fun buildZygiskMethods(
             copySemantic = ZygiskMethodSemantic.FdTrap(
                 summaryKey = fdSummaryKey(fdTrap),
                 detail = fdTrap.detail.takeIf { it.isNotBlank() },
+                detailKind = fdTrap.detailKind,
+                detailParameter = fdTrap.detailParameter,
             ),
         ),
         ZygiskMethodResult(

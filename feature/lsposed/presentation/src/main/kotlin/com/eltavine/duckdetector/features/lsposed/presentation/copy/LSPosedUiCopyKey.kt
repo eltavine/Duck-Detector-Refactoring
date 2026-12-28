@@ -20,19 +20,19 @@ package com.eltavine.duckdetector.features.lsposed.presentation.copy
 import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
-import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyId
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedTextArg
 import com.eltavine.duckdetector.features.lsposed.domain.copy.resourceName
 
 /**
- * Presentation binding of a feature-owned [LSPosedCopyKey] to `core.copy.CopyKey`.
+ * Presentation binding of a feature-owned [LSPosedCopyId] to `core.copy.CopyKey`.
  *
  * Domain and data stay free of `core:copy`: they produce [LSPosedText] descriptors. This adapter
  * converts every descriptor before the UI resolves it, preserving literals, keys, argument order,
  * plural counts and nested descriptors without inspecting English text.
  */
-data class LSPosedUiCopyKey(val key: LSPosedCopyKey) : CopyKey {
+data class LSPosedUiCopyKey(val key: LSPosedCopyId) : CopyKey {
     val resourceName: String get() = key.resourceName
 
     override fun toString(): String = "LSPosedUiCopyKey(${key.name})"
@@ -52,16 +52,16 @@ private fun LSPosedTextArg.toUiArg(): TextArg = when (this) {
 
 fun lsposedLiteral(value: String): UiText = UiText.Literal(value)
 
-fun lsposedText(key: LSPosedCopyKey, vararg args: UiText): UiText =
+fun lsposedText(key: LSPosedCopyId, vararg args: UiText): UiText =
     UiText.Message(LSPosedUiCopyKey(key), args.map { TextArg.Nested(it) })
 
-fun lsposedCountedText(key: LSPosedCopyKey, count: Int, vararg args: UiText): UiText =
+fun lsposedCountedText(key: LSPosedCopyId, count: Int, vararg args: UiText): UiText =
     UiText.Message(
         LSPosedUiCopyKey(key),
         listOf(TextArg.Count(count.toLong())) + args.map { TextArg.Nested(it) },
     )
 
-fun lsposedPlural(key: LSPosedCopyKey, count: Int, vararg args: UiText): UiText =
+fun lsposedPlural(key: LSPosedCopyId, count: Int, vararg args: UiText): UiText =
     UiText.Plural(
         LSPosedUiCopyKey(key),
         count.toLong(),

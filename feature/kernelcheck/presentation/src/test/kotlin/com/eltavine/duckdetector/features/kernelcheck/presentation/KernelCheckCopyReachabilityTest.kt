@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.kernelcheck.presentation
 
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCveDetail
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCvePatchState
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckDivergenceExplanation
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
@@ -46,7 +47,7 @@ class KernelCheckCopyReachabilityTest {
         val missing = KernelCheckCopyKey.entries.toSet() - keys
         assertEquals("Unreachable copy keys: $missing", emptySet<KernelCheckCopyKey>(), missing)
         assertEquals(KernelCheckCopyKey.entries.toSet(), keys)
-        assertEquals(162, keys.size)
+        assertEquals(169, keys.size)
         assertTrue(literals.contains("raw failure text"))
         assertTrue(literals.contains("Linux version raw-uname"))
         assertTrue(literals.contains("raw-detail-suspicious_cmdline"))
@@ -54,6 +55,7 @@ class KernelCheckCopyReachabilityTest {
         assertTrue(literals.contains("raw-label-cve_patch_state"))
         assertTrue(literals.contains("raw summary only"))
         assertTrue(literals.contains("raw method detail"))
+        assertTrue(literals.contains("0x410fd034"))
     }
 
     private fun reachabilityReports(): List<KernelCheckReport> {
@@ -94,7 +96,10 @@ class KernelCheckCopyReachabilityTest {
             dangerFindings = listOf(
                 kcFinding(
                     KernelCheckFindingKind.ARM64_CPU_IDENTITY_MISMATCH,
-                    semantics = KernelCheckFindingSemantics(count = 1),
+                    semantics = KernelCheckFindingSemantics(
+                        count = 1,
+                        cpuObservations = kcCpuObservationDetails(),
+                    ),
                     detail = "raw cpu observation",
                 ),
             ),
@@ -161,7 +166,13 @@ class KernelCheckCopyReachabilityTest {
                     semantics = KernelCheckFindingSemantics(rawDetail = true),
                     detail = "kptr_restrict = 0",
                 ),
-                kcFinding(KernelCheckFindingKind.CVE_PATCH_STATE),
+                kcFinding(
+                    KernelCheckFindingKind.CVE_PATCH_STATE,
+                    semantics = KernelCheckFindingSemantics(
+                        cvePatchState = KernelCheckCvePatchState.PATCHED,
+                        cveDetail = KernelCheckCveDetail.Patched(7),
+                    ),
+                ),
             ),
         )
         val methodCoverage = kcReadyReport(methods = kcCveDetailCoverageMethods())
@@ -201,7 +212,7 @@ class KernelCheckCopyReachabilityTest {
         ).flatten().forEach { row ->
             collect(row.label, keys, literals)
             collect(row.value, keys, literals)
-            row.detail?.let { collect(it, keys, literals) }
+            row.detail.forEach { collect(it, keys, literals) }
         }
         copy.impactItems.forEach { collect(it.text, keys, literals) }
         with(copy.sections) {

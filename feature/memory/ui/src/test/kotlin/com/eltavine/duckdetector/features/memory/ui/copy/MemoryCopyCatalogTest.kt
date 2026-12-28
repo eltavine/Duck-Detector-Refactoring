@@ -33,7 +33,7 @@ class MemoryCopyCatalogTest {
 
     @Test
     fun `catalog exhaustively binds every copy key to its own feature resource`() {
-        assertEquals(124, MemoryCopyKey.entries.size)
+        assertEquals(129, MemoryCopyKey.entries.size)
         assertEquals(MemoryCopyKey.entries.toSet(), MemoryCopyCatalog.keys)
         assertEquals(MemoryCopyKey.entries.size, MemoryCopyCatalog.size)
         assertFalse(MemoryCopyCatalog.isEmpty())
@@ -58,9 +58,9 @@ class MemoryCopyCatalogTest {
                 }
             }
         }
-        assertEquals(118, textIds.size)
+        assertEquals(123, textIds.size)
         assertEquals(6, pluralIds.size)
-        assertEquals(124, textIds.size + pluralIds.size)
+        assertEquals(129, textIds.size + pluralIds.size)
         assertEquals(textIds.size, textIds.toSet().size)
         assertEquals(pluralIds.size, pluralIds.toSet().size)
         assertEquals(allIds.size, allIds.toSet().size)

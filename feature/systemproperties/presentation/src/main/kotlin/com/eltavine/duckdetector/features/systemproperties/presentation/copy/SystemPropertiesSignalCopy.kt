@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
+import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
@@ -188,18 +189,22 @@ private fun buildMismatchRow(
 
 internal fun buildComparisonDetail(evidence: SystemPropertiesBuildComparisonEvidence): UiText {
     val lines = buildList {
-        add(Text.message(Key.BUILD_MISMATCH_FIELD, Text.rawArg(evidence.field), Text.rawArg(quoted(evidence.buildValue))))
+        add(Text.message(Key.BUILD_MISMATCH_FIELD, Text.rawArg(evidence.field), quotedArg(evidence.buildValue)))
         if (evidence.legacyUnknown) add(Text.message(Key.BUILD_MISMATCH_UNKNOWN))
-        add(Text.message(Key.BUILD_MISMATCH_LIBC, Text.rawArg(quoted(evidence.libcExpected))))
-        add(Text.message(Key.BUILD_MISMATCH_MAPPED, Text.rawArg(quoted(evidence.mappedExpected))))
+        add(Text.message(Key.BUILD_MISMATCH_LIBC, quotedArg(evidence.libcExpected)))
+        add(Text.message(Key.BUILD_MISMATCH_MAPPED, quotedArg(evidence.mappedExpected)))
         for (property in evidence.properties) {
-            val libc = if (property.libcPairedMissing) "<missing>" else quoted(property.libcValue)
+            val libc = if (property.libcPairedMissing) {
+                Text.nested(Text.message(Key.VALUE_MARKER_MISSING))
+            } else {
+                quotedArg(property.libcValue)
+            }
             add(
                 Text.message(
                     Key.BUILD_MISMATCH_USED_PROPERTY,
                     Text.rawArg(property.key),
-                    Text.rawArg(libc),
-                    Text.rawArg(quoted(property.mappedAreaValue)),
+                    libc,
+                    quotedArg(property.mappedAreaValue),
                 ),
             )
             if (property.includesAreaProperty) {
@@ -354,7 +359,11 @@ private fun signalStatus(signal: SystemPropertySignal): DetectorStatus = when (s
     SystemPropertySeverity.NEUTRAL -> DetectorStatus.info(InfoKind.SUPPORT)
 }
 
-private fun quoted(value: String?): String = value?.let { "\"$it\"" } ?: "<unavailable>"
+private fun quoted(value: String): String = "\"$value\""
+
+private fun quotedArg(value: String?): TextArg =
+    value?.let { Text.rawArg(quoted(it)) }
+        ?: Text.nested(Text.message(Key.VALUE_MARKER_UNAVAILABLE))
 
 private fun badgeValue(value: String): String =
     if (value.length > MAX_BADGE_LENGTH) value.take(MAX_BADGE_LENGTH - 1) + "…" else value

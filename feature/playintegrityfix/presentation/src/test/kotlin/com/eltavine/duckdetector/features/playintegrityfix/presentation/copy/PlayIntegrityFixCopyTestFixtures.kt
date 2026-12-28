@@ -32,6 +32,7 @@ import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityF
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSource
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSourceReading
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixStage
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixTraceLabel
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixValueKind
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixCardCopy
 import org.junit.Assert.assertEquals
@@ -71,6 +72,7 @@ internal fun signal(
     detail: String = "raw signal detail",
     detailMonospace: Boolean = false,
     labelKind: PlayIntegrityFixSignalLabel? = null,
+    traceLabelKind: PlayIntegrityFixTraceLabel? = null,
     mismatchLabelKind: PlayIntegrityFixSignalLabel? = null,
     valueKind: PlayIntegrityFixValueKind = PlayIntegrityFixValueKind.RAW,
     detailKind: PlayIntegrityFixSignalDetailKind = PlayIntegrityFixSignalDetailKind.RAW,
@@ -89,6 +91,7 @@ internal fun signal(
     detail = detail,
     detailMonospace = detailMonospace,
     labelKind = labelKind,
+    traceLabelKind = traceLabelKind,
     mismatchLabelKind = mismatchLabelKind,
     valueKind = valueKind,
     detailKind = detailKind,

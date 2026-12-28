@@ -78,7 +78,10 @@ internal class CustomRomHeadlineCopyMapper {
             if (report.detectedRoms.isNotEmpty()) {
                 add(
                     if (report.detectedRoms.size == 1) {
-                        message(CustomRomCopyKey.VERDICT_ROM_SINGLE, raw(report.detectedRoms.first()))
+                        message(
+                            CustomRomCopyKey.VERDICT_ROM_SINGLE,
+                            romDisplayArg(report, report.detectedRoms.first()),
+                        )
                     } else {
                         message(CustomRomCopyKey.VERDICT_ROM_MULTIPLE, count(report.detectedRoms.size))
                     },
@@ -108,7 +111,11 @@ internal class CustomRomHeadlineCopyMapper {
 
     private fun summary(report: CustomRomReport): UiText = when (report.stage) {
         CustomRomStage.LOADING -> message(CustomRomCopyKey.SUMMARY_LOADING)
-        CustomRomStage.FAILED -> report.errorMessage?.let(::literal) ?: message(CustomRomCopyKey.SUMMARY_FAILED)
+        CustomRomStage.FAILED -> if (!report.errorMessageIsFallback) {
+            report.errorMessage?.let(::literal) ?: message(CustomRomCopyKey.SUMMARY_FAILED)
+        } else {
+            message(CustomRomCopyKey.SUMMARY_FAILED)
+        }
         CustomRomStage.READY -> when {
             report.hasIndicators -> message(CustomRomCopyKey.SUMMARY_DETECTED)
             !report.nativeAvailable -> message(CustomRomCopyKey.SUMMARY_NATIVE_UNAVAILABLE)
@@ -148,12 +155,16 @@ internal class CustomRomHeadlineCopyMapper {
         val roms = report.detectedRoms
         val value = when {
             roms.isEmpty() -> message(CustomRomCopyKey.VALUE_NONE)
-            roms.size <= 2 -> literal(roms.joinToString("/"))
-            else -> message(
-                CustomRomCopyKey.VALUE_ROM_OVERFLOW,
-                raw(roms.take(2).joinToString("/")),
-                count(roms.size - 2),
-            )
+            roms.size == 1 -> romDisplayName(report, roms.first())
+            roms.size == 2 -> romPairDisplayName(report, roms)
+            else -> {
+                val pair = romPairDisplayName(report, roms)
+                message(
+                    CustomRomCopyKey.VALUE_ROM_OVERFLOW,
+                    if (pair is UiText.Literal) raw(pair.value) else nested(pair),
+                    count(roms.size - 2),
+                )
+            }
         }
         val status = when {
             roms.isNotEmpty() -> DetectorStatus.warning()
@@ -216,8 +227,12 @@ internal class CustomRomHeadlineCopyMapper {
         )
         CustomRomStage.FAILED -> listOf(
             CustomRomImpactCopy(
-                text = report.errorMessage?.let(::literal)
-                    ?: message(CustomRomCopyKey.TEXT_IMPACT_FAILED_FALLBACK),
+                text = if (!report.errorMessageIsFallback) {
+                    report.errorMessage?.let(::literal)
+                        ?: message(CustomRomCopyKey.TEXT_IMPACT_FAILED_FALLBACK)
+                } else {
+                    message(CustomRomCopyKey.TEXT_IMPACT_FAILED_FALLBACK)
+                },
                 status = DetectorStatus.info(InfoKind.ERROR),
             ),
         )

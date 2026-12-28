@@ -16,6 +16,7 @@
 
 package com.eltavine.duckdetector.features.dashboard.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorId
@@ -36,9 +37,11 @@ class DashboardCopyMapperTest {
 
     @Test
     fun `danger overview copy is typed and preserves metric order values and highlights`() {
+        val teeTitle = UiText.Message(TestDetectorTitleKey.TEE)
+        val soterTitle = UiText.Message(TestDetectorTitleKey.SOTER)
         val copy = DashboardCopyMapper.overviewCopy(
             verdict = OverviewVerdict.DANGER,
-            focusTitles = listOf("TEE", "Soter"),
+            focusTitles = listOf(teeTitle, soterTitle),
             metrics = metricModels(),
             titleDescribesCompletedScan = false,
             scanDurationMillis = null,
@@ -53,7 +56,7 @@ class DashboardCopyMapperTest {
                     TextArg.Nested(
                         UiText.Message(
                             DashboardCopyKey.FOCUS_PAIR,
-                            listOf(TextArg.Literal("TEE"), TextArg.Literal("Soter")),
+                            listOf(TextArg.Nested(teeTitle), TextArg.Nested(soterTitle)),
                         ),
                     ),
                 ),
@@ -99,9 +102,10 @@ class DashboardCopyMapperTest {
             OverviewVerdict.INFO,
         )
         for ((verdict, keys) in expected) {
+            val teeTitle = UiText.Message(TestDetectorTitleKey.TEE)
             val copy = DashboardCopyMapper.overviewCopy(
                 verdict = verdict,
-                focusTitles = listOf("TEE"),
+                focusTitles = listOf(teeTitle),
                 metrics = metricModels(),
                 titleDescribesCompletedScan = false,
                 scanDurationMillis = null,
@@ -109,7 +113,7 @@ class DashboardCopyMapperTest {
             )
             assertEquals(UiText.Message(keys.first), copy.headline)
             val args = if (verdict in focusKeys) {
-                listOf(TextArg.Nested(UiText.Literal("TEE")))
+                listOf(TextArg.Nested(teeTitle))
             } else {
                 emptyList()
             }
@@ -119,7 +123,7 @@ class DashboardCopyMapperTest {
 
     @Test
     fun `summary focus uses empty single or pair descriptors and ignores later titles`() {
-        fun summary(focusTitles: List<String>): UiText = DashboardCopyMapper.overviewCopy(
+        fun summary(focusTitles: List<UiText>): UiText = DashboardCopyMapper.overviewCopy(
             verdict = OverviewVerdict.WARNING,
             focusTitles = focusTitles,
             metrics = metricModels(),
@@ -135,13 +139,17 @@ class DashboardCopyMapperTest {
             ),
             summary(emptyList()),
         )
+        val only = UiText.Message(TestDetectorTitleKey.TEE)
         assertEquals(
             UiText.Message(
                 DashboardCopyKey.SUMMARY_WARNING,
-                listOf(TextArg.Nested(UiText.Literal("Only"))),
+                listOf(TextArg.Nested(only)),
             ),
-            summary(listOf("Only")),
+            summary(listOf(only)),
         )
+        val first = UiText.Message(TestDetectorTitleKey.TEE)
+        val second = UiText.Message(TestDetectorTitleKey.SOTER)
+        val later = UiText.Message(TestDetectorTitleKey.LATER)
         assertEquals(
             UiText.Message(
                 DashboardCopyKey.SUMMARY_WARNING,
@@ -149,12 +157,12 @@ class DashboardCopyMapperTest {
                     TextArg.Nested(
                         UiText.Message(
                             DashboardCopyKey.FOCUS_PAIR,
-                            listOf(TextArg.Literal("A"), TextArg.Literal("B")),
+                            listOf(TextArg.Nested(first), TextArg.Nested(second)),
                         ),
                     ),
                 ),
             ),
-            summary(listOf("A", "B", "C")),
+            summary(listOf(first, second, later)),
         )
     }
 
@@ -286,5 +294,11 @@ class DashboardCopyMapperTest {
         return Instant.ofEpochMilli(epochMillis)
             .atZone(ZoneId.systemDefault())
             .format(formatter)
+    }
+
+    private enum class TestDetectorTitleKey : CopyKey {
+        TEE,
+        SOTER,
+        LATER,
     }
 }

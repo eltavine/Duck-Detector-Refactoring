@@ -17,10 +17,12 @@
 
 package com.eltavine.duckdetector.features.heapresidue.presentation
 
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.heapresidue.domain.*
+import com.eltavine.duckdetector.features.heapresidue.presentation.copy.HeapResidueCopyKey
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -58,6 +60,19 @@ class HeapResidueCardModelMapperTest {
         assertEquals("Unsupported", unsupported.verdict)
         assertTrue(unsupported.summary.contains("Android 12 to 17"))
         assertTrue((unsupported.scanRows + unsupported.methodRows).none { it.canExportHeap })
+    }
+    @Test fun typedCaptureTimeoutKeepsCanonicalEnglishModelFields() {
+        val report = HeapResidueReport.captureTimedOut()
+        val model = HeapResidueCardModelMapper().map(report)
+        assertEquals("Heap capture timed out", report.errorMessage)
+        assertEquals("Heap capture timed out", model.summary)
+        assertEquals("Heap capture timed out", model.scanRows.single { it.label == "Probe detail" }.value)
+        assertEquals("Capture deadline", model.scanRows.single { it.label == "Unavailable stage" }.value)
+        assertEquals(UiText.Message(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT), model.cardCopy.summary)
+        assertEquals(
+            UiText.Message(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT),
+            model.cardCopy.scanRows.single { it.label == UiText.Message(HeapResidueCopyKey.ROW_PROBE_DETAIL) }.value,
+        )
     }
     @Test fun releaseRowSeparatesAuditedFromNewerReleases() {
         fun row(release: HeapResidueRelease) = HeapResidueCardModelMapper()

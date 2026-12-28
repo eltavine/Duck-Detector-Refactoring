@@ -4,6 +4,7 @@ import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.su.domain.SuDaemonFinding
+import com.eltavine.duckdetector.features.su.domain.SuFailureKind
 import com.eltavine.duckdetector.features.su.domain.SuMethodDetail
 import com.eltavine.duckdetector.features.su.domain.SuMethodKind
 import com.eltavine.duckdetector.features.su.domain.SuMethodOutcome
@@ -51,6 +52,7 @@ internal fun suReport(
     deniedProcessCount: Int = 2,
     methods: List<SuMethodResult> = emptyList(),
     errorMessage: String? = null,
+    failureKind: SuFailureKind = SuFailureKind.MESSAGE,
 ): SuReport = SuReport(
     stage = stage,
     suBinaries = suBinaries,
@@ -66,6 +68,7 @@ internal fun suReport(
     deniedProcessCount = deniedProcessCount,
     methods = methods,
     errorMessage = errorMessage,
+    failureKind = failureKind,
 )
 
 internal fun suCopy(
@@ -83,6 +86,7 @@ internal fun suCopy(
     deniedProcessCount: Int = 2,
     methods: List<SuMethodResult> = emptyList(),
     errorMessage: String? = null,
+    failureKind: SuFailureKind = SuFailureKind.MESSAGE,
 ): SuCardCopy = SuCardCopyMapper().map(
     suReport(
         stage = stage,
@@ -99,6 +103,7 @@ internal fun suCopy(
         deniedProcessCount = deniedProcessCount,
         methods = methods,
         errorMessage = errorMessage,
+        failureKind = failureKind,
     ),
 )
 

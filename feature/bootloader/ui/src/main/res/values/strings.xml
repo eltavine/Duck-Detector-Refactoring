@@ -175,4 +175,122 @@ limitations under the License.
     <string name="bootloader_copy_impact_widevine_parity">Java/native disagreement can indicate a MediaDrm hook, spoof, or vendor framework inconsistency.</string>
     <string name="bootloader_copy_impact_no_adverse_signal">No bootloader or verified-boot signal suggested an unlocked or obviously contradictory boot chain.</string>
     <string name="bootloader_copy_impact_cross_layer_caution">Bootloader evidence should still be read alongside TEE, kernel, SU, package, and property detectors because modern spoofing stacks often spread signals across layers.</string>
+
+    <string name="bootloader_copy_detail_lock_root">Derived from RootOfTrust.deviceLocked in attestation.</string>
+    <string name="bootloader_copy_detail_lock_properties">Derived from %1$s.</string>
+    <string name="bootloader_copy_detail_lock_none">No reliable lock-state evidence surfaced.</string>
+    <string name="bootloader_copy_detail_trust_chain">Chain length: %1$s. Root classification: %2$s.</string>
+    <string name="bootloader_copy_detail_trust_fingerprint">Root fingerprint: %1$s</string>
+    <string name="bootloader_copy_detail_issuer_mismatch">Certificate %1$s issuer does not match certificate %2$s subject.</string>
+    <string name="bootloader_copy_detail_validity_expired_legacy">Certificate %1$s expired (legacy Google factory chain; trusted unless revoked).</string>
+    <string name="bootloader_copy_detail_validity_enforced">Certificate %1$s validity issue: %2$s.</string>
+    <string name="bootloader_copy_detail_attestation_tier_length">Certificate chain length: %1$s.</string>
+    <string name="bootloader_copy_detail_attestation_tier_challenge">Challenge matched generated nonce.</string>
+    <string name="bootloader_copy_detail_chain_signatures">Chain signatures valid: %1$s.</string>
+    <string name="bootloader_copy_detail_chain_google_root">Google attestation root matched.</string>
+    <string name="bootloader_copy_detail_key_attestation_roots">RootOfTrust availability: %1$s.</string>
+    <string name="bootloader_copy_detail_boot_consistency_unavailable">Boot consistency check unavailable because attested root of trust was missing.</string>
+    <string name="bootloader_copy_detail_boot_consistency_vbmeta_mismatch">Attested verifiedBootHash did not match ro.boot.vbmeta.digest.</string>
+    <string name="bootloader_copy_detail_boot_consistency_vbmeta_missing">Attested verifiedBootHash was present, but ro.boot.vbmeta.digest was empty.</string>
+    <string name="bootloader_copy_detail_boot_consistency_hash_zeros">Attested verifiedBootHash was all zeros.</string>
+    <string name="bootloader_copy_detail_boot_consistency_key_zeros">Attested verifiedBootKey was all zeros.</string>
+    <string name="bootloader_copy_detail_boot_consistency_failed">Attestation reported Failed; AOSP does not guarantee other RootOfTrust fields in this state.</string>
+    <string name="bootloader_copy_detail_boot_consistency_unverified">Attestation reported Unverified; AOSP allows an all-zero verifiedBootKey and runtime vbmeta comparison was skipped.</string>
+    <string name="bootloader_copy_detail_boot_consistency_verified_unlocked">Attestation reported Verified while deviceLocked=false; AOSP allows this on approved test devices, so no anomaly was raised.</string>
+    <string name="bootloader_copy_detail_boot_consistency_prop_unavailable">Boot consistency check could not read ro.boot.vbmeta.digest.</string>
+    <string name="bootloader_copy_detail_boot_consistency_not_compared">Boot state %1$s was recorded without runtime vbmeta comparison.</string>
+    <string name="bootloader_copy_detail_boot_consistency_no_hash">Attestation did not expose verifiedBootHash for runtime comparison.</string>
+    <string name="bootloader_copy_detail_boot_consistency_runtime_unavailable">Runtime vbmeta digest was unavailable for comparison.</string>
+    <string name="bootloader_copy_detail_boot_consistency_matched">Attested verifiedBootHash matched ro.boot.vbmeta.digest.</string>
+    <string name="bootloader_copy_value_partition_enforcing">Enforcing</string>
+    <string name="bootloader_copy_value_partition_logging">Logging</string>
+    <string name="bootloader_copy_value_partition_disabled">Disabled</string>
+    <string name="bootloader_copy_value_warranty_intact">Intact</string>
+    <string name="bootloader_copy_value_warranty_tripped">Tripped</string>
+    <string name="bootloader_copy_value_empty_input_digest">Empty-input digest</string>
+    <string name="bootloader_copy_source_reflection">Reflection</string>
+    <string name="bootloader_copy_source_getprop">getprop</string>
+    <string name="bootloader_copy_source_jvm">System.getProperty</string>
+    <string name="bootloader_copy_source_build">Build constant</string>
+    <string name="bootloader_copy_source_native_libc">Native libc</string>
+    <string name="bootloader_copy_source_cmdline">/proc/cmdline</string>
+    <string name="bootloader_copy_source_bootconfig">/proc/bootconfig</string>
+    <string name="bootloader_copy_detail_property_source">Source: %1$s</string>
+    <string name="bootloader_copy_detail_property_warranty_samsung">Samsung Knox warranty_bit is a hardware e-fuse: 0 means intact, 1 means tripped.</string>
+    <string name="bootloader_copy_detail_property_warranty_generic">warranty_bit is mainly meaningful on Samsung devices.</string>
+    <string name="bootloader_copy_detail_property_knox">Samsung Knox state usually reports NORMAL or TRIPPED.</string>
+    <string name="bootloader_copy_detail_property_vbmeta_digest">Compared against attested verifiedBootHash when RootOfTrust is available.</string>
+    <string name="bootloader_copy_detail_property_vbmeta_empty_digest">This is the %1$s digest of empty input. libavb digests the loaded vbmeta images, so verified boot does not produce it.</string>
+    <string name="bootloader_copy_detail_property_veritymode">dm-verity modes usually map to enforcing, logging, or disabled.</string>
+    <string name="bootloader_copy_detail_property_partition">Partition values typically map as 1=enforcing, 2=logging, 0=disabled.</string>
+    <string name="bootloader_copy_detail_property_cross_checked">Cross-checked across %1$s sources.</string>
+    <string name="bootloader_copy_detail_property_observed">Observed value: %1$s</string>
+    <string name="bootloader_copy_signal_description_raw_boot_mismatch">Android property disagrees with raw boot parameter</string>
+    <string name="bootloader_copy_signal_value_raw_boot_mismatch">Contradiction</string>
+    <string name="bootloader_copy_signal_label_raw_boot_mismatch">%1$s &lt;&gt; %2$s</string>
+    <string name="bootloader_copy_detail_signal_raw_boot_mismatch">%1$s via %2$s = %3$s\n%4$s = %5$s</string>
+    <string name="bootloader_copy_boot_source_bootconfig">androidboot.* from /proc/bootconfig</string>
+    <string name="bootloader_copy_boot_source_cmdline">androidboot.* from /proc/cmdline</string>
+    <string name="bootloader_copy_signal_label_verified_boot_coherence">Verified boot coherence</string>
+    <string name="bootloader_copy_signal_description_verified_boot_coherence">Verified boot state conflicts with lock state</string>
+    <string name="bootloader_copy_signal_value_contradiction">Contradiction</string>
+    <string name="bootloader_copy_detail_signal_verified_boot_coherence">ro.boot.verifiedbootstate=%1$s\nro.boot.flash.locked=%2$s\nro.boot.vbmeta.device_state=%3$s</string>
+    <string name="bootloader_copy_signal_label_build_profile_coherence">Build profile coherence</string>
+    <string name="bootloader_copy_signal_description_build_profile_coherence">user build reports ro.debuggable=1</string>
+    <string name="bootloader_copy_detail_signal_build_profile_coherence">Effective build type=%1$s\nro.debuggable=%2$s</string>
+    <string name="bootloader_copy_signal_label_partition_coherence">Partition verification coherence</string>
+    <string name="bootloader_copy_signal_description_partition_coherence">Verified boot state conflicts with partition dm-verity flags</string>
+    <string name="bootloader_copy_detail_signal_partition_state">ro.boot.verifiedbootstate=%1$s</string>
+    <string name="bootloader_copy_detail_signal_partition_disabled">Disabled partitions: %1$s</string>
+    <string name="bootloader_copy_detail_signal_partition_logging">Logging partitions: %1$s</string>
+    <string name="bootloader_copy_signal_description_source_mismatch">Property source mismatch</string>
+    <string name="bootloader_copy_signal_value_diverged">Diverged</string>
+    <string name="bootloader_copy_detail_signal_source_line">%1$s: %2$s</string>
+    <string name="bootloader_copy_signal_description_framework_drift">Framework constant disagrees with system property</string>
+    <string name="bootloader_copy_signal_value_drift">Drift</string>
+    <string name="bootloader_copy_signal_label_framework_drift">%1$s &lt;&gt; %2$s</string>
+    <string name="bootloader_copy_detail_signal_framework_drift">%1$s=%2$s\n%3$s=%4$s</string>
+    <string name="bootloader_copy_signal_label_build_type_tail">Build.TYPE &lt;&gt; fingerprint tail</string>
+    <string name="bootloader_copy_signal_description_build_type_tail">Build type disagrees with fingerprint format tail</string>
+    <string name="bootloader_copy_signal_value_type_drift">Type drift</string>
+    <string name="bootloader_copy_detail_signal_build_type_tail">Build.TYPE=%1$s\nFingerprint type=%2$s</string>
+    <string name="bootloader_copy_signal_label_build_tags_tail">Build.TAGS &lt;&gt; fingerprint tail</string>
+    <string name="bootloader_copy_signal_description_build_tags_tail">Build tags disagree with fingerprint format tail</string>
+    <string name="bootloader_copy_signal_value_tags_drift">Tags drift</string>
+    <string name="bootloader_copy_detail_signal_build_tags_tail">Build.TAGS=%1$s\nFingerprint tags=%2$s</string>
+    <string name="bootloader_copy_signal_label_property_build_type_tail">ro.build.type &lt;&gt; fingerprint tail</string>
+    <string name="bootloader_copy_signal_description_property_build_type_tail">ro.build.type disagrees with fingerprint format tail</string>
+    <string name="bootloader_copy_detail_signal_property_build_type_tail">ro.build.type=%1$s\nFingerprint type=%2$s</string>
+    <string name="bootloader_copy_signal_label_property_build_tags_tail">ro.build.tags &lt;&gt; fingerprint tail</string>
+    <string name="bootloader_copy_signal_description_property_build_tags_tail">ro.build.tags disagrees with fingerprint format tail</string>
+    <string name="bootloader_copy_detail_signal_property_build_tags_tail">ro.build.tags=%1$s\nFingerprint tags=%2$s</string>
+    <string name="bootloader_copy_value_unsupported">Unsupported</string>
+    <string name="bootloader_copy_value_security_level_unavailable">Security level unavailable</string>
+    <string name="bootloader_copy_value_widevine_sentinel_and_lower_session">Sentinel ID and lower session</string>
+    <string name="bootloader_copy_value_widevine_sentinel_system_id">Sentinel system ID</string>
+    <string name="bootloader_copy_value_widevine_lower_session">Lower security session</string>
+    <string name="bootloader_copy_value_widevine_session_inconclusive">Session inconclusive</string>
+    <string name="bootloader_copy_value_widevine_session_level_unavailable">Session level unavailable</string>
+    <string name="bootloader_copy_value_widevine_max_session_constrained">Maximum security constrained</string>
+    <string name="bootloader_copy_value_widevine_system_id_unavailable">System ID unavailable</string>
+    <string name="bootloader_copy_value_native_unavailable">Native unavailable</string>
+    <string name="bootloader_copy_detail_widevine_no_verdict">Widevine support could not be established; no credential verdict was emitted.</string>
+    <string name="bootloader_copy_detail_widevine_credential">Advertised level: %1$s; Java system ID: %2$s; video/mp4 HW_SECURE_ALL capability: %3$s; maximum session: %4$s; credential availability: %5$s; local key request: %6$s; boot context: %7$s.</string>
+    <string name="bootloader_copy_detail_widevine_credential_errors">Advertised level: %1$s; Java system ID: %2$s; video/mp4 HW_SECURE_ALL capability: %3$s; maximum session: %4$s; credential availability: %5$s; local key request: %6$s; boot context: %7$s; sanitized errors: %8$s.</string>
+    <string name="bootloader_copy_detail_widevine_context_unlocked">independent RootOfTrust state is unlocked</string>
+    <string name="bootloader_copy_detail_widevine_context_locked">independent boot state appears locked</string>
+    <string name="bootloader_copy_detail_widevine_context_inconclusive">independent boot state is inconclusive</string>
+    <string name="bootloader_copy_token_unavailable">unavailable</string>
+    <string name="bootloader_copy_token_available">AVAILABLE</string>
+    <string name="bootloader_copy_token_supported">SUPPORTED</string>
+    <string name="bootloader_copy_token_unsupported">UNSUPPORTED</string>
+    <string name="bootloader_copy_token_unavailable_upper">UNAVAILABLE</string>
+    <string name="bootloader_copy_detail_widevine_parity_values">securityLevel(Java=%1$s, NDK=%2$s); systemId(Java=%3$s, NDK=%4$s).</string>
+    <string name="bootloader_copy_detail_widevine_parity_native_unavailable">The NDK property path was unavailable, so Java/native parity was not evaluated.</string>
+    <string name="bootloader_copy_detail_widevine_parity_mismatch">Java and NDK reads differ for %1$s; a hook, spoof, or framework inconsistency is possible. %2$s</string>
+    <string name="bootloader_copy_detail_widevine_parity_partial">One or more vendor properties were unavailable on either the Java or NDK path. %1$s</string>
+    <string name="bootloader_copy_detail_widevine_method_line">%1$s: %2$s. %3$s</string>
+    <string name="bootloader_copy_detail_join_line">%1$s\n%2$s</string>
+    <string name="bootloader_copy_detail_join_space">%1$s %2$s</string>
+    <string name="bootloader_copy_detail_key_attestation_root_available">RootOfTrust availability: %1$s.</string>
 </resources>

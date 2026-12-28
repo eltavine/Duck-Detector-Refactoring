@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.su.presentation
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.su.domain.SuReport
+import com.eltavine.duckdetector.features.su.domain.SuFailureKind
 import com.eltavine.duckdetector.features.su.domain.SuStage
 import com.eltavine.duckdetector.features.su.presentation.copy.SuCopyKey
 import com.eltavine.duckdetector.features.su.presentation.model.SuCardCopy
@@ -74,7 +75,7 @@ internal class SuCardCopyMapper {
 
     private fun buildSummary(report: SuReport): UiText = when (report.stage) {
         SuStage.LOADING -> UiText.Message(SuCopyKey.SUMMARY_LOADING)
-        SuStage.FAILED -> report.errorMessage?.let(UiText::Literal) ?: UiText.Message(SuCopyKey.SUMMARY_FAILED)
+        SuStage.FAILED -> failureCopy(report, SuCopyKey.SUMMARY_FAILED)
         SuStage.READY -> when {
             report.daemons.isNotEmpty() -> UiText.Message(
                 key = SuCopyKey.SUMMARY_DAEMON_FOOTPRINTS,
@@ -88,3 +89,15 @@ internal class SuCardCopyMapper {
         }
     }
 }
+
+/**
+ * Only the repository's typed fixed fallback is localizable. A raw exception message remains literal
+ * technical evidence even when its text happens to match a catalog string.
+ */
+internal fun failureDetailCopy(report: SuReport): UiText? = when {
+    report.failureKind == SuFailureKind.SCAN_FAILED -> UiText.Message(SuCopyKey.ERROR_SCAN_FAILED)
+    else -> report.errorMessage?.let(UiText::Literal)
+}
+
+internal fun failureCopy(report: SuReport, fallbackKey: SuCopyKey): UiText =
+    failureDetailCopy(report) ?: UiText.Message(fallbackKey)

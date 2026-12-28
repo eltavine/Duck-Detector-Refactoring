@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodId
 import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesCopyKey as Key
+import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesCopyText as Text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -52,12 +53,24 @@ class SystemPropertiesCopyStateTest {
             assertEquals(DetectionSeverity.INFO, it.status.severity)
             assertEquals(InfoKind.SUPPORT, it.status.infoKind)
         }
-        assertPlaceholderRows(copy.coreRows, listOf("ro.secure", "ro.debuggable", "service.adb.root", "init.svc.magisk_daemon"), false)
-        assertPlaceholderRows(copy.bootRows, listOf("ro.boot.verifiedbootstate", "ro.boot.flash.locked", "partition.system.verified"), false)
-        assertPlaceholderRows(copy.buildRows, listOf("ro.build.type", "ro.build.tags", "Build.TAGS", "Build.FINGERPRINT"), false)
-        assertPlaceholderRows(copy.sourceRows, listOf("ro.boot.verifiedbootstate", "ro.build.type"), true)
-        assertPlaceholderRows(copy.consistencyRows, listOf("Verified boot coherence", "Build.TYPE <> fingerprint tail", "prop_area hole: u:object_r:shell_prop:s0"), true)
-        assertPlaceholderRows(copy.infoRows, listOf("ro.product.model", "ro.build.version.security_patch", "ro.build.fingerprint"), true)
+        assertPlaceholderRows(copy.coreRows, listOf("ro.secure", "ro.debuggable", "service.adb.root", "init.svc.magisk_daemon").map(Text::raw), false)
+        assertPlaceholderRows(copy.bootRows, listOf("ro.boot.verifiedbootstate", "ro.boot.flash.locked", "partition.system.verified").map(Text::raw), false)
+        assertPlaceholderRows(copy.buildRows, listOf("ro.build.type", "ro.build.tags", "Build.TAGS", "Build.FINGERPRINT").map(Text::raw), false)
+        assertPlaceholderRows(copy.sourceRows, listOf("ro.boot.verifiedbootstate", "ro.build.type").map(Text::raw), true)
+        assertPlaceholderRows(
+            copy.consistencyRows,
+            listOf(
+                Text.message(Key.PLACEHOLDER_VERIFIED_BOOT_COHERENCE),
+                Text.message(Key.PLACEHOLDER_BUILD_TYPE_FINGERPRINT_TAIL),
+                Text.message(Key.PLACEHOLDER_PROP_AREA_HOLE, Text.rawArg("u:object_r:shell_prop:s0")),
+            ),
+            true,
+        )
+        assertEquals(
+            listOf("u:object_r:shell_prop:s0"),
+            copy.consistencyRows.last().label.rawArgs(),
+        )
+        assertPlaceholderRows(copy.infoRows, listOf("ro.product.model", "ro.build.version.security_patch", "ro.build.fingerprint").map(Text::raw), true)
 
         assertEquals(1, copy.impactItems.size)
         copy.impactItems.single().text.asMessage(Key.IMPACT_LOADING)
@@ -121,6 +134,28 @@ class SystemPropertiesCopyStateTest {
         rawCopy.summary.asLiteral(rawFailure)
         rawCopy.impactItems.single().text.asLiteral(rawFailure)
         assertEquals(InfoKind.ERROR, rawCopy.impactItems.single().status.infoKind)
+    }
+
+    @Test
+    fun typedFailureKindsUseCatalogCopyWhileMessageAndEmptyValueStayRaw() {
+        val noEvidence = mapper.map(noEvidenceReport())
+        noEvidence.summary.asMessage(Key.SUMMARY_NO_EVIDENCE)
+        noEvidence.impactItems.single().text.asMessage(Key.IMPACT_NO_EVIDENCE)
+        assertEquals(InfoKind.ERROR, noEvidence.impactItems.single().status.infoKind)
+
+        val scanFailed = mapper.map(scanFailedReport())
+        scanFailed.summary.asMessage(Key.SUMMARY_SCAN_FAILED)
+        scanFailed.impactItems.single().text.asMessage(Key.IMPACT_SCAN_FAILED)
+        assertEquals(InfoKind.ERROR, scanFailed.impactItems.single().status.infoKind)
+
+        val emptyMessage = mapper.map(failedReport(""))
+        emptyMessage.summary.asLiteral("")
+        emptyMessage.impactItems.single().text.asLiteral("")
+
+        val lookalike = "No readable system properties, raw boot parameters, or build constants were collected."
+        val producerMessage = mapper.map(failedReport(lookalike))
+        producerMessage.summary.asLiteral(lookalike)
+        producerMessage.impactItems.single().text.asLiteral(lookalike)
     }
 
     @Test
@@ -246,8 +281,8 @@ class SystemPropertiesCopyStateTest {
         )
     }
 
-    private fun assertPlaceholderRows(rows: List<SystemPropertiesRowCopy>, labels: List<String>, monospace: Boolean) {
-        assertEquals(labels, rows.map { it.label.asLiteral() })
+    private fun assertPlaceholderRows(rows: List<SystemPropertiesRowCopy>, labels: List<UiText>, monospace: Boolean) {
+        assertEquals(labels, rows.map { it.label })
         rows.forEach {
             it.value.asMessage(Key.VALUE_PENDING)
             assertEquals(DetectionSeverity.INFO, it.status.severity)

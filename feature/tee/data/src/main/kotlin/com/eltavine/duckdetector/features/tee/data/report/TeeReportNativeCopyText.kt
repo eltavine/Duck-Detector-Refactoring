@@ -16,6 +16,7 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.core.native.NativeCollectionStatus
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 
@@ -92,25 +93,25 @@ internal fun nativeValueCopy(artifacts: TeeScanArtifacts): TeeText {
     val native = artifacts.native
     return when {
         !native.collection.isTrustworthy ->
-            rawBody(native.collection.explain("Native process-side probes did not run"))
+            nativeCollectionCopy(native.collection)
         native.trickyStoreDetected -> {
             var result = joinCopy(
                 nativeMethodSummaryCopy(artifacts),
                 rawBody(native.trickyStoreTimerSource),
                 rawBody(native.trickyStoreAffinityStatus),
             )
-            nativeTimingStatsSummary(artifacts)?.let { result = newlineCopy(result, it) }
+            nativeTimingStatsSummaryCopy(artifacts)?.let { result = newlineCopy(result, it) }
             native.trickyStoreDetails
                 .takeUnless { it == "Native probe unavailable" }
                 ?.takeIf { it.isNotBlank() }
-                ?.let { result = newlineCopy(result, it) }
+                ?.let { result = newlineCopy(result, nativeDetailsCopy(it)) }
             result
         }
         native.trickyStoreDetails != "Native probe unavailable" &&
             !hasNativeReviewSignalsCopy(artifacts) &&
             !native.leafDerPrimaryDetected -> {
-            var result: TeeText = rawBody(native.trickyStoreDetails)
-            nativeTimingStatsSummary(artifacts)?.let { result = newlineCopy(result, it) }
+            var result: TeeText = nativeDetailsCopy(native.trickyStoreDetails)
+            nativeTimingStatsSummaryCopy(artifacts)?.let { result = newlineCopy(result, it) }
             if (native.trickyStoreTimerSource != "unknown") {
                 result = newlineCopy(
                     result,
@@ -133,6 +134,60 @@ internal fun nativeValueCopy(artifacts: TeeScanArtifacts): TeeText {
         }
         else -> copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_NO_ANOMALY)
     }
+}
+
+/**
+ * Missing native snapshots keep the shared collection diagnostic as a raw argument after a
+ * localized summary sentence; the helper's explanation is evidence, not fixed report prose.
+ */
+private fun nativeCollectionCopy(collection: NativeCollectionStatus): TeeText {
+    val detail = collection.detail.takeIf { it.isNotBlank() }
+    return if (detail == null) {
+        copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN)
+    } else {
+        copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN_DETAIL, rawArg(detail))
+    }
+}
+
+/** The native probe's exact `"clean"` status is a fixed word; other payload text stays raw. */
+private fun nativeDetailsCopy(details: String): TeeText =
+    if (details == "clean") copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_CLEAN) else rawBody(details)
+
+private fun nativeTimingStatsSummaryCopy(artifacts: TeeScanArtifacts): TeeText? {
+    val parts = buildList<TeeText> {
+        val suspiciousRuns = artifacts.native.trickyStoreTimingSuspiciousRunCount
+        val totalRuns = artifacts.native.trickyStoreTimingRunCount
+        if (suspiciousRuns != null && totalRuns != null && totalRuns > 0) {
+            add(
+                copyMessage(
+                    TeeCheckValueCopyKey.CHK_NATIVE_TIMING_SUSPICIOUS_RUNS,
+                    rawArg(suspiciousRuns.toString()),
+                    rawArg(totalRuns.toString()),
+                ),
+            )
+        }
+        artifacts.native.trickyStoreTimingMedianGapNs
+            ?.takeIf { it > 0L }
+            ?.let {
+                add(copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_TIMING_MEDIAN_GAP, rawArg(formatNanoseconds(it))))
+            }
+        artifacts.native.trickyStoreTimingGapMadNs
+            ?.takeIf { it > 0L }
+            ?.let {
+                add(copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_TIMING_GAP_MAD, rawArg(formatNanoseconds(it))))
+            }
+        artifacts.native.trickyStoreTimingMedianNoiseFloorNs
+            ?.takeIf { it > 0L }
+            ?.let {
+                add(copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_TIMING_NOISE_FLOOR, rawArg(formatNanoseconds(it))))
+            }
+        artifacts.native.trickyStoreTimingMedianRatioPercent
+            ?.takeIf { it > 0 }
+            ?.let {
+                add(copyMessage(TeeCheckValueCopyKey.CHK_NATIVE_TIMING_MEDIAN_RATIO, rawArg(formatRatioPercent(it))))
+            }
+    }
+    return parts.takeIf { it.isNotEmpty() }?.let(::joinCopy)
 }
 
 internal fun nativeSignalValueCopy(artifacts: TeeScanArtifacts): TeeText {

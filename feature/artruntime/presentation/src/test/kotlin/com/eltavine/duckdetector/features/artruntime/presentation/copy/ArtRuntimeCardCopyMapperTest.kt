@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.artruntime.presentation.copy
 
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeFailureKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeReport
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
@@ -75,6 +76,21 @@ class ArtRuntimeCardCopyMapperTest {
 
         val fallback = mapper.map(ArtRuntimeReport(stage = ArtRuntimeStage.FAILED, probed = false))
         assertMessage(fallback.summary, ArtRuntimeCopyKey.SUMMARY_FAILED_FALLBACK)
+    }
+
+    @Test
+    fun `probe failure keeps its technical exception inside typed copy while unknown diagnostics stay raw`() {
+        val detail = "IllegalStateException: ArtMethod lookup failed (errno=13)"
+        val failed = mapper.map(ArtRuntimeReport.failed(detail, ArtRuntimeFailureKind.PROBE_FAILED))
+        assertMessage(failed.subtitle, ArtRuntimeCopyKey.SUBTITLE_FAILED)
+        assertMessage(failed.verdict, ArtRuntimeCopyKey.VERDICT_FAILED)
+        assertMessage(failed.summary, ArtRuntimeCopyKey.SUMMARY_FAILED_PROBE, raw(detail))
+
+        val blank = mapper.map(ArtRuntimeReport.failed("   ", ArtRuntimeFailureKind.PROBE_FAILED))
+        assertMessage(blank.summary, ArtRuntimeCopyKey.SUMMARY_FAILED_FALLBACK)
+
+        val unknown = mapper.map(ArtRuntimeReport.failed(detail))
+        assertLiteral(unknown.summary, detail)
     }
 
     @Test

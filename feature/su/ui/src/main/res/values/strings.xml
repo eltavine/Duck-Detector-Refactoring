@@ -35,6 +35,7 @@ limitations under the License.
     <string name="su_copy_verdict_no_indicators">No root indicators</string>
     <string name="su_copy_summary_loading">File, PATH, adb-daemon, SELinux context, and /proc visibility probes are collecting local evidence.</string>
     <string name="su_copy_summary_failed">SU scan failed before root evidence could be assembled.</string>
+    <string name="su_copy_error_scan_failed">SU scan failed.</string>
     <string name="su_copy_summary_daemon_footprints">%1$s footprints were found under /data/adb, which is a direct root-management signal.</string>
     <string name="su_copy_summary_abnormal_context">SELinux context probes surfaced abnormal app labels or corroborating root-like process-context residue.</string>
     <string name="su_copy_summary_su_binaries">Common su binaries were found in system or adb-managed locations.</string>

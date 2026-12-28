@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.nativeroot.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
 data class ThroneHuntWatchSnapshot(
     val collection: NativeCollectionStatus = NativeCollectionStatus.Collected,
@@ -26,6 +27,7 @@ data class ThroneHuntWatchSnapshot(
     val errorNumber: Int = 0,
     val packageDirectory: String = "",
     val detail: String = "",
+    val detailCopy: UiText? = null,
 )
 
 data class ThroneHuntEventSummary(
@@ -35,6 +37,7 @@ data class ThroneHuntEventSummary(
     val rawEventCount: Int = 0,
     val invalidCount: Int = 0,
     val detail: String = "",
+    val detailCopy: UiText? = null,
 ) {
     val hitCount: Int
         get() = directoryOpenCount + directoryAccessCount

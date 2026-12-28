@@ -24,6 +24,24 @@ import org.junit.Test
 class ArtRuntimeReportStatusTest {
 
     @Test
+    fun `failed reports preserve technical errors and default unclassified diagnostics to raw messages`() {
+        val raw = ArtRuntimeReport.failed("vendor probe error: errno=13")
+        assertEquals(ArtRuntimeStage.FAILED, raw.stage)
+        assertEquals(ArtRuntimeFailureKind.MESSAGE, raw.failureKind)
+        assertEquals("vendor probe error: errno=13", raw.errorMessage)
+        assertEquals(false, raw.probed)
+
+        val probe = ArtRuntimeReport.failed(
+            "IllegalStateException: boom",
+            ArtRuntimeFailureKind.PROBE_FAILED,
+        )
+        assertEquals(ArtRuntimeStage.FAILED, probe.stage)
+        assertEquals(ArtRuntimeFailureKind.PROBE_FAILED, probe.failureKind)
+        assertEquals("IllegalStateException: boom", probe.errorMessage)
+        assertEquals(false, probe.probed)
+    }
+
+    @Test
     fun `unprobed or partial report stays informational`() {
         assertEquals(DetectionSeverity.INFO, ArtRuntimeReport.loading().toDetectorStatus().severity)
         val unprobed = ArtRuntimeReport(stage = ArtRuntimeStage.READY, probed = false)

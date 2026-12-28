@@ -33,7 +33,7 @@ class RootManagersCopyCatalogTest {
 
     @Test
     fun `catalog binds exactly every rootmanagers copy key once`() {
-        assertEquals(107, RootManagersCopyKey.entries.size)
+        assertEquals(127, RootManagersCopyKey.entries.size)
         assertEquals(RootManagersCopyKey.entries.toSet(), RootManagersCopyCatalog.keys)
         assertEquals(RootManagersCopyKey.entries.size, RootManagersCopyCatalog.size)
         assertFalse(RootManagersCopyCatalog.isEmpty())
@@ -52,7 +52,7 @@ class RootManagersCopyCatalogTest {
         val textIds = entries.values.filterIsInstance<CopyEntry.Text>().map { it.resourceId }
         val pluralIds = entries.values.filterIsInstance<CopyEntry.Plural>().map { it.resourceId }
         assertEquals(entries.size, textIds.size)
-        assertEquals(107, textIds.size)
+        assertEquals(127, textIds.size)
         assertTrue(pluralIds.isEmpty())
         assertEquals(entries.size, textIds.toSet().size)
         assertTrue(textIds.none { it == 0 })

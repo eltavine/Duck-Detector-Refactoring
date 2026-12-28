@@ -10,7 +10,9 @@
 package com.eltavine.duckdetector.features.lsposed.ui.copy
 
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyId
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.LSPosedUiCopyKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +44,16 @@ class LSPosedCopyResourceParityTest {
         "sl_libxposed_api",
         "sl_policy_execmem",
         "sl_policy_magisk",
+        "rt_startup_detail",
+        "rt_startup_signal_value",
+        "rt_heap_label_phase",
+        "rt_timing_target",
+        "rt_timing_targets",
+        "rt_zygote_detail_combined",
+        "rt_dirty_notes",
+        "rt_dirty_failure",
+        "rt_dirty_notes_block",
+        "rt_dirty_append",
     )
 
     @Test
@@ -50,7 +62,8 @@ class LSPosedCopyResourceParityTest {
         val zh = load("values-zh-rCN")
         val expectedStrings = mutableSetOf<String>()
         val expectedPlurals = mutableSetOf<String>()
-        LSPosedCopyKey.entries.forEach { key ->
+        val domainKeys: List<LSPosedCopyId> = LSPosedCopyKey.entries + LSPosedRuntimeCopyKey.entries
+        domainKeys.forEach { key ->
             val uiKey = LSPosedUiCopyKey(key)
             when (LSPosedCopyCatalog[uiKey]) {
                 is CopyEntry.Text -> expectedStrings += uiKey.resourceName
@@ -59,13 +72,15 @@ class LSPosedCopyResourceParityTest {
             }
         }
 
-        assertEquals(248, expectedStrings.size)
+        assertEquals(248 + LSPosedRuntimeCopyKey.entries.size, expectedStrings.size)
         assertEquals(21, expectedPlurals.size)
         assertEquals(expectedStrings, en.strings.keys)
         assertEquals(expectedStrings, zh.strings.keys)
         assertEquals(expectedPlurals, en.plurals.keys)
         assertEquals(expectedPlurals, zh.plurals.keys)
-        assertEquals(expectedStrings.size + expectedPlurals.size, LSPosedCopyKey.entries.size)
+        assertEquals(expectedStrings.size + expectedPlurals.size, domainKeys.size)
+        assertEquals(88, LSPosedRuntimeCopyKey.entries.size)
+        assertTrue(expectedStrings.filter { it.startsWith("lsposed_copy_rt_") }.size == LSPosedRuntimeCopyKey.entries.size)
     }
 
     @Test
@@ -141,7 +156,7 @@ class LSPosedCopyResourceParityTest {
     private fun load(locale: String): LocaleResources {
         val strings = linkedMapOf<String, String>()
         val plurals = linkedMapOf<String, Map<String, String>>()
-        listOf("strings.xml", "plurals.xml").forEach { fileName ->
+        listOf("strings.xml", "plurals.xml", "runtime_strings.xml").forEach { fileName ->
             val file = locateResources().resolve("$locale/$fileName")
             assertTrue("missing ${file.path}", file.isFile)
             val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)

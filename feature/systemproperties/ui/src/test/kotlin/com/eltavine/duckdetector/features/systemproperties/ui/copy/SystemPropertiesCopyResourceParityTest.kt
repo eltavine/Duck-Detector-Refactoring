@@ -44,7 +44,7 @@ class SystemPropertiesCopyResourceParityTest {
             .filter { it in PLURAL_ARGS }
             .map(::resourceName)
             .toSet()
-        assertEquals(231, expectedStrings.size)
+        assertEquals(240, expectedStrings.size)
         assertEquals(13, expectedPlurals.size)
         assertEquals(expectedStrings, defaultResources.strings.keys.filter { it.startsWith(PREFIX) }.toSet())
         assertEquals(expectedPlurals, defaultResources.plurals.keys)
@@ -55,7 +55,7 @@ class SystemPropertiesCopyResourceParityTest {
     fun `zh rCN defines exactly the same systemproperties copy keys as default english`() {
         assertEquals(defaultResources.strings.keys, zhResources.strings.keys)
         assertEquals(defaultResources.plurals.keys, zhResources.plurals.keys)
-        assertEquals(231, zhResources.strings.keys.count { it.startsWith(PREFIX) })
+        assertEquals(240, zhResources.strings.keys.count { it.startsWith(PREFIX) })
         assertEquals(13, zhResources.plurals.size)
         zhResources.strings.forEach { (name, text) ->
             assertTrue("zh-rCN:$name must not be blank", text.isNotBlank())
@@ -135,6 +135,43 @@ class SystemPropertiesCopyResourceParityTest {
         }
     }
 
+    @Test
+    fun `typed failure copy and rendered markers differ between default english and zh rCN`() {
+        val noEvidence = "summary_no_evidence"
+        val scanFailed = "summary_scan_failed"
+        val fixedEnglish = mapOf(
+            noEvidence to "No readable system properties, raw boot parameters, or build constants were collected.",
+            scanFailed to "System Properties scan failed.",
+            "impact_no_evidence" to "No readable system properties, raw boot parameters, or build constants were collected.",
+            "impact_scan_failed" to "System Properties scan failed.",
+            "placeholder_verified_boot_coherence" to "Verified boot coherence",
+            "placeholder_build_type_fingerprint_tail" to "Build.TYPE &lt;&gt; fingerprint tail",
+            "placeholder_prop_area_hole" to "prop_area hole: %1\$s",
+        )
+        val fixedChinese = mapOf(
+            noEvidence to "未收集到可读取的系统属性、原始启动参数或构建常量。",
+            scanFailed to "系统属性扫描失败。",
+            "impact_no_evidence" to "未收集到可读取的系统属性、原始启动参数或构建常量。",
+            "impact_scan_failed" to "系统属性扫描失败。",
+            "placeholder_verified_boot_coherence" to "验证启动一致性",
+            "placeholder_build_type_fingerprint_tail" to "Build.TYPE 与指纹尾部比对",
+            "placeholder_prop_area_hole" to "prop_area 空洞：%1\$s",
+        )
+        listOf(
+            "value_marker_unavailable" to ("&lt;unavailable&gt;" to "&lt;不可用&gt;"),
+            "value_marker_missing" to ("&lt;missing&gt;" to "&lt;缺失&gt;"),
+        ).forEach { (name, values) ->
+            assertEquals(defaultResources.strings.getValue(PREFIX + name), values.first)
+            assertEquals(zhResources.strings.getValue(PREFIX + name), values.second)
+        }
+        fixedEnglish.forEach { (name, value) ->
+            assertEquals(value, defaultResources.strings.getValue(PREFIX + name))
+        }
+        fixedChinese.forEach { (name, value) ->
+            assertEquals(value, zhResources.strings.getValue(PREFIX + name))
+        }
+    }
+
     private fun resourceName(key: SystemPropertiesCopyKey): String = PREFIX + key.name.lowercase()
 
     private fun assertPlaceholders(name: String, text: String, expectedArgs: Int) {
@@ -195,6 +232,7 @@ class SystemPropertiesCopyResourceParityTest {
             SystemPropertiesCopyKey.SHARED_BUILD_TAGS_TAIL_DETAIL to 2,
             SystemPropertiesCopyKey.SHARED_PROPERTY_BUILD_TYPE_TAIL_DETAIL to 2,
             SystemPropertiesCopyKey.SHARED_PROPERTY_BUILD_TAGS_TAIL_DETAIL to 2,
+            SystemPropertiesCopyKey.PLACEHOLDER_PROP_AREA_HOLE to 1,
         )
 
         /** Total placeholders per plural item, including the quantity argument at position 1. */

@@ -29,6 +29,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
 import com.eltavine.duckdetector.features.lsposed.domain.hasReducedCoverage
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedText
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.toUiText
@@ -257,7 +258,9 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     } else {
                         lsposedText(LSPosedCopyKey.VALUE_NA)
                     },
-                    detail = lsposedLiteral(report.runtimeHeap.describeHeapSample("Runtime scan")),
+                    detail = report.runtimeHeap.describeHeapSampleCopy(
+                        LSPosedRuntimeCopyKey.RT_HEAP_LABEL_RUNTIME_SCAN,
+                    ),
                 ),
             ),
             LSPosedDetailRowModel(
@@ -343,8 +346,8 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                             fractionCopy(report.earlyHeap.hitCount, report.earlyHeap.scannedRegions)
                         else -> lsposedText(LSPosedCopyKey.VALUE_NA)
                     },
-                    detail = lsposedLiteral(
-                        report.earlyHeap.describeHeapSample("NativeActivity startup capture"),
+                    detail = report.earlyHeap.describeHeapSampleCopy(
+                        LSPosedRuntimeCopyKey.RT_HEAP_LABEL_EARLY_CAPTURE,
                     ),
                 ),
             ),

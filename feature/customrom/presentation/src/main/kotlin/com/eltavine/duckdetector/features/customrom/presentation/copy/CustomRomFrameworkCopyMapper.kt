@@ -45,11 +45,13 @@ internal class CustomRomFrameworkCopyMapper {
         }
         val rows = mutableListOf<CustomRomRowCopy>()
         rows.addAll(
-            report.resourceInjectionFindings.takeIf { it.isNotEmpty() }?.map(::findingRow)
+            report.resourceInjectionFindings.takeIf { it.isNotEmpty() }
+                ?.map { customRomFindingRow(report, it) }
                 ?: listOf(cleanRow(CustomRomCopyKey.LABEL_RESOURCE_MAPS)),
         )
         rows.addAll(
-            report.platformFileFindings.takeIf { it.isNotEmpty() }?.map(::findingRow)
+            report.platformFileFindings.takeIf { it.isNotEmpty() }
+                ?.map { customRomFindingRow(report, it) }
                 ?: listOf(cleanRow(CustomRomCopyKey.LABEL_PLATFORM_FILES)),
         )
         rows.addAll(
@@ -57,12 +59,14 @@ internal class CustomRomFrameworkCopyMapper {
                 ?: listOf(cleanRow(CustomRomCopyKey.LABEL_RECOVERY_SCRIPTS)),
         )
         rows.addAll(
-            report.policyFindings.takeIf { it.isNotEmpty() }?.map(::findingRow)
+            report.policyFindings.takeIf { it.isNotEmpty() }
+                ?.map { customRomFindingRow(report, it) }
                 ?: listOf(cleanRow(CustomRomCopyKey.LABEL_SELINUX_POLICY)),
         )
         rows.addAll(
             when {
-                report.symbolFindings.isNotEmpty() -> report.symbolFindings.map(::findingRow)
+                report.symbolFindings.isNotEmpty() ->
+                    report.symbolFindings.map { customRomFindingRow(report, it) }
                 report.symbolScanAvailable -> listOf(cleanRow(CustomRomCopyKey.LABEL_NATIVE_SYMBOLS))
                 else -> listOf(
                     CustomRomRowCopy(
@@ -75,7 +79,8 @@ internal class CustomRomFrameworkCopyMapper {
             },
         )
         rows.addAll(
-            report.overlayFindings.takeIf { it.isNotEmpty() }?.map(::findingRow)
+            report.overlayFindings.takeIf { it.isNotEmpty() }
+                ?.map { customRomFindingRow(report, it) }
                 ?: listOf(cleanRow(CustomRomCopyKey.LABEL_PRODUCT_OVERLAYS)),
         )
         return rows
@@ -86,14 +91,6 @@ internal class CustomRomFrameworkCopyMapper {
         value = message(CustomRomCopyKey.VALUE_CUSTOM_ROM),
         status = DetectorStatus.warning(),
         detail = listOf(literal(script)),
-        detailMonospace = true,
-    )
-
-    private fun findingRow(finding: CustomRomFinding): CustomRomRowCopy = CustomRomRowCopy(
-        label = literal(finding.signal),
-        value = literal(finding.romName),
-        status = DetectorStatus.warning(),
-        detail = listOf(literal(finding.detail)),
         detailMonospace = true,
     )
 

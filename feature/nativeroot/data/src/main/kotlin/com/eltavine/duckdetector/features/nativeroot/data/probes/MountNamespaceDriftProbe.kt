@@ -23,10 +23,13 @@ import android.system.Os
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessProfile
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedHelperProbeManager
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 
 data class MountNamespaceDriftProbeResult(
@@ -37,6 +40,7 @@ data class MountNamespaceDriftProbeResult(
     val mountAnchorDriftCount: Int,
     val findings: List<NativeRootFinding>,
     val detail: String,
+    val detailCopy: UiText? = null,
 ) {
     val signalCount: Int
         get() = findings.count { it.severity != NativeRootFindingSeverity.INFO }
@@ -140,6 +144,7 @@ class MountNamespaceDriftProbe(
                 mountAnchorDriftCount = 0,
                 findings = emptyList(),
                 detail = "Could not read the current process mount namespace or anchor mounts.",
+                detailCopy = UiText.Message(NativeRootCopyId.MOUNT_ENV_UNREADABLE),
             )
         }
 
@@ -156,6 +161,11 @@ class MountNamespaceDriftProbe(
                 findings = emptyList(),
                 detail = isolatedSnapshot.errorDetail.ifBlank {
                     "The isolated helper process did not return mount namespace data."
+                },
+                detailCopy = if (isolatedSnapshot.errorDetail.isBlank()) {
+                    UiText.Message(NativeRootCopyId.MOUNT_ENV_NO_DATA)
+                } else {
+                    UiText.Literal(isolatedSnapshot.errorDetail)
                 },
             )
         }
@@ -217,6 +227,32 @@ class MountNamespaceDriftProbe(
             }
         }
 
+        val mainNamespace = localSnapshot.namespaceInode.ifBlank { "<missing>" }
+        val isolatedNamespace = isolatedSnapshot.mountNamespaceInode.ifBlank { "<missing>" }
+        val driftDetail = driftLines.joinToString(separator = "\n")
+        val detailCopy = when {
+            driftLines.isNotEmpty() -> UiText.Message(
+                NativeRootCopyId.MOUNT_ENV_DETAIL_DRIFT,
+                TextArg.Literal(mainNamespace),
+                TextArg.Literal(isolatedNamespace),
+                TextArg.Literal(driftDetail),
+            )
+            namespaceDrift && comparableAnchorCount == 0 -> UiText.Message(
+                NativeRootCopyId.MOUNT_ENV_DETAIL_ONLY_INODE,
+                TextArg.Literal(mainNamespace),
+                TextArg.Literal(isolatedNamespace),
+            )
+            comparableAnchorCount > 0 -> UiText.Message(
+                NativeRootCopyId.MOUNT_ENV_DETAIL_MATCHED,
+                TextArg.Literal(mainNamespace),
+                TextArg.Literal(isolatedNamespace),
+            )
+            else -> UiText.Message(
+                NativeRootCopyId.MOUNT_ENV_DETAIL_COMPARED,
+                TextArg.Literal(mainNamespace),
+                TextArg.Literal(isolatedNamespace),
+            )
+        }
         return MountNamespaceDriftProbeResult(
             available = true,
             isolatedProcessAvailable = true,
@@ -226,19 +262,20 @@ class MountNamespaceDriftProbe(
             findings = findings,
             detail = buildString {
                 append("mainNamespace=")
-                append(localSnapshot.namespaceInode.ifBlank { "<missing>" })
+                append(mainNamespace)
                 append("\nisolatedNamespace=")
-                append(isolatedSnapshot.mountNamespaceInode.ifBlank { "<missing>" })
+                append(isolatedNamespace)
                 append("\nCompared /apex, /system, and /vendor anchor mounts between the main app process and an isolated helper process.")
                 if (driftLines.isNotEmpty()) {
                     append("\n")
-                    append(driftLines.joinToString(separator = "\n"))
+                    append(driftDetail)
                 } else if (namespaceDrift && comparableAnchorCount == 0) {
                     append("\nOnly mount namespace inode drift was comparable.")
                 } else if (comparableAnchorCount > 0) {
                     append("\nSemantic anchor mounts matched.")
                 }
             },
+            detailCopy = detailCopy,
         )
     }
 

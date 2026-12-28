@@ -16,6 +16,7 @@
  */
 
 #include "nativeroot/probes/throne_hunt_watch_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <cerrno>
 #include <cstring>
@@ -53,18 +54,23 @@ namespace duckdetector::nativeroot {
         // 永久挂起 carrier 的 Binder 线程。
         const int inotify_fd = inotify_init1(IN_NONBLOCK);
         if (inotify_fd < 0) {
-            result.error_number = errno;
-            result.detail = "inotify_init failed: " + std::string(std::strerror(errno));
+            const int error = errno;
+            result.error_number = error;
+            result.detail = "inotify_init failed: " + std::string(std::strerror(error));
+            result.detail_copy = copy::ThroneHuntDetailInotifyInitFailed(std::strerror(error));
             return result;
         }
 
         const int watch_fd = inotify_add_watch(inotify_fd, package_directory.c_str(), kWatchMask);
         if (watch_fd < 0) {
-            result.error_number = errno;
+            const int error = errno;
+            result.error_number = error;
             // inotify_add_watch goes through inode_permission(..., MAY_READ), so a denied watch
             // means the app_zygote context cannot read the directory rather than a policy quirk.
             result.detail = "inotify_add_watch denied for " + package_directory + ": " +
-                            std::string(std::strerror(errno));
+                            std::string(std::strerror(error));
+            result.detail_copy =
+                    copy::ThroneHuntDetailAddWatchDenied(package_directory, std::strerror(error));
             close(inotify_fd);
             return result;
         }
@@ -72,6 +78,7 @@ namespace duckdetector::nativeroot {
         result.watch_installed = true;
         result.watch_descriptor = inotify_fd;
         result.detail = "Watching " + package_directory + " for unattributed directory IN_OPEN/IN_ACCESS.";
+        result.detail_copy = copy::ThroneHuntDetailWatching(package_directory);
         return result;
     }
 
@@ -79,6 +86,7 @@ namespace duckdetector::nativeroot {
         ThroneHuntEventSummary summary;
         if (watch_descriptor < 0) {
             summary.detail = "No inherited throne hunt watch descriptor.";
+            summary.detail_copy = copy::ThroneHuntDetailNoWatch();
             return summary;
         }
 
@@ -118,6 +126,9 @@ namespace duckdetector::nativeroot {
         summary.detail = "directory IN_OPEN=" + std::to_string(summary.directory_open_count) +
                          " IN_ACCESS=" + std::to_string(summary.directory_access_count) +
                          " raw=" + std::to_string(summary.raw_event_count);
+        summary.detail_copy = copy::ThroneHuntDetailCounts(
+                summary.directory_open_count, summary.directory_access_count,
+                summary.raw_event_count);
         return summary;
     }
 

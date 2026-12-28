@@ -42,6 +42,16 @@ enum class PlayIntegrityFixSignalLabel {
     SPOOFED_SECURITY_PATCH,
 }
 
+/**
+ * Semantically typed label of a native runtime-maps trace. Only labels written by the feature's
+ * own probe carry one; raw or unrecognized labels keep a null kind and render literally.
+ */
+enum class PlayIntegrityFixTraceLabel {
+    KEYSTORE_ASSOCIATED_PIF,
+    PIXEL_PROPS_RUNTIME,
+    PIF_RUNTIME,
+}
+
 /** The meaning of a signal badge. [RAW] keeps the collected value verbatim. */
 enum class PlayIntegrityFixValueKind {
     RAW,

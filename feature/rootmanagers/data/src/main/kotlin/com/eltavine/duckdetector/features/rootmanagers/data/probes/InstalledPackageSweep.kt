@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.core.evidence.FailureName
 import com.eltavine.duckdetector.features.rootmanagers.domain.CertificateFingerprint
 import com.eltavine.duckdetector.features.rootmanagers.domain.ObservationSource
 import com.eltavine.duckdetector.features.rootmanagers.domain.ObservedApp
+import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersIssue
 
 internal data class PackageSweepResult(
     val observations: List<ObservedApp>,
@@ -33,14 +34,18 @@ internal data class PackageSweepResult(
     val certificatesRead: Int,
     val certificateReadFailures: Int,
     val issue: String? = null,
+    val issueKind: RootManagersIssue? = null,
 ) {
     companion object {
-        fun unavailable(issue: String): PackageSweepResult = PackageSweepResult(
+        fun unavailable(issue: String): PackageSweepResult = unavailable(RootManagersIssue.Raw(issue))
+
+        fun unavailable(issue: RootManagersIssue): PackageSweepResult = PackageSweepResult(
             observations = emptyList(),
             visibility = InstalledPackageVisibility.UNKNOWN,
             certificatesRead = 0,
             certificateReadFailures = 0,
-            issue = issue,
+            issue = issue.canonicalEnglish(),
+            issueKind = issue,
         )
     }
 }
@@ -71,7 +76,7 @@ internal class InstalledPackageSweep(
             }
         } catch (failure: Exception) {
             return PackageSweepResult.unavailable(
-                "The installed-package sweep was unavailable: ${FailureName.messageOrName(failure)}",
+                RootManagersIssue.PackageSweepUnavailable(FailureName.messageOrName(failure)),
             )
         }
 

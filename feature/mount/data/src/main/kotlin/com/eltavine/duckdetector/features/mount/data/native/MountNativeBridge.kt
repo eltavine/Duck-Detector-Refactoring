@@ -22,6 +22,9 @@ import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import com.eltavine.duckdetector.features.mount.domain.MountAnonymousDeviceState
+import com.eltavine.duckdetector.features.mount.domain.MountCopyJoin
+import com.eltavine.duckdetector.features.mount.domain.MountCopyPart
+import com.eltavine.duckdetector.features.mount.domain.MountCopyPartKind
 
 open class MountNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -63,6 +66,7 @@ open class MountNativeBridge(
                                 value = parts[3],
                                 detail = parts[4],
                                 kind = parts.getOrNull(5)?.takeIf { it.isNotBlank() },
+                                copyDetail = parseCopyParts(parts, 6),
                             )
                         }
                     }
@@ -81,6 +85,7 @@ open class MountNativeBridge(
             snapshot = snapshot.copy(
                 anonymousDeviceState = MountAnonymousDeviceState.UNAVAILABLE,
                 anonymousDeviceDetail = "The native anonymous-device result omitted its diagnostic detail.",
+                anonymousDeviceDetailCopy = null,
                 anonymousDeviceDetailOmitted = true,
             )
         }
@@ -104,6 +109,9 @@ open class MountNativeBridge(
                 },
             )
             "ANON_DEVICE_DETAIL" -> copy(anonymousDeviceDetail = value)
+            "ANON_DEVICE_PARTS" -> copy(
+                anonymousDeviceDetailCopy = parseCopyParts(value.split('\t'), 0),
+            )
             "AVAILABLE" -> copy(available = value.asBool())
             "MOUNTS_READABLE" -> copy(mountsReadable = value.asBool())
             "MOUNTINFO_READABLE" -> copy(mountInfoReadable = value.asBool())
@@ -155,6 +163,28 @@ open class MountNativeBridge(
     }
 
     private fun String.asBool(): Boolean = NativePayloadCodec.decodeFlag(this)
+
+    private fun parseCopyParts(parts: List<String>, start: Int): MountCopyPart? {
+        val count = parts.getOrNull(start)?.toIntOrNull() ?: return null
+        if (count <= 0) return null
+        var index = start + 1
+        val parsed = mutableListOf<MountCopyPart>()
+        repeat(count) {
+            val code = parts.getOrNull(index++) ?: return null
+            val argc = parts.getOrNull(index++)?.toIntOrNull() ?: return null
+            if (argc < 0 || index + argc > parts.size) return null
+            val args = parts.subList(index, index + argc).toList()
+            index += argc
+            val part = if (code == "RAW") {
+                if (argc != 1) return null
+                MountCopyPart.Raw(args[0])
+            } else {
+                MountCopyPart.Fixed(MountCopyPartKind.fromCode(code) ?: return null, args)
+            }
+            parsed += part
+        }
+        return parsed.singleOrNull() ?: MountCopyPart.Join(MountCopyJoin.SENTENCE, parsed)
+    }
 
     private external fun nativeCollectSnapshot(externalStorageRoot: String): String
 }

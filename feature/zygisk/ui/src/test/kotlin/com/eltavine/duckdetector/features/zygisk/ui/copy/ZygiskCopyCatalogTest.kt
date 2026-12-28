@@ -223,7 +223,7 @@ class ZygiskCopyCatalogTest {
             ZygiskCopyKey.VERDICT_NATIVE_DIRECT,
             ZygiskCopyKey.VERDICT_HEURISTIC_CONVERGED,
         )
-        const val COPY_STRING_COUNT = 225
+        const val COPY_STRING_COUNT = 260
         const val CARRIED_TRANSLATION_COUNT = 50
         val ARGUMENT_COUNTS: Map<ZygiskCopyKey, Int> = mapOf(
             ZygiskCopyKey.METHOD_DETAIL_SOLIST_REASON to 1,
@@ -250,6 +250,9 @@ class ZygiskCopyCatalogTest {
             ZygiskCopyKey.PTRACE_DETAIL_CONTROLS to 2,
             ZygiskCopyKey.PTRACE_DETAIL_CALIBRATION to 3,
             ZygiskCopyKey.PTRACE_DETAIL_COLLECTION to 1,
+            ZygiskCopyKey.FD_TRAP_DETAIL_SETUP_FAILED to 1,
+            ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_FSTAT_FAILED to 1,
+            ZygiskCopyKey.FD_TRAP_DETAIL_VERIFY_SURVIVED to 1,
             ZygiskCopyKey.SUBTITLE_READY to 3,
             ZygiskCopyKey.VERDICT_NATIVE_DIRECT to 1,
             ZygiskCopyKey.VERDICT_HEURISTIC_CONVERGED to 1,

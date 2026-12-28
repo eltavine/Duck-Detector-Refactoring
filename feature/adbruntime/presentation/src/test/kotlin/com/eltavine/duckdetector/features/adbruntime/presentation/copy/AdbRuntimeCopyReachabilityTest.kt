@@ -21,17 +21,22 @@ import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbFindingKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbFindingSeverity
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbInitSocketDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbInitSocketSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbJdwpSocketSnapshot
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsServiceKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolEndpoint
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolResponseKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolSnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeFinding
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeReport
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbSocketPresence
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbUnavailableNote
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbUsbDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.UsbRuntimeSnapshot
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeCardCopy
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeDetailRowCopy
@@ -127,6 +132,102 @@ class AdbRuntimeCopyReachabilityTest {
                 detail = if (state == AdbProbeState.PERMISSION_REQUIRED) "raw mdns detail" else null,
             )
             add(adbReport(samples = listOf(stopped), mdnsSamples = listOf(mdns)))
+        }
+        add(
+            adbReport(
+                samples = emptyList(),
+                probed = false,
+                unavailableNote = AdbUnavailableNote.NO_OBSERVABLE_SOURCE,
+            ),
+        )
+        AdbUsbDetailNote.entries.forEach { note ->
+            add(
+                adbReport(
+                    samples = listOf(
+                        adbSample(
+                            usb = UsbRuntimeSnapshot(
+                                state = AdbProbeState.UNAVAILABLE,
+                                detailNote = note,
+                            ),
+                        ),
+                    ),
+                ),
+            )
+        }
+        listOf(
+            AdbInitSocketSnapshot(
+                AdbProbeState.OBSERVED,
+                AdbSocketPresence.PRESENT,
+                detailNote = AdbInitSocketDetailNote.Present("/dev/socket/adbd", "raw evidence"),
+            ),
+            AdbInitSocketSnapshot(
+                AdbProbeState.OBSERVED,
+                AdbSocketPresence.PRESENT_DENIED,
+                detailNote = AdbInitSocketDetailNote.PresentDenied("/dev/socket/adbd", "raw evidence"),
+            ),
+            AdbInitSocketSnapshot(
+                AdbProbeState.NOT_OBSERVED,
+                AdbSocketPresence.ABSENT,
+                detailNote = AdbInitSocketDetailNote.Absent("raw evidence"),
+            ),
+            AdbInitSocketSnapshot(
+                AdbProbeState.PERMISSION_REQUIRED,
+                AdbSocketPresence.UNKNOWN,
+                detailNote = AdbInitSocketDetailNote.DirectoryDenied("/dev/socket", "raw evidence"),
+            ),
+            AdbInitSocketSnapshot(
+                AdbProbeState.UNAVAILABLE,
+                AdbSocketPresence.UNKNOWN,
+                detailNote = AdbInitSocketDetailNote.Unknown("raw evidence"),
+            ),
+        ).forEach { socket -> add(adbReport(samples = listOf(adbSample(initSocket = socket)))) }
+        listOf<AdbMdnsDetailNote>(
+            AdbMdnsDetailNote.PermissionRequirement,
+            AdbMdnsDetailNote.NsdManagerUnavailable,
+            AdbMdnsDetailNote.BrowseFailed("_adb._tcp", "raw browse failure"),
+            AdbMdnsDetailNote.BrowseFailed("_adb._tcp", null),
+            AdbMdnsDetailNote.DiscoveryStartFailed("_adb-tls-connect._tcp", 0),
+            AdbMdnsDetailNote.ResolveFailed("_adb._tcp", 3, "raw resolve detail"),
+            AdbMdnsDetailNote.ResolveFailed("_adb._tcp", null, "raw resolve failure"),
+            AdbMdnsDetailNote.ResolveFailed("_adb._tcp", null, null),
+            AdbMdnsDetailNote.NoLocalService("_adb._tcp"),
+            AdbMdnsDetailNote.NoLocalService("_adb._tcp", "_adb-tls-connect._tcp"),
+        ).forEach { note ->
+            val state = if (note == AdbMdnsDetailNote.PermissionRequirement) {
+                AdbProbeState.PERMISSION_REQUIRED
+            } else {
+                AdbProbeState.UNAVAILABLE
+            }
+            add(
+                adbReport(
+                    mdnsSamples = listOf(
+                        AdbMdnsSnapshot(
+                            state = state,
+                            serviceKind = AdbMdnsServiceKind.LEGACY_TCP,
+                            detailNote = note,
+                        ),
+                    ),
+                ),
+            )
+        }
+        AdbProtocolDetailNote.entries.forEach { note ->
+            add(
+                adbReport(
+                    mdnsSamples = listOf(
+                        AdbMdnsSnapshot(
+                            state = AdbProbeState.OBSERVED,
+                            serviceKind = AdbMdnsServiceKind.LEGACY_TCP,
+                            address = "10.0.0.8",
+                            port = 37001,
+                            protocol = AdbProtocolSnapshot(
+                                state = AdbProbeState.OBSERVED,
+                                detail = "raw protocol evidence",
+                                detailNote = note,
+                            ),
+                        ),
+                    ),
+                ),
+            )
         }
     }
 

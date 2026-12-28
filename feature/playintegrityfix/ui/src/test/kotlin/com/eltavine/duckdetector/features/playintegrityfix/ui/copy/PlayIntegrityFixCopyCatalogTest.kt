@@ -115,6 +115,32 @@ class PlayIntegrityFixCopyCatalogTest {
         }
     }
 
+    @Test
+    fun `known runtime trace labels match canonical English and provide zh-rCN translations`() {
+        val en = loadCopyResources("values")
+        val zh = loadCopyResources("values-zh-rCN")
+        val expected = mapOf(
+            PlayIntegrityFixCopyKey.LABEL_TRACE_KEYSTORE_ASSOCIATED_PIF to
+                ("Keystore-associated PIF trace" to "与 Keystore 关联的 PIF 痕迹"),
+            PlayIntegrityFixCopyKey.LABEL_TRACE_PIXEL_PROPS_RUNTIME to
+                ("Pixel props runtime trace" to "Pixel 属性运行时痕迹"),
+            PlayIntegrityFixCopyKey.LABEL_TRACE_PIF_RUNTIME to
+                ("PIF runtime trace" to "PIF 运行时痕迹"),
+        )
+
+        expected.forEach { (key, texts) ->
+            val name = resourceName(key)
+            assertEquals("English text for $name", texts.first, en.strings[name])
+            assertEquals("zh-rCN text for $name", texts.second, zh.strings[name])
+            assertTrue(
+                "zh-rCN translation for $name must differ from English",
+                en.strings[name] != zh.strings[name],
+            )
+            assertEquals("Key $key must stay a non-plural string", 0, expectedArgumentCount(key))
+            assertTrue("Key $key must not be plural", key !in PLURAL_KEYS)
+        }
+    }
+
     private fun assertPlaceholders(text: String, expectedCount: Int, context: String) {
         val expected = (1..expectedCount).map { "%${it}\$s" }
         val actual = PLACEHOLDER.findAll(text).map { it.value }.toList()
@@ -214,6 +240,6 @@ class PlayIntegrityFixCopyCatalogTest {
             PlayIntegrityFixCopyKey.METHOD_SUMMARY_TRACES,
             PlayIntegrityFixCopyKey.METHOD_SUMMARY_MISMATCHES,
         )
-        const val COPY_STRING_COUNT = 107
+        const val COPY_STRING_COUNT = 110
     }
 }

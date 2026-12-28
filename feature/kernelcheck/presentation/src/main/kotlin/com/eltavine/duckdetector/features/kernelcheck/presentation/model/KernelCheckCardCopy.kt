@@ -54,7 +54,7 @@ data class KernelCheckDetailRowCopy(
     val label: UiText,
     val value: UiText,
     val status: DetectorStatus,
-    val detail: UiText? = null,
+    val detail: List<UiText> = emptyList(),
     val detailMonospace: Boolean = false,
 )
 

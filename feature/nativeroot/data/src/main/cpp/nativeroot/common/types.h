@@ -21,6 +21,8 @@
 #include <string>
 #include <vector>
 
+#include "copy_text.h"
+
 namespace duckdetector::nativeroot {
 
     enum class Severity {
@@ -43,6 +45,9 @@ namespace duckdetector::nativeroot {
         std::string value;
         std::string detail;
         Severity severity = Severity::kWarning;
+        copy::CopyText label_copy{};
+        copy::CopyText value_copy{};
+        copy::CopyText detail_copy{};
     };
 
     struct ProbeResult {
@@ -54,6 +59,7 @@ namespace duckdetector::nativeroot {
         long extra_numeric_value = 0;
         long aux_flags = 0;
         std::string extra_text;
+        copy::CopyText extra_copy{};
         std::vector<Finding> findings;
     };
 
@@ -65,19 +71,23 @@ namespace duckdetector::nativeroot {
         bool kernelpatch_side_channel_detected = false;
         bool kernelpatch_side_channel_available = false;
         std::string kernelpatch_side_channel_detail;
+        copy::CopyText kernelpatch_side_channel_detail_copy{};
         bool kernelpatch_superkey_detected = false;
         bool kernelpatch_superkey_available = false;
         int kernelpatch_superkey_checked_count = 0;
         int kernelpatch_superkey_hit_count = 0;
         std::string kernelpatch_superkey_detail;
+        copy::CopyText kernelpatch_superkey_detail_copy{};
         bool devpts_abnormal_permission_detected = false;
         bool devpts_abnormal_permission_available = false;
         int devpts_abnormal_permission_checked_count = 0;
         int devpts_abnormal_permission_denied_count = 0;
         std::string devpts_abnormal_permission_detail;
+        copy::CopyText devpts_abnormal_permission_detail_copy{};
         bool permission_boundary_detected = false;
         bool permission_boundary_available = false;
         std::string permission_boundary_detail;
+        copy::CopyText permission_boundary_detail_copy{};
         bool ksu_supercall_attempted = false;
         bool ksu_supercall_probe_hit = false;
         bool ksu_supercall_blocked = false;
@@ -89,6 +99,7 @@ namespace duckdetector::nativeroot {
         bool susfs_probe_hit = false;
         long susfs_probe_outcome = 0;
         std::string susfs_probe_detail;
+        copy::CopyText susfs_probe_detail_copy{};
         bool self_su_domain = false;
         std::string self_context;
         int self_ksu_driver_fd_count = 0;

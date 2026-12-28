@@ -20,6 +20,7 @@
 #include <string>
 
 #include "nativeroot/common/io_utils.h"
+#include "nativeroot/common/native_copy.h"
 
 namespace duckdetector::nativeroot {
     namespace {
@@ -31,14 +32,15 @@ namespace duckdetector::nativeroot {
             bool apatch;
             bool magisk;
             Severity severity;
+            copy::CopyText (*label_copy)();
         };
 
         constexpr PropertyRule kPropertyRules[] = {
-                {"ro.kernel.ksu",     "KernelSU property",         true,  false, false, Severity::kDanger},
-                {"ro.ksu.version",    "KernelSU version property", true,  false, false, Severity::kDanger},
-                {"ro.kernel.apatch",  "APatch property",           false, true,  false, Severity::kWarning},
-                {"ro.apatch.version", "APatch version property",   false, true,  false, Severity::kWarning},
-                {"ro.kernel.kpatch",  "KernelPatch property",      false, true,  false, Severity::kWarning},
+                {"ro.kernel.ksu",     "KernelSU property",         true,  false, false, Severity::kDanger,  &copy::PropertyLabelKsu},
+                {"ro.ksu.version",    "KernelSU version property", true,  false, false, Severity::kDanger,  &copy::PropertyLabelKsuVersion},
+                {"ro.kernel.apatch",  "APatch property",           false, true,  false, Severity::kWarning, &copy::PropertyLabelApatch},
+                {"ro.apatch.version", "APatch version property",   false, true,  false, Severity::kWarning, &copy::PropertyLabelApatchVersion},
+                {"ro.kernel.kpatch",  "KernelPatch property",      false, true,  false, Severity::kWarning, &copy::PropertyLabelKpatch},
         };
 
         std::string badge_value(const std::string &value) {
@@ -67,6 +69,8 @@ namespace duckdetector::nativeroot {
                             .value = badge_value(value),
                             .detail = std::string(rule.name) + "=" + value,
                             .severity = rule.severity,
+                            .label_copy = rule.label_copy(),
+                            .value_copy = value.size() > 18 ? copy::PropertyValueSet() : copy::CopyText(),
                     }
             );
         }

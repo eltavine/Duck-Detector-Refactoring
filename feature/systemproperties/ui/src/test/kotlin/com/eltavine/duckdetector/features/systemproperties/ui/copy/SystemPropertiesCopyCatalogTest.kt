@@ -33,7 +33,7 @@ class SystemPropertiesCopyCatalogTest {
 
     @Test
     fun `catalog binds exactly the systemproperties copy keys once each`() {
-        assertEquals(244, SystemPropertiesCopyKey.entries.size)
+        assertEquals(253, SystemPropertiesCopyKey.entries.size)
         assertEquals(SystemPropertiesCopyKey.entries.toSet(), SystemPropertiesCopyCatalog.keys)
         assertEquals(SystemPropertiesCopyKey.entries.size, SystemPropertiesCopyCatalog.size)
         assertFalse(SystemPropertiesCopyCatalog.isEmpty())
@@ -82,7 +82,7 @@ class SystemPropertiesCopyCatalogTest {
                 is CopyEntry.Plural -> entry.resourceId
             }
         }
-        assertEquals(231, textIds.size)
+        assertEquals(240, textIds.size)
         assertEquals(13, pluralIds.size)
         assertEquals(entries.size, allIds.toSet().size)
         assertTrue(textIds.none { it == 0 })

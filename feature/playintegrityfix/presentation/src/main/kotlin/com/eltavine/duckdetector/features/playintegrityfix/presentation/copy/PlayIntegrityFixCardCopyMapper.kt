@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixFailureKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixReport
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalSeverity
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixStage
@@ -92,9 +93,7 @@ internal class PlayIntegrityFixCardCopyMapper {
     private fun summary(report: PlayIntegrityFixReport): UiText {
         return when (report.stage) {
             PlayIntegrityFixStage.LOADING -> UiText.Message(PlayIntegrityFixCopyKey.SUMMARY_LOADING)
-            PlayIntegrityFixStage.FAILED ->
-                report.errorMessage?.let { UiText.Literal(it) }
-                    ?: UiText.Message(PlayIntegrityFixCopyKey.SUMMARY_FAILED)
+            PlayIntegrityFixStage.FAILED -> failedSummary(report)
 
             PlayIntegrityFixStage.READY -> when {
                 report.dangerSignalCount > 0 -> UiText.Message(PlayIntegrityFixCopyKey.SUMMARY_DANGER)
@@ -103,6 +102,18 @@ internal class PlayIntegrityFixCardCopyMapper {
                 else -> UiText.Message(PlayIntegrityFixCopyKey.SUMMARY_NATIVE_UNAVAILABLE)
             }
         }
+    }
+
+    /**
+     * A fixed scanner failure is self-authored copy and localizes; any other message is verbatim
+     * diagnostic text and must stay literal.
+     */
+    private fun failedSummary(report: PlayIntegrityFixReport): UiText {
+        if (report.failureKind == PlayIntegrityFixFailureKind.SCAN_FAILED) {
+            return UiText.Message(PlayIntegrityFixCopyKey.SUMMARY_FAILED)
+        }
+        return report.errorMessage?.let { UiText.Literal(it) }
+            ?: UiText.Message(PlayIntegrityFixCopyKey.SUMMARY_FAILED)
     }
 
     private fun headerFacts(report: PlayIntegrityFixReport): List<PlayIntegrityFixHeaderFactCopy> {

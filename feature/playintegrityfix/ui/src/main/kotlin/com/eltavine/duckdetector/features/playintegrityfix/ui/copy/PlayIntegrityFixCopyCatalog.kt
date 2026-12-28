@@ -111,6 +111,14 @@ val PlayIntegrityFixCopyCatalog: AndroidCopyCatalog =
                 text(R.string.playintegrityfix_copy_label_spoofed_security_patch)
 
             PlayIntegrityFixCopyKey.LABEL_SOURCE_MISMATCH -> text(R.string.playintegrityfix_copy_label_source_mismatch)
+            PlayIntegrityFixCopyKey.LABEL_TRACE_KEYSTORE_ASSOCIATED_PIF ->
+                text(R.string.playintegrityfix_copy_label_trace_keystore_associated_pif)
+
+            PlayIntegrityFixCopyKey.LABEL_TRACE_PIXEL_PROPS_RUNTIME ->
+                text(R.string.playintegrityfix_copy_label_trace_pixel_props_runtime)
+
+            PlayIntegrityFixCopyKey.LABEL_TRACE_PIF_RUNTIME ->
+                text(R.string.playintegrityfix_copy_label_trace_pif_runtime)
 
             PlayIntegrityFixCopyKey.ROW_CONSISTENCY_ALIGNMENT -> text(R.string.playintegrityfix_copy_row_consistency_alignment)
             PlayIntegrityFixCopyKey.ROW_NATIVE_MAPS_TRACE -> text(R.string.playintegrityfix_copy_row_native_maps_trace)

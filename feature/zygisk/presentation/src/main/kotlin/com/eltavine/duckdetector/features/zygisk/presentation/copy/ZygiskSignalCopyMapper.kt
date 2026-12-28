@@ -94,7 +94,7 @@ internal class ZygiskSignalCopyMapper {
             label = text(ZygiskCopyKey.SIGNAL_FD_TRAP_LABEL),
             value = fdValue(semantic.method),
             status = signalStatus(signal.severity),
-            detail = listOf(literal(signal.detail)),
+            detail = listOf(fdTrapDetailText(semantic.detailKind, semantic.detailParameter, signal.detail)),
             detailMonospace = signal.detailMonospace,
             icon = signal.group.rowIcon(),
         )

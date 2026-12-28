@@ -37,6 +37,7 @@ internal fun dashboardTestResolver(localeDir: String): CopyResolver = DashboardT
 internal class DashboardTemplateCopyResolver(
     private val templates: Map<String, String>,
     private val locale: Locale,
+    private val externalTemplates: Map<CopyKey, String> = emptyMap(),
 ) : CopyResolver {
     override fun resolve(text: UiText): String = when (text) {
         is UiText.Literal -> text.value
@@ -45,8 +46,11 @@ internal class DashboardTemplateCopyResolver(
     }
 
     private fun template(key: CopyKey): String {
-        val name = "dashboard_copy_${(key as DashboardCopyKey).name.lowercase()}"
-        return templates[name] ?: error("No template for $name in $locale")
+        if (key is DashboardCopyKey) {
+            val name = "dashboard_copy_${key.name.lowercase()}"
+            templates[name]?.let { return it }
+        }
+        return externalTemplates[key] ?: error("No template for $key in $locale")
     }
 
     private fun argumentValues(args: List<TextArg>): List<String> = args.map { argument ->

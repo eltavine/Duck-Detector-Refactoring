@@ -50,6 +50,7 @@ class HeapResidueCopyKeyReachabilityTest {
         val reports = mutableListOf(
             HeapResidueReport.loading(),
             HeapResidueReport.failed("raw failure"),
+            HeapResidueReport.captureTimedOut(),
             HeapResidueReport(
                 stage = HeapResidueStage.FAILED,
                 outcome = HeapResidueOutcome.UNAVAILABLE,
@@ -98,8 +99,9 @@ class HeapResidueCopyKeyReachabilityTest {
             headerFacts.flatMap { listOf(it.label, it.value) } +
             signalRows.flatMap { listOf(it.value) + listOfNotNull(it.detail) } +
             scanRows.flatMap { row ->
-                val probeDetail = (row.label as? UiText.Message)?.key == HeapResidueCopyKey.ROW_PROBE_DETAIL
-                (if (probeDetail) listOf(row.label) else listOf(row.label, row.value)) + listOfNotNull(row.detail)
+                val rawProbeDetail = (row.label as? UiText.Message)?.key == HeapResidueCopyKey.ROW_PROBE_DETAIL &&
+                    row.value is UiText.Literal
+                (if (rawProbeDetail) listOf(row.label) else listOf(row.label, row.value)) + listOfNotNull(row.detail)
             } +
             impactRows.flatMap { it.texts() } +
             methodRows.flatMap { it.texts() } +
@@ -130,14 +132,22 @@ class HeapResidueCopyKeyReachabilityTest {
                 row.label.assertLiteral(report.signals[index].packageName)
             }
             val rawError = report.errorMessage
-            if (report.stage == HeapResidueStage.FAILED && rawError != null) {
+            val typedTimeout = report.stage == HeapResidueStage.FAILED &&
+                report.failureKind == HeapResidueFailureKind.CAPTURE_TIMEOUT
+            if (typedTimeout) {
+                copy.summary.assertMessage(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT)
+            } else if (report.stage == HeapResidueStage.FAILED && rawError != null) {
                 copy.summary.assertLiteral(rawError)
             } else {
                 assertTrue("Only a failed report summary may be raw", copy.summary !is UiText.Literal)
                 assertEquals(1, copy.summary.copyKeys().size)
             }
             if (report.errorMessage != null) {
-                copy.scanRows.last().value.assertLiteral(rawError!!)
+                if (typedTimeout) {
+                    copy.scanRows.last().value.assertMessage(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT)
+                } else {
+                    copy.scanRows.last().value.assertLiteral(rawError!!)
+                }
             }
         }
     }

@@ -175,6 +175,14 @@ limitations under the License.
     <string name="virtualization_copy_method_cross_process_detail_fallback">将常规辅助进程的路径、挂载锚点和产物集合与主进程及启动预加载进行比较。</string>
     <string name="virtualization_copy_method_isolated_detail_fallback">将隔离进程与主进程比较，检查宿主残留、命名空间漂移和锚点挂载差异。</string>
     <string name="virtualization_copy_method_host_apps_detail_fallback">通过 PackageManager、FUSE 路径、原生 /data 统计信息和特殊路径检查已知虚拟化宿主软件包。</string>
+    <string name="virtualization_copy_method_helper_timeout">虚拟化辅助进程超时。</string>
+    <string name="virtualization_copy_method_helper_null_binder">检测器服务返回了空 Binder。</string>
+    <string name="virtualization_copy_method_helper_profile_mismatch">辅助进程配置不匹配：预期为 %1$s，实际为 %2$s。</string>
+    <string name="virtualization_copy_method_helper_bind_attempts_exhausted">系统在辅助服务连接前将其停止，两次尝试均失败。</string>
+    <string name="virtualization_copy_method_helper_binding_died">辅助服务绑定在返回结果前失效。</string>
+    <string name="virtualization_copy_method_helper_bind_failed">无法绑定专用的虚拟化探测进程。</string>
+    <string name="virtualization_copy_method_helper_binder_call_failed">辅助进程的 Binder 调用失败。</string>
+    <string name="virtualization_copy_method_helper_binder_call_failed_with_detail">辅助进程的 Binder 调用失败：%1$s。</string>
     <string name="virtualization_copy_signal_preload_format">启动预加载 %1$s</string>
     <string name="virtualization_copy_signal_preload_qemu_property">QEMU 属性</string>
     <string name="virtualization_copy_signal_preload_emulator_hardware">模拟器硬件</string>

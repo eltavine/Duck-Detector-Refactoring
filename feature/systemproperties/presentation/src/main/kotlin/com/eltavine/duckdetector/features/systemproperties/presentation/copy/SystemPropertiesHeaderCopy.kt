@@ -138,7 +138,12 @@ private fun buildVerdictCopy(report: SystemPropertiesReport): UiText = when (rep
 
 private fun buildSummaryCopy(report: SystemPropertiesReport): UiText = when (report.stage) {
     SystemPropertiesStage.LOADING -> Text.message(Key.SUMMARY_LOADING)
-    SystemPropertiesStage.FAILED -> report.errorMessage?.let(Text::raw) ?: Text.message(Key.SUMMARY_FAILED_FALLBACK)
+    SystemPropertiesStage.FAILED -> Text.failureText(
+        report,
+        noEvidence = Key.SUMMARY_NO_EVIDENCE,
+        scanFailed = Key.SUMMARY_SCAN_FAILED,
+        fallback = Key.SUMMARY_FAILED_FALLBACK,
+    )
     SystemPropertiesStage.READY -> when {
         report.hasDangerSignals -> Text.message(Key.SUMMARY_DANGER)
         report.hasWarningSignals -> Text.message(Key.SUMMARY_WARNING)

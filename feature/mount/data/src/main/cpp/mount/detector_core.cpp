@@ -51,6 +51,16 @@ namespace duckdetector::mount {
 
     using namespace detail;
 
+    namespace {
+        void append_copy_parts(std::ostringstream &out, const std::vector<MountCopyPartRecord> &parts) {
+            out << parts.size();
+            for (const MountCopyPartRecord &part: parts) {
+                out << '\t' << sanitize_field(part.code) << '\t' << part.args.size();
+                for (const std::string &arg: part.args) out << '\t' << sanitize_field(arg);
+            }
+        }
+    }
+
     MountSnapshot collect_snapshot(const std::string &externalStorageRoot) {
         MountSnapshot snapshot;
         std::unordered_set<std::string> dedupe;
@@ -109,6 +119,11 @@ namespace duckdetector::mount {
         std::ostringstream out;
         out << "ANON_DEVICE_STATE=" << anonymous_device_state_key(snapshot.anonymousDevices.state) << '\n';
         out << "ANON_DEVICE_DETAIL=" << sanitize_field(snapshot.anonymousDevices.detail) << '\n';
+        if (!snapshot.anonymousDevices.copyParts.empty()) {
+            out << "ANON_DEVICE_PARTS=";
+            append_copy_parts(out, snapshot.anonymousDevices.copyParts);
+            out << '\n';
+        }
         out << "AVAILABLE=" << flag(snapshot.available) << '\n';
         out << "MOUNTS_READABLE=" << flag(snapshot.mountsReadable) << '\n';
         out << "MOUNTINFO_READABLE=" << flag(snapshot.mountInfoReadable) << '\n';
@@ -157,7 +172,9 @@ namespace duckdetector::mount {
                 << sanitize_field(finding.label) << '\t'
                 << sanitize_field(finding.value) << '\t'
                 << sanitize_field(finding.detail) << '\t'
-                << sanitize_field(finding.kind) << '\n';
+                << sanitize_field(finding.kind) << '\t';
+            append_copy_parts(out, finding.copyParts);
+            out << '\n';
         }
 
         return out.str();

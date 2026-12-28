@@ -36,30 +36,30 @@ object HmaInputMethodVisibilityPolicy {
         observation: HmaInputMethodVisibilityObservation? = null,
     ): HmaBehaviorCheck {
         if (visibility == DangerousPackageVisibility.RESTRICTED) return result(
-            HmaCheckState.PERMISSION_LIMITED, "Full package visibility is required to compare the current default input method.")
+            HmaCheckState.PERMISSION_LIMITED, HmaInputMethodDetail.Restricted)
         if (visibility != DangerousPackageVisibility.FULL) return result(
-            HmaCheckState.UNAVAILABLE, "Package visibility is unknown; the current default input method comparison was not evaluated.")
+            HmaCheckState.UNAVAILABLE, HmaInputMethodDetail.VisibilityUnknown)
         if (observation == null) return result(HmaCheckState.UNAVAILABLE,
-            "Current default input method sources were not collected.")
+            HmaInputMethodDetail.NotCollected)
         observation.failure?.let { failure ->
             return result(
                 if (failure.permissionDenied) HmaCheckState.PERMISSION_LIMITED else HmaCheckState.UNAVAILABLE,
-                "Current default input method comparison unavailable: ${failure.detail}.")
+                HmaInputMethodDetail.ComparisonUnavailable(failure.detail))
         }
         val selected = observation.selected ?: return result(
-            HmaCheckState.INCONCLUSIVE, "No current default input method was selected.")
+            HmaCheckState.INCONCLUSIVE, HmaInputMethodDetail.NoSelection)
         val registered = observation.registeredPackages ?: return result(HmaCheckState.UNAVAILABLE,
-            "The current user's input method registry was not collected.")
+            HmaInputMethodDetail.RegistryNotCollected)
         if (selected.packageName !in registered) return result(HmaCheckState.INCONCLUSIVE,
-            "Selected input method ${selected.componentName} was not present in the current user's input method registry.")
+            HmaInputMethodDetail.SelectedNotRegistered(selected.componentName))
         return when (val outcome = observation.packageInfoOutcome) {
             HmaCallOutcome.RETURNED -> result(HmaCheckState.CONSISTENT,
-                "Current default input method ${selected.componentName} is registered and its package is visible to getPackageInfo.")
+                HmaInputMethodDetail.RegisteredAndVisible(selected.componentName))
             HmaCallOutcome.NAME_NOT_FOUND -> missingPackage(observation, selected)
             HmaCallOutcome.SECURITY_EXCEPTION -> result(HmaCheckState.PERMISSION_LIMITED,
-                "PackageManager denied the current default input method package query.")
+                HmaInputMethodDetail.QueryDenied)
             HmaCallOutcome.FAILED, HmaCallOutcome.UNAVAILABLE, null -> result(HmaCheckState.UNAVAILABLE,
-                "Current default input method package query did not complete: ${outcome ?: "not collected"}.")
+                HmaInputMethodDetail.QueryIncomplete(outcome))
         }
     }
 
@@ -68,17 +68,25 @@ object HmaInputMethodVisibilityPolicy {
         selected: HmaInputMethodSelection,
     ): HmaBehaviorCheck {
         if (observation.selectedAfter != selected) return result(HmaCheckState.INCONCLUSIVE,
-            "The default input method changed or was not confirmed after the package query; no visibility mismatch is attributed.")
+            HmaInputMethodDetail.ChangedOrUnconfirmed)
         val registeredAfter = observation.registeredPackagesAfter ?: return result(HmaCheckState.UNAVAILABLE,
-            "The input method registration recheck was not collected after the package query.")
+            HmaInputMethodDetail.RecheckNotCollected)
         if (selected.packageName !in registeredAfter) return result(HmaCheckState.INCONCLUSIVE,
-            "The default input method package was no longer registered after the package query.")
+            HmaInputMethodDetail.PackageNoLongerRegistered)
         return result(HmaCheckState.INCONSISTENT,
-            "Current default input method ${selected.componentName} remained registered before and after " +
-                "getPackageInfo returned NameNotFoundException for ${selected.packageName}.",
+            HmaInputMethodDetail.RemainsRegisteredMissingPackage(selected.componentName, selected.packageName),
             packages = listOf(selected.packageName))
     }
 
-    private fun result(state: HmaCheckState, detail: String, packages: List<String> = emptyList()) =
-        HmaBehaviorCheck(HmaCheckKind.INPUT_METHOD_PACKAGE_VISIBILITY, state, detail, packages = packages)
+    private fun result(
+        state: HmaCheckState,
+        explanation: HmaInputMethodDetail,
+        packages: List<String> = emptyList(),
+    ) = HmaBehaviorCheck(
+        HmaCheckKind.INPUT_METHOD_PACKAGE_VISIBILITY,
+        state,
+        explanation.english(),
+        packages = packages,
+        explanation = explanation,
+    )
 }

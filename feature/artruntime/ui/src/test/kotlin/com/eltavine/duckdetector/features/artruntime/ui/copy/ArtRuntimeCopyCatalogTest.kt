@@ -53,9 +53,9 @@ class ArtRuntimeCopyCatalogTest {
         }
         assertEquals(textIds.size, textIds.toSet().size)
         assertEquals(pluralIds.size, pluralIds.toSet().size)
-        assertEquals(91, textIds.size)
+        assertEquals(92, textIds.size)
         assertEquals(2, pluralIds.size)
-        assertEquals(93, textIds.size + pluralIds.size)
+        assertEquals(94, textIds.size + pluralIds.size)
     }
 
     @Test
@@ -221,6 +221,7 @@ class ArtRuntimeCopyCatalogTest {
         val PLURAL_KEYS = setOf(ArtRuntimeCopyKey.VERDICT_DANGER, ArtRuntimeCopyKey.SIGNAL_AGENT_VALUE)
         val EXPECTED_ARITY = mapOf(
             ArtRuntimeCopyKey.SUBTITLE_READY to 2,
+            ArtRuntimeCopyKey.SUMMARY_FAILED_PROBE to 1,
             ArtRuntimeCopyKey.VERDICT_DANGER to 1,
             ArtRuntimeCopyKey.VALUE_HOOKED to 1,
             ArtRuntimeCopyKey.VALUE_METHOD_RATIO to 2,

@@ -36,6 +36,7 @@ val ArtRuntimeCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(ArtRunti
         ArtRuntimeCopyKey.VERDICT_NOT_EVALUATED -> CopyEntry.Text(R.string.artruntime_copy_verdict_not_evaluated)
         ArtRuntimeCopyKey.VERDICT_CLEAN -> CopyEntry.Text(R.string.artruntime_copy_verdict_clean)
         ArtRuntimeCopyKey.SUMMARY_LOADING -> CopyEntry.Text(R.string.artruntime_copy_summary_loading)
+        ArtRuntimeCopyKey.SUMMARY_FAILED_PROBE -> CopyEntry.Text(R.string.artruntime_copy_summary_failed_probe)
         ArtRuntimeCopyKey.SUMMARY_FAILED_FALLBACK -> CopyEntry.Text(R.string.artruntime_copy_summary_failed_fallback)
         ArtRuntimeCopyKey.SUMMARY_DANGER -> CopyEntry.Text(R.string.artruntime_copy_summary_danger)
         ArtRuntimeCopyKey.SUMMARY_WARNING -> CopyEntry.Text(R.string.artruntime_copy_summary_warning)

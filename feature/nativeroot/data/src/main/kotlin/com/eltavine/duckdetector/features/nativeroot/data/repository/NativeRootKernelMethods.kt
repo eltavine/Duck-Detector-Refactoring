@@ -130,7 +130,7 @@ private fun NativeRootMethodEvidence.nrSupercallMethod(): NativeRootMethodResult
     }
     val copyDetail = UiText.Message(
         NativeRootCopyId.M_NR_SUPERCALL_DETAIL,
-        TextArg.Literal(snapshot.kernelPatchSideChannelDetail),
+        snapshot.kernelPatchSideChannelDetailCopy.orRawLiteral(snapshot.kernelPatchSideChannelDetail),
     )
     return NativeRootMethodResult(
         method = NativeRootMethod.NR_SUPERCALL_PROBE, summary = summary,
@@ -168,7 +168,7 @@ private fun NativeRootMethodEvidence.kernelPatchSuperkeyMethod(): NativeRootMeth
         method = NativeRootMethod.KERNELPATCH_SUPERKEY, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, TextArg.Literal(snapshot.kernelPatchSuperkeyDetail)),
+            detail = UiText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, snapshot.kernelPatchSuperkeyDetailCopy.orRawLiteral(snapshot.kernelPatchSuperkeyDetail)),
         ),
     )
 }
@@ -233,7 +233,7 @@ private fun NativeRootMethodEvidence.devptsPermissionMethod(): NativeRootMethodR
             detail = UiText.Message(
                 NativeRootCopyId.M_DEVPTS_DETAIL,
                 TextArg.Nested(note),
-                TextArg.Literal(snapshot.devptsAbnormalPermissionDetail),
+                snapshot.devptsAbnormalPermissionDetailCopy.orRawLiteral(snapshot.devptsAbnormalPermissionDetail),
                 TextArg.Nested(binder),
             ),
         ),
@@ -271,7 +271,7 @@ private fun NativeRootMethodEvidence.permissionBoundaryMethod(): NativeRootMetho
         method = NativeRootMethod.PERMISSION_BOUNDARY_CHECK, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(NativeRootCopyId.M_PERMISSION_BOUNDARY_DETAIL, TextArg.Literal(snapshot.permissionBoundaryDetail)),
+            detail = UiText.Message(NativeRootCopyId.M_PERMISSION_BOUNDARY_DETAIL, snapshot.permissionBoundaryDetailCopy.orRawLiteral(snapshot.permissionBoundaryDetail)),
         ),
     )
 }
@@ -323,7 +323,7 @@ private fun NativeRootMethodEvidence.susfsMethod(): NativeRootMethodResult {
         }
     }
     val result = if (snapshot.susfsProbeDetail.isNotBlank()) {
-        UiText.Message(NativeRootCopyId.M_SUSFS_DETAIL_RESULT, TextArg.Literal(snapshot.susfsProbeDetail))
+        UiText.Message(NativeRootCopyId.M_SUSFS_DETAIL_RESULT, snapshot.susfsProbeDetailCopy.orRawLiteral(snapshot.susfsProbeDetail))
     } else {
         UiText.Literal("")
     }

@@ -23,6 +23,14 @@ enum class MountStage {
     FAILED,
 }
 
+/** Origin of a failed mount report: raw producer message or a fallback wording gap. */
+enum class MountFailureKind {
+    MESSAGE,
+    SCAN_FAILED,
+    SNAPSHOT_FAILED,
+    SNAPSHOT_UNAVAILABLE,
+}
+
 enum class MountFindingGroup {
     ARTIFACTS,
     RUNTIME,
@@ -65,6 +73,11 @@ data class MountFinding(
     val copyArgs: List<String> = emptyList(),
     val anonymousDeviceState: MountAnonymousDeviceState? = null,
     val namespaceCoverageReasons: List<MountNamespaceCoverageReason> = emptyList(),
+    val valueKind: MountFindingValueKind? = null,
+    val detailKind: MountFindingDetailKind? = null,
+    val namespaceAssessment: MountZygoteNextNamespaceAssessment? = null,
+    /** Structured localized detail; [detail] stays the canonical English report text. */
+    val copyDetail: MountCopyPart? = null,
 )
 
 data class MountImpact(
@@ -117,6 +130,8 @@ data class MountReport(
     val impacts: List<MountImpact>,
     val methods: List<MountMethodResult>,
     val errorMessage: String? = null,
+    val failureKind: MountFailureKind = MountFailureKind.MESSAGE,
+    val failureDetail: String? = null,
     val zygoteNext: MountZygoteNextReport = MountZygoteNextReport.pending(),
     val procMountViewProbeAvailable: Boolean = false,
     val procMountViewDistinctCount: Int = 0,
@@ -184,7 +199,11 @@ data class MountReport(
             )
         }
 
-        fun failed(message: String): MountReport {
+        fun failed(
+            message: String,
+            failureKind: MountFailureKind = MountFailureKind.MESSAGE,
+            failureDetail: String? = null,
+        ): MountReport {
             return MountReport(
                 stage = MountStage.FAILED,
                 nativeAvailable = false,
@@ -208,6 +227,8 @@ data class MountReport(
                 impacts = emptyList(),
                 methods = emptyList(),
                 errorMessage = message,
+                failureKind = failureKind,
+                failureDetail = failureDetail,
             )
         }
     }

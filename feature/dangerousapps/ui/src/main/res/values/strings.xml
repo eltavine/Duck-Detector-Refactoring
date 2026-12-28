@@ -236,4 +236,93 @@ limitations under the License.
     <string name="dangerousapps_copy_section_methods">Detection methods</string>
     <string name="dangerousapps_copy_section_scan">Scan summary</string>
     <string name="dangerousapps_copy_no_package_hits">No package hits</string>
+    <string name="dangerousapps_copy_issue_scan_failed">Dangerous app scan failed.</string>
+    <string name="dangerousapps_copy_issue_visibility_restricted">PackageManager visibility is restricted on this device profile.</string>
+    <string name="dangerousapps_copy_issue_low_visible_inventory">PackageManager returned only %1$s visible packages despite a full inventory result. This can happen under HMA-style whitelist filtering.</string>
+    <string name="dangerousapps_copy_issue_shared_storage_denied">Shared external-storage baseline paths all returned EACCES/EPERM. This suggests shared user gid or related zygote storage groups may have been restricted.</string>
+    <string name="dangerousapps_copy_issue_native_stat_unavailable">The native /data/data stat could not run, so apps it alone would find may be missing.</string>
+    <string name="dangerousapps_copy_issue_inventory_self_absent">PackageManager inventory did not include this app, so package absence is inconclusive.</string>
+    <string name="dangerousapps_copy_issue_package_manager_unavailable">PackageManager inventory unavailable: %1$s</string>
+    <string name="dangerousapps_copy_thanox_detail_service_unavailable">The system dropbox service was unavailable.</string>
+    <string name="dangerousapps_copy_thanox_detail_service_query_failed">The system dropbox service could not be queried.</string>
+    <string name="dangerousapps_copy_thanox_detail_transaction_not_handled">The Thanox transaction was not handled.</string>
+    <string name="dangerousapps_copy_thanox_detail_empty_reply">The transaction returned an empty reply.</string>
+    <string name="dangerousapps_copy_thanox_detail_no_server_binder">The reply contained no server Binder.</string>
+    <string name="dangerousapps_copy_thanox_detail_interface_mismatch">The returned Binder did not expose the Thanox interface.</string>
+    <string name="dangerousapps_copy_thanox_detail_ipc_denied">The IPC query was denied.</string>
+    <string name="dangerousapps_copy_thanox_detail_ipc_unavailable">The IPC transport or returned Binder was unavailable.</string>
+    <string name="dangerousapps_copy_thanox_detail_malformed_reply">The IPC reply was malformed or unrecognized.</string>
+    <string name="dangerousapps_copy_hma_boolean_true">true</string>
+    <string name="dangerousapps_copy_hma_boolean_false">false</string>
+    <string name="dangerousapps_copy_hma_value_not_collected">not collected</string>
+    <string name="dangerousapps_copy_hma_value_none">none</string>
+    <string name="dangerousapps_copy_hma_call_outcome_security_exception">SecurityException</string>
+    <string name="dangerousapps_copy_hma_call_outcome_returned">Returned</string>
+    <string name="dangerousapps_copy_hma_call_outcome_name_not_found">NameNotFoundException</string>
+    <string name="dangerousapps_copy_hma_call_outcome_failed">Failed</string>
+    <string name="dangerousapps_copy_hma_call_outcome_unavailable">Unavailable</string>
+    <string name="dangerousapps_copy_hma_behavior_unsupported_api">Platform semantics have not been verified for API %1$s.</string>
+    <string name="dangerousapps_copy_hma_behavior_target_scope">Target scope: %1$s/%2$s; API %3$s.</string>
+    <string name="dangerousapps_copy_hma_behavior_appended">%1$s %2$s</string>
+    <string name="dangerousapps_copy_hma_probe_caller_outside_range">Caller is outside the ordinary application UID range.</string>
+    <string name="dangerousapps_copy_hma_probe_native_seccomp_unavailable">Native seccomp listener probe unavailable: %1$s</string>
+    <string name="dangerousapps_copy_hma_probe_uid_task_visibility_permission">Full package visibility is required to compare UID tasks with package associations.</string>
+    <string name="dangerousapps_copy_hma_probe_uid_task_native_status">Native child status=%1$s, errno/signal=%2$s. %3$s</string>
+    <string name="dangerousapps_copy_hma_probe_uid_permission_visibility">Full package visibility is required for the experimental UID permission comparison.</string>
+    <string name="dangerousapps_copy_hma_probe_android17_permission_disabled">UID permission comparison is disabled on Android 17 QPR2 and later (SDK_INT_FULL=%1$s).</string>
+    <string name="dangerousapps_copy_hma_probe_permission_semantics_required">Requires reviewed Android 15–17 permission semantics, an ordinary caller UID and non-instant permission definitions.</string>
+    <string name="dangerousapps_copy_hma_probe_uid_permission_unavailable">Experimental UID permission comparison unavailable: %1$s</string>
+    <string name="dangerousapps_copy_hma_broadcast_initial_failure">Initial caller-package callback control failed (%1$s); target calls were skipped.</string>
+    <string name="dangerousapps_copy_hma_broadcast_completion">%1$s/%2$s target(s) completed paired calls; %3$s passed caller controls before, between and after. Target outcomes: %4$s timeout(s), %5$s denial(s), %6$s failure(s). Batch deadline reached=%7$s. Failed controls: %8$s. %9$s target(s) repeatedly missed the callback deadline with passing interleaved controls. This is a lower-confidence timing observation, not proof of a hook or permanent callback loss.</string>
+    <string name="dangerousapps_copy_hma_broadcast_mismatch">%1$s/%2$s target(s) completed paired calls; %3$s passed caller controls before, between and after. Target outcomes: %4$s timeout(s), %5$s denial(s), %6$s failure(s). Batch deadline reached=%7$s. Failed controls: %8$s. %9$s repeated flag, result-payload or callback-intent mismatch(es). Missing callbacks cannot establish a semantic mismatch.</string>
+    <string name="dangerousapps_copy_hma_ime_restricted">Full package visibility is required to compare the current default input method.</string>
+    <string name="dangerousapps_copy_hma_ime_visibility_unknown">Package visibility is unknown; the current default input method comparison was not evaluated.</string>
+    <string name="dangerousapps_copy_hma_ime_not_collected">Current default input method sources were not collected.</string>
+    <string name="dangerousapps_copy_hma_ime_comparison_unavailable">Current default input method comparison unavailable: %1$s.</string>
+    <string name="dangerousapps_copy_hma_ime_no_selection">No current default input method was selected.</string>
+    <string name="dangerousapps_copy_hma_ime_registry_not_collected">The current user\'s input method registry was not collected.</string>
+    <string name="dangerousapps_copy_hma_ime_selected_not_registered">Selected input method %1$s was not present in the current user\'s input method registry.</string>
+    <string name="dangerousapps_copy_hma_ime_registered_and_visible">Current default input method %1$s is registered and its package is visible to getPackageInfo.</string>
+    <string name="dangerousapps_copy_hma_ime_query_denied">PackageManager denied the current default input method package query.</string>
+    <string name="dangerousapps_copy_hma_ime_query_incomplete">Current default input method package query did not complete: %1$s.</string>
+    <string name="dangerousapps_copy_hma_ime_changed_or_unconfirmed">The default input method changed or was not confirmed after the package query; no visibility mismatch is attributed.</string>
+    <string name="dangerousapps_copy_hma_ime_recheck_not_collected">The input method registration recheck was not collected after the package query.</string>
+    <string name="dangerousapps_copy_hma_ime_package_no_longer_registered">The default input method package was no longer registered after the package query.</string>
+    <string name="dangerousapps_copy_hma_ime_remains_registered_missing_package">Current default input method %1$s remained registered before and after getPackageInfo returned NameNotFoundException for %2$s.</string>
+    <string name="dangerousapps_copy_hma_uid_visibility_detail">%1$s/10000 ordinary app UIDs queried for this Android user; %2$s task UID(s), %3$s repeatedly lacked a visible package association. First UID=%4$s; caller queried=%5$s; controls passed=%6$s; recheck failure=%7$s; recheck limit=%8$s. Fresh query failure=%9$s; %10$s. Instant-app visibility and OEM policy can also hide associations. This does not identify a hidden package or HMA.</string>
+    <string name="dangerousapps_copy_hma_uid_permission_detail">%1$s/10000 ordinary app UIDs queried for this Android user; first UID=%2$s; controls passed=%3$s; %4$s fresh permission/association discrepancy(s); unstable candidates=%5$s; candidate limit reached=%6$s. Non-instant permissions: %7$s. %8$s Experimental evidence only; this does not identify HMA or a package. A negative result does not exclude packages without these permissions. Failure=%9$s; %10$s</string>
+    <string name="dangerousapps_copy_hma_uid_permission_finding">UID %1$s: %2$s</string>
+    <string name="dangerousapps_copy_hma_uid_correlation_detail">Shared task/permission UID(s): %1$s. Both comparisons use package associations; correlation adds no independent HMA confidence.</string>
+    <string name="dangerousapps_copy_hma_seccomp_claim_unverified">The completed notification claim lacks matching counts or a caller control (queried=%1$s, notified=%2$s, self=%3$s). Kernel %4$s.%5$s.</string>
+    <string name="dangerousapps_copy_hma_seccomp_no_suppression">A NEW_LISTENER filter was installed and all %1$s getpriority(PRIO_USER) queries for the caller\'s app UID range produced notifications; no higher-priority suppression was observed. Kernel %2$s.%3$s. The probe covers seccomp filters in this process.</string>
+    <string name="dangerousapps_copy_hma_seccomp_foreign_listener">seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) returned EBUSY. The ACK duplicate-listener path returns EBUSY when an existing filter already carries a listener; an inherited policy can also synthesize errno. Kernel %1$s.%2$s. This is seccomp interference evidence; it does not identify the module.</string>
+    <string name="dangerousapps_copy_hma_seccomp_foreign_listener_old_kernel">seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) returned EBUSY, but kernel %1$s.%2$s predates the documented Linux 5.0 user-notification semantics, so the errno is not interpreted as listener evidence.</string>
+    <string name="dangerousapps_copy_hma_seccomp_suppressed_queries">A NEW_LISTENER filter was installed, but %1$s of %2$s getpriority(PRIO_USER) queries produced no notification (first suppressed UID=%3$s, last=%4$s). A foreign filter answered them with a lower action than USER_NOTIF. Kernel %5$s.%6$s. This is seccomp interference evidence; it does not identify the module.</string>
+    <string name="dangerousapps_copy_hma_seccomp_trapped_query">A getpriority(PRIO_USER) query was terminated by a seccomp trap after the NEW_LISTENER filter was installed; a non-platform filter or an OEM policy refused the call. Kernel %1$s.%2$s. This is seccomp interference evidence; it does not identify the module.</string>
+    <string name="dangerousapps_copy_hma_seccomp_trapped_install">The disposable probe was refused by SIGSYS before reporting its result. The faulting syscall is unknown, so this is permission-limited coverage. Kernel %1$s.%2$s.</string>
+    <string name="dangerousapps_copy_hma_seccomp_unsupported">The listener probe did not install: %1$s. Kernel %2$s.%3$s. The running kernel does not expose the documented NEW_LISTENER behavior (Linux &lt; 5.0) or rejected the probe program.</string>
+    <string name="dangerousapps_copy_hma_seccomp_restricted">The listener probe was permission limited: %1$s. Kernel %2$s.%3$s.</string>
+    <string name="dangerousapps_copy_hma_seccomp_failed">The listener probe failed: %1$s. Kernel %2$s.%3$s.</string>
+    <string name="dangerousapps_copy_hma_seccomp_incomplete">The listener filter was installed, but the query phase did not complete (%1$s); query suppression cannot be established. Kernel %2$s.%3$s.</string>
+    <string name="dangerousapps_copy_hma_control_strict_mode_not_applicable">StrictMode observation not applicable.</string>
+    <string name="dangerousapps_copy_hma_control_strict_mode_no_eligible">No eligible StrictMode stack was supplied. Remote frames unevaluated.</string>
+    <string name="dangerousapps_copy_hma_control_strict_mode_observed">Service-like StrictMode stacks=%1$s, bridge markers=%2$s across %3$s queries. Origin and module unknown.</string>
+    <string name="dangerousapps_copy_hma_control_package_replies">Self / two independent random names / self: %1$s. Unexpected replies do not establish installation or a specific hiding module.</string>
+    <string name="dangerousapps_copy_hma_exception_control_outcomes">Caller-package control outcomes: %1$s / %2$s; both must throw SecurityException.</string>
+    <string name="dangerousapps_copy_hma_exception_mismatch">%1$s package(s) checked twice between permission controls; %2$s repeated exception mismatch(es). Outcomes: %3$s.</string>
+    <string name="dangerousapps_copy_hma_exception_outcome_count">%1$s=%2$s</string>
+    <string name="dangerousapps_copy_hma_behavior_package_control_busy">Previous Binder call is still running</string>
+    <string name="dangerousapps_copy_hma_behavior_package_control_deadline">Binder deadline exceeded; no replacement worker started</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_install_returned">the listener install returned errno %1$s (%2$s).</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_install_refused">the listener install was refused with errno %1$s (%2$s).</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_child_ended">the native child ended without a listener result (errno/signal %1$s).</string>
+    <string name="dangerousapps_copy_hma_seccomp_phase_query_incomplete">query outcome=%1$s, error=%2$s, notifications=%3$s, coordinator error=%4$s.</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_completed">completed</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_trapped">trapped</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_signaled">signaled</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_timeout">timeout</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_failure">failure</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_not_run">not run</string>
+    <string name="dangerousapps_copy_hma_seccomp_query_unknown">unknown</string>
+    <string name="dangerousapps_copy_list_join_lines">%1$s\n%2$s</string>
 </resources>

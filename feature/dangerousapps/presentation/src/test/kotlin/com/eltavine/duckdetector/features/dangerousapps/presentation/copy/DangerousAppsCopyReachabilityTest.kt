@@ -144,7 +144,7 @@ class DangerousAppsCopyReachabilityTest {
             readyReport(history = PackageChangeHistory(UNAVAILABLE)),
             readyReport(history = PackageChangeHistory(INVALID_RESPONSE)),
             readyReport(history = PackageChangeHistory(AVAILABLE, matchedTargets = allCategories.take(2))),
-        )
+        ) + runtimeCopyReports()
     }
 
     private fun fullReport(): DangerousAppsReport {

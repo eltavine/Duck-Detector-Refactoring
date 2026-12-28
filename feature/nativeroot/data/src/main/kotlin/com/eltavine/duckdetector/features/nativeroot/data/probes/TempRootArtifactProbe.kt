@@ -19,10 +19,14 @@ package com.eltavine.duckdetector.features.nativeroot.data.probes
 
 import com.eltavine.duckdetector.core.platform.PathState
 import com.eltavine.duckdetector.core.platform.PathStat
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -116,6 +120,14 @@ class TempRootArtifactProbe internal constructor(
                     group = NativeRootGroup.PATH,
                     severity = NativeRootFindingSeverity.DANGER,
                     detailMonospace = true,
+                    copy = NativeRootFindingCopy(
+                        label = UiText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_CVE_ARTIFACT),
+                        detail = UiText.Message(
+                            NativeRootCopyId.TEMP_ROOT_DETAIL_CVE,
+                            TextArg.Literal(name),
+                            TextArg.Literal(TMP_PATH),
+                        ),
+                    ),
                 )
             } else if (isKnownArtifact) {
                 findings += NativeRootFinding(
@@ -127,6 +139,14 @@ class TempRootArtifactProbe internal constructor(
                     group = NativeRootGroup.PATH,
                     severity = NativeRootFindingSeverity.DANGER,
                     detailMonospace = true,
+                    copy = NativeRootFindingCopy(
+                        label = UiText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_ARTIFACT),
+                        detail = UiText.Message(
+                            NativeRootCopyId.TEMP_ROOT_DETAIL_ARTIFACT,
+                            TextArg.Literal(name),
+                            TextArg.Literal(TMP_PATH),
+                        ),
+                    ),
                 )
             }
         }

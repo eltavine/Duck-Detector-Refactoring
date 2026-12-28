@@ -56,7 +56,7 @@ internal fun buildImpactItemsCopy(report: SuReport): List<SuImpactCopy> = when (
     )
     SuStage.FAILED -> listOf(
         SuImpactCopy(
-            text = report.errorMessage?.let(UiText::Literal) ?: UiText.Message(SuCopyKey.IMPACT_SCAN_FAILED),
+            text = failureCopy(report, SuCopyKey.IMPACT_SCAN_FAILED),
             status = DetectorStatus.info(InfoKind.ERROR),
         ),
     )

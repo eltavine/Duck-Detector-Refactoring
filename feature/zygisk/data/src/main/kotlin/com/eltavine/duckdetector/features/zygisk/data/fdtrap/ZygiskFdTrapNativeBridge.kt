@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.zygisk.data.fdtrap
 
 import com.eltavine.duckdetector.core.native.DuckDetectorNativeLibrary
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 
 class ZygiskFdTrapNativeBridge {
 
@@ -42,12 +43,31 @@ class ZygiskFdTrapNativeBridge {
     }
 
     fun getTrapDetails(): String {
+        return getTrapDetailsSnapshot().text
+    }
+
+    fun getTrapDetailsSnapshot(): ZygiskFdTrapDetail {
         if (!nativeLoaded) {
-            return "Native helper unavailable."
+            return ZygiskFdTrapDetail(
+                "Native helper unavailable.",
+                kind = ZygiskFdTrapDetailKind.NATIVE_HELPER_UNAVAILABLE,
+            )
         }
-        return runCatching {
+        val text = runCatching {
             nativeGetTrapDetails()
-        }.getOrDefault("Trap details unavailable.")
+        }.getOrElse {
+            return ZygiskFdTrapDetail(
+                "Trap details unavailable.",
+                kind = ZygiskFdTrapDetailKind.DETAILS_UNAVAILABLE,
+            )
+        }
+        val kind = runCatching {
+            detailKindOf(nativeGetTrapDetailKind())
+        }.getOrDefault(ZygiskFdTrapDetailKind.RAW)
+        val parameter = runCatching {
+            nativeGetTrapDetailParameter()
+        }.getOrDefault("")
+        return ZygiskFdTrapDetail(text = text, kind = kind, parameter = parameter)
     }
 
     fun cleanupTrapFd(fd: Int) {
@@ -65,6 +85,10 @@ class ZygiskFdTrapNativeBridge {
 
     private external fun nativeGetTrapDetails(): String
 
+    private external fun nativeGetTrapDetailKind(): Int
+
+    private external fun nativeGetTrapDetailParameter(): String
+
     private external fun nativeCleanupTrapFd(fd: Int)
 
     companion object {
@@ -76,6 +100,31 @@ class ZygiskFdTrapNativeBridge {
         const val RESULT_TIMEOUT = -3
         const val RESULT_NATIVE_UNAVAILABLE = -4
         const val RESULT_SKIPPED = -5
+
+        private const val DETAIL_RAW = 0
+        private const val DETAIL_NOT_RUN = 1
+        private const val DETAIL_SETUP_FAILED = 2
+        private const val DETAIL_SETUP_WRITE_FAILED = 3
+        private const val DETAIL_SETUP_PREPARED = 4
+        private const val DETAIL_VERIFY_EBADF = 5
+        private const val DETAIL_VERIFY_FSTAT_FAILED = 6
+        private const val DETAIL_VERIFY_DRIFT = 7
+        private const val DETAIL_VERIFY_UNSTABLE_TARGET = 8
+        private const val DETAIL_VERIFY_SURVIVED = 9
+
+        private fun detailKindOf(code: Int): ZygiskFdTrapDetailKind = when (code) {
+            DETAIL_RAW -> ZygiskFdTrapDetailKind.RAW
+            DETAIL_NOT_RUN -> ZygiskFdTrapDetailKind.NOT_RUN
+            DETAIL_SETUP_FAILED -> ZygiskFdTrapDetailKind.SETUP_FAILED
+            DETAIL_SETUP_WRITE_FAILED -> ZygiskFdTrapDetailKind.SETUP_WRITE_FAILED
+            DETAIL_SETUP_PREPARED -> ZygiskFdTrapDetailKind.SETUP_PREPARED
+            DETAIL_VERIFY_EBADF -> ZygiskFdTrapDetailKind.VERIFY_EBADF
+            DETAIL_VERIFY_FSTAT_FAILED -> ZygiskFdTrapDetailKind.VERIFY_FSTAT_FAILED
+            DETAIL_VERIFY_DRIFT -> ZygiskFdTrapDetailKind.VERIFY_DRIFT
+            DETAIL_VERIFY_UNSTABLE_TARGET -> ZygiskFdTrapDetailKind.VERIFY_UNSTABLE_TARGET
+            DETAIL_VERIFY_SURVIVED -> ZygiskFdTrapDetailKind.VERIFY_SURVIVED
+            else -> ZygiskFdTrapDetailKind.RAW
+        }
 
         private val nativeLoaded: Boolean
             get() = DuckDetectorNativeLibrary.isLoaded

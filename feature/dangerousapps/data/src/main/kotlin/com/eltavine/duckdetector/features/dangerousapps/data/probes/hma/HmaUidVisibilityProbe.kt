@@ -20,9 +20,12 @@ package com.eltavine.duckdetector.features.dangerousapps.data.probes.hma
 import android.content.Context
 import android.os.Process
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCallerOutsideRangeDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorCheck
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidTaskNativeStatusDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidTaskVisibilityPermissionDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidVisibilityObservation
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaUidVisibilityPolicy
 import kotlinx.coroutines.ensureActive
@@ -43,20 +46,26 @@ internal class HmaUidVisibilityProbe(
     suspend fun run(visibility: DangerousPackageVisibility): HmaBehaviorCheck {
         val kind = HmaCheckKind.UID_TASK_VISIBILITY
         if (visibility != DangerousPackageVisibility.FULL) {
+            val explanation = HmaUidTaskVisibilityPermissionDetail
             return HmaBehaviorCheck(kind, HmaCheckState.PERMISSION_LIMITED,
-                "Full package visibility is required to compare UID tasks with package associations.")
+                explanation.english(), explanation = explanation)
         }
         val base = self / HmaPlatformCalls.PER_USER_RANGE * HmaPlatformCalls.PER_USER_RANGE
         if (self - base !in 10000..19999) {
-            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED, "Caller is outside the ordinary application UID range.")
+            val explanation = HmaCallerOutsideRangeDetail
+            return HmaBehaviorCheck(kind, HmaCheckState.UNSUPPORTED,
+                explanation.english(), explanation = explanation)
         }
         val snapshot = scanTasks(base + 10000, base + 19999)
         if (snapshot.status !in setOf(HmaUidTaskBridge.COMPLETE, HmaUidTaskBridge.PARTIAL)) {
+            val explanation = HmaUidTaskNativeStatusDetail(
+                snapshot.status, snapshot.error, snapshot.failure,
+            )
             return HmaBehaviorCheck(kind, when (snapshot.status) {
                 HmaUidTaskBridge.RESTRICTED -> HmaCheckState.PERMISSION_LIMITED
                 HmaUidTaskBridge.TIMEOUT -> HmaCheckState.INCONCLUSIVE
                 else -> HmaCheckState.UNAVAILABLE
-            }, "Native child status=${snapshot.status}, errno/signal=${snapshot.error}. ${snapshot.failure}")
+            }, explanation.english(), explanation = explanation)
         }
         val unassociated = mutableListOf<Int>()
         var associationFailure = false

@@ -39,6 +39,8 @@ data class CustomRomFinding(
     val romName: String,
     val signal: String,
     val detail: String,
+    val romLabel: CustomRomLabel? = null,
+    val detailCopy: CustomRomFindingDetail? = null,
 )
 
 data class CustomRomModificationFinding(
@@ -46,6 +48,7 @@ data class CustomRomModificationFinding(
     val signal: String,
     val summary: String,
     val detail: String,
+    val copy: CustomRomModificationCopy? = null,
 )
 
 data class CustomRomMethodResult(
@@ -90,6 +93,8 @@ data class CustomRomReport(
     val propertyAreaOverlapContexts: List<String> = emptyList(),
     val propertyAreaAnomalyCount: Int = 0,
     val propertyAreaItemAnomalyCount: Int = 0,
+    val detectedRomLabels: Map<String, CustomRomLabel> = emptyMap(),
+    val errorMessageIsFallback: Boolean = false,
 ) {
     val buildSignalCount: Int
         get() = propertyFindings.size + buildFindings.size
@@ -140,7 +145,7 @@ data class CustomRomReport(
             )
         }
 
-        fun failed(message: String): CustomRomReport {
+        fun failed(message: String, fallback: Boolean = false): CustomRomReport {
             return CustomRomReport(
                 stage = CustomRomStage.FAILED,
                 packageVisibility = CustomRomPackageVisibility.UNKNOWN,
@@ -168,6 +173,7 @@ data class CustomRomReport(
                 listedServiceCount = 0,
                 methods = emptyList(),
                 errorMessage = message,
+                errorMessageIsFallback = fallback,
             )
         }
     }

@@ -19,6 +19,8 @@ package com.eltavine.duckdetector.features.kernelcheck.presentation.copy
 
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.copy.TextArg
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCpuObservationDetail
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCpuObservationState
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckDivergenceExplanation
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
@@ -89,77 +91,175 @@ internal fun findingValueCopy(finding: KernelCheckFinding): UiText {
             }
         }
 
+        KernelCheckFindingKind.CVE_PATCH_STATE -> {
+            val state = semantics?.cvePatchState
+            if (state != null) cveStateText(state) else UiText.Literal(finding.value)
+        }
+
         else -> UiText.Literal(finding.value)
     }
 }
 
-internal fun findingDetailCopy(finding: KernelCheckFinding): UiText? {
-    val detail = finding.detail ?: return null
+internal fun findingDetailLines(finding: KernelCheckFinding): List<UiText> {
+    val detail = finding.detail ?: return emptyList()
     val semantics = finding.semantics
     return when (finding.kind) {
         KernelCheckFindingKind.EMOJI ->
-            if (semantics != null) kcMessage(KernelCheckCopyKey.DETAIL_EMOJI) else UiText.Literal(detail)
+            if (semantics != null) {
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_EMOJI))
+            } else {
+                listOf(UiText.Literal(detail))
+            }
 
         KernelCheckFindingKind.CHINESE_CHARS ->
-            if (semantics != null) kcMessage(KernelCheckCopyKey.DETAIL_CHINESE) else UiText.Literal(detail)
+            if (semantics != null) {
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_CHINESE))
+            } else {
+                listOf(UiText.Literal(detail))
+            }
 
         KernelCheckFindingKind.NON_LATIN_SCRIPTS -> {
             val scriptNames = semantics?.args?.getOrNull(0)
             val samples = semantics?.args?.getOrNull(1)
             when {
-                scriptNames == null || samples == null -> UiText.Literal(detail)
-                scriptNames.isBlank() -> kcMessage(
-                    KernelCheckCopyKey.DETAIL_NON_LATIN_NO_SCRIPTS,
-                    kcRaw(samples),
+                scriptNames == null || samples == null -> listOf(UiText.Literal(detail))
+                scriptNames.isBlank() -> listOf(
+                    kcMessage(
+                        KernelCheckCopyKey.DETAIL_NON_LATIN_NO_SCRIPTS,
+                        kcRaw(samples),
+                    ),
                 )
 
-                else -> kcMessage(
-                    KernelCheckCopyKey.DETAIL_NON_LATIN_WITH_SCRIPTS,
-                    kcRaw(scriptNames),
-                    kcRaw(samples),
+                else -> listOf(
+                    kcMessage(
+                        KernelCheckCopyKey.DETAIL_NON_LATIN_WITH_SCRIPTS,
+                        kcRaw(scriptNames),
+                        kcRaw(samples),
+                    ),
                 )
             }
         }
 
         KernelCheckFindingKind.TELEGRAM_REF ->
-            if (semantics != null) kcMessage(KernelCheckCopyKey.DETAIL_TELEGRAM) else UiText.Literal(detail)
+            if (semantics != null) {
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_TELEGRAM))
+            } else {
+                listOf(UiText.Literal(detail))
+            }
 
         KernelCheckFindingKind.AT_MENTION ->
-            if (semantics != null) kcMessage(KernelCheckCopyKey.DETAIL_AT_MENTION) else UiText.Literal(detail)
+            if (semantics != null) {
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_AT_MENTION))
+            } else {
+                listOf(UiText.Literal(detail))
+            }
 
         KernelCheckFindingKind.CUSTOM_KERNEL ->
-            if (semantics != null) kcMessage(KernelCheckCopyKey.DETAIL_CUSTOM_KERNEL) else UiText.Literal(detail)
+            if (semantics != null) {
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_CUSTOM_KERNEL))
+            } else {
+                listOf(UiText.Literal(detail))
+            }
 
         KernelCheckFindingKind.NON_RELEASE_KERNEL_VERSION -> {
             val majorVersion = semantics?.args?.firstOrNull()
             if (majorVersion != null) {
-                kcMessage(KernelCheckCopyKey.DETAIL_NON_RELEASE_VERSION, kcRaw(majorVersion))
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_NON_RELEASE_VERSION, kcRaw(majorVersion)))
             } else {
-                UiText.Literal(detail)
+                listOf(UiText.Literal(detail))
             }
         }
 
         KernelCheckFindingKind.KPTR_EXPOSED -> {
             if (semantics != null && !semantics.rawDetail) {
-                kcMessage(KernelCheckCopyKey.DETAIL_KPTR_DISABLED)
+                listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_DISABLED))
             } else {
-                UiText.Literal(detail)
+                listOf(UiText.Literal(detail))
             }
         }
 
         KernelCheckFindingKind.KERNEL_IDENTITY_MISMATCH -> {
             val divergences = semantics?.identityDivergences.orEmpty()
             if (divergences.isNotEmpty()) {
-                identityDivergenceDetailCopy(divergences, detail)
+                listOf(identityDivergenceDetailCopy(divergences, detail))
             } else {
-                UiText.Literal(detail)
+                listOf(UiText.Literal(detail))
             }
         }
 
-        KernelCheckFindingKind.SUSPICIOUS_CMDLINE,
-        KernelCheckFindingKind.ARM64_CPU_IDENTITY_MISMATCH,
-        KernelCheckFindingKind.CVE_PATCH_STATE,
-        -> UiText.Literal(detail)
+        KernelCheckFindingKind.ARM64_CPU_IDENTITY_MISMATCH -> {
+            val observations = semantics?.cpuObservations.orEmpty()
+            if (observations.isNotEmpty()) {
+                observations.map(::cpuObservationCopy)
+            } else {
+                listOf(UiText.Literal(detail))
+            }
+        }
+
+        KernelCheckFindingKind.CVE_PATCH_STATE -> {
+            val cveDetail = semantics?.cveDetail
+            if (cveDetail != null) {
+                listOf(cveDetailText(cveDetail))
+            } else {
+                listOf(UiText.Literal(detail))
+            }
+        }
+
+        KernelCheckFindingKind.SUSPICIOUS_CMDLINE -> listOf(UiText.Literal(detail))
+    }
+}
+
+/**
+ * Renders one CPU observation entirely from typed values. Register values, source labels and the
+ * logical CPU index remain raw technical data; missing MIDR values reuse the localized N/A state.
+ */
+internal fun cpuObservationCopy(observation: KernelCheckCpuObservationDetail): UiText {
+    val cachedMidr = observation.cachedMidr?.let(::kcRaw)
+        ?: kcNested(kcMessage(KernelCheckCopyKey.STATE_NA))
+    val mrsMidr = observation.mrsMidr?.let(::kcRaw)
+        ?: kcNested(kcMessage(KernelCheckCopyKey.STATE_NA))
+    val values: Array<TextArg> = arrayOf(
+        kcRaw(observation.cpu.toString()),
+        cachedMidr,
+        kcRaw(observation.cachedSource),
+        mrsMidr,
+    )
+    return when (val state = observation.state) {
+        KernelCheckCpuObservationState.AffinityFailed -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_AFFINITY_FAILED,
+            *values,
+        )
+
+        KernelCheckCpuObservationState.CachedMidrUnavailable -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_CACHED_MIDR_UNAVAILABLE,
+            *values,
+        )
+
+        is KernelCheckCpuObservationState.MrsNotConfirmed -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_MRS_NOT_CONFIRMED,
+            *values,
+            kcCount(state.readsOffCpu),
+        )
+
+        KernelCheckCpuObservationState.MrsUnstable -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_MRS_UNSTABLE,
+            *values,
+        )
+
+        KernelCheckCpuObservationState.MrsUnavailable -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_MRS_UNAVAILABLE,
+            *values,
+        )
+
+        KernelCheckCpuObservationState.Consistent -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_CONSISTENT,
+            *values,
+        )
+
+        KernelCheckCpuObservationState.Mismatch -> kcMessage(
+            KernelCheckCopyKey.CPU_OBSERVATION_MISMATCH,
+            *values,
+        )
     }
 }
 

@@ -80,7 +80,11 @@ enum class ZygiskFdTrapSignalMethod {
 
 sealed interface ZygiskSignalSemantic {
     data object Raw : ZygiskSignalSemantic
-    data class FdTrap(val method: ZygiskFdTrapSignalMethod) : ZygiskSignalSemantic
+    data class FdTrap(
+        val method: ZygiskFdTrapSignalMethod,
+        val detailKind: ZygiskFdTrapDetailKind = ZygiskFdTrapDetailKind.RAW,
+        val detailParameter: String = "",
+    ) : ZygiskSignalSemantic
     data class NativeTrace(val kind: ZygiskNativeTraceKind) : ZygiskSignalSemantic
     data object SimdResidue : ZygiskSignalSemantic
     data class StartupIo(val state: StartupIoState, val candidate: ProviderFamily?) : ZygiskSignalSemantic
@@ -147,7 +151,12 @@ data class ZygiskSolistAccountingSemantic(
 /** Typed inputs for method copy. [Raw] preserves legacy/custom method results without parsing text. */
 sealed interface ZygiskMethodSemantic {
     data object Raw : ZygiskMethodSemantic
-    data class FdTrap(val summaryKey: ZygiskMethodSummaryKey, val detail: String?) : ZygiskMethodSemantic
+    data class FdTrap(
+        val summaryKey: ZygiskMethodSummaryKey,
+        val detail: String?,
+        val detailKind: ZygiskFdTrapDetailKind = ZygiskFdTrapDetailKind.RAW,
+        val detailParameter: String = "",
+    ) : ZygiskMethodSemantic
     data class NativeSnapshot(val summaryKey: ZygiskMethodSummaryKey) : ZygiskMethodSemantic
     data class LinkerNamespace(val summaryKey: ZygiskMethodSummaryKey) : ZygiskMethodSemantic
     data class MapsSmaps(val summaryKey: ZygiskMethodSummaryKey) : ZygiskMethodSemantic

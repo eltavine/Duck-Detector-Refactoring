@@ -127,6 +127,12 @@ limitations under the License.
     <string name="scan_history_issue_title">扫描历史记录需要处理</string>
     <string name="scan_history_recovered">已排除 %1$d 条损坏的历史记录。原始文件已保留在私有扫描历史目录中，文件名为 %2$s。有效记录已恢复。</string>
     <string name="scan_history_failed">无法加载或保存扫描历史记录（%1$s）。现有文件未被丢弃。在存储访问恢复前，可能无法记录新的历史记录。</string>
+    <string name="scan_history_copy_save_failed">无法保存扫描历史记录。现有文件未被丢弃。在存储访问恢复前，可能无法记录新的历史记录。</string>
+    <string name="scan_history_copy_save_failed_with_detail">无法保存扫描历史记录（%1$s）。现有文件未被丢弃。在存储访问恢复前，可能无法记录新的历史记录。</string>
+    <string name="scan_history_copy_load_failed">无法加载扫描历史记录。现有文件未被丢弃。在存储访问恢复前，可能无法记录新的历史记录。</string>
+    <string name="scan_history_copy_load_failed_with_detail">无法加载扫描历史记录（%1$s）。现有文件未被丢弃。在存储访问恢复前，可能无法记录新的历史记录。</string>
+    <string name="scan_history_copy_create_directory_failed">无法创建扫描历史目录。现有历史记录未被丢弃。在存储访问恢复前，无法记录新的历史记录。</string>
+    <string name="scan_history_copy_create_directory_failed_with_detail">无法创建扫描历史目录（%1$s）。现有历史记录未被丢弃。在存储访问恢复前，无法记录新的历史记录。</string>
     <string name="startup_preparing_detail">正在加载用户协议状态，以便检查启动策略。</string>
     <string name="dashboard_info_card">信息卡片</string>
     <string name="dashboard_system_time">系统时间</string>

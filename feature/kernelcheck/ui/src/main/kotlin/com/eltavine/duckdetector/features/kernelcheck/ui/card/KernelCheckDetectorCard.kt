@@ -188,7 +188,7 @@ private fun KernelCheckDetailRow(
         label = row.label.resolve(),
         value = row.value.resolve(),
         status = row.status,
-        detail = row.detail?.resolve(),
+        detail = row.detail.map { it.resolve() }.joinToString("\n").ifEmpty { null },
         detailMonospace = row.detailMonospace,
     )
 }

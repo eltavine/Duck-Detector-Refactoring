@@ -62,7 +62,7 @@ internal fun dangerousAppsVerdictCopy(report: DangerousAppsReport): UiText = whe
 
 internal fun dangerousAppsSummaryCopy(report: DangerousAppsReport): UiText = when (report.stage) {
     DangerousAppsStage.LOADING -> message(DangerousAppsCopyKey.SUMMARY_LOADING)
-    DangerousAppsStage.FAILED -> report.issues.firstOrNull()?.let(::raw)
+    DangerousAppsStage.FAILED -> dangerousAppsIssueSummaryCopy(report)
         ?: message(DangerousAppsCopyKey.SUMMARY_FAILED_FALLBACK)
     DangerousAppsStage.READY -> when {
         report.hiddenCount > 0 -> plural(
@@ -89,7 +89,7 @@ internal fun dangerousAppsSummaryCopy(report: DangerousAppsReport): UiText = whe
         )
         report.packageVisibility == DangerousPackageVisibility.RESTRICTED ->
             message(DangerousAppsCopyKey.SUMMARY_VISIBILITY_RESTRICTED)
-        report.packageVisibility == DangerousPackageVisibility.UNKNOWN -> report.issues.firstOrNull()?.let(::raw)
+        report.packageVisibility == DangerousPackageVisibility.UNKNOWN -> dangerousAppsIssueSummaryCopy(report)
             ?: message(DangerousAppsCopyKey.SUMMARY_VISIBILITY_UNKNOWN_FALLBACK)
         report.behaviorChecks.any { it.state != HmaCheckState.CONSISTENT } ->
             message(DangerousAppsCopyKey.SUMMARY_BEHAVIOR_INCOMPLETE)

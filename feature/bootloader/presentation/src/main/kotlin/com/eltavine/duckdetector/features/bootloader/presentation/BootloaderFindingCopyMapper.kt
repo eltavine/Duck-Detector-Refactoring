@@ -96,6 +96,7 @@ internal fun findingRow(
 }
 
 internal fun findingLabel(finding: BootloaderFinding): UiText {
+    finding.labelSpec?.let { return renderBootloaderCopy(it) }
     val key = when (finding.kind) {
         BootloaderFindingKind.BOOT_STATE -> BootloaderCopyKey.ROW_BOOT_STATE
         BootloaderFindingKind.EVIDENCE_MODE -> BootloaderCopyKey.ROW_EVIDENCE_SOURCE
@@ -130,6 +131,7 @@ internal fun findingValue(
     report: BootloaderReport,
     finding: BootloaderFinding,
 ): UiText {
+    finding.valueSpec?.let { return renderBootloaderCopy(it) }
     return when (finding.kind) {
         BootloaderFindingKind.BOOT_STATE -> stateRowValue(report.state, report.evidenceMode)
         BootloaderFindingKind.EVIDENCE_MODE -> evidenceValue(report.evidenceMode)
@@ -175,6 +177,7 @@ internal fun findingDetail(
     finding: BootloaderFinding,
 ): UiText? {
     val detail = finding.detail ?: return null
+    finding.detailSpec?.let { return renderBootloaderCopy(it) }
     return when (finding.kind) {
         BootloaderFindingKind.BOOT_STATE -> stateDetail(report.state, report.evidenceMode)
         BootloaderFindingKind.EVIDENCE_MODE -> evidenceDetail(report.evidenceMode)

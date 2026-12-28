@@ -235,6 +235,10 @@ class KernelCheckRepository(
                 value = cveAssessment.state.label,
                 detail = cveAssessment.detail,
                 severity = KernelCheckFindingSeverity.INFO,
+                semantics = KernelCheckFindingSemantics(
+                    cvePatchState = cveAssessment.state,
+                    cveDetail = cveAssessment.detailCopy,
+                ),
             )
         }
 

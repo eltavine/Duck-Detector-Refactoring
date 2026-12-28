@@ -25,12 +25,12 @@ sealed interface LSPosedText {
     data class Literal(val value: String) : LSPosedText
 
     data class Message(
-        val key: LSPosedCopyKey,
+        val key: LSPosedCopyId,
         val args: List<LSPosedTextArg> = emptyList(),
     ) : LSPosedText
 
     data class Plural(
-        val key: LSPosedCopyKey,
+        val key: LSPosedCopyId,
         val count: Long,
         val args: List<LSPosedTextArg> = emptyList(),
     ) : LSPosedText
@@ -47,13 +47,13 @@ sealed interface LSPosedTextArg {
 fun lsposedLiteral(value: String): LSPosedText = LSPosedText.Literal(value)
 
 fun lsposedText(
-    key: LSPosedCopyKey,
+    key: LSPosedCopyId,
     vararg args: LSPosedText,
 ): LSPosedText = LSPosedText.Message(key, lsposedNested(args))
 
 /** A message whose first positional argument is the locale-formatted [count]. */
 fun lsposedCountedText(
-    key: LSPosedCopyKey,
+    key: LSPosedCopyId,
     count: Int,
     vararg args: LSPosedText,
 ): LSPosedText = LSPosedText.Message(
@@ -63,7 +63,7 @@ fun lsposedCountedText(
 
 /** A plural whose first positional argument is the locale-formatted [count]. */
 fun lsposedPlural(
-    key: LSPosedCopyKey,
+    key: LSPosedCopyId,
     count: Int,
     vararg args: LSPosedText,
 ): LSPosedText = LSPosedText.Plural(

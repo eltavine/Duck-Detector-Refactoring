@@ -91,6 +91,7 @@ enum class SelinuxPolicyNoteKind {
 data class SelinuxPolicyNote(
     val kind: SelinuxPolicyNoteKind,
     val text: String,
+    val textCopy: SelinuxText? = null,
 )
 
 data class SelinuxPolicyAnalysis(

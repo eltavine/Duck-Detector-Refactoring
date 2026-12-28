@@ -76,6 +76,12 @@ data class BootloaderFinding(
      */
     val corroborating: Boolean = false,
     val kind: BootloaderFindingKind? = null,
+    /** Typed label copy; null keeps the existing kind mapping or raw label fallback. */
+    val labelSpec: BootloaderCopyText? = null,
+    /** Typed value copy; null keeps the existing kind mapping or raw value fallback. */
+    val valueSpec: BootloaderCopyText? = null,
+    /** Typed detail copy; null keeps the existing kind mapping or raw detail fallback. */
+    val detailSpec: BootloaderCopyText? = null,
 )
 
 data class BootloaderImpact(
@@ -92,6 +98,8 @@ data class BootloaderMethodResult(
     val kind: BootloaderMethodKind? = null,
     val count: Int? = null,
     val total: Int? = null,
+    /** Typed detail copy; null keeps the existing kind mapping or raw detail fallback. */
+    val detailSpec: BootloaderCopyText? = null,
 )
 
 data class BootloaderReport(

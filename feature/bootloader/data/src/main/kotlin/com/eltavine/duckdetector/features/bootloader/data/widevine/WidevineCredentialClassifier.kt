@@ -29,7 +29,7 @@ internal class WidevineCredentialClassifier {
         val parityFinding = classifyParity(snapshot)
         val findings = listOf(credentialFinding, parityFinding)
         val methodSeverity = findings.map { it.severity }.highestSeverity()
-        return WidevineCredentialAssessment(
+        val assessment = WidevineCredentialAssessment(
             findings = findings,
             methodSummary = when (methodSeverity) {
                 WidevineAssessmentSeverity.WARNING -> "Needs review"
@@ -42,6 +42,7 @@ internal class WidevineCredentialClassifier {
             },
             impact = buildImpact(credentialFinding, parityFinding),
         )
+        return assessment.withTypedCopy(snapshot, bootContext)
     }
 
     private fun classifyCredential(

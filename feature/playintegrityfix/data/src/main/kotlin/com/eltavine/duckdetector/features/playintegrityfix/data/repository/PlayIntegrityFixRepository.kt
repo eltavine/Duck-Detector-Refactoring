@@ -45,9 +45,12 @@ class PlayIntegrityFixRepository(
     override suspend fun scan(): PlayIntegrityFixReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                PlayIntegrityFixReport.failed(
-                    throwable.message ?: "Play Integrity Fix scan failed."
-                )
+                val message = throwable.message
+                if (message != null) {
+                    PlayIntegrityFixReport.failed(message)
+                } else {
+                    PlayIntegrityFixReport.scanFailed()
+                }
             }
     }
 
@@ -79,6 +82,7 @@ class PlayIntegrityFixRepository(
                 source = PlayIntegrityFixSource.NATIVE_MAPS,
                 detail = trace.detail,
                 detailMonospace = true,
+                traceLabelKind = trace.labelKind,
                 valueKind = if (severity == PlayIntegrityFixSignalSeverity.DANGER) {
                     PlayIntegrityFixValueKind.DANGER
                 } else {

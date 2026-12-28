@@ -34,6 +34,7 @@ limitations under the License.
     <string name="su_copy_verdict_no_indicators">未发现 Root 痕迹</string>
     <string name="su_copy_summary_loading">正在通过文件、PATH、ADB 守护进程、SELinux 上下文和 /proc 可见性探针收集本机证据。</string>
     <string name="su_copy_summary_failed">SU 扫描在收集 Root 证据前失败。</string>
+    <string name="su_copy_error_scan_failed">SU 扫描失败。</string>
     <string name="su_copy_summary_daemon_footprints">在 /data/adb 下发现了 %1$s 的痕迹，这是直接的 Root 管理信号。</string>
     <string name="su_copy_summary_abnormal_context">SELinux 上下文探针发现异常的应用标签，或与 Root 环境相吻合的进程上下文残留。</string>
     <string name="su_copy_summary_su_binaries">在系统目录或 ADB 管理的位置发现了常见的 su 二进制文件。</string>

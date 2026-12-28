@@ -17,6 +17,7 @@
 
 #include "nativeroot/probes/permission_boundary_netlink.h"
 #include "nativeroot/probes/permission_boundary_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <linux/netlink.h>
 #include <linux/rtnetlink.h>
@@ -95,6 +96,7 @@ namespace duckdetector::nativeroot::permission_boundary {
         if (!getlink_restricted(api_level, target_sdk)) {
             append_line(result.extra_text, "Netlink link boundary: not applicable, Android lets this process send RTM_GETLINK (" +
                                            scope_label(api_level, target_sdk) + ").");
+            append_copy_line(result, copy::PboundaryLinkNotApplicable(scope_copy(api_level, target_sdk)));
             return;
         }
 
@@ -103,6 +105,7 @@ namespace duckdetector::nativeroot::permission_boundary {
         if (!sock.valid()) {
             append_line(result.extra_text, "Netlink link boundary: not evaluated, socket creation failed (errno=" +
                                            std::to_string(errno) + ").");
+            append_copy_line(result, copy::PboundaryLinkSocketFailed(errno));
             return;
         }
 
@@ -124,9 +127,11 @@ namespace duckdetector::nativeroot::permission_boundary {
             if (send_err == EACCES) {
                 result.aux_flags |= kBoundaryAuxEvaluated;
                 append_line(result.extra_text, "Netlink link boundary: enforced, SELinux denied RTM_GETLINK (EACCES).");
+                append_copy_line(result, copy::PboundaryLinkEnforced());
             } else {
                 append_line(result.extra_text, "Netlink link boundary: not evaluated, sendto failed (errno=" +
                                                std::to_string(send_err) + ").");
+                append_copy_line(result, copy::PboundaryLinkSendFailed(send_err));
             }
             return;
         }
@@ -201,22 +206,43 @@ namespace duckdetector::nativeroot::permission_boundary {
             finding.detail = "SELinux answered RTM_GETLINK and exposed the physical MAC of " + leaked_ifname +
                              " (" + leaked_mac + ") although AOSP policy and CTS require a denial for this process (" +
                              scope_label(api_level, target_sdk) + ").";
+            finding.label_copy = copy::PboundaryLinkLabelMacLeak();
+            finding.value_copy = copy::PboundaryLinkValueMacExposed(leaked_ifname);
+            finding.detail_copy = copy::PboundaryLinkDetailMacExposed(
+                    leaked_ifname, leaked_mac, scope_copy(api_level, target_sdk));
             result.findings.push_back(finding);
             append_line(result.extra_text, "Netlink link boundary: not enforced, physical MAC exposed on " + leaked_ifname +
                                            " (" + leaked_mac + ").");
+            append_copy_line(result, copy::PboundaryLinkMacExposed(leaked_ifname, leaked_mac));
         } else {
             if (caller_is_untrusted_app()) {
                 // security_netlink_send runs synchronously before netlink_unicast.
                 // A full send is independent of whether a physical MAC was returned.
-                result.findings.push_back({"PERMISSION_BOUNDARY", "RTM_GETLINK send accepted",
-                    "Unexpected send permission", "The restricted app's complete RTM_GETLINK request was accepted; NativeTest reports a permission-loophole positive even without a physical MAC response. No root-family attribution.",
-                    Severity::kDanger});
+                result.findings.push_back(Finding{
+                        .group = "PERMISSION_BOUNDARY",
+                        .label = "RTM_GETLINK send accepted",
+                        .value = "Unexpected send permission",
+                        .detail = "The restricted app's complete RTM_GETLINK request was accepted; NativeTest reports a permission-loophole positive even without a physical MAC response. No root-family attribution.",
+                        .severity = Severity::kDanger,
+                        .label_copy = copy::PboundaryLinkLabelSendAccepted(),
+                        .value_copy = copy::PboundaryLinkValueUnexpectedSend(),
+                        .detail_copy = copy::PboundaryLinkDetailSendAccepted(),
+                });
                 append_line(result.extra_text, "Netlink link boundary: send accepted; no physical MAC confirmed (NativeTest permission-loophole positive).");
+                append_copy_line(result, copy::PboundaryLinkSendAcceptedNoMac());
             } else {
-                result.findings.push_back({"PERMISSION_BOUNDARY", "RTM_GETLINK send coverage limited",
-                    "Unavailable", "Send accepted, but the caller's applicable untrusted-app domain could not be verified.",
-                    Severity::kInfo});
+                result.findings.push_back(Finding{
+                        .group = "PERMISSION_BOUNDARY",
+                        .label = "RTM_GETLINK send coverage limited",
+                        .value = "Unavailable",
+                        .detail = "Send accepted, but the caller's applicable untrusted-app domain could not be verified.",
+                        .severity = Severity::kInfo,
+                        .label_copy = copy::PboundaryLinkLabelCoverageLimited(),
+                        .value_copy = copy::PboundaryValueUnavailable(),
+                        .detail_copy = copy::PboundaryLinkDetailCoverageLimited(),
+                });
                 append_line(result.extra_text, "Netlink link boundary: send accepted; caller domain not verified for an auxiliary verdict.");
+                append_copy_line(result, copy::PboundaryLinkSendAcceptedDomainUnverified());
             }
         }
     }

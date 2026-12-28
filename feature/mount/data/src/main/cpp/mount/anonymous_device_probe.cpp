@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "mount/anonymous_device_probe.h"
 #include "mount/detector_internal.h"
+#include <initializer_list>
 #include <iterator>
 #include <sys/statfs.h>
 #include <sys/sysmacros.h>
@@ -11,6 +12,17 @@ namespace duckdetector::mount::detail {
         constexpr long kCgroup2Magic = 0x63677270;
         constexpr long kFuseMagic = 0x65735546;
         constexpr size_t kMaxReportedGaps = 8;
+
+        using CopyParts = std::vector<MountCopyPartRecord>;
+
+        void part(CopyParts &parts, const char *code, std::initializer_list<std::string> args = {}) {
+            parts.push_back({code, std::vector<std::string>(args)});
+        }
+
+        CopyParts trailing(CopyParts parts, const std::string &failure) {
+            if (!failure.empty()) parts.push_back({"RAW", {failure}});
+            return parts;
+        }
 
         struct Anchor {
             unsigned int minor = 0;
@@ -58,7 +70,8 @@ namespace duckdetector::mount::detail {
     ) {
         if (!completeCapture || entries.empty()) {
             return {AnonymousDeviceState::Unavailable,
-                    "A complete, valid /proc/self/mountinfo capture is required."};
+                    "A complete, valid /proc/self/mountinfo capture is required.",
+                    {{"ANON_COMPLETE_CAPTURE", {}}}};
         }
         Anchor floor;
         std::string failures;
@@ -72,12 +85,15 @@ namespace duckdetector::mount::detail {
             }
         }
         if (floor.path.empty()) {
+            CopyParts parts;
+            part(parts, "ANON_NO_FLOOR");
             return {wrongType ? AnonymousDeviceState::Unsupported : AnonymousDeviceState::Unavailable,
-                    "No usable tmpfs/cgroup floor. " + failures};
+                    "No usable tmpfs/cgroup floor. " + failures, trailing(parts, failures)};
         }
         if (externalStorageRoot.empty() || externalStorageRoot.front() != '/') {
             return {AnonymousDeviceState::Unavailable,
-                    "The current user's external-storage path is unavailable."};
+                    "The current user's external-storage path is unavailable.",
+                    {{"ANON_EXTERNAL_STORAGE_UNAVAILABLE", {}}}};
         }
         // Environment supplies this user's path. Marker files are optional; neither create
         // them nor request storage permission just to establish the FUSE boundary.
@@ -88,13 +104,18 @@ namespace duckdetector::mount::detail {
             if (read_anchor(externalStorageRoot + suffix, kFuseMagic, ceiling, failures, wrongType)) break;
         }
         if (ceiling.path.empty()) {
+            CopyParts parts;
+            part(parts, "ANON_NO_CEILING");
             return {wrongType ? AnonymousDeviceState::Unsupported : AnonymousDeviceState::Unavailable,
-                    "No accessible FUSE ceiling for this user. " + failures};
+                    "No accessible FUSE ceiling for this user. " + failures, trailing(parts, failures)};
         }
         if (ceiling.minor <= floor.minor) {
+            CopyParts parts;
+            part(parts, "ANON_ANCHOR_ORDER", {floor.path, std::to_string(floor.minor),
+                                                ceiling.path, std::to_string(ceiling.minor)});
             return {AnonymousDeviceState::Inconclusive,
                     "Anchor order is not usable: " + floor.path + "=0:" + std::to_string(floor.minor) +
-                    ", " + ceiling.path + "=0:" + std::to_string(ceiling.minor) + "."};
+                    ", " + ceiling.path + "=0:" + std::to_string(ceiling.minor) + ".", parts};
         }
         const Anchor fuseCeiling = ceiling;
         bool appBoundary = false;
@@ -113,15 +134,23 @@ namespace duckdetector::mount::detail {
                 visible.emplace(entry.minor, entry.target);
             }
         }
+        CopyParts parts;
+        const std::string floorMinor = std::to_string(floor.minor);
+        const std::string ceilingMinor = std::to_string(ceiling.minor);
+        const std::string visibleCount = std::to_string(visible.size());
+        part(parts, "ANON_WINDOW", {floor.path, floorMinor, ceiling.path, ceilingMinor, visibleCount});
         std::string detail = "Window: " + floor.path + "=0:" + std::to_string(floor.minor) +
                 " .. " + ceiling.path + "=0:" + std::to_string(ceiling.minor) +
                 "; visible unique devices=" + std::to_string(visible.size()) + ". Only interior intervals between visible devices are compared. ";
         if (appBoundary) {
+            part(parts, "ANON_APP_BOUNDARY", {fuseCeiling.path, std::to_string(fuseCeiling.minor)});
             detail += "Window stops before app-private tmpfs churn; coverage is partial. FUSE ceiling: " +
                     fuseCeiling.path + "=0:" + std::to_string(fuseCeiling.minor) + ". ";
         }
         if (visible.size() < 2) {
-            return {AnonymousDeviceState::Inconclusive, detail + "Too few interior devices to compare."};
+            part(parts, "ANON_TOO_FEW");
+            return {AnonymousDeviceState::Inconclusive,
+                    detail + "Too few interior devices to compare.", parts};
         }
 
         size_t gaps = 0;
@@ -131,18 +160,26 @@ namespace duckdetector::mount::detail {
             // turn a namespace observation into an unbounded scan or output.
             if (static_cast<uint64_t>(current->first) - previous->first <= 1) continue;
             if (gaps < kMaxReportedGaps) {
+                part(parts, "ANON_GAP", {std::to_string(previous->first + 1),
+                                         std::to_string(current->first - 1),
+                                         previous->second, current->second});
                 detail += "Gap 0:" + std::to_string(previous->first + 1) + "..0:" +
                         std::to_string(current->first - 1) + " between " + previous->second +
                         " and " + current->second + ". ";
             }
             ++gaps;
         }
+        part(parts, "ANON_GAP_RUNS", {std::to_string(gaps)});
         detail += "Gap runs=" + std::to_string(gaps) + ". ";
-        if (gaps > kMaxReportedGaps) detail += "Only the first eight ranges are shown. ";
+        if (gaps > kMaxReportedGaps) {
+            part(parts, "ANON_ONLY_FIRST_EIGHT");
+            detail += "Only the first eight ranges are shown. ";
+        }
         // ACK 5.15/6.1/6.6 fs/overlayfs/super.c allocates pseudo_dev values which
         // need not appear in any mountinfo. Do not infer credits from lowerdir text
         // or assume allocation order makes those values adjacent to an overlay ID.
         if (overlays > 0) {
+            part(parts, "ANON_OVERLAY_RECORDS", {std::to_string(overlays)});
             detail += "Overlayfs records=" + std::to_string(overlays) +
                     "; layer pseudo-devices cannot be fully accounted for from this view. ";
         }
@@ -151,9 +188,10 @@ namespace duckdetector::mount::detail {
         detail += "Released IDs, kernel-only allocations and other namespaces can explain gaps. "
                   "These are non-atomic observations, not proof of root or Vector; bind mounts "
                   "reuse a superblock and may leave no additional anonymous device number.";
+        part(parts, "ANON_LIMITS");
         return {overlays > 0 ? AnonymousDeviceState::Inconclusive :
                 appBoundary ? AnonymousDeviceState::Partial :
-                gaps > 0 ? AnonymousDeviceState::Observed : AnonymousDeviceState::NoGaps, detail};
+                gaps > 0 ? AnonymousDeviceState::Observed : AnonymousDeviceState::NoGaps, detail, parts};
     }
 
     const char *anonymous_device_state_key(AnonymousDeviceState state) {

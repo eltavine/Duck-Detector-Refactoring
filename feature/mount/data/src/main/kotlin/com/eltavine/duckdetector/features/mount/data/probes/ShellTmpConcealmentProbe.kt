@@ -21,9 +21,11 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
+import com.eltavine.duckdetector.features.mount.domain.MountFindingDetailKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingGroup
 import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
+import com.eltavine.duckdetector.features.mount.domain.MountFindingValueKind
 import java.io.File
 
 data class ShellTmpConcealmentProbeResult(
@@ -107,6 +109,11 @@ class ShellTmpConcealmentProbe {
                         } else {
                             MountFindingKind.SHELL_TMP_DEDICATED_MOUNT_FS
                         },
+                        valueKind = if (observation.dedicatedMounts.first().fsType.isBlank()) {
+                            MountFindingValueKind.DETECTED
+                        } else {
+                            null
+                        },
                     ),
                 )
             }
@@ -132,6 +139,13 @@ class ShellTmpConcealmentProbe {
                             ShellTmpAccessState.ACCESSIBLE -> MountFindingKind.SHELL_TMP_VIEW_ACCESSIBLE
                         },
                         copyArgs = listOf(PARENT_PATH, SHELL_TMP_PATH),
+                        detailKind = MountFindingDetailKind.SHELL_TMP_VIEW,
+                        valueKind = when (observation.accessState) {
+                            ShellTmpAccessState.MISSING -> MountFindingValueKind.MISSING
+                            ShellTmpAccessState.DENIED -> MountFindingValueKind.DENIED
+                            ShellTmpAccessState.ERROR -> MountFindingValueKind.UNAVAILABLE
+                            ShellTmpAccessState.ACCESSIBLE -> null
+                        },
                     ),
                 )
             }
@@ -153,6 +167,8 @@ class ShellTmpConcealmentProbe {
                             observation.javaExists.toString(),
                             observation.javaDirectory.toString(),
                         ),
+                        detailKind = MountFindingDetailKind.SHELL_TMP_API_MISMATCH_ACCESSIBLE,
+                        valueKind = MountFindingValueKind.API_OBSERVATIONS_DIFFER,
                     ),
                 )
             } else if (observation.accessState != ShellTmpAccessState.ACCESSIBLE &&
@@ -173,11 +189,12 @@ class ShellTmpConcealmentProbe {
                             ShellTmpAccessState.ACCESSIBLE -> MountFindingKind.SHELL_TMP_API_MISMATCH_ACCESSIBLE
                         },
                         copyArgs = listOf(
-                            observation.accessState.name.lowercase(),
                             SHELL_TMP_PATH,
                             observation.javaExists.toString(),
                             observation.javaDirectory.toString(),
                         ),
+                        detailKind = MountFindingDetailKind.SHELL_TMP_API_MISMATCH_STATE,
+                        valueKind = MountFindingValueKind.API_OBSERVATIONS_DIFFER,
                     ),
                 )
             }

@@ -23,6 +23,18 @@ enum class ArtRuntimeStage {
     FAILED,
 }
 
+/**
+ * Machine-readable cause of a [ArtRuntimeStage.FAILED] report.
+ *
+ * [MESSAGE] is an unclassified diagnostic that must be shown verbatim; [PROBE_FAILED] marks an
+ * unexpected exception thrown while collecting evidence, with the technical detail kept in
+ * [ArtRuntimeReport.errorMessage].
+ */
+enum class ArtRuntimeFailureKind {
+    MESSAGE,
+    PROBE_FAILED,
+}
+
 enum class ArtRuntimeSeverity(val label: String) {
     DANGER("Danger"),
     WARNING("Review"),
@@ -98,6 +110,7 @@ data class ArtRuntimeReport(
     val unavailableReason: String? = null,
     val unavailableKind: ArtRuntimeUnavailableReason? = null,
     val errorMessage: String? = null,
+    val failureKind: ArtRuntimeFailureKind = ArtRuntimeFailureKind.MESSAGE,
 ) {
     val dangerCount: Int
         get() = signals.count { it.severity == ArtRuntimeSeverity.DANGER }
@@ -128,10 +141,14 @@ data class ArtRuntimeReport(
             probed = false,
         )
 
-        fun failed(message: String): ArtRuntimeReport = ArtRuntimeReport(
+        fun failed(
+            message: String,
+            failureKind: ArtRuntimeFailureKind = ArtRuntimeFailureKind.MESSAGE,
+        ): ArtRuntimeReport = ArtRuntimeReport(
             stage = ArtRuntimeStage.FAILED,
             probed = false,
             errorMessage = message,
+            failureKind = failureKind,
         )
     }
 }

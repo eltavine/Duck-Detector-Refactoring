@@ -45,13 +45,20 @@ object HmaUidVisibilityPolicy {
             !complete || verificationLimitReached -> HmaCheckState.PARTIAL
             else -> HmaCheckState.CONSISTENT
         }
-        HmaBehaviorCheck(HmaCheckKind.UID_TASK_VISIBILITY, state,
-            "$checked/10000 ordinary app UIDs queried for this Android user; ${taskUids.size} task UID(s), " +
-                "${unassociated.size} repeatedly lacked a visible package association. " +
-                "First UID=$firstUid; caller queried=$callerWasQueried; controls passed=$controlsPassed; " +
-                "recheck failure=$verificationFailed; recheck limit=$verificationLimitReached. " +
-                "Fresh query failure=${queryFailureState?.label ?: "none"}; $queryFailureDetail. " +
-                "Instant-app visibility and OEM policy can also hide associations. This does not identify a hidden package or HMA.",
-            uids = if (controlsPassed) unassociated else emptyList())
+        val explanation = HmaUidVisibilityDetail(
+            checked = checked,
+            taskUidCount = taskUids.size,
+            unassociatedCount = unassociated.size,
+            firstUid = firstUid,
+            callerWasQueried = callerWasQueried,
+            controlsPassed = controlsPassed,
+            verificationFailed = verificationFailed,
+            verificationLimitReached = verificationLimitReached,
+            queryFailureState = queryFailureState,
+            queryFailureDetail = queryFailureDetail,
+        )
+        HmaBehaviorCheck(HmaCheckKind.UID_TASK_VISIBILITY, state, explanation.english(),
+            uids = if (controlsPassed) unassociated else emptyList(),
+            explanation = explanation)
     }
 }

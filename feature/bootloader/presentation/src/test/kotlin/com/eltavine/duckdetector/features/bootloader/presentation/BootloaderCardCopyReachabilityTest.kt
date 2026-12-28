@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderEvidenceMode
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderCopyId
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFinding
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingGroup
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingKind
@@ -36,6 +37,7 @@ import com.eltavine.duckdetector.features.bootloader.domain.BootloaderMethodResu
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderReport
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderStage
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderState
+import com.eltavine.duckdetector.features.bootloader.domain.bootloaderCopy
 import com.eltavine.duckdetector.features.bootloader.presentation.copy.BootloaderCopyKey
 import com.eltavine.duckdetector.features.bootloader.presentation.model.BootloaderHeaderFact
 import org.junit.Assert.assertEquals
@@ -284,6 +286,31 @@ class BootloaderCardCopyReachabilityTest {
                             severity = BootloaderFindingSeverity.WARNING,
                             kind = kind,
                         ),
+                    ),
+                ),
+            )
+        }
+        BootloaderCopyId.entries.forEach { id ->
+            val copy = bootloaderCopy(id)
+            collect(
+                report(
+                    findings = listOf(
+                        finding(
+                            id = "typed_${id.name}",
+                            severity = BootloaderFindingSeverity.INFO,
+                            detail = "detail",
+                        ).copy(
+                            labelSpec = copy,
+                            valueSpec = copy,
+                            detailSpec = copy,
+                        ),
+                    ),
+                    methods = listOf(
+                        method(
+                            BootloaderMethodKind.KEY_ATTESTATION,
+                            BootloaderMethodOutcome.SUPPORT,
+                            detail = "detail",
+                        ).copy(detailSpec = copy),
                     ),
                 ),
             )

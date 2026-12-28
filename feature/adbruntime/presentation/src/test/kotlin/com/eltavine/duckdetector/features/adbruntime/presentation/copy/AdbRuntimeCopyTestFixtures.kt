@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.adbruntime.domain.AdbPropertySnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeReport
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeSample
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbSocketPresence
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbUnavailableNote
 import com.eltavine.duckdetector.features.adbruntime.domain.UsbRuntimeSnapshot
 import org.junit.Assert.assertEquals
 
@@ -97,6 +98,7 @@ internal fun adbReport(
     probed: Boolean = true,
     unavailableReason: String? = null,
     errorMessage: String? = null,
+    unavailableNote: AdbUnavailableNote? = null,
 ): AdbRuntimeReport = AdbRuntimeReport(
     stage = stage,
     platformApiLevel = platformApiLevel,
@@ -105,6 +107,7 @@ internal fun adbReport(
     probed = probed,
     unavailableReason = unavailableReason,
     errorMessage = errorMessage,
+    unavailableNote = unavailableNote,
 )
 
 internal fun AdbRuntimeReport.cardCopy() = AdbRuntimeCardCopyMapper().map(this)

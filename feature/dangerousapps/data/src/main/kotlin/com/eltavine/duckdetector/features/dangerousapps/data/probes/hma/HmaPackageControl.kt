@@ -7,8 +7,13 @@ import android.os.Build
 import android.os.StrictMode
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorCheck
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaPackageControlDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaPackageControlBusyDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaPackageControlDeadlineDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaPlatformFailureDetail
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -50,21 +55,32 @@ internal class VisibilityStackObservation {
             hints > 0 -> HmaCheckState.INCONCLUSIVE
             else -> HmaCheckState.CONSISTENT
         }
-        return HmaBehaviorCheck(HmaCheckKind.SERVICE_STACK, state, describe(enabled))
+        val explanation = describe(enabled)
+        return HmaBehaviorCheck(
+            HmaCheckKind.SERVICE_STACK,
+            state,
+            explanation.english(),
+            explanation = explanation,
+        )
     }
 
-    private fun describe(enabled: Boolean): String = when {
-        !enabled -> "StrictMode observation not applicable."
-        eligible == 0 -> "No eligible StrictMode stack was supplied. Remote frames unevaluated."
-        else -> "Service-like StrictMode stacks=$eligible, bridge markers=$hints across $hintedCalls queries. Origin and module unknown."
+    private fun describe(enabled: Boolean): HmaPackageControlDetail = when {
+        !enabled -> HmaPackageControlDetail.StrictModeNotApplicable
+        eligible == 0 -> HmaPackageControlDetail.StrictModeNoEligible
+        else -> HmaPackageControlDetail.StrictModeObserved(eligible, hints, hintedCalls)
     }
 }
 
 // The bounded worker owns its policy. A blocked Binder transaction cannot hold the scanner indefinitely.
 internal class PackageControl(private val context: Context) {
     private val worker = BoundedBinderCall<List<HmaBehaviorCheck>>({ reason ->
+        val explanation: HmaBehaviorDetail = when (reason) {
+            BoundedBinderCall.BUSY_REASON -> HmaPackageControlBusyDetail
+            BoundedBinderCall.DEADLINE_EXCEEDED_REASON -> HmaPackageControlDeadlineDetail
+            else -> HmaPlatformFailureDetail(reason)
+        }
         listOf(HmaCheckKind.ABSENT_PACKAGE_CONTROL, HmaCheckKind.SERVICE_STACK).map {
-            HmaBehaviorCheck(it, HmaCheckState.UNAVAILABLE, reason)
+            HmaBehaviorCheck(it, HmaCheckState.UNAVAILABLE, explanation.english(), explanation = explanation)
         }
     })
 
@@ -117,7 +133,11 @@ internal fun evaluatePackageReplies(replies: List<PackageReply>): HmaBehaviorChe
         replies[1] == replies[2] -> HmaCheckState.INCONSISTENT
         else -> HmaCheckState.INCONCLUSIVE
     }
-    return HmaBehaviorCheck(HmaCheckKind.ABSENT_PACKAGE_CONTROL, state,
-        "Self / two independent random names / self: ${replies.joinToString()}. " +
-            "Unexpected replies do not establish installation or a specific hiding module.")
+    val explanation = HmaPackageControlDetail.PackageReplies(replies.map { it.name })
+    return HmaBehaviorCheck(
+        HmaCheckKind.ABSENT_PACKAGE_CONTROL,
+        state,
+        explanation.english(),
+        explanation = explanation,
+    )
 }

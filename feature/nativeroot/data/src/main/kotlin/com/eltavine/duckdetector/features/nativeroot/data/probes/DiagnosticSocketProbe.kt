@@ -4,9 +4,13 @@ package com.eltavine.duckdetector.features.nativeroot.data.probes
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
 internal enum class SocketAttempt { OPENED, DENIED, UNSUPPORTED, SECURITY_EXCEPTION, ERROR, CLOSE_ERROR }
 
@@ -18,11 +22,19 @@ internal fun diagnosticSocketCheck(
     val type = context.trimEnd('\u0000', '\n')
     if (sdk !in 29..37) {
         return NativeRootMethodResult(NativeRootMethod.SOCK_DIAG, "Unsupported", NativeRootMethodOutcome.SUPPORT,
-            "No policy baseline for API $sdk.")
+            "No policy baseline for API $sdk.",
+            copy = NativeRootMethodCopy(
+                summary = UiText.Message(NativeRootCopyId.SOCK_DIAG_SUMMARY_UNSUPPORTED),
+                detail = UiText.Message(NativeRootCopyId.SOCK_DIAG_NO_BASELINE, TextArg.Literal(sdk.toString())),
+            ))
     }
     if (!Regex("""u:r:untrusted_app(?:_25|_27|_29|_30|_32)?:s0(?::c[0-9]+(?:,c[0-9]+)*)?""").matches(type)) {
         return NativeRootMethodResult(NativeRootMethod.SOCK_DIAG, "Not evaluated", NativeRootMethodOutcome.SUPPORT,
-            "An applicable ordinary untrusted_app domain could not be confirmed.")
+            "An applicable ordinary untrusted_app domain could not be confirmed.",
+            copy = NativeRootMethodCopy(
+                summary = UiText.Message(NativeRootCopyId.SOCK_DIAG_NOT_EVALUATED),
+                detail = UiText.Message(NativeRootCopyId.SOCK_DIAG_DOMAIN_UNCONFIRMED),
+            ))
     }
     val (result, errno) = attempt()
     val (summary, outcome) = when (result) {
@@ -33,10 +45,27 @@ internal fun diagnosticSocketCheck(
         SocketAttempt.SECURITY_EXCEPTION -> "Platform access restricted" to NativeRootMethodOutcome.SUPPORT
         SocketAttempt.ERROR -> "Unavailable" to NativeRootMethodOutcome.SUPPORT
     }
+    val summaryCopy = UiText.Message(when (result) {
+        SocketAttempt.DENIED -> NativeRootCopyId.SOCK_DIAG_SUMMARY_DENIED
+        SocketAttempt.OPENED -> NativeRootCopyId.SOCK_DIAG_SUMMARY_ALLOWED
+        SocketAttempt.CLOSE_ERROR -> NativeRootCopyId.SOCK_DIAG_SUMMARY_CLOSE_FAILED
+        SocketAttempt.UNSUPPORTED -> NativeRootCopyId.SOCK_DIAG_SUMMARY_UNSUPPORTED
+        SocketAttempt.SECURITY_EXCEPTION -> NativeRootCopyId.SOCK_DIAG_SUMMARY_RESTRICTED
+        SocketAttempt.ERROR -> NativeRootCopyId.VALUE_UNAVAILABLE
+    })
     val status = if (errno == 0) result.name else "$result errno=$errno"
     return NativeRootMethodResult(NativeRootMethod.SOCK_DIAG, summary, outcome,
         "NETLINK_SOCK_DIAG creation only. API $sdk, ${type.substringBefore(":s0")}, $status. No connection data requested. " +
-            "Denial does not identify the enforcing layer. Success does not prove access to socket records.")
+            "Denial does not identify the enforcing layer. Success does not prove access to socket records.",
+        copy = NativeRootMethodCopy(
+            summary = summaryCopy,
+            detail = UiText.Message(
+                NativeRootCopyId.SOCK_DIAG_DETAIL,
+                TextArg.Literal(sdk.toString()),
+                TextArg.Literal(type.substringBefore(":s0")),
+                TextArg.Literal(status),
+            ),
+        ))
 }
 
 private fun openAndRelease(): Pair<SocketAttempt, Int> {

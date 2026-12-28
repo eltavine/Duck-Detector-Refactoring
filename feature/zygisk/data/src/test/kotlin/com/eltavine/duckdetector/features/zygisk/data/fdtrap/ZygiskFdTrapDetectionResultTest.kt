@@ -17,9 +17,11 @@
 
 package com.eltavine.duckdetector.features.zygisk.data.fdtrap
 
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ZygiskFdTrapDetectionResultTest {
@@ -75,5 +77,48 @@ class ZygiskFdTrapDetectionResultTest {
         assertEquals("Service bind failed", bindFailure.summary)
         assertFalse(nativeUnavailable.available)
         assertEquals("Native helper unavailable", nativeUnavailable.summary)
+    }
+
+    @Test
+    fun `carries typed detail kind and parameter through every result branch without altering canonical text`() {
+        val codes = listOf(
+            ZygiskFdTrapNativeBridge.RESULT_CLEAN,
+            ZygiskFdTrapNativeBridge.RESULT_EBADF,
+            ZygiskFdTrapNativeBridge.RESULT_CORRUPTION,
+            ZygiskFdTrapNativeBridge.RESULT_PROCFS_ANOMALY,
+            ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
+            ZygiskFdTrapNativeBridge.RESULT_TIMEOUT,
+            ZygiskFdTrapNativeBridge.RESULT_NATIVE_UNAVAILABLE,
+            ZygiskFdTrapNativeBridge.RESULT_SKIPPED,
+            Int.MAX_VALUE,
+        )
+        codes.forEach { code ->
+            val result = ZygiskFdTrapDetectionResult.fromResultCode(
+                resultCode = code,
+                detail = "canonical detail",
+                error = "raw error",
+                detailKind = ZygiskFdTrapDetailKind.VERIFY_SURVIVED,
+                detailParameter = "/proc/self/fd target",
+            )
+            assertEquals("canonical detail", result.detail)
+            assertEquals("raw error", result.error)
+            assertEquals(ZygiskFdTrapDetailKind.VERIFY_SURVIVED, result.detailKind)
+            assertEquals("/proc/self/fd target", result.detailParameter)
+        }
+        val legacy = ZygiskFdTrapDetectionResult.fromResultCode(ZygiskFdTrapNativeBridge.RESULT_CLEAN, "detail")
+        assertEquals(ZygiskFdTrapDetailKind.RAW, legacy.detailKind)
+        assertEquals("", legacy.detailParameter)
+    }
+
+    @Test
+    fun `native bridge fallback is classified with a typed kind while keeping its canonical text`() {
+        val bridge = ZygiskFdTrapNativeBridge()
+        assumeFalse("host loads libduckdetector", bridge.isNativeAvailable())
+
+        val details = bridge.getTrapDetailsSnapshot()
+
+        assertEquals("Native helper unavailable.", details.text)
+        assertEquals(ZygiskFdTrapDetailKind.NATIVE_HELPER_UNAVAILABLE, details.kind)
+        assertEquals("", details.parameter)
     }
 }

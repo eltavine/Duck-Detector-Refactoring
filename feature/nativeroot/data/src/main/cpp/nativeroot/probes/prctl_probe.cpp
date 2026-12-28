@@ -16,11 +16,13 @@
  */
 
 #include "nativeroot/probes/prctl_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <cerrno>
 #include <cstdio>
 #include <string>
 #include <sys/prctl.h>
+#include <utility>
 
 namespace duckdetector::nativeroot {
     namespace {
@@ -32,7 +34,9 @@ namespace duckdetector::nativeroot {
         Finding build_prctl_finding(
                 const std::string &value,
                 const std::string &detail,
-                const Severity severity
+                const Severity severity,
+                copy::CopyText value_copy,
+                copy::CopyText detail_copy
         ) {
             return Finding{
                     .group = "SYSCALL",
@@ -40,6 +44,9 @@ namespace duckdetector::nativeroot {
                     .value = value,
                     .detail = detail,
                     .severity = severity,
+                    .label_copy = copy::PrctlLabel(),
+                    .value_copy = std::move(value_copy),
+                    .detail_copy = std::move(detail_copy),
             };
         }
 
@@ -59,7 +66,9 @@ namespace duckdetector::nativeroot {
                             "v" + std::to_string(version),
                             "prctl(0xDEADBEEF, 2) returned KernelSU version " +
                             std::to_string(version) + ".",
-                            Severity::kDanger
+                            Severity::kDanger,
+                copy::PrctlValueVersion(version),
+                            copy::PrctlDetailVersion(version)
                     )
             );
             return result;
@@ -72,7 +81,9 @@ namespace duckdetector::nativeroot {
                     build_prctl_finding(
                             "errno=" + std::to_string(primary_errno),
                             "KernelSU magic prctl returned an unexpected errno instead of EINVAL/ENOSYS.",
-                            Severity::kWarning
+                            Severity::kWarning,
+                            copy::PrctlValueErrno(primary_errno),
+                            copy::PrctlDetailUnexpectedErrno()
                     )
             );
         }
@@ -99,7 +110,11 @@ namespace duckdetector::nativeroot {
                                                                                              response)
                                                                                    : "Response",
                                 detail,
-                                Severity::kDanger
+                                Severity::kDanger,
+                                command == kKernelSuVersionCommand && response > 0
+                                        ? copy::PrctlValueVersion(response)
+                                        : copy::PrctlValueResponse(),
+                                copy::PrctlDetailAlternative(command, response)
                         )
                 );
                 break;

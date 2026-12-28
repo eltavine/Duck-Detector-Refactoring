@@ -75,6 +75,58 @@ internal fun expectedRowsId(key: SelinuxRowsCopyKey): Int = when (key) {
     SelinuxRowsCopyKey.REFERENCE_AVC_LEAK -> R.string.selinux_copy_reference_avc_leak
     SelinuxRowsCopyKey.REFERENCE_AVC_FIELDS -> R.string.selinux_copy_reference_avc_fields
     SelinuxRowsCopyKey.AUDIT_RESIDUE_READABLE -> R.string.selinux_copy_audit_residue_readable
+    SelinuxRowsCopyKey.POLICY_NOTE_VERSION_MEETS_MINIMUM -> R.string.selinux_copy_policy_note_version_meets_minimum
+    SelinuxRowsCopyKey.POLICY_NOTE_VERSION_BELOW_MINIMUM -> R.string.selinux_copy_policy_note_version_below_minimum
+    SelinuxRowsCopyKey.POLICY_NOTE_VERSION_UNREADABLE -> R.string.selinux_copy_policy_note_version_unreadable
+    SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_COMPLETE -> R.string.selinux_copy_policy_note_classes_complete
+    SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_MISSING -> R.string.selinux_copy_policy_note_classes_missing
+    SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_UNREADABLE -> R.string.selinux_copy_policy_note_classes_unreadable
+    SelinuxRowsCopyKey.POLICY_NOTE_DANGEROUS_CONTEXT_TYPES -> R.string.selinux_copy_policy_note_dangerous_context_types
+    SelinuxRowsCopyKey.POLICY_NOTE_CONTEXT_TYPE_NORMAL -> R.string.selinux_copy_policy_note_context_type_normal
+    SelinuxRowsCopyKey.POLICY_NOTE_PERMISSIVE_DOMAINS_FOUND -> R.string.selinux_copy_policy_note_permissive_domains_found
+    SelinuxRowsCopyKey.POLICY_NOTE_NO_PERMISSIVE_DOMAINS -> R.string.selinux_copy_policy_note_no_permissive_domains
+    SelinuxRowsCopyKey.AUDIT_NOTE_PROBES_EXPOSED_TAMPERING -> R.string.selinux_copy_audit_note_probes_exposed_tampering
+    SelinuxRowsCopyKey.AUDIT_NOTE_SIDE_CHANNEL_LEAK_DIRECT -> R.string.selinux_copy_audit_note_side_channel_leak_direct
+    SelinuxRowsCopyKey.AUDIT_NOTE_SIDE_CHANNEL_LEAK_LOGS -> R.string.selinux_copy_audit_note_side_channel_leak_logs
+    SelinuxRowsCopyKey.AUDIT_NOTE_DIRECT_PROBE_NOT_LEAKED -> R.string.selinux_copy_audit_note_direct_probe_not_leaked
+    SelinuxRowsCopyKey.AUDIT_NOTE_EVENT_BUFFER_CLEAN -> R.string.selinux_copy_audit_note_event_buffer_clean
+    SelinuxRowsCopyKey.AUDIT_NOTE_EVENTS_NOT_GUARANTEED -> R.string.selinux_copy_audit_note_events_not_guaranteed
+    SelinuxRowsCopyKey.AUDIT_NOTE_EVENT_LOGS_UNAVAILABLE -> R.string.selinux_copy_audit_note_event_logs_unavailable
+    SelinuxRowsCopyKey.AUDIT_NOTE_SU_ACTOR_REFERENCED -> R.string.selinux_copy_audit_note_su_actor_referenced
+    SelinuxRowsCopyKey.AUDIT_NOTE_RESIDUE_FOUND -> R.string.selinux_copy_audit_note_residue_found
+    SelinuxRowsCopyKey.AUDIT_NOTE_NO_RESIDUE -> R.string.selinux_copy_audit_note_no_residue
+    SelinuxRowsCopyKey.AUDIT_NOTE_RESIDUE_UNCHECKED -> R.string.selinux_copy_audit_note_residue_unchecked
+    SelinuxRowsCopyKey.AUDIT_NOTE_ABSENCE_NOT_PROOF -> R.string.selinux_copy_audit_note_absence_not_proof
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_UNEXPECTED_ALLOW -> R.string.selinux_copy_audit_evidence_unexpected_allow
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_UNEXPECTED_ALLOW_DETAIL -> R.string.selinux_copy_audit_evidence_unexpected_allow_detail
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_LOG_TAG -> R.string.selinux_copy_audit_evidence_log_tag
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_NATIVE_HOOK -> R.string.selinux_copy_audit_evidence_native_hook
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_FAKE_TCONTEXT -> R.string.selinux_copy_audit_evidence_fake_tcontext
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_TCONTEXT_MISMATCH -> R.string.selinux_copy_audit_evidence_tcontext_mismatch
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_EXPECTED_TCONTEXT -> R.string.selinux_copy_audit_evidence_expected_tcontext
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_PRIV_APP_ALIAS -> R.string.selinux_copy_audit_evidence_priv_app_alias
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_AVC_DENIAL_LEAK -> R.string.selinux_copy_audit_evidence_avc_denial_leak
+    SelinuxRowsCopyKey.AUDIT_EVIDENCE_SU_RELATED_AVC -> R.string.selinux_copy_audit_evidence_su_related_avc
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_MODULE_DIRECTORY -> R.string.selinux_copy_audit_residue_label_module_directory
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_PENDING_MODULE_UPDATE -> R.string.selinux_copy_audit_residue_label_pending_module_update
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_MODULE_METADATA -> R.string.selinux_copy_audit_residue_label_module_metadata
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_ZN_TARGET_LIST -> R.string.selinux_copy_audit_residue_label_zn_target_list
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_SERVICE_SCRIPT -> R.string.selinux_copy_audit_residue_label_service_script
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_SEPOLICY_PATCH -> R.string.selinux_copy_audit_residue_label_sepolicy_patch
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_ARM64_NATIVE_HOOK -> R.string.selinux_copy_audit_residue_label_arm64_native_hook
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_LABEL_X64_NATIVE_HOOK -> R.string.selinux_copy_audit_residue_label_x64_native_hook
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_MODULE_DIRECTORY -> R.string.selinux_copy_audit_residue_detail_module_directory
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_PENDING_MODULE_UPDATE -> R.string.selinux_copy_audit_residue_detail_pending_module_update
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_MODULE_METADATA -> R.string.selinux_copy_audit_residue_detail_module_metadata
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_ZN_TARGET_LIST -> R.string.selinux_copy_audit_residue_detail_zn_target_list
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_SERVICE_SCRIPT -> R.string.selinux_copy_audit_residue_detail_service_script
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_SEPOLICY_PATCH -> R.string.selinux_copy_audit_residue_detail_sepolicy_patch
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_NATIVE_HOOK -> R.string.selinux_copy_audit_residue_detail_native_hook
+    SelinuxRowsCopyKey.AUDIT_RESIDUE_PATH_DETAIL_TEMPLATE -> R.string.selinux_copy_audit_residue_path_detail_template
+    SelinuxRowsCopyKey.AUDIT_LOGCAT_TIMEOUT -> R.string.selinux_copy_audit_logcat_timeout
+    SelinuxRowsCopyKey.AUDIT_LOGCAT_NOT_READABLE -> R.string.selinux_copy_audit_logcat_not_readable
+    SelinuxRowsCopyKey.AUDIT_LOGCAT_FAILED -> R.string.selinux_copy_audit_logcat_failed
+    SelinuxRowsCopyKey.AUDIT_FAILURE_DIRECT_PROBE_STILL_WORKED -> R.string.selinux_copy_audit_failure_direct_probe_still_worked
 }
 
 internal fun expectedSectionId(key: SelinuxSectionCopyKey): Int = when (key) {

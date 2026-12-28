@@ -33,7 +33,7 @@ class MountCopyCatalogTest {
                 }
             }
         }
-        assertEquals(281, ids.size)
+        assertEquals(384, ids.size)
     }
 
     @Test fun defaultAndChineseDefineAllKeysWithMatchingPlaceholdersAndPluralShapes() {
@@ -45,7 +45,7 @@ class MountCopyCatalogTest {
         assertEquals(textNames, zh.strings.keys)
         assertEquals(pluralNames, en.plurals.keys)
         assertEquals(pluralNames, zh.plurals.keys)
-        assertEquals(266, textNames.size)
+        assertEquals(369, textNames.size)
         assertEquals(15, pluralNames.size)
         for (name in textNames) {
             assertTrue("$name blank", en.strings.getValue(name).isNotBlank())
@@ -89,9 +89,12 @@ class MountCopyCatalogTest {
 
     private fun resource(locale: String): Resources {
         val copy = locate(locale, "mount_card_copy.xml").let(::parse)
+        val parts = locate(locale, "mount_part_copy.xml").let(::parse)
         val legacy = locate(locale, "strings.xml").let(::parse)
         val sections = legacy.strings.filterKeys { it.startsWith("mount_section_") }
-        return Resources(copy.strings + sections, copy.plurals)
+        assertTrue("duplicate copy keys across feature files", copy.strings.keys.intersect(parts.strings.keys).isEmpty())
+        assertTrue("parts file must not define plurals", parts.plurals.isEmpty())
+        return Resources(copy.strings + parts.strings + sections, copy.plurals)
     }
 
     private fun locate(locale: String, file: String): File {

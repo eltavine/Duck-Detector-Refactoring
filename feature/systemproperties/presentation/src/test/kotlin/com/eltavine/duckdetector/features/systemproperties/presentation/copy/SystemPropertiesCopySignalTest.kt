@@ -355,9 +355,15 @@ class SystemPropertiesCopySignalTest {
             )))
             assertEquals(2, keys.count { it == Key.BUILD_MISMATCH_USED_PROPERTY })
             assertEquals(1, keys.count { it == Key.MAPPED_AREA_PROPERTY })
+            assertEquals(3, keys.count { it == Key.VALUE_MARKER_UNAVAILABLE })
+            assertEquals(1, keys.count { it == Key.VALUE_MARKER_MISSING })
         }
-        assertTrue(buildCopy.detail.rawArgs().containsAll(listOf(
-            "Build.TYPE", "<unavailable>", "\"user\"", "\"userdebug\"", "<missing>", "ro.build.type.alt",
-        )))
+        buildCopy.detail.rawArgs().let { rawArgs ->
+            assertTrue(rawArgs.containsAll(listOf(
+                "Build.TYPE", "\"user\"", "\"userdebug\"", "ro.build.type.alt",
+            )))
+            assertFalse(rawArgs.contains("<unavailable>"))
+            assertFalse(rawArgs.contains("<missing>"))
+        }
     }
 }

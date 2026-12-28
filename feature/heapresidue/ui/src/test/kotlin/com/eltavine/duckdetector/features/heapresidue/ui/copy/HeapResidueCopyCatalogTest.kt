@@ -32,7 +32,7 @@ class HeapResidueCopyCatalogTest {
 
     @Test
     fun `catalog binds exactly the heapresidue copy keys once each`() {
-        assertEquals(77, HeapResidueCopyKey.entries.size)
+        assertEquals(78, HeapResidueCopyKey.entries.size)
         assertEquals(HeapResidueCopyKey.entries.toSet(), HeapResidueCopyCatalog.keys)
         assertEquals(HeapResidueCopyKey.entries.size, HeapResidueCopyCatalog.size)
         assertFalse(HeapResidueCopyCatalog.isEmpty())
@@ -77,7 +77,7 @@ class HeapResidueCopyCatalogTest {
                 is CopyEntry.Plural -> entry.resourceId
             }
         }
-        assertEquals(71, textIds.size)
+        assertEquals(72, textIds.size)
         assertEquals(6, pluralIds.size)
         assertEquals(entries.size, allIds.toSet().size)
         assertTrue(textIds.none { it == 0 })

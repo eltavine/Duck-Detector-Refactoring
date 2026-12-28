@@ -29,11 +29,29 @@ namespace duckdetector::zygisk {
     constexpr int kFdTrapTimeout = -3;
     constexpr int kFdTrapNativeUnavailable = -4;
 
+    // Classification of the fixed explanations emitted by the trap helper. The detail string
+    // remains the canonical evidence; this code only lets the UI localize DuckDetector's own
+    // wording without parsing English.
+    constexpr int kFdTrapDetailRaw = 0;
+    constexpr int kFdTrapDetailNotRun = 1;
+    constexpr int kFdTrapDetailSetupFailed = 2;
+    constexpr int kFdTrapDetailSetupWriteFailed = 3;
+    constexpr int kFdTrapDetailSetupPrepared = 4;
+    constexpr int kFdTrapDetailVerifyEbadf = 5;
+    constexpr int kFdTrapDetailVerifyFstatFailed = 6;
+    constexpr int kFdTrapDetailVerifyDrift = 7;
+    constexpr int kFdTrapDetailVerifyUnstableTarget = 8;
+    constexpr int kFdTrapDetailVerifySurvived = 9;
+
     int setup_trap_fd(const std::string &cache_dir);
 
     int verify_trap_fd(int fd);
 
     std::string get_trap_details();
+
+    int get_trap_detail_kind();
+
+    std::string get_trap_detail_parameter();
 
     void cleanup_trap_fd(int fd);
 

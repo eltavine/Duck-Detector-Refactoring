@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueArgument
+import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueFailureKind
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueOutcome
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueProbeFailure
 import com.eltavine.duckdetector.features.heapresidue.domain.HeapResidueRelease
@@ -74,7 +75,7 @@ internal class HeapResidueCardCopyMapper {
     private fun summary(report: HeapResidueReport): UiText = when {
         report.stage == HeapResidueStage.LOADING -> message(HeapResidueCopyKey.SUMMARY_LOADING)
         report.stage == HeapResidueStage.FAILED ->
-            report.errorMessage?.let(UiText::Literal) ?: message(HeapResidueCopyKey.SUMMARY_FAILED)
+            errorCopy(report) ?: message(HeapResidueCopyKey.SUMMARY_FAILED)
         report.outcome == HeapResidueOutcome.NOT_EVALUATED -> message(HeapResidueCopyKey.SUMMARY_NOT_EVALUATED)
         report.outcome == HeapResidueOutcome.UNSUPPORTED -> message(HeapResidueCopyKey.SUMMARY_UNSUPPORTED)
         report.outcome == HeapResidueOutcome.UNAVAILABLE -> message(HeapResidueCopyKey.SUMMARY_UNAVAILABLE)
@@ -203,16 +204,21 @@ internal class HeapResidueCardCopyMapper {
                     ),
                 )
             }
-            report.errorMessage?.let { error ->
+            errorCopy(report)?.let { error ->
                 add(
                     row(
                         label = HeapResidueCopyKey.ROW_PROBE_DETAIL,
-                        value = UiText.Literal(error),
+                        value = error,
                         status = DetectorStatus.info(InfoKind.ERROR),
                     ),
                 )
             }
         }
+    }
+
+    private fun errorCopy(report: HeapResidueReport): UiText? = when (report.failureKind) {
+        HeapResidueFailureKind.CAPTURE_TIMEOUT -> message(HeapResidueCopyKey.FAILURE_CAPTURE_TIMEOUT)
+        HeapResidueFailureKind.MESSAGE -> report.errorMessage?.let(UiText::Literal)
     }
 
     private fun headerFacts(report: HeapResidueReport): List<HeapResidueDetailRowCopy> {

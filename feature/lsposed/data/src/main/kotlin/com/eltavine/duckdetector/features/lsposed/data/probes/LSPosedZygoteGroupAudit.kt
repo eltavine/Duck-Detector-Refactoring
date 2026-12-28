@@ -24,6 +24,8 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
 import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
 import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
@@ -35,6 +37,16 @@ internal fun LSPosedZygotePermissionProbeResult.withIsolatedGroups(
     expectedParent: Int,
 ): LSPosedZygotePermissionProbeResult {
     val groups = snapshot.supplementaryGids
+    val failureCopy: LSPosedText? = when {
+        !snapshot.available -> if (snapshot.errorDetail.isNotBlank()) lsposedLiteral(snapshot.errorDetail)
+        else lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_GROUP_UNAVAILABLE)
+        snapshot.profile != HelperProcessProfile.ISOLATED ->
+            lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_GROUP_NOT_ISOLATED)
+        expectedParent <= 1 || snapshot.parentPid != expectedParent ->
+            lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_GROUP_PARENT_MISMATCH)
+        groups == null -> lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_GROUP_GROUPS_UNREADABLE)
+        else -> null
+    }
     val failure = when {
         !snapshot.available -> snapshot.errorDetail.ifBlank { "Isolated group check unavailable" }
         snapshot.profile != HelperProcessProfile.ISOLATED -> "Group snapshot is not from an isolated process"
@@ -54,6 +66,17 @@ internal fun LSPosedZygotePermissionProbeResult.withIsolatedGroups(
             "The plain isolated helper is missing readproc (GID 3009). Groups: ${groups.orEmpty().sorted()}. " +
                 "The reviewed AOSP system zygote path preserves this group. " +
                 "This group difference does not prove ptrace or identify an injection framework."
+    }
+    val groupsText = lsposedLiteral(groups.orEmpty().sorted().toString())
+    val groupDetailCopy = when (state) {
+        LSPosedReadprocState.UNKNOWN -> lsposedText(
+            LSPosedRuntimeCopyKey.RT_ZYGOTE_READPROC_UNKNOWN,
+            failureCopy ?: lsposedLiteral(failure.orEmpty()),
+        )
+        LSPosedReadprocState.PRESENT ->
+            lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_READPROC_PRESENT, groupsText)
+        LSPosedReadprocState.MISSING ->
+            lsposedText(LSPosedRuntimeCopyKey.RT_ZYGOTE_READPROC_MISSING, groupsText)
     }
     val groupSignals = if (state == LSPosedReadprocState.MISSING) {
         listOf(LSPosedSignal(
@@ -80,5 +103,10 @@ internal fun LSPosedZygotePermissionProbeResult.withIsolatedGroups(
         available = available && state != LSPosedReadprocState.UNKNOWN,
         isolatedReadproc = state,
         detail = "$detail\n\n$groupDetail",
+        detailCopy = lsposedText(
+            LSPosedRuntimeCopyKey.RT_ZYGOTE_DETAIL_COMBINED,
+            detailCopy ?: lsposedLiteral(detail),
+            groupDetailCopy,
+        ),
     )
 }

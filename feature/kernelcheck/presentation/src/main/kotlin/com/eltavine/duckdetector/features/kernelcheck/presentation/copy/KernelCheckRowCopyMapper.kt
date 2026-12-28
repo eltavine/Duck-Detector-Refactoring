@@ -80,10 +80,12 @@ internal class KernelCheckRowCopyMapper {
                     fieldReads.size > 1 -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },
-                detail = UiText.Literal(
-                    fieldReads.joinToString(separator = "\n") { read ->
-                        "${read.label} = ${read.value}"
-                    },
+                detail = listOf(
+                    UiText.Literal(
+                        fieldReads.joinToString(separator = "\n") { read ->
+                            "${read.label} = ${read.value}"
+                        },
+                    ),
                 ),
                 detailMonospace = true,
             )
@@ -105,9 +107,9 @@ internal class KernelCheckRowCopyMapper {
                 DetectorStatus.info(InfoKind.SUPPORT)
             },
             detail = if (value.isNotBlank()) {
-                UiText.Literal(value)
+                listOf(UiText.Literal(value))
             } else {
-                kcMessage(KernelCheckCopyKey.IDENTITY_NO_DATA, kcRaw(label))
+                listOf(kcMessage(KernelCheckCopyKey.IDENTITY_NO_DATA, kcRaw(label)))
             },
             detailMonospace = true,
         )
@@ -148,12 +150,14 @@ internal class KernelCheckRowCopyMapper {
                         } else {
                             DetectorStatus.info(InfoKind.SUPPORT)
                         },
-                        detail = kcMessage(
-                            if (report.nativeAvailable) {
-                                KernelCheckCopyKey.ANOMALIES_NONE_NATIVE
-                            } else {
-                                KernelCheckCopyKey.ANOMALIES_NONE_FALLBACK
-                            },
+                        detail = listOf(
+                            kcMessage(
+                                if (report.nativeAvailable) {
+                                    KernelCheckCopyKey.ANOMALIES_NONE_NATIVE
+                                } else {
+                                    KernelCheckCopyKey.ANOMALIES_NONE_FALLBACK
+                                },
+                            ),
                         ),
                     ),
                 )
@@ -167,7 +171,7 @@ internal class KernelCheckRowCopyMapper {
             label = findingLabelCopy(finding),
             value = findingValueCopy(finding),
             status = DetectorStatus.danger(),
-            detail = findingDetailCopy(finding),
+            detail = findingDetailLines(finding),
             detailMonospace = true,
         )
 
@@ -199,9 +203,11 @@ internal class KernelCheckRowCopyMapper {
             label = UiText.Literal("CVE-2024-43093"),
             value = cveStateText(report.cvePatchState),
             status = cvePatchStatus(report.cvePatchState),
-            detail = report.cveDetailCopy?.let(::cveDetailText)
-                ?: report.cvePatchDetail?.let(UiText::Literal)
-                ?: cveDefaultDetailText(report.cvePatchState),
+            detail = listOf(
+                report.cveDetailCopy?.let(::cveDetailText)
+                    ?: report.cvePatchDetail?.let(UiText::Literal)
+                    ?: cveDefaultDetailText(report.cvePatchState),
+            ),
         )
 
     private fun kptrRow(report: KernelCheckReport): KernelCheckDetailRowCopy = when {
@@ -211,8 +217,8 @@ internal class KernelCheckRowCopyMapper {
                 label = UiText.Literal("kptr_restrict"),
                 value = kcMessage(KernelCheckCopyKey.STATE_EXPOSED),
                 status = DetectorStatus.warning(),
-                detail = finding?.let(::findingDetailCopy)
-                    ?: kcMessage(KernelCheckCopyKey.DETAIL_KPTR_DISABLED),
+                detail = finding?.let(::findingDetailLines).orEmpty()
+                    .ifEmpty { listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_DISABLED)) },
             )
         }
 
@@ -220,14 +226,14 @@ internal class KernelCheckRowCopyMapper {
             label = UiText.Literal("kptr_restrict"),
             value = kcMessage(KernelCheckCopyKey.STATE_PROTECTED),
             status = DetectorStatus.allClear(),
-            detail = kcMessage(KernelCheckCopyKey.DETAIL_KPTR_HIDDEN),
+            detail = listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_HIDDEN)),
         )
 
         else -> KernelCheckDetailRowCopy(
             label = UiText.Literal("kptr_restrict"),
             value = kcMessage(KernelCheckCopyKey.STATE_UNAVAILABLE),
             status = DetectorStatus.info(InfoKind.SUPPORT),
-            detail = kcMessage(KernelCheckCopyKey.DETAIL_KPTR_UNVERIFIED),
+            detail = listOf(kcMessage(KernelCheckCopyKey.DETAIL_KPTR_UNVERIFIED)),
         )
     }
 

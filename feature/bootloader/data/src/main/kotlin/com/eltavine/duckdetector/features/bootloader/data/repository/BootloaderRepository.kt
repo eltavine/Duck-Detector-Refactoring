@@ -104,6 +104,7 @@ class BootloaderRepository(
             addAll(
                 buildConsistencyFindings(
                     bootConsistency,
+                    attestation,
                     sourceSignals,
                     consistencySignals,
                     widevineEvidence,

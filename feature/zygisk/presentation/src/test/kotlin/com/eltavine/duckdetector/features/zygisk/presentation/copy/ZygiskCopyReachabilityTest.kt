@@ -20,11 +20,13 @@ package com.eltavine.duckdetector.features.zygisk.presentation.copy
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderContext
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderFamily
+import com.eltavine.duckdetector.features.zygisk.domain.ProviderPolicyFailure
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState
 import com.eltavine.duckdetector.features.zygisk.domain.StartupIoState
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceVerdict
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapSignalMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
@@ -108,6 +110,17 @@ class ZygiskCopyReachabilityTest {
         }
         ProviderRuleState.entries.forEach { collect(ruleValueText(it)) }
         collect(ruleValueText(null))
+        collect(flagText(true))
+        collect(flagText(false))
+        ProviderPolicyFailure.entries.forEach { failure ->
+            val observation = ZygiskProviderObservation(
+                requested = true,
+                bridgePrefix = false,
+                policyFailure = failure,
+                policyError = "raw policy error",
+            )
+            provider.detailLines(observation).forEach(::collect)
+        }
         ProviderFamily.entries.forEach { collect(providerFamilyText(it)) }
         ProviderContext.entries.forEach { collect(missingHintReason(it)) }
         ZygiskMethod.entries.forEach { collect(methodLabelText(it)) }
@@ -190,6 +203,14 @@ class ZygiskCopyReachabilityTest {
         ZygiskFdTrapSignalMethod.entries.forEach { method ->
             collect(testReport(signals = listOf(testSignal(semantic = ZygiskSignalSemantic.FdTrap(method), severity = ZygiskSignalSeverity.DANGER))))
         }
+        ZygiskFdTrapDetailKind.entries.forEach { kind ->
+            val semantic = ZygiskSignalSemantic.FdTrap(
+                method = ZygiskFdTrapSignalMethod.EBADF,
+                detailKind = kind,
+                detailParameter = "raw parameter",
+            )
+            collect(testReport(signals = listOf(testSignal(semantic = semantic, detail = "raw signal detail", severity = ZygiskSignalSeverity.DANGER))))
+        }
         collect(testReport(signals = listOf(testSignal(semantic = ZygiskSignalSemantic.SimdResidue, severity = ZygiskSignalSeverity.WARNING))))
         ProviderFamily.entries.forEach { family ->
             collect(testReport(signals = listOf(testSignal(semantic = ZygiskSignalSemantic.StartupIo(StartupIoState.NAME_RESPONSE, family), severity = ZygiskSignalSeverity.WARNING))))
@@ -213,6 +234,12 @@ class ZygiskCopyReachabilityTest {
         }
         methods += testMethod(ZygiskMethod.CROSS_PROCESS_FD_TRAP, ZygiskMethodSemantic.Raw, summary = "raw method summary", detail = "raw method detail")
         methods += testMethod(ZygiskMethod.CROSS_PROCESS_FD_TRAP, ZygiskMethodSemantic.FdTrap(ZygiskMethodSummaryKey.FD_SKIPPED, "raw fd detail"))
+        ZygiskFdTrapDetailKind.entries.forEach { kind ->
+            methods += testMethod(
+                ZygiskMethod.CROSS_PROCESS_FD_TRAP,
+                ZygiskMethodSemantic.FdTrap(ZygiskMethodSummaryKey.FD_SERVICE_TIMEOUT, "raw fd detail", kind, "raw parameter"),
+            )
+        }
         methods += testMethod(ZygiskMethod.NATIVE_SNAPSHOT, ZygiskMethodSemantic.NativeSnapshot(ZygiskMethodSummaryKey.SIGNALS_CAPTURED))
         methods += testMethod(ZygiskMethod.LINKER_AND_NAMESPACE, ZygiskMethodSemantic.LinkerNamespace(ZygiskMethodSummaryKey.BYPASSED))
         methods += testMethod(ZygiskMethod.MAPS_AND_SMAPS, ZygiskMethodSemantic.MapsSmaps(ZygiskMethodSummaryKey.ANOMALIES))

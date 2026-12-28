@@ -44,7 +44,7 @@ class SuRepository internal constructor(
     override suspend fun scan(): SuReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                SuReport.failed(throwable.message ?: "SU scan failed.")
+                throwable.message?.let(SuReport::failed) ?: SuReport.scanFailed()
             }
     }
 

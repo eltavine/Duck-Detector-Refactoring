@@ -30,3 +30,7 @@ internal fun countText(value: Int): UiText = message(RootManagersCopyKey.COUNT_V
 internal fun joinCopyList(parts: List<UiText>): UiText = parts.reduce { left, right ->
     message(RootManagersCopyKey.LIST_COMMA, TextArg.Nested(left), TextArg.Nested(right))
 }
+
+internal fun joinCopyLines(parts: List<UiText>): UiText = parts.reduce { left, right ->
+    message(RootManagersCopyKey.LIST_NEWLINE, TextArg.Nested(left), TextArg.Nested(right))
+}

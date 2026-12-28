@@ -269,5 +269,17 @@ val SystemPropertiesCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(Sy
         SystemPropertiesCopyKey.SHARED_PROPERTY_BUILD_TAGS_TAIL_DETAIL -> CopyEntry.Text(R.string.systemproperties_copy_shared_property_build_tags_tail_detail)
         SystemPropertiesCopyKey.SHARED_BOOTCONFIG_LABEL -> CopyEntry.Text(R.string.systemproperties_copy_shared_bootconfig_label)
         SystemPropertiesCopyKey.SHARED_CMDLINE_LABEL -> CopyEntry.Text(R.string.systemproperties_copy_shared_cmdline_label)
+        SystemPropertiesCopyKey.SUMMARY_NO_EVIDENCE -> CopyEntry.Text(R.string.systemproperties_copy_summary_no_evidence)
+        SystemPropertiesCopyKey.SUMMARY_SCAN_FAILED -> CopyEntry.Text(R.string.systemproperties_copy_summary_scan_failed)
+        SystemPropertiesCopyKey.IMPACT_NO_EVIDENCE -> CopyEntry.Text(R.string.systemproperties_copy_impact_no_evidence)
+        SystemPropertiesCopyKey.IMPACT_SCAN_FAILED -> CopyEntry.Text(R.string.systemproperties_copy_impact_scan_failed)
+        SystemPropertiesCopyKey.VALUE_MARKER_UNAVAILABLE -> CopyEntry.Text(R.string.systemproperties_copy_value_marker_unavailable)
+        SystemPropertiesCopyKey.VALUE_MARKER_MISSING -> CopyEntry.Text(R.string.systemproperties_copy_value_marker_missing)
+        SystemPropertiesCopyKey.PLACEHOLDER_VERIFIED_BOOT_COHERENCE ->
+            CopyEntry.Text(R.string.systemproperties_copy_placeholder_verified_boot_coherence)
+        SystemPropertiesCopyKey.PLACEHOLDER_BUILD_TYPE_FINGERPRINT_TAIL ->
+            CopyEntry.Text(R.string.systemproperties_copy_placeholder_build_type_fingerprint_tail)
+        SystemPropertiesCopyKey.PLACEHOLDER_PROP_AREA_HOLE ->
+            CopyEntry.Text(R.string.systemproperties_copy_placeholder_prop_area_hole)
     }
 }

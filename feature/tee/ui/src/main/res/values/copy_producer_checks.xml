@@ -160,4 +160,12 @@
     <string name="tee_copy_chk_native_tracing">Tracing</string>
     <string name="tee_copy_chk_native_mappings">Mappings</string>
     <string name="tee_copy_chk_native_review">Review</string>
+    <string name="tee_copy_chk_native_probes_did_not_run">Native process-side probes did not run.</string>
+    <string name="tee_copy_chk_native_probes_did_not_run_detail">Native process-side probes did not run: %1$s</string>
+    <string name="tee_copy_chk_native_clean">clean</string>
+    <string name="tee_copy_chk_native_timing_suspicious_runs">%1$s/%2$s suspicious runs</string>
+    <string name="tee_copy_chk_native_timing_median_gap">median gap %1$s</string>
+    <string name="tee_copy_chk_native_timing_gap_mad">gap MAD %1$s</string>
+    <string name="tee_copy_chk_native_timing_noise_floor">noise floor %1$s</string>
+    <string name="tee_copy_chk_native_timing_median_ratio">median ratio %1$s</string>
 </resources>

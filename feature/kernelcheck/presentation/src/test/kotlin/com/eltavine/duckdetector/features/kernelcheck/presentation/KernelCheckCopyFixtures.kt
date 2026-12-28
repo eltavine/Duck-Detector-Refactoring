@@ -19,6 +19,8 @@ package com.eltavine.duckdetector.features.kernelcheck.presentation
 
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCveDetail
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCvePatchState
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCpuObservationDetail
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCpuObservationState
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckDivergenceExplanation
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
@@ -128,6 +130,58 @@ internal fun kcRead(
     value = value,
 )
 
+internal fun kcCpuObservationDetails(): List<KernelCheckCpuObservationDetail> = listOf(
+    KernelCheckCpuObservationDetail(
+        cpu = 0,
+        cachedMidr = "0x410fd034",
+        cachedSource = "raw-cached-source",
+        mrsMidr = "0x410fd034",
+        state = KernelCheckCpuObservationState.Consistent,
+    ),
+    KernelCheckCpuObservationDetail(
+        cpu = 1,
+        cachedMidr = "0x410fd034",
+        cachedSource = "raw-cached-source",
+        mrsMidr = "0x410fd080",
+        state = KernelCheckCpuObservationState.Mismatch,
+    ),
+    KernelCheckCpuObservationDetail(
+        cpu = 2,
+        cachedMidr = null,
+        cachedSource = "raw-unavailable-source",
+        mrsMidr = "0x410fd034",
+        state = KernelCheckCpuObservationState.CachedMidrUnavailable,
+    ),
+    KernelCheckCpuObservationDetail(
+        cpu = 3,
+        cachedMidr = "0x410fd034",
+        cachedSource = "raw-cached-source",
+        mrsMidr = "0x410fd034",
+        state = KernelCheckCpuObservationState.AffinityFailed,
+    ),
+    KernelCheckCpuObservationDetail(
+        cpu = 4,
+        cachedMidr = "0x410fd034",
+        cachedSource = "raw-cached-source",
+        mrsMidr = "0x410fd034",
+        state = KernelCheckCpuObservationState.MrsNotConfirmed(readsOffCpu = 2),
+    ),
+    KernelCheckCpuObservationDetail(
+        cpu = 5,
+        cachedMidr = "0x410fd034",
+        cachedSource = "raw-cached-source",
+        mrsMidr = "0x410fd034",
+        state = KernelCheckCpuObservationState.MrsUnstable,
+    ),
+    KernelCheckCpuObservationDetail(
+        cpu = 6,
+        cachedMidr = "0x410fd034",
+        cachedSource = "raw-cached-source",
+        mrsMidr = null,
+        state = KernelCheckCpuObservationState.MrsUnavailable,
+    ),
+)
+
 internal fun kcCveDetailCoverageMethods(): List<KernelCheckMethodResult> {
     fun detail(detail: KernelCheckMethodDetailCopy) = KernelCheckMethodCopy(detail = detail)
     fun cve(detail: KernelCheckCveDetail) = detail(KernelCheckMethodDetailCopy.CveDetail(detail))
@@ -145,6 +199,21 @@ internal fun kcCveDetailCoverageMethods(): List<KernelCheckMethodResult> {
         kcMethodResult(method = KernelCheckMethod.ARM64_CPU_IDENTITY, outcome = supported, copy = KernelCheckMethodCopy(KernelCheckMethodSummaryCopy.AffinityUnavailable, KernelCheckMethodDetailCopy.Arm64AffinityUnavailable)),
         kcMethodResult(method = KernelCheckMethod.ARM64_CPU_IDENTITY, outcome = supported, copy = KernelCheckMethodCopy(KernelCheckMethodSummaryCopy.CpuidEmulationUnavailable, KernelCheckMethodDetailCopy.Arm64CpuidUnavailable(null))),
         kcMethodResult(method = KernelCheckMethod.ARM64_CPU_IDENTITY, outcome = supported, copy = KernelCheckMethodCopy(KernelCheckMethodSummaryCopy.CpuidEmulationUnavailable, KernelCheckMethodDetailCopy.Arm64CpuidUnavailable("raw tail after newline\nsecond line"))),
+        kcMethodResult(
+            method = KernelCheckMethod.ARM64_CPU_IDENTITY,
+            outcome = supported,
+            copy = KernelCheckMethodCopy(
+                KernelCheckMethodSummaryCopy.CpuidEmulationUnavailable,
+                KernelCheckMethodDetailCopy.Arm64CpuidUnavailable(observations = kcCpuObservationDetails()),
+            ),
+        ),
+        kcMethodResult(
+            method = KernelCheckMethod.ARM64_CPU_IDENTITY,
+            copy = KernelCheckMethodCopy(
+                KernelCheckMethodSummaryCopy.CpuMismatch(2),
+                KernelCheckMethodDetailCopy.Arm64CpuObservations(kcCpuObservationDetails()),
+            ),
+        ),
         kcMethodResult(method = KernelCheckMethod.IDENTITY_CONSISTENCY, copy = KernelCheckMethodCopy(KernelCheckMethodSummaryCopy.ReadsAgree(2), KernelCheckMethodDetailCopy.NoIdentityPair)),
         kcMethodResult(method = KernelCheckMethod.ARM64_CPU_IDENTITY, copy = KernelCheckMethodCopy(KernelCheckMethodSummaryCopy.CpuAgree(2), KernelCheckMethodDetailCopy.Arm64NoComparableCpu)),
         kcMethodResult(method = KernelCheckMethod.ARM64_CPU_IDENTITY, outcome = KernelCheckMethodOutcome.DETECTED, copy = KernelCheckMethodCopy(KernelCheckMethodSummaryCopy.CpuMismatch(2))),

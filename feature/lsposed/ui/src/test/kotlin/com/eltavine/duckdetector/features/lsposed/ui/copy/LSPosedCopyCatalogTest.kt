@@ -12,7 +12,9 @@ package com.eltavine.duckdetector.features.lsposed.ui.copy
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
 import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.features.lsposed.detector.LSPosedDetector
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyId
 import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
 import com.eltavine.duckdetector.features.lsposed.presentation.copy.LSPosedUiCopyKey
 import com.eltavine.duckdetector.features.lsposed.ui.detectorFeature
 import org.junit.Assert.assertEquals
@@ -49,10 +51,11 @@ class LSPosedCopyCatalogTest {
 
     @Test
     fun `catalog binds every domain key exactly once`() {
-        val domainKeys = LSPosedCopyKey.entries
+        val domainKeys: List<LSPosedCopyId> = LSPosedCopyKey.entries + LSPosedRuntimeCopyKey.entries
         val catalogKeys = LSPosedCopyCatalog.keys.map { (it as LSPosedUiCopyKey).key }
 
-        assertEquals(269, domainKeys.size)
+        assertEquals(269, LSPosedCopyKey.entries.size)
+        assertEquals(88, LSPosedRuntimeCopyKey.entries.size)
         assertEquals(domainKeys.size, domainKeys.toSet().size)
         assertEquals(domainKeys.toSet(), catalogKeys.toSet())
         assertEquals(domainKeys.size, catalogKeys.size)
@@ -61,15 +64,16 @@ class LSPosedCopyCatalogTest {
 
     @Test
     fun `every key binds a nonzero feature resource of the expected kind`() {
-        val resourceNames = LSPosedCopyKey.entries.map { LSPosedUiCopyKey(it).resourceName }
+        val domainKeys: List<LSPosedCopyId> = LSPosedCopyKey.entries + LSPosedRuntimeCopyKey.entries
+        val resourceNames = domainKeys.map { LSPosedUiCopyKey(it).resourceName }
         assertEquals(resourceNames.size, resourceNames.toSet().size)
         assertTrue(resourceNames.all { it.startsWith("lsposed_copy_") })
 
-        LSPosedCopyKey.entries.forEach { key ->
+        domainKeys.forEach { key ->
             val uiKey = LSPosedUiCopyKey(key)
             val entry = assertNotNullAndGet(LSPosedCopyCatalog[uiKey])
             assertEquals("lsposed_copy_${key.name.lowercase()}", uiKey.resourceName)
-            if (key in expectedPluralKeys) {
+            if (key is LSPosedCopyKey && key in expectedPluralKeys) {
                 assertTrue("$key must bind a plural", entry is CopyEntry.Plural)
                 assertTrue("$key plural resource", (entry as CopyEntry.Plural).resourceId != 0)
             } else {
@@ -79,6 +83,18 @@ class LSPosedCopyCatalogTest {
         }
         assertEquals(248, LSPosedCopyKey.entries.count { it !in expectedPluralKeys })
         assertEquals(21, expectedPluralKeys.size)
+    }
+
+    @Test
+    fun `runtime diagnostics have their own string-only resource namespace`() {
+        LSPosedRuntimeCopyKey.entries.forEach { key ->
+            val uiKey = LSPosedUiCopyKey(key)
+            assertTrue(uiKey.resourceName.startsWith("lsposed_copy_rt_"))
+            val entry = assertNotNullAndGet(LSPosedCopyCatalog[uiKey])
+            assertTrue("$key must bind a string, got $entry", entry is CopyEntry.Text)
+            assertTrue("$key must bind a nonzero resource", (entry as CopyEntry.Text).resourceId != 0)
+            assertTrue(LSPosedUiCopyKey(LSPosedCopyKey.TITLE).resourceName != uiKey.resourceName)
+        }
     }
 
     @Test

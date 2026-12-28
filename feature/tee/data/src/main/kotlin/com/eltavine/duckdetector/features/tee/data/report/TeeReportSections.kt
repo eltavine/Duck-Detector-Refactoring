@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 
 internal fun buildSections(
     artifacts: TeeScanArtifacts,
@@ -168,7 +169,7 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             topic = TeeEvidenceTopic.RKP,
             copy = evidenceCopy(
                 TeeRowCopyKey.ROW_RKP_BUILD_METADATA,
-                rawBody(rkpBuildMetadataValue(artifacts.rkp)),
+                rkpBuildMetadataCopy(artifacts.rkp),
             ),
         ))
     }
@@ -188,7 +189,9 @@ private fun trustItems(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> = bui
             TeeSignalLevel.INFO,
             copy = evidenceCopy(
                 TeeRowCopyKey.ROW_ROOT_FINGERPRINT,
-                rawBody(shortFingerprint(artifacts.trust.rootFingerprint)),
+                artifacts.trust.rootFingerprint?.takeIf { it.isNotBlank() }?.let {
+                    rawBody(shortFingerprint(it))
+                } ?: copyMessage(TeeValueCopyKey.VAL_UNAVAILABLE),
             ),
         )
     )
