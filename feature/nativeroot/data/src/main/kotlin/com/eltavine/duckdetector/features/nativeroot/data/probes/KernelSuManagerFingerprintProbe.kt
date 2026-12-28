@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPac
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageInventoryResult
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import org.xmlpull.v1.XmlPullParser
@@ -156,6 +157,7 @@ class KernelSuManagerFingerprintProbe(
                 NativeRootFinding(
                     id = "ksu_manager_manifest",
                     label = "KernelSU manager manifest",
+                    kind = NativeRootFindingKind.KSU_MANAGER_MANIFEST,
                     value = if (traitHitCount > 0) "$traitHitCount/3 traits" else "Present",
                     detail = detail,
                     group = NativeRootGroup.PACKAGE,

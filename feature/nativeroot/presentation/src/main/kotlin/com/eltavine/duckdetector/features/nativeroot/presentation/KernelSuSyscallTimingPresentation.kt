@@ -53,5 +53,6 @@ internal fun kernelSuSyscallTimingRow(observation: KernelSuSyscallTimingObservat
             else -> DetectorStatus.info(InfoKind.SUPPORT)
         },
         detail = detail, hiddenCopyText = detail, detailMonospace = true,
+        copy = kernelSuSyscallTimingCopy(observation),
     )
 }

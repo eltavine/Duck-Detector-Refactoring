@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessProf
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedHelperProbeManager
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import java.io.File
@@ -192,6 +193,7 @@ class MountNamespaceDriftProbe(
                     NativeRootFinding(
                         id = "mount_anchor_drift_isolated",
                         label = "Isolated mount anchor drift",
+                        kind = NativeRootFindingKind.MOUNT_ANCHOR_DRIFT,
                         value = "${driftLines.size} anchor(s)",
                         detail = driftLines.joinToString(separator = "\n"),
                         group = NativeRootGroup.PROCESS,
@@ -204,6 +206,7 @@ class MountNamespaceDriftProbe(
                     NativeRootFinding(
                         id = "mount_namespace_drift_isolated",
                         label = "Isolated mount namespace drift",
+                        kind = NativeRootFindingKind.MOUNT_NAMESPACE_DRIFT,
                         value = "Review",
                         detail = "mnt namespace main=${localSnapshot.namespaceInode} isolated=${isolatedSnapshot.mountNamespaceInode}",
                         group = NativeRootGroup.PROCESS,

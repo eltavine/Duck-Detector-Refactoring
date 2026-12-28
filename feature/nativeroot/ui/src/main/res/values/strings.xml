@@ -1,20 +1,5 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Typed copy resources for the Native Root card. Generated keys match NativeRootCopyKey. -->
 <resources>
     <string name="native_root_diagnostic_clipboard_label">Native Root diagnostic detail</string>
 
@@ -33,4 +18,308 @@ limitations under the License.
     <string name="srcu_timing_granted">Experimental diagnostic enabled</string>
     <string name="srcu_timing_disabled">Disabled</string>
     <string name="srcu_timing_declined_detail">The optional timing experiment will not run. Other Native Root probes continue.</string>
+    <string name="nativeroot_copy_title">Native Root</string>
+    <string name="nativeroot_copy_subtitle_loading">supercall + prctl + setresuid + runtime paths + /proc + isolated mount</string>
+    <string name="nativeroot_copy_subtitle_failed">native root scan failed</string>
+    <string name="nativeroot_copy_subtitle_unavailable">native detector unavailable</string>
+    <string name="nativeroot_copy_subtitle_ready">%1$s paths · %2$s proc entries · %3$s cgroup dirs · %4$s kernel sources · %5$s props</string>
+    <string name="nativeroot_copy_verdict_loading">Scanning kernel-root indicators</string>
+    <string name="nativeroot_copy_verdict_failed">Native Root scan failed</string>
+    <string name="nativeroot_copy_verdict_cve">CVE-2026-43499 temp root tooling found</string>
+    <string name="nativeroot_copy_verdict_temp_root">Temp root artifacts detected in /data/local/tmp</string>
+    <string name="nativeroot_copy_verdict_ksu_apatch">KernelSU and APatch indicators detected</string>
+    <string name="nativeroot_copy_verdict_self_su">Current app already runs in KernelSU su domain</string>
+    <string name="nativeroot_copy_verdict_ksu_supercall">KernelSU detected via ksu_driver</string>
+    <string name="nativeroot_copy_verdict_ksu_prctl">KernelSU detected via prctl</string>
+    <string name="nativeroot_copy_verdict_ksu">KernelSU indicators detected</string>
+    <string name="nativeroot_copy_verdict_apatch">APatch indicators detected</string>
+    <string name="nativeroot_copy_verdict_magisk">Magisk native indicators detected</string>
+    <string name="nativeroot_copy_verdict_root">Root indicators detected</string>
+    <string name="nativeroot_copy_verdict_ksu_timing">KernelSU timing anomaly detected</string>
+    <plurals name="nativeroot_copy_verdict_danger_count">
+        <item quantity="one">%1$s runtime root signal</item>
+        <item quantity="other">%1$s runtime root signal</item>
+    </plurals>
+    <string name="nativeroot_copy_verdict_mount_anchor_drift">Isolated mount drift suggests namespace tampering</string>
+    <string name="nativeroot_copy_verdict_mount_drift_review">Isolated-process namespace drift needs review</string>
+    <string name="nativeroot_copy_verdict_ksu_manager_traits">KernelSU manager weak fingerprint detected</string>
+    <string name="nativeroot_copy_verdict_ksu_manager_pkg">KernelSU manager package detected</string>
+    <plurals name="nativeroot_copy_verdict_warning_count">
+        <item quantity="one">%1$s native signal needs review</item>
+        <item quantity="other">%1$s native signal needs review</item>
+    </plurals>
+    <string name="nativeroot_copy_verdict_srcu_timing">Experimental fsnotify/SRCU timing anomaly</string>
+    <string name="nativeroot_copy_verdict_ksu_timing_repeat">Repeated prctl timing pattern</string>
+    <string name="nativeroot_copy_verdict_wrapper_leak">Repeated wrapper file-object growth</string>
+    <string name="nativeroot_copy_verdict_unavailable">Native detector unavailable</string>
+    <string name="nativeroot_copy_verdict_core_reduced">Native root core scan has reduced coverage</string>
+    <string name="nativeroot_copy_verdict_reduced">Native root scan has reduced coverage</string>
+    <string name="nativeroot_copy_verdict_clear">No native root indicators</string>
+    <string name="nativeroot_copy_summary_loading">Native probes are collecting read-only supercall, syscall, side-channel, self-process, isolated-process mount drift, manager manifest, path, cgroup, kernel-string, and property evidence.</string>
+    <string name="nativeroot_copy_summary_failed_fallback">Native Root scan failed before evidence could be assembled.</string>
+    <string name="nativeroot_copy_summary_danger_timing">At least one independent KernelSU timing method crossed its own positive threshold. This raises the card to danger as requested but does not establish KernelSU identity without corroboration.</string>
+    <string name="nativeroot_copy_summary_danger">Read-only ksu_driver hits, direct syscall hits, self-process IOC, root-manager paths, curated runtime residue paths, /data/local/tmp metadata drift, cgroup/process leakage, unexpected root processes, or isolated-process namespace drift indicate active native root infrastructure.</string>
+    <string name="nativeroot_copy_summary_warning">Only weaker isolated-process mount drift, cross-process mount view divergence, manager manifest fingerprints, supporting syscall timing, process, cgroup, kernel, property, or metadata residue surfaced. These are review-worthy, but not as strong as direct native probes.</string>
+    <string name="nativeroot_copy_summary_srcu">The optional experiment observed a repeatable fsnotify/SRCU timing delay relative to both controls. This is supporting contention evidence; it does not identify a root solution. Other indicators retain their own meaning.</string>
+    <string name="nativeroot_copy_summary_ksu_timing">Three consecutive rounds on one CPU matched both prctl timing classifiers. This is supporting evidence, not proof of KernelSU or root; scheduling, virtualization and security hooks remain confounders.</string>
+    <string name="nativeroot_copy_summary_wrapper">Three reopen batches showed persistent file-object growth while direct-terminal and idle controls stayed bounded. This is supporting leak evidence; system-wide activity remains a confounder and it does not identify KSU or root.</string>
+    <string name="nativeroot_copy_summary_unavailable">This detector relies mostly on JNI-backed native probes. Native coverage was unavailable on this build, and the remaining runtime checks stayed clean.</string>
+    <string name="nativeroot_copy_summary_core_reduced">No native root indicator surfaced from available probes, but core evidence coverage was limited.</string>
+    <string name="nativeroot_copy_summary_reduced">No root indicator surfaced from the available core checks. One or more optional experiments remain incomplete; their individual rows retain Support status.</string>
+    <string name="nativeroot_copy_summary_clean">KernelSU read-only supercall, prctl-side probes, self-process IOC, isolated-process mount drift and cross-process mount view comparison, manager manifest fingerprint, SUSFS side-channel, /data/adb artifacts, curated tmp/system/storage residue paths, /data/local/tmp metadata, root-process audit, cgroup/process leakage, kernel strings, and properties stayed clean. KernelPatch timing remains supporting evidence only.</string>
+    <string name="nativeroot_copy_summary_append_blocked">%1$s The read-only ksu_driver probe was blocked by app seccomp on this device, so the verdict falls back to prctl, self-process IOC, path, cgroup, kernel-string, and property evidence.</string>
+    <string name="nativeroot_copy_summary_append_not_attempted">%1$s The read-only ksu_driver probe was unavailable, so this card relied on the remaining native checks.</string>
+    <string name="nativeroot_copy_fact_flags">Flags</string>
+    <string name="nativeroot_copy_fact_direct">Direct</string>
+    <string name="nativeroot_copy_fact_kernel">Kernel</string>
+    <string name="nativeroot_copy_fact_runtime">Runtime</string>
+    <string name="nativeroot_copy_value_pending">Pending</string>
+    <string name="nativeroot_copy_value_error">Error</string>
+    <string name="nativeroot_copy_value_failed">Failed</string>
+    <string name="nativeroot_copy_value_none">None</string>
+    <string name="nativeroot_copy_value_na">N/A</string>
+    <string name="nativeroot_copy_value_limited">Limited</string>
+    <string name="nativeroot_copy_value_clean">Clean</string>
+    <string name="nativeroot_copy_value_unavailable">Unavailable</string>
+    <string name="nativeroot_copy_value_blocked">Blocked</string>
+    <string name="nativeroot_copy_value_blocked_by_seccomp">Blocked by seccomp</string>
+    <string name="nativeroot_copy_value_present">Present</string>
+    <string name="nativeroot_copy_value_scoped">Scoped</string>
+    <string name="nativeroot_copy_value_loaded">Loaded</string>
+    <string name="nativeroot_copy_value_detected">Detected</string>
+    <string name="nativeroot_copy_value_normal">Normal</string>
+    <string name="nativeroot_copy_value_observations">Observations</string>
+    <string name="nativeroot_copy_value_families_more">%1$s +%2$s</string>
+    <string name="nativeroot_copy_row_ksu_supercall">KSU supercall</string>
+    <string name="nativeroot_copy_row_kernelsu_prctl">KernelSU prctl</string>
+    <string name="nativeroot_copy_row_ksu_faccessat">KSU faccessat/fchownat</string>
+    <string name="nativeroot_copy_row_susfs">SUSFS side-channel</string>
+    <string name="nativeroot_copy_row_self_process_ioc">Self process IOC</string>
+    <string name="nativeroot_copy_row_isolated_mount_drift">Isolated mount drift</string>
+    <string name="nativeroot_copy_row_throne_hunt">Throne hunt</string>
+    <string name="nativeroot_copy_row_manager_fingerprint">Manager fingerprint</string>
+    <string name="nativeroot_copy_row_runtime_paths">Runtime paths</string>
+    <string name="nativeroot_copy_row_root_processes">Root processes</string>
+    <string name="nativeroot_copy_row_cgroup_leakage">Cgroup leakage</string>
+    <string name="nativeroot_copy_row_kernel_symbols">Kernel symbols</string>
+    <string name="nativeroot_copy_row_kernel_modules">Kernel modules</string>
+    <string name="nativeroot_copy_row_kernel_identity">Kernel identity</string>
+    <string name="nativeroot_copy_row_root_properties">Root-specific properties</string>
+    <string name="nativeroot_copy_row_ksu_blocked_detail">The sacrificial reboot() helper died under app seccomp before it could install a temporary [ksu_driver] fd. Other KernelSU checks still ran.</string>
+    <string name="nativeroot_copy_impact_loading">Gathering local native root evidence.</string>
+    <string name="nativeroot_copy_impact_failed_fallback">Native Root scan failed.</string>
+    <string name="nativeroot_copy_impact_danger_timing">Either the prctl timing pattern or the faccessat/fchownat rank comparison is positive. Both remain separate observations; timing alone does not prove KernelSU identity.</string>
+    <string name="nativeroot_copy_impact_danger">Direct native hits are stronger than plain package or property signals because they come from syscall behavior, runtime processes, cgroup visibility mismatches, or corroborated runtime residue paths.</string>
+    <string name="nativeroot_copy_impact_warning">Isolated-process mount drift, manager manifest fingerprints, kernel strings, property residue, or cgroup leakage can indicate native-root history or selective runtime hiding, but they are weaker than direct syscall-side probes.</string>
+    <string name="nativeroot_copy_impact_srcu">The optional timing experiment found a repeatable delay relative to both controls. Background fsnotify readers and scheduling remain possible causes; this does not identify a root solution.</string>
+    <string name="nativeroot_copy_impact_ksu_timing">Repeated prctl timing is supporting evidence only. Scheduling, virtualization and unrelated security hooks can produce similar effects; this is not a KernelSU or root identification.</string>
+    <string name="nativeroot_copy_impact_wrapper">Repeated file-object growth correlates with wrapper reopens. Review this as a leak indicator; global file activity can confound the result, and fixed KernelSU builds do not have this leak.</string>
+    <string name="nativeroot_copy_impact_reduced">No native root indicator surfaced from available probes, but one or more applicable evidence paths were unavailable or scoped.</string>
+    <string name="nativeroot_copy_impact_clean">No common KernelSU, APatch, Magisk, SUSFS, or cgroup-leak traces surfaced from the current probe set.</string>
+    <string name="nativeroot_copy_impact_support_reduced">Any incomplete optional experiment is disclosed in its method row; core findings and confirmed positives retain their own severity.</string>
+    <string name="nativeroot_copy_impact_support_clean">A determined root can still hide or remove residue, so absence of native hits is not proof of a stock device.</string>
+    <string name="nativeroot_copy_impact_support_unavailable">Native coverage was unavailable, so this card should not be treated as a strong clean verdict.</string>
+    <string name="nativeroot_copy_scan_paths_checked">Paths checked</string>
+    <string name="nativeroot_copy_scan_paths_with_denied">%1$s · %2$s not observable</string>
+    <string name="nativeroot_copy_scan_path_hits">Path hits</string>
+    <string name="nativeroot_copy_scan_proc_checked">Proc checked</string>
+    <string name="nativeroot_copy_scan_proc_denied">Proc denied</string>
+    <string name="nativeroot_copy_scan_proc_hits">Proc hits</string>
+    <string name="nativeroot_copy_scan_self_context">Self context</string>
+    <string name="nativeroot_copy_scan_self_driver_fds">Self driver FDs</string>
+    <string name="nativeroot_copy_scan_self_wrapper_fds">Self wrapper FDs</string>
+    <string name="nativeroot_copy_scan_main_mnt_ns">Main mnt ns</string>
+    <string name="nativeroot_copy_scan_isolated_mnt_ns">Isolated mnt ns</string>
+    <string name="nativeroot_copy_scan_mount_drift_hits">Mount drift hits</string>
+    <string name="nativeroot_copy_scan_mount_anchor_drifts">Mount anchor drifts</string>
+    <string name="nativeroot_copy_scan_manager_package">Manager package</string>
+    <string name="nativeroot_copy_scan_manager_traits">Manager traits</string>
+    <string name="nativeroot_copy_scan_throne_hunt">Throne hunt</string>
+    <string name="nativeroot_copy_scan_throne_hunt_counters">Throne hunt counters</string>
+    <string name="nativeroot_copy_scan_cgroup_paths">Cgroup paths</string>
+    <string name="nativeroot_copy_scan_cgroup_visible">Cgroup visible</string>
+    <string name="nativeroot_copy_scan_cgroup_proc">Cgroup proc</string>
+    <string name="nativeroot_copy_scan_cgroup_denied">Cgroup denied</string>
+    <string name="nativeroot_copy_scan_cgroup_hits">Cgroup hits</string>
+    <string name="nativeroot_copy_scan_kernel_sources">Kernel sources</string>
+    <string name="nativeroot_copy_scan_kernel_hits">Kernel hits</string>
+    <string name="nativeroot_copy_scan_properties_checked">Properties checked</string>
+    <string name="nativeroot_copy_scan_property_hits">Property hits</string>
+    <string name="nativeroot_copy_scan_temp_root_checked">Temp root checked</string>
+    <string name="nativeroot_copy_scan_temp_root_hits">Temp root hits</string>
+    <string name="nativeroot_copy_scan_native_library">Native library</string>
+    <string name="nativeroot_copy_scan_hunt_watch_denied">Watch denied</string>
+    <string name="nativeroot_copy_scan_hunt_no_events">No directory events</string>
+    <string name="nativeroot_copy_scan_hunt_open_access">open=%1$s access=%2$s</string>
+    <string name="nativeroot_copy_scan_hunt_counters">open=%1$s access=%2$s raw=%3$s invalid=%4$s baseline=%5$s</string>
+    <string name="nativeroot_copy_scan_hunt_detail">Unattributed directory activity; diagnostic only. Zero events cannot exclude KernelSU. Collection %1$s; baseline=%2$s</string>
+    <string name="nativeroot_copy_scan_hunt_counter_detail">Watch fd=%1$s; stage=%2$s</string>
+    <string name="nativeroot_copy_scan_manager_traits_value">%1$s/3</string>
+    <plurals name="nativeroot_copy_plural_anchor_count">
+        <item quantity="one">%1$s anchor</item>
+        <item quantity="other">%1$s anchor</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_drift_hit_count">
+        <item quantity="one">%1$s drift hit</item>
+        <item quantity="other">%1$s drift hit</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_hit_count">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hit</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_source_count">
+        <item quantity="one">%1$s source</item>
+        <item quantity="other">%1$s source</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_unattributed_event_count">
+        <item quantity="one">%1$s unattributed event</item>
+        <item quantity="other">%1$s unattributed event</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_direct_count">
+        <item quantity="one">%1$s direct</item>
+        <item quantity="other">%1$s direct</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_indirect_count">
+        <item quantity="one">%1$s indirect</item>
+        <item quantity="other">%1$s indirect</item>
+    </plurals>
+    <string name="nativeroot_copy_method_init_rc_timing_label">init.rc hook timing</string>
+    <string name="nativeroot_copy_m_supercall_version">v%1$s</string>
+    <string name="nativeroot_copy_m_partial_coverage">Partial coverage</string>
+    <string name="nativeroot_copy_m_ratio_elevated">Elevated ratio</string>
+    <string name="nativeroot_copy_m_ratio_below">Ratio below threshold</string>
+    <string name="nativeroot_copy_m_uid_changed">UID changed</string>
+    <string name="nativeroot_copy_m_su_domain">su domain</string>
+    <string name="nativeroot_copy_m_fd_residue">FD residue</string>
+    <string name="nativeroot_copy_m_traits_value">%1$s/3 traits</string>
+    <string name="nativeroot_copy_m_safe_mode_enabled">enabled</string>
+    <string name="nativeroot_copy_m_safe_mode_disabled">disabled</string>
+    <string name="nativeroot_copy_m_supercall_detail_blocked">Uses a sacrificial child process to request a temporary [ksu_driver] fd through the KernelSU reboot-magic install path, then calls GET_INFO and CHECK_SAFEMODE without manager/root privileges.\nThe helper died under app seccomp before the fd could be installed.\nThis is a support-only result because the probe could not observe the driver.</string>
+    <string name="nativeroot_copy_m_supercall_detail_hit">Uses a sacrificial child process to request a temporary [ksu_driver] fd through the KernelSU reboot-magic install path, then calls GET_INFO and CHECK_SAFEMODE without manager/root privileges.\nFlags: %1$s\nSafe mode: %2$s</string>
+    <string name="nativeroot_copy_m_supercall_detail_clean">Uses a sacrificial child process to request a temporary [ksu_driver] fd through the KernelSU reboot-magic install path, then calls GET_INFO and CHECK_SAFEMODE without manager/root privileges.\nThe helper ran the read-only checks, but the [ksu_driver] fd was not installed.</string>
+    <string name="nativeroot_copy_m_supercall_detail_unavailable">Uses a sacrificial child process to request a temporary [ksu_driver] fd through the KernelSU reboot-magic install path, then calls GET_INFO and CHECK_SAFEMODE without manager/root privileges.\nThe helper process did not return a valid result, so this direct probe stayed unavailable.</string>
+    <string name="nativeroot_copy_m_nr_supercall_detail">Times arm64 syscall 45 with a 128-byte key and an empty key, and reports the full/empty ratio. KernelPatch commit 84169d5d6be12e589ccac81d71dcebb80b22043a reported ratios of approximately 9.3 before its fix, 1.6 after it, and 1.8 without KernelPatch; an additional reported device measured 1.94.\nThe 3.0 threshold is provisional. A ratio cancels common multiplicative scaling, but not additive syscall overhead or differences in path lookup. Cross-device detection accuracy has not been established.\nAn elevated ratio is supporting timing evidence only and does not identify APatch or KernelPatch. A lower ratio cannot exclude the older leak or KernelPatch itself. The separate superkey probe retains its own applicability limits.\nTest Result: %1$s</string>
+    <string name="nativeroot_copy_m_superkey_detail">Calls arm64 syscall 45 (__NR_supercall) with arg0 pointing at a page to trigger the KernelPatch superkey path, then reads the PTE / mincore state of a shared page before and after. The read-only probe does not request or use root privileges.\nA changed page table entry or mincore residency can indicate the KernelPatch superkey hook, but page faults, memory pressure, and unrelated kernel mechanisms can also change these observations.\nThe probe is supporting evidence only and does not establish APatch or KernelPatch presence; absence of a change cannot exclude either.\nResults depend on kernel version, page allocator behavior, and the availability of pagemap/mincore interfaces.\nThe probe is read-only and makes no persistent changes.\nTest Result: %1$s</string>
+    <string name="nativeroot_copy_m_devpts_detail">Checks /dev/pts owner uid and SELinux labels from existing PTYs plus a freshly created PTY.\nIn a normal system, the probe should not find uid 0 PTYs or a u:object_r:ksu_file:s0 label.%1$s\nTest Result:\n%2$s%3$s</string>
+    <string name="nativeroot_copy_m_devpts_note_no_sample">\nNo usable PTY sample was collected, so this probe stayed unavailable.</string>
+    <string name="nativeroot_copy_m_devpts_note_partial">\nThe probe ran, but coverage was partial, so this result stays support-only.</string>
+    <string name="nativeroot_copy_m_devpts_binder_line">\nBinder FD transfer: %1$s. %2$s</string>
+    <string name="nativeroot_copy_m_permission_boundary_detail">Checks SELinux\\'s netlink boundaries for RTM_GETLINK and RTM_GETNEIGH.\nAOSP policy denies RTM_GETLINK to apps targeting SDK 30 or later on Android 11 and 12 and to every app from Android 13, and denies RTM_GETNEIGH from Android 13 to apps targeting SDK 32 or later; CTS checks both. Where a denial does not apply to this process, that check is not applicable.\nAn app that can still receive MAC addresses or neighbor entries across the netlink boundary may expose LAN information. This is supporting evidence only; it does not identify KernelSU or root. NativeTest reports comparable boundary behavior.\nTest Result:\n%1$s</string>
+    <string name="nativeroot_copy_m_prctl_detail">KernelSU magic prctl probe using option 0xDEADBEEF.</string>
+    <string name="nativeroot_copy_m_susfs_detail">Fork child and attempt setresuid to a lower UID. Old SUSFS/KSU hooks can kill the child instead of returning EPERM.%1$s</string>
+    <string name="nativeroot_copy_m_susfs_detail_result">\nTest Result: %1$s</string>
+    <string name="nativeroot_copy_m_self_ioc_detail">Checks whether the current app process already runs in the KernelSU su SELinux domain or holds ambient [ksu_driver]/[ksu_fdwrapper] descriptors before escalation.%1$s\nDriver FDs: %2$s\nFD wrapper FDs: %3$s</string>
+    <string name="nativeroot_copy_m_self_ioc_detail_with_context">\nContext: %1$s</string>
+    <string name="nativeroot_copy_m_mount_drift_detail">Compares the main app process against an isolated helper process using /proc/self/ns/mnt plus /apex, /system, and /vendor mount anchors. This is an ordinary-app-safe way to look for KSU profile mount namespace drift.</string>
+    <string name="nativeroot_copy_m_mount_drift_detail_raw">%1$s\n%2$s</string>
+    <string name="nativeroot_copy_m_manager_fp_detail">Reads the public manager manifest for zygotePreloadName, isolatedProcess, and useAppZygote traits under the well-known KernelSU package name. This is auxiliary only because package visibility, repackaging, or renamed managers can change it.</string>
+    <string name="nativeroot_copy_m_manager_fp_detail_raw">%1$s\n%2$s</string>
+    <string name="nativeroot_copy_m_throne_hunt_detail">/data/system/packages.list rewrite attempt through the zero-permission setMimeGroup path; events on the app\\'s own /data/app package directory are watched from the app_zygote carrier. IN_OPEN/IN_ACCESS events have no accessor PID/UID and cannot identify KernelSU or search_manager. Event counts and timing do not establish attribution. FMODE_NONOTIFY can suppress these file notifications, so zero events cannot exclude a manager scan or KernelSU. These counters are diagnostic only.\n</string>
+    <string name="nativeroot_copy_m_runtime_detail">Scan /data/adb manager paths, curated tmp/system/storage residue paths, /data/local/tmp metadata, /proc process state, per-UID cgroup trees, isolated-process mount drift, and weak KernelSU manager manifest fingerprints for KernelSU, APatch, KernelPatch, Magisk, selective hiding, and unexpected root-process traces.%1$s%2$s%3$s%4$s%5$s</string>
+    <string name="nativeroot_copy_m_section_shell_tmp">\nShell tmp: %1$s</string>
+    <string name="nativeroot_copy_m_section_process_audit">\nProcess audit: %1$s</string>
+    <string name="nativeroot_copy_m_section_cgroup_audit">\nCgroup audit: %1$s</string>
+    <string name="nativeroot_copy_m_section_mount_drift">\nMount drift: %1$s</string>
+    <string name="nativeroot_copy_m_section_manager_fp">\nManager fingerprint: %1$s</string>
+    <string name="nativeroot_copy_m_cgroup_detail">Inspects per-UID cgroup v2 paths and visible /proc process state for the current app UID, comparing processes visible inside and outside the app\\'s cgroup view.%1$s</string>
+    <string name="nativeroot_copy_m_kernel_traces_detail">Looks for known root-framework strings in readable kernel image, module, and kallsyms sources.</string>
+    <string name="nativeroot_copy_m_property_detail">Checks system properties for root-framework-specific residue values and paths.</string>
+    <string name="nativeroot_copy_m_temp_root_detail">Inspects /data/local/tmp for metadata residue associated with temporary root artifacts.</string>
+    <string name="nativeroot_copy_m_native_library_detail">JNI-backed native root detection module.</string>
+    <string name="nativeroot_copy_m_signal_summary_detail">Summarizes direct and indirect native root signals.</string>
+    <string name="nativeroot_copy_wrapper_summary_not_evaluated">Not evaluated</string>
+    <string name="nativeroot_copy_wrapper_summary_no_candidate">No wrapper candidate; not evaluated</string>
+    <string name="nativeroot_copy_wrapper_summary_permission_limited">Permission limited</string>
+    <string name="nativeroot_copy_wrapper_summary_no_pattern">Leak pattern not observed</string>
+    <string name="nativeroot_copy_wrapper_summary_inconclusive">Inconclusive</string>
+    <string name="nativeroot_copy_wrapper_summary_unavailable">Unavailable: %1$s</string>
+    <string name="nativeroot_copy_wrapper_detail">Reopens an existing anonymous-inode PTY wrapper through /proc/self/fd, interleaving idle and direct-terminal controls. file-nr is system-wide and approximate; repeated growth is supporting evidence, not KSU or root identification. KernelSU PR #3958 fixes the reference imbalance. A patched wrapper, a missing candidate or restricted procfs cannot exclude KSU. No root request is made. At most 768 wrapped reopens run once per scanner instance; results are reused on later scans, and a new scanner has a new budget. On affected kernels, pinned file objects can persist after descriptors close and after process exit. Thresholds are provisional and have not been calibrated across devices.\n%1$s</string>
+    <string name="nativeroot_copy_initrc_value_not_run">Not run</string>
+    <string name="nativeroot_copy_initrc_value_unsupported_abi">Unsupported ABI</string>
+    <string name="nativeroot_copy_initrc_value_repeatable">Repeatable interaction (experimental)</string>
+    <string name="nativeroot_copy_initrc_value_not_repeatable">No repeatable interaction</string>
+    <string name="nativeroot_copy_initrc_value_inconclusive">Inconclusive</string>
+    <string name="nativeroot_copy_initrc_value_timed_out">Timed out</string>
+    <string name="nativeroot_copy_initrc_value_cleanup_failed">Cleanup failed</string>
+    <string name="nativeroot_copy_initrc_detail">Experimental supporting evidence; does not identify or exclude KernelSU.\nTests the interaction of comm init and a private init.rc filename using raw arm64 fstat.\nThe reviewed pre-3924 hook must still be installed; successful boot removes it and late-load skips it.\nSame-metadata control, balanced order and single-CPU checks reduce confounding but do not establish causality.\nRepeatability rules are provisional; physical-device detection accuracy is uncalibrated.\n%1$s</string>
+    <string name="nativeroot_copy_srcu_value_not_requested">Not requested</string>
+    <string name="nativeroot_copy_srcu_value_unsupported_android">Unsupported Android trigger</string>
+    <string name="nativeroot_copy_srcu_value_unsupported_kernel">Unsupported kernel</string>
+    <string name="nativeroot_copy_srcu_value_repeatable">Repeatable delay (experimental)</string>
+    <string name="nativeroot_copy_srcu_value_not_observed">Delay not observed</string>
+    <string name="nativeroot_copy_srcu_value_inconclusive">Inconclusive</string>
+    <string name="nativeroot_copy_srcu_value_not_evaluated">Not evaluated</string>
+    <string name="nativeroot_copy_srcu_value_timed_out">Timed out; cleanup unconfirmed</string>
+    <string name="nativeroot_copy_srcu_value_busy">Experiment already running</string>
+    <string name="nativeroot_copy_srcu_value_permission_tree">Permission tree unavailable</string>
+    <string name="nativeroot_copy_srcu_value_cleanup_failed">Cleanup failed</string>
+    <string name="nativeroot_copy_srcu_value_trigger_failed">Trigger failed</string>
+    <string name="nativeroot_copy_srcu_value_native_failed">Native collection failed</string>
+    <string name="nativeroot_copy_srcu_value_ipc_failed">Carrier unavailable</string>
+    <string name="nativeroot_copy_srcu_detail">Experimental fsnotify/SRCU timing observation based on closing file descriptors while a distinct process triggers fsnotify.\nCompares one idle, one fsnotify-stimulated, and one sequential control window per round on the same CPU.\nA repeatable delay relative to both controls is supporting contention evidence only and does not identify a root solution.\nKernel version, background fsnotify readers, scheduling, and hooks can all affect the result; absence does not exclude KernelSU.\n%1$s</string>
+    <string name="nativeroot_copy_syscall_value_anomaly">Timing anomaly %1$s/10000 (&gt;7000)</string>
+    <string name="nativeroot_copy_syscall_value_below">Below threshold %1$s/10000</string>
+    <string name="nativeroot_copy_syscall_value_inconclusive">Inconclusive: CPU affinity cleanup</string>
+    <string name="nativeroot_copy_syscall_value_unsupported">Unsupported ABI</string>
+    <string name="nativeroot_copy_syscall_detail">Independent faccessat(48) / fchownat(54) CNTVCT_EL0 timing probe; not the prctl timing test.\n10000 samples per syscall, two consecutive loops, independent unsigned sort.\nRule: count(sorted_faccessat[i] &gt; sorted_fchownat[i] + 1) &gt; 7000 (strict).\nPositive is a timing anomaly, not a confirmed KernelSU or root-family identity.\n%1$s</string>
+    <string name="nativeroot_copy_kstiming_value_repeated">Repeated timing pattern (supporting)</string>
+    <string name="nativeroot_copy_kstiming_value_not_observed">Pattern not observed on all present CPUs</string>
+    <string name="nativeroot_copy_kstiming_value_unsupported">Unsupported ABI or UID</string>
+    <string name="nativeroot_copy_kstiming_value_not_run">Not run</string>
+    <string name="nativeroot_copy_kstiming_value_noninteractive">Incomplete: noninteractive</string>
+    <string name="nativeroot_copy_kstiming_value_cancelled">Cancelled</string>
+    <string name="nativeroot_copy_kstiming_value_timeout">Deadline exceeded</string>
+    <string name="nativeroot_copy_kstiming_value_worker_died">Worker died; cause unknown</string>
+    <string name="nativeroot_copy_kstiming_value_preflight">Preflight rejected</string>
+    <string name="nativeroot_copy_kstiming_value_protocol">Invalid worker reply</string>
+    <string name="nativeroot_copy_kstiming_value_unavailable">Incomplete or unavailable</string>
+    <string name="nativeroot_copy_kstiming_detail">Supporting AArch64 prctl timing observation; not a KernelSU or root identification. Absence does not exclude either.\n%1$s</string>
+    <string name="nativeroot_copy_finding_ksu_supercall">KSU supercall</string>
+    <string name="nativeroot_copy_finding_ksu_safe_mode">KSU Safe mode</string>
+    <string name="nativeroot_copy_finding_kernelpatch_superkey_read">KernelPatch superkey read</string>
+    <string name="nativeroot_copy_finding_system_call_filtered">System Call Filtered</string>
+    <string name="nativeroot_copy_finding_supercall_timing_ratio">Supercall key-length timing ratio</string>
+    <string name="nativeroot_copy_finding_statx_unavailable">statx/fstatat latency unavailable</string>
+    <string name="nativeroot_copy_finding_statx_observation">statx/fstatat timing observation</string>
+    <string name="nativeroot_copy_finding_procfs_atime">Procfs child atime observation</string>
+    <string name="nativeroot_copy_finding_susfs_side_channel">SUSFS side-channel</string>
+    <string name="nativeroot_copy_finding_setresuid">setresuid privilege change</string>
+    <string name="nativeroot_copy_finding_kernelsu_prctl">KernelSU prctl</string>
+    <string name="nativeroot_copy_finding_app_pty">App PTY Binder transfer</string>
+    <string name="nativeroot_copy_finding_netlink_mac_leak">AF_NETLINK MAC Leak</string>
+    <string name="nativeroot_copy_finding_netlink_neighbor_leak">AF_NETLINK Neighbor Leak</string>
+    <string name="nativeroot_copy_finding_rtm_accepted">RTM_GETLINK send accepted</string>
+    <string name="nativeroot_copy_finding_rtm_coverage_limited">RTM_GETLINK send coverage limited</string>
+    <string name="nativeroot_copy_finding_apatch_mincore">NativeTest APatch mincore</string>
+    <string name="nativeroot_copy_finding_apatch_timing">NativeTest APatch timing</string>
+    <string name="nativeroot_copy_finding_cgroup_uid_mismatch">Cgroup UID mismatch</string>
+    <string name="nativeroot_copy_finding_cgroup_visibility">Selective cgroup visibility</string>
+    <string name="nativeroot_copy_finding_mount_anchor_drift">Isolated mount anchor drift</string>
+    <string name="nativeroot_copy_finding_mount_namespace_drift">Isolated mount namespace drift</string>
+    <string name="nativeroot_copy_finding_ksu_manager_manifest">KernelSU manager manifest</string>
+    <string name="nativeroot_copy_finding_root_manager_process">Root manager process</string>
+    <string name="nativeroot_copy_finding_unexpected_root_process">Unexpected root process</string>
+    <string name="nativeroot_copy_finding_shell_tmp_owner">Shell tmp ownership</string>
+    <string name="nativeroot_copy_finding_shell_tmp_mode">Shell tmp mode</string>
+    <string name="nativeroot_copy_finding_shell_tmp_inode">Shell tmp inode</string>
+    <string name="nativeroot_copy_finding_temp_root_artifact">Temp root artifact</string>
+    <string name="nativeroot_copy_finding_temp_root_cve_artifact">Temp root CVE exploit artifact</string>
+    <string name="nativeroot_copy_finding_lsposed_root_context">LSPosed root context</string>
+    <string name="nativeroot_copy_method_row_nr_supercall">supercall key-length timing</string>
+    <string name="nativeroot_copy_method_row_superkey">KernelPatch superkey read</string>
+    <string name="nativeroot_copy_method_row_devpts">devpts permission check</string>
+    <string name="nativeroot_copy_method_row_permission_boundary">netlink permission boundary</string>
+    <string name="nativeroot_copy_method_row_kernel_traces">kernel traces</string>
+    <string name="nativeroot_copy_method_row_property_residue">property residue</string>
+    <string name="nativeroot_copy_method_row_temp_root">temp root artifacts</string>
+    <string name="nativeroot_copy_method_row_native_library">native library</string>
+    <string name="nativeroot_copy_method_row_signal_summary">signal summary</string>
+    <string name="nativeroot_copy_method_row_ksu_timing">KernelSU prctl timing</string>
+    <string name="nativeroot_copy_method_row_syscall_timing">KernelSU syscall timing</string>
+    <string name="nativeroot_copy_method_row_wrapper_leak">KernelSU wrapper leak</string>
+    <string name="nativeroot_copy_row_srcu_timing">fsnotify/SRCU close timing</string>
+    <string name="nativeroot_copy_m_throne_hunt_detail_raw">%1$s\n%2$s</string>
+    <string name="nativeroot_copy_scan_proc_mount_views">Proc mount views</string>
+    <string name="nativeroot_copy_scan_proc_view_expected">Proc expected view</string>
+    <string name="nativeroot_copy_scan_proc_view_pids">Proc view PIDs</string>
 </resources>

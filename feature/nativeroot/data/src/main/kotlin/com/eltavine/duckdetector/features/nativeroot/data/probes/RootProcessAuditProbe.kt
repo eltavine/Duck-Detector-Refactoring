@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.nativeroot.data.probes
 
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
@@ -147,6 +148,7 @@ class RootProcessAuditProbe {
         return NativeRootFinding(
             id = "root_process_${sample.pid}",
             label = if (suspicious) "Root manager process" else "Unexpected root process",
+            kind = if (suspicious) NativeRootFindingKind.ROOT_MANAGER_PROCESS else NativeRootFindingKind.UNEXPECTED_ROOT_PROCESS,
             value = normalizedName.ifBlank { sample.pid.toString() },
             detail = buildString {
                 append("PID ")

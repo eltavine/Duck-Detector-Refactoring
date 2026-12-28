@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.presentation.model
 
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -34,6 +35,7 @@ data class NativeRootCardModel(
     val impactItems: List<NativeRootImpactItemModel>,
     val methodRows: List<NativeRootDetailRowModel>,
     val scanRows: List<NativeRootDetailRowModel>,
+    val copy: NativeRootCardCopy? = null,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */
@@ -48,9 +50,15 @@ data class NativeRootHeaderFactModel(
     val fact: NativeRootHeaderFact,
     val value: String,
     val status: DetectorStatus,
+    val copy: NativeRootHeaderFactCopy? = null,
 ) {
     val label: String get() = fact.label
 }
+
+data class NativeRootHeaderFactCopy(
+    val label: UiText,
+    val value: UiText,
+)
 
 data class NativeRootDetailRowModel(
     val label: String,
@@ -59,9 +67,25 @@ data class NativeRootDetailRowModel(
     val detail: String? = null,
     val hiddenCopyText: String? = null,
     val detailMonospace: Boolean = false,
+    val copy: NativeRootDetailRowCopy? = null,
 )
 
 data class NativeRootImpactItemModel(
     val text: String,
     val status: DetectorStatus,
+    val copyText: UiText? = null,
+)
+
+data class NativeRootDetailRowCopy(
+    val label: UiText,
+    val value: UiText,
+    val detail: UiText? = null,
+    val hiddenCopyText: UiText? = null,
+)
+
+data class NativeRootCardCopy(
+    val title: UiText,
+    val subtitle: UiText,
+    val verdict: UiText,
+    val summary: UiText,
 )

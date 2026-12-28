@@ -66,6 +66,7 @@ internal fun initRcTimingRow(observation: InitRcTimingObservation): NativeRootDe
             }
         }.trimEnd(),
         detailMonospace = true,
+        copy = initRcTimingCopy(observation),
     )
 }
 

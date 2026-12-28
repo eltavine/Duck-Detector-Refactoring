@@ -21,6 +21,7 @@ import android.system.ErrnoException
 import android.system.Os
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 
@@ -89,6 +90,7 @@ class ShellTmpMetadataProbe {
                     NativeRootFinding(
                         id = "shell_tmp_owner",
                         label = "Shell tmp ownership",
+                        kind = NativeRootFindingKind.SHELL_TMP_OWNER,
                         value = "${sample.uid}:${sample.gid}",
                         detail = "Expected shell:shell (${EXPECTED_SHELL_ID}:${EXPECTED_SHELL_ID}) for $SHELL_TMP_PATH, but found ${sample.uid}:${sample.gid}.",
                         group = NativeRootGroup.PATH,
@@ -104,6 +106,7 @@ class ShellTmpMetadataProbe {
                     NativeRootFinding(
                         id = "shell_tmp_mode",
                         label = "Shell tmp mode",
+                        kind = NativeRootFindingKind.SHELL_TMP_MODE,
                         value = mode.toOctalMode(),
                         detail = "Expected mode ${EXPECTED_MODE.toOctalMode()} for $SHELL_TMP_PATH, but found ${mode.toOctalMode()}.",
                         group = NativeRootGroup.PATH,
@@ -118,6 +121,7 @@ class ShellTmpMetadataProbe {
                     NativeRootFinding(
                         id = "shell_tmp_inode",
                         label = "Shell tmp inode",
+                        kind = NativeRootFindingKind.SHELL_TMP_INODE,
                         value = sample.inode.toString(),
                         detail = "The inode for $SHELL_TMP_PATH is ${sample.inode}, above the heuristic review threshold $HIGH_INODE_THRESHOLD. This is weaker than owner/mode drift and can also reflect deletion or recreation history.",
                         group = NativeRootGroup.PATH,

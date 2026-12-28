@@ -38,20 +38,21 @@ internal fun buildMethods(
     tempRootArtifactResult: TempRootArtifactProbeResult,
     throneHuntResult: KernelSuThroneHuntProbeResult,
 ): List<NativeRootMethodResult> {
+    val typedFindings = findings.map { it.withTypedSemantics() }
     val directFindings =
-        findings.filter { it.group == NativeRootGroup.SYSCALL || it.group == NativeRootGroup.SIDE_CHANNEL }
+        typedFindings.filter { it.group == NativeRootGroup.SYSCALL || it.group == NativeRootGroup.SIDE_CHANNEL }
     val runtimeFindings =
-        findings.filter {
+        typedFindings.filter {
             it.group == NativeRootGroup.PATH ||
                     it.group == NativeRootGroup.PROCESS ||
                     it.group == NativeRootGroup.PACKAGE
         }
-    val kernelFindings = findings.filter { it.group == NativeRootGroup.KERNEL }
-    val propertyFindings = findings.filter { it.group == NativeRootGroup.PROPERTY }
+    val kernelFindings = typedFindings.filter { it.group == NativeRootGroup.KERNEL }
+    val propertyFindings = typedFindings.filter { it.group == NativeRootGroup.PROPERTY }
 
     val evidence = NativeRootMethodEvidence(
         snapshot,
-        findings,
+        typedFindings,
         shellTmpDetail,
         rootProcessDetail,
         cgroupResult,
@@ -64,7 +65,12 @@ internal fun buildMethods(
         kernelFindings,
         propertyFindings,
     )
-    return evidence.kernelInterfaceMethods() + evidence.namespaceAndArtifactMethods()
+    fun label(result: NativeRootMethodResult): NativeRootMethodResult {
+        val current = result.copy ?: return result
+        return result.copy(copy = current.copy(label = result.method.displayLabel()))
+    }
+    return evidence.kernelInterfaceMethods().map(::label) +
+        evidence.namespaceAndArtifactMethods().map { label(it.withArtifactCopy(evidence)) }
 }
 
 /** What every Native Root method row reads: the scan's evidence and its findings by group. */

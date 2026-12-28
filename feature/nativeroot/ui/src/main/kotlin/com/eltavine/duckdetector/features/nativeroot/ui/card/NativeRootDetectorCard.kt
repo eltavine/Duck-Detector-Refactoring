@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Shield
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +56,9 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.core.ui.presentation.DetectorCopyScope
+import com.eltavine.duckdetector.core.ui.presentation.LocalDetectorCopyScope
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.nativeroot.ui.R
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootCardModel
@@ -69,12 +73,20 @@ internal fun NativeRootDetectorCard(
     model: NativeRootCardModel,
     modifier: Modifier = Modifier,
 ) {
+    val copy = requireNotNull(model.copy)
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+    CompositionLocalProvider(
+        LocalDetectorCopyScope provides DetectorCopyScope.Resolved,
+    ) {
     DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
+        title = title,
+        subtitle = subtitle,
         status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
+        verdict = verdict,
+        summary = summary,
         leadingIcon = Icons.Rounded.BugReport,
         modifier = modifier,
         headerFacts = {
@@ -150,6 +162,7 @@ internal fun NativeRootDetectorCard(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -182,8 +195,13 @@ private fun NativeRootFactPairCard(
     )
 }
 
+@Composable
 private fun NativeRootHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+    DetectorFact(
+        label = copy?.label?.resolve() ?: label,
+        value = copy?.value?.resolve() ?: value,
+        status = status,
+    )
 
 @Composable
 private fun NativeRootDetailSection(
@@ -233,11 +251,11 @@ private fun NativeRootDetailRow(
         Modifier
     }
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.copy?.label?.resolve() ?: row.label,
+        value = row.copy?.value?.resolve() ?: row.value,
         status = row.status,
         modifier = rowModifier,
-        detail = row.detail,
+        detail = row.copy?.detail?.resolve() ?: row.detail,
         detailMonospace = row.detailMonospace,
     )
 }
@@ -280,7 +298,7 @@ private fun NativeRootImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.copyText?.resolve() ?: item.text,
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

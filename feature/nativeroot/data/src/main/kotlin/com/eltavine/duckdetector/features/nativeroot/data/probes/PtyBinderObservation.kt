@@ -29,7 +29,9 @@ import com.eltavine.duckdetector.core.native.DuckDetectorNativeLibrary
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootLegacyPtyOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import java.io.File
 import java.io.RandomAccessFile
@@ -193,7 +195,12 @@ object PtyBinderObservation {
 
     private fun unavailable(detail: String) = result("Unavailable", detail, NativeRootFindingSeverity.INFO)
     private fun result(value: String, detail: String, severity: NativeRootFindingSeverity) = NativeRootFinding(
-        id = "legacy_pty_binder", label = "App PTY Binder transfer", value = value, detail = detail,
+        id = "legacy_pty_binder", kind = NativeRootFindingKind.APP_PTY, label = "App PTY Binder transfer", value = value, detail = detail,
         group = NativeRootGroup.SYSCALL, severity = severity,
+        legacyPtyOutcome = when (value) {
+            "Detected" -> NativeRootLegacyPtyOutcome.DETECTED
+            "Unavailable" -> NativeRootLegacyPtyOutcome.UNAVAILABLE
+            else -> NativeRootLegacyPtyOutcome.NONE
+        },
     )
 }

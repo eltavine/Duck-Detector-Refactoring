@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.nativeroot.data.probes
 import com.eltavine.duckdetector.core.platform.PathState
 import com.eltavine.duckdetector.core.platform.PathStat
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import java.io.File
@@ -109,6 +110,7 @@ class TempRootArtifactProbe internal constructor(
                 findings += NativeRootFinding(
                     id = "temp_root_cve_${findings.size}",
                     label = "Temp root CVE exploit artifact",
+                    kind = NativeRootFindingKind.TEMP_ROOT_CVE_ARTIFACT,
                     value = name,
                     detail = "File \"$name\" in $TMP_PATH matches the CVE-2026-43499 temp root tooling, so that tooling was staged on this device.",
                     group = NativeRootGroup.PATH,
@@ -119,6 +121,7 @@ class TempRootArtifactProbe internal constructor(
                 findings += NativeRootFinding(
                     id = "temp_root_artifact_${findings.size}",
                     label = "Temp root artifact",
+                    kind = NativeRootFindingKind.TEMP_ROOT_ARTIFACT,
                     value = name,
                     detail = "File \"$name\" in $TMP_PATH is a known temporary root infrastructure artifact (ksud/temp_su/ksu-helper/ksu-payload).",
                     group = NativeRootGroup.PATH,

@@ -23,6 +23,8 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuThroneH
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuThroneHuntRoundResult
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootLegacyPtyOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import org.junit.Assert.assertEquals
@@ -149,13 +151,20 @@ class NativeRootMethodRowsTest {
     @Test
     fun `native test permission positives independently detect even without other boundary evidence`() {
         val cases = listOf(
-            Triple("legacy_pty_binder", "App PTY Binder transfer", "devpts permission check"),
-            Triple("netlink_aux", "RTM_GETLINK send accepted", "permission boundary check"),
+            Triple("legacy_pty_binder", "App PTY Binder transfer", "devpts permission check") to NativeRootFindingKind.APP_PTY,
+            Triple("netlink_aux", "RTM_GETLINK send accepted", "permission boundary check") to NativeRootFindingKind.RTM_ACCEPTED,
         )
-        for ((id, label, method) in cases) {
+        for ((case, kind) in cases) {
+            val (id, label, method) = case
             val finding = NativeRootFinding(
                 id = id, label = label, value = "Detected", detail = "sample",
                 group = NativeRootGroup.SYSCALL, severity = NativeRootFindingSeverity.DANGER,
+                kind = kind,
+                legacyPtyOutcome = if (kind == NativeRootFindingKind.APP_PTY) {
+                    NativeRootLegacyPtyOutcome.DETECTED
+                } else {
+                    NativeRootLegacyPtyOutcome.NONE
+                },
             )
             val snapshot = NativeRootNativeSnapshot(
                 available = true, devptsAbnormalPermissionCheckedCount = 1,

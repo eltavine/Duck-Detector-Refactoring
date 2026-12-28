@@ -23,6 +23,7 @@ import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLe
 import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLeakNativePath
 import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLeakNativeSnapshot
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import java.io.File
@@ -103,6 +104,7 @@ class CgroupProcessLeakProbe(
                     findings += NativeRootFinding(
                         id = "cgroup_uid_mismatch_${entry.pid}",
                         label = "Cgroup UID mismatch",
+                        kind = NativeRootFindingKind.CGROUP_UID_MISMATCH,
                         value = "uid_${entry.cgroupUid} vs ${entry.procUid}",
                         detail = buildString {
                             append("Cgroup path ")
@@ -158,6 +160,11 @@ class CgroupProcessLeakProbe(
 
                             else -> contextRule.label
                         },
+                        kind = if (rule?.label == "LSPosed companion residue" && contextRule.token == ":su:") {
+                            NativeRootFindingKind.LSPOSED_ROOT_CONTEXT
+                        } else {
+                            NativeRootFindingKind.RAW
+                        },
                         value = "PID ${entry.pid}",
                         detail = buildString {
                             append("Native cgroup scan exposed PID ")
@@ -188,6 +195,7 @@ class CgroupProcessLeakProbe(
                     findings += NativeRootFinding(
                         id = "cgroup_visibility_${entry.pid}",
                         label = "Selective cgroup visibility",
+                        kind = NativeRootFindingKind.CGROUP_VISIBILITY,
                         value = "PID ${entry.pid}",
                         detail = buildString {
                             append("Java File view did not expose PID ")

@@ -26,7 +26,7 @@ class NativeRootCardModelMapper {
     fun map(
         report: NativeRootReport,
     ): NativeRootCardModel {
-        return NativeRootCardModel(
+        val model = NativeRootCardModel(
             title = "Native Root",
             subtitle = buildSubtitle(report),
             status = report.toDetectorStatus(),
@@ -41,5 +41,6 @@ class NativeRootCardModelMapper {
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
         )
+        return attachNativeRootCopy(model, report)
     }
 }
