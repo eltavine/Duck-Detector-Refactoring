@@ -16,10 +16,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <application>
-        <!-- A plain isolated fork keeps readproc; app_zygote must not be used here -->
+    <application
+        android:appComponentFactory="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskEarlyIoComponentFactory"
+        tools:replace="android:appComponentFactory">
         <service
             android:name="com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceService"
             android:process=":ptrace_io"
@@ -54,6 +56,14 @@ limitations under the License.
             android:isolatedProcess="true"
             android:useAppZygote="true"
             android:process=":zygisk_read_az2" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskOrdinaryReadService1"
+            android:exported="false"
+            android:process=":zygisk_read_ord1" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskOrdinaryReadService2"
+            android:exported="false"
+            android:process=":zygisk_read_ord2" />
     </application>
 
 </manifest>

@@ -29,30 +29,47 @@ class ZygiskStartupReadObservationTest {
     fun stockAndKsuWithoutZygiskStayClean() {
         val stock = ZygiskStartupReadObservation.evaluate(
             plain = listOf(
-                StartupReadSample(syscr = 216, rchar = 4_957_190, pid = 12994),
-                StartupReadSample(syscr = 213, rchar = 4_957_166, pid = 13014),
+                StartupReadSample(
+                    syscr = 219,
+                    rchar = 4_967_123,
+                    pid = 15240,
+                    earlySyscr = 195,
+                    earlyRchar = 4_888_408,
+                ),
+                StartupReadSample(
+                    syscr = 223,
+                    rchar = 4_967_150,
+                    pid = 15270,
+                    earlySyscr = 199,
+                    earlyRchar = 4_888_440,
+                ),
             ),
             appZygote = listOf(
-                StartupReadSample(syscr = 43, rchar = 78_914, pid = 13079),
-                StartupReadSample(syscr = 40, rchar = 78_890, pid = 13099),
+                StartupReadSample(syscr = 46, rchar = 79_105, pid = 15330),
+                StartupReadSample(syscr = 45, rchar = 79_097, pid = 15360),
             ),
+            ordinary = listOf(
+                StartupReadSample(
+                    syscr = 231,
+                    rchar = 5_032_849,
+                    pid = 15400,
+                    earlySyscr = 195,
+                    earlyRchar = 4_888_408,
+                ),
+                StartupReadSample(
+                    syscr = 233,
+                    rchar = 5_032_865,
+                    pid = 15418,
+                    earlySyscr = 197,
+                    earlyRchar = 4_888_424,
+                ),
+            ),
+            requireOrdinary = true,
         )
         assertEquals(ZygiskStartupReadState.CLEAN, stock.state)
+        assertEquals(ZygiskStartupReadTrigger.NONE, stock.trigger)
         assertFalse(stock.detected)
-        assertEquals(170L, stock.deltaSyscr)
-
-        val ksuNoZygisk = ZygiskStartupReadObservation.evaluate(
-            plain = listOf(
-                StartupReadSample(syscr = 214, rchar = 4_957_174, pid = 23878),
-                StartupReadSample(syscr = 217, rchar = 4_957_198, pid = 24023),
-            ),
-            appZygote = listOf(
-                StartupReadSample(syscr = 42, rchar = 78_906, pid = 24077),
-                StartupReadSample(syscr = 42, rchar = 78_906, pid = 24110),
-            ),
-        )
-        assertEquals(ZygiskStartupReadState.CLEAN, ksuNoZygisk.state)
-        assertFalse(ksuNoZygisk.detected)
+        assertEquals(0L, stock.earlyDeltaReadRes)
     }
 
     @Test
@@ -68,6 +85,7 @@ class ZygiskStartupReadObservationTest {
             ),
         )
         assertEquals(ZygiskStartupReadState.DETECTED, active.state)
+        assertEquals(ZygiskStartupReadTrigger.ISOLATED_VS_APP_ZYGOTE, active.trigger)
         assertTrue(active.detected)
         assertEquals(1530L, active.deltaSyscr)
 
@@ -93,6 +111,61 @@ class ZygiskStartupReadObservationTest {
     }
 
     @Test
+    fun zygiskNextEarlyPreFactoryReadIpcTriggersDanger() {
+        val zygiskNext = ZygiskStartupReadObservation.evaluate(
+            plain = listOf(
+                StartupReadSample(
+                    syscr = 222,
+                    rchar = 4_967_142,
+                    pid = 5150,
+                    earlySyscr = 198,
+                    earlyRchar = 4_888_432,
+                ),
+                StartupReadSample(
+                    syscr = 219,
+                    rchar = 4_967_118,
+                    pid = 5230,
+                    earlySyscr = 195,
+                    earlyRchar = 4_888_408,
+                ),
+            ),
+            appZygote = listOf(
+                StartupReadSample(syscr = 44, rchar = 79_089, pid = 5550),
+                StartupReadSample(syscr = 44, rchar = 79_089, pid = 5610),
+            ),
+            ordinary = listOf(
+                StartupReadSample(
+                    syscr = 243,
+                    rchar = 5_033_791,
+                    pid = 5770,
+                    earlySyscr = 207,
+                    earlyRchar = 4_889_350,
+                ),
+                StartupReadSample(
+                    syscr = 239,
+                    rchar = 5_033_759,
+                    pid = 5810,
+                    earlySyscr = 203,
+                    earlyRchar = 4_889_318,
+                ),
+            ),
+            requireOrdinary = true,
+        )
+        assertEquals(ZygiskStartupReadState.DETECTED, zygiskNext.state)
+        assertEquals(ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY, zygiskNext.trigger)
+        assertTrue(zygiskNext.detected)
+        assertEquals(846L, zygiskNext.earlyDeltaReadRes)
+        assertEquals(8L, zygiskNext.earlyDeltaSyscr)
+
+        val report = ZygiskReport.loading().copy(
+            stage = ZygiskStage.READY,
+            startupReadDiff = zygiskNext,
+        )
+        assertEquals(1, report.strongHitCount)
+        assertEquals(DetectorStatus.danger(), report.toDetectorStatus())
+    }
+
+    @Test
     fun unstableOrReusedOrMissingSamplesFailClosed() {
         val missing = ZygiskStartupReadObservation.evaluate(
             plain = listOf(StartupReadSample(1572, 6_329_504, 1001)),
@@ -103,6 +176,39 @@ class ZygiskStartupReadObservationTest {
         )
         assertEquals(ZygiskStartupReadState.UNAVAILABLE, missing.state)
         assertFalse(missing.detected)
+
+        val missingOrdinary = ZygiskStartupReadObservation.evaluate(
+            plain = listOf(
+                StartupReadSample(216, 4_957_190, 1001, 195, 4_888_408),
+                StartupReadSample(213, 4_957_166, 1002, 199, 4_888_440),
+            ),
+            appZygote = listOf(
+                StartupReadSample(43, 78_914, 1003),
+                StartupReadSample(40, 78_890, 1004),
+            ),
+            ordinary = listOf(StartupReadSample(231, 5_032_849, 1005, 195, 4_888_408)),
+            requireOrdinary = true,
+        )
+        assertEquals(ZygiskStartupReadState.UNAVAILABLE, missingOrdinary.state)
+        assertFalse(missingOrdinary.detected)
+
+        val missingEarlySnapshot = ZygiskStartupReadObservation.evaluate(
+            plain = listOf(
+                StartupReadSample(216, 4_957_190, 1001),
+                StartupReadSample(213, 4_957_166, 1002),
+            ),
+            appZygote = listOf(
+                StartupReadSample(43, 78_914, 1003),
+                StartupReadSample(40, 78_890, 1004),
+            ),
+            ordinary = listOf(
+                StartupReadSample(231, 5_032_849, 1005),
+                StartupReadSample(233, 5_032_865, 1006),
+            ),
+            requireOrdinary = true,
+        )
+        assertEquals(ZygiskStartupReadState.INCONCLUSIVE, missingEarlySnapshot.state)
+        assertFalse(missingEarlySnapshot.detected)
 
         val reusedPid = ZygiskStartupReadObservation.evaluate(
             plain = listOf(

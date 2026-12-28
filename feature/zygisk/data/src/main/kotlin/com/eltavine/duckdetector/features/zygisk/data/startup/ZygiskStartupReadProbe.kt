@@ -36,6 +36,7 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,48 +52,80 @@ internal class ZygiskStartupReadProbe(
                 detail = "App Zygote isolated controls require Android 10 (API 29) or higher.",
             )
         }
+        val errors = mutableListOf<String>()
         val plain = listOfNotNull(
-            queryService(ZygiskPlainIsoReadService1::class.java),
-            queryService(ZygiskPlainIsoReadService2::class.java),
+            queryService("plain1", ZygiskPlainIsoReadService1::class.java, true, errors),
+            queryService("plain2", ZygiskPlainIsoReadService2::class.java, true, errors),
         )
         val appZygote = listOfNotNull(
-            queryService(ZygiskAppZygoteReadService1::class.java),
-            queryService(ZygiskAppZygoteReadService2::class.java),
+            queryService("az1", ZygiskAppZygoteReadService1::class.java, true, errors),
+            queryService("az2", ZygiskAppZygoteReadService2::class.java, true, errors),
         )
-        ZygiskStartupReadObservation.evaluate(plain = plain, appZygote = appZygote)
+        val ordinary = listOfNotNull(
+            queryService("ord1", ZygiskOrdinaryReadService1::class.java, false, errors),
+            queryService("ord2", ZygiskOrdinaryReadService2::class.java, false, errors),
+        )
+        val observation = ZygiskStartupReadObservation.evaluate(
+            plain = plain,
+            appZygote = appZygote,
+            ordinary = ordinary,
+            requireOrdinary = true,
+        )
+        if (errors.isNotEmpty()) {
+            observation.copy(detail = "${observation.detail} Errors: ${errors.joinToString("; ")}.")
+        } else {
+            observation
+        }
     }
 
-    private suspend fun queryService(serviceClass: Class<*>): StartupReadSample? {
+    private suspend fun queryService(
+        label: String,
+        serviceClass: Class<*>,
+        expectIsolated: Boolean,
+        errors: MutableList<String>,
+    ): StartupReadSample? {
         val connected = CompletableDeferred<IBinder>()
         val result = CompletableDeferred<StartupReadSample?>()
         val conn = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-                if (service != null) connected.complete(service) else result.complete(null)
+                if (service != null) connected.complete(service) else {
+                    errors += "$label: null binder"
+                    result.complete(null)
+                }
             }
             override fun onServiceDisconnected(name: ComponentName?) {
                 result.complete(null)
             }
             override fun onBindingDied(name: ComponentName?) {
+                errors += "$label: binding died"
                 result.complete(null)
             }
             override fun onNullBinding(name: ComponentName?) {
+                errors += "$label: null binding"
                 result.complete(null)
             }
         }
         val replyMessenger = Messenger(Handler(Looper.getMainLooper()) { msg ->
             if (msg.what == BaseZygiskStartupReadService.MSG_REPLY) {
                 val data = msg.data
-                val isolated = data.getBoolean(BaseZygiskStartupReadService.KEY_ISOLATED, false)
+                val isolated = data.getBoolean(BaseZygiskStartupReadService.KEY_ISOLATED, !expectIsolated)
                 val error = data.getString(BaseZygiskStartupReadService.KEY_ERROR)
-                if (error == null && isolated) {
+                val earlyError = data.getString(BaseZygiskStartupReadService.KEY_EARLY_ERROR)
+                if (earlyError != null) {
+                    errors += "$label early: $earlyError"
+                }
+                if (error == null && isolated == expectIsolated) {
                     result.complete(
                         StartupReadSample(
                             syscr = data.getLong(BaseZygiskStartupReadService.KEY_SYSCR, -1L),
                             rchar = data.getLong(BaseZygiskStartupReadService.KEY_RCHAR, -1L),
                             pid = data.getInt(BaseZygiskStartupReadService.KEY_PID, -1),
+                            earlySyscr = data.getLong(BaseZygiskStartupReadService.KEY_EARLY_SYSCR, -1L),
+                            earlyRchar = data.getLong(BaseZygiskStartupReadService.KEY_EARLY_RCHAR, -1L),
                         ),
                     )
                 } else {
+                    errors += "$label: ${error ?: "isolated=$isolated"}"
                     result.complete(null)
                 }
             }
@@ -106,18 +139,25 @@ internal class ZygiskStartupReadProbe(
                     conn,
                     Context.BIND_AUTO_CREATE,
                 )
-                if (!bound) return@withTimeoutOrNull null
+                if (!bound) {
+                    errors += "$label: bindService returned false"
+                    return@withTimeoutOrNull null
+                }
                 val binder = connected.await()
                 val req = Message.obtain(null, BaseZygiskStartupReadService.MSG_REQUEST).apply {
                     replyTo = replyMessenger
                 }
                 Messenger(binder).send(req)
                 result.await()
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                errors += "$label: ${failure.message ?: "bind error"}"
                 null
             } finally {
                 runCatching { context.unbindService(conn) }
             }
+        } ?: run {
+            errors += "$label: timeout"
+            null
         }
     }
 }
@@ -125,7 +165,11 @@ internal class ZygiskStartupReadProbe(
 internal fun ZygiskStartupReadObservation.methodResult(): ZygiskMethodResult = ZygiskMethodResult(
     method = ZygiskMethod.STARTUP_READ_DIFF,
     summary = when (state) {
-        ZygiskStartupReadState.DETECTED -> "Elevated (+$deltaSyscr reads)"
+        ZygiskStartupReadState.DETECTED -> when (trigger) {
+            ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY ->
+                "Elevated (+${earlyDeltaReadRes} B early read)"
+            else -> "Elevated (+$deltaSyscr reads)"
+        }
         else -> state.label
     },
     outcome = when (state) {
@@ -134,16 +178,21 @@ internal fun ZygiskStartupReadObservation.methodResult(): ZygiskMethodResult = Z
         else -> ZygiskMethodOutcome.SUPPORT
     },
     detail = detail.ifBlank {
-        "Compares cold-start /proc/self/io syscr and rchar between plain isolated services and app_zygote isolated controls."
+        "Compares cold-start /proc/self/io counters across ordinary, plain isolated, and app_zygote isolated helpers."
     },
 )
 
 internal fun ZygiskStartupReadObservation.signalOrNull(): ZygiskSignal? {
     if (!detected) return null
+    val signalValue = when (trigger) {
+        ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY ->
+            "+$earlyDeltaSyscr early reads (+${earlyDeltaReadRes} B)"
+        else -> "+$deltaSyscr reads (${"%.1f".format(syscrRatio)}x)"
+    }
     return ZygiskSignal(
         id = "zygisk_startup_read_diff",
         label = "Startup read I/O anomaly",
-        value = "+$deltaSyscr reads (${"%.1f".format(syscrRatio)}x)",
+        value = signalValue,
         group = ZygiskSignalGroup.CROSS_PROCESS,
         severity = ZygiskSignalSeverity.DANGER,
         detail = detail,

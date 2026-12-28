@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.zygisk.data.startup
 
+import android.app.Application
 import android.app.Service
 import android.content.Intent
 import android.os.Bundle
@@ -27,30 +28,42 @@ import android.os.Message
 import android.os.Messenger
 import android.os.Process
 import android.os.RemoteException
-import java.io.File
 
 abstract class BaseZygiskStartupReadService : Service() {
     private var capturedBundle: Bundle = Bundle()
+    private var disposableHelper: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
+        val processName = Application.getProcessName()
+        disposableHelper = Process.isIsolated() ||
+            (processName != null &&
+                processName != applicationInfo.processName &&
+                processName.contains(":zygisk_read_ord"))
         val bundle = Bundle()
+        if (!disposableHelper) {
+            bundle.putString(KEY_ERROR, "Unexpected helper process")
+            capturedBundle = bundle
+            return
+        }
         try {
             var syscr = -1L
             var rchar = -1L
-            File("/proc/self/io").useLines { lines ->
-                for (line in lines) {
-                    val trimmed = line.trim()
-                    when {
-                        trimmed.startsWith("syscr:") ->
-                            syscr = trimmed.removePrefix("syscr:").trim().toLongOrNull() ?: -1L
-                        trimmed.startsWith("rchar:") ->
-                            rchar = trimmed.removePrefix("rchar:").trim().toLongOrNull() ?: -1L
-                    }
+            val text = ZygiskEarlyIoComponentFactory.readSelfIoText()
+            for (line in text.lineSequence()) {
+                val trimmed = line.trim()
+                when {
+                    trimmed.startsWith("syscr:") ->
+                        syscr = trimmed.removePrefix("syscr:").trim().toLongOrNull() ?: -1L
+                    trimmed.startsWith("rchar:") ->
+                        rchar = trimmed.removePrefix("rchar:").trim().toLongOrNull() ?: -1L
                 }
             }
             bundle.putLong(KEY_SYSCR, syscr)
             bundle.putLong(KEY_RCHAR, rchar)
+            bundle.putLong(KEY_EARLY_SYSCR, ZygiskEarlyIoComponentFactory.getEarlySyscr())
+            bundle.putLong(KEY_EARLY_RCHAR, ZygiskEarlyIoComponentFactory.getEarlyRchar())
+            ZygiskEarlyIoComponentFactory.getEarlyError()?.let { bundle.putString(KEY_EARLY_ERROR, it) }
             bundle.putInt(KEY_PID, Process.myPid())
             bundle.putBoolean(KEY_ISOLATED, Process.isIsolated())
         } catch (error: Exception) {
@@ -74,7 +87,7 @@ abstract class BaseZygiskStartupReadService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (Process.isIsolated()) {
+        if (disposableHelper) {
             Process.killProcess(Process.myPid())
         }
     }
@@ -84,6 +97,9 @@ abstract class BaseZygiskStartupReadService : Service() {
         const val MSG_REPLY = 2
         const val KEY_SYSCR = "syscr"
         const val KEY_RCHAR = "rchar"
+        const val KEY_EARLY_SYSCR = "early_syscr"
+        const val KEY_EARLY_RCHAR = "early_rchar"
+        const val KEY_EARLY_ERROR = "early_error"
         const val KEY_PID = "pid"
         const val KEY_ISOLATED = "isolated"
         const val KEY_ERROR = "error"
@@ -94,3 +110,5 @@ class ZygiskPlainIsoReadService1 : BaseZygiskStartupReadService()
 class ZygiskPlainIsoReadService2 : BaseZygiskStartupReadService()
 class ZygiskAppZygoteReadService1 : BaseZygiskStartupReadService()
 class ZygiskAppZygoteReadService2 : BaseZygiskStartupReadService()
+class ZygiskOrdinaryReadService1 : BaseZygiskStartupReadService()
+class ZygiskOrdinaryReadService2 : BaseZygiskStartupReadService()
