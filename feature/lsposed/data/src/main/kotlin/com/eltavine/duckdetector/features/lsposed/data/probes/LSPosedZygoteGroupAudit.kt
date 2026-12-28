@@ -23,6 +23,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 enum class LSPosedReadprocState { UNKNOWN, PRESENT, MISSING }
 
@@ -60,6 +64,13 @@ internal fun LSPosedZygotePermissionProbeResult.withIsolatedGroups(
             group = LSPosedSignalGroup.RUNTIME,
             severity = LSPosedSignalSeverity.WARNING,
             detail = groupDetail,
+        ).localized(
+            LSPosedCopyKey.SL_ISOLATED_READPROC,
+            value = lsposedText(LSPosedCopyKey.SV_GID_MISSING),
+            detail = lsposedText(
+                LSPosedCopyKey.SD_ZYGOTE_READPROC_MISSING,
+                lsposedLiteral(groups.orEmpty().sorted().toString()),
+            ),
         ))
     } else {
         emptyList()

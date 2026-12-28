@@ -23,6 +23,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedClassLoaderProbeResult(
     val signals: List<LSPosedSignal>,
@@ -106,6 +110,14 @@ class LSPosedClassLoaderProbe {
                     }
                 }.trim(),
                 detailMonospace = true,
+            ).localized(
+                LSPosedCopyKey.SL_CLASSLOADER_TOKEN,
+                value = lsposedText(LSPosedCopyKey.SV_INJECTED),
+                detail = lsposedText(
+                    LSPosedCopyKey.SD_CLASSLOADER_TOKEN,
+                    lsposedLiteral(loaderName),
+                    lsposedLiteral(chain.joinToString("\n")),
+                ),
             )
         }
 
@@ -122,6 +134,14 @@ class LSPosedClassLoaderProbe {
                     longestChain.forEach { name -> appendLine(name) }
                 }.trim(),
                 detailMonospace = true,
+            ).localized(
+                LSPosedCopyKey.SL_CLASSLOADER_CHAIN,
+                value = lsposedText(LSPosedCopyKey.SV_DEEP),
+                detail = lsposedText(
+                    LSPosedCopyKey.SD_CLASSLOADER_CHAIN,
+                    lsposedLiteral(longestChain.size.toString()),
+                    lsposedLiteral(longestChain.joinToString("\n")),
+                ),
             )
         }
 

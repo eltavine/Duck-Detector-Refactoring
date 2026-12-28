@@ -36,6 +36,8 @@ data class LSPosedCardModel(
     val methodRows: List<LSPosedDetailRowModel>,
     val scanRows: List<LSPosedDetailRowModel>,
     val classLoaderOverview: LSPosedClassLoaderOverviewModel,
+    /** Typed presentation copy. Null only for manually constructed legacy fixtures. */
+    val copy: LSPosedCardCopy? = null,
 ) : DetectorHeadline
 
 /** The facts in the card's header, in the order the export lists them. */
@@ -71,6 +73,7 @@ data class LSPosedDetailRowModel(
     val detailMonospace: Boolean = false,
     val icon: LSPosedRowIcon? = null,
     val canExportHeap: Boolean = false,
+    val copy: LSPosedRowCopy? = null,
 )
 
 data class LSPosedImpactItemModel(
@@ -88,6 +91,7 @@ data class LSPosedClassLoaderMetricModel(
     val kind: LSPosedClassLoaderMetricKind,
     val value: String,
     val status: DetectorStatus,
+    val copy: LSPosedClassLoaderMetricCopy? = null,
 ) {
     val label: String get() = kind.label
 }
@@ -96,6 +100,7 @@ data class LSPosedClassLoaderInspectorRowModel(
     val groupLabel: String,
     val className: String,
     val summary: String,
+    val copy: LSPosedClassLoaderRowCopy? = null,
 )
 
 data class LSPosedClassLoaderOverviewModel(
@@ -106,4 +111,5 @@ data class LSPosedClassLoaderOverviewModel(
     val showScopeVerificationHint: Boolean,
     val metrics: List<LSPosedClassLoaderMetricModel>,
     val loaderRows: List<LSPosedClassLoaderInspectorRowModel> = emptyList(),
+    val copy: LSPosedClassLoaderCopy? = null,
 )

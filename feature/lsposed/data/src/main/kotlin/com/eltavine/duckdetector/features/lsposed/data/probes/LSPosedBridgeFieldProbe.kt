@@ -21,6 +21,8 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
 
 data class LSPosedBridgeFieldProbeResult(
     val signals: List<LSPosedSignal>,
@@ -61,7 +63,7 @@ class LSPosedBridgeFieldProbe {
                         append(value?.javaClass?.name ?: value?.toString() ?: "null")
                     },
                     detailMonospace = true,
-                )
+                ).localized(LSPosedCopyKey.SL_BRIDGE_FIELD)
             }.getOrNull()
         }
 

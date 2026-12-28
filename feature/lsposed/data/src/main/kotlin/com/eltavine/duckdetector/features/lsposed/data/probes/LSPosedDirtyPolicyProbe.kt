@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
 
 data class LSPosedDirtyPolicyProbeResult(
     /** At least one oracle passed its own checks, so its allowed edges describe the live policy. */
@@ -184,38 +185,50 @@ class LSPosedDirtyPolicyProbe {
             .distinct()
             .joinToString(" + ")
         return listOfNotNull(
-            policySignal(
+            dirtyPolicySignal(
                 verdict = ruleVerdict(nativeTrack, nativeTrack.systemServerExecmemAllowed, javaTrack, javaTrack.systemServerExecmemAllowed),
                 id = "policy_system_server_execmem",
                 label = "system_server execmem",
+                labelKey = LSPosedCopyKey.SL_POLICY_EXECMEM,
+                detailKey = LSPosedCopyKey.SD_POLICY_EXECMEM,
+                sources = sources,
                 severity = LSPosedSignalSeverity.WARNING,
                 detail = "The $sources app_zygote SELinux access oracle reported system_server -> system_server:process execmem as allowed.",
             ),
-            policySignal(
+            dirtyPolicySignal(
                 verdict = ruleVerdict(nativeTrack, nativeTrack.magiskBinderCallAllowed, javaTrack, javaTrack.magiskBinderCallAllowed),
                 id = "policy_magisk_binder_call",
                 label = "Magisk binder",
+                labelKey = LSPosedCopyKey.SL_POLICY_MAGISK,
+                detailKey = LSPosedCopyKey.SD_POLICY_MAGISK,
+                sources = sources,
                 severity = LSPosedSignalSeverity.WARNING,
                 detail = "The $sources app_zygote SELinux access oracle reported untrusted_app -> magisk:binder call as allowed. This is supporting dirty-policy evidence, not an LSPosed-specific rule.",
             ),
-            policySignal(
+            dirtyPolicySignal(
                 verdict = ruleVerdict(nativeTrack, nativeTrack.ksuFileReadAllowed, javaTrack, javaTrack.ksuFileReadAllowed),
                 id = "policy_ksu_file_read",
                 label = "KernelSU file read",
+                labelKey = LSPosedCopyKey.SL_POLICY_KSU,
+                detailKey = LSPosedCopyKey.SD_POLICY_KSU,
+                sources = sources,
                 severity = LSPosedSignalSeverity.WARNING,
                 detail = "The $sources app_zygote SELinux access oracle reported untrusted_app -> ksu_file:file read as allowed. This is supporting dirty-policy evidence, not an LSPosed-specific rule.",
             ),
-            policySignal(
+            dirtyPolicySignal(
                 verdict = ruleVerdict(nativeTrack, nativeTrack.lsposedFileReadAllowed, javaTrack, javaTrack.lsposedFileReadAllowed),
                 id = "policy_lsposed_file_read",
                 label = "LSPosed file read",
+                labelKey = LSPosedCopyKey.SL_POLICY_LSPOSED,
+                detailKey = LSPosedCopyKey.SD_POLICY_LSPOSED,
+                sources = sources,
                 severity = LSPosedSignalSeverity.DANGER,
                 detail = "The $sources app_zygote SELinux access oracle reported untrusted_app -> lsposed_file:file read as allowed.",
             ),
         )
     }
 
-    private data class RuleVerdict(val allowed: Boolean, val trusted: Boolean) {
+    internal data class RuleVerdict(val allowed: Boolean, val trusted: Boolean) {
         override fun toString(): String = "allowed=$allowed, trusted=$trusted"
     }
 
@@ -368,28 +381,4 @@ class LSPosedDirtyPolicyProbe {
         }
     }
 
-    private fun policySignal(
-        verdict: RuleVerdict?,
-        id: String,
-        label: String,
-        severity: LSPosedSignalSeverity,
-        detail: String,
-    ): LSPosedSignal? {
-        if (verdict?.allowed != true) {
-            return null
-        }
-        return LSPosedSignal(
-            id = id,
-            probe = LSPosedProbe.DIRTY_POLICY,
-            label = label,
-            value = "Allowed",
-            group = LSPosedSignalGroup.POLICY,
-            severity = if (verdict.trusted) severity else LSPosedSignalSeverity.WARNING,
-            detail = if (verdict.trusted) {
-                detail
-            } else {
-                "$detail The oracle failed its own controls, so this is lower-confidence evidence."
-            },
-        )
-    }
 }

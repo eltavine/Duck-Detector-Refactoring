@@ -17,6 +17,9 @@
 
 package com.eltavine.duckdetector.features.lsposed.domain
 
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedMethodCopy
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedSignalCopy
+
 enum class LSPosedStage {
     LOADING,
     READY,
@@ -81,6 +84,8 @@ data class LSPosedSignal(
     val detailMonospace: Boolean = false,
     /** Typed raw heap evidence. Not an attribution or a separate positive signal. */
     val heapEvidence: LSPosedHeapEvidence? = null,
+    /** Localizable copy; canonical [label], [value] and [detail] remain the English export. */
+    val copy: LSPosedSignalCopy? = null,
 )
 
 data class LSPosedHeapEvidence(
@@ -138,6 +143,8 @@ data class LSPosedMethodResult(
     val summary: String,
     val outcome: LSPosedMethodOutcome,
     val detail: String,
+    /** Localizable copy; canonical [label], [summary] and [detail] remain the English export. */
+    val copy: LSPosedMethodCopy? = null,
 ) {
     val label: String
         get() = method.label

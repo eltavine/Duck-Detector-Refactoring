@@ -21,6 +21,9 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedClassProbeResult(
     val signals: List<LSPosedSignal>,
@@ -72,6 +75,9 @@ class LSPosedClassProbe {
                     severity = LSPosedSignalSeverity.DANGER,
                     detail = hits.joinToString(separator = "\n"),
                     detailMonospace = true,
+                ).localized(
+                    family.copyKey,
+                    value = lsposedText(LSPosedCopyKey.VALUE_LOADED),
                 )
             }
         }
@@ -86,6 +92,9 @@ class LSPosedClassProbe {
                 severity = LSPosedSignalSeverity.WARNING,
                 detail = hiddenErrors.joinToString(separator = "\n"),
                 detailMonospace = true,
+            ).localized(
+                LSPosedCopyKey.SL_CLASS_ANOMALY,
+                value = lsposedText(LSPosedCopyKey.SV_REVIEW),
             )
         }
 
@@ -103,6 +112,7 @@ class LSPosedClassProbe {
     private data class ClassFamily(
         val id: String,
         val label: String,
+        val copyKey: LSPosedCopyKey,
         val classNames: List<String>,
     )
 
@@ -119,6 +129,7 @@ class LSPosedClassProbe {
             ClassFamily(
                 id = "legacy_api",
                 label = "Legacy Xposed API",
+                copyKey = LSPosedCopyKey.SL_LEGACY_XPOSED_API,
                 classNames = listOf(
                     "de.robv.android.xposed.XposedBridge",
                     "de.robv.android.xposed.XposedHelpers",
@@ -131,6 +142,7 @@ class LSPosedClassProbe {
             ClassFamily(
                 id = "libxposed_api",
                 label = "libXposed API",
+                copyKey = LSPosedCopyKey.SL_LIBXPOSED_API,
                 classNames = listOf(
                     "io.github.libxposed.api.XposedInterface",
                     "io.github.libxposed.api.XposedModule",
@@ -140,6 +152,7 @@ class LSPosedClassProbe {
             ClassFamily(
                 id = "lsposed_runtime",
                 label = "LSPosed service classes",
+                copyKey = LSPosedCopyKey.SL_LSPOSED_RUNTIME,
                 classNames = listOf(
                     "org.lsposed.lspd.core.Main",
                     "org.lsposed.lspd.service.LSPosedService",

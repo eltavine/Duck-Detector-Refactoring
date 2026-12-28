@@ -21,6 +21,9 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedPlural
 import java.io.File
 
 data class LSPosedRuntimeArtifactProbeResult(
@@ -85,6 +88,9 @@ class LSPosedRuntimeArtifactProbe(
                     severity = LSPosedSignalSeverity.DANGER,
                     detail = hits.joinToString(separator = "\n"),
                     detailMonospace = true,
+                ).localized(
+                    LSPosedCopyKey.SL_UNIX_SOCKETS,
+                    value = lsposedPlural(LSPosedCopyKey.SV_HIT_COUNT, hits.size),
                 )
             }
 
@@ -105,6 +111,9 @@ class LSPosedRuntimeArtifactProbe(
                     severity = LSPosedSignalSeverity.DANGER,
                     detail = hits.joinToString(separator = "\n"),
                     detailMonospace = true,
+                ).localized(
+                    LSPosedCopyKey.SL_FILE_DESCRIPTORS,
+                    value = lsposedPlural(LSPosedCopyKey.SV_HIT_COUNT, hits.size),
                 )
             }
 
@@ -125,6 +134,9 @@ class LSPosedRuntimeArtifactProbe(
                     severity = LSPosedSignalSeverity.WARNING,
                     detail = hits.joinToString(separator = "\n"),
                     detailMonospace = true,
+                ).localized(
+                    LSPosedCopyKey.SL_ENVIRONMENT_VARIABLES,
+                    value = lsposedPlural(LSPosedCopyKey.SV_HIT_COUNT, hits.size),
                 )
             }
 

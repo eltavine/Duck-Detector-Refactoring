@@ -24,6 +24,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 /** Only the LSPosed-family timing verdicts belong in this detector. */
 internal object NativeTestBinderTransactionProbe {
@@ -42,6 +46,19 @@ internal object NativeTestBinderTransactionProbe {
     fun describe(snapshot: BinderTimingSnapshot): LegacyBinderObservation {
         val signals = classifyRatios(snapshot.ratios, snapshot.verdicts)
         val limited = snapshot.coverageLimited || targets.any { snapshot.verdicts[it] == null }
+        val detail = snapshot.detailFor(targets)
+        val summaryCopy = when {
+            snapshot.error != null -> lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE)
+            signals.isNotEmpty() -> lsposedText(
+                LSPosedCopyKey.MS_TIMING_ANOMALY,
+                lsposedLiteral(signals.size.toString()),
+            )
+            !limited -> lsposedText(LSPosedCopyKey.SM_TIMING_THRESHOLDS_NOT_EXCEEDED)
+            else -> lsposedText(
+                LSPosedCopyKey.MS_TIMING_ROUNDS,
+                lsposedLiteral(snapshot.completedRounds.toString()),
+            )
+        }
         return LegacyBinderObservation(
             summary = when {
                 snapshot.error != null -> "Unavailable"
@@ -49,7 +66,9 @@ internal object NativeTestBinderTransactionProbe {
                 !limited -> "Original Binder timing thresholds not exceeded"
                 else -> "Original Binder timing " + snapshot.completedRounds + "/20 rounds"
             },
-            detail = snapshot.detailFor(targets),
+            detail = detail,
+            summaryCopy = summaryCopy,
+            detailCopy = lsposedLiteral(detail),
             outcome = when {
                 signals.isNotEmpty() -> LSPosedMethodOutcome.DETECTED
                 !limited -> LSPosedMethodOutcome.CLEAN
@@ -75,6 +94,12 @@ internal object NativeTestBinderTransactionProbe {
             detail = "NativeTest FindTransactions: actual 20x100 activity Binder calls, " +
                 "including control, action=2, original token, string and strong Binder; " +
                 "threshold exceeded for " + displayName(target) + ". Timing remains heuristic evidence.",
+        ).localized(
+            label = lsposedText(LSPosedCopyKey.SL_BINDER_TIMING, lsposedLiteral(displayName(target))),
+            detail = lsposedText(
+                LSPosedCopyKey.SD_BINDER_TIMING,
+                lsposedLiteral(displayName(target)),
+            ),
         )
     }
 

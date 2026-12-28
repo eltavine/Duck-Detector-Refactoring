@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedStackProbeResult(
     val signals: List<LSPosedSignal>,
@@ -35,6 +39,7 @@ class LSPosedStackProbe {
                 analyzeStack(
                     id = "current",
                     label = "Current thread stack",
+                    labelKey = LSPosedCopyKey.SL_CURRENT_STACK,
                     frames = Thread.currentThread().stackTrace,
                 ),
             )
@@ -42,6 +47,7 @@ class LSPosedStackProbe {
                 analyzeStack(
                     id = "throwable",
                     label = "Synthetic throwable stack",
+                    labelKey = LSPosedCopyKey.SL_SYNTHETIC_STACK,
                     frames = Throwable().stackTrace,
                 ),
             )
@@ -55,6 +61,7 @@ class LSPosedStackProbe {
     private fun analyzeStack(
         id: String,
         label: String,
+        labelKey: LSPosedCopyKey,
         frames: Array<StackTraceElement>,
     ): List<LSPosedSignal> {
         val filteredFrames = frames.filterNot { frame ->
@@ -67,6 +74,7 @@ class LSPosedStackProbe {
             rendered.contains(signature, ignoreCase = true)
         } ?: return emptyList()
 
+        val framesPreview = filteredFrames.take(8).joinToString("\n") { it.toString() }
         return listOf(
             LSPosedSignal(
                 id = "stack_$id",
@@ -82,6 +90,14 @@ class LSPosedStackProbe {
                     }
                 }.trim(),
                 detailMonospace = true,
+            ).localized(
+                labelKey,
+                value = lsposedText(LSPosedCopyKey.SV_MATCHED),
+                detail = lsposedText(
+                    LSPosedCopyKey.SD_STACK,
+                    lsposedLiteral(token),
+                    lsposedLiteral(framesPreview),
+                ),
             ),
         )
     }

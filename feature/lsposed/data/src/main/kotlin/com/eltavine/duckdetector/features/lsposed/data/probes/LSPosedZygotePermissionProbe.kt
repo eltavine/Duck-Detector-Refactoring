@@ -27,6 +27,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import java.io.File
 
 data class LSPosedZygotePermissionProbeResult(
@@ -122,6 +126,20 @@ class LSPosedZygotePermissionProbe {
                     append(currentGids.sorted().joinToString(" "))
                 },
                 detailMonospace = true,
+            ).localized(
+                label = lsposedText(
+                    LSPosedCopyKey.SL_ZYGOTE_GID_MISMATCH,
+                    lsposedLiteral(mismatch.rule.shortLabel),
+                ),
+                value = lsposedText(LSPosedCopyKey.SV_RESTRICTED),
+                detail = lsposedText(
+                    LSPosedCopyKey.SD_ZYGOTE_GID_MISMATCH,
+                    lsposedLiteral(mismatch.rule.permission),
+                    lsposedLiteral(
+                        mismatch.missingGids.joinToString { gid -> "${gid.label} (${gid.id})" },
+                    ),
+                    lsposedLiteral(currentGids.sorted().joinToString(" ")),
+                ),
             )
         }
 
