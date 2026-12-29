@@ -3,13 +3,11 @@ public abstract interface class com/eltavine/duckdetector/core/report/DetectorHe
 	public abstract fun getStatus ()Lcom/eltavine/duckdetector/core/evidence/DetectorStatus;
 	public abstract fun getSummary ()Ljava/lang/String;
 	public abstract fun getTitle ()Ljava/lang/String;
-	public fun getTypedCopy ()Lcom/eltavine/duckdetector/core/copy/DetectorHeadlineCopy;
 	public abstract fun getVerdict ()Ljava/lang/String;
 }
 
 public final class com/eltavine/duckdetector/core/report/DetectorHeadline$DefaultImpls {
 	public static fun getFindingDetail (Lcom/eltavine/duckdetector/core/report/DetectorHeadline;)Ljava/lang/String;
-	public static fun getTypedCopy (Lcom/eltavine/duckdetector/core/report/DetectorHeadline;)Lcom/eltavine/duckdetector/core/copy/DetectorHeadlineCopy;
 }
 
 public final class com/eltavine/duckdetector/core/report/DetectorReport {

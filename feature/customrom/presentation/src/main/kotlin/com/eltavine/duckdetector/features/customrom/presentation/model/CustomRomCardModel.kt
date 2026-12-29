@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.customrom.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.features.customrom.presentation.copy.CustomRomCardCopy
@@ -37,7 +38,7 @@ data class CustomRomCardModel(
     val scanRows: List<CustomRomDetailRowModel>,
     /** Typed localized presentation of this card; canonical English fields above stay for export. */
     val cardCopy: CustomRomCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = cardCopy
 }
 

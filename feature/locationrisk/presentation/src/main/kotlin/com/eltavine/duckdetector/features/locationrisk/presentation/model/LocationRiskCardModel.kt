@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.locationrisk.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -30,7 +31,7 @@ data class LocationRiskCardModel(
     val headerFacts: List<LocationRiskDetailRowModel>,
     val sections: List<LocationRiskSectionModel>,
     val copy: LocationRiskCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = copy
 }
 

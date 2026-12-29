@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.systemproperties.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.features.systemproperties.presentation.copy.SystemPropertiesCardCopy
@@ -39,7 +40,7 @@ data class SystemPropertiesCardModel(
     val methodRows: List<SystemPropertiesDetailRowModel>,
     val scanRows: List<SystemPropertiesDetailRowModel>,
     val cardCopy: SystemPropertiesCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = cardCopy
 }
 

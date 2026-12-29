@@ -8,10 +8,11 @@ resource-binding API. This document covers how to execute one detector migration
 detector semantics or leaving half of a card behind.
 
 The migration unit is **one complete detector**, not one card region. A migrated card owns all of
-its visible copy. Typed copy leaves a feature only through the shared summary contract
-(`DetectorHeadline.typedCopy` to `DetectorSummary.typedCopy`), which dashboard findings and scan
-notifications resolve with the app-wide resolver. Export models (`DetectorReport`), the headless SDK
-and canonical English card fields remain canonical.
+its visible copy. Typed copy leaves a feature only through the shared summary contract: the card
+model implements the optional `HasHeadlineCopy` capability, and summarize copies its
+`typedCopy` into `DetectorSummary.typedCopy`, which dashboard findings and scan notifications
+resolve with the app-wide resolver. Export models (`DetectorReport`), the headless SDK and
+canonical English card fields remain canonical.
 
 The completed Bootloader card is the reference implementation. Use its files to answer questions
 about naming, splitting, scope and tests; do not copy its feature-specific enums or wording into
@@ -29,9 +30,9 @@ another detector.
    from presentation to an Android module.
 3. **Preserve behavior and canonical output.** Do not change probes, verdict rules, evidence,
    `finding.id` values or canonical English fields. Keep existing canonical model fields populated;
-   attach typed copy beside them or in the existing `copy` slot, and expose that complete copy as
-   `DetectorHeadline.typedCopy` so `DetectorSummary` can publish it to the dashboard and
-   notifications. Export reports stay canonical English.
+   attach typed copy beside them or in the existing `copy` slot, implement `HasHeadlineCopy` on
+   the card model, and expose that complete copy as `typedCopy` so `DetectorSummary` can publish
+   it to the dashboard and notifications. Export reports stay canonical English.
 4. **No legacy escape hatches.** Do not add a `localizeDetectorCopy` call, a detector-copy scope, a
    text-driven heuristic, a resource lookup in presentation or a new entry/relaxation in
    `.github/policies/text-protocols.json`. The old bridge and its allowlist entries are gone.

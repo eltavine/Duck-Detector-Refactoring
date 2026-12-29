@@ -19,6 +19,7 @@ package com.eltavine.duckdetector.features.tee.presentation.model
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -138,7 +139,7 @@ data class TeeCardModel(
     val certificateDiagnostics: List<String> = emptyList(),
     /** Typed visible copy resolved by the UI; canonical fields above remain for export. */
     val copy: TeeCardCopy? = null,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     /** Only a genuinely typed card copy is published; legacy canonical fallbacks stay null. */
     override val typedCopy: DetectorHeadlineCopy? get() = copy
 }

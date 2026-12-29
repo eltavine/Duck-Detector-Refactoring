@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.dangerousapps.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
@@ -38,7 +39,7 @@ data class DangerousAppsCardModel(
     val impactRows: List<DangerousAppsDetailRowModel> = emptyList(),
     val methodRows: List<DangerousAppsDetailRowModel> = emptyList(),
     val cardCopy: DangerousAppsCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = cardCopy
 
     /** Rendering-only severity for the Packages section. */

@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.memory.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCardCopy
@@ -37,7 +38,7 @@ data class MemoryCardModel(
     val scanRows: List<MemoryDetailRowModel>,
     val integrityOverview: MemoryIntegrityOverviewModel,
     val copy: MemoryCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = copy
 }
 

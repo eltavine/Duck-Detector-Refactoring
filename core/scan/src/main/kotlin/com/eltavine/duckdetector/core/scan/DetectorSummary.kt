@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.core.scan
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
 /**
@@ -58,5 +59,5 @@ public fun DetectorHeadline.summarize(id: DetectorId, ready: Boolean): DetectorS
     summary = summary,
     ready = ready,
     findingDetail = findingDetail,
-    typedCopy = typedCopy,
+    typedCopy = (this as? HasHeadlineCopy)?.typedCopy,
 )

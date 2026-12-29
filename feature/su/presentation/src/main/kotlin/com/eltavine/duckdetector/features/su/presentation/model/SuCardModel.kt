@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.su.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -34,7 +35,7 @@ data class SuCardModel(
     val methodRows: List<SuDetailRowModel>,
     val scanRows: List<SuDetailRowModel>,
     val copy: SuCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = copy
 }
 

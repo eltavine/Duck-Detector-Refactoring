@@ -24,6 +24,7 @@ package com.eltavine.duckdetector.core.copy
  * feature (dashboard findings, notifications) can render a detector's title, verdict and summary
  * through the shared [CopyResolver] without depending on the feature's UI or its copy catalog.
  * The canonical English strings on the report contract stay untouched for export and logging.
+ * This presentation contract is not part of the stable SDK ABI.
  */
 public interface DetectorHeadlineCopy {
     public val title: UiText

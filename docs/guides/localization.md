@@ -129,11 +129,14 @@ crosses feature boundaries as pure descriptors and is resolved only by the app-w
 - `:core:copy` defines `DetectorHeadlineCopy`: typed `title`, `verdict`, `summaryParagraphs` and an
   optional `findingDetail`. `summaryParagraphs` is a list because a detector may publish more than
   one paragraph.
-- A card model that implements `DetectorHeadline` exposes its existing typed copy model through
-  `typedCopy: DetectorHeadlineCopy?`. The canonical `title`, `verdict`, `summary` and
-  `findingDetail` strings stay untouched for export, logging and headless consumers.
+- A localized card model implements the optional `HasHeadlineCopy` capability from `:core:copy`
+  alongside `DetectorHeadline` and exposes its existing typed copy model through
+  `typedCopy: DetectorHeadlineCopy?`. The report contract does not depend on the copy contract.
+  The canonical `title`, `verdict`, `summary` and `findingDetail` strings stay untouched for
+  export, logging and headless consumers.
 - `DetectorSummary.typedCopy` carries the same optional descriptor for the current scan.
-  `DetectorHeadline.summarize` copies it next to the canonical fields and `domainVerdict`.
+  `DetectorHeadline.summarize` obtains it through a safe `HasHeadlineCopy` cast and copies it
+  next to the canonical fields and `domainVerdict`.
 - Dashboard findings map detector-sourced copy to `DashboardFindingContentCopy.DetectorSourced`
   and render it through the root resolver. The root resolver merges `DashboardCopyCatalog` with
   every detector catalog because the overview summary nests detector title descriptors.

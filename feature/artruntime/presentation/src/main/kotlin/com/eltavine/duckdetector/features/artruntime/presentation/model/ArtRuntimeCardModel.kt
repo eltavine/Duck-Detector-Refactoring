@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.artruntime.presentation.model
 
 import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeCardCopy
@@ -38,7 +39,7 @@ data class ArtRuntimeCardModel(
     val totalTaskCount: Int,
     val artDaemonCount: Int,
     val copy: ArtRuntimeCardCopy,
-) : DetectorHeadline {
+) : DetectorHeadline, HasHeadlineCopy {
     override val typedCopy: DetectorHeadlineCopy get() = copy
 }
 
