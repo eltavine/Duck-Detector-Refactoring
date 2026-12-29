@@ -24,6 +24,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
     api(project(":core:detector"))
     api(project(":core:native"))
     api(project(":feature:memory:domain"))

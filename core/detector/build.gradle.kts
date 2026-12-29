@@ -35,7 +35,6 @@ kotlin {
 }
 
 dependencies {
-    testImplementation(project(":core:copy"))
     api(project(":core:evidence"))
     api(project(":core:report"))
     implementation(project(":core:scan"))

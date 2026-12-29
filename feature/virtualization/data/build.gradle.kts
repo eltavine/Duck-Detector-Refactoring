@@ -28,6 +28,7 @@ dependencies {
     api(project(":capability:helperprocess:data"))
     api(project(":capability:packageinventory:data"))
     api(project(":capability:packageinventory:domain"))
+    implementation(project(":core:copy"))
     api(project(":core:detector"))
     implementation(project(":core:native"))
     implementation(project(":core:platform"))

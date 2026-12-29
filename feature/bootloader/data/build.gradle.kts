@@ -28,6 +28,7 @@ dependencies {
     implementation(project(":capability:attestation:domain"))
     api(project(":capability:systemproperties:data"))
     api(project(":capability:systemproperties:domain"))
+    implementation(project(":core:copy"))
     api(project(":core:detector"))
     implementation(project(":core:native"))
     api(project(":feature:bootloader:domain"))

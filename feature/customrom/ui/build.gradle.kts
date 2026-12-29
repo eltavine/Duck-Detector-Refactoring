@@ -35,4 +35,5 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
+    testImplementation(project(":feature:customrom:domain"))
 }

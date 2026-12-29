@@ -32,6 +32,7 @@
             "domain"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:native",
             ":core:platform",
@@ -64,6 +65,7 @@
             "presentation"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:report",
             ":core:detector",
