@@ -44,6 +44,7 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.lookupPackageId
 import com.eltavine.duckdetector.features.nativeroot.data.probes.observePagePair
 import com.eltavine.duckdetector.features.nativeroot.data.probes.readSelfCredentials
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCoverage
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
@@ -260,12 +261,13 @@ class NativeRootRepository(
         )
     }
 
-    private fun NativeRootNativeFinding.toDomainFinding(
+    internal fun NativeRootNativeFinding.toDomainFinding(
         index: Int,
     ): NativeRootFinding {
+        val kind = nativeFindingKind(label)
         return NativeRootFinding(
             id = "${group.lowercase()}_$index",
-            kind = nativeFindingKind(label),
+            kind = kind,
             label = label,
             value = value,
             detail = detail,
@@ -273,6 +275,7 @@ class NativeRootRepository(
             severity = severityFromRaw(severity),
             detailMonospace = true,
             copy = copy,
+            coverage = nativeFindingCoverage(kind, value),
         )
     }
 
@@ -336,4 +339,23 @@ private fun nativeFindingKind(label: String): NativeRootFindingKind = when (labe
     "Temp root CVE exploit artifact" -> NativeRootFindingKind.TEMP_ROOT_CVE_ARTIFACT
     "LSPosed root-context process" -> NativeRootFindingKind.LSPOSED_ROOT_CONTEXT
     else -> NativeRootFindingKind.RAW
+}
+
+private fun nativeFindingCoverage(
+    kind: NativeRootFindingKind,
+    value: String,
+): NativeRootFindingCoverage = when (kind) {
+    NativeRootFindingKind.STATX_UNAVAILABLE -> when (value) {
+        "Unavailable" -> NativeRootFindingCoverage.UNAVAILABLE
+        "Inconclusive" -> NativeRootFindingCoverage.COVERAGE_LIMITED
+        else -> NativeRootFindingCoverage.NONE
+    }
+    NativeRootFindingKind.APATCH_MINCORE,
+    NativeRootFindingKind.APATCH_TIMING,
+    NativeRootFindingKind.PROCFS_ATIME -> if (value == "Unavailable") {
+        NativeRootFindingCoverage.UNAVAILABLE
+    } else {
+        NativeRootFindingCoverage.NONE
+    }
+    else -> NativeRootFindingCoverage.NONE
 }

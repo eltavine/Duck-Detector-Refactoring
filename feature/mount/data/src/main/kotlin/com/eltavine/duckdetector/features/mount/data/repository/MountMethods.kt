@@ -62,7 +62,7 @@ internal fun buildMethods(
         snapshot.suspiciousTmpfsDetected,
     ).count { it }
     val literalMountIdMismatch = findings.any {
-        it.kind == MountFindingKind.STATX_MOUNT_ID_DIFFERS && it.severity == MountFindingSeverity.DANGER
+        it.kind == MountFindingKind.STATX_DATA_MOUNT_ID && it.severity == MountFindingSeverity.DANGER
     }
 
     return listOf(
