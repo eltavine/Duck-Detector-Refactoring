@@ -43,12 +43,13 @@ internal fun interface SoterEnvironmentInspector {
 internal class AndroidSoterEnvironmentInspector(
     context: Context,
     private val supportCatalog: SoterSupportCatalog = SoterSupportCatalog(),
+    private val localeProvider: SoterLocaleProvider = soterLocaleProvider(context),
 ) : SoterEnvironmentInspector {
 
     private val appContext = context.applicationContext
 
     override fun inspect(): SoterEnvironmentSnapshot {
-        val locale = appContext.resources.configuration.locales[0] ?: Locale.getDefault()
+        val locale = localeProvider.current()
         return SoterEnvironmentSnapshot(
             supportExpected = supportCatalog.expectsSupport(),
             simplifiedChineseLocale = isSimplifiedChinese(locale),
