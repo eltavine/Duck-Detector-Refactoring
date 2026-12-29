@@ -197,7 +197,6 @@
       "kind": "jvm",
       "ui": false,
       "allowed_project_dependencies": [
-        ":core:copy",
         ":core:evidence"
       ]
     },

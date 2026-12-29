@@ -15,7 +15,7 @@ inside one feature unit:     data -> domain
                              ui -> detector + presentation + domain
 inside one capability unit:  data -> domain
 
-:core:report -> :core:copy + :core:evidence
+:core:report -> :core:evidence
 :core:scan -> :core:copy + :core:evidence + :core:report
 :core:detector -> :core:evidence + :core:report
 :core:ui -> :core:designsystem + :core:evidence + :core:report + :core:scan

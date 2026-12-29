@@ -24,6 +24,7 @@ import com.eltavine.duckdetector.buildlogic.boundaries.PolicyFixtures.withMember
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class ModuleBoundaryValidatorTest {
 
@@ -218,6 +219,35 @@ class ModuleBoundaryValidatorTest {
     }
 
     @Test
+    fun `production policy rejects report copy and allows scan and ui copy`() {
+        val policy = repositoryPolicy()
+        val report = facts(
+            ":core:report",
+            ModuleKind.JVM,
+            projects = mapOf("implementation" to setOf(":core:copy")),
+        )
+        val scan = facts(
+            ":core:scan",
+            ModuleKind.JVM,
+            projects = mapOf("implementation" to setOf(":core:copy")),
+        )
+        val ui = facts(
+            ":core:ui",
+            ModuleKind.ANDROID_LIBRARY,
+            projects = mapOf("implementation" to setOf(":core:copy")),
+        )
+
+        assertEquals(emptyList<String>(), ModuleBoundaryValidator.validatePolicy(policy))
+        assertEquals(emptyList<String>(), ModuleBoundaryValidator.validateProject(policy, scan))
+        assertEquals(emptyList<String>(), ModuleBoundaryValidator.validateProject(policy, ui))
+        val errors = ModuleBoundaryValidator.validateProject(policy, report)
+        assertTrue(
+            "expected report -> copy to be rejected, was $errors",
+            errors.any { it.contains(":core:report depends on :core:copy through 'implementation'") },
+        )
+    }
+
+    @Test
     fun `rejects modules whose plugin does not match their kind`() {
         assertProjectError(facts(":feature:example:domain", ModuleKind.ANDROID_LIBRARY), "classified as jvm but applies android-library")
         assertProjectError(facts(":core:scan", null), "applies no recognised module plugin")
@@ -274,5 +304,12 @@ class ModuleBoundaryValidatorTest {
     private fun assertProjectError(facts: ProjectFacts, expected: String) {
         val errors = ModuleBoundaryValidator.validateProject(policy(), facts)
         assertTrue("expected '$expected' in $errors", errors.any { it.contains(expected) })
+    }
+
+    private fun repositoryPolicy(): ModuleBoundaryPolicy {
+        val root = generateSequence(File(System.getProperty("user.dir") ?: ".").absoluteFile) { it.parentFile }
+            .firstOrNull { File(it, ModuleBoundaryPolicy.RELATIVE_PATH).isFile }
+            ?: error("Cannot locate ${ModuleBoundaryPolicy.RELATIVE_PATH}")
+        return ModuleBoundaryPolicy.parse(File(root, ModuleBoundaryPolicy.RELATIVE_PATH).readText())
     }
 }
