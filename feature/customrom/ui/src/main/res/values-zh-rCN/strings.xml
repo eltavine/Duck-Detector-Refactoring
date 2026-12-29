@@ -38,7 +38,7 @@
     <string name="customrom_copy_value_modified_system">已修改的系统</string>
     <string name="customrom_copy_value_native_symbol_trace">原生符号痕迹</string>
     <string name="customrom_copy_value_rom_joined">%1$s/%2$s</string>
-    <string name="customrom_copy_value_rom_overflow">+%1$s</string>
+    <string name="customrom_copy_value_rom_overflow">%1$s +%2$s</string>
     <string name="customrom_copy_value_layout_error">布局错误 (810)</string>
     <string name="customrom_copy_value_partial_coverage">部分覆盖</string>
     <string name="customrom_copy_value_constants_found">发现常量</string>

@@ -38,7 +38,7 @@
     <string name="customrom_copy_value_modified_system">Modified System</string>
     <string name="customrom_copy_value_native_symbol_trace">Native symbol trace</string>
     <string name="customrom_copy_value_rom_joined">%1$s/%2$s</string>
-    <string name="customrom_copy_value_rom_overflow">+%1$s</string>
+    <string name="customrom_copy_value_rom_overflow">%1$s +%2$s</string>
     <string name="customrom_copy_value_layout_error">Layout error (810)</string>
     <string name="customrom_copy_value_partial_coverage">Partial coverage</string>
     <string name="customrom_copy_value_constants_found">Constants found</string>
