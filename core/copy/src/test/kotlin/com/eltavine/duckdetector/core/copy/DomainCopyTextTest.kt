@@ -76,7 +76,8 @@ class DomainCopyTextTest {
 
         assertEquals(2L, count.count)
         assertEquals(DomainCopySeparator.COMMA, items.separator)
-        assertTrue(count.args.single() is DomainCopyArg.Nested<*>)
+        val arg: DomainCopyArg<TestKey> = count.args.single()
+        assertTrue(arg is DomainCopyArg.Nested)
     }
 
     @Test
@@ -98,7 +99,10 @@ class DomainCopyTextTest {
         )
 
         assertEquals(FirstKey.First, parent.key)
-        assertTrue(parent.args.single() is DomainCopyArg.Nested<*>)
-        assertEquals(listOf(first, second), joined.parts)
+        val arg: DomainCopyArg<SharedKey> = parent.args.single()
+        val text: DomainCopyText<SharedKey> = (arg as DomainCopyArg.Nested).text
+        val parts: List<DomainCopyText<SharedKey>> = joined.parts
+        assertEquals(joined, text)
+        assertEquals(listOf(first, second), parts)
     }
 }

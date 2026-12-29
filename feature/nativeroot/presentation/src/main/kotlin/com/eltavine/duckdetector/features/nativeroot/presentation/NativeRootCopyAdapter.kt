@@ -32,20 +32,14 @@ internal fun NativeRootTextKey.toCopyKey(): CopyKey = when (this) {
     is NativeRootNativeCopyId -> NativeRootNativeCopyKey.valueOf(name)
 }
 
-internal fun DomainCopyText<*>.toCopyText(): CopyUiText = when (this) {
+internal fun DomainCopyText<NativeRootTextKey>.toCopyText(): CopyUiText = when (this) {
     is DomainCopyText.Literal -> CopyUiText.Literal(value)
-    is DomainCopyText.Message -> {
-        val typedKey = key as? NativeRootTextKey ?: error("NativeRoot copy uses a foreign key: $key")
-        CopyUiText.Message(typedKey.toCopyKey(), args.map { it.toCopyArg() })
-    }
-    is DomainCopyText.Plural -> {
-        val typedKey = key as? NativeRootTextKey ?: error("NativeRoot copy uses a foreign key: $key")
-        CopyUiText.Plural(typedKey.toCopyKey(), count, args.map { it.toCopyArg() })
-    }
+    is DomainCopyText.Message -> CopyUiText.Message(key.toCopyKey(), args.map { it.toCopyArg() })
+    is DomainCopyText.Plural -> CopyUiText.Plural(key.toCopyKey(), count, args.map { it.toCopyArg() })
     is DomainCopyText.Join -> error("NativeRoot copy does not describe joined text")
 }
 
-internal fun DomainCopyArg<*>.toCopyArg(): CopyArg = when (this) {
+internal fun DomainCopyArg<NativeRootTextKey>.toCopyArg(): CopyArg = when (this) {
     is DomainCopyArg.Literal -> CopyArg.Literal(value)
     is DomainCopyArg.Count -> CopyArg.Count(value)
     is DomainCopyArg.Nested -> CopyArg.Nested(text.toCopyText())

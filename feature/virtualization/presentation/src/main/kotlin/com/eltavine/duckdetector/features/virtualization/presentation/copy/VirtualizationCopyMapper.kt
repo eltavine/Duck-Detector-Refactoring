@@ -5,10 +5,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.presentation.copy
 
-import com.eltavine.duckdetector.core.copy.DomainCopyText
-
 import com.eltavine.duckdetector.core.copy.DomainCopyArg
-
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyArg
@@ -22,15 +20,15 @@ object VirtualizationCopyMapper {
         return VirtualizationCopyKey.valueOf(id.name)
     }
 
-    fun toUiText(text: DomainCopyText<*>): UiText {
+    fun toUiText(text: VirtualizationCopyText): UiText {
         return when (text) {
             is DomainCopyText.Literal -> UiText.Literal(text.value)
             is DomainCopyText.Message -> UiText.Message(
-                key = key(text.key as? VirtualizationCopyId ?: error("Non-Virtualization copy key")),
+                key = key(text.key),
                 args = text.args.map(::toTextArg),
             )
             is DomainCopyText.Plural -> UiText.Plural(
-                key = key(text.key as? VirtualizationCopyId ?: error("Non-Virtualization copy key")),
+                key = key(text.key),
                 count = text.count,
                 args = text.args.map(::toTextArg),
             )
@@ -58,7 +56,7 @@ object VirtualizationCopyMapper {
         return toUiText(DomainCopyText.Plural(id, count.toLong(), args.toList()))
     }
 
-    private fun toTextArg(arg: DomainCopyArg<*>): TextArg {
+    private fun toTextArg(arg: VirtualizationCopyArg): TextArg {
         return when (arg) {
             is DomainCopyArg.Literal -> TextArg.Literal(arg.value)
             is DomainCopyArg.Count -> TextArg.Count(arg.value)
