@@ -13,6 +13,18 @@ public final class com/eltavine/duckdetector/sdk/DuckDetector {
 	public final fun scan (Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public class com/eltavine/duckdetector/sdk/DuckDetectorAppComponentFactory : android/app/AppComponentFactory {
+	public fun <init> ()V
+	public fun <init> (Landroid/app/AppComponentFactory;)V
+	public static fun captureAtAppComponentFactory ()V
+	public fun instantiateActivity (Ljava/lang/ClassLoader;Ljava/lang/String;Landroid/content/Intent;)Landroid/app/Activity;
+	public fun instantiateApplication (Ljava/lang/ClassLoader;Ljava/lang/String;)Landroid/app/Application;
+	public fun instantiateClassLoader (Ljava/lang/ClassLoader;Landroid/content/pm/ApplicationInfo;)Ljava/lang/ClassLoader;
+	public fun instantiateProvider (Ljava/lang/ClassLoader;Ljava/lang/String;)Landroid/content/ContentProvider;
+	public fun instantiateReceiver (Ljava/lang/ClassLoader;Ljava/lang/String;Landroid/content/Intent;)Landroid/content/BroadcastReceiver;
+	public fun instantiateService (Ljava/lang/ClassLoader;Ljava/lang/String;Landroid/content/Intent;)Landroid/app/Service;
+}
+
 public final class com/eltavine/duckdetector/sdk/DuckDetectorZygotePreload : android/app/ZygotePreload {
 	public fun <init> ()V
 	public fun doPreload (Landroid/content/pm/ApplicationInfo;)V

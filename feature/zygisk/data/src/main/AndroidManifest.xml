@@ -16,12 +16,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application
-        android:appComponentFactory="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskEarlyIoComponentFactory"
-        tools:replace="android:appComponentFactory">
+    <application>
         <service
             android:name="com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceService"
             android:process=":ptrace_io"

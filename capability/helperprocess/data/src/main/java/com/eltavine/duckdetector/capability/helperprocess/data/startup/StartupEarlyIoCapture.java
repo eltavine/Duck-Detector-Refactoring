@@ -15,29 +15,82 @@
  * limitations under the License.
  */
 
-package com.eltavine.duckdetector.features.zygisk.data.startup;
+package com.eltavine.duckdetector.capability.helperprocess.data.startup;
 
+import android.app.Application;
 import android.os.Process;
 import android.system.Os;
 import android.system.OsConstants;
 import java.io.FileDescriptor;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-final class ZygiskSelfIoReader {
-    static final class IoCounters {
-        final long syscr;
-        final long rchar;
+public final class StartupEarlyIoCapture {
+    public interface IoTextSupplier {
+        String read() throws Exception;
+    }
 
-        IoCounters(long syscr, long rchar) {
+    public static final class IoCounters {
+        public final long syscr;
+        public final long rchar;
+
+        public IoCounters(long syscr, long rchar) {
             this.syscr = syscr;
             this.rchar = rchar;
         }
     }
 
-    private ZygiskSelfIoReader() {
+    private static final AtomicBoolean CAPTURED = new AtomicBoolean(false);
+    private static volatile long earlySyscr = -1L;
+    private static volatile long earlyRchar = -1L;
+    private static volatile String earlyError = null;
+
+    private StartupEarlyIoCapture() {
     }
 
-    static String readSelfIoText() throws Exception {
+    public static void captureAtAppComponentFactory() {
+        String processName;
+        try {
+            processName = Application.getProcessName();
+        } catch (Throwable ignored) {
+            return;
+        }
+        captureIfReadHelper(processName, StartupEarlyIoCapture::readSelfIoText);
+    }
+
+    public static boolean hasCapturedSnapshot() {
+        return CAPTURED.get();
+    }
+
+    public static long getEarlySyscr() {
+        return earlySyscr;
+    }
+
+    public static long getEarlyRchar() {
+        return earlyRchar;
+    }
+
+    public static String getEarlyError() {
+        return earlyError;
+    }
+
+    public static void captureIfReadHelper(String processName, IoTextSupplier reader) {
+        if (processName == null || !processName.contains(":zygisk_read_")) {
+            return;
+        }
+        if (!CAPTURED.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            IoCounters counters = parseIoText(reader.read());
+            earlySyscr = counters.syscr;
+            earlyRchar = counters.rchar;
+        } catch (Throwable error) {
+            earlyError = error.getMessage() != null ? error.getMessage() : "early /proc/self/io read failed";
+        }
+    }
+
+    public static String readSelfIoText() throws Exception {
         int flags = OsConstants.O_RDONLY | OsConstants.O_CLOEXEC;
         byte[] buffer = new byte[1024];
         long original = Os.prctl(OsConstants.PR_GET_DUMPABLE, 0, 0, 0, 0);
@@ -72,7 +125,7 @@ final class ZygiskSelfIoReader {
         return new String(buffer, 0, count, StandardCharsets.US_ASCII);
     }
 
-    static IoCounters parseIoText(String text) {
+    public static IoCounters parseIoText(String text) {
         long parsedSyscr = -1L;
         long parsedRchar = -1L;
         int start = 0;
@@ -91,6 +144,13 @@ final class ZygiskSelfIoReader {
             start = end + 1;
         }
         return new IoCounters(parsedSyscr, parsedRchar);
+    }
+
+    public static void resetForTest() {
+        CAPTURED.set(false);
+        earlySyscr = -1L;
+        earlyRchar = -1L;
+        earlyError = null;
     }
 
     private static long parseLongOrInvalid(String value) {

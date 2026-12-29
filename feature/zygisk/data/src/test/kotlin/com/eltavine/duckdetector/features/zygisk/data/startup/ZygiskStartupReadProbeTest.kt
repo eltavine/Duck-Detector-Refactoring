@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.zygisk.data.startup
 import android.content.ServiceConnection
 import android.os.Build
 import android.os.IBinder
+import com.eltavine.duckdetector.capability.helperprocess.data.startup.StartupEarlyIoCapture
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.zygisk.domain.StartupReadSample
@@ -53,46 +54,42 @@ class ZygiskStartupReadProbeTest {
 
     @Before
     fun setUp() {
-        ZygiskEarlyIoComponentFactory.resetForTest()
+        StartupEarlyIoCapture.resetForTest()
     }
 
     @After
     fun tearDown() {
-        ZygiskEarlyIoComponentFactory.resetForTest()
+        StartupEarlyIoCapture.resetForTest()
     }
 
     @Test
     fun sdkHostWithDifferentFactoryCannotRaiseDirectFindingFromServiceStartup() = runTest {
-        // Simulate an SDK host that keeps its own AppComponentFactory:
-        // ZygiskEarlyIoComponentFactory is never constructed and its callback is never invoked.
-        assertFalse(ZygiskEarlyIoComponentFactory.hasCapturedSnapshot())
-        assertEquals(-1L, ZygiskEarlyIoComponentFactory.getEarlySyscr())
-        assertEquals(-1L, ZygiskEarlyIoComponentFactory.getEarlyRchar())
-        assertNull(ZygiskEarlyIoComponentFactory.getEarlyError())
+        assertFalse(StartupEarlyIoCapture.hasCapturedSnapshot())
+        assertEquals(-1L, StartupEarlyIoCapture.getEarlySyscr())
+        assertEquals(-1L, StartupEarlyIoCapture.getEarlyRchar())
+        assertNull(StartupEarlyIoCapture.getEarlyError())
 
-        // Service-side /proc/self/io parsing must have no capture side effects.
-        val plainCounters = ZygiskSelfIoReader.parseIoText("rchar: 4967123\nsyscr: 219\n")
-        val azCounters = ZygiskSelfIoReader.parseIoText("rchar: 79105\nsyscr: 46\n")
-        // Ordinary service startup naturally reads ~65 KiB more than isolated after AppComponentFactory.
-        val ordCounters = ZygiskSelfIoReader.parseIoText("rchar: 5032849\nsyscr: 231\n")
-        assertFalse(ZygiskEarlyIoComponentFactory.hasCapturedSnapshot())
-        assertEquals(-1L, ZygiskEarlyIoComponentFactory.getEarlySyscr())
-        assertEquals(-1L, ZygiskEarlyIoComponentFactory.getEarlyRchar())
+        val plainCounters = StartupEarlyIoCapture.parseIoText("rchar: 4967123\nsyscr: 219\n")
+        val azCounters = StartupEarlyIoCapture.parseIoText("rchar: 79105\nsyscr: 46\n")
+        val ordCounters = StartupEarlyIoCapture.parseIoText("rchar: 5032849\nsyscr: 231\n")
+        assertFalse(StartupEarlyIoCapture.hasCapturedSnapshot())
+        assertEquals(-1L, StartupEarlyIoCapture.getEarlySyscr())
+        assertEquals(-1L, StartupEarlyIoCapture.getEarlyRchar())
 
         val samplesByService = mapOf<Class<*>, StartupReadSample>(
             ZygiskPlainIsoReadService1::class.java to StartupReadSample(
                 syscr = plainCounters.syscr,
                 rchar = plainCounters.rchar,
                 pid = 3101,
-                earlySyscr = ZygiskEarlyIoComponentFactory.getEarlySyscr(),
-                earlyRchar = ZygiskEarlyIoComponentFactory.getEarlyRchar(),
+                earlySyscr = StartupEarlyIoCapture.getEarlySyscr(),
+                earlyRchar = StartupEarlyIoCapture.getEarlyRchar(),
             ),
             ZygiskPlainIsoReadService2::class.java to StartupReadSample(
                 syscr = plainCounters.syscr + 2,
                 rchar = plainCounters.rchar + 16,
                 pid = 3102,
-                earlySyscr = ZygiskEarlyIoComponentFactory.getEarlySyscr(),
-                earlyRchar = ZygiskEarlyIoComponentFactory.getEarlyRchar(),
+                earlySyscr = StartupEarlyIoCapture.getEarlySyscr(),
+                earlyRchar = StartupEarlyIoCapture.getEarlyRchar(),
             ),
             ZygiskAppZygoteReadService1::class.java to StartupReadSample(
                 syscr = azCounters.syscr,
@@ -108,15 +105,15 @@ class ZygiskStartupReadProbeTest {
                 syscr = ordCounters.syscr,
                 rchar = ordCounters.rchar,
                 pid = 3105,
-                earlySyscr = ZygiskEarlyIoComponentFactory.getEarlySyscr(),
-                earlyRchar = ZygiskEarlyIoComponentFactory.getEarlyRchar(),
+                earlySyscr = StartupEarlyIoCapture.getEarlySyscr(),
+                earlyRchar = StartupEarlyIoCapture.getEarlyRchar(),
             ),
             ZygiskOrdinaryReadService2::class.java to StartupReadSample(
                 syscr = ordCounters.syscr + 2,
                 rchar = ordCounters.rchar + 16,
                 pid = 3106,
-                earlySyscr = ZygiskEarlyIoComponentFactory.getEarlySyscr(),
-                earlyRchar = ZygiskEarlyIoComponentFactory.getEarlyRchar(),
+                earlySyscr = StartupEarlyIoCapture.getEarlySyscr(),
+                earlyRchar = StartupEarlyIoCapture.getEarlyRchar(),
             ),
         )
 
@@ -141,7 +138,7 @@ class ZygiskStartupReadProbeTest {
                         StartupReadServiceReply(
                             sample = samplesByService.getValue(activeService!!),
                             error = null,
-                            earlyError = ZygiskEarlyIoComponentFactory.getEarlyError(),
+                            earlyError = StartupEarlyIoCapture.getEarlyError(),
                         ),
                     )
                 }
@@ -178,25 +175,24 @@ class ZygiskStartupReadProbeTest {
 
     @Test
     fun explicitFactoryCaptureOnlyRunsForHelperProcessesAndIsIdempotent() {
-        ZygiskEarlyIoComponentFactory.captureIfReadHelper("com.example.host") {
+        StartupEarlyIoCapture.captureIfReadHelper("com.example.host") {
             "rchar: 9999\nsyscr: 99\n"
         }
-        assertFalse(ZygiskEarlyIoComponentFactory.hasCapturedSnapshot())
-        assertEquals(-1L, ZygiskEarlyIoComponentFactory.getEarlySyscr())
+        assertFalse(StartupEarlyIoCapture.hasCapturedSnapshot())
+        assertEquals(-1L, StartupEarlyIoCapture.getEarlySyscr())
 
-        ZygiskEarlyIoComponentFactory.captureIfReadHelper("com.example.host:zygisk_read_ord1") {
+        StartupEarlyIoCapture.captureIfReadHelper("com.example.host:zygisk_read_ord1") {
             "rchar: 4888408\nsyscr: 195\n"
         }
-        assertTrue(ZygiskEarlyIoComponentFactory.hasCapturedSnapshot())
-        assertEquals(195L, ZygiskEarlyIoComponentFactory.getEarlySyscr())
-        assertEquals(4_888_408L, ZygiskEarlyIoComponentFactory.getEarlyRchar())
+        assertTrue(StartupEarlyIoCapture.hasCapturedSnapshot())
+        assertEquals(195L, StartupEarlyIoCapture.getEarlySyscr())
+        assertEquals(4_888_408L, StartupEarlyIoCapture.getEarlyRchar())
 
-        // A later call must not overwrite the factory-boundary snapshot.
-        ZygiskEarlyIoComponentFactory.captureIfReadHelper("com.example.host:zygisk_read_ord1") {
+        StartupEarlyIoCapture.captureIfReadHelper("com.example.host:zygisk_read_ord1") {
             "rchar: 5032849\nsyscr: 231\n"
         }
-        assertEquals(195L, ZygiskEarlyIoComponentFactory.getEarlySyscr())
-        assertEquals(4_888_408L, ZygiskEarlyIoComponentFactory.getEarlyRchar())
+        assertEquals(195L, StartupEarlyIoCapture.getEarlySyscr())
+        assertEquals(4_888_408L, StartupEarlyIoCapture.getEarlyRchar())
     }
 
     @Test

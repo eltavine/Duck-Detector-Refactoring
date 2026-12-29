@@ -28,6 +28,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.Process
 import android.os.RemoteException
+import com.eltavine.duckdetector.capability.helperprocess.data.startup.StartupEarlyIoCapture
 
 abstract class BaseZygiskStartupReadService : Service() {
     private var capturedBundle: Bundle = Bundle()
@@ -47,12 +48,12 @@ abstract class BaseZygiskStartupReadService : Service() {
             return
         }
         try {
-            val counters = ZygiskSelfIoReader.parseIoText(ZygiskSelfIoReader.readSelfIoText())
+            val counters = StartupEarlyIoCapture.parseIoText(StartupEarlyIoCapture.readSelfIoText())
             bundle.putLong(KEY_SYSCR, counters.syscr)
             bundle.putLong(KEY_RCHAR, counters.rchar)
-            bundle.putLong(KEY_EARLY_SYSCR, ZygiskEarlyIoComponentFactory.getEarlySyscr())
-            bundle.putLong(KEY_EARLY_RCHAR, ZygiskEarlyIoComponentFactory.getEarlyRchar())
-            ZygiskEarlyIoComponentFactory.getEarlyError()?.let { bundle.putString(KEY_EARLY_ERROR, it) }
+            bundle.putLong(KEY_EARLY_SYSCR, StartupEarlyIoCapture.getEarlySyscr())
+            bundle.putLong(KEY_EARLY_RCHAR, StartupEarlyIoCapture.getEarlyRchar())
+            StartupEarlyIoCapture.getEarlyError()?.let { bundle.putString(KEY_EARLY_ERROR, it) }
             bundle.putInt(KEY_PID, Process.myPid())
             bundle.putBoolean(KEY_ISOLATED, Process.isIsolated())
         } catch (error: Exception) {
