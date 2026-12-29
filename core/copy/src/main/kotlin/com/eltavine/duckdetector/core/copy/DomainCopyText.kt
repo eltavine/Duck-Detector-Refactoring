@@ -22,8 +22,10 @@ package com.eltavine.duckdetector.core.copy
  *
  * Unlike [UiText], whose [CopyKey] is bound to presentation resources, [K] is a feature-owned
  * semantic identifier. Domains and data producers can therefore describe user-visible text
- * without depending on Android, resource names or presentation keys. A [DomainCopyArg.Extra]
- * may carry a typed domain value that presentation knows how to render semantically.
+ * without depending on Android, resource names or presentation keys. Nested arguments and joined
+ * parts carry the same [K] as their enclosing message so a feature cannot mix unrelated key
+ * families before presentation. A [DomainCopyArg.Extra] may carry a typed domain value that
+ * presentation knows how to render semantically.
  *
  * Presentation maps each feature descriptor to [UiText] and remains the only layer that chooses
  * a locale and an Android resource. These types are plain values: they hold no context, resource
@@ -36,27 +38,27 @@ public sealed interface DomainCopyText<out K : CopyKey> {
     /** A message bound to a feature-owned semantic [key]. */
     public data class Message<K : CopyKey>(
         public val key: K,
-        public val args: List<DomainCopyArg<CopyKey>> = emptyList(),
+        public val args: List<DomainCopyArg<K>> = emptyList(),
     ) : DomainCopyText<K> {
-        public constructor(key: K, vararg args: DomainCopyArg<CopyKey>) : this(key, args.toList())
+        public constructor(key: K, vararg args: DomainCopyArg<K>) : this(key, args.toList())
     }
 
     /** A pluralized message bound to a feature-owned semantic [key]. */
     public data class Plural<K : CopyKey>(
         public val key: K,
         public val count: Long,
-        public val args: List<DomainCopyArg<CopyKey>> = emptyList(),
+        public val args: List<DomainCopyArg<K>> = emptyList(),
     ) : DomainCopyText<K> {
         public constructor(
             key: K,
             count: Long,
-            vararg args: DomainCopyArg<CopyKey>,
+            vararg args: DomainCopyArg<K>,
         ) : this(key, count, args.toList())
     }
 
     /** A sequence of descriptors joined by a locale-specific separator. */
     public data class Join<K : CopyKey>(
-        public val parts: List<DomainCopyText<CopyKey>>,
+        public val parts: List<DomainCopyText<K>>,
         public val separator: DomainCopySeparator = DomainCopySeparator.LINE,
     ) : DomainCopyText<K>
 }
@@ -69,10 +71,15 @@ public sealed interface DomainCopyArg<out K : CopyKey> {
     /** A numeric value formatted as text in the active locale. */
     public data class Count(public val value: Long) : DomainCopyArg<Nothing>
 
-    /** A nested domain descriptor resolved before the outer message is formatted. */
-    public data class Nested(
-        public val text: DomainCopyText<CopyKey>,
-    ) : DomainCopyArg<Nothing>
+    /**
+     * A nested domain descriptor resolved before the outer message is formatted.
+     *
+     * The nested text must use the same feature key type as its enclosing message. Cross-feature
+     * composition belongs in presentation [UiText] instead.
+     */
+    public data class Nested<K : CopyKey>(
+        public val text: DomainCopyText<K>,
+    ) : DomainCopyArg<K>
 
     /** A feature-owned semantic value rendered by the feature's presentation mapper. */
     public data class Extra<E>(public val value: E) : DomainCopyArg<Nothing>

@@ -32,6 +32,16 @@ class DomainCopyTextTest {
         Selected,
     }
 
+    private interface SharedKey : CopyKey
+
+    private enum class FirstKey : SharedKey {
+        First,
+    }
+
+    private enum class SecondKey : SharedKey {
+        Second,
+    }
+
     @Test
     fun descriptorsKeepFeatureKeysAndEveryArgumentKind() {
         val title = DomainCopyText.Message(TestKey.Title)
@@ -45,7 +55,7 @@ class DomainCopyTextTest {
 
         assertEquals(TestKey.Detail, detail.key)
         assertEquals(4, detail.args.size)
-        assertEquals(title, (detail.args[2] as DomainCopyArg.Nested).text)
+        assertEquals(title, (detail.args[2] as DomainCopyArg.Nested<*>).text)
         assertEquals(TestExtra.Selected, (detail.args[3] as DomainCopyArg.Extra<*>).value)
     }
 
@@ -66,11 +76,29 @@ class DomainCopyTextTest {
 
         assertEquals(2L, count.count)
         assertEquals(DomainCopySeparator.COMMA, items.separator)
-        assertTrue(count.args.single() is DomainCopyArg.Nested)
+        assertTrue(count.args.single() is DomainCopyArg.Nested<*>)
     }
 
     @Test
     fun literalIsDistinctFromAMessageWithTheSameText() {
         assertNotEquals(DomainCopyText.Literal("Title"), DomainCopyText.Message(TestKey.Title))
+    }
+
+    @Test
+    fun nestedAndJoinedDescriptorsShareTheParentsKeyFamily() {
+        val first = DomainCopyText.Message(FirstKey.First)
+        val second = DomainCopyText.Message(SecondKey.Second)
+        val joined = DomainCopyText.Join<SharedKey>(
+            parts = listOf(first, second),
+            separator = DomainCopySeparator.INLINE,
+        )
+        val parent = DomainCopyText.Message<SharedKey>(
+            key = FirstKey.First,
+            args = listOf(DomainCopyArg.Nested(joined)),
+        )
+
+        assertEquals(FirstKey.First, parent.key)
+        assertTrue(parent.args.single() is DomainCopyArg.Nested<*>)
+        assertEquals(listOf(first, second), joined.parts)
     }
 }

@@ -79,6 +79,6 @@ class TeeProducerCopyCoverageTest {
             nativeProbesAvailable = true,
         ) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeReportCopyKey.SUMMARY_CONSISTENT_WITH_INDICATOR, summary.key)
-        assertEquals(1, summary.args.filterIsInstance<DomainCopyArg.Nested>().size)
+        assertEquals(1, summary.args.filterIsInstance<DomainCopyArg.Nested<*>>().size)
     }
 }
