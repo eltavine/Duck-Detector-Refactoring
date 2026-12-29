@@ -139,6 +139,17 @@ class SoterCapabilityProbeTest {
     }
 
     @Test
+    fun `unavailable system locale cannot establish an abnormal environment`() {
+        val environment = SoterEnvironmentSnapshot(
+            supportExpected = true,
+            simplifiedChineseLocale = null,
+            servicePackageVisible = false,
+            biometricAuthenticationAvailable = false,
+        )
+        assertFalse(environment.abnormalEnvironment)
+    }
+
+    @Test
     fun `available biometric suppresses abnormal environment heuristic`() {
         val client = FakeSoterClient(
             nativeSupport = true,

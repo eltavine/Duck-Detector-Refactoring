@@ -24,27 +24,23 @@ import androidx.annotation.RequiresApi
 import java.util.Locale
 
 internal fun interface SoterLocaleProvider {
-    fun current(): Locale
+    fun current(): Locale?
 }
 
 /**
- * On Android 13+, the app can override its own resources configuration while Soter's Chinese
- * region limitation is defined against the device language. Read the platform's system locales
- * there; older releases have no separate system-language API, so keep their app locale path.
+ * Android 13+ can put a per-app language first in the resource configuration. Earlier Android
+ * versions apply DuckDetector's override only to the activity. If the source is unavailable,
+ * leave the condition unknown since Locale.getDefault() can also follow the UI language.
  */
 internal class SystemAwareSoterLocaleProvider(
     private val sdkInt: Int = Build.VERSION.SDK_INT,
-    private val systemLocale: () -> Locale? = { null },
-    private val appLocale: () -> Locale? = { null },
-    private val fallbackLocale: () -> Locale = Locale::getDefault,
+    private val systemLocale: () -> Locale?,
+    private val appLocale: () -> Locale?,
 ) : SoterLocaleProvider {
-    override fun current(): Locale {
-        val preferred = if (sdkInt >= Build.VERSION_CODES.TIRAMISU) {
-            systemLocale()
-        } else {
-            appLocale()
-        }
-        return preferred ?: fallbackLocale()
+    override fun current(): Locale? = if (sdkInt >= Build.VERSION_CODES.TIRAMISU) {
+        systemLocale()
+    } else {
+        appLocale()
     }
 }
 
@@ -64,7 +60,10 @@ internal fun soterLocaleProvider(context: Context): SoterLocaleProvider {
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun platformSystemLocale(context: Context): Locale? {
-    val localeManager = context.getSystemService(LocaleManager::class.java) ?: return null
-    val systemLocales = localeManager.systemLocales
-    return if (systemLocales.isEmpty) null else systemLocales[0]
+    return try {
+        context.getSystemService(LocaleManager::class.java)?.systemLocales?.get(0)
+    } catch (_: RuntimeException) {
+        // A failed system service call should leave the other Soter observations available.
+        null
+    }
 }

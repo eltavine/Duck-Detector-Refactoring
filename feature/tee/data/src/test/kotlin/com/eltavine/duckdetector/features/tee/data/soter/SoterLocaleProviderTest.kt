@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.tee.data.soter
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Locale
 
@@ -29,7 +30,6 @@ class SoterLocaleProviderTest {
             sdkInt = 33,
             systemLocale = { Locale.SIMPLIFIED_CHINESE },
             appLocale = { Locale.US },
-            fallbackLocale = { Locale.JAPAN },
         )
 
         assertEquals(Locale.SIMPLIFIED_CHINESE, provider.current())
@@ -41,7 +41,6 @@ class SoterLocaleProviderTest {
             sdkInt = 33,
             systemLocale = { Locale.US },
             appLocale = { Locale.SIMPLIFIED_CHINESE },
-            fallbackLocale = { Locale.JAPAN },
         )
 
         assertEquals(Locale.US, provider.current())
@@ -53,21 +52,30 @@ class SoterLocaleProviderTest {
             sdkInt = 32,
             systemLocale = { Locale.US },
             appLocale = { Locale.SIMPLIFIED_CHINESE },
-            fallbackLocale = { Locale.JAPAN },
         )
 
         assertEquals(Locale.SIMPLIFIED_CHINESE, provider.current())
     }
 
     @Test
-    fun `fallback is used only when the preferred locale source is unavailable`() {
+    fun `missing system locale stays unknown even with a Chinese app locale`() {
         val provider = SystemAwareSoterLocaleProvider(
             sdkInt = 33,
             systemLocale = { null },
             appLocale = { Locale.SIMPLIFIED_CHINESE },
-            fallbackLocale = { Locale.US },
         )
 
-        assertEquals(Locale.US, provider.current())
+        assertNull(provider.current())
+    }
+
+    @Test
+    fun `missing legacy configuration does not fall back to the process locale`() {
+        val provider = SystemAwareSoterLocaleProvider(
+            sdkInt = 32,
+            systemLocale = { error("System language API unavailable") },
+            appLocale = { null },
+        )
+
+        assertNull(provider.current())
     }
 }
