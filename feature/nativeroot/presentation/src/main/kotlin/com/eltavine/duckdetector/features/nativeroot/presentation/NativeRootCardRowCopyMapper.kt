@@ -144,7 +144,7 @@ private fun litCopy(row: NativeRootDetailRowModel) = NativeRootDetailRowCopy(
     detail = row.detail?.let(::lit),
 )
 
-private fun resultCopy(result: NativeRootMethodResult, row: NativeRootDetailRowModel): NativeRootDetailRowCopy {
+internal fun resultCopy(result: NativeRootMethodResult, row: NativeRootDetailRowModel): NativeRootDetailRowCopy {
     val typed = result.copy
     return NativeRootDetailRowCopy(
         label = typed?.label?.toCopyText() ?: methodLabel(result.method),
@@ -154,28 +154,21 @@ private fun resultCopy(result: NativeRootMethodResult, row: NativeRootDetailRowM
     )
 }
 
-internal fun typedMethodRows(rows: List<NativeRootDetailRowModel>, report: NativeRootReport): List<NativeRootDetailRowModel> {
-    if (report.stage != NativeRootStage.READY) {
-        val valueKey = when (report.stage) {
-            NativeRootStage.FAILED -> NativeRootCopyId.VALUE_FAILED
-            else -> NativeRootCopyId.VALUE_PENDING
-        }
-        return rows.mapIndexed { index, row ->
-            val labelKey = methodPlaceholderKeys.getOrNull(index)
-            row.copy(
-                copy = NativeRootDetailRowCopy(
-                    label = labelKey?.let { m(it) } ?: lit(row.label),
-                    value = m(valueKey),
-                ),
-            )
-        }
+internal fun typedPlaceholderMethodRows(
+    rows: List<NativeRootDetailRowModel>,
+    report: NativeRootReport,
+): List<NativeRootDetailRowModel> {
+    val valueKey = when (report.stage) {
+        NativeRootStage.FAILED -> NativeRootCopyId.VALUE_FAILED
+        else -> NativeRootCopyId.VALUE_PENDING
     }
-    val results = report.methods + wrapperLeakMethod(report.wrapperLeak)
     return rows.mapIndexed { index, row ->
-        when {
-            row.copy != null -> row
-            index < results.size -> row.copy(copy = resultCopy(results[index], row))
-            else -> row.copy(copy = litCopy(row))
-        }
+        val labelKey = methodPlaceholderKeys.getOrNull(index)
+        row.copy(
+            copy = NativeRootDetailRowCopy(
+                label = labelKey?.let { m(it) } ?: lit(row.label),
+                value = m(valueKey),
+            ),
+        )
     }
 }

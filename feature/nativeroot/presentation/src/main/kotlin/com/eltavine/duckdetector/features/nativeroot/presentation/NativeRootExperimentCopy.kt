@@ -27,13 +27,10 @@ import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuSyscallTimin
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingCollection
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingObservation
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingVerdict
-import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuWrapperLeakObservation
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingCollection
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingObservation
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingVerdict
-import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakCollection
-import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakVerdict
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootDetailRowCopy
 import java.util.Locale
 
@@ -220,32 +217,6 @@ internal fun kernelSuTimingCopy(observation: KernelSuTimingObservation): NativeR
     return NativeRootDetailRowCopy(
         label = msg(NativeRootCopyId.METHOD_ROW_KSU_TIMING),
         value = msg(value),
-        detail = detail,
-        hiddenCopyText = detail,
-    )
-}
-
-internal fun wrapperLeakCopy(observation: KernelSuWrapperLeakObservation): NativeRootDetailRowCopy {
-    val matched = observation.verdict == WrapperLeakVerdict.REPEATED_GROWTH
-    val value = when {
-        matched -> msg(NativeRootCopyId.VALUE_DETECTED)
-        observation.collection == WrapperLeakCollection.NOT_REQUESTED -> msg(NativeRootCopyId.WRAPPER_SUMMARY_NOT_EVALUATED)
-        observation.collection == WrapperLeakCollection.NO_CANDIDATE -> msg(NativeRootCopyId.WRAPPER_SUMMARY_NO_CANDIDATE)
-        observation.collection == WrapperLeakCollection.PERMISSION_LIMITED -> msg(NativeRootCopyId.WRAPPER_SUMMARY_PERMISSION_LIMITED)
-        observation.verdict == WrapperLeakVerdict.NO_PATTERN -> msg(NativeRootCopyId.WRAPPER_SUMMARY_NO_PATTERN)
-        observation.verdict == WrapperLeakVerdict.INCONCLUSIVE -> msg(NativeRootCopyId.WRAPPER_SUMMARY_INCONCLUSIVE)
-        else -> msg(NativeRootCopyId.WRAPPER_SUMMARY_UNAVAILABLE, TextArg.Literal(observation.collection.toString()))
-    }
-    val raw = buildString {
-        append("collection=${observation.collection}; errno=${observation.error}; rounds=${observation.completedRounds}; reopens=${observation.reopens}\n")
-        append("Points: baseline, then [idle, direct, reopen, direct] x3, persistence. Values are median/spread.\n")
-        append(observation.points.joinToString("; ") { "${it.median}/${it.spread}" })
-        if (observation.detail.isNotBlank()) append("\n${observation.detail}")
-    }
-    val detail = msg(NativeRootCopyId.WRAPPER_DETAIL, TextArg.Literal(raw))
-    return NativeRootDetailRowCopy(
-        label = msg(NativeRootCopyId.METHOD_ROW_WRAPPER_LEAK),
-        value = value,
         detail = detail,
         hiddenCopyText = detail,
     )

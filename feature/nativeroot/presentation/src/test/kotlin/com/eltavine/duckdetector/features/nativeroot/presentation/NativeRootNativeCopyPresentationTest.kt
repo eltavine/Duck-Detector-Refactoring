@@ -131,14 +131,7 @@ class NativeRootNativeCopyPresentationTest {
                 detail = DomainCopyText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, DomainCopyArg.Nested(label)),
             ),
         )
-        val row = NativeRootDetailRowModel(
-            label = "kernelpatch superkey",
-            value = "Clean",
-            status = DetectorStatus(DetectionSeverity.ALL_CLEAR),
-            detail = "raw superkey detail",
-        )
-
-        val mapped = typedMethodRows(listOf(row), report(methods = listOf(result))).single()
+        val mapped = buildMethodRows(report(methods = listOf(result))).first()
         val copy = mapped.copy!!
 
         assertEquals(NativeRootCopyId.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
@@ -159,14 +152,7 @@ class NativeRootNativeCopyPresentationTest {
             outcome = NativeRootMethodOutcome.CLEAN,
             detail = "raw superkey detail",
         )
-        val row = NativeRootDetailRowModel(
-            label = "kernelpatch superkey",
-            value = "Clean",
-            status = DetectorStatus(DetectionSeverity.ALL_CLEAR),
-            detail = "raw superkey detail",
-        )
-
-        val copy = typedMethodRows(listOf(row), report(methods = listOf(result))).single().copy!!
+        val copy = buildMethodRows(report(methods = listOf(result))).first().copy!!
 
         assertEquals(NativeRootCopyId.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
         assertEquals(CopyUiText.Literal("Clean"), copy.value)

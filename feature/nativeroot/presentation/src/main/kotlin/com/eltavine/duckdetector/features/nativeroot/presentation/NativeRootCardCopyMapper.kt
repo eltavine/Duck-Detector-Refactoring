@@ -52,7 +52,6 @@ internal fun attachNativeRootCopy(model: NativeRootCardModel, report: NativeRoot
         kernelRows = typedFindingRows(model.kernelRows, report, report.kernelFindings, kernelPlaceholderKeys),
         propertyRows = typedFindingRows(model.propertyRows, report, report.propertyFindings, propertyPlaceholderKeys),
         impactItems = typedImpactItems(model.impactItems, report),
-        methodRows = typedMethodRows(model.methodRows, report),
         scanRows = typedScanRows(model.scanRows, report),
     )
 }

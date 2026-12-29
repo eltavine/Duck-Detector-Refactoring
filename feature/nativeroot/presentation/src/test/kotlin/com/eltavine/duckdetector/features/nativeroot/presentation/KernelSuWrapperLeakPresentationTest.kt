@@ -5,6 +5,8 @@ import org.junit.Assert.*
 import org.junit.Test
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 
 class KernelSuWrapperLeakPresentationTest {
     private fun positive(): KernelSuWrapperLeakObservation {
@@ -52,5 +54,57 @@ class KernelSuWrapperLeakPresentationTest {
     @Test fun `not requested is explicitly unevaluated and scanner budget is disclosed`() {
         assertEquals("Not evaluated", wrapperLeakMethod(KernelSuWrapperLeakObservation()).summary)
         assertTrue(wrapperLeakMethod(positive()).detail.contains("new scanner has a new budget"))
+    }
+
+    @Test fun `generated method row keeps canonical details and carries typed copy from the same result`() {
+        val report = NativeRootReport.loading().copy(
+            stage = NativeRootStage.READY,
+            nativeAvailable = true,
+            wrapperLeak = positive(),
+        )
+        val row = buildMethodRows(report).first()
+        val method = wrapperLeakMethod(positive())
+        val copy = row.copy!!
+
+        assertEquals(method.label, row.label)
+        assertEquals(method.summary, row.value)
+        assertEquals(method.detail, row.detail)
+        assertEquals(NativeRootCopyId.METHOD_ROW_WRAPPER_LEAK, (copy.label as CopyUiText.Message).key)
+        assertEquals(NativeRootCopyId.VALUE_DETECTED, (copy.value as CopyUiText.Message).key)
+        assertEquals(NativeRootCopyId.WRAPPER_DETAIL, (copy.detail as CopyUiText.Message).key)
+    }
+
+    @Test fun `wrapper method copy and canonical summary describe the same outcome`() {
+        val cases = listOf(
+            positive() to NativeRootCopyId.VALUE_DETECTED,
+            positive().copy(collection = WrapperLeakCollection.NOT_REQUESTED) to
+                NativeRootCopyId.WRAPPER_SUMMARY_NOT_EVALUATED,
+            positive().copy(collection = WrapperLeakCollection.NO_CANDIDATE) to
+                NativeRootCopyId.WRAPPER_SUMMARY_NO_CANDIDATE,
+            positive().copy(collection = WrapperLeakCollection.PERMISSION_LIMITED) to
+                NativeRootCopyId.WRAPPER_SUMMARY_PERMISSION_LIMITED,
+            positive().copy(points = List(14) { WrapperFileNrPoint(10000, 0) }) to
+                NativeRootCopyId.WRAPPER_SUMMARY_NO_PATTERN,
+            positive().copy(collection = WrapperLeakCollection.NOISY_CONTROLS) to
+                NativeRootCopyId.WRAPPER_SUMMARY_INCONCLUSIVE,
+            positive().copy(collection = WrapperLeakCollection.CLEANUP_FAILED) to
+                NativeRootCopyId.WRAPPER_SUMMARY_UNAVAILABLE,
+        )
+
+        for ((observation, expectedKey) in cases) {
+            val method = wrapperLeakMethod(observation)
+            val row = buildMethodRows(
+                NativeRootReport.loading().copy(
+                    stage = NativeRootStage.READY,
+                    nativeAvailable = true,
+                    wrapperLeak = observation,
+                ),
+            ).first()
+            val displayed = row.copy!!.value as CopyUiText.Message
+
+            assertEquals(expectedKey, (method.copy!!.summary as DomainCopyText.Message<*>).key)
+            assertEquals(expectedKey, displayed.key)
+            assertEquals(method.summary, row.value)
+        }
     }
 }

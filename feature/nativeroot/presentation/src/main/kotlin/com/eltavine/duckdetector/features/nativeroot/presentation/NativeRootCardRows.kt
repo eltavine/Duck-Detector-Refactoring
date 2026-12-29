@@ -166,18 +166,24 @@ internal fun placeholderRows(
 
 internal fun buildMethodRows(report: NativeRootReport): List<NativeRootDetailRowModel> {
     return when (report.stage) {
-        NativeRootStage.LOADING -> placeholderMethodRows(
-            DetectorStatus.info(InfoKind.SUPPORT),
-            "Pending"
+        NativeRootStage.LOADING -> typedPlaceholderMethodRows(
+            placeholderMethodRows(
+                DetectorStatus.info(InfoKind.SUPPORT),
+                "Pending"
+            ),
+            report,
         )
 
-        NativeRootStage.FAILED -> placeholderMethodRows(
-            DetectorStatus.info(InfoKind.ERROR),
-            "Failed"
+        NativeRootStage.FAILED -> typedPlaceholderMethodRows(
+            placeholderMethodRows(
+                DetectorStatus.info(InfoKind.ERROR),
+                "Failed"
+            ),
+            report,
         )
 
         NativeRootStage.READY -> (report.methods + wrapperLeakMethod(report.wrapperLeak)).map { result ->
-            NativeRootDetailRowModel(
+            val row = NativeRootDetailRowModel(
                 label = result.label,
                 value = result.summary,
                 status = methodStatus(result),
@@ -189,6 +195,7 @@ internal fun buildMethodRows(report: NativeRootReport): List<NativeRootDetailRow
                 },
                 detailMonospace = true,
             )
+            row.copy(copy = resultCopy(result, row))
         } + srcuTimingRow(report.srcuTiming) + initRcTimingRow(report.initRcTiming) +
             kernelSuTimingRow(report.kernelSuTiming) + kernelSuSyscallTimingRow(report.kernelSuSyscallTiming)
     }
