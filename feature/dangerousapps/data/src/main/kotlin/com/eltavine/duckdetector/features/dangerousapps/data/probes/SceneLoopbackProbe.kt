@@ -23,6 +23,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
+import java.util.Locale
 
 class SceneLoopbackProbe(
     private val transport: Transport = SocketTransport(),
@@ -103,7 +104,7 @@ class SceneLoopbackProbe(
         expectedStatus: Int,
     ): Boolean {
         val firstLine = result.firstLine ?: return false
-        return HTTP_STATUS_PATTERN.format(expectedStatus).toRegex().matches(firstLine)
+        return HTTP_STATUS_PATTERN.format(Locale.ROOT, expectedStatus).toRegex().matches(firstLine)
     }
 
     interface Transport {
