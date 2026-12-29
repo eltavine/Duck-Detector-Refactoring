@@ -24,7 +24,6 @@ import com.eltavine.duckdetector.buildlogic.boundaries.PolicyFixtures.withMember
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class ModuleBoundaryValidatorTest {
 
@@ -307,9 +306,7 @@ class ModuleBoundaryValidatorTest {
     }
 
     private fun repositoryPolicy(): ModuleBoundaryPolicy {
-        val root = generateSequence(File(System.getProperty("user.dir") ?: ".").absoluteFile) { it.parentFile }
-            .firstOrNull { File(it, ModuleBoundaryPolicy.RELATIVE_PATH).isFile }
-            ?: error("Cannot locate ${ModuleBoundaryPolicy.RELATIVE_PATH}")
-        return ModuleBoundaryPolicy.parse(File(root, ModuleBoundaryPolicy.RELATIVE_PATH).readText())
+        val policy = requireNotNull(javaClass.getResource("/module-boundaries.json"))
+        return ModuleBoundaryPolicy.parse(policy.readText())
     }
 }
