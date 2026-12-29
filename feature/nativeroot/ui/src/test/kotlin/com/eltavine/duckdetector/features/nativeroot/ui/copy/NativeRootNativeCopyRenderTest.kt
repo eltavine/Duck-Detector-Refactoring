@@ -17,7 +17,7 @@ import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.CopyResolver
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 import java.io.File
 import java.util.Locale
@@ -42,7 +42,7 @@ class NativeRootNativeCopyRenderTest {
             listOf(TextArg.Literal("2"), TextArg.Nested(nativeVersion)),
         )
         val envelope = UiText.Message(
-            NativeRootCopyKey.M_SUPERKEY_DETAIL,
+            NativeRootCopyId.M_SUPERKEY_DETAIL,
             listOf(TextArg.Nested(nativeDetail)),
         )
 
@@ -112,7 +112,7 @@ class NativeRootNativeCopyRenderTest {
 
         private fun keyName(key: CopyKey): String = when (key) {
             is NativeRootNativeCopyKey -> "nativeroot_native_copy_${key.name.lowercase()}"
-            is NativeRootCopyKey -> "nativeroot_copy_${key.name.lowercase()}"
+            is NativeRootCopyId -> "nativeroot_copy_${key.name.lowercase()}"
             else -> error("unexpected key $key")
         }
     }

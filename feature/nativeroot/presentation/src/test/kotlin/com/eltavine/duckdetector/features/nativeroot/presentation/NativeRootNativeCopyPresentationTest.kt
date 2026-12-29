@@ -33,7 +33,6 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootDetailRowModel
 import org.junit.Assert.assertEquals
@@ -142,10 +141,10 @@ class NativeRootNativeCopyPresentationTest {
         val mapped = typedMethodRows(listOf(row), report(methods = listOf(result))).single()
         val copy = mapped.copy!!
 
-        assertEquals(NativeRootCopyKey.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
-        assertEquals(NativeRootCopyKey.VALUE_CLEAN, (copy.value as CopyUiText.Message).key)
+        assertEquals(NativeRootCopyId.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
+        assertEquals(NativeRootCopyId.VALUE_CLEAN, (copy.value as CopyUiText.Message).key)
         val detailMessage = copy.detail as CopyUiText.Message
-        assertEquals(NativeRootCopyKey.M_SUPERKEY_DETAIL, detailMessage.key)
+        assertEquals(NativeRootCopyId.M_SUPERKEY_DETAIL, detailMessage.key)
         val nested = detailMessage.args.single() as CopyArg.Nested
         assertEquals(NativeRootNativeCopyKey.PRCTL_LABEL, (nested.text as CopyUiText.Message).key)
         assertEquals("Clean", mapped.value)
@@ -169,7 +168,7 @@ class NativeRootNativeCopyPresentationTest {
 
         val copy = typedMethodRows(listOf(row), report(methods = listOf(result))).single().copy!!
 
-        assertEquals(NativeRootCopyKey.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
+        assertEquals(NativeRootCopyId.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
         assertEquals(CopyUiText.Literal("Clean"), copy.value)
         assertEquals(CopyUiText.Literal("raw superkey detail"), copy.detail)
     }

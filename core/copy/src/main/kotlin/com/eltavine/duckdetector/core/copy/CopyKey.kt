@@ -20,8 +20,8 @@ package com.eltavine.duckdetector.core.copy
 /**
  * The semantic identity of a translated message.
  *
- * Each feature defines its own enum of keys in its pure-JVM presentation module. The feature's ui
- * module binds every entry to one of its own Android resources. Keys are never English source
+ * Each feature defines its own enum of keys in a pure-JVM module it owns. The feature's ui module
+ * binds every entry to one of its own Android resources. Keys are never English source
  * text, resource names or raw evidence values, so moving or rewording a translation cannot change
  * which message is meant.
  */

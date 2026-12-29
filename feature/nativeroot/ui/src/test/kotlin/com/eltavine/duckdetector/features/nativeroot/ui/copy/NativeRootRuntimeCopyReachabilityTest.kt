@@ -1,5 +1,6 @@
 package com.eltavine.duckdetector.features.nativeroot.ui.copy
 
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -24,14 +25,12 @@ class NativeRootRuntimeCopyReachabilityTest {
             "../domain/src/main/kotlin", "src/main/kotlin",
         ).map(::File)
         roots.forEach { assertTrue("missing source root $it", it.isDirectory) }
-        val definitions = setOf(
-            "NativeRootCopyId.kt", "NativeRootCopyKey.kt", "NativeRootCopyCatalog.kt",
-        )
+        val definitions = setOf("NativeRootCopyId.kt", "NativeRootCopyCatalog.kt")
         val source = roots.flatMap { root ->
             root.walkTopDown().filter { it.isFile && it.extension == "kt" && it.name !in definitions }
         }.joinToString("\n") { it.readText() }
         val unresolved = en.filter { key ->
-            !Regex("""NativeRootCopy(Id|Key)\.$key\b""").containsMatchIn(source)
+            !Regex("""NativeRootCopyId\.$key\b""").containsMatchIn(source)
         }
         assertEquals(emptyList<String>(), unresolved)
     }

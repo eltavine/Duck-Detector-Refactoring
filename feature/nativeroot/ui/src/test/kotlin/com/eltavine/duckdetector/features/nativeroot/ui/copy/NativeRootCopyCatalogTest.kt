@@ -1,7 +1,7 @@
 package com.eltavine.duckdetector.features.nativeroot.ui.copy
 
 import com.eltavine.duckdetector.core.ui.copy.CopyEntry
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 import com.eltavine.duckdetector.features.nativeroot.ui.R
 import java.io.File
@@ -16,9 +16,9 @@ class NativeRootCopyCatalogTest {
 
     @Test
     fun `catalog binds every NativeRoot key exactly once`() {
-        val expected = NativeRootCopyKey.entries.toSet() + NativeRootNativeCopyKey.entries.toSet()
+        val expected = NativeRootCopyId.entries.toSet() + NativeRootNativeCopyKey.entries.toSet()
         assertEquals(expected, NativeRootCopyCatalog.keys)
-        assertEquals(NativeRootCopyKey.entries.size + NativeRootNativeCopyKey.entries.size, NativeRootCopyCatalog.size)
+        assertEquals(NativeRootCopyId.entries.size + NativeRootNativeCopyKey.entries.size, NativeRootCopyCatalog.size)
     }
 
     @Test
@@ -26,7 +26,7 @@ class NativeRootCopyCatalogTest {
         val stringIds = resourceNames(R.string::class.java)
         val pluralIds = resourceNames(R.plurals::class.java)
         val ids = mutableSetOf<Int>()
-        NativeRootCopyKey.entries.forEach { key ->
+        NativeRootCopyId.entries.forEach { key ->
             val entry = NativeRootCopyCatalog[key]
             assertNotNull("unbound key $key", entry)
             val expected = "nativeroot_copy_${key.name.lowercase()}"
@@ -56,10 +56,10 @@ class NativeRootCopyCatalogTest {
     fun `English and simplified Chinese resources cover every binding`() {
         val en = resources(File("src/main/res/values"))
         val zh = resources(File("src/main/res/values-zh-rCN"))
-        val totalKeys = NativeRootCopyKey.entries.size + NativeRootNativeCopyKey.entries.size
+        val totalKeys = NativeRootCopyId.entries.size + NativeRootNativeCopyKey.entries.size
         assertEquals(totalKeys, en.size)
         assertEquals(en.keys, zh.keys)
-        NativeRootCopyKey.entries.forEach { key ->
+        NativeRootCopyId.entries.forEach { key ->
             val name = "nativeroot_copy_${key.name.lowercase()}"
             val isPlural = key in PLURAL_KEYS
             assertEquals("$name kind", if (isPlural) "plurals" else "string", en[name]?.kind)
@@ -106,10 +106,10 @@ class NativeRootCopyCatalogTest {
     @Test
     fun `method rows for process and diagnostic probes bind dedicated resources`() {
         val bindings = mapOf(
-            NativeRootCopyKey.METHOD_ROW_SELF_UIDS to R.string.nativeroot_copy_method_row_self_uids,
-            NativeRootCopyKey.METHOD_ROW_PRIVILEGED_IDENTITY to R.string.nativeroot_copy_method_row_privileged_identity,
-            NativeRootCopyKey.METHOD_ROW_SOCK_DIAG to R.string.nativeroot_copy_method_row_sock_diag,
-            NativeRootCopyKey.METHOD_ROW_PAGE_PAIR to R.string.nativeroot_copy_method_row_page_pair,
+            NativeRootCopyId.METHOD_ROW_SELF_UIDS to R.string.nativeroot_copy_method_row_self_uids,
+            NativeRootCopyId.METHOD_ROW_PRIVILEGED_IDENTITY to R.string.nativeroot_copy_method_row_privileged_identity,
+            NativeRootCopyId.METHOD_ROW_SOCK_DIAG to R.string.nativeroot_copy_method_row_sock_diag,
+            NativeRootCopyId.METHOD_ROW_PAGE_PAIR to R.string.nativeroot_copy_method_row_page_pair,
         )
         assertEquals(bindings.size, bindings.values.toSet().size)
         bindings.forEach { (key, resourceId) ->
@@ -179,15 +179,15 @@ class NativeRootCopyCatalogTest {
     private companion object {
         val RESOURCE_FILES = listOf("strings.xml", "nativeroot_runtime_copy.xml", "nativeroot_native_copy.xml")
         val PLURAL_KEYS = setOf(
-            NativeRootCopyKey.VERDICT_DANGER_COUNT,
-            NativeRootCopyKey.VERDICT_WARNING_COUNT,
-            NativeRootCopyKey.PLURAL_ANCHOR_COUNT,
-            NativeRootCopyKey.PLURAL_DRIFT_HIT_COUNT,
-            NativeRootCopyKey.PLURAL_HIT_COUNT,
-            NativeRootCopyKey.PLURAL_SOURCE_COUNT,
-            NativeRootCopyKey.PLURAL_UNATTRIBUTED_EVENT_COUNT,
-            NativeRootCopyKey.PLURAL_DIRECT_COUNT,
-            NativeRootCopyKey.PLURAL_INDIRECT_COUNT,
+            NativeRootCopyId.VERDICT_DANGER_COUNT,
+            NativeRootCopyId.VERDICT_WARNING_COUNT,
+            NativeRootCopyId.PLURAL_ANCHOR_COUNT,
+            NativeRootCopyId.PLURAL_DRIFT_HIT_COUNT,
+            NativeRootCopyId.PLURAL_HIT_COUNT,
+            NativeRootCopyId.PLURAL_SOURCE_COUNT,
+            NativeRootCopyId.PLURAL_UNATTRIBUTED_EVENT_COUNT,
+            NativeRootCopyId.PLURAL_DIRECT_COUNT,
+            NativeRootCopyId.PLURAL_INDIRECT_COUNT,
         )
         val PLACEHOLDER = Regex("%(\\d+)\\$[sd]")
     }

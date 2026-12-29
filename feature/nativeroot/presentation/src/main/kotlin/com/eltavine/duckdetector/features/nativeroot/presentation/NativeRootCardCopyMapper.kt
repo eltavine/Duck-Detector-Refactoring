@@ -20,7 +20,7 @@ package com.eltavine.duckdetector.features.nativeroot.presentation
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingVerdict
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
@@ -34,12 +34,12 @@ import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRo
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootHeaderFact
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootHeaderFactCopy
 
-private fun m(key: NativeRootCopyKey, vararg args: TextArg): UiText = UiText.Message(key, args.toList())
+private fun m(key: NativeRootCopyId, vararg args: TextArg): UiText = UiText.Message(key, args.toList())
 private fun lit(value: String): UiText = UiText.Literal(value)
 
 internal fun attachNativeRootCopy(model: NativeRootCardModel, report: NativeRootReport): NativeRootCardModel {
     val headline = NativeRootCardCopy(
-        title = m(NativeRootCopyKey.TITLE),
+        title = m(NativeRootCopyId.TITLE),
         subtitle = subtitleCopy(report),
         verdict = verdictCopy(report),
         summary = summaryCopy(report),
@@ -58,12 +58,12 @@ internal fun attachNativeRootCopy(model: NativeRootCardModel, report: NativeRoot
 }
 
 private fun subtitleCopy(report: NativeRootReport): UiText = when (report.stage) {
-    NativeRootStage.LOADING -> m(NativeRootCopyKey.SUBTITLE_LOADING)
-    NativeRootStage.FAILED -> m(NativeRootCopyKey.SUBTITLE_FAILED)
+    NativeRootStage.LOADING -> m(NativeRootCopyId.SUBTITLE_LOADING)
+    NativeRootStage.FAILED -> m(NativeRootCopyId.SUBTITLE_FAILED)
     NativeRootStage.READY -> when {
-        !report.nativeAvailable && report.findings.isEmpty() -> m(NativeRootCopyKey.SUBTITLE_UNAVAILABLE)
+        !report.nativeAvailable && report.findings.isEmpty() -> m(NativeRootCopyId.SUBTITLE_UNAVAILABLE)
         else -> m(
-            NativeRootCopyKey.SUBTITLE_READY,
+            NativeRootCopyId.SUBTITLE_READY,
             TextArg.Literal(report.pathCheckCount.toString()),
             TextArg.Literal(report.processCheckedCount.toString()),
             TextArg.Literal(report.cgroupPathCheckCount.toString()),
@@ -74,73 +74,73 @@ private fun subtitleCopy(report: NativeRootReport): UiText = when (report.stage)
 }
 
 private fun verdictCopy(report: NativeRootReport): UiText = when (report.stage) {
-    NativeRootStage.LOADING -> m(NativeRootCopyKey.VERDICT_LOADING)
-    NativeRootStage.FAILED -> m(NativeRootCopyKey.VERDICT_FAILED)
+    NativeRootStage.LOADING -> m(NativeRootCopyId.VERDICT_LOADING)
+    NativeRootStage.FAILED -> m(NativeRootCopyId.VERDICT_FAILED)
     NativeRootStage.READY -> when {
-        report.tempRootCveExploitDetected -> m(NativeRootCopyKey.VERDICT_CVE)
-        report.tempRootDetected -> m(NativeRootCopyKey.VERDICT_TEMP_ROOT)
-        report.kernelSuDetected && report.aPatchDetected -> m(NativeRootCopyKey.VERDICT_KSU_APATCH)
-        report.selfSuDomain -> m(NativeRootCopyKey.VERDICT_SELF_SU)
-        report.kernelSuDetected && report.ksuSupercallProbeHit -> m(NativeRootCopyKey.VERDICT_KSU_SUPERCALL)
-        report.kernelSuDetected && report.prctlProbeHit -> m(NativeRootCopyKey.VERDICT_KSU_PRCTL)
-        report.kernelSuDetected -> m(NativeRootCopyKey.VERDICT_KSU)
-        report.aPatchDetected -> m(NativeRootCopyKey.VERDICT_APATCH)
-        report.magiskDetected -> m(NativeRootCopyKey.VERDICT_MAGISK)
-        report.rootDetected -> m(NativeRootCopyKey.VERDICT_ROOT)
+        report.tempRootCveExploitDetected -> m(NativeRootCopyId.VERDICT_CVE)
+        report.tempRootDetected -> m(NativeRootCopyId.VERDICT_TEMP_ROOT)
+        report.kernelSuDetected && report.aPatchDetected -> m(NativeRootCopyId.VERDICT_KSU_APATCH)
+        report.selfSuDomain -> m(NativeRootCopyId.VERDICT_SELF_SU)
+        report.kernelSuDetected && report.ksuSupercallProbeHit -> m(NativeRootCopyId.VERDICT_KSU_SUPERCALL)
+        report.kernelSuDetected && report.prctlProbeHit -> m(NativeRootCopyId.VERDICT_KSU_PRCTL)
+        report.kernelSuDetected -> m(NativeRootCopyId.VERDICT_KSU)
+        report.aPatchDetected -> m(NativeRootCopyId.VERDICT_APATCH)
+        report.magiskDetected -> m(NativeRootCopyId.VERDICT_MAGISK)
+        report.rootDetected -> m(NativeRootCopyId.VERDICT_ROOT)
         report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN ||
-            report.kernelSuSyscallTiming.detected -> m(NativeRootCopyKey.VERDICT_KSU_TIMING)
+            report.kernelSuSyscallTiming.detected -> m(NativeRootCopyId.VERDICT_KSU_TIMING)
         report.hasDangerFindings -> UiText.Plural(
-            NativeRootCopyKey.VERDICT_DANGER_COUNT,
+            NativeRootCopyId.VERDICT_DANGER_COUNT,
             report.dangerFindingCount.toLong(),
             listOf(TextArg.Count(report.dangerFindingCount.toLong())),
         )
-        report.mountAnchorDriftCount > 0 -> m(NativeRootCopyKey.VERDICT_MOUNT_ANCHOR_DRIFT)
-        report.mountDriftSignalCount > 0 -> m(NativeRootCopyKey.VERDICT_MOUNT_DRIFT_REVIEW)
+        report.mountAnchorDriftCount > 0 -> m(NativeRootCopyId.VERDICT_MOUNT_ANCHOR_DRIFT)
+        report.mountDriftSignalCount > 0 -> m(NativeRootCopyId.VERDICT_MOUNT_DRIFT_REVIEW)
         report.ksuManagerPackagePresent && report.ksuManagerTraitHitCount > 0 ->
-            m(NativeRootCopyKey.VERDICT_KSU_MANAGER_TRAITS)
-        report.ksuManagerPackagePresent -> m(NativeRootCopyKey.VERDICT_KSU_MANAGER_PKG)
+            m(NativeRootCopyId.VERDICT_KSU_MANAGER_TRAITS)
+        report.ksuManagerPackagePresent -> m(NativeRootCopyId.VERDICT_KSU_MANAGER_PKG)
         report.hasFindingWarnings -> UiText.Plural(
-            NativeRootCopyKey.VERDICT_WARNING_COUNT,
+            NativeRootCopyId.VERDICT_WARNING_COUNT,
             report.warningFindingCount.toLong(),
             listOf(TextArg.Count(report.warningFindingCount.toLong())),
         )
         report.srcuTiming.analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY ->
-            m(NativeRootCopyKey.VERDICT_SRCU_TIMING)
+            m(NativeRootCopyId.VERDICT_SRCU_TIMING)
         report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN ->
-            m(NativeRootCopyKey.VERDICT_KSU_TIMING_REPEAT)
-        report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> m(NativeRootCopyKey.VERDICT_WRAPPER_LEAK)
-        !report.nativeAvailable -> m(NativeRootCopyKey.VERDICT_UNAVAILABLE)
-        report.hasCoreReducedCoverage() -> m(NativeRootCopyKey.VERDICT_CORE_REDUCED)
-        report.hasReducedCoverage() -> m(NativeRootCopyKey.VERDICT_REDUCED)
-        else -> m(NativeRootCopyKey.VERDICT_CLEAR)
+            m(NativeRootCopyId.VERDICT_KSU_TIMING_REPEAT)
+        report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> m(NativeRootCopyId.VERDICT_WRAPPER_LEAK)
+        !report.nativeAvailable -> m(NativeRootCopyId.VERDICT_UNAVAILABLE)
+        report.hasCoreReducedCoverage() -> m(NativeRootCopyId.VERDICT_CORE_REDUCED)
+        report.hasReducedCoverage() -> m(NativeRootCopyId.VERDICT_REDUCED)
+        else -> m(NativeRootCopyId.VERDICT_CLEAR)
     }
 }
 
 private fun summaryCopy(report: NativeRootReport): UiText {
     val base = when (report.stage) {
-        NativeRootStage.LOADING -> m(NativeRootCopyKey.SUMMARY_LOADING)
-        NativeRootStage.FAILED -> report.errorMessage?.let(::lit) ?: m(NativeRootCopyKey.SUMMARY_FAILED_FALLBACK)
+        NativeRootStage.LOADING -> m(NativeRootCopyId.SUMMARY_LOADING)
+        NativeRootStage.FAILED -> report.errorMessage?.let(::lit) ?: m(NativeRootCopyId.SUMMARY_FAILED_FALLBACK)
         NativeRootStage.READY -> when {
             report.hasDangerFindings &&
                 report.findings.none { it.severity == NativeRootFindingSeverity.DANGER } &&
                 (report.kernelSuSyscallTiming.detected ||
                     report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN) ->
-                m(NativeRootCopyKey.SUMMARY_DANGER_TIMING)
-            report.hasDangerFindings -> m(NativeRootCopyKey.SUMMARY_DANGER)
-            report.hasFindingWarnings -> m(NativeRootCopyKey.SUMMARY_WARNING)
-            report.srcuTiming.analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY -> m(NativeRootCopyKey.SUMMARY_SRCU)
-            report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN -> m(NativeRootCopyKey.SUMMARY_KSU_TIMING)
-            report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> m(NativeRootCopyKey.SUMMARY_WRAPPER)
-            !report.nativeAvailable -> m(NativeRootCopyKey.SUMMARY_UNAVAILABLE)
-            report.hasCoreReducedCoverage() -> m(NativeRootCopyKey.SUMMARY_CORE_REDUCED)
-            report.hasReducedCoverage() -> m(NativeRootCopyKey.SUMMARY_REDUCED)
-            else -> m(NativeRootCopyKey.SUMMARY_CLEAN)
+                m(NativeRootCopyId.SUMMARY_DANGER_TIMING)
+            report.hasDangerFindings -> m(NativeRootCopyId.SUMMARY_DANGER)
+            report.hasFindingWarnings -> m(NativeRootCopyId.SUMMARY_WARNING)
+            report.srcuTiming.analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY -> m(NativeRootCopyId.SUMMARY_SRCU)
+            report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN -> m(NativeRootCopyId.SUMMARY_KSU_TIMING)
+            report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> m(NativeRootCopyId.SUMMARY_WRAPPER)
+            !report.nativeAvailable -> m(NativeRootCopyId.SUMMARY_UNAVAILABLE)
+            report.hasCoreReducedCoverage() -> m(NativeRootCopyId.SUMMARY_CORE_REDUCED)
+            report.hasReducedCoverage() -> m(NativeRootCopyId.SUMMARY_REDUCED)
+            else -> m(NativeRootCopyId.SUMMARY_CLEAN)
         }
     }
     if (report.stage != NativeRootStage.READY) return base
     return when {
-        report.ksuSupercallBlocked -> m(NativeRootCopyKey.SUMMARY_APPEND_BLOCKED, TextArg.Nested(base))
-        !report.ksuSupercallAttempted -> m(NativeRootCopyKey.SUMMARY_APPEND_NOT_ATTEMPTED, TextArg.Nested(base))
+        report.ksuSupercallBlocked -> m(NativeRootCopyId.SUMMARY_APPEND_BLOCKED, TextArg.Nested(base))
+        !report.ksuSupercallAttempted -> m(NativeRootCopyId.SUMMARY_APPEND_NOT_ATTEMPTED, TextArg.Nested(base))
         else -> base
     }
 }
@@ -148,42 +148,42 @@ private fun summaryCopy(report: NativeRootReport): UiText {
 private fun headerCopy(report: NativeRootReport, fact: NativeRootHeaderFact): NativeRootHeaderFactCopy {
     val label = m(
         when (fact) {
-            NativeRootHeaderFact.FLAGS -> NativeRootCopyKey.FACT_FLAGS
-            NativeRootHeaderFact.DIRECT -> NativeRootCopyKey.FACT_DIRECT
-            NativeRootHeaderFact.KERNEL -> NativeRootCopyKey.FACT_KERNEL
-            NativeRootHeaderFact.RUNTIME -> NativeRootCopyKey.FACT_RUNTIME
+            NativeRootHeaderFact.FLAGS -> NativeRootCopyId.FACT_FLAGS
+            NativeRootHeaderFact.DIRECT -> NativeRootCopyId.FACT_DIRECT
+            NativeRootHeaderFact.KERNEL -> NativeRootCopyId.FACT_KERNEL
+            NativeRootHeaderFact.RUNTIME -> NativeRootCopyId.FACT_RUNTIME
         },
     )
     val value: UiText = when (report.stage) {
-        NativeRootStage.LOADING -> m(NativeRootCopyKey.VALUE_PENDING)
-        NativeRootStage.FAILED -> m(NativeRootCopyKey.VALUE_ERROR)
+        NativeRootStage.LOADING -> m(NativeRootCopyId.VALUE_PENDING)
+        NativeRootStage.FAILED -> m(NativeRootCopyId.VALUE_ERROR)
         NativeRootStage.READY -> when (fact) {
             NativeRootHeaderFact.FLAGS -> when {
-                report.detectedFamilies.isEmpty() && report.nativeAvailable -> m(NativeRootCopyKey.VALUE_NONE)
-                report.detectedFamilies.isEmpty() -> m(NativeRootCopyKey.VALUE_NA)
+                report.detectedFamilies.isEmpty() && report.nativeAvailable -> m(NativeRootCopyId.VALUE_NONE)
+                report.detectedFamilies.isEmpty() -> m(NativeRootCopyId.VALUE_NA)
                 report.detectedFamilies.size <= 2 -> lit(report.detectedFamilies.joinToString("/"))
                 else -> m(
-                    NativeRootCopyKey.VALUE_FAMILIES_MORE,
+                    NativeRootCopyId.VALUE_FAMILIES_MORE,
                     TextArg.Literal(report.detectedFamilies.take(2).joinToString("/")),
                     TextArg.Literal((report.detectedFamilies.size - 2).toString()),
                 )
             }
             NativeRootHeaderFact.DIRECT -> when {
                 report.directFindings.isNotEmpty() -> lit(report.directFindings.size.toString())
-                report.ksuSupercallBlocked || !report.ksuSupercallAttempted -> m(NativeRootCopyKey.VALUE_LIMITED)
-                else -> m(NativeRootCopyKey.VALUE_CLEAN)
+                report.ksuSupercallBlocked || !report.ksuSupercallAttempted -> m(NativeRootCopyId.VALUE_LIMITED)
+                else -> m(NativeRootCopyId.VALUE_CLEAN)
             }
             NativeRootHeaderFact.KERNEL -> when {
                 report.kernelFindings.isNotEmpty() -> lit(report.kernelFindings.size.toString())
-                report.nativeAvailable -> m(NativeRootCopyKey.VALUE_CLEAN)
-                else -> m(NativeRootCopyKey.VALUE_NA)
+                report.nativeAvailable -> m(NativeRootCopyId.VALUE_CLEAN)
+                else -> m(NativeRootCopyId.VALUE_NA)
             }
             NativeRootHeaderFact.RUNTIME -> if (report.runtimeFindings.isEmpty()) {
                 when {
-                    !report.nativeAvailable -> m(NativeRootCopyKey.VALUE_NA)
-                    report.hasRuntimeReducedCoverage() -> m(NativeRootCopyKey.VALUE_LIMITED)
-                    report.nativeAvailable -> m(NativeRootCopyKey.VALUE_CLEAN)
-                    else -> m(NativeRootCopyKey.VALUE_NA)
+                    !report.nativeAvailable -> m(NativeRootCopyId.VALUE_NA)
+                    report.hasRuntimeReducedCoverage() -> m(NativeRootCopyId.VALUE_LIMITED)
+                    report.nativeAvailable -> m(NativeRootCopyId.VALUE_CLEAN)
+                    else -> m(NativeRootCopyId.VALUE_NA)
                 }
             } else {
                 lit(report.runtimeFindings.size.toString())
@@ -198,30 +198,30 @@ private fun typedImpactItems(
     report: NativeRootReport,
 ): List<com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootImpactItemModel> {
     val texts: List<UiText> = when (report.stage) {
-        NativeRootStage.LOADING -> listOf(m(NativeRootCopyKey.IMPACT_LOADING))
-        NativeRootStage.FAILED -> listOf(report.errorMessage?.let(::lit) ?: m(NativeRootCopyKey.IMPACT_FAILED_FALLBACK))
+        NativeRootStage.LOADING -> listOf(m(NativeRootCopyId.IMPACT_LOADING))
+        NativeRootStage.FAILED -> listOf(report.errorMessage?.let(::lit) ?: m(NativeRootCopyId.IMPACT_FAILED_FALLBACK))
         NativeRootStage.READY -> buildList {
             when {
                 report.hasDangerFindings -> add(
                     if (report.findings.none { it.severity == NativeRootFindingSeverity.DANGER } &&
                         (report.kernelSuSyscallTiming.detected ||
                             report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN)
-                    ) m(NativeRootCopyKey.IMPACT_DANGER_TIMING) else m(NativeRootCopyKey.IMPACT_DANGER),
+                    ) m(NativeRootCopyId.IMPACT_DANGER_TIMING) else m(NativeRootCopyId.IMPACT_DANGER),
                 )
-                report.hasFindingWarnings -> add(m(NativeRootCopyKey.IMPACT_WARNING))
-                report.srcuTiming.analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY -> add(m(NativeRootCopyKey.IMPACT_SRCU))
-                report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN -> add(m(NativeRootCopyKey.IMPACT_KSU_TIMING))
-                report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> add(m(NativeRootCopyKey.IMPACT_WRAPPER))
+                report.hasFindingWarnings -> add(m(NativeRootCopyId.IMPACT_WARNING))
+                report.srcuTiming.analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY -> add(m(NativeRootCopyId.IMPACT_SRCU))
+                report.kernelSuTiming.verdict == KernelSuTimingVerdict.REPEATED_PATTERN -> add(m(NativeRootCopyId.IMPACT_KSU_TIMING))
+                report.wrapperLeak.verdict == WrapperLeakVerdict.REPEATED_GROWTH -> add(m(NativeRootCopyId.IMPACT_WRAPPER))
                 report.nativeAvailable -> add(
-                    if (report.hasReducedCoverage()) m(NativeRootCopyKey.IMPACT_REDUCED) else m(NativeRootCopyKey.IMPACT_CLEAN),
+                    if (report.hasReducedCoverage()) m(NativeRootCopyId.IMPACT_REDUCED) else m(NativeRootCopyId.IMPACT_CLEAN),
                 )
             }
             add(
                 if (report.nativeAvailable) {
-                    if (report.hasReducedCoverage()) m(NativeRootCopyKey.IMPACT_SUPPORT_REDUCED)
-                    else m(NativeRootCopyKey.IMPACT_SUPPORT_CLEAN)
+                    if (report.hasReducedCoverage()) m(NativeRootCopyId.IMPACT_SUPPORT_REDUCED)
+                    else m(NativeRootCopyId.IMPACT_SUPPORT_CLEAN)
                 } else {
-                    m(NativeRootCopyKey.IMPACT_SUPPORT_UNAVAILABLE)
+                    m(NativeRootCopyId.IMPACT_SUPPORT_UNAVAILABLE)
                 },
             )
         }

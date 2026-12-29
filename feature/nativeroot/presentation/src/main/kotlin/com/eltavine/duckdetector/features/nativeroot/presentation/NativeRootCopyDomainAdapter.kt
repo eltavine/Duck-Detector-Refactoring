@@ -27,11 +27,10 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootTextKey
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg as DomainArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText as DomainUiText
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 
 internal fun CopyKey.toDomainId(): NativeRootTextKey = when (this) {
-    is NativeRootCopyKey -> NativeRootCopyId.valueOf(name)
+    is NativeRootCopyId -> this
     is NativeRootNativeCopyKey -> NativeRootNativeCopyId.valueOf(name)
     else -> error("Copy key is not owned by NativeRoot")
 }

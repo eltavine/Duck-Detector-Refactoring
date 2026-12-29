@@ -25,11 +25,10 @@ import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootTextKey
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 
 internal fun NativeRootTextKey.toCopyKey(): CopyKey = when (this) {
-    is NativeRootCopyId -> NativeRootCopyKey.valueOf(name)
+    is NativeRootCopyId -> this
     is NativeRootNativeCopyId -> NativeRootNativeCopyKey.valueOf(name)
 }
 

@@ -28,12 +28,12 @@ import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingCollec
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingObservation
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuTimingVerdict
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuWrapperLeakObservation
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingCollection
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingObservation
 import com.eltavine.duckdetector.features.nativeroot.domain.SrcuTimingVerdict
 import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakCollection
 import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakVerdict
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootDetailRowCopy
 import java.util.Locale
 
@@ -42,22 +42,22 @@ private fun expArg(value: Any): TextArg = when (value) {
     is UiText -> TextArg.Nested(value)
     else -> TextArg.Literal(value.toString())
 }
-private fun msg(key: NativeRootCopyKey, vararg args: Any) = UiText.Message(key, args.map(::expArg))
+private fun msg(key: NativeRootCopyId, vararg args: Any) = UiText.Message(key, args.map(::expArg))
 
 /** Label, localized value and localized prose for every optional experiment row. */
 internal fun initRcTimingCopy(observation: InitRcTimingObservation): NativeRootDetailRowCopy {
     val analysis = observation.analysis
     val valueKey = when (observation.collection) {
-        InitRcTimingCollection.NOT_RUN -> NativeRootCopyKey.INITRC_VALUE_NOT_RUN
-        InitRcTimingCollection.UNSUPPORTED_ABI -> NativeRootCopyKey.INITRC_VALUE_UNSUPPORTED_ABI
+        InitRcTimingCollection.NOT_RUN -> NativeRootCopyId.INITRC_VALUE_NOT_RUN
+        InitRcTimingCollection.UNSUPPORTED_ABI -> NativeRootCopyId.INITRC_VALUE_UNSUPPORTED_ABI
         InitRcTimingCollection.COLLECTED -> when (analysis.verdict) {
-            InitRcTimingVerdict.REPEATABLE_INTERACTION -> NativeRootCopyKey.INITRC_VALUE_REPEATABLE
-            InitRcTimingVerdict.NO_REPEATABLE_INTERACTION -> NativeRootCopyKey.INITRC_VALUE_NOT_REPEATABLE
-            else -> NativeRootCopyKey.INITRC_VALUE_INCONCLUSIVE
+            InitRcTimingVerdict.REPEATABLE_INTERACTION -> NativeRootCopyId.INITRC_VALUE_REPEATABLE
+            InitRcTimingVerdict.NO_REPEATABLE_INTERACTION -> NativeRootCopyId.INITRC_VALUE_NOT_REPEATABLE
+            else -> NativeRootCopyId.INITRC_VALUE_INCONCLUSIVE
         }
-        InitRcTimingCollection.TIMED_OUT -> NativeRootCopyKey.INITRC_VALUE_TIMED_OUT
-        InitRcTimingCollection.CLEANUP_FAILED -> NativeRootCopyKey.INITRC_VALUE_CLEANUP_FAILED
-        else -> NativeRootCopyKey.VALUE_UNAVAILABLE
+        InitRcTimingCollection.TIMED_OUT -> NativeRootCopyId.INITRC_VALUE_TIMED_OUT
+        InitRcTimingCollection.CLEANUP_FAILED -> NativeRootCopyId.INITRC_VALUE_CLEANUP_FAILED
+        else -> NativeRootCopyId.VALUE_UNAVAILABLE
     }
     val raw = buildString {
         append("Collection: ${observation.collection}; errno=${observation.errorNumber}; CPU=${observation.cpu}\n")
@@ -77,9 +77,9 @@ internal fun initRcTimingCopy(observation: InitRcTimingObservation): NativeRootD
         }
     }
     return NativeRootDetailRowCopy(
-        label = msg(NativeRootCopyKey.METHOD_INIT_RC_TIMING_LABEL),
+        label = msg(NativeRootCopyId.METHOD_INIT_RC_TIMING_LABEL),
         value = msg(valueKey),
-        detail = msg(NativeRootCopyKey.INITRC_DETAIL, TextArg.Literal(raw)),
+        detail = msg(NativeRootCopyId.INITRC_DETAIL, TextArg.Literal(raw)),
     )
 }
 
@@ -88,18 +88,18 @@ private fun formatNs(value: Double): String = String.format(Locale.ROOT, "%.2f",
 internal fun kernelSuSyscallTimingCopy(observation: KernelSuSyscallTimingObservation): NativeRootDetailRowCopy {
     val value = when {
         observation.detected -> msg(
-            NativeRootCopyKey.SYSCALL_VALUE_ANOMALY,
+            NativeRootCopyId.SYSCALL_VALUE_ANOMALY,
             TextArg.Literal(observation.anomalies.toString()),
         )
         observation.state == KernelSuSyscallTimingState.MEASURED && observation.affinityRestored ->
-            msg(NativeRootCopyKey.SYSCALL_VALUE_BELOW, TextArg.Literal(observation.anomalies.toString()))
+            msg(NativeRootCopyId.SYSCALL_VALUE_BELOW, TextArg.Literal(observation.anomalies.toString()))
         observation.state == KernelSuSyscallTimingState.MEASURED ->
-            msg(NativeRootCopyKey.SYSCALL_VALUE_INCONCLUSIVE)
+            msg(NativeRootCopyId.SYSCALL_VALUE_INCONCLUSIVE)
         observation.state == KernelSuSyscallTimingState.UNSUPPORTED ->
-            msg(NativeRootCopyKey.SYSCALL_VALUE_UNSUPPORTED)
+            msg(NativeRootCopyId.SYSCALL_VALUE_UNSUPPORTED)
         observation.state == KernelSuSyscallTimingState.NOT_REQUESTED ->
-            msg(NativeRootCopyKey.INITRC_VALUE_NOT_RUN)
-        else -> msg(NativeRootCopyKey.VALUE_UNAVAILABLE)
+            msg(NativeRootCopyId.INITRC_VALUE_NOT_RUN)
+        else -> msg(NativeRootCopyId.VALUE_UNAVAILABLE)
     }
     val raw = buildString {
         append("status=${observation.state}; anomalies=${observation.anomalies}/10000; threshold=7000\n")
@@ -108,9 +108,9 @@ internal fun kernelSuSyscallTimingCopy(observation: KernelSuSyscallTimingObserva
         append("syscallErrors: faccessat=${observation.faccessatFailures}/10000; fchownat=${observation.fchownatFailures}/10000\n")
         if (observation.detail.isNotEmpty()) append(observation.detail)
     }
-    val detail = msg(NativeRootCopyKey.SYSCALL_DETAIL, TextArg.Literal(raw))
+    val detail = msg(NativeRootCopyId.SYSCALL_DETAIL, TextArg.Literal(raw))
     return NativeRootDetailRowCopy(
-        label = msg(NativeRootCopyKey.METHOD_ROW_SYSCALL_TIMING),
+        label = msg(NativeRootCopyId.METHOD_ROW_SYSCALL_TIMING),
         value = value,
         detail = detail,
         hiddenCopyText = detail,
@@ -121,22 +121,22 @@ internal fun srcuTimingCopy(observation: SrcuTimingObservation): NativeRootDetai
     val analysis = observation.analysis
     val value = msg(
         when (observation.collection) {
-            SrcuTimingCollection.NOT_REQUESTED -> NativeRootCopyKey.SRCU_VALUE_NOT_REQUESTED
-            SrcuTimingCollection.UNSUPPORTED_ANDROID -> NativeRootCopyKey.SRCU_VALUE_UNSUPPORTED_ANDROID
-            SrcuTimingCollection.UNSUPPORTED_KERNEL -> NativeRootCopyKey.SRCU_VALUE_UNSUPPORTED_KERNEL
+            SrcuTimingCollection.NOT_REQUESTED -> NativeRootCopyId.SRCU_VALUE_NOT_REQUESTED
+            SrcuTimingCollection.UNSUPPORTED_ANDROID -> NativeRootCopyId.SRCU_VALUE_UNSUPPORTED_ANDROID
+            SrcuTimingCollection.UNSUPPORTED_KERNEL -> NativeRootCopyId.SRCU_VALUE_UNSUPPORTED_KERNEL
             SrcuTimingCollection.COLLECTED -> when (analysis.verdict) {
-                SrcuTimingVerdict.REPEATABLE_DELAY -> NativeRootCopyKey.SRCU_VALUE_REPEATABLE
-                SrcuTimingVerdict.NOT_OBSERVED -> NativeRootCopyKey.SRCU_VALUE_NOT_OBSERVED
-                SrcuTimingVerdict.INCONCLUSIVE -> NativeRootCopyKey.SRCU_VALUE_INCONCLUSIVE
-                SrcuTimingVerdict.NOT_EVALUATED -> NativeRootCopyKey.SRCU_VALUE_NOT_EVALUATED
+                SrcuTimingVerdict.REPEATABLE_DELAY -> NativeRootCopyId.SRCU_VALUE_REPEATABLE
+                SrcuTimingVerdict.NOT_OBSERVED -> NativeRootCopyId.SRCU_VALUE_NOT_OBSERVED
+                SrcuTimingVerdict.INCONCLUSIVE -> NativeRootCopyId.SRCU_VALUE_INCONCLUSIVE
+                SrcuTimingVerdict.NOT_EVALUATED -> NativeRootCopyId.SRCU_VALUE_NOT_EVALUATED
             }
-            SrcuTimingCollection.TIMED_OUT -> NativeRootCopyKey.SRCU_VALUE_TIMED_OUT
-            SrcuTimingCollection.BUSY -> NativeRootCopyKey.SRCU_VALUE_BUSY
-            SrcuTimingCollection.PERMISSION_TREE_UNAVAILABLE -> NativeRootCopyKey.SRCU_VALUE_PERMISSION_TREE
-            SrcuTimingCollection.CLEANUP_FAILED -> NativeRootCopyKey.SRCU_VALUE_CLEANUP_FAILED
-            SrcuTimingCollection.TRIGGER_FAILED -> NativeRootCopyKey.SRCU_VALUE_TRIGGER_FAILED
-            SrcuTimingCollection.NATIVE_FAILED -> NativeRootCopyKey.SRCU_VALUE_NATIVE_FAILED
-            SrcuTimingCollection.IPC_FAILED -> NativeRootCopyKey.SRCU_VALUE_IPC_FAILED
+            SrcuTimingCollection.TIMED_OUT -> NativeRootCopyId.SRCU_VALUE_TIMED_OUT
+            SrcuTimingCollection.BUSY -> NativeRootCopyId.SRCU_VALUE_BUSY
+            SrcuTimingCollection.PERMISSION_TREE_UNAVAILABLE -> NativeRootCopyId.SRCU_VALUE_PERMISSION_TREE
+            SrcuTimingCollection.CLEANUP_FAILED -> NativeRootCopyId.SRCU_VALUE_CLEANUP_FAILED
+            SrcuTimingCollection.TRIGGER_FAILED -> NativeRootCopyId.SRCU_VALUE_TRIGGER_FAILED
+            SrcuTimingCollection.NATIVE_FAILED -> NativeRootCopyId.SRCU_VALUE_NATIVE_FAILED
+            SrcuTimingCollection.IPC_FAILED -> NativeRootCopyId.SRCU_VALUE_IPC_FAILED
         },
     )
     val raw = buildString {
@@ -157,9 +157,9 @@ internal fun srcuTimingCopy(observation: SrcuTimingObservation): NativeRootDetai
             }
         }
     }
-    val detail = msg(NativeRootCopyKey.SRCU_DETAIL, TextArg.Literal(raw))
+    val detail = msg(NativeRootCopyId.SRCU_DETAIL, TextArg.Literal(raw))
     return NativeRootDetailRowCopy(
-        label = msg(NativeRootCopyKey.ROW_SRCU_TIMING),
+        label = msg(NativeRootCopyId.ROW_SRCU_TIMING),
         value = value,
         detail = detail,
         hiddenCopyText = detail,
@@ -169,18 +169,18 @@ internal fun srcuTimingCopy(observation: SrcuTimingObservation): NativeRootDetai
 internal fun kernelSuTimingCopy(observation: KernelSuTimingObservation): NativeRootDetailRowCopy {
     val verdict = observation.verdict
     val value = when (verdict) {
-        KernelSuTimingVerdict.REPEATED_PATTERN -> NativeRootCopyKey.KSTIMING_VALUE_REPEATED
-        KernelSuTimingVerdict.NOT_OBSERVED -> NativeRootCopyKey.KSTIMING_VALUE_NOT_OBSERVED
+        KernelSuTimingVerdict.REPEATED_PATTERN -> NativeRootCopyId.KSTIMING_VALUE_REPEATED
+        KernelSuTimingVerdict.NOT_OBSERVED -> NativeRootCopyId.KSTIMING_VALUE_NOT_OBSERVED
         KernelSuTimingVerdict.NOT_EVALUATED -> if (observation.collection == KernelSuTimingCollection.UNSUPPORTED)
-            NativeRootCopyKey.KSTIMING_VALUE_UNSUPPORTED else NativeRootCopyKey.KSTIMING_VALUE_NOT_RUN
+            NativeRootCopyId.KSTIMING_VALUE_UNSUPPORTED else NativeRootCopyId.KSTIMING_VALUE_NOT_RUN
         KernelSuTimingVerdict.INCONCLUSIVE -> when (observation.collection) {
-            KernelSuTimingCollection.NONINTERACTIVE -> NativeRootCopyKey.KSTIMING_VALUE_NONINTERACTIVE
-            KernelSuTimingCollection.CANCELLED -> NativeRootCopyKey.KSTIMING_VALUE_CANCELLED
-            KernelSuTimingCollection.TIMED_OUT -> NativeRootCopyKey.KSTIMING_VALUE_TIMEOUT
-            KernelSuTimingCollection.WORKER_DIED -> NativeRootCopyKey.KSTIMING_VALUE_WORKER_DIED
-            KernelSuTimingCollection.PREFLIGHT_REJECTED -> NativeRootCopyKey.KSTIMING_VALUE_PREFLIGHT
-            KernelSuTimingCollection.PROTOCOL_ERROR -> NativeRootCopyKey.KSTIMING_VALUE_PROTOCOL
-            else -> NativeRootCopyKey.KSTIMING_VALUE_UNAVAILABLE
+            KernelSuTimingCollection.NONINTERACTIVE -> NativeRootCopyId.KSTIMING_VALUE_NONINTERACTIVE
+            KernelSuTimingCollection.CANCELLED -> NativeRootCopyId.KSTIMING_VALUE_CANCELLED
+            KernelSuTimingCollection.TIMED_OUT -> NativeRootCopyId.KSTIMING_VALUE_TIMEOUT
+            KernelSuTimingCollection.WORKER_DIED -> NativeRootCopyId.KSTIMING_VALUE_WORKER_DIED
+            KernelSuTimingCollection.PREFLIGHT_REJECTED -> NativeRootCopyId.KSTIMING_VALUE_PREFLIGHT
+            KernelSuTimingCollection.PROTOCOL_ERROR -> NativeRootCopyId.KSTIMING_VALUE_PROTOCOL
+            else -> NativeRootCopyId.KSTIMING_VALUE_UNAVAILABLE
         }
     }
     val raw = buildString {
@@ -216,9 +216,9 @@ internal fun kernelSuTimingCopy(observation: KernelSuTimingObservation): NativeR
             }
         }
     }
-    val detail = msg(NativeRootCopyKey.KSTIMING_DETAIL, TextArg.Literal(raw))
+    val detail = msg(NativeRootCopyId.KSTIMING_DETAIL, TextArg.Literal(raw))
     return NativeRootDetailRowCopy(
-        label = msg(NativeRootCopyKey.METHOD_ROW_KSU_TIMING),
+        label = msg(NativeRootCopyId.METHOD_ROW_KSU_TIMING),
         value = msg(value),
         detail = detail,
         hiddenCopyText = detail,
@@ -228,13 +228,13 @@ internal fun kernelSuTimingCopy(observation: KernelSuTimingObservation): NativeR
 internal fun wrapperLeakCopy(observation: KernelSuWrapperLeakObservation): NativeRootDetailRowCopy {
     val matched = observation.verdict == WrapperLeakVerdict.REPEATED_GROWTH
     val value = when {
-        matched -> msg(NativeRootCopyKey.VALUE_DETECTED)
-        observation.collection == WrapperLeakCollection.NOT_REQUESTED -> msg(NativeRootCopyKey.WRAPPER_SUMMARY_NOT_EVALUATED)
-        observation.collection == WrapperLeakCollection.NO_CANDIDATE -> msg(NativeRootCopyKey.WRAPPER_SUMMARY_NO_CANDIDATE)
-        observation.collection == WrapperLeakCollection.PERMISSION_LIMITED -> msg(NativeRootCopyKey.WRAPPER_SUMMARY_PERMISSION_LIMITED)
-        observation.verdict == WrapperLeakVerdict.NO_PATTERN -> msg(NativeRootCopyKey.WRAPPER_SUMMARY_NO_PATTERN)
-        observation.verdict == WrapperLeakVerdict.INCONCLUSIVE -> msg(NativeRootCopyKey.WRAPPER_SUMMARY_INCONCLUSIVE)
-        else -> msg(NativeRootCopyKey.WRAPPER_SUMMARY_UNAVAILABLE, TextArg.Literal(observation.collection.toString()))
+        matched -> msg(NativeRootCopyId.VALUE_DETECTED)
+        observation.collection == WrapperLeakCollection.NOT_REQUESTED -> msg(NativeRootCopyId.WRAPPER_SUMMARY_NOT_EVALUATED)
+        observation.collection == WrapperLeakCollection.NO_CANDIDATE -> msg(NativeRootCopyId.WRAPPER_SUMMARY_NO_CANDIDATE)
+        observation.collection == WrapperLeakCollection.PERMISSION_LIMITED -> msg(NativeRootCopyId.WRAPPER_SUMMARY_PERMISSION_LIMITED)
+        observation.verdict == WrapperLeakVerdict.NO_PATTERN -> msg(NativeRootCopyId.WRAPPER_SUMMARY_NO_PATTERN)
+        observation.verdict == WrapperLeakVerdict.INCONCLUSIVE -> msg(NativeRootCopyId.WRAPPER_SUMMARY_INCONCLUSIVE)
+        else -> msg(NativeRootCopyId.WRAPPER_SUMMARY_UNAVAILABLE, TextArg.Literal(observation.collection.toString()))
     }
     val raw = buildString {
         append("collection=${observation.collection}; errno=${observation.error}; rounds=${observation.completedRounds}; reopens=${observation.reopens}\n")
@@ -242,9 +242,9 @@ internal fun wrapperLeakCopy(observation: KernelSuWrapperLeakObservation): Nativ
         append(observation.points.joinToString("; ") { "${it.median}/${it.spread}" })
         if (observation.detail.isNotBlank()) append("\n${observation.detail}")
     }
-    val detail = msg(NativeRootCopyKey.WRAPPER_DETAIL, TextArg.Literal(raw))
+    val detail = msg(NativeRootCopyId.WRAPPER_DETAIL, TextArg.Literal(raw))
     return NativeRootDetailRowCopy(
-        label = msg(NativeRootCopyKey.METHOD_ROW_WRAPPER_LEAK),
+        label = msg(NativeRootCopyId.METHOD_ROW_WRAPPER_LEAK),
         value = value,
         detail = detail,
         hiddenCopyText = detail,

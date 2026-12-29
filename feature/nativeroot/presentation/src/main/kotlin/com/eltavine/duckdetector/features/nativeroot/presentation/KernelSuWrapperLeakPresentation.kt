@@ -2,9 +2,9 @@ package com.eltavine.duckdetector.features.nativeroot.presentation
 
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.nativeroot.domain.KernelSuWrapperLeakObservation
-import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
-import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
 import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakCollection
@@ -37,7 +37,7 @@ fun wrapperLeakMethod(observation: KernelSuWrapperLeakObservation): NativeRootMe
             if (observation.detail.isNotBlank()) append("\n${observation.detail}")
         },
         copy = NativeRootMethodCopy(
-            label = UiText.Message(NativeRootCopyKey.METHOD_ROW_WRAPPER_LEAK).toDomainText(),
+            label = UiText.Message(NativeRootCopyId.METHOD_ROW_WRAPPER_LEAK).toDomainText(),
             summary = wrapperLeakCopy(observation).value.toDomainText(),
             detail = (wrapperLeakCopy(observation).detail ?: UiText.Literal("")).toDomainText(),
         ),
