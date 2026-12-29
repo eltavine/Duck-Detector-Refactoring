@@ -16,6 +16,7 @@
  */
 
 #include "nativeroot/probes/permission_boundary_netlink.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <linux/netlink.h>
 #include <sys/socket.h>
@@ -29,6 +30,11 @@ namespace duckdetector::nativeroot::permission_boundary {
     void append_line(std::string &target, const std::string &line) {
         target += line;
         target += '\n';
+    }
+
+    void append_copy_line(ProbeResult &result, const copy::CopyText &line) {
+        result.extra_copy = result.extra_copy.empty() ? line
+                                                      : copy::TextJoin(result.extra_copy, line);
     }
 
     ScopedFd create_netlink_route_socket() {
@@ -64,6 +70,10 @@ namespace duckdetector::nativeroot::permission_boundary {
 
     std::string scope_label(const int api_level, const int target_sdk) {
         return "API " + std::to_string(api_level) + ", targetSdk " + std::to_string(target_sdk);
+    }
+
+    copy::CopyText scope_copy(const int api_level, const int target_sdk) {
+        return copy::PboundaryScope(api_level, target_sdk);
     }
 
 }  // namespace duckdetector::nativeroot::permission_boundary

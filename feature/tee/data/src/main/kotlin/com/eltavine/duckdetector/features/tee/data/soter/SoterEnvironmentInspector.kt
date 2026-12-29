@@ -25,13 +25,13 @@ import java.util.Locale
 
 internal data class SoterEnvironmentSnapshot(
     val supportExpected: Boolean = false,
-    val simplifiedChineseLocale: Boolean = false,
+    val simplifiedChineseLocale: Boolean? = null,
     val servicePackageVisible: Boolean = true,
     val biometricAuthenticationAvailable: Boolean = false,
 ) {
     val abnormalEnvironment: Boolean
         get() = supportExpected &&
-            simplifiedChineseLocale &&
+            simplifiedChineseLocale == true &&
             !servicePackageVisible &&
             !biometricAuthenticationAvailable
 }
@@ -43,15 +43,15 @@ internal fun interface SoterEnvironmentInspector {
 internal class AndroidSoterEnvironmentInspector(
     context: Context,
     private val supportCatalog: SoterSupportCatalog = SoterSupportCatalog(),
+    private val localeProvider: SoterLocaleProvider = soterLocaleProvider(context),
 ) : SoterEnvironmentInspector {
 
     private val appContext = context.applicationContext
 
     override fun inspect(): SoterEnvironmentSnapshot {
-        val locale = appContext.resources.configuration.locales[0] ?: Locale.getDefault()
         return SoterEnvironmentSnapshot(
             supportExpected = supportCatalog.expectsSupport(),
-            simplifiedChineseLocale = isSimplifiedChinese(locale),
+            simplifiedChineseLocale = localeProvider.current()?.let(::isSimplifiedChinese),
             servicePackageVisible = isPackageVisible(SOTER_SERVICE_PACKAGE),
             biometricAuthenticationAvailable = isBiometricAuthenticationAvailable(),
         )

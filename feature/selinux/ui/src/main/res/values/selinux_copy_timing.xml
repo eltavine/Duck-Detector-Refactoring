@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_row_collection_failed">Collection failed: %1$s (AVC child).</string>
+    <string name="selinux_copy_row_no_parent">No parent timing sample was collected; this is not a negative detection.</string>
+    <string name="selinux_copy_row_preamble" formatted="false">A=invalid type, B=same-length newline prefix; both must return EINVAL. 512 AB/BA pairs, 32 warmups; CLOCK_MONOTONIC_RAW; paired A−B > 0 ns is positive, 0 ns is baseline, and &lt; 0 ns is negative. Block counts are diagnostic only. Measured in the preload parent without changing CPU affinity. CPU switches between completed pairs are allowed. Incomplete measurements are normally inconclusive, except migration-only samples with at least 256 accepted pairs, positive A−B, and at least 90% A-slower pairs. One retained preload is one measurement.</string>
+    <string name="selinux_copy_row_parent">Parent preload (PID=%1$s, entry CPU=%2$s): A−B=%3$s; A=%4$s, B=%5$s; A slower=%6$s/%7$s; blocks positive/negative/zero=%8$s/%9$s/%10$s; migrations=%11$s; complete=%12$s; errno=%13$s.</string>
+    <string name="selinux_copy_row_parent_protocol_current">This parent sample supplies the timing verdict.</string>
+    <string name="selinux_copy_row_parent_protocol_legacy">Legacy pinned parent diagnostic; unavailable for PoC classification.</string>
+    <string name="selinux_copy_row_parent_migration_partial" formatted="false">Migration-only partial sample met the 90% A-slower criterion.</string>
+    <string name="selinux_copy_row_parent_partial_diagnostic">Partial-sample medians are diagnostic only.</string>
+    <string name="selinux_copy_row_parent_missing">Parent preload: N/A (not collected).</string>
+    <string name="selinux_copy_row_child">Pinned child diagnostic (PID=%1$s, CPU=%2$s): paired A−B=%3$s; A=%4$s, B=%5$s; A slower=%6$s/%7$s; blocks positive/negative/zero=%8$s/%9$s/%10$s; CPU migrations=%11$s; collection=%12$s.</string>
+    <string name="selinux_copy_row_child_note">Child timing is diagnostic only and never replaces the parent sample. Stock A and B already take different kernel paths. Timing direction is supporting information, not proof of hiding, a specific root tool, or a clean environment.</string>
+    <string name="selinux_copy_row_value_ns">%1$s ns</string>
+    <string name="selinux_copy_row_value_not_available">N/A</string>
+</resources>

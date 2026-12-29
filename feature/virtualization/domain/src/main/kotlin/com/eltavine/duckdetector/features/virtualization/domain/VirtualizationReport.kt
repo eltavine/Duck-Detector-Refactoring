@@ -57,6 +57,10 @@ data class VirtualizationSignal(
     val severity: VirtualizationSignalSeverity,
     val detail: String? = null,
     val detailMonospace: Boolean = false,
+    val labelCopy: VirtualizationCopyText? = null,
+    val valueCopy: VirtualizationCopyText? = null,
+    val detailCopy: VirtualizationCopyText? = null,
+    val isGraphicsRenderer: Boolean = false,
 )
 
 data class VirtualizationMethodResult(
@@ -64,11 +68,15 @@ data class VirtualizationMethodResult(
     val summary: String,
     val outcome: VirtualizationMethodOutcome,
     val detail: String? = null,
+    val labelCopy: VirtualizationCopyText? = null,
+    val summaryCopy: VirtualizationCopyText? = null,
+    val detailCopy: VirtualizationCopyText? = null,
 )
 
 data class VirtualizationImpact(
     val text: String,
     val severity: VirtualizationSignalSeverity,
+    val copy: VirtualizationCopyText? = null,
 )
 
 data class VirtualizationReport(
@@ -103,6 +111,7 @@ data class VirtualizationReport(
     val impacts: List<VirtualizationImpact>,
     val errorMessage: String? = null,
     val namespaceCoverageLimited: Boolean = false,
+    val failedSummaryCopy: VirtualizationCopyText? = null,
 ) {
     val environmentRows: List<VirtualizationSignal>
         get() = signals.filter {

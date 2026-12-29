@@ -21,6 +21,7 @@ plugins {
 
 dependencies {
     api(project(":core:evidence"))
+    api(project(":core:copy"))
     api(project(":core:report"))
     api(project(":feature:sui:domain"))
 }

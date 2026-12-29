@@ -22,6 +22,7 @@ import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeBridge
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeFinding
 import com.eltavine.duckdetector.features.memory.data.native.MemoryNativeSnapshot
 import com.eltavine.duckdetector.features.memory.data.probes.MemoryExecutableMapsAuditProbe
+import com.eltavine.duckdetector.features.memory.domain.MemoryFailureKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
@@ -40,18 +41,33 @@ class MemoryRepository(
 ) : DetectorScanner<MemoryReport> {
 
     override suspend fun scan(): MemoryReport = withContext(Dispatchers.IO) {
-        runCatching { scanInternal() }
-            .getOrElse { throwable ->
-                MemoryReport.failed(throwable.message ?: "Memory scan failed.")
-            }
+        runCatching { scanInternal() }.getOrElse(::scanFailure)
     }
+
+    internal fun scanFailure(throwable: Throwable): MemoryReport {
+        val diagnostic = throwable.message
+        return if (diagnostic == null) {
+            MemoryReport.failed(
+                message = GENERIC_SCAN_FAILURE,
+                failureKind = MemoryFailureKind.SCAN_FAILED,
+            )
+        } else {
+            // Probe and parser messages are technical evidence and stay verbatim.
+            MemoryReport.failed(diagnostic)
+        }
+    }
+
+    internal fun nativeUnavailableReport(snapshot: MemoryNativeSnapshot): MemoryReport =
+        MemoryReport.failed(
+            message = snapshot.collection.explain(CANONICAL_NATIVE_UNAVAILABLE),
+            failureKind = MemoryFailureKind.NATIVE_SNAPSHOT_UNAVAILABLE,
+            failureDetail = snapshot.collection.detail.takeIf { it.isNotBlank() },
+        )
 
     private fun scanInternal(): MemoryReport {
         val snapshot = sanitizeSnapshot(nativeBridge.collectSnapshot(installDir, sdk))
         if (!snapshot.available) {
-            return MemoryReport.failed(
-                snapshot.collection.explain("Native memory snapshot was unavailable"),
-            )
+            return nativeUnavailableReport(snapshot)
         }
         val integrityAudit = mapsAuditProbe.run()
 
@@ -74,6 +90,7 @@ class MemoryRepository(
                 severity = finding.severity.toSeverity(),
                 detailMonospace = finding.detail.shouldUseMonospace(),
                 integrityKind = integrityKind,
+                copy = finding.copy,
             )
         }.sortedWith(
             compareBy<MemoryFinding> { severityPriority(it.severity) }
@@ -212,6 +229,8 @@ class MemoryRepository(
     }
 
     private companion object {
+        private const val GENERIC_SCAN_FAILURE = "Memory scan failed."
+        private const val CANONICAL_NATIVE_UNAVAILABLE = "Native memory snapshot was unavailable"
         private const val SWAPPED_EXEC_LABEL = "Swapped executable pages"
 
         private val BENIGN_ART_CODE_CACHE_MARKERS = listOf(

@@ -17,11 +17,16 @@
 
 package com.eltavine.duckdetector.core.scan
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class DetectorSummaryTest {
@@ -57,10 +62,42 @@ class DetectorSummaryTest {
         assertEquals(false, summary.ready)
     }
 
+    @Test
+    fun `a plain headline summarizes without typed copy`() {
+        val summary = Headline(findingDetail = "short").summarize(DetectorId("probe"), ready = true)
+
+        assertNull(summary.typedCopy)
+        assertEquals("Verdict", summary.headline)
+        assertEquals("Summary", summary.summary)
+    }
+
+    @Test
+    fun `a localized headline exposes its typed copy beside canonical fields`() {
+        val typed = LocalizedCopy()
+        val summary = object : DetectorHeadline, HasHeadlineCopy {
+            override val title = "Probe"
+            override val status = DetectorStatus.info(InfoKind.SUPPORT)
+            override val verdict = "Verdict"
+            override val summary = "Summary"
+            override val typedCopy: DetectorHeadlineCopy = typed
+        }.summarize(DetectorId("probe"), ready = true)
+
+        assertSame(typed, summary.typedCopy)
+        assertEquals("Probe", summary.title)
+        assertEquals("Verdict", summary.headline)
+        assertEquals("Summary", summary.summary)
+    }
+
     private data class Headline(override val findingDetail: String?) : DetectorHeadline {
         override val title = "Probe"
         override val status = DetectorStatus.info(InfoKind.SUPPORT)
         override val verdict = "Verdict"
         override val summary = "Summary"
+    }
+
+    private class LocalizedCopy : DetectorHeadlineCopy {
+        override val title = UiText.Literal("Probe")
+        override val verdict = UiText.Literal("Verdict")
+        override val summaryParagraphs = listOf(UiText.Literal("Summary"))
     }
 }

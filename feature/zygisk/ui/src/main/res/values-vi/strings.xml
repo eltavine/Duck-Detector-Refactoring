@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">Trạng thái bảo mật</string>
-    <string name="zygisk_section_impact">Tác động</string>
-    <string name="zygisk_section_detection_methods">Phương pháp phát hiện</string>
-    <string name="zygisk_section_signals">Tín hiệu</string>
-    <string name="zygisk_section_references">Tài liệu tham khảo</string>
+
+    <string name="zygisk_copy_section_security_state">Trạng thái bảo mật</string>
+    <string name="zygisk_copy_section_impact">Tác động</string>
+    <string name="zygisk_copy_section_detection_methods">Phương pháp phát hiện</string>
+    <string name="zygisk_copy_section_signals">Tín hiệu</string>
+    <string name="zygisk_copy_section_references">Tài liệu tham khảo</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">Đang quét dấu vết runtime của Zygisk</string>
+    <string name="zygisk_copy_verdict_heuristic_one">Cần xem xét một nhóm tín hiệu heuristic</string>
+    <string name="zygisk_copy_verdict_clean">Không phát hiện tín hiệu Zygisk trong thời gian chạy</string>
+    <string name="zygisk_copy_summary_failed">Phát hiện Zygisk thất bại trước khi thu thập được bằng chứng.</string>
+    <string name="zygisk_copy_summary_danger_strong">FD trap hoặc phép dò runtime trực tiếp phát hiện bằng chứng phù hợp với rò rỉ TMP_PATH, sửa đổi specialization, vượt namespace, chuyển hướng linker, gắn ptrace hoặc tác dụng phụ của libc hook.</string>
+    <string name="zygisk_copy_summary_danger_heuristic">Nhiều nhóm heuristic xuất hiện trong tiến trình hiện tại. Hãy xem từng phát hiện và các nguyên nhân lành tính; những quan sát này không chứng minh việc inject Zygisk.</string>
+    <string name="zygisk_copy_summary_warning_heuristic">Chỉ phát hiện dấu vết heuristic, vì vậy cần đọc kết quả này cùng Memory và Mount trước khi xem là runtime Zygisk đã được xác nhận.</string>
+    <string name="zygisk_copy_summary_clean">FD trap vẫn sạch và ảnh chụp runtime native không để lộ dấu vết TMP_PATH, linker, maps, heap, thread hoặc descriptor liên quan đến kiểu inject Zygisk.</string>
+    <string name="zygisk_copy_label_state">Trạng thái</string>
+    <string name="zygisk_copy_label_confidence">Độ tin cậy</string>
+    <string name="zygisk_copy_label_strong_signals">Tín hiệu mạnh</string>
+    <string name="zygisk_copy_label_heuristic_signals">Tín hiệu heuristic</string>
+    <string name="zygisk_copy_header_fd_trap">Bẫy FD</string>
+    <string name="zygisk_copy_header_native">Native</string>
+    <string name="zygisk_copy_value_pending">Đang chờ</string>
+    <string name="zygisk_copy_value_error">Lỗi</string>
+    <string name="zygisk_copy_value_danger">Nguy hiểm</string>
+    <string name="zygisk_copy_value_support">Hỗ trợ</string>
+    <string name="zygisk_copy_value_high">Cao</string>
+    <string name="zygisk_copy_value_medium">Trung bình</string>
+    <string name="zygisk_copy_value_partial">Một phần</string>
+    <string name="zygisk_copy_value_detected">Đã phát hiện</string>
+    <string name="zygisk_copy_value_clean">Sạch</string>
+    <string name="zygisk_copy_value_unavailable">Không khả dụng</string>
+    <string name="zygisk_copy_value_ready">Sẵn sàng</string>
+    <string name="zygisk_copy_value_review">Xem xét</string>
+    <string name="zygisk_copy_state_detail">FD trap hoặc tín hiệu runtime trực tiếp mạnh sẽ được đánh dấu đỏ. Một nhóm heuristic là vàng; nhiều nhóm sẽ nâng lên đỏ. Dấu vết đường dẫn loader trong maps và FD được tính là một nhóm.</string>
+    <string name="zygisk_copy_method_summary_clean">Sạch</string>
+    <string name="zygisk_copy_method_summary_unavailable">Không khả dụng</string>
+    <string name="zygisk_copy_method_summary_anomalies">Bất thường</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">Đã bỏ qua</string>
+    <string name="zygisk_copy_method_summary_not_collected">Chưa thu thập</string>
+    <string name="zygisk_copy_method_summary_unsupported">Không được hỗ trợ</string>
+    <string name="zygisk_copy_method_summary_permission_limited">Bị giới hạn quyền</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">Đã đánh giá một phần</string>
+    <string name="zygisk_copy_method_summary_inconclusive">Chưa thể kết luận</string>
+    <string name="zygisk_copy_impact_danger_caution">Hãy xem từng phát hiện cùng Memory và Mount; dấu vết runtime cũng có thể xuất phát từ nguyên nhân hợp lệ.</string>
+    <string name="zygisk_copy_impact_warning_lead">Màu vàng nghĩa là chỉ tìm thấy dấu vết đối chứng yếu hơn, không phải một primitive runtime mang tính quyết định.</string>
+    <string name="zygisk_copy_impact_warning_with_memory">Hãy xem cùng Memory và Mount vì chúng cũng có thể phát hiện dấu vết loader và mapping.</string>
+    <string name="zygisk_copy_impact_clean_lead">Không phát hiện tín hiệu runtime trực tiếp hoặc nhóm tín hiệu heuristic hội tụ trong tiến trình ứng dụng hiện tại.</string>
+    <string name="zygisk_copy_impact_clean_caution">Kết quả sạch làm giảm khả năng có can thiệp kiểu Zygisk đang hoạt động trong tiến trình này, nhưng không chứng minh toàn bộ thiết bị ở trạng thái gốc.</string>
+    <string name="zygisk_copy_signal_fd_trap_label">Bẫy FD</string>
+    <string name="zygisk_copy_signal_group_runtime">Thời gian chạy</string>
+    <string name="zygisk_copy_signal_signals_label">Tín hiệu</string>
 </resources>

@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.domain
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSignalCopy
+
 enum class TeeSignalLevel {
     PASS,
     INFO,
@@ -28,4 +30,6 @@ data class TeeSignal(
     val label: String,
     val value: String,
     val level: TeeSignalLevel,
+    /** Typed visible label/value; null while its producer is not migrated. Canonical fields stay for export. */
+    val copy: TeeSignalCopy? = null,
 )

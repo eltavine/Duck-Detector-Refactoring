@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">Bảo mật và lúc chạy</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">Tác động</string>
     <string name="systemproperties_section_detection_methods">Phương pháp phát hiện</string>
     <string name="systemproperties_section_scan_summary">Tóm tắt quét</string>
+    <string name="systemproperties_copy_section_security_runtime">Bảo mật và lúc chạy</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">Hồ sơ bản dựng</string>
+    <string name="systemproperties_copy_section_source_consistency">Tính nhất quán nguồn</string>
+    <string name="systemproperties_copy_section_cross_check_rules">Quy tắc đối chiếu</string>
+    <string name="systemproperties_copy_section_device_info">Thông tin thiết bị</string>
+    <string name="systemproperties_copy_section_impact">Tác động</string>
+    <string name="systemproperties_copy_section_detection_methods">Phương pháp phát hiện</string>
+    <string name="systemproperties_copy_section_scan_summary">Tóm tắt quét</string>
+    <string name="systemproperties_copy_title">Thuộc tính hệ thống</string>
+    <string name="systemproperties_copy_impact_loading">Đang thu thập bằng chứng thuộc tính, khởi động và đối chiếu native.</string>
+    <string name="systemproperties_copy_impact_cross_check">Mâu thuẫn khi đối chiếu cho thấy các lớp hệ thống không thống nhất về cùng trạng thái khởi động hoặc bản dựng; đây là tín hiệu mạnh hơn một giá trị đáng ngờ đơn lẻ.</string>
+    <string name="systemproperties_copy_impact_raw_hole">Dấu vết khoảng trống thô trong /dev/__properties__ nghĩa là bố cục vùng lưu thuộc tính không còn khớp với kiểu cấp phát chỉ nối thêm thông thường.</string>
+    <string name="systemproperties_copy_impact_api_mismatch">Các API thuộc tính khác nhau trả về giá trị khác nhau. Điều này có thể cho thấy giả mạo qua hook, lỗi chuyển đổi hoặc sai lệch giữa framework và native.</string>
+    <string name="systemproperties_copy_impact_clear">Các thuộc tính chính quan sát được khớp với kỳ vọng production thận trọng qua nhiều đường đọc.</string>
+    <string name="systemproperties_copy_impact_caveat">Thuộc tính hệ thống vẫn là các giá trị có thể đọc bằng phần mềm, vì vậy ngay cả kết quả nhất quán cũng cần kết hợp với tín hiệu từ kernel, SU, TEE và cấp gói.</string>
+    <string name="systemproperties_copy_method_detail_reflection">Đọc android.os.SystemProperties qua reflection.</string>
+    <string name="systemproperties_copy_method_detail_getprop">Phân tích một bản dump getprop duy nhất rồi dùng lại cho các phép đối chiếu.</string>
+    <string name="systemproperties_copy_method_detail_jvm">Đọc dự phòng qua System.getProperty.</string>
+    <string name="systemproperties_copy_method_detail_native_libc">Đối chiếu thuộc tính libc native bằng API system property dựa trên callback.</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">Giá trị androidboot.* từ /proc/cmdline và /proc/bootconfig.</string>
+    <string name="systemproperties_copy_method_detail_build">Kiểm tra Build.TYPE, Build.TAGS và Build.FINGERPRINT.</string>
+    <string name="systemproperties_copy_method_detail_source">Đối chiếu nhiều nguồn qua reflection, getprop, JVM và đọc libc native.</string>
 </resources>

@@ -17,47 +17,43 @@
 
 package com.eltavine.duckdetector.features.zygisk.ui.card
 
-import com.eltavine.duckdetector.features.zygisk.ui.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.CrisisAlert
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SyncAlt
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskCardModel
-import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskDetailRowModel
+import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskDetailRowCopy
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskHeaderFact
-import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskHeaderFactModel
-import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskImpactItemModel
+import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskHeaderFactCopy
+import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskImpactCopy
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskRowIcon
 
 @Composable
@@ -65,84 +61,90 @@ internal fun ZygiskDetectorCard(
     model: ZygiskCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Code,
-        modifier = modifier,
-        headerFacts = {
-            ZygiskCollapsedOverview(model)
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.stateRows.isNotEmpty()) {
-                ZygiskDetailSection(
-                    stringResource(R.string.zygisk_section_security_state),
-                    Icons.Rounded.Info,
-                    model.stateRows,
-                    showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() ||
-                        model.signalRows.isNotEmpty() || model.references.isNotEmpty(),
-                )
-            }
-            item(visible = model.impactItems.isNotEmpty()) {
-                ZygiskImpactSection(
-                    stringResource(R.string.zygisk_section_impact),
-                    Icons.Rounded.CrisisAlert,
-                    model.impactItems,
-                    showDivider = model.methodRows.isNotEmpty() || model.signalRows.isNotEmpty() ||
-                        model.references.isNotEmpty(),
-                )
-            }
-            item(visible = model.methodRows.isNotEmpty()) {
-                ZygiskDetailSection(
-                    stringResource(R.string.zygisk_section_detection_methods),
-                    Icons.Rounded.Search,
-                    model.methodRows,
-                    showDivider = model.signalRows.isNotEmpty() || model.references.isNotEmpty(),
-                )
-            }
-            item(visible = model.signalRows.isNotEmpty()) {
-                ZygiskDetailSection(
-                    stringResource(R.string.zygisk_section_signals),
-                    Icons.Rounded.Memory,
-                    model.signalRows,
-                    showDivider = model.references.isNotEmpty(),
-                )
-            }
-            item(visible = model.references.isNotEmpty()) {
-                DetectorSectionFrame(
-                    title = stringResource(R.string.zygisk_section_references),
-                    icon = Icons.AutoMirrored.Rounded.MenuBook,
-                    showDivider = false,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        model.references.forEach { reference ->
-                            WrapSafeText(
-                                text = reference,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+    val copy = model.copy
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+    val stateTitle = copy.securityStateSectionTitle.resolve()
+    val impactTitle = copy.impactSectionTitle.resolve()
+    val methodsTitle = copy.detectionMethodsSectionTitle.resolve()
+    val signalsTitle = copy.signalsSectionTitle.resolve()
+    val referencesTitle = copy.referencesSectionTitle.resolve()
+
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Code,
+    modifier = modifier,
+    headerFacts = { ZygiskCollapsedOverview(copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.stateRows.isNotEmpty()) {
+            ZygiskDetailSection(
+                title = stateTitle,
+                icon = Icons.Rounded.Info,
+                rows = copy.stateRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.signalRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            ZygiskImpactSection(
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.signalRows.isNotEmpty() ||
+                    copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            ZygiskDetailSection(
+                title = methodsTitle,
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.signalRows.isNotEmpty() || copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.signalRows.isNotEmpty()) {
+            ZygiskDetailSection(
+                title = signalsTitle,
+                icon = Icons.Rounded.Memory,
+                rows = copy.signalRows,
+                showDivider = copy.references.isNotEmpty(),
+            )
+        }
+        item(visible = copy.references.isNotEmpty()) {
+            DetectorSectionFrame(
+                title = referencesTitle,
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                showDivider = false,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    copy.references.forEach { reference ->
+                        WrapSafeText(
+                            text = reference.resolve(),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
         }
     }
 }
+}
 
 @Composable
-private fun ZygiskCollapsedOverview(
-    model: ZygiskCardModel,
-) {
-    val state = model.headerFacts.firstOrNull { it.fact == ZygiskHeaderFact.STATE } ?: return
-    val confidence = model.headerFacts.firstOrNull { it.fact == ZygiskHeaderFact.CONFIDENCE } ?: return
-    val fdTrap = model.headerFacts.firstOrNull { it.fact == ZygiskHeaderFact.FD_TRAP } ?: return
-    val native = model.headerFacts.firstOrNull { it.fact == ZygiskHeaderFact.NATIVE } ?: return
-
+private fun ZygiskCollapsedOverview(facts: List<ZygiskHeaderFactCopy>) {
+    val state = facts.firstOrNull { it.fact == ZygiskHeaderFact.STATE } ?: return
+    val confidence = facts.firstOrNull { it.fact == ZygiskHeaderFact.CONFIDENCE } ?: return
+    val fdTrap = facts.firstOrNull { it.fact == ZygiskHeaderFact.FD_TRAP } ?: return
+    val native = facts.firstOrNull { it.fact == ZygiskHeaderFact.NATIVE } ?: return
     DetectorFactPairsRow(
         topStart = state.asDetectorFact(),
         bottomStart = confidence.asDetectorFact(),
@@ -152,26 +154,17 @@ private fun ZygiskCollapsedOverview(
 }
 
 @Composable
-private fun ZygiskFactPairCard(
-    primary: ZygiskHeaderFactModel,
-    secondary: ZygiskHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun ZygiskHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+private fun ZygiskHeaderFactCopy.asDetectorFact() = DetectorFact(
+    label = label.resolve(),
+    value = value.resolve(),
+    status = status,
+)
 
 @Composable
 private fun ZygiskDetailSection(
     title: String,
     icon: ImageVector,
-    rows: List<ZygiskDetailRowModel>,
+    rows: List<ZygiskDetailRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -183,24 +176,20 @@ private fun ZygiskDetailSection(
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             rows.forEachIndexed { index, row ->
                 ZygiskDetailRow(row)
-                if (index < rows.lastIndex) {
-                    DetectorHairline()
-                }
+                if (index < rows.lastIndex) DetectorHairline()
             }
         }
     }
 }
 
 @Composable
-private fun ZygiskDetailRow(
-    row: ZygiskDetailRowModel,
-) {
+private fun ZygiskDetailRow(row: ZygiskDetailRowCopy) {
     val appearance = rememberStatusAppearance(row.status)
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = row.detail.map { it.resolve() }.joinToString("\n").ifEmpty { null },
         detailMonospace = row.detailMonospace,
         statusIcon = rowIcon(row, appearance.icon),
     )
@@ -210,7 +199,7 @@ private fun ZygiskDetailRow(
 private fun ZygiskImpactSection(
     title: String,
     icon: ImageVector,
-    items: List<ZygiskImpactItemModel>,
+    items: List<ZygiskImpactCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -220,17 +209,13 @@ private fun ZygiskImpactSection(
         showDivider = showDivider,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items.forEach { item ->
-                ZygiskImpactRow(item)
-            }
+            items.forEach { item -> ZygiskImpactRow(item) }
         }
     }
 }
 
 @Composable
-private fun ZygiskImpactRow(
-    item: ZygiskImpactItemModel,
-) {
+private fun ZygiskImpactRow(item: ZygiskImpactCopy) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -244,7 +229,7 @@ private fun ZygiskImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -252,14 +237,10 @@ private fun ZygiskImpactRow(
     }
 }
 
-private fun rowIcon(
-    row: ZygiskDetailRowModel,
-    fallback: ImageVector,
-): ImageVector {
-    return when (row.icon) {
+private fun rowIcon(row: ZygiskDetailRowCopy, fallback: ImageVector): ImageVector =
+    when (row.icon) {
         ZygiskRowIcon.CROSS_PROCESS -> Icons.Rounded.SyncAlt
         ZygiskRowIcon.LINKER -> Icons.Rounded.FolderZip
         ZygiskRowIcon.MEMORY -> Icons.Rounded.Memory
         null -> fallback
     }
-}

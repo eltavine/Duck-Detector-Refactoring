@@ -66,6 +66,7 @@ data class KernelCheckFinding(
     val value: String,
     val detail: String? = null,
     val severity: KernelCheckFindingSeverity,
+    val semantics: KernelCheckFindingSemantics? = null,
 )
 
 enum class KernelIdentityField(
@@ -116,6 +117,7 @@ data class KernelCheckMethodResult(
     val summary: String,
     val outcome: KernelCheckMethodOutcome,
     val detail: String? = null,
+    val copy: KernelCheckMethodCopy? = null,
 ) {
     val label: String
         get() = method.label
@@ -138,6 +140,7 @@ data class KernelCheckReport(
     val methods: List<KernelCheckMethodResult>,
     val identityReads: List<KernelIdentityRead> = emptyList(),
     val errorMessage: String? = null,
+    val cveDetailCopy: KernelCheckCveDetail? = null,
 ) {
     val hardFindingCount: Int
         get() = dangerFindings.size

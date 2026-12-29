@@ -71,6 +71,7 @@ public data class HelperProcessSnapshot(
     val supplementaryGids: Set<Int>? = null,
     val pidNamespace: String = "",
     val namespaceSourceValid: Boolean = true,
+    val failure: HelperProcessFailure? = null,
 ) {
     val artifactKeys: Set<String>
         get() = findings.mapTo(linkedSetOf()) { "${it.group}:${it.label}:${it.value}" }

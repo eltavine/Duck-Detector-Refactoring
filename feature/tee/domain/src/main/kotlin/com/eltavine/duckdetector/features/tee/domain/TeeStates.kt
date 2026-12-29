@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.domain
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+
 enum class TeePatchGrade {
     UNKNOWN,
     MATCHED,
@@ -41,11 +43,15 @@ data class TeeRkpState(
     val certsIssued: Int? = null,
     val attestationExtensionCount: Int = 0,
     val consistencyIssue: String? = null,
+    /** Typed explanation of [consistencyIssue]; null for callers that only provide canonical text. */
+    val consistencyIssueCopy: TeeText? = null,
     val abuseLevel: TeeSignalLevel = TeeSignalLevel.INFO,
     val abuseSummary: String? = null,
     /** CBOR diagnostic notation for key 5; its approval fields have no documented CTS semantics. */
     val buildMetadata: String? = null,
     val provisioningInfoIssue: String? = null,
+    /** Typed explanation of [provisioningInfoIssue]; null for callers that only provide canonical text. */
+    val provisioningInfoIssueCopy: TeeText? = null,
     /** Verified Boot state at provisioning time (optional CBOR key 8) */
     val provisioningVerifiedBootState: String? = null,
 )
@@ -93,6 +99,8 @@ data class TeeSoterState(
     val anomalies: List<TeeSoterAnomaly> = emptyList(),
     val summary: String = "Soter check skipped",
     val coverageLimited: Boolean = false,
+    /** Typed visible summary; null for callers that only provide the canonical summary. */
+    val summaryCopy: TeeText? = null,
 )
 
 data class TeeNetworkState(
@@ -103,4 +111,6 @@ data class TeeNetworkState(
     val cacheAgeHours: Long? = null,
     val usedCache: Boolean = false,
     val usingCacheFallback: Boolean = false,
+    /** Typed network summary; null for callers that only provide the canonical summary. */
+    val summaryCopy: TeeText? = null,
 )

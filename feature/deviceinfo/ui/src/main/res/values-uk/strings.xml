@@ -1,0 +1,57 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">Інформація про пристрій</string>
+    <string name="deviceinfo_copy_verdict_ready">Дані пристрою зібрано</string>
+    <string name="deviceinfo_copy_placeholder_pending">Очікування</string>
+    <string name="deviceinfo_copy_placeholder_error">Помилка</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">Недоступно</string>
+    <string name="deviceinfo_copy_loading_label">Завантаження</string>
+    <string name="deviceinfo_copy_error_reason_label">Причина</string>
+    <string name="deviceinfo_copy_section_identity">Ідентичність</string>
+    <string name="deviceinfo_copy_section_build">Збірка</string>
+    <string name="deviceinfo_copy_section_runtime">Середовище виконання</string>
+    <string name="deviceinfo_copy_label_brand">Бренд</string>
+    <string name="deviceinfo_copy_label_manufacturer">Виробник</string>
+    <string name="deviceinfo_copy_label_model">Модель</string>
+    <string name="deviceinfo_copy_label_device">Пристрій</string>
+    <string name="deviceinfo_copy_label_product">Продукт</string>
+    <string name="deviceinfo_copy_label_board">Плата</string>
+    <string name="deviceinfo_copy_label_hardware">Обладнання</string>
+    <string name="deviceinfo_copy_label_bootloader">Завантажувач</string>
+    <string name="deviceinfo_copy_label_fingerprint">Відбиток збірки</string>
+    <string name="deviceinfo_copy_label_build_id">ID збірки</string>
+    <string name="deviceinfo_copy_label_incremental">Інкрементальна версія</string>
+    <string name="deviceinfo_copy_label_build_type">Тип збірки</string>
+    <string name="deviceinfo_copy_label_tags">Теги</string>
+    <string name="deviceinfo_copy_label_build_user">Користувач збірки</string>
+    <string name="deviceinfo_copy_label_build_host">Хост збірки</string>
+    <string name="deviceinfo_copy_label_release">Реліз</string>
+    <string name="deviceinfo_copy_label_codename">Кодова назва</string>
+    <string name="deviceinfo_copy_label_security_patch">Оновлення безпеки</string>
+    <string name="deviceinfo_copy_label_preview_sdk">Попередня версія SDK</string>
+    <string name="deviceinfo_copy_label_primary_abi">Основний ABI</string>
+    <string name="deviceinfo_copy_label_abi_list">Список ABI</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">32-бітні ABI</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">64-бітні ABI</string>
+    <string name="deviceinfo_copy_label_kernel">Ядро</string>
+    <string name="deviceinfo_copy_label_locale">Локаль</string>
+    <string name="deviceinfo_copy_label_time_zone">Часовий пояс</string>
+    <string name="deviceinfo_copy_label_resolution">Роздільна здатність</string>
+    <string name="deviceinfo_copy_label_density">Щільність</string>
+    <string name="deviceinfo_copy_label_refresh_rate">Частота оновлення</string>
+</resources>

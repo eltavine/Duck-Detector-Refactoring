@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">Diagnóstico em cache desativado</string>
     <string name="location_cache_declined_detail">As verificações sintéticas locais continuam disponíveis. Você pode ativar os metadados em cache mais tarde nas configurações.</string>
     <string name="location_cache_setting_summary">Marcadores de simulação em cache e faixas de idade opcionais; apenas permissão aproximada em primeiro plano. Sem coordenadas ou posições ativas.</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">Risco de localização</string>
+    <string name="locationrisk_copy_subtitle">Contratos da API de localização e metadados opcionais de mock em cache</string>
+    <string name="locationrisk_copy_verdict_loading">Verificando</string>
+    <string name="locationrisk_copy_verdict_failed">Verificação falhou</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">Nenhuma incompatibilidade de contrato local observada</string>
+    <string name="locationrisk_copy_summary_warning">Avisos destacam incompatibilidades de contrato locais, marcas de mock em cache ou o pacote de referência. Marcas em cache podem ser históricas ou testes legítimos; a identidade do pacote não é verificada e a instalação não estabelece atividade. Nenhuma verificação autentica a posição real.</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">Contratos locais</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">Marcas de mock em cache</string>
+    <string name="locationrisk_copy_label_fact_reference_package">Pacote de referência</string>
+    <string name="locationrisk_copy_label_fact_cache_access">Acesso ao cache</string>
+    <string name="locationrisk_copy_detail_contracts">Quatro contratos compartilham uma mesma superfície do framework; não são fontes de confiança independentes.</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">Apenas correções históricas em cache; falso não autentica uma posição.</string>
+    <string name="locationrisk_copy_detail_reference_package">Nome exato do pacote; identidade não verificada; instalação não estabelece atividade.</string>
+    <string name="locationrisk_copy_detail_cache_access">Opt-in, permissão em primeiro plano, até três leituras em cache; nenhuma solicitação de sensor.</string>
+    <string name="locationrisk_copy_state_observed">Observado</string>
+    <string name="locationrisk_copy_state_not_observed">Não observado</string>
+    <string name="locationrisk_copy_state_unavailable">Indisponível</string>
+    <string name="locationrisk_copy_state_permission_limited">Limitado por permissão</string>
+    <string name="locationrisk_copy_state_unsupported">Não suportado</string>
+    <string name="locationrisk_copy_state_inconclusive">Inconclusivo</string>
+    <string name="locationrisk_copy_section_contracts">Contratos de Location do próprio app</string>
+    <string name="locationrisk_copy_section_cache">Contexto de localização em cache opcional</string>
+    <string name="locationrisk_copy_section_package">Pacote de projeto de referência</string>
+    <string name="locationrisk_copy_section_scope">Cobertura e privacidade</string>
+    <string name="locationrisk_copy_label_contract_values">Ida e volta de setter / getter</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">Flags de campo opcional</string>
+    <string name="locationrisk_copy_label_contract_reset">Semântica de reset</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">Ida e volta de flag de mock sintético</string>
+    <string name="locationrisk_copy_detail_synthetic">Até dois objetos sintéticos; nenhuma correção real. Campos: %1$s.</string>
+    <string name="locationrisk_copy_detail_setmock">O setMock público exige a API 31; versões mais antigas não são suportadas.</string>
+    <string name="locationrisk_copy_label_cache_collection">Coleta de cache</string>
+    <string name="locationrisk_copy_label_virtual_location_package">Pacote VirtualLocation</string>
+    <string name="locationrisk_copy_label_package_visibility">Visibilidade de pacotes</string>
+    <string name="locationrisk_copy_label_observation_boundary">Limite de observação</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">Contextos legítimos</string>
+    <string name="locationrisk_copy_label_data_budget">Orçamento de dados</string>
+    <string name="locationrisk_copy_detail_observation_boundary">Spoofing apenas via serviço de sistema, hooks seletivos, um app excluído ou metadados forjados coerentes podem passar nas verificações locais. Sem validação cruzada de GNSS, Wi-Fi, celular, IP ou trajetória; sem atribuição de módulo.</string>
+    <!-- locationrisk-copy:end -->
 </resources>

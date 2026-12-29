@@ -79,7 +79,8 @@ namespace duckdetector::mount::detail {
                         rootPath ? "DANGER" : "INFO",
                         "Busybox binary",
                         "Present",
-                        path
+                        path,
+                        "BUSYBOX_BINARY"
                 );
             }
         }
@@ -98,7 +99,8 @@ namespace duckdetector::mount::detail {
                     "INFO",
                     "/data/adb access",
                     "Restricted",
-                    "The app could not read /data/adb directly, which is normal without root."
+                    "The app could not read /data/adb directly, which is normal without root.",
+                    "DATA_ADB_ACCESS"
             );
             return;
         }
@@ -107,34 +109,35 @@ namespace duckdetector::mount::detail {
             const char *path;
             const char *label;
             bool isDirectory;
+            const char *kind;
         };
         static const std::array<RootPathSpec, 9> kRootPaths = {{
                                                                        {"/data/adb/magisk",
                                                                         "Magisk data directory",
-                                                                        true},
+                                                                        true, "MAGISK_DATA_DIRECTORY"},
                                                                        {"/data/adb/magisk.db",
                                                                         "Magisk database",
-                                                                        false},
+                                                                        false, "MAGISK_DATABASE"},
                                                                        {"/data/adb/ksu",
                                                                         "KernelSU data directory",
-                                                                        true},
+                                                                        true, "KERNELSU_DATA_DIRECTORY"},
                                                                        {"/data/adb/ksud",
                                                                         "KernelSU daemon",
-                                                                        false},
+                                                                        false, "KERNELSU_DAEMON"},
                                                                        {"/data/adb/ap",
                                                                         "APatch data directory",
-                                                                        true},
-                                                                       {"/data/adb/apd",
-                                                                        "APatch daemon", false},
+                                                                        true, "APATCH_DATA_DIRECTORY"},
+            {"/data/adb/apd",
+             "APatch daemon", false, "APATCH_DAEMON"},
                                                                        {"/data/adb/modules",
                                                                         "Root modules directory",
-                                                                        true},
+                                                                        true, "ROOT_MODULES_DIRECTORY"},
                                                                        {"/data/adb/service.d",
                                                                         "Root service scripts",
-                                                                        true},
+                                                                        true, "ROOT_SERVICE_SCRIPTS"},
                                                                        {"/data/adb/post-fs-data.d",
                                                                         "Post-fs-data scripts",
-                                                                        true},
+                                                                        true, "POST_FS_DATA_SCRIPTS"},
                                                                }};
 
         for (const RootPathSpec &spec: kRootPaths) {
@@ -147,7 +150,8 @@ namespace duckdetector::mount::detail {
                         "DANGER",
                         spec.label,
                         "Present",
-                        spec.path
+                        spec.path,
+                        spec.kind
                 );
             }
         }
@@ -162,20 +166,21 @@ namespace duckdetector::mount::detail {
             const char *label;
             bool isDirectory;
             const char *severity;
+            const char *kind;
         };
 
         static const std::array<DebugSpec, 4> kSpecs = {{
                                                                 {"/debug_ramdisk/adb_debug.prop",
                                                                  "adb_debug.prop", false,
-                                                                 "INFO"},
+                                                                 "INFO", "ADB_DEBUG_PROP"},
                                                                 {"/debug_ramdisk/userdebug_plat_sepolicy.cil",
                                                                  "userdebug sepolicy", false,
-                                                                 "INFO"},
+                                                                 "INFO", "USERDEBUG_SEPOLICY"},
                                                                 {"/debug_ramdisk/force_debuggable",
                                                                  "force_debuggable", false,
-                                                                 "INFO"},
-                                                                {"/debug_ramdisk/force_adb",
-                                                                 "force_adb", false, "INFO"},
+                                                                 "INFO", "FORCE_DEBUGGABLE"},
+            {"/debug_ramdisk/force_adb",
+             "force_adb", false, "INFO", "FORCE_ADB"},
                                                         }};
 
         for (const DebugSpec &spec: kSpecs) {
@@ -188,7 +193,8 @@ namespace duckdetector::mount::detail {
                         spec.severity,
                         spec.label,
                         "Present",
-                        spec.path
+                        spec.path,
+                        spec.kind
                 );
             }
         }
@@ -203,20 +209,21 @@ namespace duckdetector::mount::detail {
             const char *label;
             bool isDirectory;
             bool metaHybrid;
+            const char *kind;
         };
         static const std::array<HybridSpec, 4> kSpecs = {{
                                                                  {"/dev/meta_hybird_mnt",
                                                                   "Meta hybrid device", false,
-                                                                  false},
+                                                                  false, "META_HYBRID_DEVICE"},
                                                                  {"/patch_hw",
                                                                   "Meta-Hybrid patch path",
-                                                                  true, true},
+                                                                  true, true, "META_HYBRID_PATCH_PATH"},
                                                                  {"/.magic_mount",
                                                                   "Magic mount workdir", true,
-                                                                  true},
+                                                                  true, "MAGIC_MOUNT_WORKDIR"},
                                                                  {"/data/adb/modules/.core",
                                                                   "Root core modules", true,
-                                                                  true},
+                                                                  true, "ROOT_CORE_MODULES"},
                                                          }};
 
         for (const HybridSpec &spec: kSpecs) {
@@ -230,7 +237,8 @@ namespace duckdetector::mount::detail {
                         rootPath ? "DANGER" : "INFO",
                         spec.label,
                         "Present",
-                        spec.path
+                        spec.path,
+                        spec.kind
                 );
             }
         }
@@ -246,25 +254,25 @@ namespace duckdetector::mount::detail {
             return;
         }
 
-        static const std::array<std::pair<const char *, const char *>, 5> kPatterns = {{
-                                                                                               {"libzygisk.so",
-                                                                                                "Zygisk library"},
-                                                                                               {"libriru.so",
-                                                                                                "Riru library"},
-                                                                                               {"libriru_",
-                                                                                                "Riru module library"},
-                                                                                               {"/.magisk/",
-                                                                                                "Magisk hidden memory path"},
-                                                                                               {"/sbin/.magisk",
-                                                                                                "Magisk sbin memory path"},
-                                                                                       }};
+        struct MapPattern {
+            const char *needle;
+            const char *label;
+            const char *kind;
+        };
+        static const std::array<MapPattern, 5> kPatterns = {{
+                {"libzygisk.so", "Zygisk library", "ZYGISK_LIBRARY"},
+                {"libriru.so", "Riru library", "RIRU_LIBRARY"},
+                {"libriru_", "Riru module library", "RIRU_MODULE_LIBRARY"},
+                {"/.magisk/", "Magisk hidden memory path", "MAGISK_HIDDEN_MEMORY_PATH"},
+                {"/sbin/.magisk", "Magisk sbin memory path", "MAGISK_SBIN_MEMORY_PATH"},
+        }};
 
         std::istringstream stream(mapsRaw);
         std::string line;
         while (std::getline(stream, line)) {
             snapshot.mapLineCount += 1;
             for (const auto &pattern: kPatterns) {
-                if (line.find(pattern.first) != std::string::npos) {
+                if (line.find(pattern.needle) != std::string::npos) {
                     snapshot.zygiskCacheDetected = true;
                     const size_t pathStart = line.rfind('/');
                     const std::string display =
@@ -274,9 +282,10 @@ namespace duckdetector::mount::detail {
                             dedupe,
                             "ARTIFACTS",
                             "DANGER",
-                            pattern.second,
+                            pattern.label,
                             "Mapped",
-                            display
+                            display,
+                            pattern.kind
                     );
                 }
             }

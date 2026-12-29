@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">影響</string>
     <string name="su_section_detection_methods">検出方法</string>
     <string name="su_section_scan_summary">スキャンの概要</string>
+    <string name="su_copy_verdict_no_indicators">Root の兆候はありません</string>
+    <string name="su_copy_verdict_no_indicators_limited">利用可能な検査では Root の兆候は見つかりませんでした</string>
+    <string name="su_copy_summary_clean">一般的な su バイナリ、adb デーモン、ネイティブ SELinux コンテキスト検査の痕跡は見つかりませんでした。</string>
+    <string name="su_copy_subtitle_ready_native">SU パス %1$s 件 · adb デーモンパス %2$s 件 · native /proc 検査</string>
+    <string name="su_copy_subtitle_ready_fallback">SU パス %1$s 件 · adb デーモンパス %2$s 件 · 代替セルフコンテキスト</string>
+    <string name="su_copy_verdict_loading">Root の痕跡を確認しています</string>
+    <string name="su_copy_summary_loading">ファイル、PATH、ADB デーモン、SELinux コンテキスト、/proc の可視性を調べ、端末内の証拠を収集しています。</string>
+    <string name="su_copy_summary_failed">Root の証拠を収集する前に SU スキャンが失敗しました。</string>
+    <string name="su_copy_summary_abnormal_context">SELinux コンテキスト検査で、異常なアプリラベルまたは Root に関連するプロセスコンテキストの痕跡が確認されました。</string>
+    <string name="su_copy_summary_su_binaries">一般的な su バイナリがシステムまたは ADB 管理下の場所で見つかりました。</string>
+    <string name="su_copy_summary_proc_unavailable">ファイルとデーモンの検査では問題がありませんでしたが、JNI を利用した /proc のプロセス列挙は利用できませんでした。</string>
+    <string name="su_copy_impact_gathering">ローカルの Root 証拠を収集中です。</string>
+    <string name="su_copy_impact_privilege_tools">権限昇格ツールが存在するか、このアプリのコンテキストから確認できます。</string>
+    <string name="su_copy_impact_root_manager">Root マネージャーはファイルを隠し、システムの動作を変え、アプリの信頼性シグナルを弱める可能性があります。</string>
+    <string name="su_copy_impact_sensitive_apps">銀行、決済、DRM、整合性を重視するアプリが動作を拒否する場合があります。</string>
+    <string name="su_copy_impact_no_common_artifacts">一般的な SU バイナリや adb Root デーモンは見つかりませんでした。</string>
+    <string name="su_copy_impact_context_normal">ネイティブの SELinux コンテキスト検査は、通常のアプリ境界内に収まっていました。</string>
+    <string name="su_copy_impact_heuristic_not_proof">これはヒューリスティックな証拠であり、デバイスが未改変である証明ではありません。</string>
+    <string name="su_copy_impact_file_adb_clean">ファイルと adb デーモンの検査では問題は見つかりませんでした。</string>
+    <string name="su_copy_impact_proc_unavailable">このビルドでは、ネイティブ /proc によるプロセスコンテキストの検査範囲を利用できませんでした。</string>
+    <string name="su_copy_impact_absence_not_proof">一般的な SU アーティファクトがないことは、Root が不可能である証明にはなりません。</string>
+    <string name="su_copy_row_su_binaries">SU バイナリ</string>
+    <string name="su_copy_scan_su_paths_checked">確認した SU パス</string>
 </resources>

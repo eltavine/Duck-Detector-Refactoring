@@ -29,4 +29,17 @@ limitations under the License.
     <string name="dangerousapps_section_context">ملخص الفحص</string>
     <string name="dangerousapps_section_impact">التأثير</string>
     <string name="dangerousapps_section_detection_methods">طرق الكشف</string>
+
+    <string name="dangerousapps_copy_dialog_title">قائمة التطبيقات المستهدفة</string>
+    <string name="dangerousapps_copy_dialog_summary">قائمة التطبيقات الخطرة القديمة التي تستخدمها أداة الكشف هذه حاليًا.</string>
+    <string name="dangerousapps_copy_fact_targets">الأهداف</string>
+    <string name="dangerousapps_copy_fact_categories">الفئات</string>
+    <string name="dangerousapps_copy_dialog_close">إغلاق</string>
+    <string name="dangerousapps_copy_dialog_overview">نظرة عامة</string>
+    <string name="dangerousapps_copy_section_packages">الحزم</string>
+    <string name="dangerousapps_copy_section_scan">ملخص الفحص</string>
+    <string name="dangerousapps_copy_section_history">تغييرات الحزم منذ الإقلاع</string>
+    <string name="dangerousapps_copy_no_package_hits">لم يُعثر على حزم مطابقة</string>
+    <string name="dangerousapps_copy_section_impact">التأثير</string>
+    <string name="dangerousapps_copy_section_methods">طرق الكشف</string>
 </resources>

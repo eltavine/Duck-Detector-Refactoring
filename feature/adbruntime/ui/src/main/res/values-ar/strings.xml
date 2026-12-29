@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">حالات عدم الاتساق</string>
+    <string name="adbruntime_copy_section_impact">التأثير</string>
+    <string name="adbruntime_copy_section_detection_methods">طرق الكشف</string>
+    <string name="adbruntime_copy_section_scan_summary">ملخص الفحص</string>
+    <string name="adbruntime_copy_title">بيئة تشغيل ADB</string>
+    <string name="adbruntime_copy_subtitle">فحص متقاطع لحالة التصحيح عبر أنظمة Android الفرعية المستقلة</string>
+    <string name="adbruntime_copy_verdict_scanning">جارٍ الفحص</string>
+    <string name="adbruntime_copy_verdict_scan_failed">فشل الفحص</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB مفعّل</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">لم يُقيّم</string>
+    <string name="adbruntime_copy_verdict_consistent">حالة ADB متسقة</string>
+    <string name="adbruntime_copy_summary_loading">ربط إعدادات تصحيح أخطاء Android بحالة USB وقت التشغيل والخصائص واكتشاف ADB اللاسلكي.</string>
+    <string name="adbruntime_copy_summary_failed">فشل الفحص قبل جمع الأدلة.</string>
+    <string name="adbruntime_copy_summary_findings">تختلف مصادر حالة ADB المستقلة. تعرض الصفوف أدناه التناقضات المستمرة.</string>
+    <string name="adbruntime_copy_summary_active">ADB مفعّل أو لوحظ نشاط أثناء التشغيل؛ ولم يتم تأكيد تناقض دائم وواضح في وقت التشغيل.</string>
+    <string name="adbruntime_copy_summary_unprobed">لم تكن أي من مصادر حالة ADB قابلة للملاحظة من عملية هذا التطبيق.</string>
+    <string name="adbruntime_copy_summary_clean">لم يُلاحظ أي تناقض مستمر بين مصادر حالة ADB المتاحة.</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">الشبكة</string>
+    <string name="adbruntime_copy_value_pending">قيد الانتظار</string>
+    <string name="adbruntime_copy_value_unavailable">غير متاح</string>
+    <string name="adbruntime_copy_value_failed">فشل</string>
+    <string name="adbruntime_copy_value_active">نشط</string>
+    <string name="adbruntime_copy_value_not_observed">لم يُرصد</string>
+    <string name="adbruntime_copy_value_enabled">مفعّل</string>
+    <string name="adbruntime_copy_value_disabled">معطّل</string>
+    <string name="adbruntime_copy_value_absent">غير موجود</string>
+    <string name="adbruntime_copy_value_present">موجود</string>
+    <string name="adbruntime_copy_value_not_observable">غير قابل للملاحظة</string>
+    <string name="adbruntime_copy_value_permission_required">الإذن مطلوب</string>
+    <string name="adbruntime_copy_value_not_probed">لم يتم فحصه</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">تناقض مستمر</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">لم يتم إثبات وجود تناقض</string>
+    <string name="adbruntime_copy_value_not_established">غير مثبت</string>
+    <string name="adbruntime_copy_value_present_init_stopped">موجود، لكن init يفيد بأنه متوقف</string>
+    <string name="adbruntime_copy_value_present_label_denied">موجود (تم رفض قراءة التسمية)</string>
+    <string name="adbruntime_copy_value_local_adb_service">خدمة ADB المحلية</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">خدمة TLS المحلية لـ Wireless ADB</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">خدمة ADB TCP المحلية القديمة</string>
+    <string name="adbruntime_copy_value_contradiction">تناقض</string>
+    <string name="adbruntime_copy_label_tls_connect">اتصال التصحيح اللاسلكي الآمن</string>
+    <string name="adbruntime_copy_label_response_auth_token">رمز ADB AUTH</string>
+    <string name="adbruntime_copy_label_response_connect">ترويسة ADB CNXN</string>
+    <string name="adbruntime_copy_label_response_start_tls">طلب ADB STLS</string>
+    <string name="adbruntime_copy_label_finding_protocol">بروتوكول ADB مقابل init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">مقبس ADB init مقابل init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">مقبس ADB JDWP مقابل init</string>
+    <string name="adbruntime_copy_row_scan">الفحص</string>
+    <string name="adbruntime_copy_row_usb_runtime">وقت تشغيل USB</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">بروتوكول ADB مقابل init</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">لا يتوفر أي استنتاج مكتمل حول سلوك وقت التشغيل.</string>
+    <string name="adbruntime_copy_detail_impact_findings">تتعارض إحدى واجهات ADB أثناء التشغيل مع دورة حياة init. ولا يحدد ذلك أداة Root أو آلية إخفاء بعينها.</string>
+    <string name="adbruntime_copy_detail_impact_active">رُصدت إعدادات تصحيح الأخطاء أو نشاط أثناء التشغيل. يمكن تفعيل ADB على جهاز عادي، ولا يثبت ذلك وجود صلاحيات Root.</string>
+    <string name="adbruntime_copy_detail_impact_caution">تم تقييم المصادر المتاحة فقط. وتحد قيود الأذونات وإخفاقات الاكتشاف وانتقالات دورة الحياة من دلالة عدم العثور على مؤشرات.</string>
+</resources>

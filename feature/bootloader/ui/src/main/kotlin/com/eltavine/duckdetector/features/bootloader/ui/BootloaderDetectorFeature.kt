@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.bootloader.detector.BootloaderDetector
 import com.eltavine.duckdetector.features.bootloader.ui.card.BootloaderDetectorCard
+import com.eltavine.duckdetector.features.bootloader.ui.copy.BootloaderCopyCatalog
 
 /** The Bootloader card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(BootloaderDetector) { model -> BootloaderDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = BootloaderDetector,
+    copyCatalog = BootloaderCopyCatalog,
+) { model -> BootloaderDetectorCard(model = model) }

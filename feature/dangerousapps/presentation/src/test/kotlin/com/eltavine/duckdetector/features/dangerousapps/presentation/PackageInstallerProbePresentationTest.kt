@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.dangerousapps.presentation
 
+import com.eltavine.duckdetector.core.copy.TextArg
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
@@ -39,10 +41,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.eltavine.duckdetector.features.dangerousapps.presentation.copy.DangerousAppsCopyKey as Key
 
 class PackageInstallerProbePresentationTest {
     private val mapper = DangerousAppsCardModelMapper()
     private val label = DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION.label
+    private val typedLabel = UiText.Message(Key.METHOD_KIND_PACKAGE_INSTALLER_SESSION)
 
     @Test fun `available probe with a hidden target is danger and exports its method row`() {
         val target = DangerousAppsCatalog.targets.first()
@@ -63,6 +67,11 @@ class PackageInstallerProbePresentationTest {
         val row = model.methodRows.single { it.label == label }
         assertEquals(DetectorStatus.danger(), row.status)
         assertTrue(row.value.contains("5/5"))
+        val typedRow = model.cardCopy.methodRows.single { it.label == typedLabel }
+        assertEquals(row.status, typedRow.status)
+        assertEquals(UiText.Message(Key.INSTALLER_AVAILABLE, listOf(TextArg.Count(5), TextArg.Count(5))), typedRow.value)
+        assertEquals(UiText.Message(Key.VERDICT_CONCEALMENT), model.typedCopy.verdict)
+        assertEquals(listOf(typedLabel), model.cardCopy.packageItems.single().methods)
         assertTrue(row.detail.orEmpty().contains("Two random absent controls agreed"))
         val exported = model.toDetectorReport()
         val methods = exported.blocks.filterIsInstance<ReportBlock.Rows>()
@@ -88,6 +97,7 @@ class PackageInstallerProbePresentationTest {
         assertEquals("1 risky package(s) surfaced", model.verdict)
         assertNull(model.hmaAlert)
         assertEquals(DetectorStatus.warning(), model.methodRows.single { it.label == label }.status)
+        assertEquals(DetectorStatus.warning(), model.cardCopy.methodRows.single { it.label == typedLabel }.status)
     }
 
     @Test fun `control mismatch partial and unavailable states remain incomplete`() {
@@ -101,7 +111,24 @@ class PackageInstallerProbePresentationTest {
             assertEquals(DetectorStatus.info(InfoKind.SUPPORT), model.status)
             assertEquals("PackageInstaller probe incomplete", model.verdict)
             assertTrue(model.summary.contains(summaryFragment))
+            assertEquals(model.verdict, model.toDetectorReport().verdict)
+            assertEquals(UiText.Message(Key.VERDICT_INSTALLER_INCOMPLETE), model.typedCopy.verdict)
+            val expectedSummary = when (probe.state) {
+                PackageInstallerProbeState.CONTROL_MISMATCH -> UiText.Message(Key.SUMMARY_INSTALLER_CONTROL_MISMATCH)
+                PackageInstallerProbeState.PARTIAL ->
+                    UiText.Message(Key.SUMMARY_INSTALLER_PARTIAL, listOf(TextArg.Count(2), TextArg.Count(5)))
+                PackageInstallerProbeState.UNAVAILABLE -> UiText.Message(Key.SUMMARY_INSTALLER_UNAVAILABLE)
+                else -> error("Unexpected test state ${probe.state}")
+            }
+            assertEquals(listOf(expectedSummary), model.typedCopy.summaryParagraphs)
             val row = model.methodRows.single { it.label == label }
+            val typedRow = model.cardCopy.methodRows.single { it.label == typedLabel }
+            assertEquals(row.status, typedRow.status)
+            if (probe.state == PackageInstallerProbeState.PARTIAL) {
+                val counts = listOf(TextArg.Count(2), TextArg.Count(5))
+                assertEquals(UiText.Message(Key.INSTALLER_PARTIAL, counts), typedRow.value)
+                assertEquals(UiText.Message(Key.INSTALLER_DETAIL_PARTIAL, counts + TextArg.Count(1)), typedRow.detail)
+            }
             assertEquals(
                 if (probe.state == PackageInstallerProbeState.UNAVAILABLE) {
                     DetectorStatus.info(InfoKind.ERROR)
@@ -121,6 +148,10 @@ class PackageInstallerProbePresentationTest {
         assertEquals("No known risky packages", model.verdict)
         val row = model.methodRows.single { it.label == label }
         assertEquals("Unsupported", row.value)
+        val typedRow = model.cardCopy.methodRows.single { it.label == typedLabel }
+        assertEquals(UiText.Message(Key.INSTALLER_UNSUPPORTED), typedRow.value)
+        assertEquals(row.status, typedRow.status)
+        assertEquals(UiText.Message(Key.VERDICT_NO_RISKY), model.typedCopy.verdict)
         assertEquals(DetectorStatus.info(InfoKind.SUPPORT), row.status)
         assertTrue(row.detail.orEmpty().contains("API 34"))
     }
@@ -129,6 +160,7 @@ class PackageInstallerProbePresentationTest {
         val model = mapper.map(report())
         assertEquals(DetectorStatus.allClear(), model.status)
         assertTrue(model.methodRows.none { it.label == label })
+        assertTrue(model.cardCopy.methodRows.none { it.label == typedLabel })
     }
 
     private fun report(

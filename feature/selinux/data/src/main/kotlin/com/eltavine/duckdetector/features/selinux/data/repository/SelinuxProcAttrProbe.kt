@@ -18,6 +18,10 @@
 package com.eltavine.duckdetector.features.selinux.data.repository
 
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 import java.io.File
 
 internal fun checkViaProcAttr(expectUntrustedApp: Boolean = false): SelinuxCheckResult {
@@ -29,26 +33,39 @@ internal fun checkViaProcAttr(expectUntrustedApp: Boolean = false): SelinuxCheck
             SelinuxCheckResult(
                 method = METHOD_PROC_ATTR,
                 status = "Not readable",
+                statusCopy = uiMsg(K.STATUS_UNREADABLE),
                 isSecure = null,
                 permissionDenied = procAttrFile.exists(),
                 details = if (procAttrFile.exists()) "Access denied" else "File not found",
+                detailCopy = listOf(
+                    if (procAttrFile.exists()) uiMsg(K.DETAIL_ACCESS_DENIED)
+                    else uiMsg(K.DETAIL_FILE_NOT_FOUND),
+                ),
             )
         }
     } catch (securityException: SecurityException) {
         SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = "Blocked",
+            statusCopy = uiMsg(K.STATUS_BLOCKED),
             isSecure = null,
             permissionDenied = true,
             details = securityException.message ?: "SecurityException",
+            detailCopy = listOf(
+                securityException.message?.let(::uiRaw) ?: uiMsg(K.DETAIL_SECURITY_EXCEPTION),
+            ),
         )
     } catch (throwable: Throwable) {
         SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = "Error",
+            statusCopy = uiMsg(K.STATUS_ERROR),
             isSecure = null,
             permissionDenied = false,
             details = throwable.message ?: "proc attr check failed",
+            detailCopy = listOf(
+                throwable.message?.let(::uiRaw) ?: uiMsg(K.DETAIL_PROC_ATTR_CHECK_FAILED),
+            ),
         )
     }
 }
@@ -65,26 +82,32 @@ internal fun classifyProcAttrContext(raw: String, expectUntrustedApp: Boolean = 
         context.isBlank() -> SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = "Empty",
+            statusCopy = uiMsg(K.STATUS_EMPTY),
             isSecure = null,
             permissionDenied = false,
             details = "Context file empty",
+            detailCopy = listOf(uiMsg(K.DETAIL_CONTEXT_FILE_EMPTY)),
         )
 
         type == null -> SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = "Unknown context",
+            statusCopy = uiMsg(K.STATUS_UNKNOWN_CONTEXT),
             isSecure = null,
             permissionDenied = false,
             details = "Raw: $context",
+            detailCopy = listOf(uiMsg(K.DETAIL_RAW_VALUE, argRaw(context))),
         )
 
         // Zygote moves every app process into its seapp_contexts domain before app code runs.
         type == "kernel" || type == "init" -> SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = "Unexpected context",
+            statusCopy = uiMsg(K.STATUS_UNEXPECTED_CONTEXT),
             isSecure = false,
             permissionDenied = false,
             details = "Context: $context. An app process never keeps the $type domain.",
+            detailCopy = listOf(uiMsg(K.DETAIL_CONTEXT_KERNEL_INIT_DOMAIN, argRaw(context), argRaw(type))),
         )
 
         // NativeTest AntiDebug expects its ordinary app to retain an untrusted_app*
@@ -92,17 +115,21 @@ internal fun classifyProcAttrContext(raw: String, expectUntrustedApp: Boolean = 
         expectUntrustedApp && !context.startsWith("u:r:untrusted_app") -> SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = "Unexpected context",
+            statusCopy = uiMsg(K.STATUS_UNEXPECTED_CONTEXT),
             isSecure = false,
             permissionDenied = false,
             details = "Context: $context. The ordinary detector app expects an untrusted_app domain.",
+            detailCopy = listOf(uiMsg(K.DETAIL_CONTEXT_UNTRUSTED_APP_EXPECTED, argRaw(context))),
         )
 
         else -> SelinuxCheckResult(
             method = METHOD_PROC_ATTR,
             status = PROC_ATTR_LABELED,
+            statusCopy = uiMsg(K.STATUS_PROC_ATTR_LABELED),
             isSecure = null,
             permissionDenied = false,
             details = "Context: $context. A labelled context shows SELinux is enabled, not whether it enforces.",
+            detailCopy = listOf(uiMsg(K.DETAIL_CONTEXT_LABELED_ENABLED, argRaw(context))),
         )
     }
 }

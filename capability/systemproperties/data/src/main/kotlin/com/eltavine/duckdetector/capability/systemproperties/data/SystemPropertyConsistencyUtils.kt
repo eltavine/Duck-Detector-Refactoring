@@ -23,6 +23,9 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertyCategory
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySeverity
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.FrameworkConstantDrift
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.SourceMismatch
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.SourceMismatch.SourceObservation
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 
 public class SystemPropertyConsistencyUtils {
@@ -53,6 +56,7 @@ public class SystemPropertyConsistencyUtils {
 
                 else -> SystemPropertySeverity.WARNING
             }
+            val orderedSources = populatedSources.entries.sortedBy { sourcePriority(it.key) }
 
             SystemPropertySignal(
                 property = read.property,
@@ -61,11 +65,15 @@ public class SystemPropertyConsistencyUtils {
                 category = SystemPropertyCategory.SOURCE_CONSISTENCY,
                 severity = severity,
                 source = read.preferredSource,
-                detail = populatedSources.entries
-                    .sortedBy { sourcePriority(it.key) }
-                    .joinToString(separator = "\n") { (source, value) ->
-                        "${sourceLabel(source)}: $value"
+                detail = orderedSources.joinToString(separator = "\n") { (source, value) ->
+                    "${sourceLabel(source)}: $value"
+                },
+                semantics = SourceMismatch(
+                    propertyName = read.property,
+                    observations = orderedSources.map { (source, value) ->
+                        SourceObservation(source = source, value = value)
                     },
+                ),
             )
         }
     }
@@ -75,38 +83,60 @@ public class SystemPropertyConsistencyUtils {
         nativeSnapshot: SystemPropertiesNativeSnapshot,
         includeFrameworkFields: Boolean = true,
     ): List<SystemPropertySignal> {
+        return buildConsistencySignalsWithBuild(
+            readsByProperty = readsByProperty,
+            nativeSnapshot = nativeSnapshot,
+            includeFrameworkFields = includeFrameworkFields,
+            frameworkBuild = readFrameworkBuildSnapshot(),
+        )
+    }
+
+    /**
+     * Aggregator with the framework Build constants supplied explicitly so tests can exercise
+     * every producer branch without the Android runtime. The public overload reads the real
+     * `android.os.Build` values.
+     */
+    internal fun buildConsistencySignalsWithBuild(
+        readsByProperty: Map<String, MultiSourcePropertyRead>,
+        nativeSnapshot: SystemPropertiesNativeSnapshot,
+        includeFrameworkFields: Boolean,
+        frameworkBuild: FrameworkBuildSnapshot,
+    ): List<SystemPropertySignal> {
         return buildList {
             addAll(buildRawBootSignals(readsByProperty, nativeSnapshot))
-            if (includeFrameworkFields) addAll(buildFrameworkConsistencySignals(readsByProperty))
-            addAll(buildBuildFingerprintTailSignals(readsByProperty))
+            if (includeFrameworkFields) {
+                addAll(buildFrameworkConsistencySignals(readsByProperty, frameworkBuild))
+            }
+            addAll(buildBuildFingerprintTailSignals(readsByProperty, frameworkBuild))
             buildVerifiedBootLockSignal(readsByProperty)?.let(::add)
-            buildUserBuildDebugSignal(readsByProperty)?.let(::add)
+            buildUserBuildDebugSignal(readsByProperty, frameworkBuild.buildType)?.let(::add)
             buildPartitionVerificationSignal(readsByProperty)?.let(::add)
         }
     }
 
-    private fun buildFrameworkConsistencySignals(
+    internal fun buildFrameworkConsistencySignals(
         readsByProperty: Map<String, MultiSourcePropertyRead>,
+        frameworkBuild: FrameworkBuildSnapshot = readFrameworkBuildSnapshot(),
     ): List<SystemPropertySignal> {
         val findings = mutableListOf<SystemPropertySignal>()
 
         compareFrameworkAndProperty(
             propertyName = "ro.build.type",
-            frameworkValue = Build.TYPE.orEmpty(),
+            frameworkValue = frameworkBuild.buildType,
             frameworkLabel = "Build.TYPE",
             readsByProperty = readsByProperty,
         )?.let(findings::add)
 
         compareFrameworkAndProperty(
             propertyName = "ro.build.tags",
-            frameworkValue = Build.TAGS.orEmpty(),
+            frameworkValue = frameworkBuild.buildTags,
             frameworkLabel = "Build.TAGS",
             readsByProperty = readsByProperty,
         )?.let(findings::add)
 
         compareFrameworkAndProperty(
             propertyName = "ro.build.fingerprint",
-            frameworkValue = Build.FINGERPRINT.orEmpty(),
+            frameworkValue = frameworkBuild.buildFingerprint,
             frameworkLabel = "Build.FINGERPRINT",
             readsByProperty = readsByProperty,
         )?.let(findings::add)
@@ -140,6 +170,12 @@ public class SystemPropertyConsistencyUtils {
             severity = SystemPropertySeverity.WARNING,
             source = SystemPropertySource.BUILD,
             detail = "$propertyName=$propertyValue\n$frameworkLabel=$frameworkValue",
+            semantics = FrameworkConstantDrift(
+                propertyName = propertyName,
+                propertyValue = propertyValue,
+                frameworkName = frameworkLabel,
+                frameworkValue = frameworkValue,
+            ),
         )
     }
 
@@ -189,4 +225,23 @@ public class SystemPropertyConsistencyUtils {
         private const val CALLBACK_REQUIRED_MESSAGE =
             "Must use __system_property_read_callback() to read"
     }
+}
+
+/**
+ * Snapshot of the framework Build constants consumed by the consistency producers. Supplying it
+ * explicitly keeps the producer branches testable on the JVM, where Android Build fields are
+ * stubbed.
+ */
+internal data class FrameworkBuildSnapshot(
+    val buildType: String,
+    val buildTags: String,
+    val buildFingerprint: String,
+)
+
+internal fun readFrameworkBuildSnapshot(): FrameworkBuildSnapshot {
+    return FrameworkBuildSnapshot(
+        buildType = Build.TYPE.orEmpty(),
+        buildTags = Build.TAGS.orEmpty(),
+        buildFingerprint = Build.FINGERPRINT.orEmpty(),
+    )
 }

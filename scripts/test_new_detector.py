@@ -117,6 +117,29 @@ class NewDetectorTest(unittest.TestCase):
                          {"domain", "data", "presentation", "detector", "ui"})
         self.assertEqual(modified, {CATALOG})
 
+    def test_presentation_declares_only_project_dependencies_used_by_generated_sources(self) -> None:
+        for name, options in (("demo", []), ("nativedemo", ["--native"])):
+            result = self.scaffold(name, *options)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            build = self.read(f"feature/{name}/presentation/build.gradle.kts")
+            source_root = os.path.join(self.root, f"feature/{name}/presentation/src/main")
+            imports = set()
+            for directory, _, files in os.walk(source_root):
+                for file_name in files:
+                    with open(os.path.join(directory, file_name), encoding="utf-8") as handle:
+                        for line in handle:
+                            if line.startswith("import "):
+                                imports.add(line.removeprefix("import ").strip())
+            for line in map(str.strip, build.splitlines()):
+                if not line.startswith("api(project("):
+                    continue
+                module = line.removeprefix("api(project(\"").removesuffix("\"))")
+                parts = module.strip(":").split(":")
+                namespace = "features" if parts[0] == "feature" else parts[0]
+                package = f"com.eltavine.duckdetector.{namespace}.{'.'.join(parts[1:])}"
+                self.assertTrue(any(entry.startswith(f"{package}.") for entry in imports),
+                                f"{name}: unused API dependency {module}")
+
     def test_catalog_keeps_its_first_two_detectors_and_orders_the_rest_by_id(self) -> None:
         first_two = self.catalog_ids()[:2]
         for name in ("aaaa", "mmmm", "zzzz"):

@@ -22,6 +22,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HeapResidueReportStatusTest {
+    @Test fun captureTimeoutIsTypedWithCanonicalEnglishStillPresent() {
+        val report = HeapResidueReport.captureTimedOut()
+        assertEquals(HeapResidueStage.FAILED, report.stage)
+        assertEquals(HeapResidueOutcome.UNAVAILABLE, report.outcome)
+        assertEquals(HeapResidueProbeFailure.TIMEOUT, report.probeFailure)
+        assertEquals("Heap capture timed out", report.errorMessage)
+        assertEquals(HeapResidueFailureKind.CAPTURE_TIMEOUT, report.failureKind)
+    }
+
+    @Test fun rawFailureMatchingTimeoutCopyRemainsAnUnclassifiedDiagnostic() {
+        val report = HeapResidueReport.failed("Heap capture timed out")
+        assertEquals(HeapResidueFailureKind.MESSAGE, report.failureKind)
+        assertEquals("Heap capture timed out", report.errorMessage)
+        assertEquals(null, report.probeFailure)
+    }
+
     @Test fun everyNegativeOutcomeRemainsInformational() {
         HeapResidueOutcome.entries.forEach { outcome ->
             assertEquals(DetectionSeverity.INFO, HeapResidueReport(HeapResidueStage.READY, outcome).toDetectorStatus().severity)

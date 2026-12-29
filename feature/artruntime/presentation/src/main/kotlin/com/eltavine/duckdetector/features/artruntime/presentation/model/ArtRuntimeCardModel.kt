@@ -17,8 +17,11 @@
 
 package com.eltavine.duckdetector.features.artruntime.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeCardCopy
 
 data class ArtRuntimeCardModel(
     override val title: String,
@@ -35,7 +38,10 @@ data class ArtRuntimeCardModel(
     val inspectorVisible: Boolean,
     val totalTaskCount: Int,
     val artDaemonCount: Int,
-) : DetectorHeadline
+    val copy: ArtRuntimeCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 enum class ArtRuntimeHeaderFact(val label: String) {
     METHODS("Methods"),

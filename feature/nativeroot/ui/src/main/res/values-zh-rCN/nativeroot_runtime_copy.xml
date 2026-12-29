@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nativeroot_copy_cgroup_label_lsposed_companion">LSPosed 伴随残留</string>
+    <string name="nativeroot_copy_cgroup_label_residue_process">%1$s 残留进程</string>
+    <string name="nativeroot_copy_cgroup_label_root_domain_context">Root 域进程上下文</string>
+    <string name="nativeroot_copy_cgroup_label_process_context">%1$s 进程上下文</string>
+    <string name="nativeroot_copy_cgroup_uid_mismatch_detail">Cgroup 路径 %1$s 将 PID %2$s 归入 uid_%3$s，但 /proc/%4$s/status 报告 uid=%5$s。%6$s%7$s</string>
+    <string name="nativeroot_copy_cgroup_token_detail">原生 cgroup 扫描在 %1$s 下发现可疑进程令牌。%2$s%3$s</string>
+    <string name="nativeroot_copy_cgroup_context_detail">原生 cgroup 扫描在 %1$s 下发现 PID %2$s，其 SELinux 上下文可疑：%3$s。%4$s%5$s</string>
+    <string name="nativeroot_copy_cgroup_visibility_detail_confirmed">Java File 视图未暴露 PID %1$s，但原生 getdents 在 %2$s 下暴露了它%3$s；原生系统调用存活探测确认该 PID 存在。%4$s%5$s</string>
+    <string name="nativeroot_copy_cgroup_visibility_detail_unconfirmed">Java File 视图未暴露 PID %1$s，但原生 getdents 在 %2$s 下暴露了它%3$s；系统调用存活探测未确认该 PID 存在。%4$s%5$s</string>
+    <string name="nativeroot_copy_cgroup_liveness_confirmed">\n存活状态：%1$s</string>
+    <string name="nativeroot_copy_cgroup_liveness_unconfirmed">\n存活状态：未确认</string>
+    <string name="nativeroot_copy_cgroup_visibility_pid_count">（原生 pidCount=%1$s）</string>
+    <string name="nativeroot_copy_cgroup_result_detail">已检查 %1$s 个候选 uid 路径；原生可访问=%2$s，原生 PID 条目=%3$s，原生 proc 拒绝=%4$s，Java 可见路径=%5$s。</string>
+    <string name="nativeroot_copy_shell_tmp_owner_detail">预期所有者 ID %1$s:%2$s（shell:shell）适用于 %3$s，但实际为 %4$s:%5$s。</string>
+    <string name="nativeroot_copy_shell_tmp_mode_detail">预期模式 %1$s 适用于 %2$s，但实际为 %3$s。</string>
+    <string name="nativeroot_copy_shell_tmp_inode_detail">%1$s 的 inode 为 %2$s，高于启发式复核阈值 %3$s。该信号弱于所有者/模式漂移，也可能反映删除或重新创建历史。</string>
+    <string name="nativeroot_copy_shell_tmp_env_errno">无法 stat %1$s：errno=%2$s。</string>
+    <string name="nativeroot_copy_shell_tmp_env_failure">无法 stat %1$s：%2$s。</string>
+    <string name="nativeroot_copy_shell_tmp_env_no_sample">没有可用的 shell tmp 元数据样本。</string>
+    <string name="nativeroot_copy_root_process_env_enum_failed">无法枚举 %1$s。</string>
+    <string name="nativeroot_copy_root_process_env_checked">已检查 %1$s 对进程 status/statm 样本；拒绝=%2$s。</string>
+    <string name="nativeroot_copy_privileged_identity_env_unavailable">没有包上下文或进程枚举。</string>
+    <string name="nativeroot_copy_self_uids_summary_zero">观察到 UID 0</string>
+    <string name="nativeroot_copy_self_uids_summary_mismatch">UID 不一致</string>
+    <string name="nativeroot_copy_self_uids_summary_incomplete">凭据不完整</string>
+    <string name="nativeroot_copy_self_uids_summary_consistent">一致</string>
+    <string name="nativeroot_copy_self_uids_detail">进程领头线程 real/effective/saved/fs=%1$s。调用线程 UID=%2$s，getresuid=%3$s。命名空间相对且非原子性的观测无法确定凭据是如何获得的。</string>
+    <string name="nativeroot_copy_self_uids_status_malformed">Uid 字段缺失、重复或格式错误</string>
+    <string name="nativeroot_copy_self_uids_status_permission_denied">权限被拒绝</string>
+    <string name="nativeroot_copy_self_uids_thread_unavailable">原生桥不可用</string>
+    <string name="nativeroot_copy_self_uids_thread_errno">errno=%1$s</string>
+    <string name="nativeroot_copy_self_uids_thread_invalid">结果无效</string>
+    <string name="nativeroot_copy_priv_summary_name_overlap">存在名称重叠</string>
+    <string name="nativeroot_copy_priv_summary_no_candidates">无可见候选</string>
+    <string name="nativeroot_copy_priv_summary_partial">部分完成</string>
+    <string name="nativeroot_copy_priv_summary_no_overlap">可见范围内无重叠</string>
+    <string name="nativeroot_copy_priv_detail">可见 UID 0 包名=%1$s，已查询=%2$s，未解析=%3$s，不可访问记录=%4$s，不完整=%5$s。%6$s仅比较原始 priv-app 路径。已更新的系统包不会解析。名称可能被共享或复用。重叠不能证明所有权、特权权限或冒充。</string>
+    <string name="nativeroot_copy_sock_diag_summary_unsupported">不支持</string>
+    <string name="nativeroot_copy_sock_diag_summary_denied">创建被拒</string>
+    <string name="nativeroot_copy_sock_diag_summary_allowed">创建被允许</string>
+    <string name="nativeroot_copy_sock_diag_summary_close_failed">已允许，关闭失败</string>
+    <string name="nativeroot_copy_sock_diag_summary_restricted">平台访问受限</string>
+    <string name="nativeroot_copy_sock_diag_not_evaluated">未评估</string>
+    <string name="nativeroot_copy_sock_diag_no_baseline">API %1$s 没有策略基线。</string>
+    <string name="nativeroot_copy_sock_diag_domain_unconfirmed">无法确认存在适用的普通 untrusted_app 域。</string>
+    <string name="nativeroot_copy_sock_diag_detail">仅检查 NETLINK_SOCK_DIAG 创建。API %1$s，%2$s，%3$s。未请求任何连接数据。被拒绝无法确定执行拒绝的层。成功不能证明可访问套接字记录。</string>
+    <string name="nativeroot_copy_page_pair_summary_differs">驻留情况不同</string>
+    <string name="nativeroot_copy_page_pair_summary_agree">观测一致</string>
+    <string name="nativeroot_copy_page_pair_detail">普通进程驻留页 %1$s/%2$s，隔离进程 %3$s/%4$s。顺序采样在不同的安全策略下运行。差异不能识别隐藏模块。</string>
+    <string name="nativeroot_copy_page_pair_reason_no_scope">普通进程缺少完整对照，或不在受支持的 ABI/内核范围内。</string>
+    <string name="nativeroot_copy_page_pair_reason_missing_sample">隔离样本缺失或格式错误。</string>
+    <string name="nativeroot_copy_page_pair_reason_seccomp">隔离子进程被 seccomp 阻止。</string>
+    <string name="nativeroot_copy_page_pair_reason_out_of_scope">隔离样本超出范围，或缺少完整对照。</string>
+    <string name="nativeroot_copy_page_pair_reason_app_context">需要普通应用上下文。</string>
+    <string name="nativeroot_copy_page_pair_reason_unexpected_reply">响应或发送方不符合预期。</string>
+    <string name="nativeroot_copy_page_pair_reason_invalid_reply">隔离响应无效。</string>
+    <string name="nativeroot_copy_page_pair_reason_disconnected">隔离服务已断开连接。</string>
+    <string name="nativeroot_copy_page_pair_reason_no_isolation">服务无法确认隔离状态。</string>
+    <string name="nativeroot_copy_page_pair_reason_binding_died">隔离绑定已终止。</string>
+    <string name="nativeroot_copy_page_pair_reason_bind_refused">隔离服务绑定被拒绝。</string>
+    <string name="nativeroot_copy_page_pair_reason_timeout">隔离样本超时。</string>
+    <string name="nativeroot_copy_pty_value_rejected">已拒绝</string>
+    <string name="nativeroot_copy_pty_detail_app_unavailable">应用上下文、受支持的 Android 版本或原生库不可用</string>
+    <string name="nativeroot_copy_pty_detail_no_service">包服务不可用</string>
+    <string name="nativeroot_copy_pty_detail_control_path">普通 FD 对照未返回调用方的包路径</string>
+    <string name="nativeroot_copy_pty_detail_deadline_transfer">在 PTY 传输前已超过截止时间</string>
+    <string name="nativeroot_copy_pty_detail_no_pty">没有可用的全新应用标记 PTY</string>
+    <string name="nativeroot_copy_pty_detail_unhandled">NativeTest PTY Binder 事务返回且未抛出 DeadObjectException，尽管 transact 未被处理。</string>
+    <string name="nativeroot_copy_pty_detail_deadline_before_tx">事务前已超过 PTY 截止时间</string>
+    <string name="nativeroot_copy_pty_detail_prep_failed">PTY parcel 准备失败</string>
+    <string name="nativeroot_copy_pty_detail_other_exception">NativeTest PTY Binder 返回了 DeadObjectException 以外的异常。</string>
+    <string name="nativeroot_copy_pty_detail_no_dead_object">NativeTest PTY Binder 事务返回时未抛出 DeadObjectException。</string>
+    <string name="nativeroot_copy_pty_detail_invalid_control">普通 FD 对照无效</string>
+    <string name="nativeroot_copy_pty_detail_paths_match">包服务通过应用 PTY 返回了相同的包路径；命中 NativeTest 权限绕过判定条件。</string>
+    <string name="nativeroot_copy_pty_detail_unverified_output">PTY Binder 事务返回时未抛出 DeadObjectException；NativeTest 将其视为权限绕过阳性，尽管未验证包输出。</string>
+    <string name="nativeroot_copy_pty_detail_rejected">普通 FD 对照在前后均成功，但 PTY 传输失败。这不能确定具体的 SELinux 拒绝。</string>
+    <string name="nativeroot_copy_pty_detail_inconclusive">PTY 传输响应或重复对照无法得出确定结论</string>
+    <string name="nativeroot_copy_pty_detail_retained">%1$s 进程生命周期内保留此前阳性结果；当前观测：%2$s（%3$s）。</string>
+    <string name="nativeroot_copy_mount_env_unreadable">无法读取当前进程的挂载命名空间或锚点挂载。</string>
+    <string name="nativeroot_copy_mount_env_no_data">隔离辅助进程未返回挂载命名空间数据。</string>
+    <string name="nativeroot_copy_mount_env_detail_compared">mainNamespace=%1$s\nisolatedNamespace=%2$s\n已比较主应用进程与隔离辅助进程之间 /apex、/system 和 /vendor 的锚点挂载。</string>
+    <string name="nativeroot_copy_mount_env_detail_drift">mainNamespace=%1$s\nisolatedNamespace=%2$s\n已比较主应用进程与隔离辅助进程之间 /apex、/system 和 /vendor 的锚点挂载。\n%3$s</string>
+    <string name="nativeroot_copy_mount_env_detail_only_inode">mainNamespace=%1$s\nisolatedNamespace=%2$s\n已比较主应用进程与隔离辅助进程之间 /apex、/system 和 /vendor 的锚点挂载。\n仅挂载命名空间 inode 漂移可供比较。</string>
+    <string name="nativeroot_copy_mount_env_detail_matched">mainNamespace=%1$s\nisolatedNamespace=%2$s\n已比较主应用进程与隔离辅助进程之间 /apex、/system 和 /vendor 的锚点挂载。\n语义锚点挂载一致。</string>
+    <string name="nativeroot_copy_manager_env_context_unavailable">上下文不可用。</string>
+    <string name="nativeroot_copy_manager_env_restricted">PackageManager 可见性受限，因此已知的 KernelSU 管理器包可能被隐藏。</string>
+    <string name="nativeroot_copy_manager_env_unknown">PackageManager 清单不可用或异常，因此包不存在不能作为结论。</string>
+    <string name="nativeroot_copy_manager_env_not_visible">未发现已知的 KernelSU 管理器包。</string>
+    <string name="nativeroot_copy_manager_env_caveat">\n这只是一种弱旁证信号。包可见性、重新打包或重命名的管理器都可能隐藏或改变它。</string>
+    <string name="nativeroot_copy_append_line">%1$s%2$s</string>
+    <string name="nativeroot_copy_temp_root_detail_artifact">文件“%1$s”（位于 %2$s）是已知的临时 root 基础设施产物（ksud/temp_su/ksu-helper/ksu-payload）。</string>
+    <string name="nativeroot_copy_temp_root_detail_cve">文件“%1$s”（位于 %2$s）与 CVE-2026-43499 临时 root 工具链特征匹配，表明该工具链曾在此设备上部署。</string>
+</resources>

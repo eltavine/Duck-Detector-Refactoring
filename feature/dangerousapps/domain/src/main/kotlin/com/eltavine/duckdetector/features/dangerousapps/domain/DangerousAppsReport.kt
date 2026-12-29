@@ -80,6 +80,7 @@ data class DangerousAppsReport(
     val hiddenFromPackageManager: List<DangerousAppFinding>,
     val probesRan: List<DangerousDetectionMethodKind>,
     val issues: List<String> = emptyList(),
+    val issueDetails: List<DangerousAppsIssue> = emptyList(),
     val behaviorChecks: List<HmaBehaviorCheck> = emptyList(),
     val packageChangeHistory: PackageChangeHistory = PackageChangeHistory(
         PackageChangeHistoryState.NOT_COLLECTED,
@@ -112,6 +113,7 @@ data class DangerousAppsReport(
         fun failed(
             targets: List<DangerousAppTarget>,
             message: String,
+            issue: DangerousAppsIssue? = null,
         ): DangerousAppsReport {
             return DangerousAppsReport(
                 stage = DangerousAppsStage.FAILED,
@@ -124,6 +126,7 @@ data class DangerousAppsReport(
                 hiddenFromPackageManager = emptyList(),
                 probesRan = emptyList(),
                 issues = listOf(message),
+                issueDetails = listOfNotNull(issue),
             )
         }
     }

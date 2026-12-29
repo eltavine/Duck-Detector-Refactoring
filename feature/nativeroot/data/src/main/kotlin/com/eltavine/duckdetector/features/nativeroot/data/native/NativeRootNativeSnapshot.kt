@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.nativeroot.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
 data class NativeRootNativeFinding(
     val group: String,
@@ -25,6 +27,8 @@ data class NativeRootNativeFinding(
     val label: String,
     val value: String,
     val detail: String,
+    /** Typed copy emitted alongside the raw finding by the native probe; null on legacy wires. */
+    val copy: NativeRootFindingCopy? = null,
 )
 
 data class NativeRootNativeSnapshot(
@@ -83,6 +87,12 @@ data class NativeRootNativeSnapshot(
      * found nothing" from "the probe never ran", so the reason is carried here.
      */
     val collection: NativeCollectionStatus = NativeCollectionStatus.Collected,
+    /** Typed copy for the raw detail fields; null when native did not emit or the wire was unusable. */
+    val kernelPatchSideChannelDetailCopy: UiText? = null,
+    val kernelPatchSuperkeyDetailCopy: UiText? = null,
+    val devptsAbnormalPermissionDetailCopy: UiText? = null,
+    val permissionBoundaryDetailCopy: UiText? = null,
+    val susfsProbeDetailCopy: UiText? = null,
 )
 
 /** How the kernel answered the SUSFS probe's setresuid; the codes match native SusfsOutcome. */

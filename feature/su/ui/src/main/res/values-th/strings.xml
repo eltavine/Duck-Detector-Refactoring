@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">ผลกระทบ</string>
     <string name="su_section_detection_methods">วิธีการตรวจจับ</string>
     <string name="su_section_scan_summary">สรุปการสแกน</string>
+    <string name="su_copy_verdict_no_indicators">ไม่พบสัญญาณ Root</string>
+    <string name="su_copy_verdict_no_indicators_limited">ไม่พบสัญญาณ Root จากการตรวจสอบที่มี</string>
+    <string name="su_copy_summary_clean">ไม่พบร่องรอยของไบนารี su ทั่วไป, adb daemon หรือการตรวจสอบ SELinux context แบบ native</string>
+    <string name="su_copy_subtitle_ready_native">เส้นทาง SU %1$s รายการ · เส้นทาง adb daemon %2$s รายการ · ตรวจ native /proc</string>
+    <string name="su_copy_subtitle_ready_fallback">เส้นทาง SU %1$s รายการ · เส้นทาง adb daemon %2$s รายการ · self context สำรอง</string>
+    <string name="su_copy_verdict_loading">กำลังตรวจสอบร่องรอย Root</string>
+    <string name="su_copy_summary_loading">กำลังรวบรวมหลักฐานในเครื่องจากการตรวจไฟล์, PATH, adb daemon, SELinux context และการมองเห็น /proc</string>
+    <string name="su_copy_summary_failed">การสแกน SU ล้มเหลวก่อนรวบรวมหลักฐาน Root</string>
+    <string name="su_copy_summary_abnormal_context">การตรวจ SELinux context พบ label ของแอปที่ผิดปกติหรือร่องรอย process context ที่สอดคล้องกับ Root</string>
+    <string name="su_copy_summary_su_binaries">พบไฟล์ su ที่พบบ่อยในตำแหน่งของระบบหรือตำแหน่งที่ adb จัดการ</string>
+    <string name="su_copy_summary_proc_unavailable">การตรวจไฟล์และ daemon ไม่พบปัญหา แต่ไม่สามารถใช้การแจกแจง process ผ่าน /proc ที่ทำงานด้วย JNI ได้</string>
+    <string name="su_copy_impact_gathering">กำลังรวบรวมหลักฐาน Root ในเครื่อง</string>
+    <string name="su_copy_impact_privilege_tools">พบเครื่องมือยกระดับสิทธิ์ หรือมองเห็นได้จากบริบทของแอปนี้</string>
+    <string name="su_copy_impact_root_manager">ตัวจัดการ Root สามารถซ่อนไฟล์ เปลี่ยนพฤติกรรมระบบ และลดความน่าเชื่อถือที่แอปใช้ตรวจสอบ</string>
+    <string name="su_copy_impact_sensitive_apps">แอปธนาคาร แอปชำระเงิน แอป DRM และแอปที่ตรวจสอบความสมบูรณ์อย่างเข้มงวดอาจไม่ยอมทำงาน</string>
+    <string name="su_copy_impact_no_common_artifacts">ไม่พบไบนารี SU ทั่วไปหรือ Root daemon ผ่าน adb</string>
+    <string name="su_copy_impact_context_normal">การตรวจสอบ SELinux context แบบ native อยู่ภายในขอบเขตปกติของแอป</string>
+    <string name="su_copy_impact_heuristic_not_proof">ข้อมูลนี้เป็นเพียงหลักฐานเชิง heuristic ไม่ใช่ข้อพิสูจน์ว่าอุปกรณ์ไม่ได้ถูกดัดแปลง</string>
+    <string name="su_copy_impact_file_adb_clean">การตรวจสอบไฟล์และ adb daemon ไม่พบสิ่งผิดปกติ</string>
+    <string name="su_copy_impact_proc_unavailable">บิลด์นี้ไม่สามารถตรวจสอบ process context ผ่าน /proc แบบ native ได้</string>
+    <string name="su_copy_impact_absence_not_proof">การไม่พบไฟล์ SU ทั่วไปไม่ได้พิสูจน์ว่าไม่สามารถเข้าถึง Root ได้</string>
+    <string name="su_copy_row_su_binaries">ไบนารี SU</string>
+    <string name="su_copy_scan_su_paths_checked">เส้นทาง SU ที่ตรวจสอบแล้ว</string>
 </resources>

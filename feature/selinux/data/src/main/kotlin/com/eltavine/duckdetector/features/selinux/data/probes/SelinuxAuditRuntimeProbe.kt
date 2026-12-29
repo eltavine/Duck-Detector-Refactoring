@@ -18,7 +18,12 @@
 package com.eltavine.duckdetector.features.selinux.data.probes
 
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxNativeAuditBridge
+import com.eltavine.duckdetector.features.selinux.data.text.argNested
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditEvidence
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxRowsCopyKey
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
 
 data class SelinuxAuditRuntimeProbeResult(
     val logcatChecked: Boolean,
@@ -27,6 +32,7 @@ data class SelinuxAuditRuntimeProbeResult(
     val suspiciousActorHits: List<SelinuxAuditEvidence>,
     val failureReason: String?,
     val directProbeUsed: Boolean,
+    val failureReasonCopy: SelinuxText? = null,
 )
 
 class SelinuxAuditRuntimeProbe(
@@ -68,13 +74,19 @@ class SelinuxAuditRuntimeProbe(
             emptyList()
         }
 
-        val failureReason = when {
-            logcatRead.checked -> null
+        val (failureReason, failureReasonCopy) = when {
+            logcatRead.checked -> null to null
             directProbeUsed && !logcatRead.failureReason.isNullOrBlank() ->
-                "${logcatRead.failureReason} Direct libselinux callback capture still worked in-process."
+                "${logcatRead.failureReason} Direct libselinux callback capture still worked in-process." to
+                    uiMsg(
+                        SelinuxRowsCopyKey.AUDIT_FAILURE_DIRECT_PROBE_STILL_WORKED,
+                        logcatRead.failureReasonCopy?.let(::argNested)
+                            ?: argRaw(logcatRead.failureReason.orEmpty()),
+                    )
 
-            !nativeSnapshot.failureReason.isNullOrBlank() -> nativeSnapshot.failureReason
-            else -> logcatRead.failureReason
+            !nativeSnapshot.failureReason.isNullOrBlank() ->
+                nativeSnapshot.failureReason to null
+            else -> logcatRead.failureReason to logcatRead.failureReasonCopy
         }
 
         return SelinuxAuditRuntimeProbeResult(
@@ -84,6 +96,7 @@ class SelinuxAuditRuntimeProbe(
             suspiciousActorHits = suspiciousActorHits,
             failureReason = failureReason,
             directProbeUsed = directProbeUsed,
+            failureReasonCopy = failureReasonCopy,
         )
     }
 
@@ -100,6 +113,8 @@ class SelinuxAuditRuntimeProbe(
                 value = "selinux_check_access",
                 detail = "Controlled deny probes returned allow for the current app context.",
                 strongSignal = true,
+                labelCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_UNEXPECTED_ALLOW),
+                detailCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_UNEXPECTED_ALLOW_DETAIL),
             )
         }
         if (output.isBlank()) {
@@ -117,6 +132,7 @@ class SelinuxAuditRuntimeProbe(
                 value = AUDITPATCH_LOG_TAG,
                 detail = line.trimToPreview(),
                 strongSignal = true,
+                labelCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_LOG_TAG),
             )
         }
         correlationMismatch(lines, referenceSignatures, probeMarker)?.let { hit ->
@@ -131,6 +147,7 @@ class SelinuxAuditRuntimeProbe(
                 value = AUDITPATCH_LIBRARY_NAME,
                 detail = line.trimToPreview(),
                 strongSignal = true,
+                labelCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_NATIVE_HOOK),
             )
         }
         return hits
@@ -154,6 +171,8 @@ class SelinuxAuditRuntimeProbe(
                     value = "priv_app alias",
                     detail = line.trimToPreview(),
                     strongSignal = true,
+                    labelCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_FAKE_TCONTEXT),
+                    valueCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_PRIV_APP_ALIAS),
                 )
             }
         }
@@ -169,17 +188,21 @@ class SelinuxAuditRuntimeProbe(
             if (signature == expected) {
                 return@firstNotNullOfOrNull null
             }
-            val label =
-                if (signature.tcontext.equals(AUDITPATCH_FAKE_TCONTEXT, ignoreCase = true)) {
-                    "Fake tcontext"
-                } else {
-                    "Tcontext mismatch"
-                }
+            val fakeTcontext = signature.tcontext.equals(AUDITPATCH_FAKE_TCONTEXT, ignoreCase = true)
+            val label = if (fakeTcontext) "Fake tcontext" else "Tcontext mismatch"
             SelinuxAuditEvidence(
                 label = label,
                 value = "expected ${expected.tcontext}",
                 detail = line.trimToPreview(),
                 strongSignal = true,
+                labelCopy = uiMsg(
+                    if (fakeTcontext) SelinuxRowsCopyKey.AUDIT_EVIDENCE_FAKE_TCONTEXT
+                    else SelinuxRowsCopyKey.AUDIT_EVIDENCE_TCONTEXT_MISMATCH,
+                ),
+                valueCopy = uiMsg(
+                    SelinuxRowsCopyKey.AUDIT_EVIDENCE_EXPECTED_TCONTEXT,
+                    argRaw(expected.tcontext),
+                ),
             )
         }
     }

@@ -1,0 +1,57 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">ข้อมูลอุปกรณ์</string>
+    <string name="deviceinfo_copy_verdict_ready">รวบรวมข้อมูลอุปกรณ์แล้ว</string>
+    <string name="deviceinfo_copy_placeholder_pending">รอดำเนินการ</string>
+    <string name="deviceinfo_copy_placeholder_error">ข้อผิดพลาด</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="deviceinfo_copy_loading_label">กำลังโหลด</string>
+    <string name="deviceinfo_copy_error_reason_label">เหตุผล</string>
+    <string name="deviceinfo_copy_section_identity">ข้อมูลระบุตัวตน</string>
+    <string name="deviceinfo_copy_section_build">บิลด์</string>
+    <string name="deviceinfo_copy_section_runtime">รันไทม์</string>
+    <string name="deviceinfo_copy_label_brand">แบรนด์</string>
+    <string name="deviceinfo_copy_label_manufacturer">ผู้ผลิต</string>
+    <string name="deviceinfo_copy_label_model">รุ่น</string>
+    <string name="deviceinfo_copy_label_device">อุปกรณ์</string>
+    <string name="deviceinfo_copy_label_product">ผลิตภัณฑ์</string>
+    <string name="deviceinfo_copy_label_board">บอร์ด</string>
+    <string name="deviceinfo_copy_label_hardware">ฮาร์ดแวร์</string>
+    <string name="deviceinfo_copy_label_bootloader">บูตโหลดเดอร์</string>
+    <string name="deviceinfo_copy_label_fingerprint">ลายนิ้วมือระบบ</string>
+    <string name="deviceinfo_copy_label_build_id">รหัสบิลด์</string>
+    <string name="deviceinfo_copy_label_incremental">เวอร์ชันเพิ่มเติม</string>
+    <string name="deviceinfo_copy_label_build_type">ประเภทบิลด์</string>
+    <string name="deviceinfo_copy_label_tags">แท็ก</string>
+    <string name="deviceinfo_copy_label_build_user">ผู้ใช้บิลด์</string>
+    <string name="deviceinfo_copy_label_build_host">โฮสต์บิลด์</string>
+    <string name="deviceinfo_copy_label_release">รุ่น</string>
+    <string name="deviceinfo_copy_label_codename">ชื่อรหัส</string>
+    <string name="deviceinfo_copy_label_security_patch">แพตช์ความปลอดภัย</string>
+    <string name="deviceinfo_copy_label_preview_sdk">SDK รุ่นทดลอง</string>
+    <string name="deviceinfo_copy_label_primary_abi">ABI หลัก</string>
+    <string name="deviceinfo_copy_label_abi_list">รายการ ABI</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">ABI 32 บิต</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">ABI 64 บิต</string>
+    <string name="deviceinfo_copy_label_kernel">เคอร์เนล</string>
+    <string name="deviceinfo_copy_label_locale">ภาษาและภูมิภาค</string>
+    <string name="deviceinfo_copy_label_time_zone">เขตเวลา</string>
+    <string name="deviceinfo_copy_label_resolution">ความละเอียด</string>
+    <string name="deviceinfo_copy_label_density">ความหนาแน่น</string>
+    <string name="deviceinfo_copy_label_refresh_rate">อัตราการรีเฟรช</string>
+</resources>

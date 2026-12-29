@@ -101,4 +101,8 @@ limitations under the License.
     <string name="settings_style_miuix">MIUIX</string>
     <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">Quản lý quyền ứng dụng</string>
+    <string name="settings_section_language">Ngôn ngữ</string>
+    <string name="settings_language_title">Ngôn ngữ ứng dụng</string>
+    <string name="settings_language_description">Chọn ngôn ngữ được sử dụng trong Duck Detector.</string>
+    <string name="settings_language_system">Theo hệ thống</string>
 </resources>

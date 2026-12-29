@@ -29,4 +29,17 @@ limitations under the License.
     <string name="dangerousapps_section_context">Підсумок сканування</string>
     <string name="dangerousapps_section_impact">Вплив</string>
     <string name="dangerousapps_section_detection_methods">Методи виявлення</string>
+
+    <string name="dangerousapps_copy_dialog_title">Список цільових застосунків</string>
+    <string name="dangerousapps_copy_dialog_summary">Застарілий перелік небезпечних застосунків, який зараз використовує цей детектор.</string>
+    <string name="dangerousapps_copy_fact_targets">Цілі</string>
+    <string name="dangerousapps_copy_fact_categories">Категорії</string>
+    <string name="dangerousapps_copy_dialog_close">Закрити</string>
+    <string name="dangerousapps_copy_dialog_overview">Огляд</string>
+    <string name="dangerousapps_copy_section_packages">Пакети</string>
+    <string name="dangerousapps_copy_section_scan">Підсумок сканування</string>
+    <string name="dangerousapps_copy_section_history">Зміни пакетів після завантаження</string>
+    <string name="dangerousapps_copy_no_package_hits">Збігів пакетів немає</string>
+    <string name="dangerousapps_copy_section_impact">Вплив</string>
+    <string name="dangerousapps_copy_section_methods">Методи виявлення</string>
 </resources>

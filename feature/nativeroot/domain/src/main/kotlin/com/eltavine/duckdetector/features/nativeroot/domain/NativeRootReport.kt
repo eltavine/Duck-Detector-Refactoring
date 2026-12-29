@@ -58,6 +58,12 @@ data class NativeRootFinding(
     val group: NativeRootGroup,
     val severity: NativeRootFindingSeverity,
     val detailMonospace: Boolean = false,
+    val copy: NativeRootFindingCopy? = null,
+    val coverage: NativeRootFindingCoverage = NativeRootFindingCoverage.NONE,
+    val legacyPtyOutcome: NativeRootLegacyPtyOutcome = NativeRootLegacyPtyOutcome.NONE,
+    val permissionBoundaryOutcome: NativeRootPermissionBoundaryOutcome =
+        NativeRootPermissionBoundaryOutcome.NONE,
+    val kind: NativeRootFindingKind = NativeRootFindingKind.RAW,
 )
 
 /** The methods a Native Root scan reports; [label] is the key each method is listed under. */
@@ -92,6 +98,7 @@ data class NativeRootMethodResult(
     val summary: String,
     val outcome: NativeRootMethodOutcome,
     val detail: String,
+    val copy: NativeRootMethodCopy? = null,
 ) {
     val label: String
         get() = method.label

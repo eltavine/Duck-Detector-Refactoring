@@ -15,12 +15,12 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="lsposed_section_runtime_checks">런타임 검사</string>
-    <string name="lsposed_section_binder_services">Binder 및 서비스</string>
-    <string name="lsposed_section_packages_modules">패키지 및 모듈</string>
-    <string name="lsposed_section_selinux_policy">SELinux 정책</string>
-    <string name="lsposed_section_native_traces">네이티브 흔적</string>
-    <string name="lsposed_section_impact">영향</string>
-    <string name="lsposed_section_detection_methods">탐지 방법</string>
-    <string name="lsposed_section_scan_summary">검사 요약</string>
+    <string name="lsposed_copy_section_runtime_checks">런타임 검사</string>
+    <string name="lsposed_copy_section_binder_services">Binder 및 서비스</string>
+    <string name="lsposed_copy_section_packages_modules">패키지 및 모듈</string>
+    <string name="lsposed_copy_section_selinux_policy">SELinux 정책</string>
+    <string name="lsposed_copy_section_native_traces">네이티브 흔적</string>
+    <string name="lsposed_copy_section_impact">영향</string>
+    <string name="lsposed_copy_section_detection_methods">탐지 방법</string>
+    <string name="lsposed_copy_section_scan_summary">검사 요약</string>
 </resources>

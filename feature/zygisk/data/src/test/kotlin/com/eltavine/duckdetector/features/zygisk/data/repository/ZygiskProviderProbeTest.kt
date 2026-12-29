@@ -21,12 +21,14 @@ import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextVal
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtySepolicyRawSnapshot
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtySepolicyRawState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxRawAccessObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ProviderPolicyFailure
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -123,8 +125,38 @@ class ZygiskProviderProbeTest {
         val result = runBlocking { providerObservation(true) { error("unavailable") } }
         assertTrue(result.limited)
         assertEquals("Magisk-style bridge · limited attribution", result.method().summary)
+        assertEquals("unavailable", result.policyError)
+        assertNull(result.policyFailure)
         assertThrows(CancellationException::class.java) {
             runBlocking { providerObservation(true) { throw CancellationException() } }
         }
+    }
+
+    @Test fun `fixed policy failures carry typed semantics while canonical english stays unchanged`() = runBlocking {
+        val cases = listOf(
+            Triple(trusted.copy(available = false), ProviderPolicyFailure.UNVERIFIED_APP_ZYGOTE, "Unverified app zygote"),
+            Triple(trusted.copy(selinuxEnforced = false), ProviderPolicyFailure.ENFORCEMENT_NOT_VERIFIED, "Enforcement not verified"),
+            Triple(trusted.copy(dirtyPolicyNegativeControlRejected = false), ProviderPolicyFailure.POLICY_CONTROLS_FAILED, "Policy controls failed"),
+            Triple(trusted.copy(dirtySepolicyRaw = raw.copy(controlsPassed = false)), ProviderPolicyFailure.RAW_CHECKS_INCOMPLETE, "Raw policy checks incomplete"),
+            Triple(trusted.copy(dirtySepolicyRaw = raw.copy(avdSeqno = 2)), ProviderPolicyFailure.INCONSISTENT_GENERATION, "Inconsistent policy generation"),
+        )
+        for ((snapshot, failure, canonical) in cases) {
+            val result = providerObservation(false) { snapshot }
+            assertFalse(result.hasEvidence)
+            assertTrue(result.limited)
+            assertEquals(failure, result.policyFailure)
+            assertEquals(canonical, result.policyError)
+            val method = result.method()
+            assertEquals("Limited coverage", method.summary)
+            assertTrue("canonical policyError should stay in method detail", method.detail.contains(canonical))
+        }
+        val collected = providerObservation(true) { throw IllegalStateException() }
+        assertEquals(ProviderPolicyFailure.COLLECTION_FAILED, collected.policyFailure)
+        assertEquals("Policy collection failed", collected.policyError)
+        val rawReason = providerObservation(false) {
+            trusted.copy(available = false, failureReason = "raw capability failure")
+        }
+        assertNull(rawReason.policyFailure)
+        assertEquals("raw capability failure", rawReason.policyError)
     }
 }

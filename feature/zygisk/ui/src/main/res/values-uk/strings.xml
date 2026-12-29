@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">Стан безпеки</string>
-    <string name="zygisk_section_impact">Вплив</string>
-    <string name="zygisk_section_detection_methods">Методи виявлення</string>
-    <string name="zygisk_section_signals">Сигнали</string>
-    <string name="zygisk_section_references">Посилання</string>
+
+    <string name="zygisk_copy_section_security_state">Стан безпеки</string>
+    <string name="zygisk_copy_section_impact">Вплив</string>
+    <string name="zygisk_copy_section_detection_methods">Методи виявлення</string>
+    <string name="zygisk_copy_section_signals">Сигнали</string>
+    <string name="zygisk_copy_section_references">Посилання</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">Перевіряємо сліди роботи Zygisk</string>
+    <string name="zygisk_copy_verdict_heuristic_one">Потрібно перевірити одну евристичну групу</string>
+    <string name="zygisk_copy_verdict_clean">Не виявлено сигналів Zygisk під час виконання</string>
+    <string name="zygisk_copy_summary_failed">Виявлення Zygisk завершилося помилкою до збору доказів.</string>
+    <string name="zygisk_copy_summary_danger_strong">Пастка FD або прямі перевірки часу виконання виявили докази, сумісні з витоком TMP_PATH, підміною specialization, обходом namespace, перенаправленням linker, підключенням ptrace або побічними ефектами libc-hook.</string>
+    <string name="zygisk_copy_summary_danger_heuristic">У поточному процесі виявлено кілька груп евристичних ознак. Перегляньте окремі результати та нешкідливі причини; ці спостереження не доводять ін’єкцію Zygisk.</string>
+    <string name="zygisk_copy_summary_warning_heuristic">Виявлено лише евристичні залишки. Перш ніж вважати це підтвердженою роботою Zygisk, зіставте результат із Memory та Mount.</string>
+    <string name="zygisk_copy_summary_clean">Пастка FD не виявила проблем, а нативний знімок часу виконання не показав слідів TMP_PATH, linker, maps, heap, thread або descriptor, пов’язаних з ін’єкцією на кшталт Zygisk.</string>
+    <string name="zygisk_copy_label_state">Стан</string>
+    <string name="zygisk_copy_label_confidence">Достовірність</string>
+    <string name="zygisk_copy_label_strong_signals">Сильні сигнали</string>
+    <string name="zygisk_copy_label_heuristic_signals">Евристичні сигнали</string>
+    <string name="zygisk_copy_header_fd_trap">Пастка FD</string>
+    <string name="zygisk_copy_header_native">Нативний</string>
+    <string name="zygisk_copy_value_pending">Очікування</string>
+    <string name="zygisk_copy_value_error">Помилка</string>
+    <string name="zygisk_copy_value_danger">Небезпека</string>
+    <string name="zygisk_copy_value_support">Підтримка</string>
+    <string name="zygisk_copy_value_high">Високий</string>
+    <string name="zygisk_copy_value_medium">Середній</string>
+    <string name="zygisk_copy_value_partial">Частково</string>
+    <string name="zygisk_copy_value_detected">Виявлено</string>
+    <string name="zygisk_copy_value_clean">Чисто</string>
+    <string name="zygisk_copy_value_unavailable">Недоступно</string>
+    <string name="zygisk_copy_value_ready">Готово</string>
+    <string name="zygisk_copy_value_review">Перевірка</string>
+    <string name="zygisk_copy_state_detail">FD trap або прямий сильний сигнал під час виконання позначається червоним. Одна евристична група — жовтим; кілька груп підвищують рівень до червоного. Залишки шляху завантажувача в maps і FD рахуються як одна група.</string>
+    <string name="zygisk_copy_method_summary_clean">Чисто</string>
+    <string name="zygisk_copy_method_summary_unavailable">Недоступно</string>
+    <string name="zygisk_copy_method_summary_anomalies">Аномалії</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">Пропущено</string>
+    <string name="zygisk_copy_method_summary_not_collected">Не зібрано</string>
+    <string name="zygisk_copy_method_summary_unsupported">Не підтримується</string>
+    <string name="zygisk_copy_method_summary_permission_limited">Обмежено дозволами</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">Оцінено частково</string>
+    <string name="zygisk_copy_method_summary_inconclusive">Неоднозначно</string>
+    <string name="zygisk_copy_impact_danger_caution">Розглядайте окремі знахідки разом із Memory і Mount; залишки часу виконання можуть мати й легітимні причини.</string>
+    <string name="zygisk_copy_impact_warning_lead">Жовтий означає, що знайдено лише слабші підтверджувальні сліди, а не окремий вирішальний механізм часу виконання.</string>
+    <string name="zygisk_copy_impact_warning_with_memory">Розглядайте це разом із Memory і Mount, які також можуть виявити залишки завантажувача та мапінгу.</string>
+    <string name="zygisk_copy_impact_clean_lead">У поточному процесі програми не виявлено прямих сигналів часу виконання або сукупності узгоджених евристичних сигналів.</string>
+    <string name="zygisk_copy_impact_clean_caution">Чистий результат знижує ймовірність активного втручання на кшталт Zygisk у цьому процесі, але не доводить заводський стан усього пристрою.</string>
+    <string name="zygisk_copy_signal_fd_trap_label">Пастка FD</string>
+    <string name="zygisk_copy_signal_group_runtime">Середовище виконання</string>
+    <string name="zygisk_copy_signal_signals_label">Сигнали</string>
 </resources>

@@ -16,6 +16,7 @@
  */
 
 #include "nativeroot/probes/devpts_abnormal_permission_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <cerrno>
 #include <cstdlib>
@@ -37,16 +38,22 @@ namespace duckdetector::nativeroot {
             target += '\n';
         }
 
+        void append_copy(copy::CopyText &target, const copy::CopyText &part) {
+            target = target.empty() ? part : copy::TextJoin(target, part);
+        }
+
         void note_error(
                 ProbeResult &result,
                 const char *path,
-                const char *step,
+                const char *step_text,
+                const copy::CopyText &step_copy,
                 const int error
         ) {
             result.denied_count++;
             append_line(result.extra_text, std::string("Test: ") + path);
-            append_line(result.extra_text, std::string(step) + " errno=" + std::to_string(error));
+            append_line(result.extra_text, std::string(step_text) + " errno=" + std::to_string(error));
             result.extra_text += '\n';
+            append_copy(result.extra_copy, copy::DevptsDetailError(path, step_copy, error));
         }
 
         void inspect_pty_path(
@@ -57,7 +64,7 @@ namespace duckdetector::nativeroot {
             struct stat st{};
             if (lstat(path, &st) == -1) {
                 if (required_sample) {
-                    note_error(result, path, "lstat failed", errno);
+                    note_error(result, path, "lstat failed", copy::DevptsStepLstatFailed(), errno);
                 }
                 return;
             }
@@ -72,12 +79,15 @@ namespace duckdetector::nativeroot {
             finding.severity = Severity::kWarning;
 
             append_line(finding.detail, std::string("Test: ") + path);
+            copy::CopyText detail_copy = copy::DevptsDetailTest(path);
             append_line(finding.detail, std::string("Owner: ") + std::to_string(st.st_uid));
+            append_copy(detail_copy, copy::DevptsDetailOwner(st.st_uid));
 
             if (st.st_uid == 0) {
                 result.flags.root = true;
                 is_abnormal = true;
                 append_line(finding.detail, "Found ROOT PTY");
+                append_copy(detail_copy, copy::DevptsDetailRootPty());
             }
 
             const ssize_t len = getxattr(path, "security.selinux", attr_val, sizeof(attr_val) - 1);
@@ -87,12 +97,18 @@ namespace duckdetector::nativeroot {
                         finding.detail,
                         std::string("SELinux: ") + (len > 0 ? attr_val : "<empty>")
                 );
+                if (len > 0) {
+                    append_copy(detail_copy, copy::DevptsDetailSelinux(std::string(attr_val)));
+                } else {
+                    append_copy(detail_copy, copy::DevptsDetailSelinux(copy::DevptsDetailSelinuxEmpty()));
+                }
 
                 if (strstr(attr_val, "ksu_file") != nullptr) {
                     result.flags.root = true;
                     result.flags.kernel_su = true;
                     is_abnormal = true;
                     append_line(finding.detail, "Found KernelSU file Domain");
+                    append_copy(detail_copy, copy::DevptsDetailKsuDomain());
                 }
             } else {
                 const int error = errno;
@@ -101,17 +117,22 @@ namespace duckdetector::nativeroot {
                         finding.detail,
                         std::string("SELinux: unavailable errno=") + std::to_string(error)
                 );
+                append_copy(detail_copy, copy::DevptsDetailSelinuxUnavailable(error));
             }
 
             if (is_abnormal) {
                 finding.value = "Abnormal Permission Detected";
                 finding.severity = Severity::kDanger;
+                finding.value_copy = copy::DevptsValueAbnormal();
+                finding.detail_copy = detail_copy;
                 result.findings.push_back(finding);
                 result.hit_count++;
             }
 
             result.extra_text += finding.detail;
             result.extra_text += '\n';
+            append_copy(result.extra_copy, detail_copy);
+            append_copy(result.extra_copy, copy::CommonNewline());
         }
 
     }  // namespace
@@ -134,18 +155,18 @@ namespace duckdetector::nativeroot {
         // Just in case to try detect
         const int master_fd = posix_openpt(O_RDWR | O_NOCTTY);
         if (master_fd == -1) {
-            note_error(result, "/dev/pts/new", "posix_openpt failed", errno);
+            note_error(result, "/dev/pts/new", "posix_openpt failed", copy::DevptsStepPosixOpenptFailed(), errno);
             return result;
         }
 
         if (grantpt(master_fd) != 0) {
-            note_error(result, "/dev/pts/new", "grantpt failed", errno);
+            note_error(result, "/dev/pts/new", "grantpt failed", copy::DevptsStepGrantptFailed(), errno);
             close(master_fd);
             return result;
         }
 
         if (unlockpt(master_fd) != 0) {
-            note_error(result, "/dev/pts/new", "unlockpt failed", errno);
+            note_error(result, "/dev/pts/new", "unlockpt failed", copy::DevptsStepUnlockptFailed(), errno);
             close(master_fd);
             return result;
         }
@@ -154,7 +175,7 @@ namespace duckdetector::nativeroot {
         if (pts_name != nullptr) {
             inspect_pty_path(pts_name, result, true);
         } else {
-            note_error(result, "/dev/pts/new", "ptsname failed", errno);
+            note_error(result, "/dev/pts/new", "ptsname failed", copy::DevptsStepPtsnameFailed(), errno);
         }
 
         close(master_fd);

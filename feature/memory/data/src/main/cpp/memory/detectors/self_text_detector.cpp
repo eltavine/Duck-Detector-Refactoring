@@ -16,6 +16,7 @@
  */
 
 #include "memory/detectors/self_text_detector.h"
+#include "memory/common/native_copy.h"
 #include "memory/common/page_access.h"
 #include "memory/common/maps_reader.h"
 #include <algorithm>
@@ -70,11 +71,16 @@ int collect_own_segments(dl_phdr_info* info, size_t, void* data) {
     return 1;
 }
 
-std::vector<Finding> finding(const char* label, const char* detail, FindingSeverity severity) {
-    return {{"MAPS", "SELF_TEXT", label, detail, severity}};
+std::vector<Finding> finding(const char* label, const char* detail, FindingSeverity severity,
+                             copy::CopyText label_copy, copy::CopyText detail_copy) {
+    Finding result{"MAPS", "SELF_TEXT", label, detail, severity};
+    result.label_copy = std::move(label_copy);
+    result.detail_copy = std::move(detail_copy);
+    return {std::move(result)};
 }
-std::vector<Finding> unavailable(const char* reason) {
-    auto findings = finding("Own executable text unavailable", reason, FindingSeverity::kLow);
+std::vector<Finding> unavailable(const char* reason, copy::CopyText reason_copy) {
+    auto findings = finding("Own executable text unavailable", reason, FindingSeverity::kLow,
+        copy::SelfTextOwnUnavailable(), std::move(reason_copy));
     findings.front().coverage = FindingCoverage::kIncomplete;
     return findings;
 }
@@ -82,16 +88,20 @@ std::vector<Finding> compare_text(const std::vector<MapEntry>& maps, OwnImage& i
                                   SelfTextVerification* status = nullptr) {
     if (status) *status = SelfTextVerification::kUnavailable;
     const bool system = !image.system_name.empty();
-    auto unavailable = [&](const char* reason) {
-        if (!system) return duckdetector::memory::unavailable(reason);
-        return std::vector<Finding>{{"MAPS", "SYSTEM_TEXT", "System executable text unavailable",
+    auto unavailable = [&](const char* reason, copy::CopyText reason_copy) {
+        if (!system) return duckdetector::memory::unavailable(reason, std::move(reason_copy));
+        Finding result{"MAPS", "SYSTEM_TEXT", "System executable text unavailable",
             std::string(image.system_name) + ": " + reason, FindingSeverity::kLow,
-            false, {}, FindingCoverage::kIncomplete}};
+            false, {}, FindingCoverage::kIncomplete};
+        result.label_copy = copy::SelfTextSystemUnavailable();
+        result.detail_copy = copy::SelfTextDetailSystemUnavailablePrefix(
+            image.system_name, std::move(reason_copy));
+        return std::vector<Finding>{std::move(result)};
     };
     auto& reader = image.reader;
-    if (!reader.available()) return unavailable("Safe memory reader unavailable.");
+    if (!reader.available()) return unavailable("Safe memory reader unavailable.", copy::ReasonSafeMemoryReaderUnavailable());
     dl_iterate_phdr(collect_own_segments, &image);
-    if (image.segments.empty()) return unavailable("Executable ELF segments could not be identified.");
+    if (image.segments.empty()) return unavailable("Executable ELF segments could not be identified.", copy::SelfTextReasonSegmentsUnidentified());
     std::array<uint8_t, kChunk> memory{}, disk{};
     size_t remaining = system ? 24 * 1024 * 1024 : kBudget;
     const size_t budget = remaining;
@@ -102,30 +112,30 @@ std::vector<Finding> compare_text(const std::vector<MapEntry>& maps, OwnImage& i
                 return map.start <= address && address < map.end;
             });
             if (it == maps.end() || !it->readable || !it->executable || it->writable || !it->inode || it->path.empty()) {
-                return unavailable("Executable mapping is not a readable file-backed non-writable segment.");
+                return unavailable("Executable mapping is not a readable file-backed non-writable segment.", copy::SelfTextReasonMappingNotFileBacked());
             }
             const auto& map = *it;
-            if (system && map.path != image.path) return unavailable("System ELF mapping path does not match the loaded image.");
+            if (system && map.path != image.path) return unavailable("System ELF mapping path does not match the loaded image.", copy::SelfTextReasonSystemPathMismatch());
             ScopedFd fd(open(map.path.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK));
             struct stat st{};
             if (!fd.valid() || fstat(fd.get(), &st) != 0 || !S_ISREG(st.st_mode) ||
                 static_cast<uint64_t>(st.st_ino) != map.inode || major(st.st_dev) != map.dev_major ||
                 minor(st.st_dev) != map.dev_minor || st.st_size < 0) {
-                return unavailable("Backing path is unavailable or no longer names the mapped file.");
+                return unavailable("Backing path is unavailable or no longer names the mapped file.", copy::SelfTextReasonBackingPathUnavailable());
             }
             const auto end = std::min(segment.end, map.end);
             while (address < end) {
                 const size_t count = std::min<size_t>(kChunk, end - address);
                 if (count > remaining || map.offset > std::numeric_limits<uint64_t>::max() - (address - map.start)) {
-                    return unavailable("Executable text exceeds comparison budget.");
+                    return unavailable("Executable text exceeds comparison budget.", copy::SelfTextReasonExceedsBudget());
                 }
                 const auto offset = map.offset + (address - map.start);
                 if (offset > static_cast<uint64_t>(st.st_size) || count > static_cast<uint64_t>(st.st_size) - offset) {
-                    return unavailable("Executable text is outside its backing file.");
+                    return unavailable("Executable text is outside its backing file.", copy::SelfTextReasonOutsideBackingFile());
                 }
                 if (!reader.read(address, count, memory.data()) ||
                     TEMP_FAILURE_RETRY(pread64(fd.get(), disk.data(), count, static_cast<off64_t>(offset))) != static_cast<ssize_t>(count)) {
-                    return unavailable("Executable bytes could not be read completely.");
+                    return unavailable("Executable bytes could not be read completely.", copy::SelfTextReasonBytesIncomplete());
                 }
                 if (std::memcmp(memory.data(), disk.data(), count) != 0) {
                     struct stat after{};
@@ -133,20 +143,26 @@ std::vector<Finding> compare_text(const std::vector<MapEntry>& maps, OwnImage& i
                         after.st_ino != st.st_ino || after.st_size != st.st_size ||
                         after.st_mtim.tv_sec != st.st_mtim.tv_sec || after.st_mtim.tv_nsec != st.st_mtim.tv_nsec ||
                         after.st_ctim.tv_sec != st.st_ctim.tv_sec || after.st_ctim.tv_nsec != st.st_ctim.tv_nsec) {
-                        return unavailable("Backing file changed during executable comparison.");
+                        return unavailable("Backing file changed during executable comparison.", copy::SelfTextReasonBackingChanged());
                     }
                     const auto current = find_entry_for_address(read_self_maps(), address);
                     if (!current || current->start != map.start || current->end != map.end ||
                         current->inode != map.inode || current->dev_major != map.dev_major ||
                         current->dev_minor != map.dev_minor || current->offset != map.offset ||
                         current->path != map.path || !current->readable || !current->executable || current->writable) {
-                        return unavailable("Mapping changed during executable comparison.");
+                        return unavailable("Mapping changed during executable comparison.", copy::SelfTextReasonMappingChanged());
                     }
                     if (status) *status = SelfTextVerification::kModified;
-                    if (system) return {{"MAPS", "SYSTEM_TEXT", "System executable text differs",
-                        image.path + ": executable ELF bytes differ from the same mapped backing file; review possible instrumentation or modification.",
-                        FindingSeverity::kHigh}};
-                    return finding("Own executable text differs", "Own ELF executable bytes differ from the same mapped backing file. NativeTest FindModification positive.", FindingSeverity::kHigh);
+                    if (system) {
+                        Finding result{"MAPS", "SYSTEM_TEXT", "System executable text differs",
+                            image.path + ": executable ELF bytes differ from the same mapped backing file; review possible instrumentation or modification.",
+                            FindingSeverity::kHigh};
+                        result.label_copy = copy::SelfTextSystemDiffers();
+                        result.detail_copy = copy::SelfTextDetailSystemDiffers(image.path);
+                        return {std::move(result)};
+                    }
+                    return finding("Own executable text differs", "Own ELF executable bytes differ from the same mapped backing file. NativeTest FindModification positive.", FindingSeverity::kHigh,
+                        copy::SelfTextOwnDiffers(), copy::SelfTextDetailOwnDiffers());
                 }
                 address += count;
                 remaining -= count;
@@ -161,16 +177,21 @@ std::vector<Finding> compare_text(const std::vector<MapEntry>& maps, OwnImage& i
                 current->inode != map.inode || current->dev_major != map.dev_major ||
                 current->dev_minor != map.dev_minor || current->offset != map.offset ||
                 current->path != map.path || !current->readable || !current->executable || current->writable) {
-                return unavailable("File or mapping changed during executable comparison.");
+                return unavailable("File or mapping changed during executable comparison.", copy::SelfTextReasonFileOrMappingChanged());
             }
         }
     }
     if (status) *status = SelfTextVerification::kMatched;
     const std::string detail = (system ? image.path : std::string("Own ELF")) +
         ": compared " + std::to_string(budget - remaining) + " executable bytes against stable mapped backing files.";
-    return {{"MAPS", system ? "SYSTEM_TEXT" : "SELF_TEXT",
+    Finding result{"MAPS", system ? "SYSTEM_TEXT" : "SELF_TEXT",
         system ? "System executable text matched" : "Own executable text matched",
-        detail, FindingSeverity::kLow}};
+        detail, FindingSeverity::kLow};
+    result.label_copy = system ? copy::SelfTextSystemMatched() : copy::SelfTextOwnMatched();
+    result.detail_copy = copy::SelfTextDetailMatched(
+        system ? copy::CopyArg(image.path) : copy::CopyArg(copy::SelfTextOwnElf()),
+        std::to_string(budget - remaining));
+    return {std::move(result)};
 }
 } // namespace
 
@@ -204,7 +225,11 @@ void append_system_text_observations(const std::vector<MapEntry>& maps, SystemCo
                         prior.modified_system_copy && prior.backing_path == image.path;
                 });
             if (existing != copies.findings.end()) {
+                const copy::CopyText prior_detail_copy = existing->detail_copy;
                 existing->detail += " Full executable ELF comparison also differs.";
+                if (!prior_detail_copy.empty()) {
+                    existing->detail_copy = copy::SelfTextDetailWithFullElfDiffers(prior_detail_copy);
+                }
             } else {
                 copies.findings.push_back(std::move(finding));
             }

@@ -25,6 +25,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
+    implementation(project(":feature:lsposed:domain"))
     implementation(libs.uihelper)
     implementation(project(":core:detector"))
     implementation(project(":core:evidence"))

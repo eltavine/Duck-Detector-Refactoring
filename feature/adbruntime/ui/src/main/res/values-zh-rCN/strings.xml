@@ -1,0 +1,141 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">不一致项</string>
+    <string name="adbruntime_copy_section_impact">影响</string>
+    <string name="adbruntime_copy_section_detection_methods">检测方法</string>
+    <string name="adbruntime_copy_section_scan_summary">扫描摘要</string>
+    <string name="adbruntime_copy_title">ADB 运行时</string>
+    <string name="adbruntime_copy_subtitle">交叉核对各独立 Android 子系统的调试状态</string>
+    <string name="adbruntime_copy_verdict_scanning">正在扫描</string>
+    <string name="adbruntime_copy_verdict_scan_failed">扫描失败</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB 已启用</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">未评估</string>
+    <string name="adbruntime_copy_verdict_consistent">ADB 状态一致</string>
+    <string name="adbruntime_copy_summary_loading">正在关联 Android 调试设置、USB 运行时、系统属性和无线 ADB 发现结果。</string>
+    <string name="adbruntime_copy_summary_failed">扫描在收集到证据之前就失败了。</string>
+    <string name="adbruntime_copy_summary_findings">不同 ADB 状态来源之间互相矛盾。下方各行列出了持续存在的矛盾。</string>
+    <string name="adbruntime_copy_summary_active">ADB 已启用或观察到了运行时活动，但未确认持续存在的硬性运行时矛盾。</string>
+    <string name="adbruntime_copy_summary_unprobed">此应用进程无法观察到任何 ADB 状态来源。</string>
+    <string name="adbruntime_copy_summary_clean">在所有可用的 ADB 状态来源中均未观察到持续矛盾。</string>
+    <string name="adbruntime_copy_fact_adb">ADB</string>
+    <string name="adbruntime_copy_fact_contradictions">矛盾</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">网络</string>
+    <string name="adbruntime_copy_value_pending">等待中</string>
+    <string name="adbruntime_copy_value_unavailable">不可用</string>
+    <string name="adbruntime_copy_value_failed">失败</string>
+    <string name="adbruntime_copy_value_active">活跃</string>
+    <string name="adbruntime_copy_value_not_observed">未观察到</string>
+    <string name="adbruntime_copy_value_enabled">已启用</string>
+    <string name="adbruntime_copy_value_disabled">已禁用</string>
+    <string name="adbruntime_copy_value_absent">不存在</string>
+    <string name="adbruntime_copy_value_present">存在</string>
+    <string name="adbruntime_copy_value_not_observable">无法观察</string>
+    <string name="adbruntime_copy_value_permission_required">需要权限</string>
+    <string name="adbruntime_copy_value_not_probed">未探测</string>
+    <string name="adbruntime_copy_value_no_functions">无功能</string>
+    <string name="adbruntime_copy_value_context_collected">已收集上下文</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">持续矛盾</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">未确认矛盾</string>
+    <string name="adbruntime_copy_value_not_established">未确认</string>
+    <string name="adbruntime_copy_value_confirmed">已确认</string>
+    <string name="adbruntime_copy_value_not_confirmed">未确认</string>
+    <string name="adbruntime_copy_value_unavailable_lower">不可用</string>
+    <string name="adbruntime_copy_value_permission_required_lower">需要权限</string>
+    <string name="adbruntime_copy_value_not_probed_lower">未探测</string>
+    <string name="adbruntime_copy_value_present_init_stopped">存在，但 init 报告已停止</string>
+    <string name="adbruntime_copy_value_present_label_denied">存在（标签被拒绝）</string>
+    <string name="adbruntime_copy_value_local_adb_service">本地 ADB 服务</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">本地无线 ADB TLS 服务</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">本地旧版 ADB TCP 服务</string>
+    <string name="adbruntime_copy_value_contradiction">矛盾</string>
+    <string name="adbruntime_copy_label_legacy_adb">旧版 ADB</string>
+    <string name="adbruntime_copy_label_tls_connect">无线调试安全连接</string>
+    <string name="adbruntime_copy_label_response_auth_token">ADB AUTH 令牌</string>
+    <string name="adbruntime_copy_label_response_connect">ADB CNXN 横幅</string>
+    <string name="adbruntime_copy_label_response_start_tls">ADB STLS 请求</string>
+    <string name="adbruntime_copy_label_finding_protocol">ADB 协议与 init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">ADB init socket 与 init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">ADB JDWP socket 与 init</string>
+    <string name="adbruntime_copy_detail_finding_protocol_endpoint">本地 %1$s 端点 %2$s 在两次发现中都返回了 %3$s，而 init.svc.adbd 一直报告已停止。</string>
+    <string name="adbruntime_copy_detail_finding_protocol_unconfirmed">已确认的 ADB 端点与 init.svc.adbd 不一致。</string>
+    <string name="adbruntime_copy_detail_finding_init_socket">两次采样中都能看到 init 的 adbd socket，而 init.svc.adbd 报告已停止。init 在发布 stopped 之前会先解除该 socket 的链接。</string>
+    <string name="adbruntime_copy_detail_finding_jdwp_socket">两次采样中 adbd 的 JDWP 控制 socket 都有响应，而 init.svc.adbd 报告已停止。当 init 回收的进程消失后，adbd 会关闭该监听器。</string>
+    <string name="adbruntime_copy_row_scan">扫描</string>
+    <string name="adbruntime_copy_row_probe">探测</string>
+    <string name="adbruntime_copy_row_platform_api">平台 API</string>
+    <string name="adbruntime_copy_row_debugging_restricted">调试功能受限</string>
+    <string name="adbruntime_copy_row_test_harness_mode">测试框架模式</string>
+    <string name="adbruntime_copy_row_usb_debugging_setting">USB 调试设置</string>
+    <string name="adbruntime_copy_row_wireless_debugging_setting">无线调试设置</string>
+    <string name="adbruntime_copy_row_init_svc_adbd">init.svc.adbd</string>
+    <string name="adbruntime_copy_row_init_socket">init socket</string>
+    <string name="adbruntime_copy_row_jdwp_control_socket">JDWP 控制 socket</string>
+    <string name="adbruntime_copy_row_usb_runtime">USB 运行时</string>
+    <string name="adbruntime_copy_row_adb_mdns">ADB mDNS</string>
+    <string name="adbruntime_copy_row_sys_usb_state">sys.usb.state</string>
+    <string name="adbruntime_copy_row_settings_policy">设置与策略</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">ADB 协议与 init</string>
+    <string name="adbruntime_copy_row_interpretation">解读</string>
+    <string name="adbruntime_copy_detail_setting_qualifier">当策略限制或测试框架模式阻止按普通活动解读时，设置仅作为上下文参考。</string>
+    <string name="adbruntime_copy_detail_init_socket_stopped">init.svc.adbd 显示已停止，但 init 为该服务创建的 socket 仍然存在；init 在发布该值前会移除该 socket。</string>
+    <string name="adbruntime_copy_detail_usb_runtime">connected=%1$s，configured=%2$s</string>
+    <string name="adbruntime_copy_detail_usb_runtime_with_raw">connected=%1$s，configured=%2$s，%3$s</string>
+    <string name="adbruntime_copy_detail_mdns_endpoint">%1$s；协议=%2$s</string>
+    <string name="adbruntime_copy_detail_mdns_permission">Android 17 仅在获得本地网络权限后才允许静默使用 NsdManager 发现服务。Duck Detector 在扫描期间绝不会请求该权限；请在系统设置的应用权限中授予它，以评估网络 ADB。</string>
+    <string name="adbruntime_copy_detail_protocol_raw">协议：%1$s</string>
+    <string name="adbruntime_copy_detail_method_settings">调试限制和测试框架模式会影响设置的解读；设置与 USB gadget 状态并不构成与 init 的硬性矛盾。</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">尚无可用的完整运行时结论。</string>
+    <string name="adbruntime_copy_detail_impact_findings">某个 ADB 运行时表层与 init 生命周期不一致。这不能确定 root 或隐藏实现。</string>
+    <string name="adbruntime_copy_detail_impact_active">观察到了调试设置或运行时活动。普通设备也可能启用 ADB，这并不能证明存在 root 权限。</string>
+    <string name="adbruntime_copy_detail_impact_caution">仅评估了可用来源。权限限制、发现失败和生命周期转换会限制阴性观察的结论强度。</string>
+    <string name="adbruntime_copy_detail_usb_broadcast_unavailable">USB 状态广播不可用。</string>
+    <string name="adbruntime_copy_detail_usb_no_sticky_broadcast">未收到粘性 USB 状态广播。</string>
+    <string name="adbruntime_copy_detail_mdns_nsd_unavailable">NsdManager 不可用。</string>
+    <string name="adbruntime_copy_detail_mdns_browse_failed">NsdManager 无法浏览 %1$s：%2$s</string>
+    <string name="adbruntime_copy_detail_mdns_browse_failed_no_reason">NsdManager 无法浏览 %1$s。</string>
+    <string name="adbruntime_copy_detail_mdns_discovery_start_failed">NsdManager 无法启动对 %1$s 的发现：%2$s</string>
+    <string name="adbruntime_copy_detail_mdns_resolve_failed_code">NsdManager 看到了 %1$s，但无法解析它：%2$s</string>
+    <string name="adbruntime_copy_detail_mdns_resolve_failed_message">NsdManager 看到了 %1$s，但无法解析它：%2$s</string>
+    <string name="adbruntime_copy_detail_mdns_resolve_failed_no_reason">NsdManager 看到了 %1$s，但无法解析它。</string>
+    <string name="adbruntime_copy_detail_mdns_no_local_single">在发现窗口期内没有解析到本地 %1$s 服务。</string>
+    <string name="adbruntime_copy_detail_mdns_no_local_multiple">在发现窗口期内没有解析到本地 %1$s 或 %2$s 服务。</string>
+    <string name="adbruntime_copy_detail_init_socket_present">对 %1$s 的 stat 调用成功，确认该 socket 路径可解析。%2$s</string>
+    <string name="adbruntime_copy_detail_init_socket_present_denied">对 %1$s 的 stat 在 socket inode 上被拒绝，而同级控制路径不存在，因此该 inode 存在，只是其标签隐藏了属性。%2$s</string>
+    <string name="adbruntime_copy_detail_init_socket_absent">该目录可解析，且未观察到 adbd 条目或 inode。%1$s</string>
+    <string name="adbruntime_copy_detail_init_socket_directory_denied">此进程无法解析 %1$s 中的名称，因此无法观察 socket 是否存在。%2$s</string>
+    <string name="adbruntime_copy_detail_init_socket_unknown">socket 探测未产生可解释的结果。%1$s</string>
+    <string name="adbruntime_copy_detail_protocol_invalid_endpoint">公布的 ADB 端点无效。</string>
+    <string name="adbruntime_copy_detail_protocol_timeout">本地监听器未在超时前响应 ADB 握手。</string>
+    <string name="adbruntime_copy_detail_protocol_closed_early">本地监听器在返回 ADB 数据包前关闭了连接。</string>
+    <string name="adbruntime_copy_detail_protocol_incomplete_handshake">本地监听器未完成 ADB 握手。</string>
+    <string name="adbruntime_copy_detail_protocol_probe_unavailable">ADB 协议探测不可用。</string>
+    <string name="adbruntime_copy_detail_protocol_invalid_header">监听器返回了无效的 ADB 头。</string>
+    <string name="adbruntime_copy_detail_protocol_invalid_checksum">监听器返回的 ADB 数据包校验和无效。</string>
+    <string name="adbruntime_copy_detail_protocol_auth_token_response">本地监听器以 ADB AUTH 令牌响应了 A_CNXN。</string>
+    <string name="adbruntime_copy_detail_protocol_connect_response">本地监听器返回了有效的 ADB CNXN 横幅。</string>
+    <string name="adbruntime_copy_detail_protocol_start_tls_response">本地监听器以 ADB START_TLS 数据包响应了 A_CNXN。</string>
+    <string name="adbruntime_copy_detail_protocol_unexpected_packet">本地监听器未返回此服务类型预期的首个 ADB 数据包。</string>
+    <string name="adbruntime_copy_detail_no_observable_source">此应用进程无法观察设置、USB 状态、属性、socket 探测和 mDNS 中的任何来源。</string>
+    <plurals name="adbruntime_copy_verdict_contradictions">
+        <item quantity="other">发现 %1$s 个运行时矛盾</item>
+    </plurals>
+    <plurals name="adbruntime_copy_method_protocol_summary">
+        <item quantity="other">%1$s 个生命周期样本；发现轮次：%2$s；最新协议=%3$s。只有在连续多轮发现中确认同一监听器且 init 报告已停止时，才构成矛盾。</item>
+    </plurals>
+</resources>

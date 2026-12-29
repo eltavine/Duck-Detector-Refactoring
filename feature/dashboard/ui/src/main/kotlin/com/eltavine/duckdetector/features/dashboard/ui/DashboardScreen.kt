@@ -56,7 +56,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,10 +66,13 @@ import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardExpansionSignal
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
+import com.eltavine.duckdetector.features.dashboard.ui.copy.DashboardOwnedCopy
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
@@ -200,26 +202,29 @@ fun DashboardScreen(
             }
             if (isFluent && orderedDetectors.isNotEmpty()) {
                 item(key = "fluent-detectors-header") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 2.dp, end = 2.dp, top = 12.dp, bottom = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        WrapSafeText(
-                            text = stringResource(R.string.dashboard_detectors_section_title),
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        WrapSafeText(
-                            text = stringResource(R.string.dashboard_detectors_count, orderedDetectors.size),
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    DashboardOwnedCopy {
+                        val header = DashboardCopyMapper.detectorSectionCopy(orderedDetectors.size)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 2.dp, end = 2.dp, top = 12.dp, bottom = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            WrapSafeText(
+                                text = header.title.resolve(),
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            WrapSafeText(
+                                text = header.count.resolve(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -274,41 +279,44 @@ private fun DashboardSummarySection(
 private fun DashboardLoadingOverlay(
     modifier: Modifier = Modifier,
 ) {
-    DuckPanel(
-        modifier = modifier,
-        contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 44.dp, bottom = 44.dp),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    DashboardOwnedCopy {
+        val copy = DashboardCopyMapper.loadingCopy()
+        DuckPanel(
+            modifier = modifier,
+            contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 44.dp, bottom = 44.dp),
         ) {
-            AdaptiveContent(
-                miuix = {
-                    // Native MIUIX indeterminate progress: grey track and moving accent arc.
-                    AdaptiveCircularProgressIndicator(size = 48.dp)
-                },
-                material = {
-                    when (LocalUiMode.current) {
-                        UiMode.Glasmio -> GlasmioActivityIndicator()
-                        UiMode.Fluent -> AdaptiveCircularProgressIndicator(size = 48.dp)
-                        else -> LoadingIndicator(modifier = Modifier.size(56.dp))
-                    }
-                },
-            )
-            WrapSafeText(
-                text = stringResource(R.string.dashboard_loading_title),
-                modifier = Modifier.padding(top = 6.dp),
-                style = DuckTypography.LoadingTitle,
-                color = adaptiveContainerContentColor(),
-                textAlign = TextAlign.Center,
-            )
-            WrapSafeText(
-                text = stringResource(R.string.dashboard_loading_summary),
-                style = DuckTypography.LoadingSupporting,
-                color = adaptiveSecondaryTextColor(),
-                textAlign = TextAlign.Center,
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                AdaptiveContent(
+                    miuix = {
+                        // Native MIUIX indeterminate progress: grey track and moving accent arc.
+                        AdaptiveCircularProgressIndicator(size = 48.dp)
+                    },
+                    material = {
+                        when (LocalUiMode.current) {
+                            UiMode.Glasmio -> GlasmioActivityIndicator()
+                            UiMode.Fluent -> AdaptiveCircularProgressIndicator(size = 48.dp)
+                            else -> LoadingIndicator(modifier = Modifier.size(56.dp))
+                        }
+                    },
+                )
+                WrapSafeText(
+                    text = copy.title.resolve(),
+                    modifier = Modifier.padding(top = 6.dp),
+                    style = DuckTypography.LoadingTitle,
+                    color = adaptiveContainerContentColor(),
+                    textAlign = TextAlign.Center,
+                )
+                WrapSafeText(
+                    text = copy.summary.resolve(),
+                    style = DuckTypography.LoadingSupporting,
+                    color = adaptiveSecondaryTextColor(),
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

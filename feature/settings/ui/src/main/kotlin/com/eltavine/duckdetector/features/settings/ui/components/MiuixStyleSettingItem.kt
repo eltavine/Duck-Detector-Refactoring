@@ -9,8 +9,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.core.designsystem.theme.availableDuckStyles
-import com.eltavine.duckdetector.core.designsystem.theme.duckStyleLabel
 import com.eltavine.duckdetector.features.settings.ui.R
+import com.eltavine.duckdetector.features.settings.ui.settingsStyleLabelRes
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixCascadingSettingsItem
 import io.github.xiaotong6666.uihelper.miuix.primitive.MiuixCascadingSettingsOption
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -31,11 +31,15 @@ internal fun MiuixStyleSettingItem(
     )
     val currentOnUiModeChange by rememberUpdatedState(onUiModeChange)
     val currentOnMiuixStyleChange by rememberUpdatedState(onMiuixStyleChange)
-    val options = remember(selectedStyle, os3, os4) {
-        availableDuckStyles().map { mode ->
+    val styleModes = remember { availableDuckStyles() }
+    val styleLabels = styleModes.map { stringResource(it.settingsStyleLabelRes()) }
+    val miuixLabel = stringResource(UiMode.Miuix.settingsStyleLabelRes())
+    val options = remember(selectedStyle, os3, os4, styleLabels) {
+        styleModes.mapIndexed { index, mode ->
+            val label = styleLabels[index]
             if (mode == UiMode.Miuix) {
                 MiuixCascadingSettingsOption(
-                    label = mode.duckStyleLabel,
+                    label = label,
                     selected = true,
                     children = listOf(
                         MiuixCascadingSettingsOption(
@@ -52,7 +56,7 @@ internal fun MiuixStyleSettingItem(
                 )
             } else {
                 MiuixCascadingSettingsOption(
-                    label = mode.duckStyleLabel,
+                    label = label,
                     onClick = { currentOnUiModeChange(mode) },
                 )
             }
@@ -61,7 +65,7 @@ internal fun MiuixStyleSettingItem(
     MiuixCascadingSettingsItem(
         title = stringResource(R.string.settings_ui_style_title),
         description = stringResource(R.string.settings_ui_style_description),
-        valueLabel = stringResource(R.string.settings_ui_style_miuix_value, UiMode.Miuix.duckStyleLabel, activeVariant),
+        valueLabel = stringResource(R.string.settings_ui_style_miuix_value, miuixLabel, activeVariant),
         options = options,
         icon = Icons.Rounded.DisplaySettings,
     )

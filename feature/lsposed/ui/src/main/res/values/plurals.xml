@@ -1,0 +1,102 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <plurals name="lsposed_copy_subtitle_unit_manager">
+        <item quantity="one">%1$s manager</item>
+        <item quantity="other">%1$s managers</item>
+    </plurals>
+    <plurals name="lsposed_copy_subtitle_unit_module">
+        <item quantity="one">%1$s module</item>
+        <item quantity="other">%1$s modules</item>
+    </plurals>
+    <plurals name="lsposed_copy_subtitle_unit_native">
+        <item quantity="one">%1$s native</item>
+        <item quantity="other">%1$s native</item>
+    </plurals>
+    <plurals name="lsposed_copy_subtitle_unit_policy">
+        <item quantity="one">%1$s policy</item>
+        <item quantity="other">%1$s policies</item>
+    </plurals>
+    <plurals name="lsposed_copy_verdict_high_risk">
+        <item quantity="one">%1$s high-risk LSPosed signal</item>
+        <item quantity="other">%1$s high-risk LSPosed signals</item>
+    </plurals>
+    <plurals name="lsposed_copy_verdict_warning_signals">
+        <item quantity="one">%1$s LSPosed residue signal</item>
+        <item quantity="other">%1$s LSPosed residue signals</item>
+    </plurals>
+    <plurals name="lsposed_copy_census_open_action">
+        <item quantity="one">Inspect ClassLoader census (%1$s)</item>
+        <item quantity="other">Inspect ClassLoader census (%1$s)</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_hit">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_package_installed">
+        <item quantity="one">%1$s installed</item>
+        <item quantity="other">%1$s installed</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_module_count">
+        <item quantity="one">%1$s module</item>
+        <item quantity="other">%1$s modules</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_stack_matched">
+        <item quantity="one">%1$s matched</item>
+        <item quantity="other">%1$s matched</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_gid_mismatch">
+        <item quantity="one">%1$s permission GID mismatch</item>
+        <item quantity="other">%1$s permission GID mismatches</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_grant_clean">
+        <item quantity="one">%1$s grant clean; isolated readproc present</item>
+        <item quantity="other">%1$s grants clean; isolated readproc present</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_review">
+        <item quantity="one">%1$s review</item>
+        <item quantity="other">%1$s review</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_strong">
+        <item quantity="one">%1$s strong</item>
+        <item quantity="other">%1$s strong</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_weak">
+        <item quantity="one">%1$s weak</item>
+        <item quantity="other">%1$s weak</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_early_clean_diag">
+        <item quantity="one">Early clean; Runtime %1$s diagnostic hit</item>
+        <item quantity="other">Early clean; Runtime %1$s diagnostic hits</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_early_limited_diag">
+        <item quantity="one">Early limited; Runtime %1$s diagnostic hit</item>
+        <item quantity="other">Early limited; Runtime %1$s diagnostic hits</item>
+    </plurals>
+    <plurals name="lsposed_copy_sv_hit_count">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
+    </plurals>
+    <plurals name="lsposed_copy_sv_line_count">
+        <item quantity="one">%1$s line</item>
+        <item quantity="other">%1$s lines</item>
+    </plurals>
+    <plurals name="lsposed_copy_sm_dirty_rules">
+        <item quantity="one">%1$s dirty rule</item>
+        <item quantity="other">%1$s dirty rules</item>
+    </plurals>
+</resources>

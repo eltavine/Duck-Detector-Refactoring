@@ -15,12 +15,12 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="lsposed_section_runtime_checks">การตรวจสอบขณะทำงาน</string>
-    <string name="lsposed_section_binder_services">Binder และบริการ</string>
-    <string name="lsposed_section_packages_modules">แพ็กเกจและโมดูล</string>
-    <string name="lsposed_section_selinux_policy">นโยบาย SELinux</string>
-    <string name="lsposed_section_native_traces">ร่องรอยเนทีฟ</string>
-    <string name="lsposed_section_impact">ผลกระทบ</string>
-    <string name="lsposed_section_detection_methods">วิธีการตรวจจับ</string>
-    <string name="lsposed_section_scan_summary">สรุปการสแกน</string>
+    <string name="lsposed_copy_section_runtime_checks">การตรวจสอบขณะทำงาน</string>
+    <string name="lsposed_copy_section_binder_services">Binder และบริการ</string>
+    <string name="lsposed_copy_section_packages_modules">แพ็กเกจและโมดูล</string>
+    <string name="lsposed_copy_section_selinux_policy">นโยบาย SELinux</string>
+    <string name="lsposed_copy_section_native_traces">ร่องรอยเนทีฟ</string>
+    <string name="lsposed_copy_section_impact">ผลกระทบ</string>
+    <string name="lsposed_copy_section_detection_methods">วิธีการตรวจจับ</string>
+    <string name="lsposed_copy_section_scan_summary">สรุปการสแกน</string>
 </resources>

@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 internal class ScanHistoryJournal(private val file: File) {
     sealed interface Issue {
         data class Recovered(val backupName: String, val discardedRecords: Long) : Issue
-        data class Failed(val reason: String) : Issue
+        data class Failed(val reason: ScanHistoryFailure) : Issue
     }
 
     private data class WriteRequest(
@@ -69,7 +69,7 @@ internal class ScanHistoryJournal(private val file: File) {
                 try {
                     record(request.runId, request.session, request.epochMillis, request.verdict)
                 } catch (error: IOException) {
-                    mutableIssue.value = Issue.Failed(error.message ?: "Could not save scan history")
+                    mutableIssue.value = Issue.Failed(error.toFailure(ScanHistoryFailureKind.SAVE))
                 }
             }
         }
@@ -85,7 +85,7 @@ internal class ScanHistoryJournal(private val file: File) {
             try {
                 loadOnce()
             } catch (error: IOException) {
-                mutableIssue.value = Issue.Failed(error.message ?: "Could not load scan history")
+                mutableIssue.value = Issue.Failed(error.toFailure(ScanHistoryFailureKind.LOAD))
                 throw error
             }
         }
@@ -98,7 +98,9 @@ internal class ScanHistoryJournal(private val file: File) {
                 val id = runId to session
                 if (id in seen) return@withContext
                 file.parentFile?.let { parent ->
-                    if (!parent.isDirectory && !parent.mkdirs()) throw IOException("Cannot create history directory")
+                    if (!parent.isDirectory && !parent.mkdirs()) {
+                        throw HistoryDirectoryUnavailableException()
+                    }
                 }
                 RandomAccessFile(file, "rw").use { journal ->
                     val completeLength = journal.length() / RECORD_SIZE * RECORD_SIZE
@@ -205,3 +207,12 @@ internal class ScanHistoryJournal(private val file: File) {
         }
     }
 }
+
+private class HistoryDirectoryUnavailableException : IOException()
+
+private fun IOException.toFailure(defaultKind: ScanHistoryFailureKind): ScanHistoryFailure =
+    if (this is HistoryDirectoryUnavailableException) {
+        ScanHistoryFailure(ScanHistoryFailureKind.CREATE_DIRECTORY)
+    } else {
+        ScanHistoryFailure.from(defaultKind, this)
+    }

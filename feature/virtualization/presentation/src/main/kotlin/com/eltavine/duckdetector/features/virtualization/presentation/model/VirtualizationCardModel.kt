@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -36,7 +38,10 @@ data class VirtualizationCardModel(
     val methodRows: List<VirtualizationDetailRowModel>,
     val scanRows: List<VirtualizationDetailRowModel>,
     val references: List<String>,
-) : DetectorHeadline
+    val copy: VirtualizationCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 data class VirtualizationHeaderFactModel(
     val label: String,

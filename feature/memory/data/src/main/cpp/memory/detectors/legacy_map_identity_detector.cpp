@@ -1,5 +1,6 @@
 #include "memory/detectors/legacy_map_identity_detector.h"
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
@@ -35,10 +36,13 @@ CacheGroup classify_cache(std::string_view path) {
     return CacheGroup::kNone;
 }
 
-Finding evidence(std::string title, std::string detail, FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+Finding evidence(std::string title, std::string detail, FindingSeverity severity,
+                 copy::CopyText labelCopy, copy::CopyText detailCopy,
+                 FindingCoverage coverage = FindingCoverage::kUnspecified) {
     return Finding{.section = "MAPS", .category = "SMAPS",
                    .label = std::move(title), .detail = std::move(detail),
-                   .severity = severity, .coverage = coverage};
+                   .severity = severity, .coverage = coverage,
+                   .label_copy = std::move(labelCopy), .detail_copy = std::move(detailCopy)};
 }
 
 bool named_framework_jar(const std::string &path) {
@@ -123,7 +127,9 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
     std::set<std::string> inspected_odex;
     size_t anon_zygote_jit = 0;
     if (install_dir.empty() && sdk > 0) findings.push_back(evidence(
-        "ART ODEX coverage limited", "Own application installation directory was not provided.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
+        "ART ODEX coverage limited", "Own application installation directory was not provided.",
+        FindingSeverity::kLow, copy::LegacyMapOdexCoverageLimited(),
+        copy::LegacyMapDetailOdexNoInstallDir(), FindingCoverage::kIncomplete));
     bool odex_budget_limited = false;
     for (const auto &entry : maps) {
         if (sdk == 29 && entry.executable && entry.path == "[anon:dalvik-zygote-jit-code-cache]") ++anon_zygote_jit;
@@ -133,9 +139,13 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 inspected_odex.insert(entry.path);
                 const auto state = odex_inline_limit(entry);
                 if (state == OdexState::kPresent) findings.push_back(evidence(
-                    "ART ODEX inlining option observed", entry.path + ": NativeTest FindMemory sets its futile-hide bit on this compiler option prefix.", FindingSeverity::kHigh));
+                    "ART ODEX inlining option observed", entry.path + ": NativeTest FindMemory sets its futile-hide bit on this compiler option prefix.",
+                    FindingSeverity::kHigh, copy::LegacyMapOdexInlineOption(),
+                    copy::LegacyMapDetailOdexInlineOption(entry.path)));
                 else if (state == OdexState::kLimited) findings.push_back(evidence(
-                    "ART ODEX coverage limited", entry.path + ": backing identity, read or scan budget not verified.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
+                    "ART ODEX coverage limited", entry.path + ": backing identity, read or scan budget not verified.",
+                    FindingSeverity::kLow, copy::LegacyMapOdexCoverageLimited(),
+                    copy::LegacyMapDetailOdexScanUnverified(entry.path), FindingCoverage::kIncomplete));
             }
         }
         if (entry.inode == 0) continue;
@@ -155,17 +165,24 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 findings.push_back(evidence(
                     system ? "Executable system mapping backing unavailable" : "Executable other mapping backing unavailable",
                     entry.path + ": path stat unavailable; mapping identity cannot be verified",
-                    FindingSeverity::kLow, FindingCoverage::kIncomplete));
+                    FindingSeverity::kLow,
+                    system ? copy::LegacyMapExecSystemBackingUnavailable() : copy::LegacyMapExecOtherBackingUnavailable(),
+                    copy::LegacyMapDetailExecBackingUnavailable(entry.path), FindingCoverage::kIncomplete));
             } else if (major(mappedFile.st_dev) != entry.dev_major || minor(mappedFile.st_dev) != entry.dev_minor) {
-                findings.push_back(evidence("Executable mapping device differs", entry.path +
-                    ": mapped device differs from stat(path); overlay or namespace changes may explain it.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
+                findings.push_back(evidence(
+                    "Executable mapping device differs", entry.path +
+                    ": mapped device differs from stat(path); overlay or namespace changes may explain it.",
+                    FindingSeverity::kLow, copy::LegacyMapExecMappingDeviceDiffers(),
+                    copy::LegacyMapDetailExecMappingDeviceDiffers(entry.path), FindingCoverage::kIncomplete));
             } else if (
                        static_cast<std::uint64_t>(mappedFile.st_ino) != entry.inode) {
                 findings.push_back(evidence(
                     system ? "Executable system mapping inode differs" : "Executable other mapping inode differs",
                     entry.path + ": mapped and current path inodes differ on same device. "
                     "This may be a replaced file, update, or namespace change.",
-                    FindingSeverity::kHigh));
+                    FindingSeverity::kHigh,
+                    system ? copy::LegacyMapExecSystemInodeDiffers() : copy::LegacyMapExecOtherInodeDiffers(),
+                    copy::LegacyMapDetailExecInodeDiffers(entry.path)));
             }
         }
         if (!named_framework_jar(entry.path)) continue;
@@ -180,7 +197,8 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                     "Framework JAR backing identity unavailable",
                     entry.path + ": the current backing file could not be stat()ed; "
                     "mapping identity is unverified, not clean",
-                    FindingSeverity::kLow, FindingCoverage::kIncomplete));
+                    FindingSeverity::kLow, copy::LegacyMapFrameworkBackingUnavailable(),
+                    copy::LegacyMapDetailFrameworkBackingUnavailable(entry.path), FindingCoverage::kIncomplete));
             continue;
         }
         const bool sameDevice =
@@ -190,7 +208,8 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                     "Framework JAR mapped device differs",
                     entry.path + ": mapped device differs from stat(path). "
                     "Mount namespaces, overlayfs and bind mounts may explain this",
-                    FindingSeverity::kLow, FindingCoverage::kIncomplete));
+                    FindingSeverity::kLow, copy::LegacyMapFrameworkDeviceDiffers(),
+                    copy::LegacyMapDetailFrameworkDeviceDiffers(entry.path), FindingCoverage::kIncomplete));
         } else if (static_cast<std::uint64_t>(st.st_ino) != entry.inode) {
             std::ostringstream out;
             out << entry.path << ": /proc/self/maps inode=" << entry.inode
@@ -198,21 +217,33 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 << " on the same device; compare with a clean control image";
             findings.push_back(evidence(
                     "Framework JAR mapped inode differs",
-                    out.str(), FindingSeverity::kHigh));
+                    out.str(), FindingSeverity::kHigh, copy::LegacyMapFrameworkInodeDiffers(),
+                    copy::LegacyMapDetailFrameworkInodeDiffers(entry.path, entry.inode, st.st_ino)));
         }
     }
-    if (anon_zygote_jit > 1) findings.push_back(evidence("Multiple Android 10 anonymous zygote JIT mappings",
-        std::to_string(anon_zygote_jit) + " executable legacy ART cache mappings; original NativeTest injection predicate.", FindingSeverity::kHigh));
-    if (odex_budget_limited) findings.push_back(evidence("ART ODEX coverage limited", "Mapped ODEX file count exceeded scan budget.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
+    if (anon_zygote_jit > 1) findings.push_back(evidence(
+        "Multiple Android 10 anonymous zygote JIT mappings",
+        std::to_string(anon_zygote_jit) + " executable legacy ART cache mappings; original NativeTest injection predicate.",
+        FindingSeverity::kHigh, copy::LegacyMapMultipleAndroid10ZygoteJit(),
+        copy::LegacyMapDetailMultipleAndroid10ZygoteJit(anon_zygote_jit)));
+    if (odex_budget_limited) findings.push_back(evidence(
+        "ART ODEX coverage limited", "Mapped ODEX file count exceeded scan budget.",
+        FindingSeverity::kLow, copy::LegacyMapOdexCoverageLimited(),
+        copy::LegacyMapDetailOdexBudgetExceeded(), FindingCoverage::kIncomplete));
     for (const auto &[group, state] : caches) {
         const std::string name = group == CacheGroup::kApp ? "ART app JIT" : "ART zygote JIT";
+        const auto cachedCopy = group == CacheGroup::kApp
+            ? copy::LegacyMapCacheApp() : copy::LegacyMapCacheZygote();
         if (state.executable_inodes.size() > 1 ||
             state.writable_inodes.size() > 1 || state.readonly_inodes.size() > 1) {
             findings.push_back(evidence(
                 "Multiple " + name + " cache backing inodes",
                 "Multiple " + name + " cache instances are present. NativeTest treats unequal "
                 "backing inodes as an injection positive; ART cache churn can also explain them.",
-                FindingSeverity::kHigh));
+                FindingSeverity::kHigh,
+                group == CacheGroup::kApp ? copy::LegacyMapMultipleArtAppJitInodes()
+                                            : copy::LegacyMapMultipleArtZygoteJitInodes(),
+                copy::LegacyMapDetailMultipleCacheInodes(cachedCopy)));
         }
         // AOSP ART's dual views can be RX+R or RX+RW, according to release
         // and runtime phase. Compare only singleton pairs; multiple cache
@@ -225,7 +256,10 @@ std::vector<Finding> inspect_legacy_map_identities(const std::vector<MapEntry> &
                 name + " cache view identity differs",
                 name + ": singleton non-executable and executable views have different "
                 "inodes. Independent JIT caches can explain this; inspect paired offsets.",
-                FindingSeverity::kLow, FindingCoverage::kIncomplete));
+                FindingSeverity::kLow,
+                group == CacheGroup::kApp ? copy::LegacyMapArtAppJitViewDiffers()
+                                            : copy::LegacyMapArtZygoteJitViewDiffers(),
+                copy::LegacyMapDetailCacheViewDiffers(cachedCopy), FindingCoverage::kIncomplete));
         }
     }
     return findings;

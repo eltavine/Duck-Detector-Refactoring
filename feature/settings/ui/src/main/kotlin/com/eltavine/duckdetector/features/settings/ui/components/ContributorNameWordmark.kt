@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.AdaptiveShapeTokens
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import com.eltavine.duckdetector.features.settings.ui.R
 import io.github.xiaotong6666.uihelper.chrome.pagerSwipeExclusion
 import kotlinx.coroutines.Dispatchers
@@ -119,6 +120,8 @@ fun ContributorNameWordmark(modifier: Modifier = Modifier) {
         }
     }
 
+    val appName = stringResource(CoreUiR.string.app_name)
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -134,7 +137,7 @@ fun ContributorNameWordmark(modifier: Modifier = Modifier) {
                     Log.d("DuckSettingsScroll", "wordmark viewport=${it.width}x${it.height}")
                 }
                 .transformable(state = transformState, canPan = { zoom > 1f })
-                .semantics { contentDescription = "Duck Detector" },
+                .semantics { contentDescription = appName },
         ) {
             if (size.width <= 0f || size.height <= 0f) return@Canvas
             val resolvedLayout = layout ?: return@Canvas

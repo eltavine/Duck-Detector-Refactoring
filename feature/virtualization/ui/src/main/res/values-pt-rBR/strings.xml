@@ -25,4 +25,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">Métodos de detecção</string>
     <string name="virtualization_section_scan_state">Estado da verificação</string>
     <string name="virtualization_section_references">Referências</string>
+    <string name="virtualization_copy_section_environment">Ambiente</string>
+    <string name="virtualization_copy_section_runtime">Tempo de execução</string>
+    <string name="virtualization_copy_section_consistency">Consistência</string>
+    <string name="virtualization_copy_section_honeypots">Honeypots</string>
+    <string name="virtualization_copy_section_host_apps">Apps hospedeiros</string>
+    <string name="virtualization_copy_section_impact">Impacto</string>
+    <string name="virtualization_copy_section_methods">Métodos de detecção</string>
+    <string name="virtualization_copy_section_scan">Estado da verificação</string>
+    <string name="virtualization_copy_section_references">Referências</string>
 </resources>

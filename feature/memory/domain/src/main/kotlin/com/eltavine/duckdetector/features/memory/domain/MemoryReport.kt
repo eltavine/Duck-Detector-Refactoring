@@ -23,6 +23,21 @@ enum class MemoryStage {
     FAILED,
 }
 
+/**
+ * Typed cause of a failed Memory scan. [errorMessage] stays the canonical diagnostic;
+ * presentation localizes only causes whose message is a fixed harness description.
+ */
+enum class MemoryFailureKind {
+    /** Unclassified diagnostic; [MemoryReport.errorMessage] is displayed verbatim. */
+    MESSAGE,
+
+    /** The scan threw without a technical message; the fixed failure copy applies. */
+    SCAN_FAILED,
+
+    /** The native snapshot collector reported the snapshot as unavailable. */
+    NATIVE_SNAPSHOT_UNAVAILABLE,
+}
+
 enum class MemoryFindingSection {
     HOOK,
     INTEGRITY,
@@ -63,6 +78,7 @@ data class MemoryFinding(
     val severity: MemoryFindingSeverity,
     val detailMonospace: Boolean,
     val integrityKind: MemoryIntegrityKind? = null,
+    val copy: MemoryFindingCopy? = null,
 )
 
 /** The methods a memory scan reports, in report order; [label] is the key each method is listed under. */
@@ -83,6 +99,10 @@ data class MemoryMethodResult(
     val summary: String,
     val outcome: MemoryMethodOutcome,
     val detail: String,
+    val summaryCopy: MemoryMethodSummary? = null,
+    val detailCopy: MemoryMethodDetail? = null,
+    /** Producer-supplied typed detail, such as native JNI-table observations; [detail] stays canonical. */
+    val detailText: UiText? = null,
 ) {
     val label: String
         get() = method.label
@@ -129,6 +149,9 @@ data class MemoryReport(
     val crossSegmentJumpCount: Int = 0,
     val integrityAudit: MemoryIntegrityAudit = MemoryIntegrityAudit(),
     val errorMessage: String? = null,
+    val failureKind: MemoryFailureKind = MemoryFailureKind.MESSAGE,
+    /** Technical collector or probe detail kept verbatim when the failure copy takes a placeholder. */
+    val failureDetail: String? = null,
 ) {
     val dangerFindingCount: Int
         get() = findings.count { it.severity == MemoryFindingSeverity.CRITICAL || it.severity == MemoryFindingSeverity.HIGH }
@@ -183,12 +206,18 @@ data class MemoryReport(
             )
         }
 
-        fun failed(message: String): MemoryReport {
+        fun failed(
+            message: String?,
+            failureKind: MemoryFailureKind = MemoryFailureKind.MESSAGE,
+            failureDetail: String? = null,
+        ): MemoryReport {
             return loading().copy(
                 stage = MemoryStage.FAILED,
                 nativeAvailable = false,
                 jumpScanAvailable = false,
                 errorMessage = message,
+                failureKind = failureKind,
+                failureDetail = failureDetail,
             )
         }
     }

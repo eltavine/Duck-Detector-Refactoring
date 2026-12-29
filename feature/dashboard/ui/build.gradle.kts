@@ -25,6 +25,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
+    testImplementation(project(":core:scan"))
     implementation(libs.uihelper)
     implementation(project(":core:evidence"))
     implementation(project(":core:report"))

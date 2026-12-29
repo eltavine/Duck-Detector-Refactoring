@@ -22,12 +22,14 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoEntry
+import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoField
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoKey
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoReport
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoScanner
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoSection
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoSectionKind
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoStage
+import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoValueAvailability
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -43,7 +45,12 @@ class DeviceInfoRepository(
         runCatching {
             buildReport()
         }.getOrElse { throwable ->
-            DeviceInfoReport.failed(throwable.message ?: "Device info collection failed.")
+            val message = throwable.message
+            if (message != null) {
+                DeviceInfoReport.failed(message)
+            } else {
+                DeviceInfoReport.collectionFailed()
+            }
         }
     }
 
@@ -56,84 +63,107 @@ class DeviceInfoRepository(
             ?: displayManager?.displays?.firstOrNull()
         val resolution = "${displayMetrics.widthPixels} x ${displayMetrics.heightPixels}"
         val density = "${displayMetrics.densityDpi} dpi (${formatDecimal(displayMetrics.density)}x)"
-        val refreshRate =
-            display?.refreshRate?.takeIf { it > 0f }?.let { "${formatDecimal(it)} Hz" }
-                ?: "Unavailable"
-        val kernelVersion = System.getProperty("os.version").orUnavailable()
+        val refreshRate = display?.refreshRate?.takeIf { it > 0f }?.let { "${formatDecimal(it)} Hz" }
+        val kernelVersion = System.getProperty("os.version")
+        val localeTag = locale.toLanguageTag()
+        val timeZoneId = TimeZone.getDefault().id
 
         val sections = listOf(
             DeviceInfoSection(
                 kind = DeviceInfoSectionKind.IDENTITY,
                 entries = listOf(
-                    DeviceInfoEntry("Brand", Build.BRAND.orUnavailable(), key = DeviceInfoKey.BRAND),
-                    DeviceInfoEntry("Manufacturer", Build.MANUFACTURER.orUnavailable()),
-                    DeviceInfoEntry("Model", Build.MODEL.orUnavailable(), key = DeviceInfoKey.MODEL),
-                    DeviceInfoEntry("Device", Build.DEVICE.orUnavailable()),
-                    DeviceInfoEntry("Product", Build.PRODUCT.orUnavailable()),
-                    DeviceInfoEntry("Board", Build.BOARD.orUnavailable()),
+                    entry(DeviceInfoField.BRAND, "Brand", Build.BRAND, key = DeviceInfoKey.BRAND),
+                    entry(DeviceInfoField.MANUFACTURER, "Manufacturer", Build.MANUFACTURER),
+                    entry(DeviceInfoField.MODEL, "Model", Build.MODEL, key = DeviceInfoKey.MODEL),
+                    entry(DeviceInfoField.DEVICE, "Device", Build.DEVICE),
+                    entry(DeviceInfoField.PRODUCT, "Product", Build.PRODUCT),
+                    entry(DeviceInfoField.BOARD, "Board", Build.BOARD),
                 ),
             ),
             DeviceInfoSection(
                 kind = DeviceInfoSectionKind.BUILD,
                 entries = listOf(
-                    DeviceInfoEntry("Hardware", Build.HARDWARE.orUnavailable()),
-                    DeviceInfoEntry("Bootloader", Build.BOOTLOADER.orUnavailable()),
-                    DeviceInfoEntry(
+                    entry(DeviceInfoField.HARDWARE, "Hardware", Build.HARDWARE),
+                    entry(DeviceInfoField.BOOTLOADER, "Bootloader", Build.BOOTLOADER),
+                    entry(
+                        DeviceInfoField.FINGERPRINT,
                         "Fingerprint",
-                        Build.FINGERPRINT.orUnavailable(),
-                        detailMonospace = true
+                        Build.FINGERPRINT,
+                        detailMonospace = true,
                     ),
-                    DeviceInfoEntry("Build ID", Build.ID.orUnavailable()),
-                    DeviceInfoEntry("Incremental", Build.VERSION.INCREMENTAL.orUnavailable()),
-                    DeviceInfoEntry("Build type", Build.TYPE.orUnavailable()),
+                    entry(DeviceInfoField.BUILD_ID, "Build ID", Build.ID),
+                    entry(DeviceInfoField.INCREMENTAL, "Incremental", Build.VERSION.INCREMENTAL),
+                    entry(DeviceInfoField.BUILD_TYPE, "Build type", Build.TYPE),
                 ),
             ),
             DeviceInfoSection(
                 kind = DeviceInfoSectionKind.ANDROID,
                 entries = listOf(
-                    DeviceInfoEntry("Tags", Build.TAGS.orUnavailable()),
-                    DeviceInfoEntry("Build user", Build.USER.orUnavailable()),
-                    DeviceInfoEntry("Build host", Build.HOST.orUnavailable()),
-                    DeviceInfoEntry("SDK", Build.VERSION.SDK_INT.toString(), key = DeviceInfoKey.SDK),
-                    DeviceInfoEntry("Release", Build.VERSION.RELEASE.orUnavailable(), key = DeviceInfoKey.ANDROID_RELEASE),
-                    DeviceInfoEntry("Codename", Build.VERSION.CODENAME.orUnavailable()),
+                    entry(DeviceInfoField.TAGS, "Tags", Build.TAGS),
+                    entry(DeviceInfoField.BUILD_USER, "Build user", Build.USER),
+                    entry(DeviceInfoField.BUILD_HOST, "Build host", Build.HOST),
+                    entry(
+                        DeviceInfoField.SDK,
+                        "SDK",
+                        Build.VERSION.SDK_INT.toString(),
+                        key = DeviceInfoKey.SDK,
+                    ),
+                    entry(
+                        DeviceInfoField.RELEASE,
+                        "Release",
+                        Build.VERSION.RELEASE,
+                        key = DeviceInfoKey.ANDROID_RELEASE,
+                    ),
+                    entry(DeviceInfoField.CODENAME, "Codename", Build.VERSION.CODENAME),
                 ),
             ),
             DeviceInfoSection(
                 kind = DeviceInfoSectionKind.RUNTIME,
                 entries = listOf(
-                    DeviceInfoEntry("Security patch", Build.VERSION.SECURITY_PATCH.orUnavailable()),
-                    DeviceInfoEntry("Preview SDK", Build.VERSION.PREVIEW_SDK_INT.toString()),
-                    DeviceInfoEntry(
+                    entry(
+                        DeviceInfoField.SECURITY_PATCH,
+                        "Security patch",
+                        Build.VERSION.SECURITY_PATCH,
+                    ),
+                    entry(
+                        DeviceInfoField.PREVIEW_SDK,
+                        "Preview SDK",
+                        Build.VERSION.PREVIEW_SDK_INT.toString(),
+                    ),
+                    entry(
+                        DeviceInfoField.PRIMARY_ABI,
                         "Primary ABI",
-                        Build.SUPPORTED_ABIS.firstOrNull().orUnavailable()
+                        Build.SUPPORTED_ABIS.firstOrNull(),
                     ),
-                    DeviceInfoEntry(
+                    entry(
+                        DeviceInfoField.ABI_LIST,
                         "ABI list",
-                        Build.SUPPORTED_ABIS.joinToString().orUnavailable(),
-                        detailMonospace = true
+                        Build.SUPPORTED_ABIS.takeIf { it.isNotEmpty() }?.joinToString(),
+                        detailMonospace = true,
                     ),
-                    DeviceInfoEntry(
+                    entry(
+                        DeviceInfoField.ABI_32,
                         "32-bit ABIs",
-                        Build.SUPPORTED_32_BIT_ABIS.joinToString().orUnavailable(),
-                        detailMonospace = true
+                        Build.SUPPORTED_32_BIT_ABIS.takeIf { it.isNotEmpty() }?.joinToString(),
+                        detailMonospace = true,
                     ),
-                    DeviceInfoEntry(
+                    entry(
+                        DeviceInfoField.ABI_64,
                         "64-bit ABIs",
-                        Build.SUPPORTED_64_BIT_ABIS.joinToString().orUnavailable(),
-                        detailMonospace = true
+                        Build.SUPPORTED_64_BIT_ABIS.takeIf { it.isNotEmpty() }?.joinToString(),
+                        detailMonospace = true,
                     ),
                 ),
             ),
             DeviceInfoSection(
                 kind = DeviceInfoSectionKind.CONTEXT,
                 entries = listOf(
-                    DeviceInfoEntry("Kernel", kernelVersion, detailMonospace = true),
-                    DeviceInfoEntry("Locale", locale.toLanguageTag().orUnavailable()),
-                    DeviceInfoEntry("Time zone", TimeZone.getDefault().id.orUnavailable()),
-                    DeviceInfoEntry("Resolution", resolution),
-                    DeviceInfoEntry("Density", density),
-                    DeviceInfoEntry("Refresh rate", refreshRate),
+                    entry(DeviceInfoField.KERNEL, "Kernel", kernelVersion, detailMonospace = true),
+                    entry(DeviceInfoField.LOCALE, "Locale", localeTag),
+                    entry(DeviceInfoField.TIME_ZONE, "Time zone", timeZoneId),
+                    entry(DeviceInfoField.RESOLUTION, "Resolution", resolution),
+                    entry(DeviceInfoField.DENSITY, "Density", density),
+                    entry(DeviceInfoField.REFRESH_RATE, "Refresh rate", refreshRate),
                 ),
             ),
         )
@@ -144,8 +174,26 @@ class DeviceInfoRepository(
         )
     }
 
-    private fun String?.orUnavailable(): String {
-        return this?.trim()?.takeIf { it.isNotEmpty() } ?: "Unavailable"
+    private fun entry(
+        field: DeviceInfoField,
+        label: String,
+        rawValue: String?,
+        detailMonospace: Boolean = false,
+        key: DeviceInfoKey? = null,
+    ): DeviceInfoEntry {
+        val normalized = rawValue?.trim()?.takeIf { it.isNotEmpty() }
+        return DeviceInfoEntry(
+            label = label,
+            value = normalized ?: "Unavailable",
+            detailMonospace = detailMonospace,
+            key = key,
+            field = field,
+            availability = if (normalized == null) {
+                DeviceInfoValueAvailability.UNAVAILABLE
+            } else {
+                DeviceInfoValueAvailability.AVAILABLE
+            },
+        )
     }
 
     private fun formatDecimal(value: Float): String {

@@ -21,6 +21,7 @@ plugins {
 
 dependencies {
     implementation(project(":capability:systemproperties:domain"))
+    api(project(":core:copy"))
     api(project(":core:evidence"))
     api(project(":core:report"))
     api(project(":feature:systemproperties:domain"))

@@ -24,12 +24,14 @@ import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPac
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageInventoryResult
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
 import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousPackageVisibility
+import com.eltavine.duckdetector.features.dangerousapps.domain.DangerousAppsIssue
 
 data class DangerousPackageInventory(
     val packageNames: Set<String>,
     val visibility: DangerousPackageVisibility,
     val suspiciouslyLow: Boolean,
     val issue: String? = null,
+    val issueDetail: DangerousAppsIssue? = null,
 )
 
 object PackageVisibilityChecker {
@@ -40,24 +42,28 @@ object PackageVisibilityChecker {
         return when (val result = reader.read()) {
             is InstalledPackageInventoryResult.Available -> {
                 val inventory = result.inventory
+                val issueDetail = if (inventory.visibility == InstalledPackageVisibility.UNKNOWN) {
+                    DangerousAppsIssue.InventorySelfAbsent
+                } else {
+                    null
+                }
                 DangerousPackageInventory(
                     packageNames = inventory.packageNames,
                     visibility = inventory.visibility.toDangerousVisibility(),
                     suspiciouslyLow = inventory.suspiciouslyLowInventory,
-                    issue = if (inventory.visibility == InstalledPackageVisibility.UNKNOWN) {
-                        "PackageManager inventory did not include this app, so package absence is inconclusive."
-                    } else {
-                        null
-                    },
+                    issue = issueDetail?.english(),
+                    issueDetail = issueDetail,
                 )
             }
 
             is InstalledPackageInventoryResult.Unavailable -> {
+                val issueDetail = DangerousAppsIssue.PackageManagerUnavailable(result.failure.detail)
                 DangerousPackageInventory(
                     packageNames = emptySet(),
                     visibility = DangerousPackageVisibility.UNKNOWN,
                     suspiciouslyLow = false,
-                    issue = "PackageManager inventory unavailable: ${result.failure.detail}",
+                    issue = issueDetail.english(),
+                    issueDetail = issueDetail,
                 )
             }
         }

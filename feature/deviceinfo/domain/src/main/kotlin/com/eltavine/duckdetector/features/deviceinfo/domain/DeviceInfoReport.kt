@@ -40,11 +40,57 @@ enum class DeviceInfoKey {
     SDK,
 }
 
+/** Typed row semantics used by localized presentation without parsing canonical labels. */
+enum class DeviceInfoField {
+    BRAND,
+    MANUFACTURER,
+    MODEL,
+    DEVICE,
+    PRODUCT,
+    BOARD,
+    HARDWARE,
+    BOOTLOADER,
+    FINGERPRINT,
+    BUILD_ID,
+    INCREMENTAL,
+    BUILD_TYPE,
+    TAGS,
+    BUILD_USER,
+    BUILD_HOST,
+    SDK,
+    RELEASE,
+    CODENAME,
+    SECURITY_PATCH,
+    PREVIEW_SDK,
+    PRIMARY_ABI,
+    ABI_LIST,
+    ABI_32,
+    ABI_64,
+    KERNEL,
+    LOCALE,
+    TIME_ZONE,
+    RESOLUTION,
+    DENSITY,
+    REFRESH_RATE,
+}
+
+enum class DeviceInfoValueAvailability {
+    AVAILABLE,
+    UNAVAILABLE,
+}
+
+enum class DeviceInfoFailureKind {
+    MESSAGE,
+    COLLECTION_FAILED,
+}
+
 data class DeviceInfoEntry(
     val label: String,
     val value: String,
     val detailMonospace: Boolean = false,
     val key: DeviceInfoKey? = null,
+    val field: DeviceInfoField? = null,
+    val availability: DeviceInfoValueAvailability = DeviceInfoValueAvailability.AVAILABLE,
 )
 
 data class DeviceInfoSection(
@@ -58,6 +104,7 @@ data class DeviceInfoReport(
     val stage: DeviceInfoStage,
     val sections: List<DeviceInfoSection>,
     val errorMessage: String? = null,
+    val failureKind: DeviceInfoFailureKind = DeviceInfoFailureKind.MESSAGE,
 ) {
     val totalCount: Int
         get() = sections.sumOf { it.entries.size }
@@ -75,6 +122,15 @@ data class DeviceInfoReport(
                 stage = DeviceInfoStage.FAILED,
                 sections = emptyList(),
                 errorMessage = message,
+            )
+        }
+
+        fun collectionFailed(): DeviceInfoReport {
+            return DeviceInfoReport(
+                stage = DeviceInfoStage.FAILED,
+                sections = emptyList(),
+                errorMessage = "Device info collection failed.",
+                failureKind = DeviceInfoFailureKind.COLLECTION_FAILED,
             )
         }
     }

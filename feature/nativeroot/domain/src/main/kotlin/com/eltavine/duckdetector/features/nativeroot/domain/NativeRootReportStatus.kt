@@ -38,7 +38,7 @@ fun NativeRootReport.toDetectorStatus(): DetectorStatus = DomainVerdict.toStatus
 // still includes all applicable methods, with positive findings taking priority.
 fun NativeRootReport.hasCoreReducedCoverage(): Boolean =
     ksuSupercallBlocked || !ksuSupercallAttempted ||
-        findings.any { it.label == "RTM_GETLINK send coverage limited" } ||
+        findings.any { it.permissionBoundaryOutcome == NativeRootPermissionBoundaryOutcome.COVERAGE_LIMITED } ||
         hasRuntimeReducedCoverage()
 
 private val identityAndPolicyChecks = setOf(
@@ -53,10 +53,7 @@ fun NativeRootReport.hasReducedCoverage(): Boolean {
         kernelSuTiming.verdict == KernelSuTimingVerdict.INCONCLUSIVE ||
         kernelSuSyscallTiming.state ==
             KernelSuSyscallTimingState.UNAVAILABLE ||
-        findings.any { it.label in setOf("NativeTest APatch timing", "NativeTest APatch mincore") && it.value == "Unavailable" } ||
-        findings.any { it.id == "legacy_pty_binder" && it.value == "Unavailable" } ||
-        findings.any { it.label == "Procfs child atime observation" && it.value == "Unavailable" } ||
-        findings.any { it.label == "statx/fstatat latency unavailable" && it.value in setOf("Unavailable", "Inconclusive") }
+        findings.any { it.coverage != NativeRootFindingCoverage.NONE }
 }
 
 // The timing experiment is opt-in. An Android or kernel it never applies to is not a gap in this

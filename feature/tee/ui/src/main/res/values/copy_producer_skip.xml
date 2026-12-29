@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TeeSkipDetailCopyKey: fixed explanations for deliberately skipped probes. -->
+    <string name="tee_copy_skip_import_key_narrative">ImportKey retained attestation narrative probe skipped.</string>
+    <string name="tee_copy_skip_operation_error_path">Operation error-path probe skipped.</string>
+    <string name="tee_copy_skip_pruning">Pruning probe skipped.</string>
+    <string name="tee_copy_skip_binder_chain">Binder chain consistency probe skipped.</string>
+    <string name="tee_copy_skip_grant_domain">Grant-domain full-chain split probe skipped.</string>
+    <string name="tee_copy_skip_synthetic_grant_grantee">Grant caller-binding private binder probe skipped.</string>
+    <string name="tee_copy_skip_synthetic_grant_access_vector">Grant access-vector private binder probe skipped.</string>
+    <string name="tee_copy_skip_grant_self">Grant self-domain full-chain split probe skipped.</string>
+    <string name="tee_copy_skip_update_stale">UpdateSubcomponent stale response persistence probe skipped.</string>
+    <string name="tee_copy_skip_post_processing_platform">Skipped because keystore2 has no certificate post-processing call site below Android 15.</string>
+    <string name="tee_copy_skip_post_processing_no_keymint">Skipped because the device did not expose a hardware-backed KeyMint tier.</string>
+</resources>

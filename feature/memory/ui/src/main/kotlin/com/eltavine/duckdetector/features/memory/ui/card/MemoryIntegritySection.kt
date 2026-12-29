@@ -26,28 +26,27 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.HighlightRow
 import com.eltavine.duckdetector.core.ui.components.MetricChip
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.model.HighlightItemModel
 import com.eltavine.duckdetector.core.ui.model.MetricChipModel
-import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityMetricKind
-import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityOverviewModel
-import com.eltavine.duckdetector.features.memory.ui.R
+import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryIntegrityOverviewCopy
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MemoryIntegritySection(
-    overview: MemoryIntegrityOverviewModel,
+    title: String,
+    overview: MemoryIntegrityOverviewCopy,
     showDivider: Boolean,
 ) {
     DetectorSectionFrame(
         stateKey = "memory.integrity_overview",
-        title = stringResource(R.string.memory_section_code_integrity),
+        title = title,
         icon = Icons.Rounded.VerifiedUser,
         severity = highestSectionSeverity(
             overview.metrics.map { it.status } + overview.findingRows.map { it.status },
@@ -61,8 +60,8 @@ internal fun MemoryIntegritySection(
             overview.alert?.let { alert ->
                 HighlightRow(
                     item = HighlightItemModel(
-                        title = alert.title,
-                        detail = alert.detail,
+                        title = alert.title.resolve(),
+                        detail = alert.detail.resolve(),
                         status = alert.status,
                     ),
                 )
@@ -76,8 +75,8 @@ internal fun MemoryIntegritySection(
                 overview.metrics.forEach { metric ->
                     MetricChip(
                         chip = MetricChipModel(
-                            label = metricLabel(metric.kind),
-                            value = metric.value,
+                            label = metric.label.resolve(),
+                            value = metric.value.resolve(),
                             status = metric.status,
                         ),
                     )
@@ -96,12 +95,4 @@ internal fun MemoryIntegritySection(
             }
         }
     }
-}
-
-@Composable
-private fun metricLabel(kind: MemoryIntegrityMetricKind): String = when (kind) {
-    MemoryIntegrityMetricKind.ELF_TEXT_CRC -> stringResource(R.string.memory_metric_elf_crc)
-    MemoryIntegrityMetricKind.EXTERNAL_PROCESS_VIEW -> stringResource(R.string.memory_metric_external_view)
-    MemoryIntegrityMetricKind.ARM64_JUMP_SCAN -> stringResource(R.string.memory_metric_arm64_jumps)
-    MemoryIntegrityMetricKind.ANON_TRAMPOLINE_SLABS -> stringResource(R.string.memory_metric_anon_slabs)
 }

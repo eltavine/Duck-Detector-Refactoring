@@ -30,7 +30,17 @@ data class MemoryExecRegionEntry(
     val kind: MemoryExecRegionKind,
     val title: String,
     val summary: String,
+    val titleKind: MemoryExecRegionTitleKind = MemoryExecRegionTitleKind.OBSERVED,
 )
+
+/** Whether [MemoryExecRegionEntry.title] is observed evidence or the fixed unnamed-slab label. */
+enum class MemoryExecRegionTitleKind {
+    /** A path, basename or bracketed mapping name taken from `/proc/self/maps`. */
+    OBSERVED,
+
+    /** The mapping had no name; the title is the fixed anonymous-r-x descriptor. */
+    ANONYMOUS_RX,
+}
 
 data class MemoryIntegrityAudit(
     val available: Boolean = false,

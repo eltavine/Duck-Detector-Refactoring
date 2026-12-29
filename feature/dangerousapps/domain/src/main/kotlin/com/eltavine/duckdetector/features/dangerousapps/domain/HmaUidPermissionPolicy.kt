@@ -47,18 +47,23 @@ object HmaUidPermissionPolicy {
             else -> HmaCheckState.CONSISTENT
         }
         val findings = if (valid) evidence else emptyList()
+        val explanation = HmaUidPermissionDetail(
+            checked = checked,
+            firstUid = firstUid,
+            controlsPassed = controlsPassed,
+            findings = findings,
+            permissions = PERMISSIONS,
+            unstableCandidates = unstableCandidates,
+            candidateLimitReached = candidateLimitReached,
+            failureState = failureState,
+            failureDetail = failureDetail,
+        )
         return HmaBehaviorCheck(
             HmaCheckKind.UID_PERMISSION_VISIBILITY, state,
-            "$checked/10000 ordinary app UIDs queried for this Android user; first UID=$firstUid; " +
-                "controls passed=$controlsPassed; ${findings.size} fresh permission/association discrepancy(s); " +
-                "unstable candidates=$unstableCandidates; candidate limit reached=$candidateLimitReached. " +
-                "Non-instant permissions: ${PERMISSIONS.joinToString()}. " +
-                findings.joinToString { "UID ${it.uid}: ${it.permissions.joinToString()}" } +
-                " Experimental evidence only; this does not identify HMA or a package. " +
-                "A negative result does not exclude packages without these permissions. " +
-                "Failure=${failureState?.label ?: "none"}; $failureDetail",
+            explanation.english(),
             uids = findings.map { it.uid },
             uidPermissionEvidence = findings,
+            explanation = explanation,
         )
     }
 
@@ -80,8 +85,13 @@ object HmaUidEvidenceCorrelation {
         if (shared.isEmpty()) return checks
         return checks.map { check ->
             if (check.kind !in setOf(HmaCheckKind.UID_TASK_VISIBILITY, HmaCheckKind.UID_PERMISSION_VISIBILITY)) check
-            else check.copy(detail = check.detail + " Shared task/permission UID(s): ${shared.joinToString()}. " +
-                "Both comparisons use package associations; correlation adds no independent HMA confidence.")
+            else {
+                val annotation = HmaUidCorrelationDetail(shared)
+                check.copy(
+                    detail = check.detail + " " + annotation.english(),
+                    explanation = check.explanation?.let { HmaAppendedDetail(it, annotation) },
+                )
+            }
         }
     }
 }

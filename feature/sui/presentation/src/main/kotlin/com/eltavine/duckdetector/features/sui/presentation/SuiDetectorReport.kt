@@ -21,6 +21,7 @@ import com.eltavine.duckdetector.core.report.DetectorReport
 import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.core.report.ReportRow
 import com.eltavine.duckdetector.core.report.ReportFact
+import com.eltavine.duckdetector.features.sui.presentation.copy.canonicalSectionTitle
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiCardModel
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiDetailRowModel
 
@@ -29,7 +30,7 @@ fun SuiCardModel.toDetectorReport(): DetectorReport = DetectorReport(
     verdict = verdict,
     severity = status.severity,
     quickFacts = headerFacts.map { ReportFact(it.label, it.value) },
-    blocks = sections.map { ReportBlock.Rows(it.group.title, it.rows.toReportRows()) },
+    blocks = sections.map { ReportBlock.Rows(canonicalSectionTitle(it.group), it.rows.toReportRows()) },
 )
 
 private fun List<SuiDetailRowModel>.toReportRows(): List<ReportRow> =

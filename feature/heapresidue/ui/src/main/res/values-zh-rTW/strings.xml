@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Zygote 堆積殘留</string>
+    <string name="heapresidue_copy_subtitle">實驗性 ART 快照 · 低信賴度</string>
+    <string name="heapresidue_copy_verdict_scanning">正在掃描</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">探針無法使用</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">未評估</string>
+    <string name="heapresidue_copy_verdict_unsupported">不支援</string>
+    <string name="heapresidue_copy_verdict_inconclusive">無法判定</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">未觀察到目標痕跡</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">觀察到目標參數痕跡</string>
+    <string name="heapresidue_copy_summary_loading">正在擷取新的隔離程序堆積快照。</string>
+    <string name="heapresidue_copy_summary_failed">隔離程序堆積探針在評估完成前失敗。</string>
+    <string name="heapresidue_copy_summary_not_evaluated">尚未完成任何快照評估，歷史涵蓋範圍未知。</string>
+    <string name="heapresidue_copy_summary_unsupported">此版本早於已稽核的 Android 12 至 17 基準，因此不受支援。</string>
+    <string name="heapresidue_copy_summary_unavailable">隔離程序堆積探針無法使用，因此無法得出不存在相關痕跡的結論。</string>
+    <string name="heapresidue_copy_summary_inconclusive">快照無法建立可用的啟動參數證據，涵蓋範圍未知。</string>
+    <string name="heapresidue_copy_summary_not_observed">此快照中未觀察到目標 trace。GC、USAP、native fork 路徑及其他 Zygote 執行個體都可能隱藏相關痕跡；啟動歷史並不完整。</string>
+    <string name="heapresidue_copy_value_pending">等待中</string>
+    <string name="heapresidue_copy_value_unavailable">無法使用</string>
+    <string name="heapresidue_copy_value_unsupported">不支援</string>
+    <string name="heapresidue_copy_value_inconclusive">無法判定</string>
+    <string name="heapresidue_copy_value_not_evaluated">未評估</string>
+    <string name="heapresidue_copy_value_unknown">未知</string>
+    <string name="heapresidue_copy_value_saved_locally">已儲存至本機</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">超出大小限制</string>
+    <string name="heapresidue_copy_value_retention_failed">保留失敗</string>
+    <string name="heapresidue_copy_label_traces">痕跡</string>
+    <string name="heapresidue_copy_label_arguments">參數</string>
+    <string name="heapresidue_copy_label_snapshot">快照</string>
+    <string name="heapresidue_copy_label_coverage">涵蓋範圍</string>
+    <string name="heapresidue_copy_section_signals">訊號</string>
+    <string name="heapresidue_copy_section_impact">影響</string>
+    <string name="heapresidue_copy_section_methods">偵測方法</string>
+    <string name="heapresidue_copy_section_scan">掃描摘要</string>
+</resources>

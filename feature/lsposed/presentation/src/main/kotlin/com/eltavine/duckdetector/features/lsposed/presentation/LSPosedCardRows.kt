@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.lsposed.presentation
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
@@ -30,7 +31,12 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedText
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.toUiText
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedDetailRowModel
+import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedRowCopy
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedRowIcon
 
 internal fun buildRowsForGroup(
@@ -45,6 +51,10 @@ internal fun buildRowsForGroup(
                 value = "Pending",
                 status = DetectorStatus.info(InfoKind.SUPPORT),
                 icon = group.fallbackIcon(),
+                copy = LSPosedRowCopy(
+                    label = group.rowLabelCopy(),
+                    value = lsposedText(LSPosedCopyKey.VALUE_PENDING),
+                ),
             ),
         )
 
@@ -54,6 +64,10 @@ internal fun buildRowsForGroup(
                 value = "Error",
                 status = DetectorStatus.info(InfoKind.ERROR),
                 icon = group.fallbackIcon(),
+                copy = LSPosedRowCopy(
+                    label = group.rowLabelCopy(),
+                    value = lsposedText(LSPosedCopyKey.VALUE_ERROR),
+                ),
             ),
         )
 
@@ -75,6 +89,15 @@ internal fun buildRowsForGroup(
                         status = DetectorStatus.info(InfoKind.SUPPORT),
                         detail = "This LSPosed evidence slice was unavailable or scoped, so it is not treated as clean.",
                         icon = group.fallbackIcon(),
+                        copy = LSPosedRowCopy(
+                            label = group.rowLabelCopy(),
+                            value = if (group == LSPosedSignalGroup.PACKAGES) {
+                                report.packageVisibility.copyLabel()
+                            } else {
+                                lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE)
+                            },
+                            detail = lsposedText(LSPosedCopyKey.ROW_SLICE_UNAVAILABLE),
+                        ),
                     ),
                 )
             } else {
@@ -85,6 +108,11 @@ internal fun buildRowsForGroup(
                         status = DetectorStatus.allClear(),
                         detail = "No signal surfaced in this LSPosed evidence slice.",
                         icon = group.fallbackIcon(),
+                        copy = LSPosedRowCopy(
+                            label = group.rowLabelCopy(),
+                            value = lsposedText(LSPosedCopyKey.VALUE_CLEAN),
+                            detail = lsposedText(LSPosedCopyKey.ROW_NO_SIGNAL),
+                        ),
                     ),
                 )
             }
@@ -101,6 +129,11 @@ private fun signalRow(signal: LSPosedSignal): LSPosedDetailRowModel {
         detailMonospace = signal.detailMonospace,
         icon = signal.probe.rowIcon(),
         canExportHeap = signal.heapEvidence != null,
+        copy = LSPosedRowCopy(
+            label = signal.copy?.label?.toUiText() ?: lsposedLiteral(signal.label),
+            value = signal.copy?.value?.toUiText() ?: lsposedLiteral(signal.value),
+            detail = signal.copy?.detail?.toUiText() ?: lsposedLiteral(signal.detail),
+        ),
     )
 }
 
@@ -125,12 +158,14 @@ internal fun buildMethodRows(report: LSPosedReport): List<LSPosedDetailRowModel>
     return when (report.stage) {
         LSPosedStage.LOADING -> placeholderMethodRows(
             DetectorStatus.info(InfoKind.SUPPORT),
-            "Pending"
+            "Pending",
+            lsposedText(LSPosedCopyKey.VALUE_PENDING),
         )
 
         LSPosedStage.FAILED -> placeholderMethodRows(
             DetectorStatus.info(InfoKind.ERROR),
-            "Error"
+            "Error",
+            lsposedText(LSPosedCopyKey.VALUE_ERROR),
         )
 
         LSPosedStage.READY -> report.methods.map { method ->
@@ -142,6 +177,11 @@ internal fun buildMethodRows(report: LSPosedReport): List<LSPosedDetailRowModel>
                 detailMonospace = false,
                 icon = method.method.rowIcon(),
                 canExportHeap = method.method == LSPosedMethod.NATIVE_HEAP,
+                copy = LSPosedRowCopy(
+                    label = method.copy?.label?.toUiText() ?: method.method.copyLabel(),
+                    value = method.copy?.summary?.toUiText() ?: lsposedLiteral(method.summary),
+                    detail = method.copy?.detail?.toUiText() ?: lsposedLiteral(method.detail),
+                ),
             )
         }
     }
@@ -150,6 +190,7 @@ internal fun buildMethodRows(report: LSPosedReport): List<LSPosedDetailRowModel>
 private fun placeholderMethodRows(
     status: DetectorStatus,
     value: String,
+    valueCopy: UiText,
 ): List<LSPosedDetailRowModel> {
     return LSPosedMethod.entries.map { method ->
         LSPosedDetailRowModel(
@@ -157,9 +198,20 @@ private fun placeholderMethodRows(
             value = value,
             status = status,
             icon = method.rowIcon(),
+            copy = LSPosedRowCopy(label = method.copyLabel(), value = valueCopy),
         )
     }
 }
+
+private fun LSPosedSignalGroup.rowLabelCopy(): UiText = lsposedText(
+    when (this) {
+        LSPosedSignalGroup.RUNTIME -> LSPosedCopyKey.ROW_RUNTIME_PROBES
+        LSPosedSignalGroup.BINDER -> LSPosedCopyKey.ROW_BINDER_PROBES
+        LSPosedSignalGroup.PACKAGES -> LSPosedCopyKey.ROW_PACKAGES
+        LSPosedSignalGroup.POLICY -> LSPosedCopyKey.ROW_POLICY
+        LSPosedSignalGroup.NATIVE -> LSPosedCopyKey.ROW_NATIVE
+    },
+)
 
 private fun LSPosedProbe.rowIcon(): LSPosedRowIcon? = when (this) {
     LSPosedProbe.BINDER,

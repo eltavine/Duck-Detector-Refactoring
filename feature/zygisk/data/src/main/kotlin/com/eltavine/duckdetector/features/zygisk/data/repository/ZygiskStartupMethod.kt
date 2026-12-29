@@ -29,6 +29,9 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignal
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalGroup
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupIo
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSemantic
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSummaryKey
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSemantic
 import com.eltavine.duckdetector.features.zygisk.domain.candidate
 import java.util.Locale
 
@@ -85,11 +88,19 @@ internal fun ZygiskStartupIo.method(configuration: ZygiskProviderObservation): Z
         candidate?.let { "$summary · ${it.label} hint" } ?: summary,
         outcome,
         detail,
+        copySemantic = ZygiskMethodSemantic.ProviderStartupIo(
+            state = state,
+            candidate = candidate,
+            configuration = configuration,
+            io = this,
+        ),
     )
 }
 
-internal fun ZygiskMethodResult.startupSignal(): ZygiskSignal? =
-    if (outcome != ZygiskMethodOutcome.WARNING) null else ZygiskSignal(
+internal fun ZygiskMethodResult.startupSignal(): ZygiskSignal? {
+    if (outcome != ZygiskMethodOutcome.WARNING) return null
+    val semantic = copySemantic as? ZygiskMethodSemantic.ProviderStartupIo ?: return null
+    return ZygiskSignal(
         id = "zygisk_provider_startup_io",
         label = method.label,
         value = summary,
@@ -98,7 +109,9 @@ internal fun ZygiskMethodResult.startupSignal(): ZygiskSignal? =
         detail = "Both roles exceeded the control boundaries on all three starts. " +
             "See the startup method for raw counters and attribution limits.",
         direct = false,
+        copySemantic = ZygiskSignalSemantic.StartupIo(semantic.state, semantic.candidate),
     )
+}
 
 private fun StartupReading.row() = "$reads / $writes / ${writtenBytes ?: "?"} / $nameBytes / ${residual ?: "?"}"
 

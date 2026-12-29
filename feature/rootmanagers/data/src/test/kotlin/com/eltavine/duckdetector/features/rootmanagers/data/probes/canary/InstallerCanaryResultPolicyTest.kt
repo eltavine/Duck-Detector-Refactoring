@@ -68,6 +68,29 @@ class InstallerCanaryResultPolicyTest {
         assertNull(read(0).ownerPackageName)
     }
 
+    @Test fun typedDetailsStayAlignedWithTheirCanonicalMessages() {
+        val unexpected = read(0)
+        assertEquals(InstallerCanaryDetail.UnexpectedInstallationSuccess, unexpected.detailKind)
+        assertEquals(InstallerCanaryDetail.UnexpectedInstallationSuccess.canonicalEnglish(), unexpected.detail)
+
+        for (result in listOf(read(4, -127, "unexpected"), read(1, null, null))) {
+            val kind = result.detailKind as InstallerCanaryDetail.InstallerStatus
+            assertEquals(result.state, InstallerCanaryState.INCONCLUSIVE)
+            assertEquals(kind.canonicalEnglish(), result.detail)
+        }
+        val knownLegacy = read(4, -127, "unexpected").detailKind as InstallerCanaryDetail.InstallerStatus
+        assertEquals(4, knownLegacy.publicStatus)
+        assertEquals(-127, knownLegacy.legacyStatus)
+        val missingLegacy = read(1, null, null).detailKind as InstallerCanaryDetail.InstallerStatus
+        assertEquals(1, missingLegacy.publicStatus)
+        assertNull(missingLegacy.legacyStatus)
+
+        for (result in listOf(read(), read(1, -127, missing), read(-1))) {
+            assertNull(result.detail)
+            assertNull(result.detailKind)
+        }
+    }
+
     @Test fun observationAloneRemainsInformationalEvenWithoutEnumeration() {
         val report = RootManagersReport.unavailable("No accessible profiles").copy(installerCanary = read())
         assertEquals(RootManagersOutcome.PERMISSION_ANCHOR, report.outcome())

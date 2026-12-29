@@ -17,12 +17,14 @@
  */
 
 #include "memory/detectors/legacy_stack_argv_observation.h"
+#include "memory/common/native_copy.h"
 #include "memory/common/page_access.h"
 #include <atomic>
 #include <cerrno>
 #include <cstdint>
 #include <limits>
 #include <string>
+#include <utility>
 
 namespace {
 std::atomic<uintptr_t> initial_argv_address{0};
@@ -42,8 +44,17 @@ capture_initial_argv(int argc, char **argv, char **) {
 namespace duckdetector::memory {
 namespace {
 std::vector<Finding> result(const char *label, std::string detail,
-                            FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
-  return {{"MAPS", "LEGACY_ZYGISK_ARGV", label, std::move(detail), severity, false, {}, coverage}};
+                            copy::CopyText labelCopy, copy::CopyText detailCopy,
+                            FindingSeverity severity = FindingSeverity::kLow,
+                            FindingCoverage coverage = FindingCoverage::kUnspecified) {
+  return {{.section = "MAPS",
+           .category = "LEGACY_ZYGISK_ARGV",
+           .label = label,
+           .detail = std::move(detail),
+           .severity = severity,
+           .coverage = coverage,
+           .label_copy = std::move(labelCopy),
+           .detail_copy = std::move(detailCopy)}};
 }
 } // namespace
 
@@ -54,7 +65,9 @@ inspect_legacy_argv_stack(const std::vector<MapEntry> &maps) {
   if (!argv || argv < byte_count) {
     return result(
         "Legacy Zygisk stack unavailable",
-        "Initial argv constructor address was not supplied by this loader.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        "Initial argv constructor address was not supplied by this loader.",
+        copy::ZygiskStackUnavailable(), copy::ZygiskDetailArgvMissing(),
+        FindingSeverity::kLow, FindingCoverage::kIncomplete);
   }
   const uintptr_t address = argv - byte_count;
   bool verified_stack = false;
@@ -69,7 +82,9 @@ inspect_legacy_argv_stack(const std::vector<MapEntry> &maps) {
   if (!verified_stack) {
     return result(
         "Legacy Zygisk stack unavailable",
-        "argv[-7] and argv do not both belong to a readable main-stack VMA.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        "argv[-7] and argv do not both belong to a readable main-stack VMA.",
+        copy::ZygiskStackUnavailable(), copy::ZygiskDetailStackNotValidated(),
+        FindingSeverity::kLow, FindingCoverage::kIncomplete);
   }
   PipeMemoryReader reader;
   uintptr_t value = 0;
@@ -78,19 +93,25 @@ inspect_legacy_argv_stack(const std::vector<MapEntry> &maps) {
                    reinterpret_cast<uint8_t *>(&value))) {
     return result(
         "Legacy Zygisk stack unavailable",
-        "Checked read of argv[-7] failed; not an evaluated negative.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        "Checked read of argv[-7] failed; not an evaluated negative.",
+        copy::ZygiskStackUnavailable(), copy::ZygiskDetailReadFailed(),
+        FindingSeverity::kLow, FindingCoverage::kIncomplete);
   }
   const bool matches_try = value == kZygiskOldTryStackMarker;
   const bool matches_debug = value == kZygiskOldDebugRamdiskStackMarker;
   if (matches_try || matches_debug) {
+    const auto markerCopy = matches_try ? copy::ZygiskMarkerOldTry()
+                                        : copy::ZygiskMarkerOldDebugRamdisk();
     return result(
         "Legacy Zygisk argv marker",
         std::string("NativeTest FindMemory argv[-7] matches the ") +
             (matches_try ? "old try marker." : "old /debug_ramdisk marker."),
+        copy::ZygiskArgvMarker(), copy::ZygiskDetailMarkerMatch(markerCopy),
         FindingSeverity::kHigh);
   }
   return result("Legacy Zygisk argv marker absent",
                 "Read argv[-7] from the validated initial main stack. "
-                "Neither NativeTest legacy marker matched.");
+                "Neither NativeTest legacy marker matched.",
+                copy::ZygiskArgvMarkerAbsent(), copy::ZygiskDetailMarkerAbsent());
 }
 } // namespace duckdetector::memory

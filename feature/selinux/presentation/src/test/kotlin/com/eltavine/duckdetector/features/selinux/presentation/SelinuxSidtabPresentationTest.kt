@@ -89,8 +89,11 @@ class SelinuxSidtabPresentationTest {
     private fun report(reading: SelinuxSidtabReading, vararg others: SelinuxCheckResult) = SelinuxReport(
         stage = SelinuxStage.READY, mode = SelinuxMode.ENFORCING, resolvedStatusLabel = "Enforcing",
         filesystemMounted = true, paradoxDetected = false,
-        methods = others.toList() + SelinuxCheckResult(SelinuxOracle.SIDTAB_CONSISTENCY.label, reading.verdict.label, null, false,
-            oracle = SelinuxOracle.SIDTAB_CONSISTENCY, sidtab = reading),
+        methods = others.toList() + SelinuxCheckResult(
+            method = SelinuxOracle.SIDTAB_CONSISTENCY.label, status = reading.verdict.label,
+            isSecure = null, permissionDenied = false,
+            oracle = SelinuxOracle.SIDTAB_CONSISTENCY, sidtab = reading,
+        ),
         processContext = null, contextType = null, policyAnalysis = null, auditIntegrity = null,
         androidVersion = "15", apiLevel = 35,
     )

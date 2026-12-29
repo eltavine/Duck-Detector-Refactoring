@@ -17,6 +17,12 @@
 
 package com.eltavine.duckdetector.features.tee.domain
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceItemCopy
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceSectionCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+
 data class TeeEvidenceItem(
     val title: String,
     val body: String,
@@ -28,6 +34,8 @@ data class TeeEvidenceItem(
     val grant: TeeGrantEvidence? = null,
     /** What the item is about, for the items the card gives an icon of their own. */
     val topic: TeeEvidenceTopic? = null,
+    /** Typed visible title/body. Null while its producer is not migrated; canonical fields remain for export. */
+    val copy: TeeEvidenceItemCopy? = null,
 )
 
 /** The subjects of the evidence items the card gives an icon of their own. */
@@ -66,10 +74,10 @@ data class TeeGrantEvidence(
 )
 
 /** The sections of TEE evidence, in the order the card shows them; [title] heads each one. */
-enum class TeeEvidenceSectionKind(val title: String) {
-    TRUST("Trust"),
-    ATTESTATION("Attestation"),
-    CHECKS("Checks"),
+enum class TeeEvidenceSectionKind(val title: String, val copyKey: TeeEvidenceSectionCopyKey) {
+    TRUST("Trust", TeeEvidenceSectionCopyKey.TRUST),
+    ATTESTATION("Attestation", TeeEvidenceSectionCopyKey.ATTESTATION),
+    CHECKS("Checks", TeeEvidenceSectionCopyKey.CHECKS),
 }
 
 data class TeeEvidenceSection(
@@ -77,4 +85,5 @@ data class TeeEvidenceSection(
     val items: List<TeeEvidenceItem>,
 ) {
     val title: String get() = kind.title
+    val titleCopy: TeeText get() = DomainCopyText.Message(kind.copyKey)
 }

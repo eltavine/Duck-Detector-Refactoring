@@ -28,16 +28,16 @@ enum class SuiSignalState {
 }
 
 /** Evidence families, independent of presentation text or process scope. */
-enum class SuiSignalGroup(val title: String) {
-    BINDER("Binder services"),
-    TIMING("Binder timing"),
-    MOUNTS("Mounts"),
-    FILES("File artifacts"),
-    PROCESS("Process traces"),
-    PACKAGES("Packages"),
-    ENVIRONMENT("Environment"),
-    DIAGNOSTICS("Diagnostics"),
-    COVERAGE("Detection coverage"),
+enum class SuiSignalGroup {
+    BINDER,
+    TIMING,
+    MOUNTS,
+    FILES,
+    PROCESS,
+    PACKAGES,
+    ENVIRONMENT,
+    DIAGNOSTICS,
+    COVERAGE,
 }
 
 /** One piece of evidence a Sui probe observed. */
@@ -46,6 +46,10 @@ data class SuiSignal(
     val detail: String,
     val state: SuiSignalState = SuiSignalState.DETECTED,
     val group: SuiSignalGroup = SuiSignalGroup.COVERAGE,
+    /** Structured origin of [label]; null for legacy callers that only supply canonical text. */
+    val labelSemantics: SuiSignalLabel? = null,
+    /** Structured origin of [detail]; null for legacy callers that only supply canonical text. */
+    val detailSemantics: SuiSignalDetail? = null,
 )
 
 /** What one Sui scan observed, before any judgement. */

@@ -35,5 +35,6 @@ dependencies {
     implementation(project(":feature:selinux:data"))
     api(project(":feature:selinux:domain"))
     api(project(":feature:selinux:presentation"))
+    testImplementation(project(":core:copy"))
     testImplementation(project(":core:native"))
 }

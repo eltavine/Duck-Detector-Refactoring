@@ -17,7 +17,9 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditEvidence
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxRowsCopyKey
 
 internal data class AuditAvcSignature(
     val permission: String,
@@ -54,14 +56,7 @@ class AuditAvcSideChannelProbe {
             .filter(::looksLikeForeignAvcLeak)
             .distinct()
             .take(MAX_HITS)
-            .map { line ->
-                SelinuxAuditEvidence(
-                    label = "AVC denial leak",
-                    value = extractValue(line),
-                    detail = line.trimToPreview(),
-                    strongSignal = false,
-                )
-            }
+            .map(::leakEvidence)
             .toList()
 
         return AuditAvcSideChannelProbeResult(hits = hits)
@@ -84,17 +79,26 @@ class AuditAvcSideChannelProbe {
             }
             .distinct()
             .take(MAX_HITS)
-            .map { line ->
-                SelinuxAuditEvidence(
-                    label = "AVC denial leak",
-                    value = extractValue(line),
-                    detail = line.trimToPreview(),
-                    strongSignal = false,
-                )
-            }
+            .map(::leakEvidence)
             .toList()
 
         return AuditAvcSideChannelProbeResult(hits = hits)
+    }
+
+    private fun leakEvidence(line: String): SelinuxAuditEvidence {
+        val rawValue = extractValue(line)
+        return SelinuxAuditEvidence(
+            label = "AVC denial leak",
+            value = rawValue,
+            detail = line.trimToPreview(),
+            strongSignal = false,
+            labelCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_AVC_DENIAL_LEAK),
+            valueCopy = if (rawValue == "Readable") {
+                uiMsg(SelinuxRowsCopyKey.AUDIT_RESIDUE_READABLE)
+            } else {
+                null
+            },
+        )
     }
 
     internal fun parseCanonicalSignature(
@@ -124,6 +128,7 @@ class AuditAvcSideChannelProbe {
                     value = actor,
                     detail = record.line.trimToPreview(),
                     strongSignal = false,
+                    labelCopy = uiMsg(SelinuxRowsCopyKey.AUDIT_EVIDENCE_SU_RELATED_AVC),
                 )
             }
             .toList()

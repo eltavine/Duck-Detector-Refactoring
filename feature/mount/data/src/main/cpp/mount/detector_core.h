@@ -19,6 +19,7 @@
 #define DUCKDETECTOR_MOUNT_DETECTOR_CORE_H
 
 #include "mount/anonymous_device_probe.h"
+#include "mount/copy_part_record.h"
 #include <string>
 #include <vector>
 
@@ -30,6 +31,8 @@ namespace duckdetector::mount {
         std::string label;
         std::string value;
         std::string detail;
+        std::string kind;
+        std::vector<MountCopyPartRecord> copyParts;
     };
 
     struct MountSnapshot {

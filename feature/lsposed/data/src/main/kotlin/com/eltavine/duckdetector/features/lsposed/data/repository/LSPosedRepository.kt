@@ -53,6 +53,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -234,6 +238,11 @@ class LSPosedRepository(
             else LSPosedSignalSeverity.WARNING,
             detail = "${trace.group}\n${trace.detail}",
             detailMonospace = true,
+        ).localized(
+            label = nativeTraceLabelCopy(trace.label),
+            value = lsposedText(
+                if (trace.group == "ART") LSPosedCopyKey.SV_ART_REGISTRY else LSPosedCopyKey.SV_MAPPED,
+            ),
         )
     }
 
@@ -296,7 +305,7 @@ internal fun buildEarlyHeapSignal(
         },
         detailMonospace = true,
         heapEvidence = early.matches.firstOrNull(),
-    )
+    ).localized(LSPosedCopyKey.SL_EARLY_HEAP)
 }
 
 private fun LSPosedHeapEvidence.describeMatch(): String = buildString {

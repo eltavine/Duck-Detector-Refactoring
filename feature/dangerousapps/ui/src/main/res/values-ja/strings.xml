@@ -29,4 +29,17 @@ limitations under the License.
     <string name="dangerousapps_section_context">スキャンの概要</string>
     <string name="dangerousapps_section_impact">影響</string>
     <string name="dangerousapps_section_detection_methods">検出方法</string>
+
+    <string name="dangerousapps_copy_dialog_title">対象アプリ一覧</string>
+    <string name="dangerousapps_copy_dialog_summary">この検出器が現在使用している旧式の危険アプリ一覧です。</string>
+    <string name="dangerousapps_copy_fact_targets">対象</string>
+    <string name="dangerousapps_copy_fact_categories">カテゴリー</string>
+    <string name="dangerousapps_copy_dialog_close">閉じる</string>
+    <string name="dangerousapps_copy_dialog_overview">概要</string>
+    <string name="dangerousapps_copy_section_packages">パッケージ</string>
+    <string name="dangerousapps_copy_section_scan">スキャンの概要</string>
+    <string name="dangerousapps_copy_section_history">起動後のパッケージ変更</string>
+    <string name="dangerousapps_copy_no_package_hits">該当パッケージなし</string>
+    <string name="dangerousapps_copy_section_impact">影響</string>
+    <string name="dangerousapps_copy_section_methods">検出方法</string>
 </resources>

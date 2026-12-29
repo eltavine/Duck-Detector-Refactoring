@@ -29,4 +29,17 @@ limitations under the License.
     <string name="dangerousapps_section_context">สรุปการสแกน</string>
     <string name="dangerousapps_section_impact">ผลกระทบ</string>
     <string name="dangerousapps_section_detection_methods">วิธีการตรวจจับ</string>
+
+    <string name="dangerousapps_copy_dialog_title">รายการแอปเป้าหมาย</string>
+    <string name="dangerousapps_copy_dialog_summary">รายการแอปอันตรายแบบเดิมที่ตัวตรวจจับนี้ใช้อยู่ในปัจจุบัน</string>
+    <string name="dangerousapps_copy_fact_targets">เป้าหมาย</string>
+    <string name="dangerousapps_copy_fact_categories">หมวดหมู่</string>
+    <string name="dangerousapps_copy_dialog_close">ปิด</string>
+    <string name="dangerousapps_copy_dialog_overview">ภาพรวม</string>
+    <string name="dangerousapps_copy_section_packages">แพ็กเกจ</string>
+    <string name="dangerousapps_copy_section_scan">สรุปการสแกน</string>
+    <string name="dangerousapps_copy_section_history">การเปลี่ยนแปลงแพ็กเกจนับตั้งแต่บูต</string>
+    <string name="dangerousapps_copy_no_package_hits">ไม่พบแพ็กเกจที่ตรงกัน</string>
+    <string name="dangerousapps_copy_section_impact">ผลกระทบ</string>
+    <string name="dangerousapps_copy_section_methods">วิธีการตรวจจับ</string>
 </resources>

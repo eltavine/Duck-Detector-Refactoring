@@ -21,6 +21,7 @@ import android.system.ErrnoException
 import android.system.Os
 import java.io.File
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbInitSocketSnapshot
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbInitSocketDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbSocketPresence
 
@@ -117,37 +118,48 @@ internal object AdbInitSocketProbe {
         val controlErrno = statErrno(control)
         val statObservation = classifyInitSocketStat(directoryErrno, targetErrno, controlErrno)
         val observation = resolveInitSocketPresence(listed, statObservation)
-        val detail = "listing=${if (listed == null) "unavailable" else "readable"}" +
+        val evidence = "listing=${if (listed == null) "unavailable" else "readable"}" +
             ", directory=${errnoLabel(directoryErrno)}, socket=${errnoLabel(targetErrno)}" +
             ", control=${errnoLabel(controlErrno)}"
-        return when (observation) {
-            AdbInitSocketObservation.PRESENT -> AdbInitSocketSnapshot(
-                AdbProbeState.OBSERVED, AdbSocketPresence.PRESENT,
-                "stat($ADBD_PATH) succeeded, confirming the socket path was resolvable. " + detail,
-            )
+        return initSocketSnapshot(observation, evidence)
+    }
 
-            AdbInitSocketObservation.PRESENT_DENIED -> AdbInitSocketSnapshot(
-                AdbProbeState.OBSERVED, AdbSocketPresence.PRESENT_DENIED,
-                "stat($ADBD_PATH) was refused on the socket inode while the sibling control path did " +
-                    "not exist, so the inode is present and its label hides the attributes. " + detail,
-            )
+    /** Pure presentation-independent mapping so typed notes and canonical evidence stay testable. */
+    internal fun initSocketSnapshot(
+        observation: AdbInitSocketObservation,
+        evidence: String,
+    ): AdbInitSocketSnapshot = when (observation) {
+        AdbInitSocketObservation.PRESENT -> AdbInitSocketSnapshot(
+            AdbProbeState.OBSERVED, AdbSocketPresence.PRESENT,
+            "stat($ADBD_PATH) succeeded, confirming the socket path was resolvable. " + evidence,
+            detailNote = AdbInitSocketDetailNote.Present(ADBD_PATH, evidence),
+        )
 
-            AdbInitSocketObservation.ABSENT -> AdbInitSocketSnapshot(
-                AdbProbeState.NOT_OBSERVED, AdbSocketPresence.ABSENT,
-                "The directory could be resolved and no adbd entry or inode was observed. " + detail,
-            )
+        AdbInitSocketObservation.PRESENT_DENIED -> AdbInitSocketSnapshot(
+            AdbProbeState.OBSERVED, AdbSocketPresence.PRESENT_DENIED,
+            "stat($ADBD_PATH) was refused on the socket inode while the sibling control path did " +
+                "not exist, so the inode is present and its label hides the attributes. " + evidence,
+            detailNote = AdbInitSocketDetailNote.PresentDenied(ADBD_PATH, evidence),
+        )
 
-            AdbInitSocketObservation.DIRECTORY_DENIED -> AdbInitSocketSnapshot(
-                AdbProbeState.PERMISSION_REQUIRED, AdbSocketPresence.UNKNOWN,
-                "This process cannot resolve names in $DIRECTORY, so socket presence is not observable. " +
-                    detail,
-            )
+        AdbInitSocketObservation.ABSENT -> AdbInitSocketSnapshot(
+            AdbProbeState.NOT_OBSERVED, AdbSocketPresence.ABSENT,
+            "The directory could be resolved and no adbd entry or inode was observed. " + evidence,
+            detailNote = AdbInitSocketDetailNote.Absent(evidence),
+        )
 
-            AdbInitSocketObservation.UNKNOWN -> AdbInitSocketSnapshot(
-                AdbProbeState.UNAVAILABLE, AdbSocketPresence.UNKNOWN,
-                "The socket probe produced no interpretable result. " + detail,
-            )
-        }
+        AdbInitSocketObservation.DIRECTORY_DENIED -> AdbInitSocketSnapshot(
+            AdbProbeState.PERMISSION_REQUIRED, AdbSocketPresence.UNKNOWN,
+            "This process cannot resolve names in $DIRECTORY, so socket presence is not observable. " +
+                evidence,
+            detailNote = AdbInitSocketDetailNote.DirectoryDenied(DIRECTORY, evidence),
+        )
+
+        AdbInitSocketObservation.UNKNOWN -> AdbInitSocketSnapshot(
+            AdbProbeState.UNAVAILABLE, AdbSocketPresence.UNKNOWN,
+            "The socket probe produced no interpretable result. " + evidence,
+            detailNote = AdbInitSocketDetailNote.Unknown(evidence),
+        )
     }
 
     /** 0 on success, errno on failure, null when the call could not be classified. */

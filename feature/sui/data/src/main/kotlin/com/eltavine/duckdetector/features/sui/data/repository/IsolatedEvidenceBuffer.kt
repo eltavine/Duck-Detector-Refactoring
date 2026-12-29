@@ -19,6 +19,8 @@
 package com.eltavine.duckdetector.features.sui.data.repository
 
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalDetail
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 
 /** A scan-local, bounded stream. Closing never discards accepted evidence. */
 internal class IsolatedEvidenceBuffer {
@@ -28,12 +30,17 @@ internal class IsolatedEvidenceBuffer {
 
     @Synchronized
     fun add(callerUid: Int, row: SuiSignal): Boolean {
+        val label = row.labelSemantics as? SuiSignalLabel.Isolated ?: return false
         if (closed || callerUid % 100000 !in 99000..99999 ||
             (uid != null && uid != callerUid) || rows.size >= 64 ||
-            !row.label.startsWith("Isolated: ") || row.label in rows || row.detail.length > 16000
+            label.canonical() != row.label || row.label in rows || row.detail.length > 16000
         ) return false
         uid = callerUid
-        rows[row.label] = row.copy(detail = "uid=$callerUid; ${row.detail}")
+        val wrapped = SuiSignalDetail.IsolatedUid(
+            callerUid,
+            row.detailSemantics ?: SuiSignalDetail.Raw(row.detail),
+        )
+        rows[row.label] = row.copy(detail = wrapped.canonical(), detailSemantics = wrapped)
         return true
     }
 

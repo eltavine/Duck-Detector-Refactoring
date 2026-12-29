@@ -21,6 +21,11 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedBridgeFieldProbeResult(
     val signals: List<LSPosedSignal>,
@@ -48,6 +53,7 @@ class LSPosedBridgeFieldProbe {
                 val field = xposedBridgeClass.getDeclaredField(fieldName)
                 field.isAccessible = true
                 val value = runCatching { field.get(null) }.getOrNull()
+                val displayValue = value?.javaClass?.name ?: value?.toString() ?: "null"
                 LSPosedSignal(
                     id = "bridge_field_${fieldName.toSignalIdSegment()}",
                     probe = LSPosedProbe.BRIDGE_FIELD,
@@ -58,9 +64,16 @@ class LSPosedBridgeFieldProbe {
                     detail = buildString {
                         appendLine("Field: $fieldName")
                         append("Value: ")
-                        append(value?.javaClass?.name ?: value?.toString() ?: "null")
+                        append(displayValue)
                     },
                     detailMonospace = true,
+                ).localized(
+                    LSPosedCopyKey.SL_BRIDGE_FIELD,
+                    detail = lsposedText(
+                        LSPosedRuntimeCopyKey.RT_BRIDGE_FIELD_DETAIL,
+                        lsposedLiteral(fieldName),
+                        lsposedLiteral(displayValue),
+                    ),
                 )
             }.getOrNull()
         }

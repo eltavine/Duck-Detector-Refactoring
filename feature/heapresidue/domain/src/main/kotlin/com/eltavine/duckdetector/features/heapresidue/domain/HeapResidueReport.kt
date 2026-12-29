@@ -22,6 +22,7 @@ enum class HeapResidueOutcome { NOT_EVALUATED, UNSUPPORTED, UNAVAILABLE, INCONCL
 enum class HeapResidueArgument { PACKAGE_NAME, NICE_NAME, APP_DATA_DIR }
 enum class HeapResidueProbeFailure { BINDING, HIDDEN_API, DUMP, TIMEOUT, MALFORMED_HPROF, STREAM }
 enum class HeapResidueRetention { UNKNOWN, DISABLED, SAVED, TOO_LARGE, FAILED }
+enum class HeapResidueFailureKind { MESSAGE, CAPTURE_TIMEOUT }
 
 /** Whether the running build was source-audited; newer and pre-release builds rely on runtime checks alone. */
 enum class HeapResidueRelease { UNKNOWN, AUDITED, NEWER, PRERELEASE }
@@ -42,6 +43,7 @@ data class HeapResidueReport(
     val probeFailure: HeapResidueProbeFailure? = null,
     val errorMessage: String? = null,
     val release: HeapResidueRelease = HeapResidueRelease.UNKNOWN,
+    val failureKind: HeapResidueFailureKind = HeapResidueFailureKind.MESSAGE,
 ) {
     companion object {
         fun loading() = HeapResidueReport(HeapResidueStage.LOADING)
@@ -49,6 +51,13 @@ data class HeapResidueReport(
             stage = HeapResidueStage.FAILED,
             outcome = HeapResidueOutcome.UNAVAILABLE,
             errorMessage = message,
+        )
+        fun captureTimedOut() = HeapResidueReport(
+            stage = HeapResidueStage.FAILED,
+            outcome = HeapResidueOutcome.UNAVAILABLE,
+            probeFailure = HeapResidueProbeFailure.TIMEOUT,
+            errorMessage = "Heap capture timed out",
+            failureKind = HeapResidueFailureKind.CAPTURE_TIMEOUT,
         )
     }
 }

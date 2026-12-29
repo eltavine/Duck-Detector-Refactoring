@@ -21,6 +21,8 @@ import com.eltavine.duckdetector.features.tee.data.verification.keystore.Supplem
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.UpdateSubcomponentStaleResponseAnomalyKind
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
 
 internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeScanArtifacts) {
     if (artifacts.keystore2Hook.javaHookDetected) {
@@ -28,7 +30,11 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             fact(
                 "Keystore2",
                 "Binder reply fingerprint matched a Java-hook style path.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_KEYSTORE2,
+                    copyMessage(TeeIndicatorCopyKey.IND_KEYSTORE2_JAVA_HOOK_BODY),
+                ),
             )
         )
     }
@@ -49,7 +55,8 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
                         "Legacy Keystore1 key-generation or chain-reading lifecycle failed."
                     else -> "Legacy USRCERT_/CACERT_ path diverged from the Java KeyStore certificate chain."
                 },
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = legacyKeystoreIndicatorCopy(artifacts),
             )
         )
     }
@@ -60,7 +67,11 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             fact(
                 "listEntries",
                 "containsAlias()/aliases() diverged or crashed with a BadParcelable-style path.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_LIST_ENTRIES,
+                    copyMessage(TeeIndicatorCopyKey.IND_LIST_ENTRIES_DIVERGED_BODY),
+                ),
             )
         )
     }
@@ -71,7 +82,11 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             fact(
                 "listEntriesBatched",
                 "Keystore2 listEntriesBatched(startPastAlias) diverged from expected cursor semantics.",
-                if (artifacts.listEntriesBatched.cursorEchoed) TeeSignalLevel.FAIL else TeeSignalLevel.WARN
+                if (artifacts.listEntriesBatched.cursorEchoed) TeeSignalLevel.FAIL else TeeSignalLevel.WARN,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_LIST_ENTRIES_BATCHED,
+                    copyMessage(TeeIndicatorCopyKey.IND_LIST_ENTRIES_BATCHED_DIVERGED_BODY),
+                ),
             )
         )
     }
@@ -82,7 +97,11 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             fact(
                 "Key metadata",
                 "Keystore2 metadata.key did not normalize to KEY_ID semantics.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_KEY_METADATA,
+                    copyMessage(TeeIndicatorCopyKey.IND_METADATA_KEY_ID_BODY),
+                ),
             )
         )
     }
@@ -93,7 +112,11 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             fact(
                 "Key metadata",
                 "Keystore2 metadata omitted expected modification time or ORIGIN authorization tags.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_KEY_METADATA,
+                    copyMessage(TeeIndicatorCopyKey.IND_METADATA_FIELDS_BODY),
+                ),
             )
         )
     }
@@ -102,7 +125,11 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
             fact(
                 "Keybox import",
                 "Imported marker certificate came back rewritten.",
-                TeeSignalLevel.FAIL
+                TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_KEYBOX_IMPORT,
+                    copyMessage(TeeIndicatorCopyKey.IND_KEYBOX_MARKER_REWRITTEN_BODY),
+                ),
             )
         )
     }
@@ -114,6 +141,10 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
                 "ImportKey narrative",
                 "ImportKey retained attestation narrative detected.",
                 TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_IMPORTKEY_NARRATIVE,
+                    copyMessage(TeeIndicatorCopyKey.IND_IMPORTKEY_NARRATIVE_BODY),
+                ),
             )
         )
     }
@@ -125,6 +156,10 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
                     "getSupplementaryAttestationInfo(MODULE_HASH) returned module info, but attestation omitted MODULE_HASH.",
                     TeeSignalLevel.WARN,
                     hiddenCopyText = artifacts.supplementaryAttestationInfo.diagnosticCopyText,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_MODULE_HASH,
+                        copyMessage(TeeIndicatorCopyKey.IND_MODULE_HASH_OMITTED_BODY),
+                    ),
                 )
             )
         }
@@ -135,6 +170,10 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
                     "Attested MODULE_HASH did not match getSupplementaryAttestationInfo(MODULE_HASH).",
                     TeeSignalLevel.WARN,
                     hiddenCopyText = artifacts.supplementaryAttestationInfo.diagnosticCopyText,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_MODULE_HASH,
+                        copyMessage(TeeIndicatorCopyKey.IND_MODULE_HASH_MISMATCH_BODY),
+                    ),
                 )
             )
         }
@@ -145,6 +184,10 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
                     "Attestation carried MODULE_HASH while getSupplementaryAttestationInfo(MODULE_HASH) was unavailable.",
                     TeeSignalLevel.WARN,
                     hiddenCopyText = artifacts.supplementaryAttestationInfo.diagnosticCopyText,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_MODULE_HASH,
+                        copyMessage(TeeIndicatorCopyKey.IND_MODULE_HASH_UNEXPECTED_BODY),
+                    ),
                 )
             )
         }
@@ -160,6 +203,10 @@ internal fun MutableList<TeeEvidenceItem>.addKeystoreIndicators(artifacts: TeeSc
                 "Update persistence",
                 "UpdateSubcomponent stale TEE response persistence detected.",
                 TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_UPDATE_PERSISTENCE,
+                    copyMessage(TeeIndicatorCopyKey.IND_UPDATE_PERSISTENCE_STALE_BODY),
+                ),
             )
         )
     }

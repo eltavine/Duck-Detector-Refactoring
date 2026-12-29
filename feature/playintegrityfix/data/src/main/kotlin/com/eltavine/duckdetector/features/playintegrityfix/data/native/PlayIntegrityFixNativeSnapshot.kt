@@ -18,11 +18,17 @@
 package com.eltavine.duckdetector.features.playintegrityfix.data.native
 
 import com.eltavine.duckdetector.core.native.NativeCollectionStatus
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixTraceLabel
 
 data class PlayIntegrityFixNativeTrace(
     val severity: String,
     val label: String,
     val detail: String,
+    /**
+     * Typed identity of a label authored by the native probe. Null for raw or unrecognized labels,
+     * which presentation must keep literal. Default keeps older payloads and fixtures source-compatible.
+     */
+    val labelKind: PlayIntegrityFixTraceLabel? = null,
 )
 
 data class PlayIntegrityFixNativeSnapshot(

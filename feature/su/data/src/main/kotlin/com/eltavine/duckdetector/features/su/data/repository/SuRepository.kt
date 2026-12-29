@@ -22,8 +22,11 @@ import com.eltavine.duckdetector.core.platform.PathState
 import com.eltavine.duckdetector.core.platform.PathStat
 import com.eltavine.duckdetector.features.su.data.native.SuNativeBridge
 import com.eltavine.duckdetector.features.su.domain.SuDaemonFinding
+import com.eltavine.duckdetector.features.su.domain.SuMethodDetail
+import com.eltavine.duckdetector.features.su.domain.SuMethodKind
 import com.eltavine.duckdetector.features.su.domain.SuMethodOutcome
 import com.eltavine.duckdetector.features.su.domain.SuMethodResult
+import com.eltavine.duckdetector.features.su.domain.SuMethodSummaryKind
 import com.eltavine.duckdetector.features.su.domain.SuReport
 import com.eltavine.duckdetector.features.su.domain.SuStage
 import java.io.File
@@ -41,7 +44,7 @@ class SuRepository internal constructor(
     override suspend fun scan(): SuReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                SuReport.failed(throwable.message ?: "SU scan failed.")
+                throwable.message?.let(SuReport::failed) ?: SuReport.scanFailed()
             }
     }
 
@@ -138,58 +141,113 @@ class SuRepository internal constructor(
                 appendLine(process)
             }
         }.trim().ifBlank { null }
+        val daemonSummaryKind = when {
+            foundDaemons.isNotEmpty() -> SuMethodSummaryKind.DAEMON_NAMES
+            unobservableDaemonPaths > 0 -> SuMethodSummaryKind.PARTIAL
+            else -> SuMethodSummaryKind.CLEAN
+        }
+        val fileSummaryKind = when {
+            foundSuBinaries.isNotEmpty() -> SuMethodSummaryKind.SU_FOUND
+            unobservableSuPaths > 0 -> SuMethodSummaryKind.PARTIAL
+            else -> SuMethodSummaryKind.CLEAN
+        }
+        val nativeSummaryKind = when {
+            nativeDetected && nativeAvailable -> SuMethodSummaryKind.ROOT_CONTEXT
+            nativeDetected -> SuMethodSummaryKind.FALLBACK_ABNORMAL
+            !nativeAvailable && selfContext.isNotBlank() -> SuMethodSummaryKind.FALLBACK_CONTEXT
+            !nativeAvailable -> SuMethodSummaryKind.UNAVAILABLE
+            else -> SuMethodSummaryKind.NORMAL
+        }
+        val librarySummaryKind = if (nativeAvailable) {
+            SuMethodSummaryKind.LOADED
+        } else {
+            SuMethodSummaryKind.UNAVAILABLE
+        }
 
         return listOf(
             SuMethodResult(
                 label = "daemonScan",
-                summary = when {
-                    foundDaemons.isNotEmpty() -> foundDaemons.values.toSet().joinToString("/")
-                    unobservableDaemonPaths > 0 -> "Partial"
+                summary = when (daemonSummaryKind) {
+                    SuMethodSummaryKind.DAEMON_NAMES -> foundDaemons.values.toSet().joinToString("/")
+                    SuMethodSummaryKind.PARTIAL -> "Partial"
                     else -> "Clean"
                 },
-                outcome = when {
-                    foundDaemons.isNotEmpty() -> SuMethodOutcome.DETECTED
-                    unobservableDaemonPaths > 0 -> SuMethodOutcome.SUPPORT
+                outcome = when (daemonSummaryKind) {
+                    SuMethodSummaryKind.DAEMON_NAMES -> SuMethodOutcome.DETECTED
+                    SuMethodSummaryKind.PARTIAL -> SuMethodOutcome.SUPPORT
                     else -> SuMethodOutcome.CLEAN
                 },
                 detail = foundDaemons.keys.takeIf { it.isNotEmpty() }?.joinToString()
                     ?: unobservedDetail(unobservableDaemonPaths, DAEMON_PATHS.size),
+                kind = SuMethodKind.DAEMON_SCAN,
+                summaryKind = daemonSummaryKind,
+                detailFacts = when {
+                    foundDaemons.isNotEmpty() -> SuMethodDetail.RawLines(foundDaemons.keys.toList())
+                    unobservableDaemonPaths > 0 ->
+                        SuMethodDetail.UnobservedPaths(unobservableDaemonPaths, DAEMON_PATHS.size)
+                    else -> SuMethodDetail.None
+                },
             ),
             SuMethodResult(
                 label = "fileScan",
-                summary = when {
-                    foundSuBinaries.isNotEmpty() -> "SU found"
-                    unobservableSuPaths > 0 -> "Partial"
+                summary = when (fileSummaryKind) {
+                    SuMethodSummaryKind.SU_FOUND -> "SU found"
+                    SuMethodSummaryKind.PARTIAL -> "Partial"
                     else -> "Clean"
                 },
-                outcome = when {
-                    foundSuBinaries.isNotEmpty() -> SuMethodOutcome.DETECTED
-                    unobservableSuPaths > 0 -> SuMethodOutcome.SUPPORT
+                outcome = when (fileSummaryKind) {
+                    SuMethodSummaryKind.SU_FOUND -> SuMethodOutcome.DETECTED
+                    SuMethodSummaryKind.PARTIAL -> SuMethodOutcome.SUPPORT
                     else -> SuMethodOutcome.CLEAN
                 },
                 detail = foundSuBinaries.takeIf { it.isNotEmpty() }?.joinToString()
                     ?: unobservedDetail(unobservableSuPaths, SU_PATHS.size),
+                kind = SuMethodKind.FILE_SCAN,
+                summaryKind = fileSummaryKind,
+                detailFacts = when {
+                    foundSuBinaries.isNotEmpty() -> SuMethodDetail.RawLines(foundSuBinaries)
+                    unobservableSuPaths > 0 ->
+                        SuMethodDetail.UnobservedPaths(unobservableSuPaths, SU_PATHS.size)
+                    else -> SuMethodDetail.None
+                },
             ),
             SuMethodResult(
                 label = "nativeSyscall",
-                summary = when {
-                    nativeDetected && nativeAvailable -> "Root context"
-                    nativeDetected -> "Fallback abnormal"
-                    !nativeAvailable && selfContext.isNotBlank() -> "Fallback context"
-                    !nativeAvailable -> "Unavailable"
+                summary = when (nativeSummaryKind) {
+                    SuMethodSummaryKind.ROOT_CONTEXT -> "Root context"
+                    SuMethodSummaryKind.FALLBACK_ABNORMAL -> "Fallback abnormal"
+                    SuMethodSummaryKind.FALLBACK_CONTEXT -> "Fallback context"
+                    SuMethodSummaryKind.UNAVAILABLE -> "Unavailable"
                     else -> "Normal"
                 },
-                outcome = when {
-                    nativeDetected -> SuMethodOutcome.DETECTED
-                    !nativeAvailable -> SuMethodOutcome.SUPPORT
+                outcome = when (nativeSummaryKind) {
+                    SuMethodSummaryKind.ROOT_CONTEXT,
+                    SuMethodSummaryKind.FALLBACK_ABNORMAL -> SuMethodOutcome.DETECTED
+                    SuMethodSummaryKind.FALLBACK_CONTEXT,
+                    SuMethodSummaryKind.UNAVAILABLE -> SuMethodOutcome.SUPPORT
                     else -> SuMethodOutcome.CLEAN
                 },
                 detail = nativeDetail,
+                kind = SuMethodKind.NATIVE_SYSCALL,
+                summaryKind = nativeSummaryKind,
+                detailFacts = SuMethodDetail.Native(
+                    selfContext = selfContext.ifBlank { null },
+                    nativeAvailable = nativeAvailable,
+                    checkedProcessCount = checkedProcessCount,
+                    deniedProcessCount = deniedProcessCount,
+                    suspiciousProcesses = suspiciousProcesses,
+                ),
             ),
             SuMethodResult(
                 label = "nativeLibrary",
-                summary = if (nativeAvailable) "Loaded" else "Unavailable",
-                outcome = if (nativeAvailable) SuMethodOutcome.CLEAN else SuMethodOutcome.SUPPORT,
+                summary = if (librarySummaryKind == SuMethodSummaryKind.LOADED) "Loaded" else "Unavailable",
+                outcome = if (librarySummaryKind == SuMethodSummaryKind.LOADED) {
+                    SuMethodOutcome.CLEAN
+                } else {
+                    SuMethodOutcome.SUPPORT
+                },
+                kind = SuMethodKind.NATIVE_LIBRARY,
+                summaryKind = librarySummaryKind,
             ),
         )
     }

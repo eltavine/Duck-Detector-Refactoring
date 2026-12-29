@@ -20,23 +20,38 @@ package com.eltavine.duckdetector.features.lsposed.presentation
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapClassification
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedReport
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStage
 import com.eltavine.duckdetector.features.lsposed.domain.hasReducedCoverage
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedText
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.toUiText
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedDetailRowModel
-import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedRowIcon
 
 internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
     return when (report.stage) {
-        LSPosedStage.LOADING -> ScanRow.entries.map { it.placeholder(DetectorStatus.info(InfoKind.SUPPORT), "Pending") }
+        LSPosedStage.LOADING -> ScanRow.entries.map {
+            it.placeholder(
+                DetectorStatus.info(InfoKind.SUPPORT),
+                "Pending",
+                lsposedText(LSPosedCopyKey.VALUE_PENDING),
+            )
+        }
 
-        LSPosedStage.FAILED -> ScanRow.entries.map { it.placeholder(DetectorStatus.info(InfoKind.ERROR), "Error") }
+        LSPosedStage.FAILED -> ScanRow.entries.map {
+            it.placeholder(
+                DetectorStatus.info(InfoKind.ERROR),
+                "Error",
+                lsposedText(LSPosedCopyKey.VALUE_ERROR),
+            )
+        }
 
         LSPosedStage.READY -> listOf(
             LSPosedDetailRowModel(
@@ -47,6 +62,7 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
                     else -> DetectorStatus.allClear()
                 },
+                copy = ScanRow.DANGER_SIGNALS.copyRow(lsposedLiteral(report.dangerSignalCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.REVIEW_SIGNALS.label,
@@ -56,11 +72,13 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.hasReducedCoverage() -> DetectorStatus.info(InfoKind.SUPPORT)
                     else -> DetectorStatus.allClear()
                 },
+                copy = ScanRow.REVIEW_SIGNALS.copyRow(lsposedLiteral(report.warningSignalCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.CLASS_HITS.label,
                 value = report.classHitCount.toString(),
                 status = if (report.classHitCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
+                copy = ScanRow.CLASS_HITS.copyRow(lsposedLiteral(report.classHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.CLASS_LOADER_HITS.label,
@@ -74,28 +92,33 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.classLoaderHitCount > 0 -> DetectorStatus.warning()
                     else -> DetectorStatus.allClear()
                 },
+                copy = ScanRow.CLASS_LOADER_HITS.copyRow(lsposedLiteral(report.classLoaderHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.BRIDGE_FIELD_HITS.label,
                 icon = ScanRow.BRIDGE_FIELD_HITS.icon,
                 value = report.bridgeFieldHitCount.toString(),
                 status = if (report.bridgeFieldHitCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
+                copy = ScanRow.BRIDGE_FIELD_HITS.copyRow(lsposedLiteral(report.bridgeFieldHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.STACK_HITS.label,
                 icon = ScanRow.STACK_HITS.icon,
                 value = report.stackHitCount.toString(),
                 status = if (report.stackHitCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
+                copy = ScanRow.STACK_HITS.copyRow(lsposedLiteral(report.stackHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.CALLBACK_HITS.label,
                 value = report.callbackHitCount.toString(),
                 status = if (report.callbackHitCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
+                copy = ScanRow.CALLBACK_HITS.copyRow(lsposedLiteral(report.callbackHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.BINDER_HITS.label,
                 value = report.binderHitCount.toString(),
                 status = if (report.binderHitCount > 0) DetectorStatus.danger() else DetectorStatus.allClear(),
+                copy = ScanRow.BINDER_HITS.copyRow(lsposedLiteral(report.binderHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.RUNTIME_ARTIFACT_HITS.label,
@@ -110,12 +133,18 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.runtimeArtifactAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },
+                copy = ScanRow.RUNTIME_ARTIFACT_HITS.copyRow(
+                    lsposedLiteral(report.runtimeArtifactHitCount.toString()),
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.RUNTIME_ARTIFACTS_AVAILABILITY.label,
                 value = if (report.runtimeArtifactAvailable) "Checked" else "Unavailable",
                 status = if (report.runtimeArtifactAvailable) DetectorStatus.allClear() else DetectorStatus.info(
                     InfoKind.SUPPORT
+                ),
+                copy = ScanRow.RUNTIME_ARTIFACTS_AVAILABILITY.copyRow(
+                    checkedCopy(report.runtimeArtifactAvailable),
                 ),
             ),
             LSPosedDetailRowModel(
@@ -135,6 +164,7 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.logcatAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },
+                copy = ScanRow.LOGCAT_HITS.copyRow(lsposedLiteral(report.logcatHitCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.LOGCAT_AVAILABILITY.label,
@@ -142,6 +172,7 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 status = if (report.logcatAvailable) DetectorStatus.allClear() else DetectorStatus.info(
                     InfoKind.SUPPORT
                 ),
+                copy = ScanRow.LOGCAT_AVAILABILITY.copyRow(checkedCopy(report.logcatAvailable)),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.DIRTY_POLICY_HITS.label,
@@ -161,6 +192,7 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.dirtyPolicyAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },
+                copy = ScanRow.DIRTY_POLICY_HITS.copyRow(lsposedLiteral(report.policySignalCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.DIRTY_POLICY_AVAILABILITY.label,
@@ -169,6 +201,9 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 status = if (report.dirtyPolicyAvailable) DetectorStatus.allClear() else DetectorStatus.info(
                     InfoKind.SUPPORT
                 ),
+                copy = ScanRow.DIRTY_POLICY_AVAILABILITY.copyRow(
+                    checkedCopy(report.dirtyPolicyAvailable),
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.MANAGER_PACKAGES.label,
@@ -176,12 +211,14 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 value = report.managerPackageCount.toString(),
                 status = if (report.managerPackageCount > 0)
                     DetectorStatus.warning() else DetectorStatus.allClear(),
+                copy = ScanRow.MANAGER_PACKAGES.copyRow(lsposedLiteral(report.managerPackageCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.MODULE_APPS.label,
                 value = report.moduleAppCount.toString(),
                 status = if (report.moduleAppCount > 0)
                     DetectorStatus.warning() else DetectorStatus.allClear(),
+                copy = ScanRow.MODULE_APPS.copyRow(lsposedLiteral(report.moduleAppCount.toString())),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.NATIVE_MAPS.label,
@@ -195,6 +232,13 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     report.nativeMapsAvailable -> DetectorStatus.allClear()
                     else -> DetectorStatus.info(InfoKind.SUPPORT)
                 },
+                copy = ScanRow.NATIVE_MAPS.copyRow(
+                    if (report.nativeMapsAvailable || report.nativeMapsHitCount > 0) {
+                        lsposedLiteral(report.nativeMapsHitCount.toString())
+                    } else {
+                        lsposedText(LSPosedCopyKey.VALUE_NA)
+                    },
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.NATIVE_HEAP.label,
@@ -208,6 +252,16 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 status = report.heapStatus(),
                 detail = report.runtimeHeap.describeHeapSample("Runtime scan"),
                 detailMonospace = true,
+                copy = ScanRow.NATIVE_HEAP.copyRow(
+                    value = if (report.nativeHeapAvailable || report.nativeHeapHitCount > 0) {
+                        fractionCopy(report.nativeHeapHitCount, report.nativeHeapScannedRegions)
+                    } else {
+                        lsposedText(LSPosedCopyKey.VALUE_NA)
+                    },
+                    detail = report.runtimeHeap.describeHeapSampleCopy(
+                        LSPosedRuntimeCopyKey.RT_HEAP_LABEL_RUNTIME_SCAN,
+                    ),
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.NATIVE_ART_CLASSLOADERS.label,
@@ -226,6 +280,17 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                         DetectorStatus(DetectionSeverity.INFO)
                     else -> DetectorStatus.allClear()
                 },
+                copy = ScanRow.NATIVE_ART_CLASSLOADERS.copyRow(
+                    if (report.nativeArtClassLoaderAvailable) {
+                        lsposedText(
+                            LSPosedCopyKey.SCAN_ART_GAP,
+                            lsposedLiteral(report.nativeArtClassLoaderCount.toString()),
+                            lsposedLiteral(report.classLoaderCensus.censusGapCount.toString()),
+                        )
+                    } else {
+                        lsposedText(LSPosedCopyKey.VALUE_NA)
+                    },
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.HEAP_ASSESSMENT.label,
@@ -245,6 +310,10 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                         append(report.heapAssessment.supportingSignalIds.joinToString())
                     }
                 },
+                copy = ScanRow.HEAP_ASSESSMENT.copyRow(
+                    value = report.heapAssessment.classification.copyLabel(),
+                    detail = heapAssessmentDetailCopy(report),
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.EARLY_HEAP.label,
@@ -270,6 +339,17 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                 },
                 detail = report.earlyHeap.describeHeapSample("NativeActivity startup capture"),
                 detailMonospace = true,
+                copy = ScanRow.EARLY_HEAP.copyRow(
+                    value = when {
+                        !report.earlyHeap.captured -> lsposedText(LSPosedCopyKey.VALUE_NOT_CAPTURED)
+                        report.earlyHeap.available || report.earlyHeap.hitCount > 0 ->
+                            fractionCopy(report.earlyHeap.hitCount, report.earlyHeap.scannedRegions)
+                        else -> lsposedText(LSPosedCopyKey.VALUE_NA)
+                    },
+                    detail = report.earlyHeap.describeHeapSampleCopy(
+                        LSPosedRuntimeCopyKey.RT_HEAP_LABEL_EARLY_CAPTURE,
+                    ),
+                ),
             ),
             LSPosedDetailRowModel(
                 label = ScanRow.PACKAGE_VISIBILITY.label,
@@ -280,114 +360,36 @@ internal fun buildScanRows(report: LSPosedReport): List<LSPosedDetailRowModel> {
                     LSPosedPackageVisibility.RESTRICTED -> DetectorStatus.info(InfoKind.SUPPORT)
                     LSPosedPackageVisibility.UNKNOWN -> DetectorStatus.info(InfoKind.ERROR)
                 },
+                copy = ScanRow.PACKAGE_VISIBILITY.copyRow(report.packageVisibility.copyLabel()),
             ),
         )
     }
 }
 
-private fun LSPosedReport.heapStatus(): DetectorStatus = when {
-    nativeHeapHitCount > 0 -> DetectorStatus.info(InfoKind.SUPPORT)
-    runtimeHeap.coverageKnown && runtimeHeap.coverageComplete &&
-        nativeHeapAvailable -> DetectorStatus.allClear()
-    else -> DetectorStatus.info(InfoKind.SUPPORT)
-}
+private fun checkedCopy(checked: Boolean): UiText = lsposedText(
+    if (checked) LSPosedCopyKey.VALUE_CHECKED else LSPosedCopyKey.VALUE_UNAVAILABLE,
+)
 
-private fun LSPosedReport.heapAssessmentStatus(): DetectorStatus = when {
-    heapAssessment.heapSeverity == LSPosedSignalSeverity.DANGER -> DetectorStatus.danger()
-    heapAssessment.heapSeverity == LSPosedSignalSeverity.WARNING -> DetectorStatus.warning()
-    heapAssessment.classification == LSPosedHeapClassification.NO_EARLY_RESIDUE ->
-        DetectorStatus.allClear()
-    else -> DetectorStatus.info(InfoKind.SUPPORT)
-}
+private fun fractionCopy(hits: Int, scannedRegions: Int): UiText = lsposedText(
+    LSPosedCopyKey.SCAN_HEAP_FRACTION,
+    lsposedLiteral(hits.toString()),
+    lsposedLiteral(scannedRegions.toString()),
+)
 
-private fun LSPosedHeapSample.describeHeapSample(label: String): String = buildString {
-    append(label)
-    if (phase.isNotEmpty()) {
-        append(" (")
-        append(phase)
-        append(")")
+private fun heapAssessmentDetailCopy(report: LSPosedReport): UiText {
+    val assessment = report.heapAssessment
+    val reasoning = assessment.reasoningCopy?.toUiText() ?: lsposedLiteral(assessment.reasoning)
+    val confidence = assessment.confidence.copyLabel()
+    val shared = lsposedLiteral(assessment.sharedSignatures.size.toString())
+    return if (assessment.supportingSignalIds.isEmpty()) {
+        lsposedText(LSPosedCopyKey.HEAP_ASSESSMENT_DETAIL, reasoning, confidence, shared)
+    } else {
+        lsposedText(
+            LSPosedCopyKey.HEAP_ASSESSMENT_DETAIL_IDS,
+            reasoning,
+            confidence,
+            shared,
+            lsposedLiteral(assessment.supportingSignalIds.joinToString()),
+        )
     }
-    append(": ")
-    append(
-        when {
-            !captured -> "Not captured"
-            !available -> "Incomplete / unavailable"
-            else -> "Captured"
-        }
-    )
-    append("; regions=")
-    append(scannedRegions)
-    append("; hits=")
-    append(hitCount)
-    append(" region(s); recorded evidence=")
-    append(matches.size)
-    if (coverageKnown) {
-        append("; resident_read=")
-        append(readBytes)
-        append("/")
-        append(residentBytes)
-        append(" bytes")
-        append("; mapped=")
-        append(mappedBytes)
-        append(" bytes")
-        append("; resident_coverage=")
-        append(if (coverageComplete) "complete" else "limited")
-        append("; budget_exhausted=")
-        append(budgetExhausted)
-        append("; legacy-window fallback may read nonresident pages")
-    }
-    for ((index, match) in matches.withIndex()) {
-        appendLine()
-        append("Evidence #")
-        append(index + 1)
-        append(": ")
-        if (match.identifier != null) {
-            append("Complete candidate identifier: ")
-            append(match.identifier)
-        } else {
-            append("Keyword only: ")
-            append(match.keyword)
-            append(" (full package/class name not recovered)")
-        }
-        appendLine()
-        if (match.surroundingToken != null) {
-            append("Contiguous token (diagnostic only): ").append(match.surroundingToken).appendLine()
-        }
-        append("Matched keyword: ").append(match.keyword).appendLine()
-        append("Region: ").append(match.region).appendLine()
-        append("Phase: ").append(match.phase)
-        append(" | sample=").append(match.sample)
-        append(" | offset=").append(match.regionOffset)
-        append(" | startup-argument-like=").append(match.startupArgumentLike)
-    }
-}
-
-/** The scan section's rows, in order, with the icon each row shows. */
-private enum class ScanRow(val label: String, val icon: LSPosedRowIcon? = null) {
-    DANGER_SIGNALS("Danger signals"),
-    REVIEW_SIGNALS("Review signals"),
-    CLASS_HITS("Class hits"),
-    CLASS_LOADER_HITS("ClassLoader hits"),
-    BRIDGE_FIELD_HITS("Bridge field hits", LSPosedRowIcon.BRIDGE),
-    STACK_HITS("Stack hits", LSPosedRowIcon.HOOK),
-    CALLBACK_HITS("Callback hits"),
-    BINDER_HITS("Binder hits"),
-    RUNTIME_ARTIFACT_HITS("Runtime artifact hits"),
-    RUNTIME_ARTIFACTS_AVAILABILITY("Runtime artifacts availability"),
-    LOGCAT_HITS("Logcat hits"),
-    LOGCAT_AVAILABILITY("Logcat availability"),
-    DIRTY_POLICY_HITS("Dirty policy hits", LSPosedRowIcon.POLICY),
-    DIRTY_POLICY_AVAILABILITY("Dirty policy availability", LSPosedRowIcon.POLICY),
-    MANAGER_PACKAGES("Manager packages", LSPosedRowIcon.PACKAGE),
-    MODULE_APPS("Module apps"),
-    NATIVE_MAPS("Native maps"),
-    NATIVE_HEAP("Native heap", LSPosedRowIcon.MEMORY),
-    NATIVE_ART_CLASSLOADERS("ART ClassLoaders", LSPosedRowIcon.MEMORY),
-    HEAP_ASSESSMENT("Heap assessment", LSPosedRowIcon.MEMORY),
-    EARLY_HEAP("Early heap", LSPosedRowIcon.MEMORY),
-    PACKAGE_VISIBILITY("Package visibility", LSPosedRowIcon.PACKAGE),
-    ;
-
-    fun placeholder(status: DetectorStatus, value: String) =
-        LSPosedDetailRowModel(label = label, value = value, status = status, icon = icon)
 }

@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">Вплив</string>
     <string name="su_section_detection_methods">Методи виявлення</string>
     <string name="su_section_scan_summary">Підсумок сканування</string>
+    <string name="su_copy_verdict_no_indicators">Ознак Root не виявлено</string>
+    <string name="su_copy_verdict_no_indicators_limited">Доступні перевірки не виявили ознак Root</string>
+    <string name="su_copy_summary_clean">Типових слідів бінарних файлів su, демонів adb або нативних перевірок контексту SELinux не виявлено.</string>
+    <string name="su_copy_subtitle_ready_native">Шляхів SU: %1$s · шляхів демонів adb: %2$s · перевірка native /proc</string>
+    <string name="su_copy_subtitle_ready_fallback">Шляхів SU: %1$s · шляхів демонів adb: %2$s · резервний власний контекст</string>
+    <string name="su_copy_verdict_loading">Перевіряємо сліди Root</string>
+    <string name="su_copy_summary_loading">Збираємо локальні докази за допомогою перевірок файлів, PATH, демонів adb, контексту SELinux та видимості /proc.</string>
+    <string name="su_copy_summary_failed">Сканування SU завершилося помилкою до збору доказів Root.</string>
+    <string name="su_copy_summary_abnormal_context">Перевірки контексту SELinux виявили аномальні мітки застосунків або залишкові контексти процесів, що узгоджуються з Root.</string>
+    <string name="su_copy_summary_su_binaries">Типові бінарні файли su знайдено в системних місцях або каталогах під керуванням adb.</string>
+    <string name="su_copy_summary_proc_unavailable">Перевірки файлів і демонів не виявили проблем, але перелік процесів через /proc за допомогою JNI був недоступний.</string>
+    <string name="su_copy_impact_gathering">Збираються локальні докази Root.</string>
+    <string name="su_copy_impact_privilege_tools">Інструменти підвищення привілеїв наявні або видимі з контексту цієї програми.</string>
+    <string name="su_copy_impact_root_manager">Менеджери Root можуть приховувати файли, змінювати поведінку системи та послаблювати сигнали довіри програм.</string>
+    <string name="su_copy_impact_sensitive_apps">Банківські, платіжні, DRM-програми та програми, чутливі до цілісності системи, можуть відмовитися запускатися.</string>
+    <string name="su_copy_impact_no_common_artifacts">Типових бінарних файлів SU або демонів Root через adb не виявлено.</string>
+    <string name="su_copy_impact_context_normal">Нативні перевірки контексту SELinux залишалися в межах звичайного контексту програми.</string>
+    <string name="su_copy_impact_heuristic_not_proof">Це евристичні докази, а не підтвердження того, що пристрій не змінювали.</string>
+    <string name="su_copy_impact_file_adb_clean">Перевірки файлів і демонів adb не виявили проблем.</string>
+    <string name="su_copy_impact_proc_unavailable">У цій збірці недоступна нативна перевірка контексту процесів через /proc.</string>
+    <string name="su_copy_impact_absence_not_proof">Відсутність типових артефактів SU не доводить, що доступ Root неможливий.</string>
+    <string name="su_copy_row_su_binaries">Бінарні файли SU</string>
+    <string name="su_copy_scan_su_paths_checked">Перевірені шляхи SU</string>
 </resources>

@@ -20,6 +20,7 @@
           "ui": false,
           "may_depend_on": [],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":capability:*:domain"
           ]
@@ -31,6 +32,7 @@
             "domain"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:native",
             ":core:platform",
@@ -47,6 +49,7 @@
             "domain"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:report",
             ":core:scan",
@@ -62,6 +65,7 @@
             "presentation"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:report",
             ":core:detector",
@@ -79,6 +83,7 @@
             "detector"
           ],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":core:report",
             ":core:scan",
@@ -158,10 +163,16 @@
       "kind": "android-library",
       "ui": false,
       "allowed_project_dependencies": [
+        ":core:copy",
         ":core:evidence",
         ":core:report",
         ":core:scan"
       ]
+    },
+    ":core:copy": {
+      "kind": "jvm",
+      "ui": false,
+      "allowed_project_dependencies": []
     },
     ":core:evidence": {
       "kind": "jvm",
@@ -193,6 +204,7 @@
       "kind": "jvm",
       "ui": false,
       "allowed_project_dependencies": [
+        ":core:copy",
         ":core:evidence",
         ":core:report"
       ]
@@ -201,6 +213,7 @@
       "kind": "android-library",
       "ui": true,
       "allowed_project_dependencies": [
+        ":core:copy",
         ":core:designsystem",
         ":core:detector",
         ":core:evidence",

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mount_card_finding_detail_preload_join">%1$s | %2$s</string>
+    <string name="mount_card_finding_detail_runtime_part">运行时 mountinfo：%1$s</string>
+    <string name="mount_card_part_mount_source_dmverity">来源=%1$s。仅凭来源路径无法确定 dm-verity 状态。</string>
+    <string name="mount_card_part_system_rw_mount_options">挂载选项：%1$s</string>
+    <string name="mount_card_part_mount_id_observation">相邻 mountinfo 记录：%1$s（ID %2$s）→ %3$s（ID %4$s）。挂载 ID 不必连续；这不能证明存在隐藏挂载。</string>
+    <string name="mount_card_part_native_peer_group_gap">缺失 %1$s，允许 %2$s。原始环境启发式判断。</string>
+    <string name="mount_card_part_native_minor_device_gap">预期次设备号 %1$s，实际观测 %2$s。原始环境启发式判断。</string>
+    <string name="mount_card_part_native_mount_id_bit4">NativeTest bit4 ART 后继：挂载 %1$s → %2$s（%3$s）。仅凭挂载 ID 空隙无法判定隐藏。</string>
+    <string name="mount_card_part_native_mount_id_bit8">NativeTest bit8 历史挂载后继：%1$s → %2$s，位于 %3$s。仅凭挂载 ID 空隙无法判定隐藏。</string>
+    <string name="mount_card_part_native_mount_id_bit16">NativeTest bit16 data_mirror 前驱缺失：%1$s 位于 %2$s 之后。仅凭挂载 ID 空隙无法判定隐藏。</string>
+    <string name="mount_card_part_statx_data_mount_id">原始 FindMountInfoLoophole 判定：最后一个字面 /data/data 挂载 ID=%1$s，解析得到的 statx 挂载 ID=%2$s。被覆盖的挂载或符号链接可能合法地解析到另一个 ID。不能单独作为 Root 证据。</string>
+    <string name="mount_card_part_statx_mount_id_observation">statx=%1$s 未出现在较早的 mountinfo 捕获中。两次捕获并非原子操作；在推断篡改前，必须排除挂载变化或可见性不完整的可能。</string>
+    <string name="mount_card_part_anon_complete_capture">需要一份完整且有效的 /proc/self/mountinfo 捕获。</string>
+    <string name="mount_card_part_anon_no_floor">没有可用的 tmpfs/cgroup 下界。</string>
+    <string name="mount_card_part_anon_no_ceiling">当前用户没有可访问的 FUSE 上界。</string>
+    <string name="mount_card_part_anon_external_storage_unavailable">当前用户的 external-storage 路径不可用。</string>
+    <string name="mount_card_part_anon_anchor_order">锚点顺序不可用：%1$s=0:%2$s，%3$s=0:%4$s。</string>
+    <string name="mount_card_part_anon_window">窗口：%1$s=0:%2$s .. %3$s=0:%4$s；可见的唯一设备数=%5$s。仅比较可见设备之间的内部区间。</string>
+    <string name="mount_card_part_anon_app_boundary">窗口止于应用私有 tmpfs 变动之前；覆盖并不完整。FUSE 上界：%1$s=0:%2$s。</string>
+    <string name="mount_card_part_anon_too_few">可比较的内部设备过少。</string>
+    <string name="mount_card_part_anon_gap">空隙 0:%1$s..0:%2$s 位于 %3$s 与 %4$s 之间。</string>
+    <string name="mount_card_part_anon_gap_runs">连续空隙段=%1$s。</string>
+    <string name="mount_card_part_anon_only_first_eight">仅显示前八个区间。</string>
+    <string name="mount_card_part_anon_overlay_records">Overlayfs 记录数=%1$s；仅凭此视图无法完整归因层伪设备。</string>
+    <string name="mount_card_part_anon_limits">已释放的 ID、仅内核内部的分配以及其他命名空间都可能解释这些空隙。这些是非原子观测，不能作为 root 或 Vector 的证据；bind mount 复用 superblock，可能不会产生额外的匿名设备号。</string>
+    <string name="mount_card_part_preload_source">来源=启动预加载</string>
+    <string name="mount_card_part_preload_stale_context">上下文=过期</string>
+    <string name="mount_card_part_preload_residue_mnt_strings_mount">历史 TLS 挂载：%1$s → %2$s（%3$s）</string>
+    <string name="mount_card_part_preload_live_mount_message">可见的早期挂载：%1$s → %2$s（%3$s）</string>
+    <string name="mount_card_part_preload_live_mount_context">在 NativeActivity 预加载期间捕获，并非历史 TLS 残留</string>
+    <string name="mount_card_part_preload_futile_hide_ns_mtime">ns/mnt inode ctime 观测：delta=%1$s ns</string>
+    <string name="mount_card_part_preload_futile_hide_mountinfo_mtime">mountinfo inode ctime 观测：delta=%1$s ns</string>
+    <string name="mount_card_part_preload_mount_id_note">挂载 ID 不必连续；重复的启动时/运行时观测不能证明存在隐藏挂载。</string>
+    <string name="mount_card_part_preload_minor_dev_gap_expected">前一次设备号 + 1=%1$s，实际得到 %2$s，位于 %3$s</string>
+    <string name="mount_card_part_preload_minor_dev_gap_tmpfs">tmpfs 次设备号位于 /dev 与 /sys 之间：%1$s（次设备号 %2$s）</string>
+    <string name="mount_card_part_preload_peer_group_gap">未出现的组 ID 数=%1$s。Peer group ID 是全局的，在此命名空间中不必连续。</string>
+    <string name="mount_card_part_preload_mount_id_bit4">NativeTest bit4 ART 后继：挂载 %1$s → %2$s（%3$s）。仅为历史位条件：挂载 ID 可能被复用或跳过。</string>
+    <string name="mount_card_part_preload_mount_id_bit8">NativeTest bit8 历史挂载后继：%1$s → %2$s，位于 %3$s。仅为历史位条件：挂载 ID 可能被复用或跳过。</string>
+    <string name="mount_card_part_preload_mount_id_bit16">NativeTest bit16 data_mirror 前驱缺失：%1$s 位于 %2$s 之后。仅为历史位条件：挂载 ID 可能被复用或跳过。</string>
+</resources>

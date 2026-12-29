@@ -17,11 +17,21 @@
 
 #include "memory/detectors/vdso_detector.h"
 
+#include "memory/common/native_copy.h"
+
 #include <sys/auxv.h>
 
 #include <sstream>
 
 namespace duckdetector::memory {
+
+    namespace {
+        std::string hex_value(const std::uintptr_t value) {
+            std::ostringstream out;
+            out << std::hex << value;
+            return out.str();
+        }
+    }
 
     VdsoSignals detect_vdso_anomalies(const std::vector<MapEntry> &maps) {
         VdsoSignals signals;
@@ -61,6 +71,9 @@ namespace duckdetector::memory {
                             .label = "Unexpected [vdso] mapping count",
                             .detail = detail.str(),
                             .severity = FindingSeverity::kHigh,
+                            .label_copy = copy::VdsoUnexpectedMappingCount(),
+                            .detail_copy = copy::VdsoDetailUnexpectedCount(
+                                    vdso_entries.size(), hex_value(auxv_base)),
                     }
             );
             return signals;
@@ -78,6 +91,9 @@ namespace duckdetector::memory {
                             .label = "Writable [vdso] mapping",
                             .detail = detail.str(),
                             .severity = FindingSeverity::kHigh,
+                            .label_copy = copy::VdsoWritableMapping(),
+                            .detail_copy = copy::VdsoDetailWritable(
+                                    hex_value(entry.start), hex_value(entry.end)),
                     }
             );
         }
@@ -94,6 +110,9 @@ namespace duckdetector::memory {
                             .label = "vDSO base mismatch",
                             .detail = detail.str(),
                             .severity = FindingSeverity::kMedium,
+                            .label_copy = copy::VdsoBaseMismatch(),
+                            .detail_copy = copy::VdsoDetailBaseMismatch(
+                                    hex_value(auxv_base), hex_value(entry.start)),
                     }
             );
         }

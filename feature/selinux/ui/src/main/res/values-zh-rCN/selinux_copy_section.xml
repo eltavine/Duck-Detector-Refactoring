@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_security_state">安全状态</string>
+    <string name="selinux_copy_impact">影响</string>
+    <string name="selinux_copy_detection_methods">检测方法</string>
+    <string name="selinux_copy_policy_analysis">策略分析</string>
+    <string name="selinux_copy_audit_integrity">审计完整性</string>
+    <string name="selinux_copy_device_info">设备信息</string>
+    <string name="selinux_copy_reference">参考资料</string>
+</resources>

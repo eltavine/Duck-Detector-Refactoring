@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.memory.domain.MemoryMethodResult
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
 import com.eltavine.duckdetector.features.memory.domain.MemoryStage
 import com.eltavine.duckdetector.features.memory.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCardCopyMapper
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryCardModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryDetailRowModel
 import com.eltavine.duckdetector.features.memory.presentation.model.MemoryHeaderFact
@@ -64,6 +65,7 @@ class MemoryCardModelMapper {
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
             integrityOverview = buildIntegrityOverview(report),
+            copy = MemoryCardCopyMapper().map(report),
         )
     }
 

@@ -21,8 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
 import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
@@ -35,44 +34,48 @@ internal fun LSPosedClassLoaderDialog(
     overview: LSPosedClassLoaderOverviewModel,
     onDismiss: () -> Unit,
 ) {
-    val groupedLoaders = remember(overview.loaderRows) {
-        overview.loaderRows.groupBy { it.groupLabel }
+    val copy = overview.copy ?: return
+    val dialog = copy.dialog
+    val groupedLoaders: Map<String, List<GroupedDetailRow>> = buildMap<String, MutableList<GroupedDetailRow>> {
+        overview.loaderRows.forEachIndexed { index, row ->
+            val rowCopy = copy.loaderRows.getOrNull(index) ?: return@forEachIndexed
+            val group = rowCopy.groupLabel.resolve()
+            getOrPut(group) { mutableListOf() }.add(
+                GroupedDetailRow(
+                    title = row.className,
+                    summary = rowCopy.summary.resolve(),
+                    key = "${row.className}:$index",
+                ),
+            )
+        }
     }
-    val overviewTitle = stringResource(R.string.lsposed_census_overview)
-    val artCountLabel = stringResource(R.string.lsposed_metric_art_classlinker)
-    val jvmCountLabel = stringResource(R.string.lsposed_metric_jvm_reachable)
-    val gapCountLabel = stringResource(R.string.lsposed_metric_census_gap)
-    val emptyTitle = stringResource(R.string.lsposed_census_empty_title)
-    val emptySummary = stringResource(R.string.lsposed_census_empty_summary)
+    val overviewTitle = dialog.overview.resolve()
+    val metricItems = copy.metrics.map { metric ->
+        GroupedDetailMetric(
+            value = metric.value.resolve(),
+            label = metric.label.resolve(),
+        )
+    }
+    val emptyRow = GroupedDetailRow(
+        title = dialog.emptyTitle.resolve(),
+        summary = dialog.emptySummary.resolve(),
+        key = "empty",
+    )
 
     AdaptiveShellLazyDetailsDialog(
         show = show,
-        title = stringResource(R.string.lsposed_census_title),
-        summary = stringResource(R.string.lsposed_census_summary),
+        title = dialog.title.resolve(),
+        summary = dialog.summary.resolve(),
         icon = Icons.Rounded.Layers,
-        closeLabel = stringResource(R.string.lsposed_census_close),
+        closeLabel = dialog.close.resolve(),
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
         groupedDetailsContent(
             overviewTitle = overviewTitle,
-            metrics = {
-                listOf(
-                    GroupedDetailMetric(value = overview.artRegisteredCount.toString(), label = artCountLabel),
-                    GroupedDetailMetric(value = overview.jvmReachableCount.toString(), label = jvmCountLabel),
-                    GroupedDetailMetric(value = overview.censusGapCount.toString(), label = gapCountLabel),
-                )
-            },
-            groups = groupedLoaders.mapValues { (_, rows) ->
-                rows.mapIndexed { index, row ->
-                    GroupedDetailRow(
-                        title = row.className,
-                        summary = row.summary,
-                        key = "${row.className}:$index",
-                    )
-                }
-            },
-            emptyRow = GroupedDetailRow(title = emptyTitle, summary = emptySummary, key = "empty"),
+            metrics = { metricItems },
+            groups = groupedLoaders,
+            emptyRow = emptyRow,
             emptyKeyPrefix = "empty-loaders",
         )
     }

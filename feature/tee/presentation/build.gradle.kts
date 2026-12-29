@@ -21,6 +21,7 @@ plugins {
 
 dependencies {
     api(project(":capability:attestation:domain"))
+    api(project(":core:copy"))
     api(project(":core:evidence"))
     api(project(":core:report"))
     api(project(":feature:tee:domain"))

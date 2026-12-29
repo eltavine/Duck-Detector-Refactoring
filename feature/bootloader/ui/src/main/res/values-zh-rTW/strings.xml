@@ -23,4 +23,39 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">偵測方法</string>
     <string name="bootloader_section_scan_summary">掃描摘要</string>
     <string name="bootloader_widevine_consistency_review">需要檢查 Widevine 一致性</string>
+    <string name="bootloader_copy_title">開機載入程式</string>
+    <string name="bootloader_copy_verdict_loading">正在檢查開機狀態與 Verified Boot 證據</string>
+    <string name="bootloader_copy_summary_failed">開機載入程式掃描在收集證據前失敗。</string>
+    <string name="bootloader_copy_summary_danger">裝置解鎖、Attestation 結果矛盾、憑證信任異常或 Verified Boot 失敗，都代表裝置可信度降低。</string>
+    <string name="bootloader_copy_summary_warning">開機鏈未發現明顯損壞，但自訂 Root、純軟體證據、Widevine DRM 或多來源一致性訊號仍需複核。</string>
+    <string name="bootloader_copy_summary_properties_only">開機屬性看起來較為保守，但由於 Attestation RootOfTrust 無法使用，結果只能回退至軟體可讀取的訊號。</string>
+    <string name="bootloader_copy_summary_unavailable">Attestation RootOfTrust 與可讀取的開機屬性都未提供足夠資料，無法可靠判斷 bootloader 狀態。</string>
+    <string name="bootloader_copy_summary_clean">現有開機證據中未觀察到解鎖狀態或完整性矛盾。各項檢查展示了實際比較涵蓋範圍。</string>
+    <string name="bootloader_copy_fact_state">狀態</string>
+    <string name="bootloader_copy_fact_tier">安全等級</string>
+    <string name="bootloader_copy_fact_trust">信任</string>
+    <string name="bootloader_copy_value_pending">待處理</string>
+    <string name="bootloader_copy_value_error">錯誤</string>
+    <string name="bootloader_copy_state_verified">已驗證</string>
+    <string name="bootloader_copy_state_failed">失敗</string>
+    <string name="bootloader_copy_state_unknown">未知</string>
+    <string name="bootloader_copy_proof_properties">屬性</string>
+    <string name="bootloader_copy_proof_unavailable">不適用</string>
+    <string name="bootloader_copy_tier_software">軟體級</string>
+    <string name="bootloader_copy_tier_none">無</string>
+    <string name="bootloader_copy_tier_unknown">未知</string>
+    <string name="bootloader_copy_trust_factory">原廠</string>
+    <string name="bootloader_copy_trust_unknown">未知</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="one">%1$s 個關鍵開機完整性訊號</item>
+        <item quantity="other">%1$s 個關鍵開機完整性訊號</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="one">%1$s 個DRM 一致性訊號需要複核</item>
+        <item quantity="other">%1$s 個DRM 一致性訊號需要複核</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="one">%1$s 個開機狀態訊號需要複核</item>
+        <item quantity="other">%1$s 個開機狀態訊號需要複核</item>
+    </plurals>
 </resources>

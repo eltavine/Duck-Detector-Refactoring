@@ -1,20 +1,5 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Typed copy resources for the Native Root card. Generated keys match NativeRootCopyKey. -->
 <resources>
     <string name="native_root_diagnostic_clipboard_label">Native Root 诊断详情</string>
     <string name="srcu_timing_title">实验性 fsnotify 时序检测</string>
@@ -32,4 +17,312 @@ limitations under the License.
     <string name="nativeroot_section_impact">影响</string>
     <string name="nativeroot_section_detection_methods">检测方法</string>
     <string name="nativeroot_section_scan_summary">扫描摘要</string>
+    <string name="nativeroot_copy_title">原生 Root</string>
+    <string name="nativeroot_copy_subtitle_loading">supercall + prctl + setresuid + 运行时路径 + /proc + 隔离挂载</string>
+    <string name="nativeroot_copy_subtitle_failed">原生 Root 扫描失败</string>
+    <string name="nativeroot_copy_subtitle_unavailable">原生检测器不可用</string>
+    <string name="nativeroot_copy_subtitle_ready">%1$s 个路径 · %2$s 个进程项 · %3$s 个 cgroup 目录 · %4$s 个内核源 · %5$s 个属性</string>
+    <string name="nativeroot_copy_verdict_loading">正在扫描内核 root 指标</string>
+    <string name="nativeroot_copy_verdict_failed">原生 Root 扫描失败</string>
+    <string name="nativeroot_copy_verdict_cve">发现 CVE-2026-43499 临时 root 工具</string>
+    <string name="nativeroot_copy_verdict_temp_root">在 /data/local/tmp 中检测到临时 root 痕迹</string>
+    <string name="nativeroot_copy_verdict_ksu_apatch">检测到 KernelSU 和 APatch 指标</string>
+    <string name="nativeroot_copy_verdict_self_su">当前应用已在 KernelSU su 域中运行</string>
+    <string name="nativeroot_copy_verdict_ksu_supercall">通过 ksu_driver 检测到 KernelSU</string>
+    <string name="nativeroot_copy_verdict_ksu_prctl">通过 prctl 检测到 KernelSU</string>
+    <string name="nativeroot_copy_verdict_ksu">检测到 KernelSU 指标</string>
+    <string name="nativeroot_copy_verdict_apatch">检测到 APatch 指标</string>
+    <string name="nativeroot_copy_verdict_magisk">检测到 Magisk 原生指标</string>
+    <string name="nativeroot_copy_verdict_root">检测到 Root 指标</string>
+    <string name="nativeroot_copy_verdict_ksu_timing">检测到 KernelSU 时序异常</string>
+    <plurals name="nativeroot_copy_verdict_danger_count">
+        <item quantity="one">%1$s 个运行时 root 信号</item>
+        <item quantity="other">%1$s 个运行时 root 信号</item>
+    </plurals>
+    <string name="nativeroot_copy_verdict_mount_anchor_drift">隔离挂载漂移提示命名空间被篡改</string>
+    <string name="nativeroot_copy_verdict_mount_drift_review">隔离进程命名空间漂移需要复核</string>
+    <string name="nativeroot_copy_verdict_ksu_manager_traits">检测到 KernelSU 管理器弱指纹</string>
+    <string name="nativeroot_copy_verdict_ksu_manager_pkg">检测到 KernelSU 管理器包</string>
+    <plurals name="nativeroot_copy_verdict_warning_count">
+        <item quantity="one">%1$s 个原生信号需要复核</item>
+        <item quantity="other">%1$s 个原生信号需要复核</item>
+    </plurals>
+    <string name="nativeroot_copy_verdict_srcu_timing">实验性 fsnotify/SRCU 时序异常</string>
+    <string name="nativeroot_copy_verdict_ksu_timing_repeat">重复出现的 prctl 时序模式</string>
+    <string name="nativeroot_copy_verdict_wrapper_leak">wrapper 文件对象重复增长</string>
+    <string name="nativeroot_copy_verdict_unavailable">原生检测器不可用</string>
+    <string name="nativeroot_copy_verdict_core_reduced">原生 Root 核心扫描覆盖范围缩小</string>
+    <string name="nativeroot_copy_verdict_reduced">原生 Root 扫描覆盖范围缩小</string>
+    <string name="nativeroot_copy_verdict_clear">未发现原生 Root 指标</string>
+    <string name="nativeroot_copy_summary_loading">原生探针正在收集只读 supercall、系统调用、侧信道、自身进程、隔离进程挂载漂移、管理器清单、路径、cgroup、内核字符串及属性证据。</string>
+    <string name="nativeroot_copy_summary_failed_fallback">原生 Root 扫描在整理证据之前失败。</string>
+    <string name="nativeroot_copy_summary_danger_timing">至少一种独立的 KernelSU 时序方法超过了自身的阳性阈值。按要求这将卡片提升为危险，但没有其他佐证时无法据此确定 KernelSU 身份。</string>
+    <string name="nativeroot_copy_summary_danger">只读 ksu_driver 命中、直接系统调用命中、自身进程 IOC、root 管理器路径、精选的运行时残留路径、/data/local/tmp 元数据漂移、cgroup/进程泄漏、异常 root 进程或隔离进程命名空间漂移，表明存在活跃的原生 root 基础设施。</string>
+    <string name="nativeroot_copy_summary_warning">仅发现较弱的隔离进程挂载漂移、跨进程挂载视图差异、管理器清单指纹、辅助性系统调用时序、进程、cgroup、内核、属性或元数据残留。这些值得复核，但不如直接原生探针有力。</string>
+    <string name="nativeroot_copy_summary_srcu">可选实验观察到相对于两个对照均重复出现的 fsnotify/SRCU 时序延迟。这是辅助性的竞争证据，不能识别 root 方案。其他指标仍各自保留含义。</string>
+    <string name="nativeroot_copy_summary_ksu_timing">同一 CPU 上连续三轮同时匹配两种 prctl 时序分类器。这是辅助证据，不能证明 KernelSU 或 root；调度、虚拟化和安全钩子仍是混杂因素。</string>
+    <string name="nativeroot_copy_summary_wrapper">三轮重新打开批次均显示文件对象持续增长，而直接终端和空闲对照保持有界。这是辅助性的泄漏证据；系统范围的活动仍是混杂因素，且不能识别 KSU 或 root。</string>
+    <string name="nativeroot_copy_summary_unavailable">此检测器主要依赖 JNI 原生探针。此构建中原生覆盖不可用，其余运行时检查均保持干净。</string>
+    <string name="nativeroot_copy_summary_core_reduced">可用探针未发现原生 root 指标，但核心证据覆盖有限。</string>
+    <string name="nativeroot_copy_summary_reduced">可用的核心检查未发现 root 指标。一项或多项可选实验尚未完成，其各自行仍保留支持状态。</string>
+    <string name="nativeroot_copy_summary_clean">KernelSU 只读 supercall、prctl 侧探针、自身进程 IOC、隔离进程挂载漂移与跨进程挂载视图比较、管理器清单指纹、SUSFS 侧信道、/data/adb 痕迹、精选的 tmp/system/storage 残留路径、/data/local/tmp 元数据、root 进程审计、cgroup/进程泄漏、内核字符串及属性均保持干净。KernelPatch 时序仍仅作辅助证据。</string>
+    <string name="nativeroot_copy_summary_append_blocked">%1$s 只读 ksu_driver 探针在此设备上被应用的 seccomp 阻止，因此判定回退到 prctl、自身进程 IOC、路径、cgroup、内核字符串及属性证据。</string>
+    <string name="nativeroot_copy_summary_append_not_attempted">%1$s 只读 ksu_driver 探针不可用，因此此卡片依赖其余原生检查。</string>
+    <string name="nativeroot_copy_fact_flags">标志</string>
+    <string name="nativeroot_copy_fact_direct">直接</string>
+    <string name="nativeroot_copy_fact_kernel">内核</string>
+    <string name="nativeroot_copy_fact_runtime">运行时</string>
+    <string name="nativeroot_copy_value_pending">等待中</string>
+    <string name="nativeroot_copy_value_error">错误</string>
+    <string name="nativeroot_copy_value_failed">失败</string>
+    <string name="nativeroot_copy_value_none">无</string>
+    <string name="nativeroot_copy_value_na">不适用</string>
+    <string name="nativeroot_copy_value_limited">受限</string>
+    <string name="nativeroot_copy_value_clean">干净</string>
+    <string name="nativeroot_copy_value_unavailable">不可用</string>
+    <string name="nativeroot_copy_value_blocked">已阻止</string>
+    <string name="nativeroot_copy_value_blocked_by_seccomp">被 seccomp 阻止</string>
+    <string name="nativeroot_copy_value_present">存在</string>
+    <string name="nativeroot_copy_value_scoped">可见范围受限</string>
+    <string name="nativeroot_copy_value_loaded">已加载</string>
+    <string name="nativeroot_copy_value_detected">已检测到</string>
+    <string name="nativeroot_copy_value_normal">正常</string>
+    <string name="nativeroot_copy_value_observations">观察项</string>
+    <string name="nativeroot_copy_value_families_more">%1$s +%2$s</string>
+    <string name="nativeroot_copy_row_ksu_supercall">KSU supercall</string>
+    <string name="nativeroot_copy_row_kernelsu_prctl">KernelSU prctl</string>
+    <string name="nativeroot_copy_row_ksu_faccessat">KSU faccessat/fchownat</string>
+    <string name="nativeroot_copy_row_susfs">SUSFS 侧信道</string>
+    <string name="nativeroot_copy_row_self_process_ioc">自身进程 IOC</string>
+    <string name="nativeroot_copy_row_isolated_mount_drift">隔离挂载漂移</string>
+    <string name="nativeroot_copy_row_throne_hunt">Throne hunt 追踪</string>
+    <string name="nativeroot_copy_row_manager_fingerprint">管理器指纹</string>
+    <string name="nativeroot_copy_row_runtime_paths">运行时路径</string>
+    <string name="nativeroot_copy_row_root_processes">Root 进程</string>
+    <string name="nativeroot_copy_row_cgroup_leakage">Cgroup 泄漏</string>
+    <string name="nativeroot_copy_row_kernel_symbols">内核符号</string>
+    <string name="nativeroot_copy_row_kernel_modules">内核模块</string>
+    <string name="nativeroot_copy_row_kernel_identity">内核标识</string>
+    <string name="nativeroot_copy_row_root_properties">Root 专用属性</string>
+    <string name="nativeroot_copy_row_ksu_blocked_detail">用于探测的 reboot() 辅助进程在安装临时 [ksu_driver] fd 之前已被应用的 seccomp 终止。其他 KernelSU 检查仍然执行了。</string>
+    <string name="nativeroot_copy_impact_loading">正在收集本地原生 root 证据。</string>
+    <string name="nativeroot_copy_impact_failed_fallback">原生 Root 扫描失败。</string>
+    <string name="nativeroot_copy_impact_danger_timing">prctl 时序模式或 faccessat/fchownat 排序比较任一为阳性。两者仍是独立观察；仅凭时序不能证明 KernelSU 身份。</string>
+    <string name="nativeroot_copy_impact_danger">直接原生命中比单纯的包或属性信号更有力，因为它们来自系统调用行为、运行时进程、cgroup 可见性不一致或得到佐证的运行时残留路径。</string>
+    <string name="nativeroot_copy_impact_warning">隔离进程挂载漂移、管理器清单指纹、内核字符串、属性残留或 cgroup 泄漏可能表明原生 root 历史或选择性运行时隐藏，但它们弱于直接的系统调用侧探针。</string>
+    <string name="nativeroot_copy_impact_srcu">可选时序实验发现相对于两个对照均重复出现的延迟。后台 fsnotify 读取者和调度仍是可能原因；这不能识别 root 方案。</string>
+    <string name="nativeroot_copy_impact_ksu_timing">重复的 prctl 时序仅作辅助证据。调度、虚拟化和无关的安全钩子也可能产生类似效果；这并不是 KernelSU 或 root 的认定。</string>
+    <string name="nativeroot_copy_impact_wrapper">文件对象重复增长与 wrapper 重新打开相关。请将其作为泄漏指标复核；全局文件活动可能干扰结果，已修复的 KernelSU 构建不存在此泄漏。</string>
+    <string name="nativeroot_copy_impact_reduced">可用探针未发现原生 root 指标，但一条或多条适用的证据路径不可用或范围受限。</string>
+    <string name="nativeroot_copy_impact_clean">当前探针集未发现常见的 KernelSU、APatch、Magisk、SUSFS 或 cgroup 泄漏痕迹。</string>
+    <string name="nativeroot_copy_impact_support_reduced">任何未完成的可选实验都会在其方法行中披露；核心发现和已确认的阳性结果各自保留其严重程度。</string>
+    <string name="nativeroot_copy_impact_support_clean">有意的 root 仍可隐藏或清除残留，因此没有原生命中并不能证明设备为原厂状态。</string>
+    <string name="nativeroot_copy_impact_support_unavailable">原生覆盖不可用，因此不应将此卡片视为强有力的干净判定。</string>
+    <string name="nativeroot_copy_scan_paths_checked">已检查路径</string>
+    <string name="nativeroot_copy_scan_paths_with_denied">%1$s · %2$s 项不可观察</string>
+    <string name="nativeroot_copy_scan_path_hits">路径命中</string>
+    <string name="nativeroot_copy_scan_proc_checked">已检查进程项</string>
+    <string name="nativeroot_copy_scan_proc_denied">进程项被拒</string>
+    <string name="nativeroot_copy_scan_proc_hits">进程项命中</string>
+    <string name="nativeroot_copy_scan_self_context">自身上下文</string>
+    <string name="nativeroot_copy_scan_self_driver_fds">自身驱动 FD</string>
+    <string name="nativeroot_copy_scan_self_wrapper_fds">自身 wrapper FD</string>
+    <string name="nativeroot_copy_scan_main_mnt_ns">主挂载命名空间</string>
+    <string name="nativeroot_copy_scan_isolated_mnt_ns">隔离挂载命名空间</string>
+    <string name="nativeroot_copy_scan_mount_drift_hits">挂载漂移命中</string>
+    <string name="nativeroot_copy_scan_mount_anchor_drifts">挂载锚点漂移</string>
+    <string name="nativeroot_copy_scan_manager_package">管理器包</string>
+    <string name="nativeroot_copy_scan_manager_traits">管理器特征</string>
+    <string name="nativeroot_copy_scan_throne_hunt">Throne hunt 追踪</string>
+    <string name="nativeroot_copy_scan_throne_hunt_counters">Throne hunt 计数</string>
+    <string name="nativeroot_copy_scan_cgroup_paths">Cgroup 路径</string>
+    <string name="nativeroot_copy_scan_cgroup_visible">Cgroup 可见</string>
+    <string name="nativeroot_copy_scan_cgroup_proc">Cgroup 进程</string>
+    <string name="nativeroot_copy_scan_cgroup_denied">Cgroup 拒绝</string>
+    <string name="nativeroot_copy_scan_cgroup_hits">Cgroup 命中</string>
+    <string name="nativeroot_copy_scan_kernel_sources">内核来源</string>
+    <string name="nativeroot_copy_scan_kernel_hits">内核命中</string>
+    <string name="nativeroot_copy_scan_properties_checked">已检查属性</string>
+    <string name="nativeroot_copy_scan_property_hits">属性命中</string>
+    <string name="nativeroot_copy_scan_temp_root_checked">已检查临时 root</string>
+    <string name="nativeroot_copy_scan_temp_root_hits">临时 root 命中</string>
+    <string name="nativeroot_copy_scan_native_library">原生库</string>
+    <string name="nativeroot_copy_scan_hunt_watch_denied">监视被拒</string>
+    <string name="nativeroot_copy_scan_hunt_no_events">无目录事件</string>
+    <string name="nativeroot_copy_scan_hunt_open_access">open=%1$s access=%2$s</string>
+    <string name="nativeroot_copy_scan_hunt_counters">open=%1$s access=%2$s raw=%3$s invalid=%4$s baseline=%5$s</string>
+    <string name="nativeroot_copy_scan_hunt_detail">无法归属的目录活动；仅供诊断。零事件不能排除 KernelSU。采集 %1$s；基线=%2$s</string>
+    <string name="nativeroot_copy_scan_hunt_counter_detail">监视 fd=%1$s；阶段=%2$s</string>
+    <string name="nativeroot_copy_scan_manager_traits_value">%1$s/3</string>
+    <plurals name="nativeroot_copy_plural_anchor_count">
+        <item quantity="one">%1$s 个锚点</item>
+        <item quantity="other">%1$s 个锚点</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_drift_hit_count">
+        <item quantity="one">%1$s 次漂移命中</item>
+        <item quantity="other">%1$s 次漂移命中</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_hit_count">
+        <item quantity="one">%1$s 项命中</item>
+        <item quantity="other">%1$s 项命中</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_source_count">
+        <item quantity="one">%1$s 个来源</item>
+        <item quantity="other">%1$s 个来源</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_unattributed_event_count">
+        <item quantity="one">%1$s 个无法归属的事件</item>
+        <item quantity="other">%1$s 个无法归属的事件</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_direct_count">
+        <item quantity="one">%1$s 项直接信号</item>
+        <item quantity="other">%1$s 项直接信号</item>
+    </plurals>
+    <plurals name="nativeroot_copy_plural_indirect_count">
+        <item quantity="one">%1$s 项间接信号</item>
+        <item quantity="other">%1$s 项间接信号</item>
+    </plurals>
+    <string name="nativeroot_copy_method_init_rc_timing_label">init.rc 钩子时序</string>
+    <string name="nativeroot_copy_m_supercall_version">v%1$s</string>
+    <string name="nativeroot_copy_m_partial_coverage">部分覆盖</string>
+    <string name="nativeroot_copy_m_ratio_elevated">比值升高</string>
+    <string name="nativeroot_copy_m_ratio_below">比值低于阈值</string>
+    <string name="nativeroot_copy_m_uid_changed">UID 已更改</string>
+    <string name="nativeroot_copy_m_su_domain">su 域</string>
+    <string name="nativeroot_copy_m_fd_residue">FD 残留</string>
+    <string name="nativeroot_copy_m_traits_value">%1$s/3 项特征</string>
+    <string name="nativeroot_copy_m_safe_mode_enabled">已启用</string>
+    <string name="nativeroot_copy_m_safe_mode_disabled">已停用</string>
+    <string name="nativeroot_copy_m_supercall_detail_blocked">使用一个牺牲式子进程通过 KernelSU 的 reboot-magic 安装路径申请临时 [ksu_driver] fd，然后在没有管理器/root 权限的情况下调用 GET_INFO 和 CHECK_SAFEMODE。\n辅助进程在 fd 安装前已被应用的 seccomp 终止。\n由于探针无法观察驱动，此结果仅供参考。</string>
+    <string name="nativeroot_copy_m_supercall_detail_hit">使用一个牺牲式子进程通过 KernelSU 的 reboot-magic 安装路径申请临时 [ksu_driver] fd，然后在没有管理器/root 权限的情况下调用 GET_INFO 和 CHECK_SAFEMODE。\n标志：%1$s\n安全模式：%2$s</string>
+    <string name="nativeroot_copy_m_supercall_detail_clean">使用一个牺牲式子进程通过 KernelSU 的 reboot-magic 安装路径申请临时 [ksu_driver] fd，然后在没有管理器/root 权限的情况下调用 GET_INFO 和 CHECK_SAFEMODE。\n辅助进程执行了只读检查，但 [ksu_driver] fd 未被安装。</string>
+    <string name="nativeroot_copy_m_supercall_detail_unavailable">使用一个牺牲式子进程通过 KernelSU 的 reboot-magic 安装路径申请临时 [ksu_driver] fd，然后在没有管理器/root 权限的情况下调用 GET_INFO 和 CHECK_SAFEMODE。\n辅助进程未返回有效结果，因此此直接探针不可用。</string>
+    <string name="nativeroot_copy_m_nr_supercall_detail">以 128 字节密钥和空密钥分别计时 arm64 系统调用 45，并报告全长/空密钥比值。KernelPatch 提交 84169d5d6be12e589ccac81d71dcebb80b22043a 报告修复前比值约为 9.3，修复后为 1.6，无 KernelPatch 时为 1.8；另有报告的设备测得 1.94。\n3.0 阈值为暂行值。比值可抵消常见的乘法缩放，但不能抵消加性系统调用开销或路径查找差异。跨设备检测准确率尚未确立。\n比值升高仅作为辅助时序证据，不能识别 APatch 或 KernelPatch。比值较低也不能排除旧泄漏或 KernelPatch 本身。单独的 superkey 探针仍保留其适用性限制。\n测试结果：%1$s</string>
+    <string name="nativeroot_copy_m_superkey_detail">以 arg0 指向一个页面的方式调用 arm64 系统调用 45（__NR_supercall）以触发 KernelPatch superkey 路径，然后读取共享页面前后的 PTE / mincore 状态。此只读探针不会申请或使用 root 权限。\n页表项或 mincore 驻留状态变化可能表明 KernelPatch superkey 钩子，但缺页、内存压力和无关的内核机制也可能改变这些观察结果。\n此探针仅作辅助证据，不能确立 APatch 或 KernelPatch 的存在；没有变化也不能排除两者。\n结果取决于内核版本、页分配器行为以及 pagemap/mincore 接口的可用性。\n此探针为只读操作，不会做出持久更改。\n测试结果：%1$s</string>
+    <string name="nativeroot_copy_m_devpts_detail">检查现有 PTY 以及新创建 PTY 的 /dev/pts 所有者 uid 和 SELinux 标签。\n在正常系统中，此探针不应发现 uid 为 0 的 PTY 或 u:object_r:ksu_file:s0 标签。%1$s\n测试结果：\n%2$s%3$s</string>
+    <string name="nativeroot_copy_m_devpts_note_no_sample">\n未采集到可用的 PTY 样本，因此此探针不可用。</string>
+    <string name="nativeroot_copy_m_devpts_note_partial">\n探针已运行，但覆盖不完整，因此此结果仅供参考。</string>
+    <string name="nativeroot_copy_m_devpts_binder_line">\nBinder FD 传递：%1$s。%2$s</string>
+    <string name="nativeroot_copy_m_permission_boundary_detail">检查 SELinux 对 RTM_GETLINK 和 RTM_GETNEIGH 的 netlink 边界。\nAOSP 策略在 Android 11 和 12 上拒绝面向 SDK 30 或更高版本的应用使用 RTM_GETLINK，自 Android 13 起拒绝所有应用；并自 Android 13 起拒绝面向 SDK 32 或更高版本的应用使用 RTM_GETNEIGH；CTS 对两者均有检查。若某项拒绝不适用于此进程，则该检查不适用。\n仍能跨越 netlink 边界接收 MAC 地址或邻居表项的应用可能泄露局域网信息。这仅作辅助证据，不能识别 KernelSU 或 root。NativeTest 报告了类似的边界行为。\n测试结果：\n%1$s</string>
+    <string name="nativeroot_copy_m_prctl_detail">使用选项 0xDEADBEEF 的 KernelSU magic prctl 探针。</string>
+    <string name="nativeroot_copy_m_susfs_detail">派生进程并尝试 setresuid 到更低的 UID。旧版 SUSFS/KSU 钩子可能直接终止子进程而非返回 EPERM。%1$s</string>
+    <string name="nativeroot_copy_m_susfs_detail_result">\n测试结果：%1$s</string>
+    <string name="nativeroot_copy_m_self_ioc_detail">检查当前应用进程是否已在 KernelSU su SELinux 域中运行，或在提权前已持有环境中的 [ksu_driver]/[ksu_fdwrapper] 描述符。%1$s\n驱动 FD：%2$s\nFD wrapper FD：%3$s</string>
+    <string name="nativeroot_copy_m_self_ioc_detail_with_context">\n上下文：%1$s</string>
+    <string name="nativeroot_copy_m_mount_drift_detail">使用 /proc/self/ns/mnt 以及 /apex、/system 和 /vendor 挂载锚点，将主应用进程与隔离辅助进程进行比较。这是一种普通应用可安全使用的 KSU profile 挂载命名空间漂移检查方式。</string>
+    <string name="nativeroot_copy_m_mount_drift_detail_raw">%1$s\n%2$s</string>
+    <string name="nativeroot_copy_m_manager_fp_detail">读取知名 KernelSU 包名下公开管理器清单中的 zygotePreloadName、isolatedProcess 和 useAppZygote 特征。此结果仅供参考，因为包可见性、重新打包或重命名管理器都可能改变它。</string>
+    <string name="nativeroot_copy_m_manager_fp_detail_raw">%1$s\n%2$s</string>
+    <string name="nativeroot_copy_m_throne_hunt_detail">通过零权限的 setMimeGroup 路径尝试重写 /data/system/packages.list；从 app_zygote 载体监视应用自身 /data/app 包目录上的事件。IN_OPEN/IN_ACCESS 事件没有访问者 PID/UID，无法识别 KernelSU 或 search_manager。事件计数和时序不能确立归属。FMODE_NONOTIFY 可抑制这些文件通知，因此零事件不能排除管理器扫描或 KernelSU。这些计数器仅供诊断。\n</string>
+    <string name="nativeroot_copy_m_runtime_detail">扫描 /data/adb 管理器路径、精选的 tmp/system/storage 残留路径、/data/local/tmp 元数据、/proc 进程状态、按 UID 划分的 cgroup 树、隔离进程挂载漂移以及 KernelSU 管理器弱清单指纹，以发现 KernelSU、APatch、KernelPatch、Magisk、选择性隐藏及异常 root 进程痕迹。%1$s%2$s%3$s%4$s%5$s</string>
+    <string name="nativeroot_copy_m_section_shell_tmp">\nShell tmp：%1$s</string>
+    <string name="nativeroot_copy_m_section_process_audit">\n进程审计：%1$s</string>
+    <string name="nativeroot_copy_m_section_cgroup_audit">\nCgroup 审计：%1$s</string>
+    <string name="nativeroot_copy_m_section_mount_drift">\n挂载漂移：%1$s</string>
+    <string name="nativeroot_copy_m_section_manager_fp">\n管理器指纹：%1$s</string>
+    <string name="nativeroot_copy_m_cgroup_detail">检查当前应用 UID 的按 UID 划分的 cgroup v2 路径及可见的 /proc 进程状态，并比较应用 cgroup 视图内外可见的进程。%1$s</string>
+    <string name="nativeroot_copy_m_kernel_traces_detail">在可读的内核镜像、模块和 kallsyms 来源中查找已知 root 框架字符串。</string>
+    <string name="nativeroot_copy_m_property_detail">检查系统属性中 root 框架特有的残留值和路径。</string>
+    <string name="nativeroot_copy_m_temp_root_detail">检查 /data/local/tmp 中与临时 root 痕迹相关的元数据残留。</string>
+    <string name="nativeroot_copy_m_native_library_detail">基于 JNI 的原生 root 检测模块。</string>
+    <string name="nativeroot_copy_m_signal_summary_detail">汇总直接和间接的原生 root 信号。</string>
+    <string name="nativeroot_copy_wrapper_summary_not_evaluated">未评估</string>
+    <string name="nativeroot_copy_wrapper_summary_no_candidate">无 wrapper 候选；未评估</string>
+    <string name="nativeroot_copy_wrapper_summary_permission_limited">权限受限</string>
+    <string name="nativeroot_copy_wrapper_summary_no_pattern">未观察到泄漏模式</string>
+    <string name="nativeroot_copy_wrapper_summary_inconclusive">结论不确定</string>
+    <string name="nativeroot_copy_wrapper_summary_unavailable">不可用：%1$s</string>
+    <string name="nativeroot_copy_wrapper_detail">通过 /proc/self/fd 重新打开现有的匿名 inode PTY wrapper，并穿插空闲与直接终端对照。file-nr 是系统范围且近似的；持续增长是辅助证据，不能识别 KSU 或 root。KernelSU PR #3958 修复了引用计数失衡。已修补的 wrapper、缺少候选或 procfs 受限均不能排除 KSU。不会发起 root 请求。每个扫描器实例最多运行一次 768 次 wrapper 重新打开；后续扫描复用结果，新扫描器有新的预算。在受影响的内核上，固定的文件对象可在描述符关闭和进程退出后持续存在。阈值是暂行值，尚未跨设备校准。\n%1$s</string>
+    <string name="nativeroot_copy_initrc_value_not_run">未运行</string>
+    <string name="nativeroot_copy_initrc_value_unsupported_abi">不支持的 ABI</string>
+    <string name="nativeroot_copy_initrc_value_repeatable">可重复交互（实验性）</string>
+    <string name="nativeroot_copy_initrc_value_not_repeatable">无可重复交互</string>
+    <string name="nativeroot_copy_initrc_value_inconclusive">结论不确定</string>
+    <string name="nativeroot_copy_initrc_value_timed_out">超时</string>
+    <string name="nativeroot_copy_initrc_value_cleanup_failed">清理失败</string>
+    <string name="nativeroot_copy_initrc_detail">实验性辅助证据；不能识别或排除 KernelSU。\n使用原始 arm64 fstat 测试 comm 为 init 与私有 init.rc 文件名之间的交互。\n所审查的 pre-3924 钩子必须仍处于安装状态；成功启动会将其移除，延迟加载也会跳过它。\n相同元数据对照、均衡顺序和单 CPU 检查可减少混杂，但不能确立因果关系。\n可重复性规则为暂行值；真机检测准确率尚未校准。\n%1$s</string>
+    <string name="nativeroot_copy_srcu_value_not_requested">未请求</string>
+    <string name="nativeroot_copy_srcu_value_unsupported_android">不支持该 Android 触发器</string>
+    <string name="nativeroot_copy_srcu_value_unsupported_kernel">不支持该内核</string>
+    <string name="nativeroot_copy_srcu_value_repeatable">可重复延迟（实验性）</string>
+    <string name="nativeroot_copy_srcu_value_not_observed">未观察到延迟</string>
+    <string name="nativeroot_copy_srcu_value_inconclusive">结论不确定</string>
+    <string name="nativeroot_copy_srcu_value_not_evaluated">未评估</string>
+    <string name="nativeroot_copy_srcu_value_timed_out">超时；清理未确认</string>
+    <string name="nativeroot_copy_srcu_value_busy">实验已在运行</string>
+    <string name="nativeroot_copy_srcu_value_permission_tree">权限树不可用</string>
+    <string name="nativeroot_copy_srcu_value_cleanup_failed">清理失败</string>
+    <string name="nativeroot_copy_srcu_value_trigger_failed">触发器失败</string>
+    <string name="nativeroot_copy_srcu_value_native_failed">原生采集失败</string>
+    <string name="nativeroot_copy_srcu_value_ipc_failed">载体不可用</string>
+    <string name="nativeroot_copy_srcu_detail">实验性 fsnotify/SRCU 时序观察：在一个独立进程触发 fsnotify 的同时关闭文件描述符。\n每轮在同一 CPU 上比较一个空闲窗口、一个 fsnotify 刺激窗口和一个顺序对照窗口。\n相对于两个对照均重复出现的延迟仅作辅助性竞争证据，不能识别 root 方案。\n内核版本、后台 fsnotify 读取者、调度和钩子都会影响结果；未观察到延迟不能排除 KernelSU。\n%1$s</string>
+    <string name="nativeroot_copy_syscall_value_anomaly">时序异常 %1$s/10000（&gt;7000）</string>
+    <string name="nativeroot_copy_syscall_value_below">低于阈值 %1$s/10000</string>
+    <string name="nativeroot_copy_syscall_value_inconclusive">结论不确定：CPU 亲和性清理</string>
+    <string name="nativeroot_copy_syscall_value_unsupported">不支持的 ABI</string>
+    <string name="nativeroot_copy_syscall_detail">独立的 faccessat(48) / fchownat(54) CNTVCT_EL0 时序探针；不是 prctl 时序测试。\n每个系统调用 10000 个样本，连续两轮循环，各自进行无符号排序。\n规则：count(sorted_faccessat[i] &gt; sorted_fchownat[i] + 1) &gt; 7000（严格）。\n阳性表示时序异常，并非已确认的 KernelSU 或 root 家族身份。\n%1$s</string>
+    <string name="nativeroot_copy_kstiming_value_repeated">重复时序模式（辅助）</string>
+    <string name="nativeroot_copy_kstiming_value_not_observed">并非所有在位 CPU 都观察到该模式</string>
+    <string name="nativeroot_copy_kstiming_value_unsupported">不支持的 ABI 或 UID</string>
+    <string name="nativeroot_copy_kstiming_value_not_run">未运行</string>
+    <string name="nativeroot_copy_kstiming_value_noninteractive">未完成：非交互式</string>
+    <string name="nativeroot_copy_kstiming_value_cancelled">已取消</string>
+    <string name="nativeroot_copy_kstiming_value_timeout">超过截止时间</string>
+    <string name="nativeroot_copy_kstiming_value_worker_died">工作进程终止；原因未知</string>
+    <string name="nativeroot_copy_kstiming_value_preflight">预检被拒</string>
+    <string name="nativeroot_copy_kstiming_value_protocol">工作进程回复无效</string>
+    <string name="nativeroot_copy_kstiming_value_unavailable">未完成或不可用</string>
+    <string name="nativeroot_copy_kstiming_detail">辅助性 AArch64 prctl 时序观察；不能认定 KernelSU 或 root。未观察到也不排除两者。\n%1$s</string>
+    <string name="nativeroot_copy_finding_ksu_supercall">KSU supercall</string>
+    <string name="nativeroot_copy_finding_ksu_safe_mode">KSU 安全模式</string>
+    <string name="nativeroot_copy_finding_kernelpatch_superkey_read">KernelPatch superkey 读取</string>
+    <string name="nativeroot_copy_finding_system_call_filtered">系统调用被过滤</string>
+    <string name="nativeroot_copy_finding_supercall_timing_ratio">supercall 密钥长度时序比值</string>
+    <string name="nativeroot_copy_finding_statx_unavailable">statx/fstatat 延迟不可用</string>
+    <string name="nativeroot_copy_finding_statx_observation">statx/fstatat 时序观察</string>
+    <string name="nativeroot_copy_finding_procfs_atime">procfs 子进程 atime 观察</string>
+    <string name="nativeroot_copy_finding_susfs_side_channel">SUSFS 侧信道</string>
+    <string name="nativeroot_copy_finding_setresuid">setresuid 权限变更</string>
+    <string name="nativeroot_copy_finding_kernelsu_prctl">KernelSU prctl</string>
+    <string name="nativeroot_copy_finding_app_pty">应用 PTY Binder 传递</string>
+    <string name="nativeroot_copy_finding_netlink_mac_leak">AF_NETLINK MAC 泄漏</string>
+    <string name="nativeroot_copy_finding_netlink_neighbor_leak">AF_NETLINK 邻居表项泄漏</string>
+    <string name="nativeroot_copy_finding_rtm_accepted">RTM_GETLINK 发送被接受</string>
+    <string name="nativeroot_copy_finding_rtm_coverage_limited">RTM_GETLINK 发送覆盖有限</string>
+    <string name="nativeroot_copy_finding_apatch_mincore">NativeTest APatch mincore</string>
+    <string name="nativeroot_copy_finding_apatch_timing">NativeTest APatch 时序</string>
+    <string name="nativeroot_copy_finding_cgroup_uid_mismatch">Cgroup UID 不匹配</string>
+    <string name="nativeroot_copy_finding_cgroup_visibility">cgroup 选择性可见</string>
+    <string name="nativeroot_copy_finding_mount_anchor_drift">隔离挂载锚点漂移</string>
+    <string name="nativeroot_copy_finding_mount_namespace_drift">隔离挂载命名空间漂移</string>
+    <string name="nativeroot_copy_finding_ksu_manager_manifest">KernelSU 管理器清单</string>
+    <string name="nativeroot_copy_finding_root_manager_process">Root 管理器进程</string>
+    <string name="nativeroot_copy_finding_unexpected_root_process">异常 root 进程</string>
+    <string name="nativeroot_copy_finding_shell_tmp_owner">Shell tmp 所有权</string>
+    <string name="nativeroot_copy_finding_shell_tmp_mode">Shell tmp 权限模式</string>
+    <string name="nativeroot_copy_finding_shell_tmp_inode">Shell tmp inode</string>
+    <string name="nativeroot_copy_finding_temp_root_artifact">临时 root 痕迹</string>
+    <string name="nativeroot_copy_finding_temp_root_cve_artifact">临时 root CVE 利用痕迹</string>
+    <string name="nativeroot_copy_finding_lsposed_root_context">LSPosed root 上下文</string>
+    <string name="nativeroot_copy_method_row_nr_supercall">supercall 密钥长度时序</string>
+    <string name="nativeroot_copy_method_row_superkey">KernelPatch superkey 读取</string>
+    <string name="nativeroot_copy_method_row_devpts">devpts 权限检查</string>
+    <string name="nativeroot_copy_method_row_permission_boundary">netlink 权限边界</string>
+    <string name="nativeroot_copy_method_row_kernel_traces">内核痕迹</string>
+    <string name="nativeroot_copy_method_row_property_residue">属性残留</string>
+    <string name="nativeroot_copy_method_row_temp_root">临时 root 痕迹</string>
+    <string name="nativeroot_copy_method_row_native_library">原生库</string>
+    <string name="nativeroot_copy_method_row_signal_summary">信号汇总</string>
+    <string name="nativeroot_copy_method_row_ksu_timing">KernelSU prctl 时序</string>
+    <string name="nativeroot_copy_method_row_syscall_timing">KernelSU 系统调用时序</string>
+    <string name="nativeroot_copy_method_row_wrapper_leak">KernelSU wrapper 泄漏</string>
+    <string name="nativeroot_copy_row_srcu_timing">fsnotify/SRCU 关闭时序</string>
+    <string name="nativeroot_copy_m_throne_hunt_detail_raw">%1$s\n%2$s</string>
+    <string name="nativeroot_copy_scan_proc_mount_views">进程挂载视图</string>
+    <string name="nativeroot_copy_scan_proc_view_expected">进程预期视图</string>
+    <string name="nativeroot_copy_scan_proc_view_pids">进程视图 PID</string>
+    <string name="nativeroot_copy_method_row_self_uids">进程凭据</string>
+    <string name="nativeroot_copy_method_row_privileged_identity">特权包身份</string>
+    <string name="nativeroot_copy_method_row_sock_diag">Netlink 诊断套接字</string>
+    <string name="nativeroot_copy_method_row_page_pair">隔离页驻留（实验性）</string>
 </resources>

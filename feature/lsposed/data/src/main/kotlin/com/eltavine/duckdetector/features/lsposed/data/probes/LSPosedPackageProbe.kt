@@ -28,6 +28,11 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedPackageProbeResult(
     val signals: List<LSPosedSignal>,
@@ -78,6 +83,9 @@ class LSPosedPackageProbe(
                 severity = LSPosedSignalSeverity.WARNING,
                 detail = packageName,
                 detailMonospace = true,
+            ).localized(
+                label = lsposedLiteral(label),
+                value = lsposedText(LSPosedCopyKey.SV_INSTALLED),
             )
         }
 
@@ -99,6 +107,14 @@ class LSPosedPackageProbe(
                     append(keys.joinToString())
                 },
                 detailMonospace = true,
+            ).localized(
+                label = lsposedLiteral(appInfo.label),
+                value = lsposedText(LSPosedCopyKey.SV_MODULE),
+                detail = lsposedText(
+                    LSPosedRuntimeCopyKey.RT_PACKAGE_METADATA_DETAIL,
+                    lsposedLiteral(appInfo.packageName),
+                    lsposedLiteral(keys.joinToString()),
+                ),
             )
         }
         signals += moduleSignals

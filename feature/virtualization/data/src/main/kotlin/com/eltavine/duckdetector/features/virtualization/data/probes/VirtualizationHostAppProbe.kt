@@ -25,6 +25,10 @@ import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPac
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
 import com.eltavine.duckdetector.features.virtualization.data.rules.VirtualizationHostAppTarget
 import com.eltavine.duckdetector.features.virtualization.data.rules.VirtualizationHostAppsCatalog
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
 import java.io.File
 
 enum class VirtualizationHostDetectionMethodKind(
@@ -50,6 +54,7 @@ data class VirtualizationHostAppProbeResult(
     val packageVisibility: InstalledPackageVisibility,
     val findings: List<VirtualizationHostAppFinding>,
     val issues: List<String> = emptyList(),
+    val issuesCopy: List<VirtualizationCopyText> = emptyList(),
 )
 
 open class VirtualizationHostAppProbe(
@@ -63,6 +68,7 @@ open class VirtualizationHostAppProbe(
             packageVisibility = InstalledPackageVisibility.UNKNOWN,
             findings = emptyList(),
             issues = listOf("Context unavailable."),
+            issuesCopy = listOf(message(VirtualizationCopyId.HOST_ISSUE_CONTEXT_UNAVAILABLE)),
         )
 
         val detected = linkedMapOf<String, MutableSet<VirtualizationHostDetectionMethod>>()
@@ -120,24 +126,32 @@ open class VirtualizationHostAppProbe(
             }
         }
 
-        val issues = buildList {
-            if (packageVisibility == InstalledPackageVisibility.RESTRICTED) {
-                add("PackageManager visibility is restricted on this device profile.")
-            }
-            if (inventoryResult is InstalledPackageInventoryResult.Unavailable) {
-                add("PackageManager inventory unavailable: ${inventoryResult.failure.detail}")
-            } else if (packageVisibility == InstalledPackageVisibility.UNKNOWN) {
-                add("PackageManager inventory did not include this app, so the result is not trustworthy.")
-            }
-            if (nativeDataDirectories == null) {
-                add("The native /data/data stat could not run, so host apps it alone would find may be missing.")
-            }
+        val issues = mutableListOf<String>()
+        val issuesCopy = mutableListOf<VirtualizationCopyText>()
+        if (packageVisibility == InstalledPackageVisibility.RESTRICTED) {
+            issues += "PackageManager visibility is restricted on this device profile."
+            issuesCopy += message(VirtualizationCopyId.HOST_ISSUE_VISIBILITY_RESTRICTED)
+        }
+        if (inventoryResult is InstalledPackageInventoryResult.Unavailable) {
+            issues += "PackageManager inventory unavailable: ${inventoryResult.failure.detail}"
+            issuesCopy += message(
+                VirtualizationCopyId.HOST_ISSUE_INVENTORY_UNAVAILABLE,
+                rawArg(inventoryResult.failure.detail),
+            )
+        } else if (packageVisibility == InstalledPackageVisibility.UNKNOWN) {
+            issues += "PackageManager inventory did not include this app, so the result is not trustworthy."
+            issuesCopy += message(VirtualizationCopyId.HOST_ISSUE_INVENTORY_MISSING_SELF)
+        }
+        if (nativeDataDirectories == null) {
+            issues += "The native /data/data stat could not run, so host apps it alone would find may be missing."
+            issuesCopy += message(VirtualizationCopyId.HOST_ISSUE_NATIVE_STAT_UNAVAILABLE)
         }
 
         return VirtualizationHostAppProbeResult(
             packageVisibility = packageVisibility,
             findings = findings,
             issues = issues,
+            issuesCopy = issuesCopy,
         )
     }
 

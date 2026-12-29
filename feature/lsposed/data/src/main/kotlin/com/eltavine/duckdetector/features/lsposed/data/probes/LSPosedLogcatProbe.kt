@@ -20,12 +20,16 @@ package com.eltavine.duckdetector.features.lsposed.data.probes
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedRuntimeCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import java.util.concurrent.TimeUnit
 
 data class LSPosedLogcatProbeResult(
     val signals: List<LSPosedSignal>,
     val available: Boolean,
     val failureReason: String? = null,
+    val failureCopy: LSPosedText? = null,
 ) {
     val hitCount: Int
         get() = signals.size
@@ -101,6 +105,9 @@ class LSPosedLogcatProbe(
             signals = signals.distinctBy { signal -> signal.id to signal.detail },
             available = available,
             failureReason = if (available) null else "Recent log buffers are not readable from the current app context.",
+            failureCopy = if (available) null else lsposedText(
+                LSPosedRuntimeCopyKey.RT_LOGCAT_FAILURE,
+            ),
         )
     }
 

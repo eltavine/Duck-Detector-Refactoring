@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.bootloader.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -40,7 +42,11 @@ data class BootloaderCardModel(
     val impactItems: List<BootloaderImpactItemModel>,
     val methodRows: List<BootloaderDetailRowModel>,
     val scanRows: List<BootloaderDetailRowModel>,
-) : DetectorHeadline {
+    /** Localized presentation of the headline and header facts, rendered by the ui layer. */
+    val copy: BootloaderCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+
     val showConsistencyQuestionIcon: Boolean
         get() = assessment != BootloaderCardAssessment.AUTHORITATIVE
 

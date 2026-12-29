@@ -23,6 +23,9 @@ import com.eltavine.duckdetector.features.tee.domain.TeePatchState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignal
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceItemCopy
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
 
 internal fun determineVerdict(
     artifacts: TeeScanArtifacts,
@@ -49,7 +52,26 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
             val alreadyReported = label == "Main" && (!artifacts.trust.chainSignatureValid || challengeMismatch)
             val unavailable = label == "StrongBox" && strongBoxCertificatePathUnavailable(artifacts)
             if (!result.verified && !result.unsupportedIssuer && !alreadyReported && !unavailable) {
-                add(fact("$label certificate path", "$label certificate path: ${result.detail}", TeeSignalLevel.FAIL))
+                val titleKey = if (label == "Main") {
+                    TeeRowCopyKey.ROW_MAIN_CERTIFICATE_PATH
+                } else {
+                    TeeRowCopyKey.ROW_STRONGBOX_CERTIFICATE_PATH
+                }
+                add(
+                    fact(
+                        "$label certificate path",
+                        "$label certificate path: ${result.detail}",
+                        TeeSignalLevel.FAIL,
+                        copy = TeeEvidenceItemCopy(
+                            title = rowMessage(titleKey),
+                            body = copyMessage(
+                                TeeIndicatorCopyKey.IND_CERT_PATH_DETAIL,
+                                nested(rowMessage(titleKey)),
+                                rawArg(result.detail),
+                            ),
+                        ),
+                    )
+                )
             }
         }
         if (!artifacts.trust.chainSignatureValid) {
@@ -57,7 +79,11 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Chain signature",
                     "Certificate signatures did not verify locally.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_CHAIN_SIGNATURE,
+                        copyMessage(TeeIndicatorCopyKey.IND_CHAIN_SIGNATURE_BODY),
+                    ),
                 )
             )
         }
@@ -66,7 +92,11 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Challenge",
                     "Attestation challenge did not match the local request.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_CHALLENGE,
+                        copyMessage(TeeIndicatorCopyKey.IND_CHALLENGE_MISMATCH_BODY),
+                    ),
                 )
             )
         }
@@ -75,7 +105,11 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Boot consistency",
                     "Attested verifiedBootHash did not match ro.boot.vbmeta.digest.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_BOOT_CONSISTENCY,
+                        copyMessage(TeeIndicatorCopyKey.IND_BOOT_HASH_MISMATCH_BODY),
+                    ),
                 )
             )
         }
@@ -84,7 +118,11 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Boot consistency",
                     "Attested verifiedBootHash was present, but ro.boot.vbmeta.digest was empty.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_BOOT_CONSISTENCY,
+                        copyMessage(TeeIndicatorCopyKey.IND_BOOT_DIGEST_EMPTY_BODY),
+                    ),
                 )
             )
         }
@@ -93,7 +131,11 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Verified boot hash",
                     "Attested verifiedBootHash was all zeros.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_VERIFIED_BOOT_HASH,
+                        copyMessage(TeeIndicatorCopyKey.IND_VERIFIED_BOOT_HASH_ZERO_BODY),
+                    ),
                 )
             )
         }
@@ -102,7 +144,11 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Verified boot key",
                     "Attested verifiedBootKey was all zeros.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_VERIFIED_BOOT_KEY,
+                        copyMessage(TeeIndicatorCopyKey.IND_VERIFIED_BOOT_KEY_ZERO_BODY),
+                    ),
                 )
             )
         }
@@ -111,70 +157,21 @@ internal fun collectPolicyHardIndicators(artifacts: TeeScanArtifacts): List<TeeE
                 fact(
                     "Revocation",
                     "Revocation data matched certificate serials from the chain.",
-                    TeeSignalLevel.FAIL
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(
+                        TeeRowCopyKey.ROW_REVOCATION,
+                        copyMessage(TeeIndicatorCopyKey.IND_REVOCATION_SERIAL_MATCH_BODY),
+                    ),
                 )
             )
         }
         if (artifacts.soter.damaged) {
-            add(fact("Soter", artifacts.soter.summary, TeeSignalLevel.FAIL))
-        }
-    }
-}
-
-internal fun collectPolicySoftIndicators(
-    artifacts: TeeScanArtifacts,
-    patchState: TeePatchState,
-): List<TeeEvidenceItem> {
-    return buildList {
-        artifacts.snapshot.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
-            add(fact("Collector", message, TeeSignalLevel.WARN))
-        }
-        artifacts.trust.issuerMismatches.filter {
-            artifacts.chainValidation.verified
-        }.forEach { mismatch ->
-            add(fact("Issuer path", mismatch, TeeSignalLevel.WARN))
-        }
-        artifacts.trust.enforcedValidityIssues.filter { artifacts.chainValidation.verified }.forEach { issue ->
-            add(fact("Certificate validity", issue.summary, TeeSignalLevel.WARN))
-        }
-        if (artifacts.strongBox.requested) {
-            artifacts.strongBox.chainValidation.trust.enforcedValidityIssues.filter {
-                artifacts.strongBox.chainValidation.verified
-            }.forEach { issue ->
-                add(fact("StrongBox certificate validity", issue.summary, TeeSignalLevel.WARN))
-            }
-        }
-        if (artifacts.chainStructure.provisioningConsistencyIssue &&
-            artifacts.chainValidation.verified) {
             add(
                 fact(
-                    "Provisioning layout",
-                    "Provisioning info was not adjacent to the trusted attestation certificate.",
-                    TeeSignalLevel.WARN
-                )
-            )
-        }
-        if (artifacts.oversizedChallenge.acceptedOversizedChallenge) {
-            add(
-                fact(
-                    "Oversized challenge",
-                    "Attestation accepted oversized challenge sizes: ${artifacts.oversizedChallenge.acceptedSizesLabel()}.",
-                    TeeSignalLevel.WARN
-                )
-            )
-        }
-        artifacts.rkp.consistencyIssue?.takeIf {
-            artifacts.chainValidation.verified
-        }?.let { issue ->
-            add(fact("RKP consistency", issue, TeeSignalLevel.WARN))
-        }
-        rkpVerifiedBootFact(artifacts.rkp)?.takeIf { it.level == TeeSignalLevel.WARN }?.let(::add)
-        if (hasLocalMassAbuseRevocation(artifacts)) {
-            add(
-                fact(
-                    "Revocation",
-                    "Built-in local revocation floor matched a certificate serial associated with mass abuse.",
-                    TeeSignalLevel.WARN,
+                    "Soter",
+                    artifacts.soter.summary,
+                    TeeSignalLevel.FAIL,
+                    copy = evidenceCopy(TeeRowCopyKey.ROW_SOTER, artifacts.soter.summaryCopy ?: rawBody(artifacts.soter.summary)),
                 )
             )
         }
@@ -193,10 +190,18 @@ internal fun buildSignals(
             TeeSignal(
                 "Local chain",
                 certificatePathValue(artifacts),
-                localTrustChainLevel(artifacts)
+                localTrustChainLevel(artifacts),
+                copy = signalCopy(TeeRowCopyKey.ROW_LOCAL_CHAIN, certificatePathCopy(artifacts)),
             )
         )
-        add(TeeSignal("Boot", bootSignalValue(artifacts), bootSignalLevel(artifacts)))
+        add(
+            TeeSignal(
+                "Boot",
+                bootSignalValue(artifacts),
+                bootSignalLevel(artifacts),
+                copy = signalCopy(TeeRowCopyKey.ROW_BOOT, bootSignalCopy(artifacts)),
+            )
+        )
         add(
             TeeSignal(
                 "Signals",
@@ -210,20 +215,58 @@ internal fun buildSignals(
                     policySoftIndicators = policySoftIndicators,
                     supplementaryIndicators = supplementaryIndicators,
                 ),
+                copy = signalCopy(
+                    TeeRowCopyKey.ROW_SIGNALS,
+                    indicatorValueCopy(policyHardIndicators, policySoftIndicators, supplementaryIndicators),
+                ),
             ),
         )
         when (generateModeAnomalyState(artifacts)) {
             GenerateModeAnomalyState.MATCHED ->
-                add(TeeSignal("TEE Simulator generate-mode fingerprint", "Matched", TeeSignalLevel.FAIL))
+                add(
+                    TeeSignal(
+                        "TEE Simulator generate-mode fingerprint",
+                        "Matched",
+                        TeeSignalLevel.FAIL,
+                        copy = signalCopy(
+                            TeeRowCopyKey.ROW_TEE_SIMULATOR_GENERATE_MODE,
+                            modeSignalCopy(artifacts)!!,
+                        ),
+                    )
+                )
 
             GenerateModeAnomalyState.REVIEW ->
-                add(TeeSignal("TEE Simulator generate-mode fingerprint", "Review", TeeSignalLevel.WARN))
+                add(
+                    TeeSignal(
+                        "TEE Simulator generate-mode fingerprint",
+                        "Review",
+                        TeeSignalLevel.WARN,
+                        copy = signalCopy(
+                            TeeRowCopyKey.ROW_TEE_SIMULATOR_GENERATE_MODE,
+                            modeSignalCopy(artifacts)!!,
+                        ),
+                    )
+                )
 
             GenerateModeAnomalyState.CLEAN, GenerateModeAnomalyState.UNAVAILABLE -> Unit
         }
-        add(TeeSignal("CRL", crlSignalValue(artifacts), crlSignalLevel(artifacts)))
+        add(
+            TeeSignal(
+                "CRL",
+                crlSignalValue(artifacts),
+                crlSignalLevel(artifacts),
+                copy = signalCopy(TeeRowCopyKey.ROW_CRL, crlSignalCopy(artifacts)),
+            )
+        )
         if (artifacts.native.trickyStoreDetected || artifacts.native.leafDerPrimaryDetected || artifacts.native.leafDerSecondaryDetected) {
-            add(TeeSignal("Native", nativeSignalValue(artifacts), nativeSignalLevel(artifacts)))
+            add(
+                TeeSignal(
+                    "Native",
+                    nativeSignalValue(artifacts),
+                    nativeSignalLevel(artifacts),
+                    copy = signalCopy(TeeRowCopyKey.ROW_NATIVE, nativeSignalCopy(artifacts)),
+                )
+            )
         }
         if (artifacts.keystore2Hook.available || artifacts.keystore2Hook.javaHookDetected) {
             add(
@@ -231,6 +274,7 @@ internal fun buildSignals(
                     "Keystore2",
                     keystore2Value(artifacts),
                     if (artifacts.keystore2Hook.javaHookDetected) TeeSignalLevel.FAIL else TeeSignalLevel.INFO,
+                    copy = signalCopy(TeeRowCopyKey.ROW_KEYSTORE2, keystore2SignalCopy(artifacts)),
                 ),
             )
         }

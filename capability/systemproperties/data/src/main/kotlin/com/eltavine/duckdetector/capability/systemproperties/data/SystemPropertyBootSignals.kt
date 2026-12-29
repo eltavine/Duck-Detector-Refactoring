@@ -23,6 +23,10 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertyCategory
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySeverity
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.BuildProfileCoherence
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.PartitionVerificationCoherence
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.RawBootParameterMismatch
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics.VerifiedBootCoherence
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 
 internal fun SystemPropertyConsistencyUtils.buildRawBootSignals(
@@ -63,6 +67,13 @@ internal fun SystemPropertyConsistencyUtils.buildRawBootSignals(
                 append(" = ")
                 append(rawValue)
             },
+            semantics = RawBootParameterMismatch(
+                propertyName = property,
+                propertyValue = propertyValue,
+                propertySource = read.preferredSource,
+                bootValue = rawValue,
+                bootSource = bootSource,
+            ),
         )
     }
 }
@@ -104,15 +115,21 @@ internal fun SystemPropertyConsistencyUtils.buildVerifiedBootLockSignal(
         source = readsByProperty["ro.boot.verifiedbootstate"]?.preferredSource
             ?: SystemPropertySource.REFLECTION,
         detail = "ro.boot.verifiedbootstate=$verifiedBootState\nro.boot.flash.locked=$flashLocked\nro.boot.vbmeta.device_state=$vbmetaState",
+        semantics = VerifiedBootCoherence(
+            verifiedBootState = verifiedBootState,
+            flashLocked = flashLocked,
+            vbmetaDeviceState = vbmetaState,
+        ),
     )
 }
 
 internal fun SystemPropertyConsistencyUtils.buildUserBuildDebugSignal(
     readsByProperty: Map<String, MultiSourcePropertyRead>,
+    frameworkBuildType: String = Build.TYPE.orEmpty(),
 ): SystemPropertySignal? {
     val buildType = readsByProperty["ro.build.type"]?.preferredValue
         ?.takeIf { it.isNotBlank() }
-        ?: Build.TYPE.orEmpty()
+        ?: frameworkBuildType
     val debuggable = readsByProperty["ro.debuggable"]?.preferredValue.orEmpty()
     if (!buildType.equals("user", ignoreCase = true) || debuggable != "1") {
         return null
@@ -127,6 +144,7 @@ internal fun SystemPropertyConsistencyUtils.buildUserBuildDebugSignal(
         source = readsByProperty["ro.debuggable"]?.preferredSource
             ?: SystemPropertySource.REFLECTION,
         detail = "Effective build type=$buildType\nro.debuggable=$debuggable",
+        semantics = BuildProfileCoherence(buildType = buildType, debuggable = debuggable),
     )
 }
 
@@ -179,6 +197,11 @@ internal fun SystemPropertyConsistencyUtils.buildPartitionVerificationSignal(
                 append(logging.joinToString())
             }
         },
+        semantics = PartitionVerificationCoherence(
+            verifiedBootState = verifiedBootState,
+            disabledPartitions = disabled,
+            loggingPartitions = logging,
+        ),
     )
 }
 

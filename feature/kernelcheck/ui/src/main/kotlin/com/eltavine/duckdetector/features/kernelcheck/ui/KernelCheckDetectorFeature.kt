@@ -21,6 +21,12 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.kernelcheck.detector.KernelCheckDetector
 import com.eltavine.duckdetector.features.kernelcheck.ui.card.KernelCheckDetectorCard
+import com.eltavine.duckdetector.features.kernelcheck.ui.copy.KernelCheckCopyCatalog
 
 /** The Kernel Check card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(KernelCheckDetector) { model -> KernelCheckDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = KernelCheckDetector,
+    copyCatalog = KernelCheckCopyCatalog,
+) { model ->
+    KernelCheckDetectorCard(model = model)
+}

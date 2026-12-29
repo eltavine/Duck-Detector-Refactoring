@@ -5,8 +5,10 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.RemoteException
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
+import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcDetailKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcReport
 import com.eltavine.duckdetector.features.dangerousapps.domain.ThanoxIpcState
+import com.eltavine.duckdetector.features.dangerousapps.domain.thanoxIpcReport
 import kotlin.coroutines.cancellation.CancellationException
 
 class ThanoxIpcProbe(
@@ -16,14 +18,14 @@ class ThanoxIpcProbe(
 ) {
     fun run(): ThanoxIpcReport {
         val service = try {
-            serviceLookup() ?: return ThanoxIpcReport(
-                ThanoxIpcState.UNAVAILABLE, detail = "The system dropbox service was unavailable.",
+            serviceLookup() ?: return thanoxIpcReport(
+                ThanoxIpcState.UNAVAILABLE, ThanoxIpcDetailKind.SERVICE_UNAVAILABLE,
             )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            return ThanoxIpcReport(
-                ThanoxIpcState.UNAVAILABLE, detail = "The system dropbox service could not be queried.",
+            return thanoxIpcReport(
+                ThanoxIpcState.UNAVAILABLE, ThanoxIpcDetailKind.SERVICE_QUERY_FAILED,
             )
         }
 
@@ -35,18 +37,18 @@ class ThanoxIpcProbe(
                 // then writes a raw strong Binder, without an AIDL exception header.
                 data.writeInterfaceToken(THANOX_DESCRIPTOR)
                 if (!service.transact(THANOX_TRANSACTION, data, reply, 0)) {
-                    return ThanoxIpcReport(
-                        ThanoxIpcState.NOT_OBSERVED, detail = "The Thanox transaction was not handled.",
+                    return thanoxIpcReport(
+                        ThanoxIpcState.NOT_OBSERVED, ThanoxIpcDetailKind.TRANSACTION_NOT_HANDLED,
                     )
                 }
                 if (reply.dataSize() == 0) {
-                    return ThanoxIpcReport(
-                        ThanoxIpcState.INCONCLUSIVE, detail = "The transaction returned an empty reply.",
+                    return thanoxIpcReport(
+                        ThanoxIpcState.INCONCLUSIVE, ThanoxIpcDetailKind.EMPTY_REPLY,
                     )
                 }
                 reply.setDataPosition(0)
-                val server = reply.readStrongBinder() ?: return ThanoxIpcReport(
-                    ThanoxIpcState.INCONCLUSIVE, detail = "The reply contained no server Binder.",
+                val server = reply.readStrongBinder() ?: return thanoxIpcReport(
+                    ThanoxIpcState.INCONCLUSIVE, ThanoxIpcDetailKind.NO_SERVER_BINDER,
                 )
                 // An exception Parcel can accompany transact=true. A nonempty reply
                 // or a live unrelated Binder does not establish the server's identity.
@@ -54,24 +56,24 @@ class ThanoxIpcProbe(
                 return if (descriptor == THANOX_DESCRIPTOR) {
                     ThanoxIpcReport(ThanoxIpcState.MATCHED, observedDescriptor = descriptor)
                 } else {
-                    ThanoxIpcReport(
-                        ThanoxIpcState.INCONCLUSIVE, observedDescriptor = descriptor,
-                        detail = "The returned Binder did not expose the Thanox interface.",
+                    thanoxIpcReport(
+                        ThanoxIpcState.INCONCLUSIVE, ThanoxIpcDetailKind.INTERFACE_MISMATCH,
+                        observedDescriptor = descriptor,
                     )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: SecurityException) {
-                return ThanoxIpcReport(
-                    ThanoxIpcState.UNAVAILABLE, detail = "The IPC query was denied.",
+                return thanoxIpcReport(
+                    ThanoxIpcState.UNAVAILABLE, ThanoxIpcDetailKind.IPC_DENIED,
                 )
             } catch (_: RemoteException) {
-                return ThanoxIpcReport(
-                    ThanoxIpcState.UNAVAILABLE, detail = "The IPC transport or returned Binder was unavailable.",
+                return thanoxIpcReport(
+                    ThanoxIpcState.UNAVAILABLE, ThanoxIpcDetailKind.IPC_UNAVAILABLE,
                 )
             } catch (_: RuntimeException) {
-                return ThanoxIpcReport(
-                    ThanoxIpcState.INCONCLUSIVE, detail = "The IPC reply was malformed or unrecognized.",
+                return thanoxIpcReport(
+                    ThanoxIpcState.INCONCLUSIVE, ThanoxIpcDetailKind.MALFORMED_REPLY,
                 )
             } finally {
                 reply.recycle()

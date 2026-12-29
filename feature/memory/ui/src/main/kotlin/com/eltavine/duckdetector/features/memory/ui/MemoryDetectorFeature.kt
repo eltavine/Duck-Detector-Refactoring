@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.memory.detector.MemoryDetector
 import com.eltavine.duckdetector.features.memory.ui.card.MemoryDetectorCard
+import com.eltavine.duckdetector.features.memory.ui.copy.MemoryCopyCatalog
 
 /** The Memory card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(MemoryDetector) { model -> MemoryDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = MemoryDetector,
+    copyCatalog = MemoryCopyCatalog,
+) { model -> MemoryDetectorCard(model = model) }

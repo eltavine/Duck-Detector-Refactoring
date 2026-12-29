@@ -24,4 +24,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">탐지 방법</string>
     <string name="virtualization_section_scan_state">검사 상태</string>
     <string name="virtualization_section_references">참고 자료</string>
+    <string name="virtualization_copy_section_environment">환경</string>
+    <string name="virtualization_copy_section_runtime">런타임</string>
+    <string name="virtualization_copy_section_consistency">일관성</string>
+    <string name="virtualization_copy_section_honeypots">허니팟</string>
+    <string name="virtualization_copy_section_host_apps">호스트 앱</string>
+    <string name="virtualization_copy_section_impact">영향</string>
+    <string name="virtualization_copy_section_methods">탐지 방법</string>
+    <string name="virtualization_copy_section_scan">검사 상태</string>
+    <string name="virtualization_copy_section_references">참고 자료</string>
 </resources>

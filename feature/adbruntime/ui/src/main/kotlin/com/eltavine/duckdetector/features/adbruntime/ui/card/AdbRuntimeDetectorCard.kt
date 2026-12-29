@@ -17,23 +17,14 @@
 
 package com.eltavine.duckdetector.features.adbruntime.ui.card
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CrisisAlert
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-import com.eltavine.duckdetector.core.ui.R as CoreUiR
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -42,63 +33,80 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeCardModel
-import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeDetailRowModel
+import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeDetailRowCopy
+import com.eltavine.duckdetector.features.adbruntime.presentation.model.AdbRuntimeHeaderFactCopy
 
 @Composable
 internal fun AdbRuntimeDetectorCard(
     model: AdbRuntimeCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Search,
-        modifier = modifier,
-        headerFacts = { AdbRuntimeOverview(model.headerFacts) },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.signalRows.isNotEmpty()) {
-                AdbRuntimeRowSection(
-                    sectionKey = "adbruntime.inconsistencies",
-                    title = stringResource(CoreUiR.string.ui_section_inconsistencies),
-                    icon = Icons.Rounded.Policy,
-                    rows = model.signalRows,
-                    showDivider = model.impactRows.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.impactRows.isNotEmpty()) {
-                AdbRuntimeRowSection(
-                    sectionKey = "adbruntime.impact",
-                    title = stringResource(CoreUiR.string.ui_section_impact),
-                    icon = Icons.Rounded.CrisisAlert,
-                    rows = model.impactRows,
-                    showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.methodRows.isNotEmpty()) {
-                AdbRuntimeRowSection(
-                    sectionKey = "adbruntime.methods",
-                    title = stringResource(CoreUiR.string.ui_section_detection_methods),
-                    icon = Icons.Rounded.Search,
-                    rows = model.methodRows,
-                    showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.scanRows.isNotEmpty()) {
-                AdbRuntimeRowSection(
-                    sectionKey = "adbruntime.scan",
-                    title = stringResource(CoreUiR.string.ui_section_scan_summary),
-                    icon = Icons.Rounded.Info,
-                    rows = model.scanRows,
-                    showDivider = false,
-                )
-            }
+    val copy = model.copy
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+    val inconsistenciesTitle = copy.inconsistenciesSectionTitle.resolve()
+    val impactTitle = copy.impactSectionTitle.resolve()
+    val methodsTitle = copy.detectionMethodsSectionTitle.resolve()
+    val scanTitle = copy.scanSummarySectionTitle.resolve()
+    val headerFacts = copy.headerFacts
+    val signalRows = copy.signalRows
+    val impactRows = copy.impactRows
+    val methodRows = copy.methodRows
+    val scanRows = copy.scanRows
+
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Search,
+    modifier = modifier,
+    headerFacts = { AdbRuntimeOverview(headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = signalRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.inconsistencies",
+                title = inconsistenciesTitle,
+                icon = Icons.Rounded.Policy,
+                rows = signalRows,
+                showDivider = impactRows.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = impactRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.impact",
+                title = impactTitle,
+                icon = Icons.Rounded.CrisisAlert,
+                rows = impactRows,
+                showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = methodRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.methods",
+                title = methodsTitle,
+                icon = Icons.Rounded.Search,
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = scanRows.isNotEmpty()) {
+            AdbRuntimeRowSection(
+                sectionKey = "adbruntime.scan",
+                title = scanTitle,
+                icon = Icons.Rounded.Info,
+                rows = scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable
@@ -106,7 +114,7 @@ private fun AdbRuntimeRowSection(
     sectionKey: String,
     title: String,
     icon: ImageVector,
-    rows: List<AdbRuntimeDetailRowModel>,
+    rows: List<AdbRuntimeDetailRowCopy>,
     showDivider: Boolean,
 ) {
     if (rows.isEmpty()) {
@@ -121,10 +129,14 @@ private fun AdbRuntimeRowSection(
     ) {
         rows.forEachIndexed { index, row ->
             DetectorDetailRowBlock(
-                label = row.label,
-                value = row.value,
+                label = row.label.resolve(),
+                value = row.value.resolve(),
                 status = row.status,
-                detail = row.detail,
+                detail = if (row.detail.isEmpty()) {
+                    null
+                } else {
+                    row.detail.map { line -> line.resolve() }.distinct().joinToString("\n")
+                },
             )
             if (index < rows.lastIndex) {
                 DetectorHairline()
@@ -134,12 +146,19 @@ private fun AdbRuntimeRowSection(
 }
 
 @Composable
-private fun AdbRuntimeOverview(facts: List<AdbRuntimeDetailRowModel>) {
+private fun AdbRuntimeOverview(facts: List<AdbRuntimeHeaderFactCopy>) {
     if (facts.size != 4) return
     DetectorFactPairsRow(
-        topStart = DetectorFact(facts[0].label, facts[0].value, facts[0].status),
-        bottomStart = DetectorFact(facts[1].label, facts[1].value, facts[1].status),
-        topEnd = DetectorFact(facts[2].label, facts[2].value, facts[2].status),
-        bottomEnd = DetectorFact(facts[3].label, facts[3].value, facts[3].status),
+        topStart = facts[0].asDetectorFact(),
+        bottomStart = facts[1].asDetectorFact(),
+        topEnd = facts[2].asDetectorFact(),
+        bottomEnd = facts[3].asDetectorFact(),
     )
 }
+
+@Composable
+private fun AdbRuntimeHeaderFactCopy.asDetectorFact(): DetectorFact = DetectorFact(
+    label = label.resolve(),
+    value = value.resolve(),
+    status = status,
+)

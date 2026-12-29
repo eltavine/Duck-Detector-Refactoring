@@ -25,6 +25,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
+    implementation(project(":feature:selinux:domain"))
     implementation(project(":core:detector"))
     implementation(project(":core:evidence"))
     api(project(":core:ui"))

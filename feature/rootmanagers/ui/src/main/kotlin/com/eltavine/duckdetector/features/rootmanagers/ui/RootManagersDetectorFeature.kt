@@ -20,7 +20,12 @@ package com.eltavine.duckdetector.features.rootmanagers.ui
 import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.rootmanagers.detector.RootManagersDetector
+import com.eltavine.duckdetector.features.rootmanagers.ui.copy.RootManagersCopyCatalog
 import com.eltavine.duckdetector.features.rootmanagers.ui.card.RootManagersDetectorCard
 
 /** The Root Managers card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(RootManagersDetector, consentCards = listOf(installerCanaryConsentCard)) { model -> RootManagersDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = RootManagersDetector,
+    copyCatalog = RootManagersCopyCatalog,
+    consentCards = listOf(installerCanaryConsentCard),
+) { model -> RootManagersDetectorCard(model = model) }

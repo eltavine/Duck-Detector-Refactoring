@@ -1,20 +1,3 @@
-/*
- * Copyright 2026 Duck Apps Contributor
- * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.eltavine.duckdetector.features.mount.ui.card
 
 import androidx.compose.foundation.combinedClickable
@@ -23,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
@@ -33,197 +15,119 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storage
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import com.eltavine.duckdetector.features.mount.ui.R
+import com.eltavine.duckdetector.features.mount.presentation.copy.MountCopyKey
+import com.eltavine.duckdetector.features.mount.presentation.model.MountCardCopy
 import com.eltavine.duckdetector.features.mount.presentation.model.MountCardModel
-import com.eltavine.duckdetector.features.mount.presentation.model.MountDetailRowModel
-import com.eltavine.duckdetector.features.mount.presentation.model.MountHeaderFact
-import com.eltavine.duckdetector.features.mount.presentation.model.MountHeaderFactModel
-import com.eltavine.duckdetector.features.mount.presentation.model.MountImpactItemModel
+import com.eltavine.duckdetector.features.mount.presentation.model.MountDetailRowCopy
+import com.eltavine.duckdetector.features.mount.presentation.model.MountImpactItemCopy
+import com.eltavine.duckdetector.features.mount.ui.R
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 
 @Composable
-internal fun MountDetectorCard(
-    model: MountCardModel,
-    modifier: Modifier = Modifier,
+internal fun MountDetectorCard(model: MountCardModel, modifier: Modifier = Modifier) {
+    val copy = requireNotNull(model.copy) { "MountCardModel.copy is required for localized rendering" }
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Storage,
+    modifier = modifier,
+    headerFacts = { MountHeaderFacts(copy) },
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Storage,
-        modifier = modifier,
-        headerFacts = {
-            MountCollapsedOverview(model = model)
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.procMountViewRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_isolated_process),
-                icon = Icons.Rounded.AccountTree,
-                rows = model.procMountViewRows,
-                showDivider = model.artifactRows.isNotEmpty() || model.runtimeRows.isNotEmpty() ||
-                    model.filesystemRows.isNotEmpty() || model.consistencyRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.artifactRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_root_artifacts),
-                icon = Icons.Rounded.FolderOpen,
-                rows = model.artifactRows,
-                showDivider = model.runtimeRows.isNotEmpty() || model.filesystemRows.isNotEmpty() ||
-                    model.consistencyRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.runtimeRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_runtime_mounts),
-                icon = Icons.Rounded.Storage,
-                rows = model.runtimeRows,
-                showDivider = model.filesystemRows.isNotEmpty() || model.consistencyRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.filesystemRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_filesystem),
-                icon = Icons.Rounded.Memory,
-                rows = model.filesystemRows,
-                showDivider = model.consistencyRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.consistencyRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_namespace_consistency),
-                icon = Icons.Rounded.AccountTree,
-                rows = model.consistencyRows,
-                showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.impactItems.isNotEmpty()) {
-                MountImpactSection(
-                title = stringResource(R.string.mount_section_impact),
-                icon = Icons.Rounded.CrisisAlert,
-                items = model.impactItems,
-                showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.methodRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_detection_methods),
-                icon = Icons.Rounded.Search,
-                rows = model.methodRows,
-                showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
-
-            item(visible = model.scanRows.isNotEmpty()) {
-                MountDetailSection(
-                title = stringResource(R.string.mount_section_scan_summary),
-                icon = Icons.Rounded.Info,
-                rows = model.scanRows,
-                showDivider = false,
-                )
-            }
+    DetectorSectionGroup {
+        item(visible = copy.procMountViewRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_isolated_process, Icons.Rounded.AccountTree, copy.procMountViewRows)
+        }
+        item(visible = copy.artifactRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_root_artifacts, Icons.Rounded.FolderOpen, copy.artifactRows)
+        }
+        item(visible = copy.runtimeRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_runtime_mounts, Icons.Rounded.Storage, copy.runtimeRows)
+        }
+        item(visible = copy.filesystemRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_filesystem, Icons.Rounded.Memory, copy.filesystemRows)
+        }
+        item(visible = copy.consistencyRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_namespace_consistency, Icons.Rounded.AccountTree, copy.consistencyRows)
+        }
+        item(visible = copy.impactItems.isNotEmpty()) {
+            MountImpactSection(copy.impactItems)
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_detection_methods, Icons.Rounded.Search, copy.methodRows)
+        }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            MountDetailSection(R.string.mount_section_scan_summary, Icons.Rounded.Info, copy.scanRows, showDivider = false)
         }
     }
 }
+}
 
 @Composable
-private fun MountCollapsedOverview(
-    model: MountCardModel,
-) {
-    val critical = model.headerFacts.firstOrNull { it.fact == MountHeaderFact.CRITICAL } ?: return
-    val review = model.headerFacts.firstOrNull { it.fact == MountHeaderFact.REVIEW } ?: return
-    val coverage = model.headerFacts.firstOrNull { it.fact == MountHeaderFact.COVERAGE } ?: return
-    val native = model.headerFacts.firstOrNull { it.fact == MountHeaderFact.NATIVE } ?: return
-
+private fun MountHeaderFacts(copy: MountCardCopy) {
+    val facts = copy.headerFacts
+    if (facts.size != 4) return
     DetectorFactPairsRow(
-        topStart = critical.asDetectorFact(),
-        bottomStart = review.asDetectorFact(),
-        topEnd = coverage.asDetectorFact(),
-        bottomEnd = native.asDetectorFact(),
+        topStart = DetectorFact(facts[0].label.resolve(), facts[0].value.resolve(), facts[0].status),
+        bottomStart = DetectorFact(facts[1].label.resolve(), facts[1].value.resolve(), facts[1].status),
+        topEnd = DetectorFact(facts[2].label.resolve(), facts[2].value.resolve(), facts[2].status),
+        bottomEnd = DetectorFact(facts[3].label.resolve(), facts[3].value.resolve(), facts[3].status),
     )
 }
-
-@Composable
-private fun MountFactPairCard(
-    primary: MountHeaderFactModel,
-    secondary: MountHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun MountHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
 
 @Composable
 private fun MountDetailSection(
-    title: String,
+    titleRes: Int,
     icon: ImageVector,
-    rows: List<MountDetailRowModel>,
+    rows: List<MountDetailRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
-        title = title,
+        title = stringResource(titleRes),
         icon = icon,
         severity = highestSectionSeverity(rows.map { it.status }),
         showDivider = showDivider,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             rows.forEachIndexed { index, row ->
-                MountDetailRow(row = row)
-                if (index < rows.lastIndex) {
-                    DetectorHairline()
-                }
+                MountDetailRow(row)
+                if (index < rows.lastIndex) DetectorHairline()
             }
         }
     }
 }
 
 @Composable
-private fun MountDetailRow(
-    row: MountDetailRowModel,
-) {
+private fun MountDetailRow(row: MountDetailRowCopy) {
     val context = LocalContext.current
     val clipboardLabel = stringResource(R.string.mount_diagnostic_clipboard_label)
     val copiedToast = stringResource(CoreUiR.string.tee_diagnostic_copied_toast)
@@ -233,48 +137,35 @@ private fun MountDetailRow(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
             onClick = {},
-            onDoubleClick = {
-                copyPlainTextToClipboard(context, clipboardLabel, copyText, copiedToast)
-            },
+            onDoubleClick = { copyPlainTextToClipboard(context, clipboardLabel, copyText, copiedToast) },
         )
-    } else {
-        Modifier
-    }
+    } else Modifier
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
         modifier = rowModifier,
-        detail = row.detail,
+        detail = row.detail?.resolve(),
         detailMonospace = row.detailMonospace,
     )
 }
 
 @Composable
-private fun MountImpactSection(
-    title: String,
-    icon: ImageVector,
-    items: List<MountImpactItemModel>,
-    showDivider: Boolean = true,
-) {
+private fun MountImpactSection(items: List<MountImpactItemCopy>) {
     DetectorSectionFrame(
-        title = title,
-        icon = icon,
+        title = stringResource(R.string.mount_section_impact),
+        icon = Icons.Rounded.CrisisAlert,
         severity = highestSectionSeverity(items.map { it.status }),
-        showDivider = showDivider,
+        showDivider = false,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items.forEach { item ->
-                MountImpactRow(item = item)
-            }
+            items.forEach { MountImpactRow(it) }
         }
     }
 }
 
 @Composable
-private fun MountImpactRow(
-    item: MountImpactItemModel,
-) {
+private fun MountImpactRow(item: MountImpactItemCopy) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -288,7 +179,7 @@ private fun MountImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

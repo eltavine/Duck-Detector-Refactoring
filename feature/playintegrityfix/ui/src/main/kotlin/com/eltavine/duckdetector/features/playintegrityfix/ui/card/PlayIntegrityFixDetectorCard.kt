@@ -17,12 +17,10 @@
 
 package com.eltavine.duckdetector.features.playintegrityfix.ui.card
 
-import com.eltavine.duckdetector.features.playintegrityfix.ui.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
@@ -32,146 +30,156 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixCardModel
-import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixDetailRowModel
+import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixDetailRowCopy
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixHeaderFact
+import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixHeaderFactCopy
 import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixHeaderFactModel
-import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixImpactItemModel
+import com.eltavine.duckdetector.features.playintegrityfix.presentation.model.PlayIntegrityFixImpactCopy
 
 @Composable
 internal fun PlayIntegrityFixDetectorCard(
     model: PlayIntegrityFixCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.VerifiedUser,
-        modifier = modifier,
-        headerFacts = {
-            PlayIntegrityFixCollapsedOverview(model = model)
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.propertyRows.isNotEmpty()) {
-                PlayIntegrityFixDetailSection(
-                title = stringResource(R.string.playintegrityfix_section_spoof_properties),
+    val copy = model.copy
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+    val spoofPropertiesTitle = copy.spoofPropertiesSectionTitle.resolve()
+    val consistencyTitle = copy.consistencySectionTitle.resolve()
+    val runtimeTracesTitle = copy.runtimeTracesSectionTitle.resolve()
+    val impactTitle = copy.impactSectionTitle.resolve()
+    val methodTitle = copy.methodSectionTitle.resolve()
+    val scanTitle = copy.scanSummarySectionTitle.resolve()
+    val propertyRows = copy.propertyRows
+    val consistencyRows = copy.consistencyRows
+    val nativeRows = copy.nativeRows
+    val impactItems = copy.impactItems
+    val methodRows = copy.methodRows
+    val scanRows = copy.scanRows
+
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.VerifiedUser,
+    modifier = modifier,
+    headerFacts = {
+        PlayIntegrityFixCollapsedOverview(model = model)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = propertyRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = spoofPropertiesTitle,
                 icon = Icons.Rounded.Shield,
-                rows = model.propertyRows,
-                showDivider = model.consistencyRows.isNotEmpty() || model.nativeRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = propertyRows,
+                showDivider = consistencyRows.isNotEmpty() || nativeRows.isNotEmpty() ||
+                    impactItems.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.consistencyRows.isNotEmpty()) {
-                PlayIntegrityFixDetailSection(
-                title = stringResource(R.string.playintegrityfix_section_cross_source_consistency),
+        item(visible = consistencyRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = consistencyTitle,
                 icon = Icons.AutoMirrored.Rounded.CompareArrows,
-                rows = model.consistencyRows,
-                showDivider = model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = consistencyRows,
+                showDivider = nativeRows.isNotEmpty() || impactItems.isNotEmpty() ||
+                    methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.nativeRows.isNotEmpty()) {
-                PlayIntegrityFixDetailSection(
-                title = stringResource(R.string.playintegrityfix_section_runtime_traces),
+        item(visible = nativeRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = runtimeTracesTitle,
                 icon = Icons.Rounded.Memory,
-                rows = model.nativeRows,
-                showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = nativeRows,
+                showDivider = impactItems.isNotEmpty() || methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.impactItems.isNotEmpty()) {
-                PlayIntegrityFixImpactSection(
-                title = stringResource(R.string.playintegrityfix_section_impact),
+        item(visible = impactItems.isNotEmpty()) {
+            PlayIntegrityFixImpactSection(
+                title = impactTitle,
                 icon = Icons.Rounded.CrisisAlert,
-                items = model.impactItems,
-                showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                items = impactItems,
+                showDivider = methodRows.isNotEmpty() || scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.methodRows.isNotEmpty()) {
-                PlayIntegrityFixDetailSection(
-                title = stringResource(R.string.playintegrityfix_section_detection_methods),
+        item(visible = methodRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = methodTitle,
                 icon = Icons.Rounded.Search,
-                rows = model.methodRows,
-                showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = methodRows,
+                showDivider = scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.scanRows.isNotEmpty()) {
-                PlayIntegrityFixDetailSection(
-                title = stringResource(R.string.playintegrityfix_section_scan_summary),
+        item(visible = scanRows.isNotEmpty()) {
+            PlayIntegrityFixDetailSection(
+                title = scanTitle,
                 icon = Icons.Rounded.Info,
-                rows = model.scanRows,
+                rows = scanRows,
                 showDivider = false,
-                )
-            }
+            )
         }
     }
+}
 }
 
 @Composable
 private fun PlayIntegrityFixCollapsedOverview(
     model: PlayIntegrityFixCardModel,
 ) {
+    val copyFacts = model.copy.headerFacts.associateBy { it.fact }
     val direct = model.headerFacts.firstOrNull { it.fact == PlayIntegrityFixHeaderFact.DIRECT } ?: return
     val review = model.headerFacts.firstOrNull { it.fact == PlayIntegrityFixHeaderFact.REVIEW } ?: return
     val props = model.headerFacts.firstOrNull { it.fact == PlayIntegrityFixHeaderFact.PROPS } ?: return
     val native = model.headerFacts.firstOrNull { it.fact == PlayIntegrityFixHeaderFact.NATIVE } ?: return
 
     DetectorFactPairsRow(
-        topStart = direct.asDetectorFact(),
-        bottomStart = review.asDetectorFact(),
-        topEnd = props.asDetectorFact(),
-        bottomEnd = native.asDetectorFact(),
+        topStart = direct.asDetectorFact(requireNotNull(copyFacts[direct.fact])),
+        bottomStart = review.asDetectorFact(requireNotNull(copyFacts[review.fact])),
+        topEnd = props.asDetectorFact(requireNotNull(copyFacts[props.fact])),
+        bottomEnd = native.asDetectorFact(requireNotNull(copyFacts[native.fact])),
     )
 }
 
 @Composable
-private fun PlayIntegrityFixFactPairCard(
-    primary: PlayIntegrityFixHeaderFactModel,
-    secondary: PlayIntegrityFixHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun PlayIntegrityFixHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+private fun PlayIntegrityFixHeaderFactModel.asDetectorFact(copy: PlayIntegrityFixHeaderFactCopy) = DetectorFact(
+    label = copy.label.resolve(),
+    value = copy.value.resolve(),
+    status = status,
+)
 
 @Composable
 private fun PlayIntegrityFixDetailSection(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    rows: List<PlayIntegrityFixDetailRowModel>,
+    icon: ImageVector,
+    rows: List<PlayIntegrityFixDetailRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -193,13 +201,13 @@ private fun PlayIntegrityFixDetailSection(
 
 @Composable
 private fun PlayIntegrityFixDetailRow(
-    row: PlayIntegrityFixDetailRowModel,
+    row: PlayIntegrityFixDetailRowCopy,
 ) {
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = row.detail.map { line -> line.resolve() }.joinToString("\n").ifEmpty { null },
         detailMonospace = row.detailMonospace,
     )
 }
@@ -207,8 +215,8 @@ private fun PlayIntegrityFixDetailRow(
 @Composable
 private fun PlayIntegrityFixImpactSection(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    items: List<PlayIntegrityFixImpactItemModel>,
+    icon: ImageVector,
+    items: List<PlayIntegrityFixImpactCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -227,7 +235,7 @@ private fun PlayIntegrityFixImpactSection(
 
 @Composable
 private fun PlayIntegrityFixImpactRow(
-    item: PlayIntegrityFixImpactItemModel,
+    item: PlayIntegrityFixImpactCopy,
 ) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
@@ -242,7 +250,7 @@ private fun PlayIntegrityFixImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

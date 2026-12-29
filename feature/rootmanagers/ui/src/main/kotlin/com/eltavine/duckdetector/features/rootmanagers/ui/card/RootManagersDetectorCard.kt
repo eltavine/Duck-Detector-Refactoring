@@ -19,11 +19,6 @@ package com.eltavine.duckdetector.features.rootmanagers.ui.card
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CrisisAlert
 import androidx.compose.material.icons.rounded.Info
@@ -31,12 +26,10 @@ import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
@@ -45,9 +38,10 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersCardModel
-import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersDetailRowModel
+import com.eltavine.duckdetector.features.rootmanagers.presentation.model.RootManagersDetailRowCopy
 import com.eltavine.duckdetector.features.rootmanagers.ui.R
 import com.eltavine.duckdetector.core.ui.R as CoreUiR
 
@@ -56,64 +50,71 @@ internal fun RootManagersDetectorCard(
     model: RootManagersCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Policy,
-        modifier = modifier,
-        headerFacts = { RootManagersOverview(model.headerFacts) },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.entryRows.isNotEmpty()) {
-                RootManagersRowSection(
-                    sectionKey = "rootmanagers.matches",
-                    title = stringResource(R.string.root_managers_section_matches),
-                    icon = Icons.Rounded.Search,
-                    rows = model.entryRows,
-                    showDivider = model.profileRows.isNotEmpty() || model.impactRows.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.profileRows.isNotEmpty()) {
-                RootManagersRowSection(
-                    sectionKey = "rootmanagers.profiles",
-                    title = stringResource(R.string.root_managers_section_profiles),
-                    icon = Icons.Rounded.Policy,
-                    rows = model.profileRows,
-                    showDivider = model.impactRows.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.impactRows.isNotEmpty()) {
-                RootManagersRowSection(
-                    sectionKey = "rootmanagers.impact",
-                    title = stringResource(R.string.root_managers_section_impact),
-                    icon = Icons.Rounded.CrisisAlert,
-                    rows = model.impactRows,
-                    showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.methodRows.isNotEmpty()) {
-                RootManagersRowSection(
-                    sectionKey = "rootmanagers.methods",
-                    title = stringResource(R.string.root_managers_section_detection_methods),
-                    icon = Icons.Rounded.Search,
-                    rows = model.methodRows,
-                    showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.scanRows.isNotEmpty()) {
-                RootManagersRowSection(
-                    sectionKey = "rootmanagers.scan",
-                    title = stringResource(R.string.root_managers_section_scan),
-                    icon = Icons.Rounded.Info,
-                    rows = model.scanRows,
-                    showDivider = false,
-                )
-            }
+    val copy = model.cardCopy
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Policy,
+    modifier = modifier,
+    headerFacts = { RootManagersOverview(copy.headerFacts) },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.entryRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.matches",
+                title = copy.sections.matches.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.entryRows,
+                showDivider = copy.profileRows.isNotEmpty() || copy.impactRows.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.profileRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.profiles",
+                title = copy.sections.profiles.resolve(),
+                icon = Icons.Rounded.Policy,
+                rows = copy.profileRows,
+                showDivider = copy.impactRows.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.impactRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.impact",
+                title = copy.sections.impact.resolve(),
+                icon = Icons.Rounded.CrisisAlert,
+                rows = copy.impactRows,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.methodRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.methods",
+                title = copy.sections.methods.resolve(),
+                icon = Icons.Rounded.Search,
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
+        item(visible = copy.scanRows.isNotEmpty()) {
+            RootManagersRowSection(
+                sectionKey = "rootmanagers.scan",
+                title = copy.sections.scan.resolve(),
+                icon = Icons.Rounded.Info,
+                rows = copy.scanRows,
+                showDivider = false,
+            )
         }
     }
+}
 }
 
 @Composable
@@ -121,7 +122,7 @@ private fun RootManagersRowSection(
     sectionKey: String,
     title: String,
     icon: ImageVector,
-    rows: List<RootManagersDetailRowModel>,
+    rows: List<RootManagersDetailRowCopy>,
     showDivider: Boolean,
 ) {
     if (rows.isEmpty()) {
@@ -145,7 +146,7 @@ private fun RootManagersRowSection(
 
 @Composable
 private fun RootManagersDetailRow(
-    row: RootManagersDetailRowModel,
+    row: RootManagersDetailRowCopy,
 ) {
     val context = LocalContext.current
     val clipboardLabel = stringResource(R.string.root_managers_diagnostic_clipboard_label)
@@ -166,22 +167,22 @@ private fun RootManagersDetailRow(
         Modifier
     }
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
         modifier = rowModifier,
-        detail = row.detail,
+        detail = row.detail?.resolve(),
         detailMonospace = row.detailMonospace,
     )
 }
 
 @Composable
-private fun RootManagersOverview(facts: List<RootManagersDetailRowModel>) {
+private fun RootManagersOverview(facts: List<RootManagersDetailRowCopy>) {
     if (facts.size != 4) return
     DetectorFactPairsRow(
-        topStart = DetectorFact(facts[0].label, facts[0].value, facts[0].status),
-        bottomStart = DetectorFact(facts[1].label, facts[1].value, facts[1].status),
-        topEnd = DetectorFact(facts[2].label, facts[2].value, facts[2].status),
-        bottomEnd = DetectorFact(facts[3].label, facts[3].value, facts[3].status),
+        topStart = DetectorFact(facts[0].label.resolve(), facts[0].value.resolve(), facts[0].status),
+        bottomStart = DetectorFact(facts[1].label.resolve(), facts[1].value.resolve(), facts[1].status),
+        topEnd = DetectorFact(facts[2].label.resolve(), facts[2].value.resolve(), facts[2].status),
+        bottomEnd = DetectorFact(facts[3].label.resolve(), facts[3].value.resolve(), facts[3].status),
     )
 }

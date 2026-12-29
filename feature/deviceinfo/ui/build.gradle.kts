@@ -25,6 +25,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
     implementation(project(":core:evidence"))
     implementation(project(":core:report"))
     api(project(":core:ui"))

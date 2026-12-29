@@ -71,6 +71,7 @@ internal fun buildAttestationFindings(
                         append(" Challenge matched generated nonce.")
                     }
                 },
+                detailSpec = attestationTierDetailCopy(trust, attestation.challengeVerified),
             ),
         )
         add(
@@ -87,6 +88,7 @@ internal fun buildAttestationFindings(
                     else -> BootloaderFindingSeverity.SAFE
                 },
                 detail = buildChainDetail(trust),
+                detailSpec = chainDetailCopy(trust),
             ),
         )
         root?.verifiedBootState?.let { verifiedBootState ->

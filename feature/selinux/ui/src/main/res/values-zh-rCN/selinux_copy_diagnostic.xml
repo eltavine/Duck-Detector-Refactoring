@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_status_error">错误</string>
+    <string name="selinux_copy_status_unknown">未知</string>
+    <string name="selinux_copy_status_not_found">未找到</string>
+    <string name="selinux_copy_status_timeout">已超时</string>
+    <string name="selinux_copy_status_no_output">无输出</string>
+    <string name="selinux_copy_status_failed">失败</string>
+    <string name="selinux_copy_status_blocked">已阻止</string>
+    <string name="selinux_copy_status_unreadable">无法读取</string>
+    <string name="selinux_copy_status_empty">空</string>
+    <string name="selinux_copy_status_unexpected_context">上下文不符合预期</string>
+    <string name="selinux_copy_status_unknown_context">未知上下文</string>
+    <string name="selinux_copy_status_detected">已检测到</string>
+    <string name="selinux_copy_status_inconclusive">无法确定</string>
+    <string name="selinux_copy_status_permission_limited">权限受限</string>
+    <string name="selinux_copy_status_unsupported">不支持</string>
+    <string name="selinux_copy_status_unavailable">不可用</string>
+    <string name="selinux_copy_status_filesystem_not_mounted">SELinux 文件系统未挂载</string>
+    <string name="selinux_copy_status_filesystem_not_observable">无法观测 SELinux 文件系统</string>
+    <string name="selinux_copy_status_filesystem_active">SELinux 文件系统处于活动状态</string>
+    <string name="selinux_copy_status_filesystem_mounted">SELinux 文件系统已挂载</string>
+    <string name="selinux_copy_status_enforcing">强制</string>
+    <string name="selinux_copy_status_permissive">宽容</string>
+    <string name="selinux_copy_status_disabled">已禁用</string>
+    <string name="selinux_copy_status_blocked_enforcing">已阻止（强制模式）</string>
+    <string name="selinux_copy_status_proc_attr_labeled">进程上下文已标记</string>
+    <string name="selinux_copy_status_socket_privileged_recognized">识别到特权套接字上下文</string>
+    <string name="selinux_copy_status_socket_tested_not_recognized">测试的套接字上下文未被识别</string>
+    <string name="selinux_copy_status_status_header_anomaly">状态头异常</string>
+    <string name="selinux_copy_status_dirty_sepolicy_error">DirtySepolicy 错误</string>
+    <string name="selinux_copy_status_timing_strong_asymmetry">明显计时不对称（实验性）</string>
+    <string name="selinux_copy_status_timing_no_reproducible_asymmetry">无可复现的不对称</string>
+    <string name="selinux_copy_status_timing_direction_counts_unavailable">计时方向计数不可用</string>
+    <string name="selinux_copy_status_ksu_faster">KernelSU 路径在 %2$s 对中有 %1$s 对更快</string>
+    <string name="selinux_copy_status_ksu_slower">KernelSU 路径未更快：%2$s 对中有 %1$s 对更慢</string>
+    <string name="selinux_copy_detail_filesystem_absent">在 %1$s 未找到 SELinux 文件系统条目。</string>
+    <string name="selinux_copy_detail_filesystem_not_observable">在 %1$s 无法观测 SELinux 文件系统。</string>
+    <string name="selinux_copy_detail_filesystem_check_failed">SELinux 文件系统检查失败。</string>
+    <string name="selinux_copy_detail_filesystem_active_nodes">观测到活动的 SELinux 文件系统节点。</string>
+    <string name="selinux_copy_detail_filesystem_present">SELinux 文件系统存在且已挂载。</string>
+    <string name="selinux_copy_detail_sysfs_enforce_value">%1$s 的 SELinux 状态报告 enforce=%2$s。</string>
+    <string name="selinux_copy_detail_sysfs_unexpected_value">SELinux 状态报告了意外的 enforce 值。</string>
+    <string name="selinux_copy_detail_sysfs_enforce_unreadable">无法读取 SELinux 状态的 enforce 值。</string>
+    <string name="selinux_copy_detail_sysfs_enforce_absent">SELinux 状态的 enforce 节点不存在。</string>
+    <string name="selinux_copy_detail_access_blocked_by_policy">对 SELinux 文件系统的访问被策略阻止。</string>
+    <string name="selinux_copy_detail_sysfs_check_failed">SELinux 状态检查失败。</string>
+    <string name="selinux_copy_detail_getenforce_timeout">getenforce 在 %1$s 秒后超时。</string>
+    <string name="selinux_copy_detail_command_returned">getenforce 返回了 %1$s。</string>
+    <string name="selinux_copy_detail_command_blocked">getenforce 被阻止。</string>
+    <string name="selinux_copy_detail_command_stderr">getenforce 标准错误：%1$s</string>
+    <string name="selinux_copy_detail_command_empty">getenforce 没有产生输出。</string>
+    <string name="selinux_copy_detail_command_unexpected">getenforce 返回了意外值：%1$s</string>
+    <string name="selinux_copy_detail_execution_blocked">命令执行被阻止。</string>
+    <string name="selinux_copy_detail_getenforce_failed">getenforce 失败。</string>
+    <string name="selinux_copy_detail_access_denied">访问被拒绝（EACCES）。</string>
+    <string name="selinux_copy_detail_file_not_found">文件未找到。</string>
+    <string name="selinux_copy_detail_security_exception">读取 proc attr 时发生 SecurityException。</string>
+    <string name="selinux_copy_detail_proc_attr_check_failed">读取 proc attr/current 失败。</string>
+    <string name="selinux_copy_detail_context_file_empty">proc attr/current 文件为空。</string>
+    <string name="selinux_copy_detail_raw_value">原始上下文：%1$s</string>
+    <string name="selinux_copy_detail_context_kernel_init_domain">进程上下文 %1$s 使用 kernel/init 域类型 %2$s。</string>
+    <string name="selinux_copy_detail_context_untrusted_app_expected">应使用 untrusted_app 上下文；实际观测到 %1$s。</string>
+    <string name="selinux_copy_detail_context_labeled_enabled">进程上下文 %1$s 已标记，且 SELinux 已启用。</string>
+    <string name="selinux_copy_status_with_detections">已检测：%1$s；%2$s</string>
+    <string name="selinux_copy_diag_value_yes">是</string>
+    <string name="selinux_copy_diag_value_no">否</string>
+    <string name="selinux_copy_value_accepted">已接受</string>
+    <string name="selinux_copy_value_rejected">已拒绝</string>
+    <string name="selinux_copy_diag_value_unavailable">不可用</string>
+    <string name="selinux_copy_value_stable">稳定</string>
+    <string name="selinux_copy_value_unstable">不稳定</string>
+    <string name="selinux_copy_value_dedicated_carrier">专用载体</string>
+    <string name="selinux_copy_value_raw_selinuxfs_write">原始 selinuxfs 写入</string>
+    <string name="selinux_copy_detail_carrier">载体上下文：%1$s</string>
+    <string name="selinux_copy_detail_carrier_state">载体状态：%1$s</string>
+    <string name="selinux_copy_detail_carrier_match">载体与预期上下文匹配：%1$s</string>
+    <string name="selinux_copy_detail_carrier_control">载体对照：%1$s</string>
+    <string name="selinux_copy_detail_negative_control">阴性对照：%1$s</string>
+    <string name="selinux_copy_detail_file_control">文件对照：%1$s</string>
+    <string name="selinux_copy_detail_file_negative_control">文件阴性对照：%1$s</string>
+    <string name="selinux_copy_detail_oracle_trusted">判定器对照可信：%1$s</string>
+    <string name="selinux_copy_detail_repeatability">可重复性：%1$s</string>
+    <string name="selinux_copy_detail_evidence_source">证据来源：%1$s</string>
+    <string name="selinux_copy_detail_query">查询：%1$s</string>
+    <string name="selinux_copy_detail_carrier_failed_before_trusted_result">载体在获得可信结果前失败。</string>
+    <string name="selinux_copy_detail_carrier_reachable_wrong_context">载体可达，但报告的上下文不正确。</string>
+    <string name="selinux_copy_detail_carrier_snapshot_unavailable">载体快照不可用。</string>
+    <string name="selinux_copy_detail_ksu_contexts_not_found">两个 KSU 上下文标签均未找到。</string>
+    <string name="selinux_copy_detail_both_ksu_contexts_found">两个 KSU 上下文标签均已找到。</string>
+    <string name="selinux_copy_detail_ksu_contexts_split">KSU 上下文在探测集间分裂。</string>
+    <string name="selinux_copy_detail_context_validity_untrusted">上下文有效性自检不可信。</string>
+    <string name="selinux_copy_detail_zygote_preload_required">此探测需要 Zygote 预加载。</string>
+    <string name="selinux_copy_detail_probe_attempted">已尝试探测：%1$s</string>
+    <string name="selinux_copy_detail_status_sequence">状态 seqno：%1$s</string>
+    <string name="selinux_copy_detail_status_policyload">状态 policyload：%1$s</string>
+    <string name="selinux_copy_detail_access_avd_seqno">访问 avd seqno：%1$s</string>
+    <string name="selinux_copy_detail_process_class">进程 class：%1$s</string>
+    <string name="selinux_copy_detail_failure">失败：%1$s</string>
+    <string name="selinux_copy_detail_proc_attr_probe_skipped">已跳过 proc attr current 探测。</string>
+    <string name="selinux_copy_detail_proc_attr_probe_no_results">proc attr current 探测未产生任何结果。</string>
+    <string name="selinux_copy_detail_proc_attr_controls_note">各探测上下文的对照结果：</string>
+    <string name="selinux_copy_detail_outcome_line">%1$s：结果=%2$s，目标=%3$s，原始=%4$s</string>
+    <string name="selinux_copy_detail_both_ksu_contexts_accepted">两个 KSU 上下文均被接受。</string>
+    <string name="selinux_copy_detail_ksu_contexts_split_bits">KSU 上下文在单个位上出现分裂。</string>
+    <string name="selinux_copy_detail_self_test_untrusted">自检不可信。</string>
+    <string name="selinux_copy_detail_ksu_proc_attr_no_sample">未采集到 /proc/attr 计时样本。</string>
+    <string name="selinux_copy_detail_ksu_context_timing_unavailable">KSU 上下文计时不可用。</string>
+    <string name="selinux_copy_detail_ksu_timing_header">专用载体计时样本（纳秒）：</string>
+    <string name="selinux_copy_detail_ksu_timing_median">差值中位数=%1$s ns；每对均值=%2$s ns。</string>
+    <string name="selinux_copy_detail_ksu_timing_trimmed">截尾均值差=%1$s ns。</string>
+    <string name="selinux_copy_detail_ksu_timing_threshold">当至少 %1$s 个批次偏向同一方向时标记。</string>
+    <string name="selinux_copy_detail_ksu_timing_totals">总计：KSU 较慢=%1$s，KSU 较快=%2$s，相等=%3$s。</string>
+    <string name="selinux_copy_detail_ksu_timing_batch_header">各批次明细：</string>
+    <string name="selinux_copy_detail_ksu_timing_batch">批次 %1$s：有效对=%2$s/%3$s（KSU 较慢=%4$s，较快=%5$s，相等=%6$s），每对均值=%7$s ns。</string>
+    <string name="selinux_copy_detail_hide_timing_unavailable">Hide 计时测量不可用。</string>
+    <string name="selinux_copy_detail_hide_timing_header">测量 %1$s 的耗时（纳秒）：</string>
+    <string name="selinux_copy_detail_hide_timing_method">普通应用线程成对读取同一进程的 attr/current：A=有效上下文，B=等长的前导换行变体；两者写入均返回 -EACCES。</string>
+    <string name="selinux_copy_detail_hide_timing_pairs">对数=%1$s；A 中位数=%2$s ns；B 中位数=%3$s ns。</string>
+    <string name="selinux_copy_detail_hide_timing_paired">配对 A-B 的 p10/中位数/p90=%1$s/%2$s/%3$s ns。</string>
+    <string name="selinux_copy_detail_hide_timing_halves">前后半段中位数=%1$s/%2$s ns。</string>
+    <string name="selinux_copy_detail_hide_timing_slower">A 较慢=%1$s/%2$s；上下文长度=%3$s 字节。</string>
+    <string name="selinux_copy_detail_hide_timing_interpretation">仅凭计时结果依赖设备，不能证明存在 KernelSU；没有不对称也不能排除隐藏策略。</string>
+    <string name="selinux_copy_detail_socket_no_observations">未记录到 App Zygote 套接字上下文观测。</string>
+    <string name="selinux_copy_detail_socket_oversized">套接字上下文报告超过 16000 个字符。</string>
+    <string name="selinux_copy_detail_socket_unknown_schema">未知或重复的套接字上下文 schema。</string>
+    <string name="selinux_copy_detail_socket_identity_gate">App Zygote／强制模式身份门槛未通过。</string>
+    <string name="selinux_copy_detail_socket_invalid_identity">载体 PID 或应用 UID 无效。</string>
+    <string name="selinux_copy_detail_socket_malformed">套接字上下文记录格式错误。</string>
+    <string name="selinux_copy_detail_socket_unknown_case">未知的套接字上下文用例、轮次或数值。</string>
+    <string name="selinux_copy_detail_socket_duplicate">重复的套接字上下文记录。</string>
+    <string name="selinux_copy_detail_socket_setup_denied">套接字创建被拒绝；无法得出上下文结论。</string>
+    <string name="selinux_copy_detail_socket_unavailable">NETLINK_SELINUX 套接字或 xattr 不可用。</string>
+    <string name="selinux_copy_detail_socket_incomplete">套接字上下文采集不完整、身份发生变化、出现意外成功或多余记录。</string>
+    <string name="selinux_copy_detail_socket_controls_failed">格式错误、类型缺失或原厂套接字对照失败；无法得出上下文结论。</string>
+    <string name="selinux_copy_detail_socket_unstable_refusal">目标拒绝不稳定或无法分类：%1$s</string>
+    <string name="selinux_copy_detail_socket_recognized_prefix">识别到 NETLINK_SELINUX 套接字重标记：%1$s。</string>
+    <string name="selinux_copy_detail_socket_recognized_controls">三轮结果均与前后 EINVAL 的格式错误／缺失对照及 EACCES 的原厂对照一致。</string>
+    <string name="selinux_copy_detail_socket_recognized_limit">这支持 SELinux 策略非原厂，而非活动中的 root 权限。</string>
+    <string name="selinux_copy_detail_socket_recognized_correlation">与其他上下文有效性探测相关；新版 KernelSU 隐藏可抑制此现象。</string>
+    <string name="selinux_copy_detail_socket_not_recognized">对照通过；测试标签返回 EINVAL。不能排除隐藏策略。</string>
+    <string name="selinux_copy_status_ignored_tail_rejection_observed">已观测到忽略尾部拒绝</string>
+    <string name="selinux_copy_status_no_ignored_tail_rejection">未观测到忽略尾部拒绝</string>
+    <string name="selinux_copy_status_nul_rejection_observed">已观测到 NUL 尾部拒绝</string>
+    <string name="selinux_copy_status_no_nul_rejection">未观测到 NUL 尾部拒绝</string>
+    <string name="selinux_copy_status_fd_early_return">已观测到提前返回（%1$s）</string>
+    <string name="selinux_copy_status_no_fd_bypass">未观测到 FD 绕过</string>
+    <string name="selinux_copy_diag_value_missing">缺失</string>
+    <string name="selinux_copy_detail_access_tail_unavailable">无 App Zygote 父进程 /access 忽略尾部结果。</string>
+    <string name="selinux_copy_detail_access_tail_oversized">原生忽略尾部报告过大。</string>
+    <string name="selinux_copy_detail_access_tail_unverified_identity">无法验证 App Zygote 父进程身份。</string>
+    <string name="selinux_copy_detail_access_tail_gate_failed">App Zygote、强制模式或 seccomp 门槛未通过：%1$s。</string>
+    <string name="selinux_copy_detail_access_tail_incomplete">实验不完整或进程身份发生变化。</string>
+    <string name="selinux_copy_detail_access_tail_missing_prefix">缺少冻结的 SELinuxFS 访问前缀。</string>
+    <string name="selinux_copy_detail_access_tail_malformed_prefix">自访问查询前缀格式错误或不一致。</string>
+    <string name="selinux_copy_detail_access_tail_placebo_length">隐藏尾部与安慰剂长度不同。</string>
+    <string name="selinux_copy_detail_access_tail_malformed_record">原生 /access 记录格式错误：%1$s</string>
+    <string name="selinux_copy_detail_access_tail_unknown_record">未知的用例、轮次或数值记录。</string>
+    <string name="selinux_copy_detail_access_tail_duplicate">重复的 /access 记录。</string>
+    <string name="selinux_copy_detail_access_tail_missing_records">缺少 /access 记录：%1$s/%2$s。</string>
+    <string name="selinux_copy_detail_access_tail_permission_denied">App Zygote /access 请求被权限门槛拒绝。</string>
+    <string name="selinux_copy_detail_access_tail_baseline_not_av">基线回复不是六字段 AV 决策。</string>
+    <string name="selinux_copy_detail_access_tail_control_failed">普通 /access 对照或回复一致性检查失败：%1$s 轮次=%2$s</string>
+    <string name="selinux_copy_detail_access_tail_invalid_source">无效来源对照未返回 EINVAL。</string>
+    <string name="selinux_copy_detail_access_tail_experiment_summary">App Zygote pid=%1$s uid=%2$s 上下文=%3$s，enforcing=1 seccomp=2。使用相同来源、目标和类别进行四轮测试。基线、等长的 :inv:/:inv_file: 安慰剂和 :ksuX 均返回相同的六字段访问响应；已验证无效来源返回 EINVAL。%4$s。</string>
+    <string name="selinux_copy_detail_access_tail_rejected_suffix">两类隐藏尾部在每一轮都返回 EINVAL，而解析器等价的对照尾部均成功。这是实现相关的解析器／扫描器不匹配，并非通用的 root 证明。与其他 SELinux Hide 探测共享同一机制，不得计为独立证据。</string>
+    <string name="selinux_copy_detail_access_tail_succeeded_suffix">两个隐藏后缀均被接受。未观察到现象不能排除钩子。</string>
+    <string name="selinux_copy_detail_access_tail_mixed_suffix">隐藏尾部结果混合、缺失或其他异常。</string>
+    <string name="selinux_copy_detail_context_nul_unavailable">无 App Zygote /context NUL 尾部记录。</string>
+    <string name="selinux_copy_detail_context_nul_oversized">SELinuxFS NUL 尾部报告过大。</string>
+    <string name="selinux_copy_detail_context_nul_not_collected">载体未采集 /context NUL 尾部观测。</string>
+    <string name="selinux_copy_detail_context_nul_unverified_identity">无法验证 App Zygote 父进程身份。</string>
+    <string name="selinux_copy_detail_context_nul_gate_failed">App Zygote、UID、强制模式或 seccomp 门槛未通过。</string>
+    <string name="selinux_copy_detail_context_nul_incomplete">/context NUL 尾部采集不完整或身份发生变化。</string>
+    <string name="selinux_copy_detail_context_nul_placebo_length">隐藏 NUL 尾部与安慰剂长度不同。</string>
+    <string name="selinux_copy_detail_context_nul_malformed_record">/context 记录格式错误：%1$s</string>
+    <string name="selinux_copy_detail_context_nul_unknown_record">未知的 NUL 尾部用例、轮次或结果。</string>
+    <string name="selinux_copy_detail_context_nul_duplicate">重复的 /context NUL 尾部记录。</string>
+    <string name="selinux_copy_detail_context_nul_missing_records">缺少 NUL 尾部记录：%1$s/%2$s。</string>
+    <string name="selinux_copy_detail_context_nul_denied">App Zygote /context 打开／写入被拒绝。</string>
+    <string name="selinux_copy_detail_context_nul_baseline_not_carrier">基线 /context 响应不是当前载体标签。</string>
+    <string name="selinux_copy_detail_context_nul_control_failed">NUL 尾部对照失败：%1$s 轮次=%2$s</string>
+    <string name="selinux_copy_detail_context_nul_summary">App Zygote 上下文=%1$s，enforcing=1 seccomp=2。使用首个 NUL 之前的同一有效上下文进行四轮测试。基线、等长安慰剂和 :ksuX 均返回相同的规范上下文。%2$s。</string>
+    <string name="selinux_copy_detail_context_nul_rejected_suffix">仅首个 NUL 之后的隐藏类型字节返回 EINVAL。此解析器／扫描器不匹配与 /access 共享同一 Hide 机制；不是独立或通用的 root 证明。</string>
+    <string name="selinux_copy_detail_context_nul_accepted_suffix">两个隐藏尾部均成功；未观察到现象不能排除 SELinux Hide。</string>
+    <string name="selinux_copy_detail_context_nul_mixed_suffix">隐藏尾部结果混合或异常，不能证明扫描器不匹配。</string>
+    <string name="selinux_copy_detail_fd_unavailable">无 app_zygote 父进程同 FD 记录。</string>
+    <string name="selinux_copy_detail_fd_oversized">原生事务报告过大。</string>
+    <string name="selinux_copy_detail_fd_unverified_identity">无法验证 app_zygote 父进程身份。</string>
+    <string name="selinux_copy_detail_fd_malformed_records">同 FD 记录采集格式错误。</string>
+    <string name="selinux_copy_detail_fd_controls_failed">FD 复用预检或对照记录失败。</string>
+    <string name="selinux_copy_detail_fd_record_summary">App Zygote PID=%1$s UID=%2$s 上下文=%3$s。原生结论=%4$s；已验证结论=%5$s。</string>
+    <string name="selinux_copy_detail_fd_record_preflight">预检：有效→有效、无效→无效、无效→有效均消耗了其 FD。</string>
+    <string name="selinux_copy_detail_fd_record_case">%1$s：%2$s</string>
+    <string name="selinux_copy_detail_fd_record_native_mismatch">原生摘要与已验证的原始写入记录不一致；以每次写入的 errno 和对照结果为准。</string>
+    <string name="selinux_copy_detail_fd_record_detected">至少一个 xxksu 专用上下文观测到完整的同 FD 提前返回特征。这是强烈的、实现相关的事务状态异常，并非通用的 root 证明。</string>
+    <string name="selinux_copy_detail_fd_record_stock">未观测到同 FD 提前返回特征；两个候选上下文均消耗了其事务 FD。这不能排除 xxksu 或 root。</string>
+    <string name="selinux_copy_detail_fd_record_inconclusive">未建立完整的提前返回特征。一个或多个候选响应异常；该结果既不能证明存在也不能证明不存在 xxksu。</string>
+    <string name="selinux_copy_detail_rule_system_server_execmem">观测到的边界：system_server -&gt; system_server:process execmem。原厂策略应保持拒绝，因为可执行的 system_server 内存是 Dirty Policy 的佐证。</string>
+    <string name="selinux_copy_detail_rule_fsck_sys_admin">观测到的边界：fsck_untrusted -&gt; fsck_untrusted:capability sys_admin。仅供参考：AOSP Android 14 禁止此权限，但设备或 ROM 策略可能不同。仅凭允许结果不能证明 root 或策略被篡改，也不计入 Dirty Policy 警告。</string>
+    <string name="selinux_copy_detail_rule_shell_su_transition">观测到的边界：shell -&gt; su:process transition。仅对已确认的 user 构建评估，因为原厂 user 构建不应暴露 AOSP su 转换路径。</string>
+    <string name="selinux_copy_detail_rule_adbd_adbroot_binder">观测到的边界：adbd -&gt; adbroot:binder call。原厂策略应保持拒绝，因为这是 adb root 的 Dirty Policy 佐证。</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_magisk_binder">观测到的边界：untrusted_app -&gt; magisk:binder call。原厂策略应保持拒绝，因为普通应用不应通过 binder 与 Magisk 域通信。</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_ksu_file_read">观测到的边界：untrusted_app -&gt; ksu_file:file read。原厂策略应保持拒绝，因为普通应用不应读取带 KernelSU 标签的文件。</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_lsposed_file_read">观测到的边界：untrusted_app -&gt; lsposed_file:file read。原厂策略应保持拒绝，因为普通应用不应读取带 LSPosed 标签的文件。</string>
+    <string name="selinux_copy_detail_rule_magisk_droidspacesd_transition">观测到的边界：magisk -&gt; droidspacesd:process dyntransition。Droidspaces 从其模块策略提供此转换，使 Magisk root 的执行可进入专用 droidspacesd 域。</string>
+    <string name="selinux_copy_detail_rule_su_droidspacesd_transition">观测到的边界：su -&gt; droidspacesd:process dyntransition。Droidspaces 暴露此转换，使经 su 提权的进程可进入专用 droidspacesd 域。</string>
+    <string name="selinux_copy_detail_rule_system_server_droidspacesd_binder">观测到的边界：system_server -&gt; droidspacesd:binder call。Droidspaces 允许 system_server 通过 binder 与专用 droidspacesd 服务通信。</string>
+    <string name="selinux_copy_detail_rule_msd_app_daemon_connect">观测到的边界：msd_app -&gt; msd_daemon:unix_stream_socket connectto。MSD 依赖此专用应用／域套接字路径与其守护进程通信。</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_self_connect">观测到的边界：msd_daemon -&gt; msd_daemon:unix_stream_socket connectto。MSD 显式拒绝自连接，作为其已加载策略形态的合理性检查。</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_selinuxfs_read">观测到的边界：msd_daemon -&gt; selinuxfs:file read。MSD 守护进程用其验证 SELinux 强制状态后再接受客户端。</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_configfs_dir_search">观测到的边界：msd_daemon -&gt; configfs:dir search。MSD 守护进程需要其遍历 USB gadget configfs 状态。</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_configfs_file_write">观测到的边界：msd_daemon -&gt; configfs:file write。MSD 守护进程需要其配置 USB gadget 大容量存储状态。</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_xposed_data_read">观测到的边界：untrusted_app -&gt; xposed_data:file read。原厂策略应保持拒绝，因为普通应用不应直接读取 Xposed 数据。</string>
+    <string name="selinux_copy_detail_rule_zygote_adb_data_search">观测到的边界：zygote -&gt; adb_data_file:dir search。原厂策略应保持拒绝，因为 zygote 不应遍历 adb 数据目录。</string>
+    <string name="selinux_copy_detail_rule_additional">观测到的边界：%1$s。DirtySepolicy 2.2 检查此访问规则；仅凭边界被允许无法确定其来源。</string>
+    <string name="selinux_copy_detail_dirty_evidence_source">证据来源=%1$s</string>
+    <string name="selinux_copy_detail_dirty_oracles_allowed">专用访问判定器报告此边界为允许。</string>
+    <string name="selinux_copy_detail_dirty_oracles_denied">专用访问判定器报告此边界为拒绝。</string>
+    <string name="selinux_copy_detail_dirty_oracles_no_verdict">专用访问判定器无法对此边界产生结论。</string>
+    <string name="selinux_copy_detail_dirty_tracks_disagree">专用原生与 Java app_zygote 轨道在此边界上不一致，因此该结论未被采信。</string>
+    <string name="selinux_copy_detail_dirty_native_track">原生专用=%1$s</string>
+    <string name="selinux_copy_detail_dirty_java_track">Java 专用=%1$s</string>
+    <string name="selinux_copy_status_dirty_sepolicy_warning">DirtySepolicy 警告</string>
+    <string name="selinux_copy_status_invalid_access_result">无效的访问结果</string>
+    <string name="selinux_copy_status_allowed_rules_observed">观测到允许规则</string>
+    <string name="selinux_copy_status_root_contexts_observed">观测到 root 上下文</string>
+    <string name="selinux_copy_status_raw_api_disagreement">原始 API 不一致</string>
+    <string name="selinux_copy_status_repeated_access_disagreement">重复访问结果不一致</string>
+    <string name="selinux_copy_status_partially_collected">部分采集</string>
+    <string name="selinux_copy_status_untrusted_access_controls">访问对照不可信</string>
+    <string name="selinux_copy_status_not_collected">未采集</string>
+    <string name="selinux_copy_status_context_partially_collected">上下文部分采集</string>
+    <string name="selinux_copy_status_policy_observations">策略观测</string>
+    <string name="selinux_copy_status_non_initial_policy_epoch">非初始策略纪元</string>
+    <string name="selinux_copy_status_response_valid">响应有效</string>
+    <string name="selinux_copy_value_passed">通过</string>
+    <string name="selinux_copy_diag_value_failed">失败</string>
+    <string name="selinux_copy_detail_dirty_raw_method">方法=直接访问 /sys/fs/selinux/access；重放现有 Dirty Policy 规则查询</string>
+    <string name="selinux_copy_detail_dirty_raw_transactions">事务数=%1$s，不同查询数=%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_six_field">六字段响应数=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_invalid">无效数=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_unavailable">不可用数=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_controls">对照=%1$s；稳定=%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_access_collection">访问采集=%1$s；上下文采集=%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_compatibility">DirtySepolicy 2.2 兼容性=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_original_checks">DirtySepolicy 原始检查=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_trusted_allows">可信原始允许=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_warning_rules">符合告警条件的允许规则=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_api_disagreement">原始与 Java 不一致=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_same_epoch">同纪元重复访问不一致=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_context_controls">上下文对照=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_class_zero_controls">Class=0 对照=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_context_hits">上下文命中=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_avd_seqno">DirtySepolicy avdSeqNo=%1$s；原始查询使用 class=0</string>
+    <string name="selinux_copy_detail_dirty_raw_epoch_deviation">非初始 avdSeqNo；可能是合法的策略重新加载</string>
+    <string name="selinux_copy_detail_dirty_raw_permissive">观测到 SELinux 访问宽容标志；API 与原始判定通常可能不同</string>
+    <string name="selinux_copy_detail_dirty_raw_status_baseline">状态基线=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_status_deviations">状态偏差=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_context_fallback">上下文回退=%1$s 个目标（context -&gt; access -&gt; 受控 attr/current）</string>
+    <string name="selinux_copy_detail_dirty_raw_context_line">%1$s：上下文=%2$s，访问=%3$s，attr=%4$s，结论=%5$s</string>
+    <string name="selinux_copy_detail_dirty_raw_query_line">%1$s：%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_failed_query">失败查询=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_response">原始响应=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_transport_note">有效响应只是传输证据，不能证明策略干净。</string>
+    <string name="selinux_copy_status_no_anomaly_observed">未观测到异常</string>
+    <string name="selinux_copy_diag_value_unknown">未知</string>
+    <string name="selinux_copy_value_none_observed_or_unavailable">未观测到或不可用</string>
+    <string name="selinux_copy_detail_mount_preload_captured">App zygote 预加载已采集=%1$s</string>
+    <string name="selinux_copy_detail_mount_carrier_verified">载体已验证=%1$s</string>
+    <string name="selinux_copy_detail_mount_available">可用=%1$s</string>
+    <string name="selinux_copy_detail_mount_attr_ctime">attr/current ctime 差值（纳秒）=%1$s；errno=%2$s；原生粗时钟=%3$s</string>
+    <string name="selinux_copy_detail_mount_attr_condition">NativeTest 原始 attr/current 位 1（负差值）条件=%1$s；NativeTest 排除 vivo/VIVO；正常时钟和 inode 年龄也可能产生负差值。</string>
+    <string name="selinux_copy_detail_mount_info_available">App zygote mountinfo 可用=%1$s；errno=%2$s</string>
+    <string name="selinux_copy_detail_mount_path_line">%1$s：标签=%2$s；errno=%3$s；尝试读取目录=%4$s；目录结果可用=%5$s；readdir 首项=%6$s；目录 errno=%7$s；app_zygote 挂载 ID=%8$s；文件系统=%9$s；来源=%10$s</string>
+    <string name="selinux_copy_detail_mount_comparison_line">跨进程挂载 ID %1$s：app_zygote=%2$s，app=%3$s，相同=%4$s</string>
+    <string name="selinux_copy_detail_mount_zygote_gaps">App zygote 挂载 ID 缺口=%1$s</string>
+    <string name="selinux_copy_detail_mount_main_gaps">主进程挂载 ID 缺口=%1$s</string>
+    <string name="selinux_copy_detail_mount_native_positives">NativeTest 原始阳性：attr/current=%1$s，目录=%2$s，相关挂载位=%3$s</string>
+    <string name="selinux_copy_detail_mount_carrier_failed">NativeTest Error 999：App Zygote 载体失败；适用主进程挂载 ID 回退。</string>
+    <string name="selinux_copy_detail_mount_coverage_mount">原始挂载 ID 谓词覆盖不完整。</string>
+    <string name="selinux_copy_detail_mount_coverage_directory">原始目录谓词覆盖不完整。</string>
+    <string name="selinux_copy_detail_mount_cross_ns_note">跨命名空间挂载 ID 可能合法不同；原始位谓词只是异常，不能证明 root。</string>
+    <string name="selinux_copy_detail_status_abi_violation">状态节点授予了原厂 selinuxfs 会拒绝的请求：%1$s。</string>
+    <string name="selinux_copy_detail_status_abi_violation_unfinished">请求集未完成：%1$s</string>
+    <string name="selinux_copy_detail_status_abi_no_violation">对状态节点的每个非规范 mmap/mprotect 请求都像原厂 selinuxfs 一样被拒绝。保留上游检查的处理程序会给出相同回应。</string>
+    <string name="selinux_copy_status_boundary_verdict_with_mode">%1$s（%2$s）</string>
+    <string name="selinux_copy_detail_boundary_reason">原因=%1$s</string>
+    <string name="selinux_copy_detail_tiocsti_boundary_evidence">模式=%1$s UID=%2$s 上下文=%3$s tracer=%4$s ptmx_errno=%5$s ptn=%6$s tiocgptn_errno=%7$s tiocsptlck_errno=%8$s pts_errno=%9$s tiocsti_ret=%10$s tiocsti_errno=%11$s</string>
+    <string name="selinux_copy_detail_tiocsti_no_observation">无 TIOCSTI 边界观测。</string>
+    <string name="selinux_copy_detail_tiocsti_context_not_ordinary">上下文不是普通的 untrusted_app 域；强分类需要该条件。</string>
+    <string name="selinux_copy_detail_tiocsti_denied_eacces">EACCES 是原厂强制模式下的拒绝；不能证明策略未被修改。</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_strong">报告模式为 %1$s 时 SELinux 未拒绝对 ioctl 的调用；这支持策略被修改或存在非预期内核路径的判断，不能用于识别 root 工具。</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_mode">SELinux 模式为 %1$s，因此该结果归因于当前模式，而非边界绕过。</string>
+    <string name="selinux_copy_detail_isolated_boundary_evidence">模式=%1$s UID=%2$s 上下文=%3$s tracer=%4$s 数据目录=%5$s stat_ret=%6$s stat_errno=%7$s enforce_state=%8$s enforce_value=%9$s</string>
+    <string name="selinux_copy_detail_isolated_no_observation">无隔离应用数据边界观测。</string>
+    <string name="selinux_copy_detail_isolated_uid_range">UID 不在隔离区间内。</string>
+    <string name="selinux_copy_detail_isolated_context_mismatch">上下文不是 isolated_app 域。</string>
+    <string name="selinux_copy_detail_isolated_denied_eacces">EACCES 是预期的原厂拒绝；不能证明策略未被修改。</string>
+    <string name="selinux_copy_detail_isolated_path_unresolved">数据目录路径未能解析，因此无法区分拒绝与目录不存在。</string>
+    <string name="selinux_copy_detail_isolated_allowed_enforcing">在 SELinux 强制模式下访问成功；AOSP 策略未授予 isolated_app 此访问权限。这是一项策略观察，不能用于识别 root 工具。</string>
+    <string name="selinux_copy_detail_isolated_allowed_permissive">在 enforce=0 时访问成功；这归因于宽容模式。</string>
+    <string name="selinux_copy_detail_isolated_enforce_unresolved">无法解析强制状态；不作完整性结论。</string>
+</resources>

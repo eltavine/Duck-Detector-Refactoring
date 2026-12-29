@@ -51,6 +51,7 @@ import com.eltavine.duckdetector.core.navigation.DuckRoute
 import com.eltavine.duckdetector.core.navigation.rememberDuckRoutes
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.openExternalUri
+import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardFindings
 import com.eltavine.duckdetector.features.dashboard.presentation.model.buildDashboardOverview
@@ -58,6 +59,7 @@ import com.eltavine.duckdetector.features.dashboard.presentation.model.dashboard
 import com.eltavine.duckdetector.features.dashboard.presentation.model.enforceVerdictConsistency
 import com.eltavine.duckdetector.features.dashboard.ui.DashboardScreen
 import com.eltavine.duckdetector.features.settings.presentation.model.SettingsUiState
+import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import com.eltavine.duckdetector.features.settings.ui.ConsentToggle
 import com.eltavine.duckdetector.features.settings.ui.SettingsScreen
 import com.eltavine.duckdetector.features.settings.ui.licenses.OpenSourceLicensesScreen
@@ -89,8 +91,8 @@ internal fun AppReadyShell(
     destination: AppDestination,
     onSelectDestination: (AppDestination) -> Unit,
     onUiModeChange: (UiMode) -> Unit,
-    miuixStyle: DuckMiuixStyle,
-    onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+    miuixStyle: DuckMiuixStyle, onMiuixStyleChange: (DuckMiuixStyle) -> Unit,
+    appLanguage: AppLanguage, onAppLanguageChange: (AppLanguage) -> Unit,
     consentDecisions: Map<ConsentId, ConsentDecision>,
     notificationPermissionState: com.eltavine.duckdetector.notifications.ScanNotificationPermissionState,
     automaticUpdateChecksEnabled: Boolean,
@@ -114,7 +116,9 @@ internal fun AppReadyShell(
     val fallbackOpenedOnlyMessage = stringResource(R.string.update_install_fallback_opened_only)
     val fallbackCopiedConfirmation = stringResource(R.string.update_install_link_copied)
     val scope = rememberCoroutineScope()
-    val notifier = remember(appContext) { ScanProgressNotifier(appContext) }
+    // The overview summary embeds detector titles, so notifications use the composed app catalog.
+    val copyResolver = LocalCopyResolver.current
+    val notifier = remember(context, copyResolver) { ScanProgressNotifier(context, copyResolver) }
     val updateFactory = remember(context) { updateViewModelFactory(context) }
     val updateViewModel: UpdateViewModel = viewModel(factory = updateFactory)
     val accelerationStore = remember(appContext) { GitHubAccelerationStore.getInstance(appContext) }
@@ -188,7 +192,13 @@ internal fun AppReadyShell(
             }
         }
     }
-    val settingsState = remember(updateUiState.status, automaticUpdateChecksEnabled, gitHubAcceleration, failStopEnabled) {
+    val settingsState = remember(
+        updateUiState.status,
+        automaticUpdateChecksEnabled,
+        gitHubAcceleration,
+        failStopEnabled,
+        appLanguage,
+    ) {
         SettingsUiState(
             versionName = BuildConfig.VERSION_NAME,
             versionCode = BuildConfig.VERSION_CODE,
@@ -198,6 +208,7 @@ internal fun AppReadyShell(
             automaticUpdateChecksEnabled = automaticUpdateChecksEnabled,
             gitHubAccelerationEnabled = gitHubAcceleration == GitHubAcceleration.ENABLED,
             failStopEnabled = failStopEnabled,
+            appLanguage = appLanguage,
         )
     }
     val onDecideDetectorConsent = rememberConsentDecisionHandler { id ->
@@ -272,7 +283,7 @@ internal fun AppReadyShell(
                         else -> SettingsScreen(
                             uiState = settingsState,
                             consentToggles = consentToggles,
-                            onUiModeChange = onUiModeChange,
+                            onUiModeChange = onUiModeChange, onAppLanguageChange = onAppLanguageChange,
                             miuixStyle = miuixStyle,
                             onMiuixStyleChange = onMiuixStyleChange,
                             onCheckForUpdates = updateViewModel::onSettingsUpdateAction,

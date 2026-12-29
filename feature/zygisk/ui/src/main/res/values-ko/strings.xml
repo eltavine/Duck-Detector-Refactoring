@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">보안 상태</string>
-    <string name="zygisk_section_impact">영향</string>
-    <string name="zygisk_section_detection_methods">탐지 방법</string>
-    <string name="zygisk_section_signals">신호</string>
-    <string name="zygisk_section_references">참고 자료</string>
+
+    <string name="zygisk_copy_section_security_state">보안 상태</string>
+    <string name="zygisk_copy_section_impact">영향</string>
+    <string name="zygisk_copy_section_detection_methods">탐지 방법</string>
+    <string name="zygisk_copy_section_signals">신호</string>
+    <string name="zygisk_copy_section_references">참고 자료</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">Zygisk 런타임 흔적을 검사하는 중입니다</string>
+    <string name="zygisk_copy_verdict_heuristic_one">휴리스틱 신호 계열 1개 검토 필요</string>
+    <string name="zygisk_copy_verdict_clean">Zygisk 런타임 신호가 감지되지 않았습니다</string>
+    <string name="zygisk_copy_summary_failed">증거를 수집하기 전에 Zygisk 탐지가 실패했습니다.</string>
+    <string name="zygisk_copy_summary_danger_strong">FD 트랩 또는 직접 런타임 검사에서 TMP_PATH 유출, specialization 변조, namespace 우회, linker 리디렉션, ptrace 연결 또는 libc hook 부작용과 일치하는 증거가 확인되었습니다.</string>
+    <string name="zygisk_copy_summary_danger_heuristic">현재 프로세스에서 여러 휴리스틱 계열이 나타났습니다. 개별 결과와 정상적인 원인을 검토하세요. 이러한 관찰만으로 Zygisk 주입이 입증되지는 않습니다.</string>
+    <string name="zygisk_copy_summary_warning_heuristic">휴리스틱 잔여 흔적만 발견되었습니다. Zygisk 런타임으로 확정하기 전에 Memory 및 Mount 결과와 함께 검토해야 합니다.</string>
+    <string name="zygisk_copy_summary_clean">FD 트랩은 정상으로 유지되었고 네이티브 런타임 스냅샷에서도 Zygisk 방식 주입과 관련된 TMP_PATH, linker, maps, heap, thread 또는 descriptor 흔적이 노출되지 않았습니다.</string>
+    <string name="zygisk_copy_label_state">상태</string>
+    <string name="zygisk_copy_label_confidence">신뢰도</string>
+    <string name="zygisk_copy_label_strong_signals">강력한 신호</string>
+    <string name="zygisk_copy_label_heuristic_signals">휴리스틱 신호</string>
+    <string name="zygisk_copy_header_fd_trap">FD 트랩</string>
+    <string name="zygisk_copy_header_native">네이티브</string>
+    <string name="zygisk_copy_value_pending">대기 중</string>
+    <string name="zygisk_copy_value_error">오류</string>
+    <string name="zygisk_copy_value_danger">위험</string>
+    <string name="zygisk_copy_value_support">지원</string>
+    <string name="zygisk_copy_value_high">높음</string>
+    <string name="zygisk_copy_value_medium">보통</string>
+    <string name="zygisk_copy_value_partial">부분</string>
+    <string name="zygisk_copy_value_detected">감지됨</string>
+    <string name="zygisk_copy_value_clean">정상</string>
+    <string name="zygisk_copy_value_unavailable">사용할 수 없음</string>
+    <string name="zygisk_copy_value_ready">준비됨</string>
+    <string name="zygisk_copy_value_review">검토</string>
+    <string name="zygisk_copy_state_detail">FD trap 또는 직접적인 런타임 강한 신호는 빨간색입니다. 휴리스틱 계열이 하나면 노란색, 여러 개면 빨간색으로 상향됩니다. maps와 FD의 로더 경로 잔여물은 하나의 계열로 계산합니다.</string>
+    <string name="zygisk_copy_method_summary_clean">정상</string>
+    <string name="zygisk_copy_method_summary_unavailable">사용할 수 없음</string>
+    <string name="zygisk_copy_method_summary_anomalies">이상 항목</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">건너뜀</string>
+    <string name="zygisk_copy_method_summary_not_collected">수집되지 않음</string>
+    <string name="zygisk_copy_method_summary_unsupported">지원되지 않음</string>
+    <string name="zygisk_copy_method_summary_permission_limited">권한 제한</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">부분적으로 평가됨</string>
+    <string name="zygisk_copy_method_summary_inconclusive">결론 불가</string>
+    <string name="zygisk_copy_impact_danger_caution">개별 발견 사항은 Memory 및 Mount와 함께 확인하세요. 런타임 잔여물에는 정상적인 원인도 있을 수 있습니다.</string>
+    <string name="zygisk_copy_impact_warning_lead">노란색은 약한 교차 확인 흔적만 발견되었다는 뜻이며, 단독으로 결정적인 런타임 원시 동작이 확인된 것은 아닙니다.</string>
+    <string name="zygisk_copy_impact_warning_with_memory">Memory 및 Mount와 함께 확인하세요. 로더 및 매핑 잔여물이 별도로 발견될 수도 있습니다.</string>
+    <string name="zygisk_copy_impact_clean_lead">현재 앱 프로세스에서 직접적인 런타임 신호나 서로 뒷받침되는 휴리스틱 신호가 발견되지 않았습니다.</string>
+    <string name="zygisk_copy_impact_clean_caution">정상 결과는 이 프로세스에서 Zygisk 방식의 변조가 활성화되었을 가능성을 낮추지만 기기 전체가 순정 상태임을 입증하지는 않습니다.</string>
+    <string name="zygisk_copy_signal_fd_trap_label">FD 트랩</string>
+    <string name="zygisk_copy_signal_group_runtime">런타임</string>
+    <string name="zygisk_copy_signal_signals_label">신호</string>
 </resources>

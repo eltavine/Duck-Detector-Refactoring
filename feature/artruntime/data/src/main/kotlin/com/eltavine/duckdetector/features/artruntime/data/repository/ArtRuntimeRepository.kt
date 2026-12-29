@@ -22,12 +22,16 @@ import com.eltavine.duckdetector.core.evidence.FailureName
 import com.eltavine.duckdetector.features.artruntime.data.probes.ArtDebuggerTracerProbe
 import com.eltavine.duckdetector.features.artruntime.data.probes.ArtFrameworkMethodFlagProbe
 import com.eltavine.duckdetector.features.artruntime.data.probes.ArtRuntimeThreadAuditProbe
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeFailureKind
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodDetail
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodOutcome
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodResult
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeMethodSummary
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeProbeKind
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeReport
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeStage
+import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeUnavailableReason
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,7 +50,10 @@ class ArtRuntimeRepository(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
-            ArtRuntimeReport.failed(FailureName.describe(failure))
+            ArtRuntimeReport.failed(
+                message = FailureName.describe(failure),
+                failureKind = ArtRuntimeFailureKind.PROBE_FAILED,
+            )
         }
     }
 
@@ -85,6 +92,18 @@ class ArtRuntimeRepository(
                     else -> ArtRuntimeMethodOutcome.CLEAN
                 },
                 detail = "Verifies that pure-Java AOSP lifecycle and ClassLoader methods do not carry kAccNative (Modifier.NATIVE) from ArtMethod flag hooks.",
+                detailCopy = ArtRuntimeMethodDetail.MODIFIER_FLAGS,
+                summaryCopy = when {
+                    methodResult.nativeFlaggedCount > 0 ->
+                        ArtRuntimeMethodSummary.NativeFlagged(methodResult.nativeFlaggedCount)
+                    methodResult.auditedCount == 0 -> ArtRuntimeMethodSummary.Unavailable
+                    methodResult.failedCount > 0 || methodResult.auditedCount < methodResult.expectedCount ->
+                        ArtRuntimeMethodSummary.CountPartial(
+                            methodResult.auditedCount,
+                            methodResult.expectedCount,
+                        )
+                    else -> ArtRuntimeMethodSummary.CleanWithCount(methodResult.auditedCount)
+                },
             ),
             ArtRuntimeMethodResult(
                 probe = ArtRuntimeProbeKind.DEBUGGER_TRACER,
@@ -104,6 +123,15 @@ class ArtRuntimeRepository(
                     else -> ArtRuntimeMethodOutcome.CLEAN
                 },
                 detail = "Correlates Debug.isDebuggerConnected() and waitingForDebugger() with /proc/self/status TracerPid and Seccomp filter state.",
+                detailCopy = ArtRuntimeMethodDetail.DEBUGGER_TRACER,
+                summaryCopy = when {
+                    debuggerResult.signals.any { it.severity == ArtRuntimeSeverity.DANGER } ->
+                        ArtRuntimeMethodSummary.Attached
+                    debuggerResult.signals.isNotEmpty() -> ArtRuntimeMethodSummary.Review
+                    !debuggerResult.statusReadable -> ArtRuntimeMethodSummary.Unavailable
+                    debuggerResult.tracerPid < 0 -> ArtRuntimeMethodSummary.TracerPartial
+                    else -> ArtRuntimeMethodSummary.Clean
+                },
             ),
             ArtRuntimeMethodResult(
                 probe = ArtRuntimeProbeKind.TASK_THREADS,
@@ -126,6 +154,20 @@ class ArtRuntimeRepository(
                     else -> ArtRuntimeMethodOutcome.CLEAN
                 },
                 detail = "Enumerates /proc/self/task/*/comm across ART-attached and native worker threads for instrumentation event loops.",
+                detailCopy = ArtRuntimeMethodDetail.TASK_THREADS,
+                summaryCopy = when {
+                    threadResult.signals.any { it.severity == ArtRuntimeSeverity.DANGER } ->
+                        ArtRuntimeMethodSummary.AgentHit
+                    threadResult.signals.isNotEmpty() -> ArtRuntimeMethodSummary.GlibPair
+                    !threadResult.taskListReadable || threadResult.totalTaskCount == 0 ->
+                        ArtRuntimeMethodSummary.Unavailable
+                    threadResult.unreadableTaskCount > 0 ->
+                        ArtRuntimeMethodSummary.ReadPartial(
+                            threadResult.totalTaskCount,
+                            threadResult.unreadableTaskCount,
+                        )
+                    else -> ArtRuntimeMethodSummary.CleanWithCount(threadResult.totalTaskCount)
+                },
             ),
         )
 
@@ -151,6 +193,11 @@ class ArtRuntimeRepository(
             threadEntries = threadResult.entries,
             unavailableReason = if (!probed) {
                 "ART method metadata and /proc/self runtime files could not be observed."
+            } else {
+                null
+            },
+            unavailableKind = if (!probed) {
+                ArtRuntimeUnavailableReason.RUNTIME_FILES_UNOBSERVED
             } else {
                 null
             },

@@ -39,7 +39,6 @@ import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioContentText
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioExpandableCardBody
 import io.github.neoruaa.glasmio.core.IosTextStyle
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveInsetSurfaceColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSurfaceBackground
@@ -152,14 +151,14 @@ internal fun DetectorCardBody(
                 collapsedContent = collapsedOverview,
                 overviewContent = {
                     if (verdict.isNotBlank()) {
-                        GlasmioContentText(localizeDetectorCopy(verdict), IosTextStyle.Body)
+                        GlasmioContentText(verdict, IosTextStyle.Body)
                     }
                     if (subtitle.isNotBlank()) {
-                        GlasmioContentText(localizeDetectorCopy(subtitle), IosTextStyle.Subheadline)
+                        GlasmioContentText(subtitle, IosTextStyle.Subheadline)
                     }
                     headerFacts()
                     if (summary.isNotBlank()) {
-                        GlasmioContentText(localizeDetectorCopy(summary), IosTextStyle.Subheadline)
+                        GlasmioContentText(summary, IosTextStyle.Subheadline)
                     }
                 },
                 detailContent = content,

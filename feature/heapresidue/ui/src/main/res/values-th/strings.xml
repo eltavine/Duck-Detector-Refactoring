@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">เศษตกค้างของ Zygote heap</string>
+    <string name="heapresidue_copy_subtitle">ภาพสแนปช็อต ART ทดลอง · ความเชื่อมั่นต่ำ</string>
+    <string name="heapresidue_copy_verdict_scanning">กำลังสแกน</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">โพรบไม่พร้อมใช้งาน</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">ยังไม่ได้ประเมิน</string>
+    <string name="heapresidue_copy_verdict_unsupported">ไม่รองรับ</string>
+    <string name="heapresidue_copy_verdict_inconclusive">ยังสรุปไม่ได้</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">ไม่พบร่องรอยเป้าหมาย</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">พบร่องรอยอาร์กิวเมนต์เป้าหมาย</string>
+    <string name="heapresidue_copy_summary_loading">กำลังจับภาพ heap ใหม่ของ isolated process</string>
+    <string name="heapresidue_copy_summary_failed">heap probe ของ isolated process ล้มเหลวก่อนประเมินเสร็จ</string>
+    <string name="heapresidue_copy_summary_not_evaluated">ยังไม่มีการประเมิน snapshot ที่เสร็จสมบูรณ์ ไม่ทราบ coverage ในอดีต</string>
+    <string name="heapresidue_copy_summary_unsupported">รุ่นนี้เก่ากว่าฐาน Android 12 ถึง 17 ที่ผ่านการตรวจสอบ จึงไม่รองรับ</string>
+    <string name="heapresidue_copy_summary_unavailable">ไม่สามารถใช้ heap probe ของ isolated process ได้ จึงสรุปว่าไม่มีร่องรอยไม่ได้</string>
+    <string name="heapresidue_copy_summary_inconclusive">snapshot ไม่สามารถยืนยันหลักฐาน startup argument ที่ใช้ได้ ไม่ทราบ coverage</string>
+    <string name="heapresidue_copy_summary_not_observed">ไม่พบ target trace ในสแนปชอตนี้ GC, USAP, เส้นทาง native fork และอินสแตนซ์ Zygote อื่นอาจซ่อน trace ได้ ประวัติการเริ่มต้นระบบยังไม่ครบถ้วน</string>
+    <string name="heapresidue_copy_value_pending">รอดำเนินการ</string>
+    <string name="heapresidue_copy_value_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="heapresidue_copy_value_unsupported">ไม่รองรับ</string>
+    <string name="heapresidue_copy_value_inconclusive">ยังสรุปไม่ได้</string>
+    <string name="heapresidue_copy_value_not_evaluated">ยังไม่ได้ประเมิน</string>
+    <string name="heapresidue_copy_value_unknown">ไม่ทราบ</string>
+    <string name="heapresidue_copy_value_saved_locally">บันทึกไว้ในเครื่องแล้ว</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">เกินขนาดที่กำหนด</string>
+    <string name="heapresidue_copy_value_retention_failed">การเก็บรักษาล้มเหลว</string>
+    <string name="heapresidue_copy_label_traces">ร่องรอย</string>
+    <string name="heapresidue_copy_label_arguments">อาร์กิวเมนต์</string>
+    <string name="heapresidue_copy_label_snapshot">สแนปชอต</string>
+    <string name="heapresidue_copy_label_coverage">ความครอบคลุม</string>
+    <string name="heapresidue_copy_section_signals">สัญญาณ</string>
+    <string name="heapresidue_copy_section_impact">ผลกระทบ</string>
+    <string name="heapresidue_copy_section_methods">วิธีการตรวจจับ</string>
+    <string name="heapresidue_copy_section_scan">สรุปการสแกน</string>
+</resources>

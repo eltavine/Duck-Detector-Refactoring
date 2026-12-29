@@ -25,6 +25,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
+    implementation(project(":feature:artruntime:domain"))
+    testImplementation(project(":core:report"))
     implementation(libs.uihelper)
     implementation(project(":core:detector"))
     implementation(project(":core:evidence"))

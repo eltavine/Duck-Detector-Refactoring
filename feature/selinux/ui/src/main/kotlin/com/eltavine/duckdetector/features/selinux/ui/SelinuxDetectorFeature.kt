@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.selinux.detector.SelinuxDetector
 import com.eltavine.duckdetector.features.selinux.ui.card.SelinuxDetectorCard
+import com.eltavine.duckdetector.features.selinux.ui.copy.SelinuxCopyCatalog
 
 /** The SELinux card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(SelinuxDetector) { model -> SelinuxDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = SelinuxDetector,
+    copyCatalog = SelinuxCopyCatalog,
+) { model -> SelinuxDetectorCard(model = model) }

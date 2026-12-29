@@ -25,47 +25,64 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.components.*
 import com.eltavine.duckdetector.features.networkrisk.presentation.model.NetworkRiskCardModel
+import com.eltavine.duckdetector.features.networkrisk.presentation.model.NetworkRiskHeaderFact
 
 @Composable
 internal fun NetworkRiskDetectorCard(model: NetworkRiskCardModel, modifier: Modifier = Modifier) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Wifi,
-        modifier = modifier,
-        headerFacts = {
-            if (model.headerFacts.size == 4) {
-                DetectorFactPairsRow(
-                    topStart = DetectorFact(model.headerFacts[0].label, model.headerFacts[0].value, model.headerFacts[0].status),
-                    bottomStart = DetectorFact(model.headerFacts[1].label, model.headerFacts[1].value, model.headerFacts[1].status),
-                    topEnd = DetectorFact(model.headerFacts[2].label, model.headerFacts[2].value, model.headerFacts[2].status),
-                    bottomEnd = DetectorFact(model.headerFacts[3].label, model.headerFacts[3].value, model.headerFacts[3].status),
-                )
-            }
-        },
-    ) {
-        DetectorSectionGroup {
-            model.sections.forEachIndexed { index, section ->
-                item(visible = section.rows.isNotEmpty()) {
-                    DetectorSectionFrame(
-                        stateKey = "networkrisk.${section.key}",
-                        title = section.title,
-                        icon = Icons.Rounded.Info,
-                        severity = highestSectionSeverity(section.rows.map { it.status }),
-                        showDivider = index < model.sections.lastIndex,
-                    ) {
-                        section.rows.forEachIndexed { rowIndex, row ->
-                            DetectorDetailRowBlock(label = row.label, value = row.value, status = row.status, detail = row.detail)
-                            if (rowIndex < section.rows.lastIndex) DetectorHairline()
-                        }
+    val copy = model.copy
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.Wifi,
+    modifier = modifier,
+    headerFacts = {
+        if (copy.headerFacts.size == 4) {
+            val facts = copy.headerFacts.associateBy { it.fact }
+            val vpn = facts.getValue(NetworkRiskHeaderFact.VPN_TRANSPORT)
+            val proxy = facts.getValue(NetworkRiskHeaderFact.HTTP_PROXY)
+            val clients = facts.getValue(NetworkRiskHeaderFact.CLIENT_PACKAGES)
+            val tests = facts.getValue(NetworkRiskHeaderFact.ACTIVE_TESTS)
+            DetectorFactPairsRow(
+                topStart = DetectorFact(vpn.label.resolve(), vpn.value.resolve(), vpn.status),
+                bottomStart = DetectorFact(proxy.label.resolve(), proxy.value.resolve(), proxy.status),
+                topEnd = DetectorFact(clients.label.resolve(), clients.value.resolve(), clients.status),
+                bottomEnd = DetectorFact(tests.label.resolve(), tests.value.resolve(), tests.status),
+            )
+        }
+    },
+) {
+    DetectorSectionGroup {
+        copy.sections.forEachIndexed { index, section ->
+            item(visible = section.rows.isNotEmpty()) {
+                DetectorSectionFrame(
+                    stateKey = "networkrisk.${section.kind.key}",
+                    title = section.title.resolve(),
+                    icon = Icons.Rounded.Info,
+                    severity = highestSectionSeverity(section.rows.map { it.status }),
+                    showDivider = index < copy.sections.lastIndex,
+                ) {
+                    section.rows.forEachIndexed { rowIndex, row ->
+                        DetectorDetailRowBlock(
+                            label = row.label.resolve(),
+                            value = row.value.resolve(),
+                            status = row.status,
+                            detail = row.detail.resolve(),
+                        )
+                        if (rowIndex < section.rows.lastIndex) DetectorHairline()
                     }
                 }
             }
         }
     }
+}
 }

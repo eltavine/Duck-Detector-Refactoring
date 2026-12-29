@@ -5,11 +5,16 @@ import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessProf
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
 import com.eltavine.duckdetector.capability.helperprocess.data.VirtualizationNativeSnapshot
 import com.eltavine.duckdetector.features.virtualization.data.probes.UidIdentityProbeResult
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationMethodOutcome
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationMethodResult
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.countArg
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
+import com.eltavine.duckdetector.features.virtualization.domain.textArg
 import java.io.File
 import java.io.IOException
 
@@ -66,6 +71,9 @@ internal fun compareNamespaces(
         val comparable = paired && (pid || (native.available && peer.nativeAvailable)) && valid(local) && valid(other)
         val differs = comparable && local != other
         val title = if (pid) "PID namespace" else "Same-UID mount namespace"
+        val titleCopy = message(
+            if (pid) VirtualizationCopyId.METHOD_PID_NAMESPACE else VirtualizationCopyId.METHOD_MOUNT_NAMESPACE,
+        )
         val detail = buildString {
             append("Regular helper same UID and package=$paired. ")
             append("Main=${local.ifBlank { "unavailable" }}, helper=${other.ifBlank { "unavailable" }}. ")
@@ -80,16 +88,68 @@ internal fun compareNamespaces(
             differs -> "Different namespaces"
             else -> "Same namespace"
         }
+        val summaryCopy = message(
+            when {
+                !comparable && pid && local == "errno=2" && other == "errno=2" && depth == null && paired ->
+                    VirtualizationCopyId.NAMESPACE_SUMMARY_PID_INTERFACE_ABSENT
+                !comparable -> VirtualizationCopyId.NAMESPACE_SUMMARY_PAIR_UNAVAILABLE
+                differs -> VirtualizationCopyId.NAMESPACE_SUMMARY_DIFFERENT
+                else -> VirtualizationCopyId.NAMESPACE_SUMMARY_SAME
+            },
+        )
+        val pairedArg = textArg(message(if (paired) VirtualizationCopyId.VALUE_YES else VirtualizationCopyId.VALUE_NO))
+        val localArg = if (local.isBlank()) {
+            textArg(message(VirtualizationCopyId.VALUE_UNAVAILABLE))
+        } else {
+            rawArg(local)
+        }
+        val otherArg = if (other.isBlank()) {
+            textArg(message(VirtualizationCopyId.VALUE_UNAVAILABLE))
+        } else {
+            rawArg(other)
+        }
+        val detailCopy = if (pid) {
+            message(
+                if (paired) VirtualizationCopyId.NAMESPACE_PID_DETAIL_PAIRED else VirtualizationCopyId.NAMESPACE_PID_DETAIL_UNPAIRED,
+                pairedArg,
+                localArg,
+                otherArg,
+                if (depth == null) textArg(message(VirtualizationCopyId.VALUE_UNAVAILABLE)) else countArg(depth),
+            )
+        } else {
+            message(
+                if (paired) VirtualizationCopyId.NAMESPACE_MOUNT_DETAIL_PAIRED else VirtualizationCopyId.NAMESPACE_MOUNT_DETAIL_UNPAIRED,
+                pairedArg,
+                localArg,
+                otherArg,
+            )
+        }
         val outcome = when {
             differs && pid -> VirtualizationMethodOutcome.WARNING
             !comparable || (pid && depth == null) -> VirtualizationMethodOutcome.SUPPORT
             else -> VirtualizationMethodOutcome.INFO
         }
-        rows += VirtualizationMethodResult(title, summary, outcome, detail)
+        rows += VirtualizationMethodResult(
+            title,
+            summary,
+            outcome,
+            detail,
+            labelCopy = titleCopy,
+            summaryCopy = summaryCopy,
+            detailCopy = detailCopy,
+        )
         if (pid && (differs || (depth ?: 0) > 1)) {
             signals += VirtualizationSignal("virt_pid_namespace", title,
                 if (differs) summary else "Multiple visible levels", VirtualizationSignalGroup.CONSISTENCY,
-                if (differs) VirtualizationSignalSeverity.WARNING else VirtualizationSignalSeverity.INFO, detail)
+                if (differs) VirtualizationSignalSeverity.WARNING else VirtualizationSignalSeverity.INFO, detail,
+                labelCopy = titleCopy,
+                valueCopy = if (differs) {
+                    summaryCopy
+                } else {
+                    message(VirtualizationCopyId.NAMESPACE_SIGNAL_MULTIPLE_PID_LEVELS)
+                },
+                detailCopy = detailCopy,
+            )
         }
     }
     compare("pid", main.pidNamespace, peer.pidNamespace, true)

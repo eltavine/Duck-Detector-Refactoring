@@ -24,4 +24,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">طرق الكشف</string>
     <string name="virtualization_section_scan_state">حالة الفحص</string>
     <string name="virtualization_section_references">المراجع</string>
+    <string name="virtualization_copy_section_environment">البيئة</string>
+    <string name="virtualization_copy_section_runtime">وقت التشغيل</string>
+    <string name="virtualization_copy_section_consistency">الاتساق</string>
+    <string name="virtualization_copy_section_honeypots">مصائد الكشف</string>
+    <string name="virtualization_copy_section_host_apps">تطبيقات المضيف</string>
+    <string name="virtualization_copy_section_impact">التأثير</string>
+    <string name="virtualization_copy_section_methods">طرق الكشف</string>
+    <string name="virtualization_copy_section_scan">حالة الفحص</string>
+    <string name="virtualization_copy_section_references">المراجع</string>
 </resources>

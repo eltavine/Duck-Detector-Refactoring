@@ -1,0 +1,295 @@
+# code	English template	zh-rCN template
+# legacy_map_identity_detector.cpp
+legacy_map_odex_coverage_limited	ART ODEX coverage limited	ART ODEX 覆盖范围有限
+legacy_map_detail_odex_no_install_dir	Own application installation directory was not provided.	未提供本应用的安装目录。
+legacy_map_detail_odex_scan_unverified	%1$s: backing identity, read or scan budget not verified.	%1$s：未能验证后备文件身份、读取或扫描预算。
+legacy_map_detail_odex_budget_exceeded	Mapped ODEX file count exceeded scan budget.	已映射的 ODEX 文件数量超出扫描预算。
+legacy_map_odex_inline_option	ART ODEX inlining option observed	观察到 ART ODEX 内联选项
+legacy_map_detail_odex_inline_option	%1$s: NativeTest FindMemory sets its futile-hide bit on this compiler option prefix.	%1$s：NativeTest FindMemory 会在该编译器选项前缀上设置 futile-hide 标志位。
+legacy_map_exec_system_backing_unavailable	Executable system mapping backing unavailable	可执行系统映射的后备文件不可用
+legacy_map_exec_other_backing_unavailable	Executable other mapping backing unavailable	其他可执行映射的后备文件不可用
+legacy_map_detail_exec_backing_unavailable	%1$s: path stat unavailable; mapping identity cannot be verified	%1$s：无法对路径执行 stat；映射身份无法验证
+legacy_map_exec_mapping_device_differs	Executable mapping device differs	可执行映射的设备号不同
+legacy_map_detail_exec_mapping_device_differs	%1$s: mapped device differs from stat(path); overlay or namespace changes may explain it.	%1$s：映射的设备号与 stat(path) 不同；覆盖层或命名空间变更可能导致此差异。
+legacy_map_exec_system_inode_differs	Executable system mapping inode differs	可执行系统映射的 inode 不同
+legacy_map_exec_other_inode_differs	Executable other mapping inode differs	其他可执行映射的 inode 不同
+legacy_map_detail_exec_inode_differs	%1$s: mapped and current path inodes differ on same device. This may be a replaced file, update, or namespace change.	%1$s：同一设备上映射的 inode 与当前路径的 inode 不同。这可能是文件被替换、更新或命名空间变更所致。
+legacy_map_framework_backing_unavailable	Framework JAR backing identity unavailable	框架 JAR 后备文件身份不可用
+legacy_map_detail_framework_backing_unavailable	%1$s: the current backing file could not be stat()ed; mapping identity is unverified, not clean	%1$s：无法对当前后备文件执行 stat()；映射身份尚未验证，不能视为干净
+legacy_map_framework_device_differs	Framework JAR mapped device differs	框架 JAR 映射的设备号不同
+legacy_map_detail_framework_device_differs	%1$s: mapped device differs from stat(path). Mount namespaces, overlayfs and bind mounts may explain this	%1$s：映射的设备号与 stat(path) 不同。挂载命名空间、overlayfs 和绑定挂载可能导致此差异
+legacy_map_framework_inode_differs	Framework JAR mapped inode differs	框架 JAR 映射的 inode 不同
+legacy_map_detail_framework_inode_differs	%1$s: /proc/self/maps inode=%2$s but stat(path) inode=%3$s on the same device; compare with a clean control image	%1$s：/proc/self/maps 中的 inode=%2$s，但同一设备上 stat(path) 的 inode=%3$s；请与干净的对照镜像比较
+legacy_map_multiple_android10_zygote_jit	Multiple Android 10 anonymous zygote JIT mappings	多个 Android 10 匿名 zygote JIT 映射
+legacy_map_detail_multiple_android10_zygote_jit	%1$s executable legacy ART cache mappings; original NativeTest injection predicate.	%1$s 个可执行的旧版 ART 缓存映射；这是原始 NativeTest 的注入判定依据。
+legacy_map_multiple_art_app_jit_inodes	Multiple ART app JIT cache backing inodes	多个 ART 应用 JIT 缓存后备 inode
+legacy_map_multiple_art_zygote_jit_inodes	Multiple ART zygote JIT cache backing inodes	多个 ART zygote JIT 缓存后备 inode
+legacy_map_cache_app	ART app JIT cache	ART 应用 JIT 缓存
+legacy_map_cache_zygote	ART zygote JIT cache	ART zygote JIT 缓存
+legacy_map_detail_multiple_cache_inodes	Multiple %1$s cache instances are present. NativeTest treats unequal backing inodes as an injection positive; ART cache churn can also explain them.	存在多个 %1$s 缓存实例。NativeTest 会将不相等的后备 inode 视为注入阳性；ART 缓存更替也可能导致此结果。
+legacy_map_art_app_jit_view_differs	ART app JIT cache view identity differs	ART 应用 JIT 缓存视图身份不同
+legacy_map_art_zygote_jit_view_differs	ART zygote JIT cache view identity differs	ART zygote JIT 缓存视图身份不同
+legacy_map_detail_cache_view_differs	%1$s: singleton non-executable and executable views have different inodes. Independent JIT caches can explain this; inspect paired offsets.	%1$s：单例的非可执行视图与可执行视图具有不同的 inode。独立的 JIT 缓存也可能导致此结果；请检查成对的偏移量。
+# runtime_antidebug_monitor.cpp
+antidebug_monitor_unavailable	Continuous AntiDebug unavailable	持续 AntiDebug 监控不可用
+antidebug_detail_monitor_unavailable	Monitor worker could not be started; no negative result inferred.	无法启动监控工作线程；不能据此推断阴性结果。
+antidebug_monitor	Continuous AntiDebug monitor	持续 AntiDebug 监控
+antidebug_detail_monitor	Periodic TracerPid (1s), build checksum (1s), backing ELF (5s), disposable-child hardware GET/SETREGSET (1s); inotify armed=%1$s; watches added=%2$s; watch invalidations=%3$s; historical thread-watch errors=%4$s; tracer sample state=%5$s; self-text state=%6$s; libart-text state=%7$s; build checksum state=%8$s; child-HW state=%9$s; initialized this snapshot=%10$s; watch setup dumpable=%11$s; dumpability restore errno=%12$s. Watch registration may briefly enable dumpability and restores the incoming state; no parent-process register writes.	周期性检查 TracerPid（1 秒）、构建校验和（1 秒）、后备 ELF（5 秒）、一次性子进程硬件 GET/SETREGSET（1 秒）；inotify 已布防=%1$s；已添加监视=%2$s；监视失效=%3$s；历史线程监视错误=%4$s；跟踪器采样状态=%5$s；自身文本状态=%6$s；libart 文本状态=%7$s；构建校验和状态=%8$s；子进程硬件状态=%9$s；本次快照已初始化=%10$s；监视设置时的 dumpable 值=%11$s；dumpability 恢复 errno=%12$s。注册监视可能短暂启用 dumpability，随后恢复进入时的状态；不会向父进程写入寄存器。
+antidebug_monitor_coverage_incomplete	Continuous AntiDebug coverage incomplete	持续 AntiDebug 监控覆盖范围不完整
+antidebug_detail_monitor_coverage_incomplete	inotify errno=%1$s, thread-watch errors=%2$s, overflow events=%3$s, dumpability restore errno=%4$s. Incomplete coverage never means clean.	inotify errno=%1$s，线程监视错误=%2$s，溢出事件=%3$s，dumpability 恢复 errno=%4$s。覆盖不完整绝不意味着干净。
+antidebug_monitor_samples_incomplete	Continuous AntiDebug samples pending or incomplete	持续 AntiDebug 监控样本待定或不完整
+antidebug_detail_monitor_samples_incomplete	TracerPid, self-text or hardware verification has not completed an applicable sample.	TracerPid、自身文本或硬件验证尚未完成任何适用的采样。
+antidebug_self_text_modified	Continuous own executable text modified	持续监控发现自身可执行文本已被修改
+antidebug_detail_self_text_modified	Periodic verification found executable bytes differing from their stable backing ELF.	周期验证发现可执行字节与其稳定的后备 ELF 不一致。
+antidebug_self_text_unavailable	Continuous self-text unavailable	持续监控的自身文本不可用
+antidebug_detail_self_text_unavailable	Periodic executable-text comparison could not be verified.	周期性的可执行文本比较无法完成验证。
+antidebug_build_checksum_differs	Continuous build text checksum differs	持续监控发现构建时文本校验和不同
+antidebug_detail_build_checksum_differs	Executable section bytes differ from the independent build-time CRC32.	可执行段的字节与独立的构建时 CRC32 不一致。
+antidebug_build_checksum_unavailable	Continuous build text checksum unavailable	持续监控的构建时文本校验和不可用
+antidebug_detail_build_checksum_unavailable	The build-time executable checksum could not be verified.	无法验证构建时可执行文件校验和。
+antidebug_hardware_breakpoint_anomaly	Continuous hardware breakpoint anomaly	持续监控发现硬件断点异常
+antidebug_detail_hardware_breakpoint_anomaly	Disposable child's GETREGSET/SETREGSET checks found original NativeTest-style evidence.	一次性子进程的 GETREGSET/SETREGSET 检查发现了与原始 NativeTest 风格一致的证据。
+antidebug_hardware_breakpoint_unavailable	Continuous hardware breakpoint unavailable	持续监控的硬件断点不可用
+antidebug_detail_hardware_breakpoint_unavailable	Applicable periodic disposable-child hardware regset verification did not complete.	适用的周期性一次性子进程硬件寄存器集验证未能完成。
+antidebug_observed_proc_mem_access	Observed proc mem access	观察到 proc mem 访问
+antidebug_detail_observed_proc_mem_access	Inotify IN_ACCESS events since first scan=%1$s. Events have no accessor identity and do not establish unauthorized tracing.	自首次扫描以来收到 inotify IN_ACCESS 事件=%1$s 次。事件不包含访问者身份，无法据此确定存在未授权跟踪。
+antidebug_thread_tracer_pid	Continuous thread TracerPid	持续监控发现线程 TracerPid
+antidebug_detail_thread_tracer_pid	A task reported nonzero TracerPid=%1$s. Recheck live task status before attributing the tracer.	某任务报告了非零的 TracerPid=%1$s。在归因于跟踪器之前，请重新检查实时任务状态。
+# debug_link_map_detector.cpp
+debug_link_map_unavailable	Debugger link map unavailable	调试器链接映射不可用
+debug_link_map_detail_unavailable	DT_DEBUG or a complete consistent link_map could not be read.	无法读取 DT_DEBUG 或完整且一致的 link_map。
+debug_link_map_mismatch	Debugger link map mismatch	调试器链接映射不匹配
+debug_link_map_detail_mismatch	%1$s named DSO dynamic tables absent from debugger link_map; review linker visibility, not proof of injection.	%1$s 个具名 DSO 的动态表未出现在调试器 link_map 中；应检查链接器可见性，不能据此证明存在注入。
+# external_elf_integrity_detector.cpp
+external_elf_vm_readv_crc_mismatch	External process_vm_readv CRC mismatch (%1$s)	外部 process_vm_readv CRC 不匹配（%1$s）
+external_elf_segment_crc_mismatch	Executable segment CRC mismatch (%1$s)	可执行段 CRC 不匹配（%1$s）
+external_elf_detail_external_crc	%1$s executable PT_LOAD (%2$s bytes @ 0x%3$s) external process_vm_readv CRC %4$s != disk CRC %5$s	%1$s 的可执行 PT_LOAD（%2$s 字节，位于 0x%3$s）经外部 process_vm_readv 得到的 CRC %4$s != 磁盘 CRC %5$s
+external_elf_detail_external_crc_inproc_match	%1$s executable PT_LOAD (%2$s bytes @ 0x%3$s) external process_vm_readv CRC %4$s != disk CRC %5$s (in-process read matched disk)	%1$s 的可执行 PT_LOAD（%2$s 字节，位于 0x%3$s）经外部 process_vm_readv 得到的 CRC %4$s != 磁盘 CRC %5$s（进程内读取结果与磁盘一致）
+external_elf_detail_inproc_crc	%1$s executable PT_LOAD (%2$s bytes @ 0x%3$s) memory CRC %4$s != disk CRC %5$s	%1$s 的可执行 PT_LOAD（%2$s 字节，位于 0x%3$s）内存 CRC %4$s != 磁盘 CRC %5$s
+# fd_detector.cpp
+fd_executable_ashmem	Executable ashmem mapping	可执行 ashmem 映射
+fd_executable_dev_zero	Executable /dev/zero mapping	可执行 /dev/zero 映射
+fd_suspicious_executable_memfd	Suspicious executable memfd	可疑的可执行 memfd
+fd_deleted_executable_library	Deleted executable library	已删除的可执行库
+fd_suspicious_memfd_handle	Suspicious memfd handle	可疑的 memfd 句柄
+fd_deleted_shared_object_handle	Deleted shared object handle	已删除的共享对象句柄
+fd_detail_handle	fd %1$s -> %2$s	fd %1$s -> %2$s
+# function_hook_detector.cpp
+function_hook_got_plt_escaped	Resolved address escaped expected module	解析后的地址越出了预期模块
+function_hook_detail_resolved_escaped	%1$s resolved to %2$s @ 0x%3$s	%1$s 解析到 %2$s（位于 0x%3$s）
+function_hook_branch_like_prologue	Branch-like prologue	类似分支指令的函数序言
+function_hook_detail_branch_like	%1$s starts with branch-like bytes [%2$s]	%1$s 以类似分支指令的字节 [%2$s] 开头
+function_hook_detail_branch_like_with_destination	%1$s starts with branch-like bytes [%2$s] into %3$s	%1$s 以类似分支指令的字节 [%2$s] 开头，跳转到 %3$s
+function_hook_trampoline_jump_handoff	Trampoline with jump handoff	带跳转交接的跳板代码
+function_hook_trampoline_entry	Trampoline-style entry	跳板式入口
+function_hook_detail_trampoline	%1$s shows a trampoline-style entry [%2$s]	%1$s 显示出跳板式入口 [%2$s]
+# hwdebug_observation.cpp
+hwdebug_child_unavailable	Child hardware debug unavailable	子进程硬件调试不可用
+hwdebug_nativetest_anomaly	NativeTest hardware breakpoint anomaly	NativeTest 硬件断点异常
+hwdebug_unsupported_regsets	Child hardware debug unsupported regsets	子进程硬件调试不支持所需寄存器集
+hwdebug_setregset_unavailable	Child hardware SETREGSET unavailable	子进程硬件 SETREGSET 不可用
+hwdebug_active_checks_passed	Child hardware breakpoint active checks passed	子进程硬件断点主动检查已通过
+hwdebug_unsupported_abi	Child hardware debug unsupported ABI	子进程硬件调试不支持当前 ABI
+hwdebug_detail_observation_unavailable	ARM64 child regset observation did not complete; errno=%1$s, child state=%2$s	ARM64 子进程寄存器集观察未能完成；errno=%1$s，子进程状态=%2$s
+hwdebug_detail_stats	Breakpoints=%1$s; watchpoints=%2$s; enabled=%3$s; configured=%4$s; active SETREGSET attempts=%5$s; break errno=%6$s; watch errno=%7$s; initial GET errno=%8$s/%9$s; post GET errno=%10$s/%11$s; post configured=%12$s; child errno=%13$s. All writes target a disposable traced child only.	断点=%1$s；观察点=%2$s；已启用=%3$s；已配置=%4$s；主动 SETREGSET 尝试次数=%5$s；断点 errno=%6$s；观察点 errno=%7$s；初始 GET errno=%8$s/%9$s；后续 GET errno=%10$s/%11$s；后续已配置=%12$s；子进程 errno=%13$s。所有写入仅针对一次性的受跟踪子进程。
+hwdebug_detail_unsupported_abi	ARM64 hardware debug regsets are not applicable to this ABI.	ARM64 硬件调试寄存器集不适用于此 ABI。
+# inline_jump_detector.cpp
+inline_jump_cross_segment_untrusted	Cross-segment jump to untrusted exec memory	跨段跳转到不可信的可执行内存
+inline_jump_detail_target	%1$s+0x%2$s (%3$s) -> 0x%4$s in %5$s	%1$s+0x%2$s（%3$s）-> 0x%4$s，位于 %5$s
+# legacy_allocator_observation.cpp
+allocator_unavailable	Soinfo allocator unavailable	soinfo 分配器不可用
+allocator_findunload_abnormal	NativeTest FindUnload abnormal soinfo address	NativeTest FindUnload 检测到异常 soinfo 地址
+allocator_partial_coverage	Soinfo allocator partial coverage	soinfo 分配器覆盖不完整
+allocator_findunload_unavailable	NativeTest FindUnload unavailable	NativeTest FindUnload 不可用
+allocator_order_gaps	Soinfo allocator order gaps	soinfo 分配器顺序存在缺口
+allocator_order_observed	Soinfo allocator order observed	已观察 soinfo 分配器顺序
+allocator_unsupported_abi	Soinfo allocator unsupported ABI	soinfo 分配器不支持当前 ABI
+allocator_detail_symbols_identity_unavailable	Exact linker symbol table or mapped ELF identity unavailable.	无法获取准确的链接器符号表或已映射 ELF 的身份信息。
+allocator_detail_layout_unavailable	Private list or allocator layout could not be validated against the public loader view.	无法依据公开加载器视图验证私有链表或分配器布局。
+allocator_detail_prefix_mismatch	Private soinfo prefix did not match dl_iterate_phdr.	私有 soinfo 前缀与 dl_iterate_phdr 的结果不一致。
+allocator_detail_slot_unvalidated	Object not on a validated allocator slot; layout or mapping changed.	对象不在已验证的分配器槽位上；布局或映射已变化。
+allocator_detail_count_mismatch	Allocator object count did not match the validated live list.	分配器对象数量与已验证的实时链表不一致。
+allocator_detail_abnormal_address	Verified original order mismatch at index=%1$s; expected=%2$s, actual=%3$s. Original NativeTest sFoundInjection bit4 condition.	已验证的原始顺序在索引 %1$s 处不匹配；期望=%2$s，实际=%3$s。这是原始 NativeTest 的 sFoundInjection bit4 条件。
+allocator_detail_partial_coverage	Both NativeTest early-library boundaries were not loaded; no early-order conclusion.	两个 NativeTest 早期库边界均未加载，因此无法得出早期顺序结论。
+allocator_detail_findunload_unavailable	Exact first-page identity or early-sentinel coverage not verified; %1$s Duck-specific order gap(s) are diagnostic only.	未能验证首页身份或早期哨兵的覆盖情况；%1$s 个 Duck 特有的顺序缺口仅用于诊断。
+allocator_detail_order	Validated %1$s objects, %2$s pages, list ABI=%3$s, %4$s early allocation-order gap(s). Normal unload/reuse can also cause gaps; diagnostic only.	已验证 %1$s 个对象、%2$s 个页，链表 ABI=%3$s，早期分配顺序缺口=%4$s 个。正常卸载或复用也可能造成缺口，因此仅供参考诊断。
+allocator_detail_unsupported_abi	Private layout validated only for 64-bit Android.	仅针对 64 位 Android 验证过私有布局。
+# legacy_runtime_detector.cpp
+native_bridge_state_unavailable	NativeBridge state unavailable	NativeBridge 状态不可用
+native_bridge_not_loaded	NativeBridge not loaded	NativeBridge 未加载
+native_bridge_error_positive	NativeTest NativeBridgeError positive	NativeTest NativeBridgeError 呈阳性
+native_bridge_runtime_state	Android NativeBridge runtime state	Android NativeBridge 运行时状态
+native_bridge_detail_exports_unverified	Loaded bridge exports could not be resolved and verified.	无法解析并验证已加载桥接库的导出符号。
+native_bridge_detail_not_loaded	No mapped NativeBridge library; optional observation not applicable.	未映射 NativeBridge 库；可选观察不适用。
+native_bridge_detail_error_positive	NativeTest FindNativeBridge sets its injection bit when NativeBridgeError() is true. AOSP defines this as an earlier NativeBridge error, not proof of injected code.	当 NativeBridgeError() 为 true 时，NativeTest FindNativeBridge 会设置其注入标志位。AOSP 将其定义为先前发生的 NativeBridge 错误，不能证明存在注入代码。
+native_bridge_detail_runtime_state	NativeBridgeError=%1$s; Available=%2$s; Initialized=%3$s; source=%4$s. AOSP states these are runtime translation and error flags, not injection or root proof.	NativeBridgeError=%1$s；Available=%2$s；Initialized=%3$s；来源=%4$s。AOSP 指出这些是运行时翻译和错误标志，不能证明存在注入或 root。
+native_bridge_detail_partial_state	Partial API state: Error=%1$s; Available=%2$s; Initialized=%3$s. No injection verdict.	API 状态不完整：Error=%1$s；Available=%2$s；Initialized=%3$s。无法据此判定是否存在注入。
+native_bridge_token_true	true	是
+native_bridge_token_false	false	否
+native_bridge_token_unavailable	unavailable	不可用
+native_bridge_source_app_linker	app linker	应用链接器
+native_bridge_source_verified_loaded_exports	verified loaded ELF exports	已验证的已加载 ELF 导出符号
+# legacy_stack_argv_observation.cpp
+zygisk_stack_unavailable	Legacy Zygisk stack unavailable	旧版 Zygisk 栈不可用
+zygisk_argv_marker	Legacy Zygisk argv marker	发现旧版 Zygisk argv 标记
+zygisk_argv_marker_absent	Legacy Zygisk argv marker absent	未发现旧版 Zygisk argv 标记
+zygisk_detail_argv_missing	Initial argv constructor address was not supplied by this loader.	此加载器未提供初始 argv 构造函数的地址。
+zygisk_detail_stack_not_validated	argv[-7] and argv do not both belong to a readable main-stack VMA.	argv[-7] 与 argv 并非都位于可读的主线程栈 VMA 中。
+zygisk_detail_read_failed	Checked read of argv[-7] failed; not an evaluated negative.	对 argv[-7] 的受检读取失败；不能视为已评估的阴性结果。
+zygisk_detail_marker_match	NativeTest FindMemory argv[-7] matches the %1$s	NativeTest FindMemory 的 argv[-7] 与 %1$s 匹配
+zygisk_marker_old_try	old try marker.	旧版 try 标记。
+zygisk_marker_old_debug_ramdisk	old /debug_ramdisk marker.	旧版 /debug_ramdisk 标记。
+zygisk_detail_marker_absent	Read argv[-7] from the validated initial main stack. Neither NativeTest legacy marker matched.	已从经过验证的初始主线程栈读取 argv[-7]，两个 NativeTest 旧版标记均不匹配。
+# legacy_vm_options_observation.cpp
+vm_options_unavailable	VM options unavailable	VM 选项不可用
+vm_options_nativebridge_delta_positive	NativeTest NativeBridge VM pointer delta positive	NativeTest NativeBridge VM 指针差值呈阳性
+vm_options_observation	VM options observation	VM 选项观察结果
+vm_options_unsupported_abi	VM options unsupported ABI	VM 选项不支持当前 ABI
+reason_safe_memory_reader_unavailable	Safe memory reader unavailable.	安全内存读取器不可用。
+vm_options_detail_getter_slot_unverified	Exact mapped AndroidRuntime getter/data slot could not be verified.	无法验证精确映射的 AndroidRuntime getter 与数据槽位。
+vm_options_detail_runtime_unreadable	AndroidRuntime object unreadable after getter verification.	通过 getter 验证后，AndroidRuntime 对象仍不可读。
+vm_options_detail_layout_controls_failed	Private AndroidRuntime/Vector layout failed controls; item size=%1$s; count=%2$s; runtime vptr mapped=%3$s; vector vptr mapped=%4$s.	私有 AndroidRuntime 与 Vector 布局未通过对照检查；元素大小=%1$s；数量=%2$s；runtime vptr 已映射=%3$s；vector vptr 已映射=%4$s。
+vm_options_detail_vector_unreadable	Option vector could not be read.	无法读取选项向量。
+vm_options_detail_cpu_abi_not_unique	CPU ABI option is not unique.	CPU ABI 选项不唯一。
+vm_options_detail_no_cpu_slot	No candidate CPU ABI slot.	没有候选的 CPU ABI 槽位。
+vm_options_detail_tail_exceeds_bounds	Legacy tail candidate exceeds vector bounds.	旧版尾部候选超出了向量边界。
+vm_options_detail_tail_not_on_stack	Startup string is stale and legacy tail addresses are not both on the main stack.	启动字符串已失效，并且两个旧版尾部地址并非都位于主线程栈。
+vm_options_detail_no_preceding_option	No preceding option for CPU ABI slot.	CPU ABI 槽位之前没有选项。
+vm_options_detail_vector_changed	Option vector changed during sampling.	采样期间选项向量发生了变化。
+vm_options_detail_delta_verified	Validated AndroidRuntime option vector; adjacent startup pointers differ by 0x70. CPU ABI string independently identified. This is the original NativeTest positive predicate, not proof of injection.	已验证 AndroidRuntime 选项向量；相邻启动指针相差 0x70。CPU ABI 字符串经过独立确认。这是原始 NativeTest 的阳性判定条件，不能证明存在注入。
+vm_options_detail_delta_inferred	Validated AndroidRuntime option vector; adjacent startup pointers differ by 0x70. CPU ABI slot inferred from the legacy tail; contents were not verified. This is the original NativeTest positive predicate, not proof of injection.	已验证 AndroidRuntime 选项向量；相邻启动指针相差 0x70。CPU ABI 槽位由旧版尾部推断，未验证其内容。这是原始 NativeTest 的阳性判定条件，不能证明存在注入。
+vm_options_detail_observation	%1$s; preceding NativeBridge prefix=%2$s; option vector count=%3$s; legacy pointer delta match=%4$s. AOSP allows native translation and compiler stack layout is not an integrity contract.	%1$s；前置 NativeBridge 前缀=%2$s；选项向量数量=%3$s；旧版指针差值匹配=%4$s。AOSP 允许原生翻译，编译器栈布局并不构成完整性约定。
+vm_options_prefix_cpu_abi_validated	Validated CPU ABI option	已验证 CPU ABI 选项
+vm_options_prefix_legacy_tail_inferred	Inferred legacy tail only (startup contents not verified)	仅推断旧版尾部（未验证启动内容）
+vm_options_detail_unsupported_abi	Private layout observation requires 64-bit Android.	私有布局观察仅支持 64 位 Android。
+token_present	present	存在
+token_not_observed	not observed	未观察到
+token_yes	yes	是
+token_no	no	否
+# linker_detector.cpp
+linker_deleted_mapped_library	Deleted mapped library	已删除的已映射库
+linker_maps_only_module	Maps-only module	仅出现在 maps 中的模块
+linker_detail_maps_only	Mapped candidate not reported by dl_iterate_phdr: %1$s	已映射的候选模块未由 dl_iterate_phdr 报告：%1$s
+linker_hidden_loader_entry	Hidden loader entry	隐藏的加载器条目
+linker_detail_hidden_entry	dl_iterate_phdr reports suspicious library missing from maps: %1$s	dl_iterate_phdr 报告的可疑库未出现在 maps 中：%1$s
+# maps_anomaly_detector.cpp
+maps_anomaly_writable_executable	Writable executable region	可写可执行区域
+maps_anomaly_detail_writable_executable	Writable+executable mapping 0x%1$s-0x%2$s %3$s	可写且可执行的映射 0x%1$s-0x%2$s %3$s
+maps_anomaly_anonymous_executable	Anonymous executable code	匿名可执行代码
+maps_anomaly_detail_anonymous_executable	Executable anonymous mapping 0x%1$s-0x%2$s %3$s	可执行匿名映射 0x%1$s-0x%2$s %3$s
+maps_region_anonymous	[anonymous]	[匿名]
+maps_anomaly_swapped_executable	Swapped executable pages	已换出的可执行页
+maps_anomaly_detail_swapped_executable	%1$s has %2$s kB swapped executable pages	%1$s 有 %2$s kB 已换出的可执行页
+maps_anomaly_shared_dirty_system	Shared-dirty system code	共享脏页系统代码
+maps_anomaly_detail_shared_dirty_system	%1$s has %2$s kB shared-dirty executable pages	%1$s 有 %2$s kB 共享脏页可执行页
+# maps_gap_detector.cpp
+maps_gap_scan_unavailable	Maps gap scan unavailable	映射间隙扫描不可用
+maps_gap_scan_incomplete	Maps gap scan incomplete	映射间隙扫描不完整
+maps_gap_scan_observed	Maps gap scan observed	观察到映射间隙扫描
+maps_gap_mapping_absent	Mapping absent from proc maps	映射未出现在 proc maps 中
+maps_gap_detail_scratch_allocation_failed	Scratch allocation failed	临时缓冲区分配失败
+maps_gap_detail_child_failed	Child state=%1$s; signal=%2$s; errno=%3$s; report bytes=%4$s	子进程状态=%1$s；信号=%2$s；errno=%3$s；报告字节数=%4$s
+maps_gap_detail_scan	Inherited address space [0x%1$s, 0x%2$s); page=%3$s; NOREPLACE calibration=%4$s; mincore calibration=%5$s; gaps=%6$s; probe calls=%7$s; NOREPLACE calls=%8$s; mincore discovery pages=%9$s; mincore edge-only gaps=%10$s; mmap/mincore limited=%11$s/%12$s; confirmed=%13$s; rejected=%14$s; limited=%15$s; errno=%16$s; cleanup errno=%17$s; elapsed us=%18$s. Below 64 KiB, above the last visible mapping and MADV_DONTFORK regions are not scanned.	继承的地址空间 [0x%1$s, 0x%2$s)；页大小=%3$s；NOREPLACE 校准=%4$s；mincore 校准=%5$s；间隙=%6$s；探测调用=%7$s；NOREPLACE 调用=%8$s；mincore 发现页=%9$s；mincore 边缘缺口=%10$s；mmap/mincore 受限=%11$s/%12$s；已确认=%13$s；已拒绝=%14$s；受限=%15$s；errno=%16$s；清理 errno=%17$s；耗时微秒=%18$s。不会扫描低于 64 KiB、最后一个可见映射以上以及 MADV_DONTFORK 的区域。
+maps_gap_detail_candidate	Inherited mapping 0x%1$s-0x%2$s absent from three maps snapshots; discovered by=%3$s; full-range mincore rechecked; NOREPLACE recheck=%4$s; process_vm_readv(self)=%5$s/%6$s bytes; range bytes=%7$s; read errno=%8$s; ELF header=%9$s; entry strings=%10$s. VMA visibility mismatch; execution permission and library identity are unverified.	在三次 maps 快照中均缺失的继承映射 0x%1$s-0x%2$s；发现来源=%3$s；已对完整范围重新执行 mincore 检查；NOREPLACE 复核=%4$s；process_vm_readv(self)=%5$s/%6$s 字节；范围字节数=%7$s；读取 errno=%8$s；ELF 头=%9$s；入口字符串=%10$s。VMA 可见性不一致；执行权限与库身份尚未验证。
+# procfs_read_timing.cpp
+procfs_timing_unavailable	Procfs read timing unavailable	procfs 读取计时不可用
+procfs_timing_elevated	Procfs read timing elevated	procfs 读取耗时偏高
+procfs_timing_observed	Procfs read timing observed	已获得 procfs 读取耗时观察
+procfs_timing_unsupported	Procfs read timing unsupported	procfs 读取计时不受支持
+procfs_timing_detail_unavailable	%1$s; errno=%2$s	%1$s；错误码 errno=%2$s
+procfs_timing_detail_unsupported	The empirical timing profile covers arm64.	经验计时模型仅适用于 arm64。
+procfs_timing_detail_worker_failed	Procfs timing worker failed before returning a result.	procfs 计时工作线程在返回结果前失败。
+procfs_timing_detail_measurement	Paired zero-length maps/status read: median=%1$s ns/read, p10=%2$s, p90=%3$s; empirical threshold=%4$s ns/read; %5$s AB/BA pairs, %6$s reads/batch, CPU=%7$s, UID=%8$s, sampling=%9$s ms. %10$s the empirical cutoff; timing alone does not identify a hiding module.	成对零长度 maps/status 读取：中位数=%1$s ns/次，p10=%2$s，p90=%3$s；经验阈值=%4$s ns/次；%5$s 组 AB/BA 配对，每批 %6$s 次读取，CPU=%7$s，UID=%8$s，采样耗时=%9$s ms。%10$s经验截断值；仅凭计时无法识别隐藏模块。
+procfs_timing_above	Above	高于
+procfs_timing_below	Below	低于
+procfs_stage_read_worker_cpu_affinity	Read worker CPU affinity	读取工作线程 CPU 亲和性
+procfs_stage_no_allowed_cpu	No allowed CPU	没有可用的 CPU
+procfs_stage_pin_sampling_worker	Pin sampling worker	绑定采样工作线程
+procfs_stage_verify_worker_cpu_affinity	Verify worker CPU affinity	验证工作线程 CPU 亲和性
+procfs_stage_worker_cpu_affinity_changed	Worker CPU affinity changed	工作线程 CPU 亲和性已变化
+procfs_stage_open_self_maps	Open self maps	打开自身 maps
+procfs_stage_open_self_status_control	Open self status control	打开自身 status 对照文件
+procfs_stage_read_sampling_clock	Read sampling clock	读取采样时钟
+procfs_stage_sampling_time_budget_exceeded	Sampling time budget exceeded	超出采样时间预算
+procfs_stage_read_sampling_cpu	Read sampling CPU	读取采样 CPU
+procfs_stage_zero_length_read_or_clock_failed	Zero-length read or clock failed	零长度读取或时钟获取失败
+procfs_stage_sampling_cpu_changed	Sampling CPU changed	采样 CPU 已变化
+procfs_stage_verify_final_worker_cpu_affinity	Verify final worker CPU affinity	验证最终的工作线程 CPU 亲和性
+# relro_stash_detector.cpp
+relro_remapped_stashed_backing	Remapped RELRO with stashed backing VMA	重新映射并暂存后备 VMA 的 RELRO
+relro_detail_remapped_stashed_backing	%1$s PT_GNU_RELRO at 0x%2$s-0x%3$s is backed by an unnamed anonymous mapping while its displaced file VMA remains stashed at 0x%4$s-0x%5$s (file offset 0x%6$s)	%1$s 的 PT_GNU_RELRO 位于 0x%2$s-0x%3$s，当前由未命名匿名映射提供后备，而其被替换的文件 VMA 仍暂存于 0x%4$s-0x%5$s（文件偏移 0x%6$s）
+# self_text_detector.cpp
+self_text_own_unavailable	Own executable text unavailable	自身可执行文本不可用
+self_text_system_unavailable	System executable text unavailable	系统可执行文本不可用
+self_text_own_differs	Own executable text differs	自身可执行文本存在差异
+self_text_system_differs	System executable text differs	系统可执行文本存在差异
+self_text_own_matched	Own executable text matched	自身可执行文本匹配
+self_text_system_matched	System executable text matched	系统可执行文本匹配
+self_text_detail_system_unavailable_prefix	%1$s: %2$s	%1$s：%2$s
+self_text_detail_system_differs	%1$s: executable ELF bytes differ from the same mapped backing file; review possible instrumentation or modification.	%1$s：可执行 ELF 字节与同一已映射后备文件存在差异；请检查可能的插桩或篡改。
+self_text_detail_own_differs	Own ELF executable bytes differ from the same mapped backing file. NativeTest FindModification positive.	自身 ELF 可执行字节与同一已映射后备文件存在差异。NativeTest FindModification 呈阳性。
+self_text_detail_matched	%1$s: compared %2$s executable bytes against stable mapped backing files.	%1$s：已对照稳定的已映射后备文件比较 %2$s 个可执行字节。
+self_text_detail_with_full_elf_differs	%1$s Full executable ELF comparison also differs.	%1$s 完整可执行 ELF 比对同样存在差异。
+self_text_own_elf	Own ELF	自身 ELF
+self_text_reason_segments_unidentified	Executable ELF segments could not be identified.	无法识别可执行 ELF 段。
+self_text_reason_mapping_not_file_backed	Executable mapping is not a readable file-backed non-writable segment.	可执行映射不是可读、由文件提供后备且不可写的段。
+self_text_reason_system_path_mismatch	System ELF mapping path does not match the loaded image.	系统 ELF 映射路径与已加载映像不匹配。
+self_text_reason_backing_path_unavailable	Backing path is unavailable or no longer names the mapped file.	后备路径不可用，或已不再指向该映射文件。
+self_text_reason_exceeds_budget	Executable text exceeds comparison budget.	可执行文本超出比较预算。
+self_text_reason_outside_backing_file	Executable text is outside its backing file.	可执行文本超出了其后备文件范围。
+self_text_reason_bytes_incomplete	Executable bytes could not be read completely.	无法完整读取可执行字节。
+self_text_reason_backing_changed	Backing file changed during executable comparison.	可执行比较期间后备文件发生了变化。
+self_text_reason_mapping_changed	Mapping changed during executable comparison.	可执行比较期间映射发生了变化。
+self_text_reason_file_or_mapping_changed	File or mapping changed during executable comparison.	可执行比较期间文件或映射发生了变化。
+# signal_detector.cpp
+signal_anonymous_handler	Anonymous signal handler	匿名信号处理函数
+signal_suspicious_handler_path	Suspicious signal handler path	可疑的信号处理函数路径
+signal_detail_handler	%1$s handler @ 0x%2$s in %3$s	%1$s 处理函数位于 0x%2$s，所属区域 %3$s
+# system_copy_detector.cpp
+system_copy_modified_page	Modified page on system code mapping	系统代码映射中存在已修改页
+system_copy_copied_matches_file	Privately copied system code matches its file	系统代码的私有副本与文件一致
+system_copy_anonymous_unverified	Anonymous executable pages on system mapping	系统映射上存在匿名可执行页
+system_copy_detail_differs	%1$s: %2$s of %3$s privately copied executable page(s) differ from the file, first at file offset 0x%4$s (memory %5$s, file %6$s)	%1$s：%2$s 个私有复制可执行页与文件不同（共 %3$s 个），首个差异位于文件偏移 0x%4$s（内存 %5$s，文件 %6$s）
+system_copy_detail_matches	%1$s: %2$s privately copied executable page(s) match the file byte for byte	%1$s：%2$s 个私有复制可执行页与文件逐字节一致
+system_copy_detail_unverified	%1$s reports %2$s kB anonymous executable pages that could not be compared with the file: %3$s	%1$s 报告了 %2$s kB 无法与文件比较的匿名可执行页：%3$s
+system_copy_detail_unverified_with_matches	%1$s reports %2$s kB anonymous executable pages that could not be compared with the file: %3$s (%4$s of %5$s copied pages matched)	%1$s 报告了 %2$s kB 无法与文件比较的匿名可执行页：%3$s（%4$s 个复制页匹配，共 %5$s 个）
+system_copy_reason_page_size_unknown	the page size is unknown	页大小未知
+system_copy_reason_pagemap_unavailable	/proc/self/pagemap could not be read	无法读取 /proc/self/pagemap
+system_copy_reason_pipe_unavailable	no pipe was available to read the pages through	没有可用于读取这些页的管道
+system_copy_reason_not_readable	the mapping is not readable	该映射不可读
+system_copy_reason_file_deleted	the mapped file was deleted	被映射的文件已被删除
+system_copy_reason_file_unopenable	the file could not be opened (%1$s)	无法打开该文件（%1$s）
+system_copy_reason_file_replaced	the path now names a different file than the one mapped	该路径现在指向的文件与已映射文件不同
+system_copy_reason_no_resident_copy	no copied page was resident when pagemap was read	读取 pagemap 时没有任何复制页驻留内存
+system_copy_reason_memory_unreadable	a copied page could not be read	无法读取某个复制页
+system_copy_reason_file_unreadable	the file could not be read at a copied page's offset	无法在复制页对应的偏移处读取文件
+system_copy_reason_budget_exhausted	it has more copied pages than one scan compares	其复制页数量超过单次扫描可比较的数量
+system_copy_reason_not_finished	the comparison did not finish	比较未能完成
+# vdso_detector.cpp
+vdso_unexpected_mapping_count	Unexpected [vdso] mapping count	[vdso] 映射数量异常
+vdso_detail_unexpected_count	Expected 1 [vdso] mapping but saw %1$s (AT_SYSINFO_EHDR=0x%2$s)	预期有 1 个 [vdso] 映射，实际看到 %1$s 个（AT_SYSINFO_EHDR=0x%2$s）
+vdso_writable_mapping	Writable [vdso] mapping	可写的 [vdso] 映射
+vdso_detail_writable	[vdso] is writable at 0x%1$s-0x%2$s	[vdso] 在 0x%1$s-0x%2$s 处可写
+vdso_base_mismatch	vDSO base mismatch	vDSO 基址不匹配
+vdso_detail_base_mismatch	AT_SYSINFO_EHDR=0x%1$s but [vdso] starts at 0x%2$s	AT_SYSINFO_EHDR=0x%1$s，但 [vdso] 起始于 0x%2$s
+# jni_table_observation.cpp
+jni_tables_observations	JNI table observations	JNI 表观察结果
+jni_tables_detail_caveat	JVMTI and CheckJNI can change dispatch. Paths or writable pages alone do not establish interception.	JVMTI 和 CheckJNI 可以改变分派行为。仅凭路径或可写页无法确定存在拦截。
+jni_origin_art_path	ART path	ART 路径
+jni_origin_platform	platform	平台
+jni_origin_vendor	vendor	供应商
+jni_origin_app_path	app path	应用路径
+jni_origin_anonymous	anonymous	匿名
+jni_origin_other	other	其他
+jni_table_writable	writable	可写
+jni_table_not_writable	not writable	不可写
+jni_table_header	%1$s: %2$s, %3$s	%1$s：%2$s，%3$s
+jni_table_state_table_unavailable	%1$s: table unavailable.	%1$s：表不可用。
+jni_table_state_unreadable_or_split	%1$s: unreadable or split table mapping.	%1$s：表映射不可读或被拆分。
+jni_table_state_changed_or_unreadable	%1$s: table changed or unreadable.	%1$s：表已变化或不可读。
+jni_table_entry	, #%1$s=%2$s%3$s	，编号 %1$s=%2$s%3$s
+jni_table_entry_non_executable	 (non-executable)	（不可执行）
+jni_table_resolved	, resolved %1$s/%2$s	，已解析 %1$s/%2$s
+jni_table_count	, %1$s=%2$s	，%1$s=%2$s
+jni_table_period	.	。
+jni_tables_detail_join	%1$s%2$s%3$s%4$s%5$s%6$s%7$s%8$s%9$s%10$s%11$s%12$s%13$s%14$s%15$s%16$s%17$s%18$s%19$s%20$s%21$s%22$s%23$s%24$s%25$s%26$s%27$s%28$s%29$s%30$s%31$s	%1$s%2$s%3$s%4$s%5$s%6$s%7$s%8$s%9$s%10$s%11$s%12$s%13$s%14$s%15$s%16$s%17$s%18$s%19$s%20$s%21$s%22$s%23$s%24$s%25$s%26$s%27$s%28$s%29$s%30$s%31$s

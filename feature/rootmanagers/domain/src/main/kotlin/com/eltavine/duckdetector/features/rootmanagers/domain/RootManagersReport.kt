@@ -50,6 +50,8 @@ data class RootManagersReport(
     val coverage: RootManagersCoverage = RootManagersCoverage(),
     val issues: List<String> = emptyList(),
     val installerCanary: InstallerCanaryObservation = InstallerCanaryObservation(),
+    /** Typed meanings parallel to [issues]; missing or mismatched entries remain raw text. */
+    val issueKinds: List<RootManagersIssue> = emptyList(),
 ) {
     /** Profiles the enumeration actually read; a denied or empty profile is recorded but not counted. */
     val profilesSearched: Int
@@ -75,6 +77,17 @@ data class RootManagersReport(
             !coverage.certificatesUnavailable &&
             (installerCanary.state == InstallerCanaryState.DISABLED || installerCanary.evaluated)
 
+    /**
+     * Issues paired with their typed meanings. A kind is trusted only while it still explains the
+     * canonical text at the same index, so copying raw or legacy issues never relabels them.
+     */
+    val typedIssues: List<RootManagersIssue>
+        get() = issues.mapIndexed { index, canonical ->
+            issueKinds.getOrNull(index)
+                ?.takeIf { kind -> kind.canonicalEnglish() == canonical }
+                ?: RootManagersIssue.Raw(canonical)
+        }
+
     companion object {
         fun loading(): RootManagersReport = RootManagersReport(
             stage = RootManagersStage.LOADING,
@@ -85,6 +98,7 @@ data class RootManagersReport(
             stage = RootManagersStage.FAILED,
             enumerationState = RootManagersEnumerationState.UNAVAILABLE,
             issues = listOf(message),
+            issueKinds = listOf(RootManagersIssue.Raw(message)),
         )
 
         fun evaluated(
@@ -92,6 +106,7 @@ data class RootManagersReport(
             profileScans: List<RootManagersProfileScan>,
             coverage: RootManagersCoverage,
             issues: List<String> = emptyList(),
+            issueKinds: List<RootManagersIssue> = emptyList(),
         ): RootManagersReport = RootManagersReport(
             stage = RootManagersStage.READY,
             enumerationState = RootManagersEnumerationState.EVALUATED,
@@ -99,6 +114,7 @@ data class RootManagersReport(
             entries = entries,
             coverage = coverage,
             issues = issues,
+            issueKinds = issueKinds,
         )
 
         /**
@@ -111,13 +127,31 @@ data class RootManagersReport(
             profileScans: List<RootManagersProfileScan> = emptyList(),
             coverage: RootManagersCoverage = RootManagersCoverage(),
             issues: List<String> = emptyList(),
+            issueKinds: List<RootManagersIssue> = emptyList(),
+        ): RootManagersReport = unavailable(
+            reason = RootManagersIssue.Raw(reason),
+            entries = entries,
+            profileScans = profileScans,
+            coverage = coverage,
+            issues = issues,
+            issueKinds = issueKinds,
+        )
+
+        fun unavailable(
+            reason: RootManagersIssue,
+            entries: List<RootManagerEntry> = emptyList(),
+            profileScans: List<RootManagersProfileScan> = emptyList(),
+            coverage: RootManagersCoverage = RootManagersCoverage(),
+            issues: List<String> = emptyList(),
+            issueKinds: List<RootManagersIssue> = emptyList(),
         ): RootManagersReport = RootManagersReport(
             stage = RootManagersStage.READY,
             enumerationState = RootManagersEnumerationState.UNAVAILABLE,
             profileScans = profileScans,
             entries = entries,
             coverage = coverage,
-            issues = listOf(reason) + issues,
+            issues = listOf(reason.canonicalEnglish()) + issues,
+            issueKinds = listOf(reason) + issueKinds,
         )
 
         fun undecidable(
@@ -126,13 +160,31 @@ data class RootManagersReport(
             profileScans: List<RootManagersProfileScan> = emptyList(),
             coverage: RootManagersCoverage = RootManagersCoverage(),
             issues: List<String> = emptyList(),
+            issueKinds: List<RootManagersIssue> = emptyList(),
+        ): RootManagersReport = undecidable(
+            reason = RootManagersIssue.Raw(reason),
+            entries = entries,
+            profileScans = profileScans,
+            coverage = coverage,
+            issues = issues,
+            issueKinds = issueKinds,
+        )
+
+        fun undecidable(
+            reason: RootManagersIssue,
+            entries: List<RootManagerEntry> = emptyList(),
+            profileScans: List<RootManagersProfileScan> = emptyList(),
+            coverage: RootManagersCoverage = RootManagersCoverage(),
+            issues: List<String> = emptyList(),
+            issueKinds: List<RootManagersIssue> = emptyList(),
         ): RootManagersReport = RootManagersReport(
             stage = RootManagersStage.READY,
             enumerationState = RootManagersEnumerationState.UNDECIDABLE,
             profileScans = profileScans,
             entries = entries,
             coverage = coverage,
-            issues = listOf(reason) + issues,
+            issues = listOf(reason.canonicalEnglish()) + issues,
+            issueKinds = listOf(reason) + issueKinds,
         )
     }
 }

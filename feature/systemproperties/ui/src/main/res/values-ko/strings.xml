@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">보안 및 런타임</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">영향</string>
     <string name="systemproperties_section_detection_methods">탐지 방법</string>
     <string name="systemproperties_section_scan_summary">검사 요약</string>
+    <string name="systemproperties_copy_section_security_runtime">보안 및 런타임</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">빌드 프로필</string>
+    <string name="systemproperties_copy_section_source_consistency">출처 일관성</string>
+    <string name="systemproperties_copy_section_cross_check_rules">교차 검사 규칙</string>
+    <string name="systemproperties_copy_section_device_info">기기 정보</string>
+    <string name="systemproperties_copy_section_impact">영향</string>
+    <string name="systemproperties_copy_section_detection_methods">탐지 방법</string>
+    <string name="systemproperties_copy_section_scan_summary">검사 요약</string>
+    <string name="systemproperties_copy_title">시스템 속성</string>
+    <string name="systemproperties_copy_impact_loading">속성, 부팅 및 네이티브 교차 검사 증거를 수집하고 있습니다.</string>
+    <string name="systemproperties_copy_impact_cross_check">교차 검사 모순은 동일한 부팅 또는 빌드 상태에 대해 시스템 계층마다 의견이 다르다는 뜻이며, 단일 의심 값보다 강한 신호입니다.</string>
+    <string name="systemproperties_copy_impact_raw_hole">/dev/__properties__의 원시 hole 잔여물은 속성 저장소 레이아웃이 일반적인 append-only 할당 패턴과 더 이상 일치하지 않는다는 뜻입니다.</string>
+    <string name="systemproperties_copy_impact_api_mismatch">서로 다른 속성 API가 다른 값을 반환했습니다. Hook 기반 스푸핑, 변환 문제 또는 프레임워크와 네이티브 계층의 차이를 나타낼 수 있습니다.</string>
+    <string name="systemproperties_copy_impact_clear">관찰된 주요 속성은 여러 읽기 경로에서 보수적인 프로덕션 예상과 일치했습니다.</string>
+    <string name="systemproperties_copy_impact_caveat">시스템 속성은 여전히 소프트웨어에서 읽을 수 있는 값이므로 일치하는 결과라도 커널, SU, TEE 및 패키지 수준 신호와 함께 판단해야 합니다.</string>
+    <string name="systemproperties_copy_method_detail_reflection">android.os.SystemProperties reflection 읽기입니다.</string>
+    <string name="systemproperties_copy_method_detail_getprop">단일 getprop 덤프를 한 번만 파싱한 뒤 교차 검사에 재사용합니다.</string>
+    <string name="systemproperties_copy_method_detail_jvm">System.getProperty 대체 읽기입니다.</string>
+    <string name="systemproperties_copy_method_detail_native_libc">콜백 기반 시스템 속성 API를 사용해 네이티브 libc 속성을 교차 검사합니다.</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">/proc/cmdline 및 /proc/bootconfig에서 androidboot.* 값을 읽습니다.</string>
+    <string name="systemproperties_copy_method_detail_build">Build.TYPE, Build.TAGS 및 Build.FINGERPRINT를 검사합니다.</string>
+    <string name="systemproperties_copy_method_detail_source">reflection, getprop, JVM 및 네이티브 libc 읽기 결과를 소스 간 비교합니다.</string>
 </resources>

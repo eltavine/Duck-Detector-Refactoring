@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">Ознаки збірки</string>
-    <string name="customrom_section_runtime_signals">Ознаки під час виконання</string>
-    <string name="customrom_section_framework_traces">Сліди Framework</string>
-    <string name="customrom_section_impact">Вплив</string>
-    <string name="customrom_section_detection_methods">Методи виявлення</string>
-    <string name="customrom_section_scan_summary">Підсумок сканування</string>
+    <string name="customrom_copy_title">Користувацька ROM</string>
+    <string name="customrom_copy_subtitle_ready_full">Властивостей: %1$s · властивостей модифікації: %2$s · пакетів: %3$s · іменованих служб: %4$s</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">Властивостей: %1$s · властивості модифікації недоступні · пакетів: %2$s · іменованих служб: %3$s</string>
+    <string name="customrom_copy_verdict_loading">Перевіряємо ознаки модифікованої прошивки</string>
+    <string name="customrom_copy_verdict_reduced">Охоплення сканування користувацької ROM обмежене</string>
+    <string name="customrom_copy_summary_loading">Збираємо локальні докази прошивки: системні властивості, цілісність області властивостей, активні пакети й служби, сліди фреймворку та карти ресурсів.</string>
+    <string name="customrom_copy_summary_failed">Сканування Custom ROM завершилося помилкою до збору доказів.</string>
+    <string name="customrom_copy_summary_detected">Аномалії властивостей збірки, цілісності області властивостей, стану завантажувача, активних пакетів або служб, слідів фреймворку чи нативних символів або карт ресурсів можуть вказувати на модифіковану прошивку, зміни на кшталт resetprop чи розблокований ланцюг завантаження.</string>
+    <string name="customrom_copy_summary_native_unavailable">У цій збірці нативні перевірки недоступні, тому використовувалися лише перевірки Java.</string>
+    <string name="customrom_copy_summary_reduced_coverage">Доступні зонди не виявили проблем, але в цій збірці неповне охоплення видимості пакетів, області властивостей або нативних символів.</string>
+    <string name="customrom_copy_summary_clean">Локальні перевірки не виявили поширених позначок Custom ROM або аномалій області властивостей, служб, пакетів, слідів фреймворку чи нативних символів або карт ресурсів.</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">Збірка</string>
+    <string name="customrom_copy_label_runtime">Середовище виконання</string>
+    <string name="customrom_copy_label_native">Нативний</string>
+    <string name="customrom_copy_value_pending">Очікується</string>
+    <string name="customrom_copy_value_none">Немає</string>
+    <string name="customrom_copy_value_unavailable">Недоступно</string>
+    <string name="customrom_copy_value_loaded">Завантажено</string>
+    <string name="customrom_copy_text_impact_gathering">Збираються локальні дані про назву прошивки та фреймворк.</string>
+    <string name="customrom_copy_text_impact_aftermarket">Стороння прошивка може цілком легітимно змінювати властивості збірки, сховище властивостей, стан завантажувача, привілейовані служби та стандартні параметри безпеки.</string>
+    <string name="customrom_copy_text_impact_attestation">На кастомних ROM або змінених boot chain можуть відрізнятися Attestation, Play Integrity і робота деяких банківських або DRM-залежних програм.</string>
+    <string name="customrom_copy_text_impact_not_proof">Цей сигнал сам по собі не доводить зловмисного втручання або активного доступу Root.</string>
+    <string name="customrom_copy_text_impact_native_unavailable">У цій збірці нативне охоплення недоступне, тому чисті результати нативного трасування відсутні.</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">Доступні перевірки не виявили ознак кастомної ROM, але охоплення видимості пакетів, служб, області властивостей або нативних символів було неповним.</string>
+    <string name="customrom_copy_text_impact_no_common_traces">Не виявлено типових ознак сторонньої прошивки, області властивостей або фреймворку.</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">Ретельно налаштована ROM може прибрати очевидні ознаки, тому їх відсутність не доводить, що прошивка заводська.</string>
+    <string name="customrom_copy_label_system_properties">Властивості системи</string>
+    <string name="customrom_copy_label_build_fields">Поля збірки</string>
+    <string name="customrom_copy_label_modification">Модифікація</string>
+    <string name="customrom_copy_label_packages">Пакети</string>
+    <string name="customrom_copy_label_services">Служби</string>
+    <string name="customrom_copy_label_reflection">Рефлексія</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">У цій збірці недоступне охоплення трасування нативного фреймворку.</string>
+    <string name="customrom_copy_label_properties_checked">Перевірені властивості</string>
+    <string name="customrom_copy_label_build_fields_checked">Перевірені поля збірки</string>
+    <string name="customrom_copy_label_modification_props_checked">Перевірені властивості модифікації</string>
+    <string name="customrom_copy_label_prop_area_contexts">Контексти області властивостей</string>
+    <string name="customrom_copy_label_prop_area_anomalies">Аномалії області властивостей</string>
+    <string name="customrom_copy_label_prop_item_anomalies">Аномалії елементів властивостей</string>
+    <string name="customrom_copy_label_packages_checked">Перевірені пакети</string>
+    <string name="customrom_copy_label_package_visibility">Видимість пакетів</string>
+    <string name="customrom_copy_label_named_services_checked">Перевірені іменовані служби</string>
+    <string name="customrom_copy_label_services_listed">Перелічені служби</string>
+    <string name="customrom_copy_label_native_library">Нативна бібліотека</string>
+    <string name="customrom_copy_value_full">Повний</string>
+    <string name="customrom_copy_value_unknown">Невідомо</string>
+    <string name="customrom_copy_label_method_property_scan">Перевірка властивостей</string>
+    <string name="customrom_copy_label_method_build_field_scan">Перевірка полів збірки</string>
+    <string name="customrom_copy_label_method_modification_scan">Перевірка змін</string>
+    <string name="customrom_copy_label_method_package_scan">Перевірка пакетів</string>
+    <string name="customrom_copy_label_method_service_scan">Перевірка служб</string>
+    <string name="customrom_copy_label_method_reflection_scan">Перевірка reflection</string>
+    <string name="customrom_copy_label_method_maps_injection">Ін’єкція maps</string>
+    <string name="customrom_copy_label_method_native_files">Перевірка нативних файлів</string>
+    <string name="customrom_copy_label_method_native_policy">Перевірка нативної політики</string>
+    <string name="customrom_copy_label_method_native_symbols">Перевірка нативних символів</string>
+    <string name="customrom_copy_section_build_signals">Ознаки збірки</string>
+    <string name="customrom_copy_section_runtime_signals">Ознаки під час виконання</string>
+    <string name="customrom_copy_section_framework_traces">Сліди Framework</string>
+    <string name="customrom_copy_section_impact">Вплив</string>
+    <string name="customrom_copy_section_methods">Методи виявлення</string>
+    <string name="customrom_copy_section_scan_summary">Підсумок сканування</string>
 </resources>

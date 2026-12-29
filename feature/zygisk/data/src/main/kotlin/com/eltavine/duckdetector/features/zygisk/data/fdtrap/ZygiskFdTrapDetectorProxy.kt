@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.zygisk.data.fdtrap
 import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 
 class ZygiskFdTrapDetectorProxy(
     private val remote: IBinder,
@@ -48,14 +49,28 @@ class ZygiskFdTrapDetectorProxy(
         }
     }
 
-    fun getDetectionDetails(): String {
+    fun getDetectionDetails(): String = getDetectionDetail().text
+
+    fun getDetectionDetail(): ZygiskFdTrapDetail {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
             data.writeInterfaceToken(ZygiskFdTrapDetectorService.DESCRIPTOR)
             remote.transact(ZygiskFdTrapDetectorService.TRANSACTION_GET_DETAILS, data, reply, 0)
             reply.readException()
-            reply.readString() ?: "No details."
+            val text = reply.readString()
+            if (text == null) {
+                ZygiskFdTrapDetail(
+                    "No details.",
+                    kind = ZygiskFdTrapDetailKind.DETAILS_UNAVAILABLE,
+                )
+            } else {
+                val kind = runCatching { reply.readString() }.getOrNull()?.let { name ->
+                    ZygiskFdTrapDetailKind.entries.firstOrNull { it.name == name }
+                } ?: ZygiskFdTrapDetailKind.RAW
+                val parameter = runCatching { reply.readString() }.getOrNull() ?: ""
+                ZygiskFdTrapDetail(text = text, kind = kind, parameter = parameter)
+            }
         } finally {
             data.recycle()
             reply.recycle()

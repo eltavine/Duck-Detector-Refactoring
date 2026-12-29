@@ -19,12 +19,13 @@ package com.eltavine.duckdetector.features.sui.data.repository
 
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Failure of a later carrier cannot erase a completed observation. */
 internal suspend fun collectIndependent(
-    vararg probes: Pair<String, suspend () -> List<SuiSignal>>,
+    vararg probes: Pair<SuiSignalLabel, suspend () -> List<SuiSignal>>,
 ): List<SuiSignal> = buildList {
     for ((label, probe) in probes) {
         try {
@@ -32,9 +33,9 @@ internal suspend fun collectIndependent(
         } catch (failure: CancellationException) {
             throw failure
         } catch (failure: Exception) {
-            add(SuiSignal(label, PlatformFailureName.of(failure), SuiSignalState.UNAVAILABLE))
+            add(typedSignal(label, rawDetail(PlatformFailureName.of(failure)), SuiSignalState.UNAVAILABLE))
         } catch (failure: LinkageError) {
-            add(SuiSignal(label, PlatformFailureName.of(failure), SuiSignalState.UNAVAILABLE))
+            add(typedSignal(label, rawDetail(PlatformFailureName.of(failure)), SuiSignalState.UNAVAILABLE))
         }
     }
 }

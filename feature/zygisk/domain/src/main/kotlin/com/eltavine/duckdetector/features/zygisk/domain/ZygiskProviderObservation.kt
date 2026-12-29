@@ -25,12 +25,23 @@ enum class ProviderContext {
     NOT_REQUESTED, INCOMPLETE, CONFLICT, MULTIPLE, NONE, BRIDGE, LOCK, SOCKET,
 }
 
+/** Fixed policy-collection explanations owned by the Zygisk provider probe. */
+enum class ProviderPolicyFailure {
+    COLLECTION_FAILED,
+    UNVERIFIED_APP_ZYGOTE,
+    ENFORCEMENT_NOT_VERIFIED,
+    POLICY_CONTROLS_FAILED,
+    RAW_CHECKS_INCOMPLETE,
+    INCONSISTENT_GENERATION,
+}
+
 data class ZygiskProviderObservation(
     val requested: Boolean = false,
     val bridgePrefix: Boolean? = null,
     val unshareLock: ProviderRuleState = ProviderRuleState.UNAVAILABLE,
     val zygiskSocket: ProviderRuleState = ProviderRuleState.UNAVAILABLE,
     val policyError: String? = null,
+    val policyFailure: ProviderPolicyFailure? = null,
 ) {
     val hasEvidence: Boolean
         get() = requested && (bridgePrefix == true || unshareLock == ProviderRuleState.ALLOWED ||

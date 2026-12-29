@@ -17,9 +17,12 @@
 
 package com.eltavine.duckdetector.features.sui.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
+import com.eltavine.duckdetector.features.sui.presentation.copy.SuiCardCopy
 
 data class SuiCardModel(
     override val title: String,
@@ -29,7 +32,10 @@ data class SuiCardModel(
     override val summary: String,
     val headerFacts: List<SuiHeaderFactModel>,
     val sections: List<SuiSectionModel>,
-) : DetectorHeadline
+    val copy: SuiCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 enum class SuiHeaderFact(val label: String) {
     CRITICAL("Critical"), REVIEW("Review"), BINDER("Binder"), COVERAGE("Coverage"),

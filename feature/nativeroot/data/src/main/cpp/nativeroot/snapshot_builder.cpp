@@ -84,12 +84,14 @@ namespace duckdetector::nativeroot {
         snapshot.kernelpatch_side_channel_available =
                 (kernelpatch_supercall_latency_probe.aux_flags & kLatencyAuxMeasured) != 0;
         snapshot.kernelpatch_side_channel_detail = kernelpatch_supercall_latency_probe.extra_text;
+        snapshot.kernelpatch_side_channel_detail_copy = kernelpatch_supercall_latency_probe.extra_copy;
         snapshot.kernelpatch_superkey_detected = kernelpatch_superkey_probe.flags.apatch;
         snapshot.kernelpatch_superkey_available =
                 (kernelpatch_superkey_probe.aux_flags & kSuperkeyAuxUsable) != 0;
         snapshot.kernelpatch_superkey_checked_count = kernelpatch_superkey_probe.checked_count;
         snapshot.kernelpatch_superkey_hit_count = kernelpatch_superkey_probe.hit_count;
         snapshot.kernelpatch_superkey_detail = kernelpatch_superkey_probe.extra_text;
+        snapshot.kernelpatch_superkey_detail_copy = kernelpatch_superkey_probe.extra_copy;
         snapshot.devpts_abnormal_permission_detected = devpts_abnormal_permission_probe.flags.root || devpts_abnormal_permission_probe.flags.kernel_su;
         snapshot.devpts_abnormal_permission_available =
                 devpts_abnormal_permission_probe.checked_count > 0 &&
@@ -97,10 +99,12 @@ namespace duckdetector::nativeroot {
         snapshot.devpts_abnormal_permission_checked_count = devpts_abnormal_permission_probe.checked_count;
         snapshot.devpts_abnormal_permission_denied_count = devpts_abnormal_permission_probe.denied_count;
         snapshot.devpts_abnormal_permission_detail = devpts_abnormal_permission_probe.extra_text;
+        snapshot.devpts_abnormal_permission_detail_copy = devpts_abnormal_permission_probe.extra_copy;
         snapshot.permission_boundary_detected = permission_boundary_probe.hit_count > 0;
         snapshot.permission_boundary_available =
                 (permission_boundary_probe.aux_flags & kBoundaryAuxEvaluated) != 0;
         snapshot.permission_boundary_detail = permission_boundary_probe.extra_text;
+        snapshot.permission_boundary_detail_copy = permission_boundary_probe.extra_copy;
         snapshot.ksu_supercall_attempted = ksu_supercall_probe.checked_count > 0;
         snapshot.ksu_supercall_probe_hit = ksu_supercall_probe.flags.kernel_su;
         snapshot.ksu_supercall_blocked = ksu_supercall_probe.denied_count > 0;
@@ -116,6 +120,7 @@ namespace duckdetector::nativeroot {
         snapshot.susfs_probe_hit = susfs_probe.flags.susfs;
         snapshot.susfs_probe_outcome = susfs_probe.numeric_value;
         snapshot.susfs_probe_detail = susfs_probe.extra_text;
+        snapshot.susfs_probe_detail_copy = susfs_probe.extra_copy;
         snapshot.self_context = self_process_ioc_probe.extra_text;
         snapshot.self_su_domain = self_process_ioc_probe.aux_flags != 0;
         snapshot.self_ksu_driver_fd_count = static_cast<int>(self_process_ioc_probe.numeric_value);

@@ -16,12 +16,12 @@ limitations under the License.
 
 <resources>
 
-    <string name="lsposed_section_runtime_checks">Verificações de tempo de execução</string>
-    <string name="lsposed_section_binder_services">Binder e serviços</string>
-    <string name="lsposed_section_packages_modules">Pacotes e módulos</string>
-    <string name="lsposed_section_selinux_policy">Política do SELinux</string>
-    <string name="lsposed_section_native_traces">Rastros nativos</string>
-    <string name="lsposed_section_impact">Impacto</string>
-    <string name="lsposed_section_detection_methods">Métodos de detecção</string>
-    <string name="lsposed_section_scan_summary">Resumo da verificação</string>
+    <string name="lsposed_copy_section_runtime_checks">Verificações de tempo de execução</string>
+    <string name="lsposed_copy_section_binder_services">Binder e serviços</string>
+    <string name="lsposed_copy_section_packages_modules">Pacotes e módulos</string>
+    <string name="lsposed_copy_section_selinux_policy">Política do SELinux</string>
+    <string name="lsposed_copy_section_native_traces">Rastros nativos</string>
+    <string name="lsposed_copy_section_impact">Impacto</string>
+    <string name="lsposed_copy_section_detection_methods">Métodos de detecção</string>
+    <string name="lsposed_copy_section_scan_summary">Resumo da verificação</string>
 </resources>

@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">安全与运行时</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,283 @@ limitations under the License.
     <string name="systemproperties_section_impact">影响</string>
     <string name="systemproperties_section_detection_methods">检测方法</string>
     <string name="systemproperties_section_scan_summary">扫描摘要</string>
+    <string name="systemproperties_copy_title">系统属性</string>
+    <string name="systemproperties_copy_subtitle_loading">安全属性 + 原始启动参数 + 来源交叉检查</string>
+    <string name="systemproperties_copy_subtitle_failed">本地属性扫描失败</string>
+    <string name="systemproperties_copy_subtitle_ready">%1$s 条规则 · %2$s 项信息 · %3$s 项原生 · %4$s 项 Build</string>
+    <plurals name="systemproperties_copy_subtitle_holes">
+        <item quantity="other">%1$s 个属性区域空洞</item>
+    </plurals>
+    <string name="systemproperties_copy_verdict_loading">正在扫描属性、启动与来源状态</string>
+    <string name="systemproperties_copy_verdict_failed">系统属性扫描失败</string>
+    <plurals name="systemproperties_copy_verdict_danger">
+        <item quantity="other">%1$s 个高风险属性或一致性信号</item>
+    </plurals>
+    <plurals name="systemproperties_copy_verdict_warning">
+        <item quantity="other">%1$s 个属性信号需人工复核</item>
+    </plurals>
+    <string name="systemproperties_copy_verdict_reduced">系统属性扫描覆盖不完整</string>
+    <string name="systemproperties_copy_verdict_clear">未发现有风险的属性或一致性偏差</string>
+    <string name="systemproperties_copy_summary_loading">核心安全、验证启动、构建配置、来源一致性与原始启动交叉检查正在收集本地证据。</string>
+    <string name="systemproperties_copy_summary_failed_fallback">在收集到证据之前，系统属性扫描已失败。</string>
+    <string name="systemproperties_copy_summary_danger">属性值、原始启动参数矛盾、跨来源偏差、交叉检查偏差或属性内存不一致，表明构建状态不安全、存在伪造风险或启动环境被修改。</string>
+    <string name="systemproperties_copy_summary_warning">跨来源偏差、跨属性偏差或原始属性区域残留，提示构建或启动环境值得复核，但并非每一条警告都代表已遭篡改。</string>
+    <string name="systemproperties_copy_summary_reduced">可用探针未发现高风险的属性或一致性偏差，但部分属性检查不完整。</string>
+    <string name="systemproperties_copy_summary_clear">关键属性、框架常量、原生 libc 读取、内存映射属性值、原始启动参数与属性区域布局均保持一致。</string>
+    <string name="systemproperties_copy_number">%1$s</string>
+    <string name="systemproperties_copy_value_pending">等待中</string>
+    <string name="systemproperties_copy_value_error">错误</string>
+    <string name="systemproperties_copy_value_failed">失败</string>
+    <string name="systemproperties_copy_value_none">无</string>
+    <string name="systemproperties_copy_value_clean">正常</string>
+    <string name="systemproperties_copy_value_aligned">一致</string>
+    <string name="systemproperties_copy_value_unavailable">不可用</string>
+    <string name="systemproperties_copy_value_not_needed">无需使用</string>
+    <string name="systemproperties_copy_value_review_observations">复核观察结果</string>
+    <string name="systemproperties_copy_value_allocation_overlap">分配重叠 (810)</string>
+    <string name="systemproperties_copy_value_partial_coverage">覆盖不完整</string>
+    <string name="systemproperties_copy_value_metadata_differs">元数据不一致</string>
+    <string name="systemproperties_copy_value_mismatch">不一致</string>
+    <string name="systemproperties_copy_value_contradiction">矛盾</string>
+    <string name="systemproperties_copy_value_diverged">出现分歧</string>
+    <string name="systemproperties_copy_value_drift">存在偏差</string>
+    <string name="systemproperties_copy_value_type_drift">类型偏差</string>
+    <string name="systemproperties_copy_value_tags_drift">标签偏差</string>
+    <string name="systemproperties_copy_value_disabled">已禁用</string>
+    <string name="systemproperties_copy_value_logging">仅记录日志</string>
+    <string name="systemproperties_copy_fact_critical">严重</string>
+    <string name="systemproperties_copy_fact_review">复核</string>
+    <string name="systemproperties_copy_fact_boot">启动</string>
+    <string name="systemproperties_copy_fact_build">构建</string>
+    <string name="systemproperties_copy_section_security_runtime">安全与运行时</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">构建配置</string>
+    <string name="systemproperties_copy_section_source_consistency">来源一致性</string>
+    <string name="systemproperties_copy_section_cross_check_rules">交叉检查规则</string>
+    <string name="systemproperties_copy_section_device_info">设备信息</string>
+    <string name="systemproperties_copy_section_impact">影响</string>
+    <string name="systemproperties_copy_section_detection_methods">检测方法</string>
+    <string name="systemproperties_copy_section_scan_summary">扫描摘要</string>
+    <string name="systemproperties_copy_source_line">来源：%1$s</string>
+    <string name="systemproperties_copy_observed_line">观测值：%1$s</string>
+    <string name="systemproperties_copy_inline_separator">%1$s · %2$s</string>
+    <string name="systemproperties_copy_line_join">%1$s\n%2$s</string>
+    <string name="systemproperties_copy_detail_blocks">%1$s\n\n%2$s</string>
+    <string name="systemproperties_copy_info_detail">%1$s\n来源：%2$s\n%3$s</string>
+    <string name="systemproperties_copy_source_label_reflection">反射</string>
+    <string name="systemproperties_copy_source_label_getprop">getprop</string>
+    <string name="systemproperties_copy_source_label_jvm">System.getProperty</string>
+    <string name="systemproperties_copy_source_label_build">Build 常量</string>
+    <string name="systemproperties_copy_source_label_native_libc">原生 libc</string>
+    <string name="systemproperties_copy_source_label_cmdline">/proc/cmdline</string>
+    <string name="systemproperties_copy_source_label_bootconfig">/proc/bootconfig</string>
+    <string name="systemproperties_copy_rule_adb_root_access_control">ADB root 访问控制</string>
+    <string name="systemproperties_copy_rule_system_debuggability">系统可调试性</string>
+    <string name="systemproperties_copy_rule_adb_authentication">ADB 身份验证</string>
+    <string name="systemproperties_copy_rule_adb_root_request">ADB root 请求</string>
+    <string name="systemproperties_copy_rule_usb_debug_configuration">USB 调试配置</string>
+    <string name="systemproperties_copy_rule_selinux_boot_status">SELinux 启动状态</string>
+    <string name="systemproperties_copy_rule_selinux_build_status">SELinux 构建状态</string>
+    <string name="systemproperties_copy_rule_verified_boot_state">验证启动状态</string>
+    <string name="systemproperties_copy_rule_bootloader_lock_status">引导加载程序锁定状态</string>
+    <string name="systemproperties_copy_rule_dm_verity_mode">dm-verity 模式</string>
+    <string name="systemproperties_copy_rule_vbmeta_device_state">VBMeta 设备状态</string>
+    <string name="systemproperties_copy_rule_vbmeta_hash_algorithm">VBMeta 哈希算法</string>
+    <string name="systemproperties_copy_rule_avb_version">AVB 版本</string>
+    <string name="systemproperties_copy_rule_vbmeta_invalidate_on_error">VBMeta 出错时失效</string>
+    <string name="systemproperties_copy_rule_system_partition_dm_verity">system 分区 dm-verity</string>
+    <string name="systemproperties_copy_rule_vendor_partition_dm_verity">vendor 分区 dm-verity</string>
+    <string name="systemproperties_copy_rule_product_partition_dm_verity">product 分区 dm-verity</string>
+    <string name="systemproperties_copy_rule_system_ext_partition_dm_verity">system_ext 分区 dm-verity</string>
+    <string name="systemproperties_copy_rule_odm_partition_dm_verity">odm 分区 dm-verity</string>
+    <string name="systemproperties_copy_rule_build_type">构建类型</string>
+    <string name="systemproperties_copy_rule_build_signature_tags">构建签名标签</string>
+    <string name="systemproperties_copy_rule_build_flavor">构建风味</string>
+    <string name="systemproperties_copy_rule_device_encryption_state">设备加密状态</string>
+    <string name="systemproperties_copy_rule_oem_unlock_allowed">允许 OEM 解锁</string>
+    <string name="systemproperties_copy_rule_oem_unlock_supported">支持 OEM 解锁</string>
+    <string name="systemproperties_copy_rule_magisk_daemon_service">Magisk 守护进程服务</string>
+    <string name="systemproperties_copy_rule_magisk_service">Magisk 服务</string>
+    <string name="systemproperties_copy_rule_magisk_hide_status">Magisk Hide 状态</string>
+    <string name="systemproperties_copy_rule_developer_options_enabled">开发者选项已启用</string>
+    <string name="systemproperties_copy_rule_custom_rom_mod_version">自定义 ROM 修改版本</string>
+    <string name="systemproperties_copy_rule_cyanogenmod_or_lineageos_version">CyanogenMod 或 LineageOS 版本</string>
+    <string name="systemproperties_copy_rule_lineageos_version">LineageOS 版本</string>
+    <string name="systemproperties_copy_rule_resurrection_remix_version">Resurrection Remix 版本</string>
+    <string name="systemproperties_copy_rule_paranoid_android_version">Paranoid Android 版本</string>
+    <string name="systemproperties_copy_rule_crdroid_version">crDroid 版本</string>
+    <string name="systemproperties_copy_rule_pixel_experience_version">Pixel Experience 版本</string>
+    <string name="systemproperties_copy_rule_evolution_x_version">Evolution X 版本</string>
+    <string name="systemproperties_copy_rule_havoc_os_version">Havoc-OS 版本</string>
+    <string name="systemproperties_copy_rule_mock_location_allowed">允许模拟位置</string>
+    <string name="systemproperties_copy_rule_warranty_status_samsung">保修状态（Samsung）</string>
+    <string name="systemproperties_copy_rule_warranty_void_status">保修失效状态</string>
+    <string name="systemproperties_copy_rule_knox_state">Knox 状态</string>
+    <string name="systemproperties_copy_info_system_fingerprint">系统指纹</string>
+    <string name="systemproperties_copy_info_boot_image_fingerprint">启动镜像指纹</string>
+    <string name="systemproperties_copy_info_vendor_fingerprint">vendor 指纹</string>
+    <string name="systemproperties_copy_info_system_partition_fingerprint">system 分区指纹</string>
+    <string name="systemproperties_copy_info_build_display_id">构建显示 ID</string>
+    <string name="systemproperties_copy_info_android_version">Android 版本</string>
+    <string name="systemproperties_copy_info_sdk_level">SDK 级别</string>
+    <string name="systemproperties_copy_info_security_patch">安全补丁</string>
+    <string name="systemproperties_copy_info_model">型号</string>
+    <string name="systemproperties_copy_info_brand">品牌</string>
+    <string name="systemproperties_copy_info_device_codename">设备代号</string>
+    <string name="systemproperties_copy_info_manufacturer">制造商</string>
+    <string name="systemproperties_copy_info_manufacturer_for_attestation">认证制造商</string>
+    <string name="systemproperties_copy_info_vendor_manufacturer">vendor 制造商</string>
+    <string name="systemproperties_copy_info_hardware">硬件</string>
+    <string name="systemproperties_copy_info_vbmeta_hash_algorithm">VBMeta 哈希算法</string>
+    <string name="systemproperties_copy_info_vbmeta_size">VBMeta 大小</string>
+    <string name="systemproperties_copy_info_vbmeta_digest">VBMeta 摘要</string>
+    <string name="systemproperties_copy_info_avb_version">AVB 版本</string>
+    <string name="systemproperties_copy_build_constant_build_type">构建类型常量</string>
+    <string name="systemproperties_copy_build_constant_build_tags">构建签名标签</string>
+    <string name="systemproperties_copy_build_constant_build_fingerprint">框架指纹常量</string>
+    <string name="systemproperties_copy_method_reflection_api">反射 API</string>
+    <string name="systemproperties_copy_method_getprop_snapshot">getprop 快照</string>
+    <string name="systemproperties_copy_method_jvm_property_fallback">JVM 属性回退</string>
+    <string name="systemproperties_copy_method_native_libc">原生 libc</string>
+    <string name="systemproperties_copy_method_raw_boot_params">原始启动参数</string>
+    <string name="systemproperties_copy_method_build_constants">构建常量</string>
+    <string name="systemproperties_copy_method_source_consistency">来源一致性</string>
+    <string name="systemproperties_copy_method_cross_check_rules">交叉检查规则</string>
+    <string name="systemproperties_copy_method_prop_area_layout">属性区域布局</string>
+    <string name="systemproperties_copy_method_property_catalog">属性目录</string>
+    <string name="systemproperties_copy_method_mapped_property_values">映射属性值</string>
+    <string name="systemproperties_copy_method_build_property_consistency">构建属性一致性</string>
+    <string name="systemproperties_copy_method_property_area_mtimes">属性区域修改时间</string>
+    <plurals name="systemproperties_copy_method_hits">
+        <item quantity="other">%1$s 次命中</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_fallback">
+        <item quantity="other">%1$s 次回退</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_danger">
+        <item quantity="other">%1$s 项危险</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_warning">
+        <item quantity="other">%1$s 项警告</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_mismatch">
+        <item quantity="other">%1$s 处不一致</item>
+    </plurals>
+    <plurals name="systemproperties_copy_method_hole">
+        <item quantity="other">%1$s 个空洞</item>
+    </plurals>
+    <string name="systemproperties_copy_method_observed_ratio">已观测 %1$s / %2$s</string>
+    <string name="systemproperties_copy_method_checked">已检查 %1$s 项</string>
+    <string name="systemproperties_copy_method_fully_checked">已完整检查 %1$s / %2$s 项</string>
+    <plurals name="systemproperties_copy_method_prop_area_scanned">
+        <item quantity="other">对 %1$s 个区域扫描原始 /dev/__properties__ 布局；未验证的可读区域：%2$s。</item>
+    </plurals>
+    <string name="systemproperties_copy_method_prop_area_scan_unavailable">原始 /dev/__properties__ 布局扫描不可用。</string>
+    <string name="systemproperties_copy_method_overlap_line">重叠或重复分配 (810)：%1$s</string>
+    <plurals name="systemproperties_copy_method_catalog_detail">
+        <item quantity="other">安全规则匹配结果，另加 %1$s 个纯信息属性。</item>
+    </plurals>
+    <string name="systemproperties_copy_method_detail_reflection">通过反射读取 android.os.SystemProperties。</string>
+    <string name="systemproperties_copy_method_detail_getprop">单次 getprop 转储仅解析一次，并复用于交叉检查。</string>
+    <string name="systemproperties_copy_method_detail_jvm">System.getProperty 回退读取。</string>
+    <string name="systemproperties_copy_method_detail_native_libc">使用基于回调的系统属性 API 执行原生 libc 属性交叉检查。</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">来自 /proc/cmdline 与 /proc/bootconfig 的 androidboot.* 值。</string>
+    <string name="systemproperties_copy_method_detail_build">检查 Build.TYPE、Build.TAGS 与 Build.FINGERPRINT。</string>
+    <string name="systemproperties_copy_method_detail_source">在反射、getprop、JVM 与原生 libc 读取之间进行跨来源比较。</string>
+    <string name="systemproperties_copy_method_detail_cross_check">指纹尾部、原始启动参数与锁定状态的一致性检查。</string>
+    <plurals name="systemproperties_copy_method_mapped_detail">
+        <item quantity="other">将 %1$s 个独立映射属性区域的值与 libc 比较；无法读取的区域、无效数据以及检查期间发生变化的值会被跳过。</item>
+    </plurals>
+    <string name="systemproperties_copy_method_consistency_intro">使用各字段的框架转换规则，将每个 Build 字段与 libc 和映射属性比较。不可用的来源以及 Android 14 的未知认证字段会使覆盖不完整。</string>
+    <string name="systemproperties_copy_method_consistency_override_active">系统属性覆盖已启用。由于 zygote 会按不同规则重新加载字段，构建字段比较被跳过；原生比较仍然有效。</string>
+    <string name="systemproperties_copy_method_consistency_override_unknown">系统属性覆盖状态不可用。构建字段比较被跳过；原生比较仍然有效。</string>
+    <string name="systemproperties_copy_method_consistency_unsupported_fields">此系统上不存在的字段：%1$s</string>
+    <string name="systemproperties_copy_rule_detail_base">%1$s，来源：%2$s</string>
+    <string name="systemproperties_copy_rule_detail_expected">%1$s。预期安全值：%2$s</string>
+    <string name="systemproperties_copy_rule_detail_cross">%1$s。已跨 %2$s 个来源交叉检查。</string>
+    <string name="systemproperties_copy_rule_detail_expected_cross">%1$s。预期安全值：%2$s。已跨 %3$s 个来源交叉检查。</string>
+    <string name="systemproperties_copy_build_detail_matched">指纹匹配到可疑模式“%1$s”。</string>
+    <string name="systemproperties_copy_build_detail_collected">从 android.os.Build.%1$s 收集。</string>
+    <string name="systemproperties_copy_adb_detail_both_enabled">由于 service.adb.root=1 且 ro.debuggable=1，adbd 可以保持 root。</string>
+    <string name="systemproperties_copy_adb_detail_root_only">service.adb.root 已设置，但 ro.debuggable=%1$s 意味着 adbd 可能不会真正保持 root。</string>
+    <string name="systemproperties_copy_adb_detail_disabled">ADB root 属性已禁用。</string>
+    <string name="systemproperties_copy_adb_detail_unusual">ADB root 属性存在，但与常见的生产环境取值不符。</string>
+    <string name="systemproperties_copy_prop_area_residue_description">原始属性区域布局残留</string>
+    <string name="systemproperties_copy_prop_area_metadata_description">属性区域元数据观察</string>
+    <plurals name="systemproperties_copy_prop_area_value_holes">
+        <item quantity="other">%1$s 个空洞</item>
+    </plurals>
+    <string name="systemproperties_copy_prop_area_found_hole">在属性区域中发现空洞：%1$s</string>
+    <string name="systemproperties_copy_prop_area_detail">上下文：%1$s。%2$s。原生 /dev/__properties__ 布局扫描。</string>
+    <string name="systemproperties_copy_mapped_description">映射属性值与 libc 不一致</string>
+    <string name="systemproperties_copy_mapped_area_line">映射区域 (%1$s)：“%2$s”</string>
+    <string name="systemproperties_copy_mapped_area_property">区域属性：%1$s</string>
+    <string name="systemproperties_copy_mapped_libc_line">原生 libc：%1$s</string>
+    <string name="systemproperties_copy_mapped_libc_missing">原生 libc：&lt;缺失&gt;</string>
+    <string name="systemproperties_copy_build_mismatch_description">Build、libc 与映射属性的值不一致</string>
+    <string name="systemproperties_copy_build_mismatch_field">%1$s：%2$s</string>
+    <string name="systemproperties_copy_build_mismatch_unknown">Android 14 的未知认证字段不参与比较</string>
+    <string name="systemproperties_copy_build_mismatch_libc">原生 libc（Build 值）：%1$s</string>
+    <string name="systemproperties_copy_build_mismatch_mapped">映射区域（Build 值）：%1$s</string>
+    <string name="systemproperties_copy_build_mismatch_used_property">%1$s：libc=%2$s，映射值=%3$s</string>
+    <string name="systemproperties_copy_mtime_note">不计分。只有当进程对其共享映射产生写入缺页时，区域的 mtime 才会变化；它来自粗粒度系统时钟，在启动早期可能尚未设置。</string>
+    <string name="systemproperties_copy_mtime_value_unavailable">不可用</string>
+    <string name="systemproperties_copy_mtime_value_all">已记录 %1$s 个</string>
+    <string name="systemproperties_copy_mtime_value_partial">已记录 %1$s / %2$s 个</string>
+    <string name="systemproperties_copy_mtime_observed_fallback">自纪元起 %1$s 秒 + %2$s 纳秒</string>
+    <string name="systemproperties_copy_mtime_lstat_failed">lstat 失败：%1$s</string>
+    <string name="systemproperties_copy_mtime_not_regular_file">不是普通文件</string>
+    <string name="systemproperties_copy_impact_loading">正在收集属性、启动与原生交叉检查证据。</string>
+    <string name="systemproperties_copy_impact_failed_fallback">系统属性扫描失败。</string>
+    <string name="systemproperties_copy_impact_cross_check">交叉检查矛盾意味着不同系统层对同一启动或构建状态的说法不一致，这比单个可疑值更有说服力。</string>
+    <string name="systemproperties_copy_impact_raw_hole">原始 /dev/__properties__ 的空洞残留意味着属性存储布局不再符合正常的仅追加分配模式。</string>
+    <string name="systemproperties_copy_impact_api_mismatch">不同属性 API 返回了不同的值。这可能表明存在基于 hook 的伪造、转换问题，或框架与原生层的偏差。</string>
+    <string name="systemproperties_copy_impact_reduced">已观测属性符合保守预期，但部分属性检查不完整。</string>
+    <string name="systemproperties_copy_impact_clear">通过多条读取路径观测到的关键属性符合保守的生产环境预期。</string>
+    <string name="systemproperties_copy_impact_caveat">系统属性仍是可由软件读取的值，因此即使结果一致，也应结合内核、SU、TEE 与软件包层面的信号综合判断。</string>
+    <string name="systemproperties_copy_scan_rules_checked">已检查规则</string>
+    <string name="systemproperties_copy_scan_rules_observed">已观测规则</string>
+    <string name="systemproperties_copy_scan_reflection_hits">反射命中</string>
+    <string name="systemproperties_copy_scan_getprop_hits">getprop 命中</string>
+    <string name="systemproperties_copy_scan_jvm_hits">JVM 命中</string>
+    <string name="systemproperties_copy_scan_native_hits">原生命中</string>
+    <string name="systemproperties_copy_scan_boot_raw">原始启动参数</string>
+    <string name="systemproperties_copy_scan_prop_areas_scanned">已扫描属性区域</string>
+    <string name="systemproperties_copy_scan_prop_area_holes">属性区域空洞</string>
+    <string name="systemproperties_copy_scan_source_mismatches">来源不一致</string>
+    <string name="systemproperties_copy_scan_cross_checks">交叉检查</string>
+    <string name="systemproperties_copy_scan_info_props">信息属性</string>
+    <string name="systemproperties_copy_shared_raw_boot_description">Android 属性与原始启动参数不一致</string>
+    <string name="systemproperties_copy_shared_raw_boot_detail">%1$s 通过 %2$s 得到 %3$s\n%4$s = %5$s</string>
+    <string name="systemproperties_copy_shared_verified_boot_description">验证启动状态与锁定状态冲突</string>
+    <string name="systemproperties_copy_shared_verified_boot_detail">ro.boot.verifiedbootstate=%1$s\nro.boot.flash.locked=%2$s\nro.boot.vbmeta.device_state=%3$s</string>
+    <string name="systemproperties_copy_shared_build_profile_description">user 构建报告 ro.debuggable=1</string>
+    <string name="systemproperties_copy_shared_build_profile_detail">实际构建类型=%1$s\nro.debuggable=%2$s</string>
+    <string name="systemproperties_copy_shared_partition_verification_description">验证启动状态与分区 dm-verity 标志冲突</string>
+    <string name="systemproperties_copy_shared_partition_verification_detail">ro.boot.verifiedbootstate=%1$s</string>
+    <string name="systemproperties_copy_shared_partition_disabled_line">已禁用分区：%1$s</string>
+    <string name="systemproperties_copy_shared_partition_logging_line">仅记录日志的分区：%1$s</string>
+    <string name="systemproperties_copy_shared_source_mismatch_description">属性来源不一致</string>
+    <string name="systemproperties_copy_shared_source_mismatch_observation">%1$s：%2$s</string>
+    <string name="systemproperties_copy_shared_framework_drift_description">框架常量与系统属性不一致</string>
+    <string name="systemproperties_copy_shared_framework_drift_detail">%1$s=%2$s\n%3$s=%4$s</string>
+    <string name="systemproperties_copy_shared_build_type_tail_description">构建类型与指纹格式尾部不一致</string>
+    <string name="systemproperties_copy_shared_build_type_tail_detail">Build.TYPE=%1$s\n指纹中的类型=%2$s</string>
+    <string name="systemproperties_copy_shared_build_tags_tail_description">构建标签与指纹格式尾部不一致</string>
+    <string name="systemproperties_copy_shared_build_tags_tail_detail">Build.TAGS=%1$s\n指纹中的标签=%2$s</string>
+    <string name="systemproperties_copy_shared_property_build_type_tail_description">ro.build.type 与指纹格式尾部不一致</string>
+    <string name="systemproperties_copy_shared_property_build_type_tail_detail">ro.build.type=%1$s\n指纹中的类型=%2$s</string>
+    <string name="systemproperties_copy_shared_property_build_tags_tail_description">ro.build.tags 与指纹格式尾部不一致</string>
+    <string name="systemproperties_copy_shared_property_build_tags_tail_detail">ro.build.tags=%1$s\n指纹中的标签=%2$s</string>
+    <string name="systemproperties_copy_shared_bootconfig_label">来自 /proc/bootconfig 的 androidboot.*</string>
+    <string name="systemproperties_copy_shared_cmdline_label">来自 /proc/cmdline 的 androidboot.*</string>
+    <string name="systemproperties_copy_summary_no_evidence">未收集到可读取的系统属性、原始启动参数或构建常量。</string>
+    <string name="systemproperties_copy_summary_scan_failed">系统属性扫描失败。</string>
+    <string name="systemproperties_copy_impact_no_evidence">未收集到可读取的系统属性、原始启动参数或构建常量。</string>
+    <string name="systemproperties_copy_impact_scan_failed">系统属性扫描失败。</string>
+    <string name="systemproperties_copy_value_marker_unavailable">&lt;不可用&gt;</string>
+    <string name="systemproperties_copy_value_marker_missing">&lt;缺失&gt;</string>
+    <string name="systemproperties_copy_placeholder_verified_boot_coherence">验证启动一致性</string>
+    <string name="systemproperties_copy_placeholder_build_type_fingerprint_tail">Build.TYPE 与指纹尾部比对</string>
+    <string name="systemproperties_copy_placeholder_prop_area_hole">prop_area 空洞：%1$s</string>
 </resources>

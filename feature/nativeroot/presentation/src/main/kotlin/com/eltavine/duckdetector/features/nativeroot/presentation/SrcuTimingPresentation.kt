@@ -71,5 +71,6 @@ internal fun srcuTimingRow(observation: SrcuTimingObservation): NativeRootDetail
         status = if (analysis.verdict == SrcuTimingVerdict.REPEATABLE_DELAY) DetectorStatus.warning()
             else DetectorStatus.info(InfoKind.SUPPORT),
         detail = detail, hiddenCopyText = detail, detailMonospace = true,
+        copy = srcuTimingCopy(observation),
     )
 }

@@ -23,6 +23,7 @@
 #include <unistd.h>
 
 #include "nativeroot/common/io_utils.h"
+#include "nativeroot/common/native_copy.h"
 
 namespace duckdetector::nativeroot {
     namespace {
@@ -42,45 +43,46 @@ namespace duckdetector::nativeroot {
             bool apatch;
             bool magisk;
             Severity severity;
+            copy::CopyText (*label_copy)();
         };
 
         constexpr PathRule kPathRules[] = {
-                {"/data/adb/ksud", "KernelSU daemon", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger},
-                {"/data/adb/ksu", "KernelSU directory", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger},
-                {"/data/adb/ksu/bin", "KernelSU binaries", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger},
-                {"/data/adb/ksu/modules", "KernelSU modules", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger},
-                {"/data/adb/apd", "APatch daemon", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger},
-                {"/data/adb/ap", "APatch directory", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger},
-                {"/data/adb/ap/bin", "APatch binaries", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger},
-                {"/data/adb/ap/modules", "APatch modules", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger},
-                {"/data/adb/apatch", "APatch residue", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger},
-                {"/data/adb/magisk", "Magisk directory", SuspiciousPathCategory::kRootManager, false, false, true, Severity::kDanger},
-                {"/data/adb/magisk/magiskd", "Magisk daemon", SuspiciousPathCategory::kRootManager, false, false, true, Severity::kDanger},
-                {"/sbin/.magisk", "Magisk hidden dir", SuspiciousPathCategory::kRootManager, false, false, true, Severity::kDanger},
-                {"/data/local/stryker", "Stryker residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/system/AppRetention", "AppRetention residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/luckys", "Luckys tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/input_devices", "Input devices tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/HyperCeiler", "HyperCeiler tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/simpleHook", "simpleHook tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/DisabledAllGoogleServices", "DisabledAllGoogleServices residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/MIO", "MIO residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/DNA", "DNA residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/cleaner_starter", "Cleaner starter residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/byyang", "Byyang tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/mount_mask", "Mount mask residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/mount_mark", "Mount mark residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/scriptTMP", "Script tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/luckys", "Luckys residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/horae_control.log", "Horae control residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
-                {"/data/gpu_freq_table.conf", "GPU freq table residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/storage/emulated/0/Download/advanced", "Advanced download residue", SuspiciousPathCategory::kExternalArtifact, false, false, false, Severity::kWarning},
-                {"/storage/emulated/0/Documents/advanced", "Advanced documents residue", SuspiciousPathCategory::kExternalArtifact, false, false, false, Severity::kWarning},
-                {"/data/system/NoActive", "NoActive residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/system/Freezer", "Freezer residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/storage/emulated/0/Android/naki", "Naki external residue", SuspiciousPathCategory::kExternalArtifact, false, false, false, Severity::kWarning},
-                {"/data/swap_config.conf", "Swap config residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning},
-                {"/data/local/tmp/resetprop", "resetprop tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning},
+                {"/data/adb/ksud", "KernelSU daemon", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger, &copy::PathLabelKernelsuDaemon},
+                {"/data/adb/ksu", "KernelSU directory", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger, &copy::PathLabelKernelsuDirectory},
+                {"/data/adb/ksu/bin", "KernelSU binaries", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger, &copy::PathLabelKernelsuBinaries},
+                {"/data/adb/ksu/modules", "KernelSU modules", SuspiciousPathCategory::kRootManager, true, false, false, Severity::kDanger, &copy::PathLabelKernelsuModules},
+                {"/data/adb/apd", "APatch daemon", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger, &copy::PathLabelApatchDaemon},
+                {"/data/adb/ap", "APatch directory", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger, &copy::PathLabelApatchDirectory},
+                {"/data/adb/ap/bin", "APatch binaries", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger, &copy::PathLabelApatchBinaries},
+                {"/data/adb/ap/modules", "APatch modules", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger, &copy::PathLabelApatchModules},
+                {"/data/adb/apatch", "APatch residue", SuspiciousPathCategory::kRootManager, false, true, false, Severity::kDanger, &copy::PathLabelApatchResidue},
+                {"/data/adb/magisk", "Magisk directory", SuspiciousPathCategory::kRootManager, false, false, true, Severity::kDanger, &copy::PathLabelMagiskDirectory},
+                {"/data/adb/magisk/magiskd", "Magisk daemon", SuspiciousPathCategory::kRootManager, false, false, true, Severity::kDanger, &copy::PathLabelMagiskDaemon},
+                {"/sbin/.magisk", "Magisk hidden dir", SuspiciousPathCategory::kRootManager, false, false, true, Severity::kDanger, &copy::PathLabelMagiskHiddenDir},
+                {"/data/local/stryker", "Stryker residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelStrykerResidue},
+                {"/data/system/AppRetention", "AppRetention residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelAppretentionResidue},
+                {"/data/local/tmp/luckys", "Luckys tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelLuckysTmpResidue},
+                {"/data/local/tmp/input_devices", "Input devices tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelInputDevicesTmpResidue},
+                {"/data/local/tmp/HyperCeiler", "HyperCeiler tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelHyperceilerTmpResidue},
+                {"/data/local/tmp/simpleHook", "simpleHook tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelSimplehookTmpResidue},
+                {"/data/local/tmp/DisabledAllGoogleServices", "DisabledAllGoogleServices residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelDisabledAllGoogleServicesResidue},
+                {"/data/local/MIO", "MIO residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelMioResidue},
+                {"/data/DNA", "DNA residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelDnaResidue},
+                {"/data/local/tmp/cleaner_starter", "Cleaner starter residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelCleanerStarterResidue},
+                {"/data/local/tmp/byyang", "Byyang tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelByyangTmpResidue},
+                {"/data/local/tmp/mount_mask", "Mount mask residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelMountMaskResidue},
+                {"/data/local/tmp/mount_mark", "Mount mark residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelMountMarkResidue},
+                {"/data/local/tmp/scriptTMP", "Script tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelScriptTmpResidue},
+                {"/data/local/luckys", "Luckys residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelLuckysResidue},
+                {"/data/local/tmp/horae_control.log", "Horae control residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelHoraeControlResidue},
+                {"/data/gpu_freq_table.conf", "GPU freq table residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelGpuFreqTableResidue},
+                {"/storage/emulated/0/Download/advanced", "Advanced download residue", SuspiciousPathCategory::kExternalArtifact, false, false, false, Severity::kWarning, &copy::PathLabelAdvancedDownloadResidue},
+                {"/storage/emulated/0/Documents/advanced", "Advanced documents residue", SuspiciousPathCategory::kExternalArtifact, false, false, false, Severity::kWarning, &copy::PathLabelAdvancedDocumentsResidue},
+                {"/data/system/NoActive", "NoActive residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelNoactiveResidue},
+                {"/data/system/Freezer", "Freezer residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelFreezerResidue},
+                {"/storage/emulated/0/Android/naki", "Naki external residue", SuspiciousPathCategory::kExternalArtifact, false, false, false, Severity::kWarning, &copy::PathLabelNakiExternalResidue},
+                {"/data/swap_config.conf", "Swap config residue", SuspiciousPathCategory::kSystemArtifact, false, false, false, Severity::kWarning, &copy::PathLabelSwapConfigResidue},
+                {"/data/local/tmp/resetprop", "resetprop tmp residue", SuspiciousPathCategory::kShellTmpArtifact, false, false, false, Severity::kWarning, &copy::PathLabelResetpropTmpResidue},
         };
 
         struct PathEvidence {
@@ -112,6 +114,20 @@ namespace duckdetector::nativeroot {
                     return "External staging artifact";
             }
             return "Residue";
+        }
+
+        copy::CopyText category_copy(const SuspiciousPathCategory category) {
+            switch (category) {
+                case SuspiciousPathCategory::kRootManager:
+                    return copy::PathCategoryRootManager();
+                case SuspiciousPathCategory::kShellTmpArtifact:
+                    return copy::PathCategoryShellTmpArtifact();
+                case SuspiciousPathCategory::kSystemArtifact:
+                    return copy::PathCategorySystemArtifact();
+                case SuspiciousPathCategory::kExternalArtifact:
+                    return copy::PathCategoryExternalArtifact();
+            }
+            return copy::PathCategoryResidue();
         }
 
         std::string parent_path_of(const char *path) {
@@ -214,6 +230,15 @@ namespace duckdetector::nativeroot {
                                       "\nEvidence: " + evidence_summary(evidence) +
                                       "\n" + rule.path,
                             .severity = rule.severity,
+                            .label_copy = rule.label_copy(),
+                            .value_copy = copy::PathValuePresent(),
+                            .detail_copy = copy::PathDetail(
+                                    category_copy(rule.category),
+                                    evidence.confirmation_count(),
+                                    evidence_summary(evidence).empty()
+                                            ? copy::CopyArg(copy::PathEvidenceNone())
+                                            : copy::CopyArg(evidence_summary(evidence)),
+                                    rule.path),
                     }
             );
         }

@@ -1,0 +1,102 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <plurals name="lsposed_copy_subtitle_unit_manager">
+        <item quantity="one">%1$s 个管理器</item>
+        <item quantity="other">%1$s 个管理器</item>
+    </plurals>
+    <plurals name="lsposed_copy_subtitle_unit_module">
+        <item quantity="one">%1$s 个模块</item>
+        <item quantity="other">%1$s 个模块</item>
+    </plurals>
+    <plurals name="lsposed_copy_subtitle_unit_native">
+        <item quantity="one">%1$s 个原生项</item>
+        <item quantity="other">%1$s 个原生项</item>
+    </plurals>
+    <plurals name="lsposed_copy_subtitle_unit_policy">
+        <item quantity="one">%1$s 项策略</item>
+        <item quantity="other">%1$s 项策略</item>
+    </plurals>
+    <plurals name="lsposed_copy_verdict_high_risk">
+        <item quantity="one">%1$s 个高风险 LSPosed 信号</item>
+        <item quantity="other">%1$s 个高风险 LSPosed 信号</item>
+    </plurals>
+    <plurals name="lsposed_copy_verdict_warning_signals">
+        <item quantity="one">%1$s 个 LSPosed 残留信号</item>
+        <item quantity="other">%1$s 个 LSPosed 残留信号</item>
+    </plurals>
+    <plurals name="lsposed_copy_census_open_action">
+        <item quantity="one">查看 ClassLoader 清单（%1$s）</item>
+        <item quantity="other">查看 ClassLoader 清单（%1$s）</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_hit">
+        <item quantity="one">%1$s 次命中</item>
+        <item quantity="other">%1$s 次命中</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_package_installed">
+        <item quantity="one">已安装 %1$s 个</item>
+        <item quantity="other">已安装 %1$s 个</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_module_count">
+        <item quantity="one">%1$s 个模块</item>
+        <item quantity="other">%1$s 个模块</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_stack_matched">
+        <item quantity="one">%1$s 项匹配</item>
+        <item quantity="other">%1$s 项匹配</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_gid_mismatch">
+        <item quantity="one">%1$s 项权限 GID 不匹配</item>
+        <item quantity="other">%1$s 项权限 GID 不匹配</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_grant_clean">
+        <item quantity="one">%1$s 项授权正常；隔离进程存在 readproc</item>
+        <item quantity="other">%1$s 项授权正常；隔离进程存在 readproc</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_review">
+        <item quantity="one">%1$s 项需复核</item>
+        <item quantity="other">%1$s 项需复核</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_strong">
+        <item quantity="one">%1$s 项强信号</item>
+        <item quantity="other">%1$s 项强信号</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_weak">
+        <item quantity="one">%1$s 项弱信号</item>
+        <item quantity="other">%1$s 项弱信号</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_early_clean_diag">
+        <item quantity="one">早期覆盖完整；运行时 %1$s 次诊断命中</item>
+        <item quantity="other">早期覆盖完整；运行时 %1$s 次诊断命中</item>
+    </plurals>
+    <plurals name="lsposed_copy_ms_early_limited_diag">
+        <item quantity="one">早期覆盖有限；运行时 %1$s 次诊断命中</item>
+        <item quantity="other">早期覆盖有限；运行时 %1$s 次诊断命中</item>
+    </plurals>
+    <plurals name="lsposed_copy_sv_hit_count">
+        <item quantity="one">%1$s 次命中</item>
+        <item quantity="other">%1$s 次命中</item>
+    </plurals>
+    <plurals name="lsposed_copy_sv_line_count">
+        <item quantity="one">%1$s 行</item>
+        <item quantity="other">%1$s 行</item>
+    </plurals>
+    <plurals name="lsposed_copy_sm_dirty_rules">
+        <item quantity="one">%1$s 条异常规则</item>
+        <item quantity="other">%1$s 条异常规则</item>
+    </plurals>
+</resources>

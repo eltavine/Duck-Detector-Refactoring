@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,13 +63,15 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.formatBuildTimeUtc
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardMetricCopy
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetric
-import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewMetricModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.OverviewVerdict
+import com.eltavine.duckdetector.features.dashboard.ui.copy.DashboardOwnedCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveStatusHeroCard
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioCardRow
@@ -82,10 +83,27 @@ internal fun DashboardOverviewCard(
     model: DashboardOverviewModel,
     onExportReport: () -> Unit,
 ) {
+    DashboardOwnedCopy {
+        DashboardOverviewCardContent(model = model, onExportReport = onExportReport)
+    }
+}
+
+@Composable
+private fun DashboardOverviewCardContent(
+    model: DashboardOverviewModel,
+    onExportReport: () -> Unit,
+) {
     val palette = DuckTheme.palette
     val buildInfo = LocalAppBuildInfo.current
-    val versionLabel = stringResource(R.string.dashboard_version_label, buildInfo.versionName, buildInfo.versionCode)
-    val buildTimeLabel = stringResource(R.string.dashboard_build_time_utc, formatBuildTimeUtc(buildInfo.buildTimeUtc))
+    val copy = model.copy
+    val chromeCopy = DashboardCopyMapper.overviewChromeCopy(
+        versionName = buildInfo.versionName,
+        versionCode = buildInfo.versionCode.toLong(),
+        formattedBuildTimeUtc = formatBuildTimeUtc(buildInfo.buildTimeUtc),
+    )
+    val versionLabel = chromeCopy.versionLabel.resolve()
+    val buildTimeLabel = chromeCopy.buildTimeLabel.resolve()
+    val exportHint = chromeCopy.exportHint.resolve()
     // Drive tone, icon, and accent directly from OverviewVerdict rather than model.status so
     // DetectorStatus.<init> interception cannot recolor a DANGER/WARNING hero green.
     val heroTone = when (model.verdict) {
@@ -120,14 +138,13 @@ internal fun DashboardOverviewCard(
         OverviewVerdict.READY,
         OverviewVerdict.PENDING -> palette.neutral
     }
-    val glass = LocalUiMode.current == UiMode.Glasmio
     val fluent = LocalUiMode.current == UiMode.Fluent
-    val title = dashboardOverviewHeadline(model)
-    val summary = dashboardOverviewSummary(model)
+    val title = copy.headline.resolve()
+    val summary = copy.summary.resolve()
     Column(verticalArrangement = Arrangement.spacedBy(if (fluent) 8.dp else 12.dp)) {
         AdaptiveStatusHeroCard(
-            title = if (glass) localizeDetectorCopy(title) else title,
-            summary = if (glass) localizeDetectorCopy(summary) else summary,
+            title = title,
+            summary = summary,
             icon = heroIcon,
             tone = heroTone,
             accentColor = accentColor,
@@ -141,12 +158,12 @@ internal fun DashboardOverviewCard(
                 )
             },
             actionContent = { contentColor ->
-                ReportHeroAction(contentColor = contentColor)
+                ReportHeroAction(contentColor = contentColor, exportHint = exportHint)
             },
             glasmioIcon = glasmioIcon,
             glasmioActionContent = {
                 GlasmioCardRow(
-                    title = stringResource(R.string.dashboard_export_report_hint),
+                    title = exportHint,
                     leading = {
                         DuckIcon(Icons.Rounded.FileDownload, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                     },
@@ -160,7 +177,7 @@ internal fun DashboardOverviewCard(
         ) {
             OverviewTitle(model = model)
             DetectorHairline()
-            OverviewMetrics(metrics = model.metrics)
+            OverviewMetrics(metrics = copy.metrics)
         }
     }
 }
@@ -182,7 +199,7 @@ private fun ReportHeroMetadata(
 }
 
 @Composable
-private fun ReportHeroAction(contentColor: Color) {
+private fun ReportHeroAction(contentColor: Color, exportHint: String) {
     if (LocalUiMode.current == UiMode.Fluent) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -196,7 +213,7 @@ private fun ReportHeroAction(contentColor: Color) {
                 tint = contentColor,
             )
             WrapSafeText(
-                text = stringResource(R.string.dashboard_export_report_hint),
+                text = exportHint,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                 color = contentColor,
@@ -243,7 +260,7 @@ private fun ReportHeroAction(contentColor: Color) {
                 tint = contentColor,
             )
             WrapSafeText(
-                text = stringResource(R.string.dashboard_export_report_hint),
+                text = exportHint,
                 modifier = Modifier.weight(1f),
                 style = DuckTypography.ReportAction,
                 color = contentColor,
@@ -281,7 +298,7 @@ private fun ReportMetaLine(icon: androidx.compose.ui.graphics.vector.ImageVector
 /** The title is one line, or the scan's completion time over its duration. */
 @Composable
 private fun OverviewTitle(model: DashboardOverviewModel) {
-    val lines = dashboardOverviewTitle(model).lines().filter { it.isNotBlank() }
+    val lines = model.copy.title.resolve().lines().filter { it.isNotBlank() }
     Row(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -308,7 +325,7 @@ private fun OverviewTitle(model: DashboardOverviewModel) {
 
 @Composable
 private fun OverviewMetrics(
-    metrics: List<DashboardOverviewMetricModel>,
+    metrics: List<DashboardMetricCopy>,
 ) {
     Row(
         modifier = Modifier
@@ -323,7 +340,7 @@ private fun OverviewMetrics(
 
 @Composable
 private fun OverviewMetric(
-    metric: DashboardOverviewMetricModel,
+    metric: DashboardMetricCopy,
     modifier: Modifier = Modifier,
 ) {
     val palette = DuckTheme.palette
@@ -353,7 +370,7 @@ private fun OverviewMetric(
                     .background(color = dotColor, shape = CircleShape),
             )
             WrapSafeText(
-                text = dashboardMetricLabel(metric.metric),
+                text = metric.label.resolve(),
                 style = DuckTypography.PanelCaption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

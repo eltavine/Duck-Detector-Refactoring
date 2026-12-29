@@ -21,6 +21,8 @@ import com.eltavine.duckdetector.features.networkrisk.domain.*
 import com.eltavine.duckdetector.features.networkrisk.presentation.model.*
 
 class NetworkRiskCardModelMapper {
+    private val copyMapper = NetworkRiskCardCopyMapper()
+
     fun map(report: NetworkRiskReport): NetworkRiskCardModel {
         val window = report.network
         val hits = report.clients?.clients.orEmpty().count { it.state == ObservationState.OBSERVED }
@@ -59,6 +61,7 @@ class NetworkRiskCardModelMapper {
                 add(NetworkRiskSectionModel("modules", "Proxy module coverage", moduleRows(report)))
                 add(NetworkRiskSectionModel("scan", "Scan summary", scanRows(report)))
             },
+            copy = copyMapper.map(report),
         )
     }
 

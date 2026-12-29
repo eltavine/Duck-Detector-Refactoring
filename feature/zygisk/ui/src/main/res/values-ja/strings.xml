@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">セキュリティ状態</string>
-    <string name="zygisk_section_impact">影響</string>
-    <string name="zygisk_section_detection_methods">検出方法</string>
-    <string name="zygisk_section_signals">シグナル</string>
-    <string name="zygisk_section_references">参考資料</string>
+
+    <string name="zygisk_copy_section_security_state">セキュリティ状態</string>
+    <string name="zygisk_copy_section_impact">影響</string>
+    <string name="zygisk_copy_section_detection_methods">検出方法</string>
+    <string name="zygisk_copy_section_signals">シグナル</string>
+    <string name="zygisk_copy_section_references">参考資料</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">Zygisk のランタイム痕跡を確認しています</string>
+    <string name="zygisk_copy_verdict_heuristic_one">1 つのヒューリスティックファミリーを確認してください</string>
+    <string name="zygisk_copy_verdict_clean">Zygisk の実行時シグナルは検出されませんでした</string>
+    <string name="zygisk_copy_summary_failed">証拠を収集する前に Zygisk の検出が失敗しました。</string>
+    <string name="zygisk_copy_summary_danger_strong">FD トラップまたは直接的なランタイム検査で、TMP_PATH の漏えい、specialization の改変、namespace の回避、linker のリダイレクト、ptrace のアタッチ、libc Hook の副作用と整合する証拠が確認されました。</string>
+    <string name="zygisk_copy_summary_danger_heuristic">現在のプロセスで複数のヒューリスティック群が確認されました。個々の検出結果と無害な原因を確認してください。これらの観測だけでは Zygisk の注入は証明されません。</string>
+    <string name="zygisk_copy_summary_warning_heuristic">ヒューリスティックな残留物のみが確認されました。Zygisk の実行が確定したと判断する前に、Memory と Mount の結果と併せて確認してください。</string>
+    <string name="zygisk_copy_summary_clean">FD トラップに異常はなく、ネイティブのランタイムスナップショットからも、Zygisk 型の注入に関連する TMP_PATH、linker、maps、heap、thread、descriptor の痕跡は確認されませんでした。</string>
+    <string name="zygisk_copy_label_state">状態</string>
+    <string name="zygisk_copy_label_confidence">信頼度</string>
+    <string name="zygisk_copy_label_strong_signals">強いシグナル</string>
+    <string name="zygisk_copy_label_heuristic_signals">ヒューリスティックシグナル</string>
+    <string name="zygisk_copy_header_fd_trap">FD トラップ</string>
+    <string name="zygisk_copy_header_native">ネイティブ</string>
+    <string name="zygisk_copy_value_pending">保留中</string>
+    <string name="zygisk_copy_value_error">エラー</string>
+    <string name="zygisk_copy_value_danger">危険</string>
+    <string name="zygisk_copy_value_support">サポート</string>
+    <string name="zygisk_copy_value_high">高</string>
+    <string name="zygisk_copy_value_medium">中</string>
+    <string name="zygisk_copy_value_partial">一部</string>
+    <string name="zygisk_copy_value_detected">検出済み</string>
+    <string name="zygisk_copy_value_clean">問題なし</string>
+    <string name="zygisk_copy_value_unavailable">利用不可</string>
+    <string name="zygisk_copy_value_ready">準備完了</string>
+    <string name="zygisk_copy_value_review">要確認</string>
+    <string name="zygisk_copy_state_detail">FD trap または実行時の直接的な強い検出は赤です。ヒューリスティックが 1 系統なら黄色、複数系統なら赤に引き上げます。maps と FD のローダーパス残留物は 1 系統として数えます。</string>
+    <string name="zygisk_copy_method_summary_clean">問題なし</string>
+    <string name="zygisk_copy_method_summary_unavailable">利用不可</string>
+    <string name="zygisk_copy_method_summary_anomalies">異常</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">スキップ</string>
+    <string name="zygisk_copy_method_summary_not_collected">未収集</string>
+    <string name="zygisk_copy_method_summary_unsupported">非対応</string>
+    <string name="zygisk_copy_method_summary_permission_limited">権限により制限</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">部分的に評価済み</string>
+    <string name="zygisk_copy_method_summary_inconclusive">判定不能</string>
+    <string name="zygisk_copy_impact_danger_caution">個々の検出結果は Memory と Mount の結果と併せて確認してください。実行時の痕跡には正当な原因がある場合もあります。</string>
+    <string name="zygisk_copy_impact_warning_lead">黄色は弱い裏付けの痕跡のみが見つかったことを意味し、それだけで決定的な実行時プリミティブが確認されたわけではありません。</string>
+    <string name="zygisk_copy_impact_warning_with_memory">Memory と Mount の結果と併せて確認してください。ローダーやマッピングの残留物が並行して見つかる場合があります。</string>
+    <string name="zygisk_copy_impact_clean_lead">現在のアプリプロセスでは、直接的な実行時シグナルも、複数のヒューリスティックが収束したシグナルも見つかりませんでした。</string>
+    <string name="zygisk_copy_impact_clean_caution">クリーンな結果は、このプロセスで Zygisk 型の改ざんが動作している可能性を下げますが、デバイス全体が純正である証明にはなりません。</string>
+    <string name="zygisk_copy_signal_fd_trap_label">FD トラップ</string>
+    <string name="zygisk_copy_signal_group_runtime">ランタイム</string>
+    <string name="zygisk_copy_signal_signals_label">シグナル</string>
 </resources>

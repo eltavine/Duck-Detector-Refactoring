@@ -29,4 +29,17 @@ limitations under the License.
     <string name="dangerousapps_section_context">掃描摘要</string>
     <string name="dangerousapps_section_impact">影響</string>
     <string name="dangerousapps_section_detection_methods">偵測方法</string>
+
+    <string name="dangerousapps_copy_dialog_title">目標應用程式清單</string>
+    <string name="dangerousapps_copy_dialog_summary">此偵測器目前使用的舊版危險應用程式清單。</string>
+    <string name="dangerousapps_copy_fact_targets">目標</string>
+    <string name="dangerousapps_copy_fact_categories">分類</string>
+    <string name="dangerousapps_copy_dialog_close">關閉</string>
+    <string name="dangerousapps_copy_dialog_overview">概覽</string>
+    <string name="dangerousapps_copy_section_packages">套件</string>
+    <string name="dangerousapps_copy_section_scan">掃描摘要</string>
+    <string name="dangerousapps_copy_section_history">開機後的套件異動</string>
+    <string name="dangerousapps_copy_no_package_hits">未找到相符套件</string>
+    <string name="dangerousapps_copy_section_impact">影響</string>
+    <string name="dangerousapps_copy_section_methods">偵測方法</string>
 </resources>

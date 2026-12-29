@@ -1,4 +1,5 @@
 #include "nativeroot/probes/statx_timing_probe.h"
+#include "nativeroot/common/native_copy.h"
 #include "nativeroot/probes/legacy_timing_thresholds.h"
 #include "common/seccomp_child.h"
 #include <android/api-level.h>
@@ -14,11 +15,43 @@
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <time.h>
+#include <string>
 #include <unistd.h>
 #include <utility>
 
 namespace duckdetector::nativeroot {
 namespace {
+
+constexpr char kUnavailableLabel[] = "statx/fstatat latency unavailable";
+constexpr char kObservationLabel[] = "statx/fstatat timing observation";
+constexpr char kValueUnavailable[] = "Unavailable";
+constexpr char kValueInconclusive[] = "Inconclusive";
+constexpr char kValueUnsupportedAndroid[] = "Unsupported Android";
+constexpr char kValueUnsupportedAbi[] = "Unsupported ABI";
+constexpr char kValueElevated[] = "Elevated ratio";
+constexpr char kValueBelow[] = "Below threshold";
+
+// The raw sentence stays canonical evidence; typed copy carries the same finding as structure.
+void append_statx_finding(
+        ProbeResult &result,
+        const char *label,
+        copy::CopyText label_copy,
+        const char *value,
+        copy::CopyText value_copy,
+        std::string detail,
+        copy::CopyText detail_copy,
+        Severity severity) {
+    Finding finding;
+    finding.group = "SYSCALL";
+    finding.label = label;
+    finding.value = value;
+    finding.detail = detail;
+    finding.severity = severity;
+    finding.label_copy = label_copy;
+    finding.value_copy = value_copy;
+    finding.detail_copy = detail_copy;
+    result.findings.push_back(finding);
+}
 
 #if defined(__NR_statx) && defined(__NR_newfstatat)
 constexpr int kPairs = legacy_timing::kSyscallGroups;
@@ -184,38 +217,42 @@ ProbeResult run_statx_fstatat_timing_observation() {
     ProbeResult result;
 #if defined(__NR_statx) && defined(__NR_newfstatat)
     if (android_get_device_api_level() < 30) {
-        result.findings.push_back(Finding{
-                .group = "SYSCALL", .label = "statx/fstatat latency unavailable",
-                .value = "Unsupported Android", .detail = "Requires Android 11 or later.",
-                .severity = Severity::kInfo});
+        append_statx_finding(
+                result, kUnavailableLabel, copy::StatxLabelUnavailable(),
+                kValueUnsupportedAndroid, copy::StatxValueUnsupportedAndroid(),
+                "Requires Android 11 or later.", copy::StatxDetailRequiresAndroid11(),
+                Severity::kInfo);
         return result;
     }
     TimingSample sample{};
     int failure{};
     if (!collect_sample(sample, failure)) {
-        result.findings.push_back(Finding{
-                .group = "SYSCALL", .label = "statx/fstatat latency unavailable",
-                .value = "Unavailable",
-                .detail = "Child probe was refused, interrupted or timed out (errno=" +
-                          std::to_string(failure) + "). No root inference.",
-                .severity = Severity::kInfo});
+        append_statx_finding(
+                result, kUnavailableLabel, copy::StatxLabelUnavailable(),
+                kValueUnavailable, copy::CommonValueUnavailable(),
+                "Child probe was refused, interrupted or timed out (errno=" +
+                        std::to_string(failure) + "). No root inference.",
+                copy::StatxDetailChildFailed(failure), Severity::kInfo);
         return result;
     }
     if (!sample.valid) {
-        result.findings.push_back(Finding{
-                .group = "SYSCALL", .label = "statx/fstatat latency unavailable",
-                .value = "Inconclusive",
-                .detail = "Invalid control or clock sample; errors=" +
-                          std::to_string(sample.first_error) + "/" +
-                          std::to_string(sample.second_error) + ". No root inference.",
-                .severity = Severity::kInfo});
+        append_statx_finding(
+                result, kUnavailableLabel, copy::StatxLabelUnavailable(),
+                kValueInconclusive, copy::StatxValueInconclusive(),
+                "Invalid control or clock sample; errors=" +
+                        std::to_string(sample.first_error) + "/" +
+                        std::to_string(sample.second_error) + ". No root inference.",
+                copy::StatxDetailSampleInvalid(sample.first_error, sample.second_error),
+                Severity::kInfo);
         return result;
     }
     double ratio = 0;
     const auto threshold = legacy_timing::delayed_syscall(sample.statx_ns, sample.fstatat_ns, ratio);
     if (threshold == legacy_timing::Threshold::kUnavailable) {
-        result.findings.push_back({"SYSCALL", "statx/fstatat latency unavailable",
-            "Inconclusive", "Invalid median ratio.", Severity::kInfo});
+        append_statx_finding(
+                result, kUnavailableLabel, copy::StatxLabelUnavailable(),
+                kValueInconclusive, copy::StatxValueInconclusive(),
+                "Invalid median ratio.", copy::StatxDetailRatioInvalid(), Severity::kInfo);
         return result;
     }
     const bool elevated = threshold == legacy_timing::Threshold::kMet;
@@ -229,22 +266,35 @@ ProbeResult run_statx_fstatat_timing_observation() {
 #endif
                   "NativeTest cutoff >= %.1f. Timing alone cannot identify KernelSU.",
                   kPairs, legacy_timing::kCallsPerGroup, ratio, legacy_timing::kDelayedSyscallRatio);
-    result.findings.push_back(Finding{
-            .group = "SYSCALL", .label = "statx/fstatat timing observation",
-            .value = elevated ? "Elevated ratio" : "Below threshold", .detail = description,
+    char ratio_text[32]{};
+    char cutoff_text[32]{};
+    std::snprintf(ratio_text, sizeof(ratio_text), "%.4f", ratio);
+    std::snprintf(cutoff_text, sizeof(cutoff_text), "%.1f", legacy_timing::kDelayedSyscallRatio);
+    const copy::CopyText detail_copy =
+#if defined(__aarch64__)
+            copy::StatxDetailTimingArm64(kPairs, legacy_timing::kCallsPerGroup, ratio_text, cutoff_text);
+#else
+            copy::StatxDetailTimingMonotonic(kPairs, legacy_timing::kCallsPerGroup, ratio_text, cutoff_text);
+#endif
+    append_statx_finding(
+            result, kObservationLabel, copy::StatxLabelTiming(),
+            elevated ? kValueElevated : kValueBelow,
+            elevated ? copy::StatxValueElevated() : copy::TimingValueBelow(),
+            description, detail_copy,
             // The ARM64 path reproduces the original 10-SVC CNTVCT workload.
             // The fallback uses a different clock and is not NativeTest parity.
 #if defined(__aarch64__)
-            .severity = elevated ? Severity::kDanger : Severity::kInfo});
+            elevated ? Severity::kDanger : Severity::kInfo);
 #else
-            .severity = elevated ? Severity::kWarning : Severity::kInfo});
+            elevated ? Severity::kWarning : Severity::kInfo);
 #endif
 
 #else
-    result.findings.push_back(Finding{
-            .group = "SYSCALL", .label = "statx/fstatat latency unavailable",
-            .value = "Unsupported ABI", .detail = "Both syscall numbers are required.",
-            .severity = Severity::kInfo});
+    append_statx_finding(
+            result, kUnavailableLabel, copy::StatxLabelUnavailable(),
+            kValueUnsupportedAbi, copy::TimingValueUnsupportedAbi(),
+            "Both syscall numbers are required.", copy::StatxDetailSyscallsRequired(),
+            Severity::kInfo);
 #endif
     return result;
 }

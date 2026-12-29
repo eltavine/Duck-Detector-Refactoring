@@ -53,11 +53,13 @@ The generated detector builds and passes every guard. Until its probe observes t
 | `domain` (pure JVM) | The observations in `<Name>Report` and the verdict in `<Name>ReportStatus.kt`, with tests for every branch | No Android. Every judgement rule lives here, and a report with `probed = false` stays informational |
 | `data` (Android) | The probe in `<Name>Repository.collect()`. Set `probed = true` only when a probe actually observed the device, and state `unavailableReason` when it could not. An exception becomes a FAILED report named by `FailureName` | Collect; do not judge. Evidence another detector also needs comes from a capability |
 | `data`, native unit | `collect_snapshot()` in `src/main/cpp/<name>/native_bridge.cpp`. Emit `AVAILABLE=1` only when the probe observed the device, and escape every value with `escape_payload_value` | The unit may include only `common/`. List new sources in the unit's `CMakeLists.txt` |
-| `presentation` (pure JVM) | The card's words and rows in `<Name>CardModelMapper`, and its export blocks in `<Name>DetectorReport.kt` | Project the domain verdict; never decide it again |
+| `presentation` (pure JVM) | The card's rows in `<Name>CardModelMapper`, copy keys and `UiText` descriptors, and its export blocks in `<Name>DetectorReport.kt` | Project the domain verdict; never decide it again. Do not put English display text in the card model: describe it with keys and descriptors |
 | `detector` | Usually nothing; the object stays marked `@DetectorSpecificApi`, so SDK hosts opt in before using its typed models | No Compose |
-| `ui` | Sections of `<Name>DetectorCard`, built from the `:core:ui` card components | No probes and no rules |
+| `ui` | Sections of `<Name>DetectorCard`, built from the `:core:ui` card components, and the feature's catalog mapping copy keys to its own resources | Resolve descriptors while rendering with `UiText.resolve()`; no probes and no rules |
 
 State what was observed and what it implies, never that a device is secure or compromised (AGENTS.md §19). Build user-facing text in the mapper from typed values. Do not assemble text in the data layer, and never derive wording from class names.
+
+For user-facing card copy, keep the semantic `CopyKey` enum and `UiText` fields (`Message`, `Plural`, or `Literal` for raw values) in presentation. Bind the keys to `string` and `plurals` resources in the feature's ui module with `AndroidCopyCatalog.from(...)`, then pass that catalog to `CardDetectorFeature(copyCatalog = ...)`. The app merges every feature catalog and provides the resolver automatically. Keep translated sentences whole and positional (`%1$s`, ...); see [Localizing detector copy](localization.md) for the full contract, examples and rules.
 
 Decide from typed values too. When the card or the export has to choose a row, an icon or a status, carry an enum, id or flag from where the evidence is produced, and let enums own their labels. Never compare, search or strip the words another layer wrote; `check-text-protocols.py` rejects it.
 
@@ -91,6 +93,7 @@ JVM tests prove the rules, not the probe. Validate the probe on clean, modified 
 | `module-boundaries.json` | Every layer is classified by its path |
 | `app/build.gradle.kts`, `sdk/runtime/build.gradle.kts`, `sdk/aar` | The ui and detector layers are discovered, and the AAR fuses every headless module |
 | `DetectorFeatures` in the app | Its cards come from `detectorCards`, which the build generates from every ui module's `detectorFeature` |
+| The app's `LocalCopyResolver` wiring | `DetectorFeatures` merges every feature's `copyCatalog`; a feature only adds its own catalog and resources |
 | The app's manifest, startup screen and settings | Components come from module manifests, and consents are shown from `consentCards` |
 | Dashboard, export and notification code | They work on sessions and `DetectorReport` values, never on a specific detector |
 | The golden export | It covers the detectors recorded in `golden-detectors.txt`, so a new detector does not have to join it |

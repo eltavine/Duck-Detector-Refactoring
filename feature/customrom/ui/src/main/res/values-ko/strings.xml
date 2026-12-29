@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">빌드 신호</string>
-    <string name="customrom_section_runtime_signals">런타임 신호</string>
-    <string name="customrom_section_framework_traces">Framework 흔적</string>
-    <string name="customrom_section_impact">영향</string>
-    <string name="customrom_section_detection_methods">탐지 방법</string>
-    <string name="customrom_section_scan_summary">검사 요약</string>
+    <string name="customrom_copy_title">커스텀 ROM</string>
+    <string name="customrom_copy_subtitle_ready_full">속성 %1$s개 · 수정 속성 %2$s개 · 패키지 %3$s개 · 명명된 서비스 %4$s개</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">속성 %1$s개 · 수정 속성 사용 불가 · 패키지 %2$s개 · 명명된 서비스 %3$s개</string>
+    <string name="customrom_copy_verdict_loading">커스텀 펌웨어 신호를 검사하는 중입니다</string>
+    <string name="customrom_copy_verdict_reduced">커스텀 ROM 검사 범위가 제한됨</string>
+    <string name="customrom_copy_summary_loading">시스템 속성, 속성 영역 무결성, 실행 중 패키지/서비스, 프레임워크 흔적 및 리소스 맵을 검사해 로컬 펌웨어 증거를 수집합니다.</string>
+    <string name="customrom_copy_summary_failed">증거를 수집하기 전에 커스텀 ROM 검사가 실패했습니다.</string>
+    <string name="customrom_copy_summary_detected">빌드 속성, 속성 영역 무결성, 부트로더 상태, 실행 중 패키지/서비스, 프레임워크 흔적, 네이티브 심볼 흔적 또는 리소스 맵 이상은 커스텀 펌웨어, resetprop 방식 변경 또는 잠금 해제된 부팅 체인을 나타낼 수 있습니다.</string>
+    <string name="customrom_copy_summary_native_unavailable">이 빌드에서는 네이티브 검사 범위를 사용할 수 없어 Java 측 프로브만 사용했습니다.</string>
+    <string name="customrom_copy_summary_reduced_coverage">사용 가능한 프로브에서는 이상이 발견되지 않았지만, 이 빌드에서는 패키지 표시 여부, 속성 영역 또는 네이티브 심볼 검사 범위가 완전하지 않았습니다.</string>
+    <string name="customrom_copy_summary_clean">로컬 프로브에서 일반적인 커스텀 ROM 표시, 속성 영역, 서비스, 패키지, 프레임워크/네이티브 심볼 흔적 또는 리소스 맵 이상이 발견되지 않았습니다.</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">빌드</string>
+    <string name="customrom_copy_label_runtime">런타임</string>
+    <string name="customrom_copy_label_native">네이티브</string>
+    <string name="customrom_copy_value_pending">대기 중</string>
+    <string name="customrom_copy_value_none">없음</string>
+    <string name="customrom_copy_value_unavailable">사용할 수 없음</string>
+    <string name="customrom_copy_value_loaded">로드됨</string>
+    <string name="customrom_copy_text_impact_gathering">로컬 펌웨어 브랜드 및 프레임워크 증거를 수집하고 있습니다.</string>
+    <string name="customrom_copy_text_impact_aftermarket">애프터마켓 펌웨어는 빌드 속성, 속성 저장소, 부트로더 상태, 권한 서비스 및 기본 보안 설정을 정상적으로 변경할 수 있습니다.</string>
+    <string name="customrom_copy_text_impact_attestation">커스텀 ROM 또는 수정된 boot chain에서는 Attestation, Play Integrity 및 일부 은행·DRM 민감 앱의 동작이 달라질 수 있습니다.</string>
+    <string name="customrom_copy_text_impact_not_proof">이 신호만으로 악의적인 침해나 활성 Root 접근을 입증할 수 없습니다.</string>
+    <string name="customrom_copy_text_impact_native_unavailable">이 빌드에서는 네이티브 검사 범위를 사용할 수 없어 정상적인 네이티브 추적 결과를 제공할 수 없습니다.</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">사용 가능한 프로브에서 커스텀 ROM 신호는 발견되지 않았지만 패키지 가시성, 서비스, 속성 영역 또는 네이티브 심볼 검사 범위가 불완전했습니다.</string>
+    <string name="customrom_copy_text_impact_no_common_traces">일반적인 애프터마켓 펌웨어 브랜드, 속성 영역 또는 프레임워크 흔적이 발견되지 않았습니다.</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">정교하게 구성된 ROM은 뚜렷한 흔적을 제거할 수 있으므로 흔적이 없다고 순정 펌웨어라는 뜻은 아닙니다.</string>
+    <string name="customrom_copy_label_system_properties">시스템 속성</string>
+    <string name="customrom_copy_label_build_fields">빌드 필드</string>
+    <string name="customrom_copy_label_modification">수정</string>
+    <string name="customrom_copy_label_packages">패키지</string>
+    <string name="customrom_copy_label_services">서비스</string>
+    <string name="customrom_copy_label_reflection">리플렉션</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">이 빌드에서는 네이티브 프레임워크 추적 범위를 사용할 수 없었습니다.</string>
+    <string name="customrom_copy_label_properties_checked">검사한 속성</string>
+    <string name="customrom_copy_label_build_fields_checked">검사한 빌드 필드</string>
+    <string name="customrom_copy_label_modification_props_checked">검사한 수정 속성</string>
+    <string name="customrom_copy_label_prop_area_contexts">속성 영역 컨텍스트</string>
+    <string name="customrom_copy_label_prop_area_anomalies">속성 영역 이상</string>
+    <string name="customrom_copy_label_prop_item_anomalies">속성 항목 이상</string>
+    <string name="customrom_copy_label_packages_checked">검사한 패키지</string>
+    <string name="customrom_copy_label_package_visibility">패키지 표시 여부</string>
+    <string name="customrom_copy_label_named_services_checked">검사한 명명된 서비스</string>
+    <string name="customrom_copy_label_services_listed">나열된 서비스</string>
+    <string name="customrom_copy_label_native_library">네이티브 라이브러리</string>
+    <string name="customrom_copy_value_full">전체</string>
+    <string name="customrom_copy_value_unknown">알 수 없음</string>
+    <string name="customrom_copy_label_method_property_scan">속성 검사</string>
+    <string name="customrom_copy_label_method_build_field_scan">빌드 필드 검사</string>
+    <string name="customrom_copy_label_method_modification_scan">수정 검사</string>
+    <string name="customrom_copy_label_method_package_scan">패키지 검사</string>
+    <string name="customrom_copy_label_method_service_scan">서비스 검사</string>
+    <string name="customrom_copy_label_method_reflection_scan">reflection 검사</string>
+    <string name="customrom_copy_label_method_maps_injection">maps 주입</string>
+    <string name="customrom_copy_label_method_native_files">네이티브 파일 검사</string>
+    <string name="customrom_copy_label_method_native_policy">네이티브 정책 검사</string>
+    <string name="customrom_copy_label_method_native_symbols">네이티브 심볼 검사</string>
+    <string name="customrom_copy_section_build_signals">빌드 신호</string>
+    <string name="customrom_copy_section_runtime_signals">런타임 신호</string>
+    <string name="customrom_copy_section_framework_traces">Framework 흔적</string>
+    <string name="customrom_copy_section_impact">영향</string>
+    <string name="customrom_copy_section_methods">탐지 방법</string>
+    <string name="customrom_copy_section_scan_summary">검사 요약</string>
 </resources>

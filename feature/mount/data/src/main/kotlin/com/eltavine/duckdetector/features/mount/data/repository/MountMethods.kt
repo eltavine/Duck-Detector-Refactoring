@@ -23,10 +23,14 @@ import com.eltavine.duckdetector.features.mount.data.probes.ShellTmpConcealmentP
 import com.eltavine.duckdetector.features.mount.domain.MountAnonymousDeviceState
 import com.eltavine.duckdetector.features.mount.domain.MountFinding
 import com.eltavine.duckdetector.features.mount.domain.MountFindingGroup
+import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingOrigin
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
+import com.eltavine.duckdetector.features.mount.domain.MountMethodDetailKind
+import com.eltavine.duckdetector.features.mount.domain.MountMethodKind
 import com.eltavine.duckdetector.features.mount.domain.MountMethodOutcome
 import com.eltavine.duckdetector.features.mount.domain.MountMethodResult
+import com.eltavine.duckdetector.features.mount.domain.MountMethodSummaryKind
 import com.eltavine.duckdetector.features.mount.domain.MountZygoteNextExposure
 import com.eltavine.duckdetector.features.mount.domain.MountZygoteNextNamespaceAssessment
 import com.eltavine.duckdetector.features.mount.domain.MountZygoteNextReport
@@ -57,6 +61,9 @@ internal fun buildMethods(
         snapshot.tmpfsSizeAnomaly,
         snapshot.suspiciousTmpfsDetected,
     ).count { it }
+    val literalMountIdMismatch = findings.any {
+        it.kind == MountFindingKind.STATX_MOUNT_ID_DIFFERS && it.severity == MountFindingSeverity.DANGER
+    }
 
     return listOf(
         MountMethodResult(
@@ -77,6 +84,19 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Transparent NativeActivity launcher runs early namespace and mount checks before MainActivity starts.",
+            kind = MountMethodKind.STARTUP_PRELOAD,
+            summaryKind = when {
+                !preloadResult.available -> MountMethodSummaryKind.UNAVAILABLE
+                preloadResult.hasDangerSignal -> MountMethodSummaryKind.HITS
+                preloadResult.hasWarningSignal -> MountMethodSummaryKind.SIGNALS
+                preloadResult.findingCount > 0 -> MountMethodSummaryKind.OBSERVATION
+                preloadResult.historicalMountCoverageLimited -> MountMethodSummaryKind.PARTIAL_COVERAGE
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            summaryCount = preloadResult.findingCount.takeIf {
+                preloadResult.hasDangerSignal || preloadResult.hasWarningSignal
+            },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
         buildZygoteNextMethod(zygoteNext),
         MountMethodResult(
@@ -89,6 +109,24 @@ internal fun buildMethods(
             },
             detail = snapshot.anonymousDeviceDetail.ifBlank {
                 "Anonymous-device observations were not collected by the native layer."
+            },
+            kind = MountMethodKind.ANONYMOUS_DEVICE,
+            summaryKind = when (snapshot.anonymousDeviceState) {
+                MountAnonymousDeviceState.NOT_COLLECTED,
+                MountAnonymousDeviceState.UNAVAILABLE -> MountMethodSummaryKind.UNAVAILABLE
+                MountAnonymousDeviceState.UNSUPPORTED -> MountMethodSummaryKind.UNSUPPORTED
+                MountAnonymousDeviceState.INCONCLUSIVE -> MountMethodSummaryKind.INCONCLUSIVE
+                MountAnonymousDeviceState.PARTIAL -> MountMethodSummaryKind.PARTIAL
+                MountAnonymousDeviceState.OBSERVED -> MountMethodSummaryKind.GAPS_OBSERVED
+                MountAnonymousDeviceState.NO_GAPS -> MountMethodSummaryKind.NO_GAPS_OBSERVED
+            },
+            detailKind = if (snapshot.anonymousDeviceDetailOmitted) {
+                MountMethodDetailKind.ANONYMOUS_FALLBACK
+            } else {
+                MountMethodDetailKind.RAW
+            },
+            copyDetail = snapshot.anonymousDeviceDetailCopy?.takeIf {
+                snapshot.anonymousDeviceDetail.isNotBlank() && !snapshot.anonymousDeviceDetailOmitted
             },
         ),
         MountMethodResult(
@@ -108,6 +146,15 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.SUPPORT
             },
             detail = "Busybox, /data/adb, debug ramdisk payload markers, and hybrid framework path checks.",
+            kind = MountMethodKind.PATH_PROBES,
+            summaryKind = when {
+                pathDanger > 0 -> MountMethodSummaryKind.HITS
+                pathObserved || snapshot.busyboxDetected || snapshot.debugRamdiskDetected || snapshot.hybridMountDetected || snapshot.metaHybridMountDetected -> MountMethodSummaryKind.OBSERVATION
+                snapshot.permissionDenied > 0 || snapshot.permissionTotal <= 0 -> MountMethodSummaryKind.PARTIAL
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            summaryCount = pathDanger.takeIf { it > 0 },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
         MountMethodResult(
             label = "Shell tmp view",
@@ -126,6 +173,19 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Checks whether /data/local/tmp is selectively hidden or remapped compared with its parent and with /proc/self/mountinfo. ${shellTmpResult.detail}",
+            kind = MountMethodKind.SHELL_TMP,
+            summaryKind = when {
+                !shellTmpResult.available -> MountMethodSummaryKind.UNAVAILABLE
+                shellTmpResult.hasDanger -> MountMethodSummaryKind.HITS
+                shellTmpResult.hasWarning -> MountMethodSummaryKind.SIGNALS
+                shellTmpResult.findings.isNotEmpty() -> MountMethodSummaryKind.OBSERVATION
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            summaryCount = shellTmpResult.findings.size.takeIf {
+                shellTmpResult.hasDanger || shellTmpResult.hasWarning
+            },
+            detailKind = MountMethodDetailKind.SHELL_TMP,
+            copyArgs = listOf(shellTmpResult.detail),
         ),
         MountMethodResult(
             label = "/proc/self/mounts",
@@ -144,6 +204,20 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Runtime mount table scan for Magisk paths, writable system partitions, overlays, loop devices, and observed source paths.",
+            kind = MountMethodKind.PROC_MOUNTS,
+            summaryKind = when {
+                !snapshot.mountsReadable -> MountMethodSummaryKind.UNAVAILABLE
+                mountsDanger > 0 -> MountMethodSummaryKind.HITS
+                mountsWarning > 0 -> MountMethodSummaryKind.REVIEW_ITEMS
+                snapshot.dmVerityBypassDetected || snapshot.findings.any { it.group == "RUNTIME" && it.severity == "INFO" } -> MountMethodSummaryKind.SOURCE_OBSERVED
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            summaryCount = when {
+                mountsDanger > 0 -> mountsDanger
+                mountsWarning > 0 -> mountsWarning
+                else -> null
+            },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
         MountMethodResult(
             label = "/proc/self/maps",
@@ -158,6 +232,13 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Memory-map scan for Zygisk, Riru, and Magisk-hidden library paths.",
+            kind = MountMethodKind.PROC_MAPS,
+            summaryKind = when {
+                !snapshot.mapsReadable -> MountMethodSummaryKind.UNAVAILABLE
+                snapshot.zygiskCacheDetected -> MountMethodSummaryKind.ZYGISK_RIRU
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
         MountMethodResult(
             label = "/proc/self/mountinfo",
@@ -174,6 +255,15 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Mountinfo root-field, propagation, mount-ID, and namespace-consistency checks.",
+            kind = MountMethodKind.PROC_MOUNTINFO,
+            summaryKind = when {
+                !snapshot.mountInfoReadable -> MountMethodSummaryKind.UNAVAILABLE
+                infoDanger > 0 -> MountMethodSummaryKind.HITS
+                infoObserved -> MountMethodSummaryKind.OBSERVATION
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            summaryCount = infoDanger.takeIf { it > 0 },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
         MountMethodResult(
             label = "Filesystem probes",
@@ -192,11 +282,21 @@ internal fun buildMethods(
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Overlayfs support, system filesystem type, and suspicious tmpfs sizing checks.",
+            kind = MountMethodKind.FILESYSTEM_PROBES,
+            summaryKind = when {
+                !snapshot.filesystemsReadable && !snapshot.mountsReadable -> MountMethodSummaryKind.PARTIAL
+                snapshot.systemFsTypeAnomaly -> MountMethodSummaryKind.OVERLAYFS_SYSTEM
+                fsWarning > 0 -> MountMethodSummaryKind.SIGNALS
+                snapshot.overlayfsKernelSupport -> MountMethodSummaryKind.SUPPORT_PRESENT
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            summaryCount = fsWarning.takeIf { it > 0 },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
         MountMethodResult(
             label = "statx cross-check",
             summary = when {
-                findings.any { it.label == "NativeTest data/data mount ID" && it.severity == MountFindingSeverity.DANGER } -> "Literal mount ID differs"
+                literalMountIdMismatch -> "Literal mount ID differs"
                 !snapshot.statxSupported -> "Unavailable"
                 !snapshot.mountInfoReadable -> "Partial"
                 snapshot.statxMntIdMismatch || snapshot.statxMountRootAnomaly -> "Observation"
@@ -204,81 +304,23 @@ internal fun buildMethods(
                 else -> "Clean"
             },
             outcome = when {
-                findings.any { it.label == "NativeTest data/data mount ID" && it.severity == MountFindingSeverity.DANGER } -> MountMethodOutcome.DANGER
+                literalMountIdMismatch -> MountMethodOutcome.DANGER
                 !snapshot.statxSupported || !snapshot.mountInfoReadable -> MountMethodOutcome.SUPPORT
                 snapshot.statxMntIdMismatch || snapshot.statxMountRootAnomaly -> MountMethodOutcome.SUPPORT
                 snapshot.statxMountRootAttribute -> MountMethodOutcome.SUPPORT
                 else -> MountMethodOutcome.CLEAN
             },
             detail = "Reports returned statx mount-ID and mount-root fields. Missing fields or syscall errors limit coverage; non-atomic differences do not establish tampering.",
+            kind = MountMethodKind.STATX_CROSS_CHECK,
+            summaryKind = when {
+                literalMountIdMismatch -> MountMethodSummaryKind.LITERAL_MOUNT_ID_DIFFERS
+                !snapshot.statxSupported -> MountMethodSummaryKind.UNAVAILABLE
+                !snapshot.mountInfoReadable -> MountMethodSummaryKind.PARTIAL
+                snapshot.statxMntIdMismatch || snapshot.statxMountRootAnomaly -> MountMethodSummaryKind.OBSERVATION
+                snapshot.statxMountRootAttribute -> MountMethodSummaryKind.MOUNT_ROOT
+                else -> MountMethodSummaryKind.CLEAN
+            },
+            detailKind = MountMethodDetailKind.FIXED,
         ),
     )
-}
-
-internal fun buildZygoteNextMethod(
-    zygoteNext: MountZygoteNextReport,
-): MountMethodResult {
-    return MountMethodResult(
-        label = "Zygote next mount view",
-        summary = when (zygoteNext.state) {
-            MountZygoteNextState.PENDING -> "Pending"
-            MountZygoteNextState.UNSUPPORTED -> "Requires Android 17"
-            MountZygoteNextState.UNAVAILABLE -> "Unavailable"
-            MountZygoteNextState.READY -> when {
-                zygoteNext.exposure == MountZygoteNextExposure.ROOT_MOUNT_EXPOSURE ->
-                    "ROOT_MOUNT_EXPOSURE: ${zygoteNext.dangerousMarkers.size} root mount(s)"
-
-                zygoteNext.namespaceAssessment == MountZygoteNextNamespaceAssessment.PRIVATE_ANOMALY ->
-                    "Namespace observation"
-
-                zygoteNext.namespaceAssessment == MountZygoteNextNamespaceAssessment.INCONSISTENT ->
-                    "Namespace observation"
-
-                !zygoteNext.hasInitNamespaceCoverage -> "Coverage unverified"
-                else -> "Clean"
-            }
-        },
-        outcome = when (zygoteNext.state) {
-            MountZygoteNextState.PENDING,
-            MountZygoteNextState.UNSUPPORTED,
-            MountZygoteNextState.UNAVAILABLE -> MountMethodOutcome.SUPPORT
-
-            MountZygoteNextState.READY -> when {
-                zygoteNext.leakDetected -> MountMethodOutcome.DANGER
-                zygoteNext.namespaceAssessment == MountZygoteNextNamespaceAssessment.PRIVATE_ANOMALY ||
-                    zygoteNext.namespaceAssessment == MountZygoteNextNamespaceAssessment.INCONSISTENT -> MountMethodOutcome.SUPPORT
-
-                !zygoteNext.hasInitNamespaceCoverage -> MountMethodOutcome.SUPPORT
-                else -> MountMethodOutcome.CLEAN
-            }
-        },
-        detail = buildZygoteNextMethodDetail(zygoteNext),
-    )
-}
-
-private fun buildZygoteNextMethodDetail(report: MountZygoteNextReport): String {
-    return when (report.state) {
-        MountZygoteNextState.PENDING -> "Waiting for the Android 17 native isolated service."
-        MountZygoteNextState.UNSUPPORTED,
-        MountZygoteNextState.UNAVAILABLE -> report.errorDetail
-
-        MountZygoteNextState.READY -> buildString {
-            append("Compares the classic app mount view with an Android 17 zygote_next native isolated process. ")
-            append(report.namespaceAssessmentDetail)
-            append(' ')
-            append("main={propagation=")
-            append(report.mainPropagation.ifBlank { "unclassified" })
-            append(", mounts=${report.mainMountCount}, ids=")
-            append(report.mainMinimumMountId)
-            append("..")
-            append(report.mainMaximumMountId)
-            append("}; isolated={propagation=")
-            append(report.isolatedPropagation.ifBlank { "unclassified" })
-            append(", mounts=${report.isolatedMountCount}, ids=")
-            append(report.isolatedMinimumMountId)
-            append("..")
-            append(report.isolatedMaximumMountId)
-            append("}. Shared propagation plus lower root/minimum and anchor mount IDs is the stock route signature; root-managed mount records are the direct exposure signal.")
-        }
-    }
 }

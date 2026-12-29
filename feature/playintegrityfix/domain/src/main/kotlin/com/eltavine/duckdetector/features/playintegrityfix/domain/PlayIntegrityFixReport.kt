@@ -23,6 +23,15 @@ enum class PlayIntegrityFixStage {
     FAILED,
 }
 
+/** Why the report is in [PlayIntegrityFixStage.FAILED]. */
+enum class PlayIntegrityFixFailureKind {
+    /** A failure whose [PlayIntegrityFixReport.errorMessage] is verbatim diagnostic text. */
+    MESSAGE,
+
+    /** The scanner stopped before it could attach a message; [PlayIntegrityFixReport.errorMessage] is the feature's fixed English fallback. */
+    SCAN_FAILED,
+}
+
 enum class PlayIntegrityFixGroup {
     PROPERTIES,
     CONSISTENCY,
@@ -73,6 +82,17 @@ data class PlayIntegrityFixSignal(
     val source: PlayIntegrityFixSource,
     val detail: String,
     val detailMonospace: Boolean = false,
+    val labelKind: PlayIntegrityFixSignalLabel? = null,
+    /** Set on runtime-maps traces whose label was authored by the native probe. */
+    val traceLabelKind: PlayIntegrityFixTraceLabel? = null,
+    /** Set on cross-source mismatch rows; the row label wraps this catalogued property label. */
+    val mismatchLabelKind: PlayIntegrityFixSignalLabel? = null,
+    val valueKind: PlayIntegrityFixValueKind = PlayIntegrityFixValueKind.RAW,
+    val detailKind: PlayIntegrityFixSignalDetailKind = PlayIntegrityFixSignalDetailKind.RAW,
+    val propertyName: String? = null,
+    val rawValue: String? = null,
+    val nonEmptySourceCount: Int = 0,
+    val sourceReadings: List<PlayIntegrityFixSourceReading> = emptyList(),
 )
 
 data class PlayIntegrityFixMethodResult(
@@ -80,6 +100,7 @@ data class PlayIntegrityFixMethodResult(
     val summary: String,
     val outcome: PlayIntegrityFixMethodOutcome,
     val detail: String,
+    val kind: PlayIntegrityFixMethodKind? = null,
 )
 
 data class PlayIntegrityFixReport(
@@ -96,6 +117,7 @@ data class PlayIntegrityFixReport(
     val nativeAvailable: Boolean,
     val methods: List<PlayIntegrityFixMethodResult>,
     val errorMessage: String? = null,
+    val failureKind: PlayIntegrityFixFailureKind = PlayIntegrityFixFailureKind.MESSAGE,
 ) {
     val dangerSignalCount: Int
         get() = (propertySignals + consistencySignals + nativeSignals).count {
@@ -139,6 +161,20 @@ data class PlayIntegrityFixReport(
                 stage = PlayIntegrityFixStage.FAILED,
                 nativeAvailable = false,
                 errorMessage = message,
+            )
+        }
+
+        /**
+         * Failure without a throwable message. [errorMessage] keeps the canonical English text so
+         * reports and exports stay unchanged, while [failureKind] marks it as self-authored copy
+         * that localized presentation may replace with its resource string.
+         */
+        fun scanFailed(): PlayIntegrityFixReport {
+            return loading().copy(
+                stage = PlayIntegrityFixStage.FAILED,
+                nativeAvailable = false,
+                errorMessage = "Play Integrity Fix scan failed.",
+                failureKind = PlayIntegrityFixFailureKind.SCAN_FAILED,
             )
         }
     }

@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.adbruntime.detector.AdbRuntimeDetector
 import com.eltavine.duckdetector.features.adbruntime.ui.card.AdbRuntimeDetectorCard
+import com.eltavine.duckdetector.features.adbruntime.ui.copy.AdbRuntimeCopyCatalog
 
 /** The ADB Runtime card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(AdbRuntimeDetector) { model -> AdbRuntimeDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = AdbRuntimeDetector,
+    copyCatalog = AdbRuntimeCopyCatalog,
+) { model -> AdbRuntimeDetectorCard(model = model) }

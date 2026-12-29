@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.kernelcheck.data.probes
 
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCvePatchState
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckCveDetail
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckProbeDetail
 import java.util.concurrent.TimeUnit
 
 /**
@@ -70,6 +72,10 @@ internal object KernelCvePatchProbe {
                         append(char.codePointAt(0).toString(16).uppercase())
                         append(") still bypass the path filter.")
                     },
+                    detailCopy = KernelCheckCveDetail.Unpatched(
+                        characterName = probe.bypassName,
+                        codePoint = char.codePointAt(0).toString(16).uppercase(),
+                    ),
                 )
             }
 
@@ -84,6 +90,10 @@ internal object KernelCvePatchProbe {
                         append(char.codePointAt(0).toString(16).uppercase())
                         append(") still bypasses the path filter.")
                     },
+                    detailCopy = KernelCheckCveDetail.PartiallyPatched(
+                        characterName = probe.bypassName,
+                        codePoint = char.codePointAt(0).toString(16).uppercase(),
+                    ),
                 )
             }
 
@@ -92,6 +102,7 @@ internal object KernelCvePatchProbe {
                 CvePatchAssessment(
                     state = KernelCheckCvePatchState.PATCHED,
                     detail = "ZWC and ${otherProbes.size} tested ignorable codepoints were blocked.",
+                    detailCopy = KernelCheckCveDetail.Patched(blockedCount = otherProbes.size),
                 )
             }
 
@@ -100,6 +111,7 @@ internal object KernelCvePatchProbe {
                 CvePatchAssessment(
                     state = KernelCheckCvePatchState.INCONCLUSIVE,
                     detail = "ZWC bypassed, but the other tested ignorable codepoints did not. The result does not fit a stable patched or unpatched pattern.",
+                    detailCopy = KernelCheckCveDetail.InconclusiveMixed,
                 )
             }
 
@@ -108,6 +120,7 @@ internal object KernelCvePatchProbe {
                     state = KernelCheckCvePatchState.INCONCLUSIVE,
                     detail = zwcProbe.detail
                         ?: "The ZWC bypass probe could not produce a stable result.",
+                    detailCopy = KernelCheckCveDetail.ZwcInconclusive(zwcProbe.detailCopy),
                 )
             }
 
@@ -116,6 +129,9 @@ internal object KernelCvePatchProbe {
                     state = KernelCheckCvePatchState.INCONCLUSIVE,
                     detail = inconclusiveProbe.detail
                         ?: "One or more ignorable-codepoint probes could not produce a stable result.",
+                    detailCopy = KernelCheckCveDetail.OtherProbeInconclusive(
+                        inconclusiveProbe.detailCopy,
+                    ),
                 )
             }
 
@@ -123,6 +139,7 @@ internal object KernelCvePatchProbe {
                 CvePatchAssessment(
                     state = KernelCheckCvePatchState.INCONCLUSIVE,
                     detail = "The bypass probes did not produce enough stable evidence to determine patch state.",
+                    detailCopy = KernelCheckCveDetail.InsufficientEvidence,
                 )
             }
         }
@@ -139,6 +156,7 @@ internal object KernelCvePatchProbe {
                 state = UnicodeBypassState.INCONCLUSIVE,
                 bypassName = bypassName,
                 detail = "The base Android/data path is directly listable, so bypass status cannot be inferred from this probe.",
+                detailCopy = KernelCheckProbeDetail.BasePathListable,
             )
         }
 
@@ -158,6 +176,7 @@ internal object KernelCvePatchProbe {
                     state = UnicodeBypassState.BYPASSED,
                     bypassName = bypassName,
                     detail = "$bypassName successfully bypassed the path filter.",
+                    detailCopy = KernelCheckProbeDetail.Bypassed(bypassName),
                 )
             }
         }
@@ -167,12 +186,14 @@ internal object KernelCvePatchProbe {
                 state = UnicodeBypassState.BLOCKED,
                 bypassName = bypassName,
                 detail = "$bypassName was blocked by the path filter.",
+                detailCopy = KernelCheckProbeDetail.Blocked(bypassName),
             )
         } else {
             UnicodeBypassProbe(
                 state = UnicodeBypassState.INCONCLUSIVE,
                 bypassName = bypassName,
                 detail = "The $bypassName probe could not execute reliably.",
+                detailCopy = KernelCheckProbeDetail.CouldNotExecute(bypassName),
             )
         }
     }
@@ -212,12 +233,14 @@ internal object KernelCvePatchProbe {
 internal data class CvePatchAssessment(
     val state: KernelCheckCvePatchState,
     val detail: String,
+    val detailCopy: KernelCheckCveDetail? = null,
 )
 
 internal data class UnicodeBypassProbe(
     val state: UnicodeBypassState,
     val bypassName: String,
     val detail: String? = null,
+    val detailCopy: KernelCheckProbeDetail? = null,
 )
 
 internal data class DirectoryListProbe(

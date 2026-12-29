@@ -61,12 +61,15 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedCardModel
+import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedHeaderFactCopy
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedDetailRowModel
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedHeaderFact
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedHeaderFactModel
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedImpactItemModel
+import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedRowCopy
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedRowIcon
 import com.eltavine.duckdetector.features.lsposed.ui.LSPosedClassLoaderDialog
 import com.eltavine.duckdetector.features.lsposed.ui.R
@@ -77,161 +80,161 @@ internal fun LSPosedDetectorCard(
     modifier: Modifier = Modifier,
 ) {
     var showCensusDialog by rememberSaveable { mutableStateOf(false) }
+    val copy = model.copy ?: return
 
-    LSPosedClassLoaderDialog(
-        show = showCensusDialog,
-        overview = model.classLoaderOverview,
-        onDismiss = { showCensusDialog = false },
-    )
+LSPosedClassLoaderDialog(
+show = showCensusDialog,
+overview = model.classLoaderOverview,
+onDismiss = { showCensusDialog = false },
+)
 
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.Extension,
-        miuixLeadingPainter = painterResource(R.drawable.ic_lsposed_miuix),
-        modifier = modifier,
-        headerFacts = {
-            LSPosedCollapsedOverview(model = model)
-        },
-        footerActions = {
-            if (model.classLoaderOverview.visible) {
-                DetectorActionButton(
-                    label = stringResource(
-                        R.string.lsposed_census_open_action,
-                        model.classLoaderOverview.loaderRows.size,
-                    ),
-                    icon = Icons.Rounded.Layers,
-                    onClick = { showCensusDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.classLoaderOverview.visible) {
-                LSPosedClassLoaderSection(
-                    overview = model.classLoaderOverview,
-                    showDivider = model.runtimeRows.isNotEmpty() || model.binderRows.isNotEmpty() ||
-                        model.packageRows.isNotEmpty() || model.policyRows.isNotEmpty() ||
-                        model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                        model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.runtimeRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_runtime_checks),
-                    icon = Icons.Rounded.BugReport,
-                    rows = model.runtimeRows,
-                    showDivider = model.binderRows.isNotEmpty() || model.packageRows.isNotEmpty() ||
-                        model.policyRows.isNotEmpty() || model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                        model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.binderRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_binder_services),
-                    icon = Icons.Rounded.AccountTree,
-                    rows = model.binderRows,
-                    showDivider = model.packageRows.isNotEmpty() || model.policyRows.isNotEmpty() ||
-                        model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() ||
-                        model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.packageRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_packages_modules),
-                    icon = Icons.Rounded.Apps,
-                    rows = model.packageRows,
-                    showDivider = model.policyRows.isNotEmpty() || model.nativeRows.isNotEmpty() ||
-                        model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.policyRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_selinux_policy),
-                    icon = Icons.Rounded.Security,
-                    rows = model.policyRows,
-                    showDivider = model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                        model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.nativeRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_native_traces),
-                    icon = Icons.Rounded.Memory,
-                    rows = model.nativeRows,
-                    showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.impactItems.isNotEmpty()) {
-                LSPosedImpactSection(
-                    title = stringResource(R.string.lsposed_section_impact),
-                    icon = Icons.Rounded.CrisisAlert,
-                    items = model.impactItems,
-                    showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.methodRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_detection_methods),
-                    icon = Icons.Rounded.Search,
-                    rows = model.methodRows,
-                    showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.scanRows.isNotEmpty()) {
-                LSPosedDetailSection(
-                    title = stringResource(R.string.lsposed_section_scan_summary),
-                    icon = Icons.Rounded.Info,
-                    rows = model.scanRows,
-                    showDivider = false,
-                )
-            }
-        }
+DetectorCardFrame(
+title = copy.title.resolve(),
+subtitle = copy.subtitle.resolve(),
+status = model.status,
+verdict = copy.verdict.resolve(),
+summary = copy.summary.resolve(),
+leadingIcon = Icons.Rounded.Extension,
+miuixLeadingPainter = painterResource(R.drawable.ic_lsposed_miuix),
+modifier = modifier,
+headerFacts = {
+    LSPosedCollapsedOverview(model = model)
+},
+footerActions = {
+    if (model.classLoaderOverview.visible) {
+        DetectorActionButton(
+            label = copy.classLoader.censusOpenAction.resolve(),
+            icon = Icons.Rounded.Layers,
+            onClick = { showCensusDialog = true },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
+},
+) {
+DetectorSectionGroup {
+    item(visible = model.classLoaderOverview.visible) {
+        LSPosedClassLoaderSection(
+            overview = model.classLoaderOverview,
+            title = copy.sections.classLoaderCensus.resolve(),
+            showDivider = model.runtimeRows.isNotEmpty() || model.binderRows.isNotEmpty() ||
+                model.packageRows.isNotEmpty() || model.policyRows.isNotEmpty() ||
+                model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
+                model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.runtimeRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.runtimeChecks.resolve(),
+            icon = Icons.Rounded.BugReport,
+            rows = model.runtimeRows,
+            copyRows = copy.runtimeRows,
+            showDivider = model.binderRows.isNotEmpty() || model.packageRows.isNotEmpty() ||
+                model.policyRows.isNotEmpty() || model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
+                model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.binderRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.binderServices.resolve(),
+            icon = Icons.Rounded.AccountTree,
+            rows = model.binderRows,
+            copyRows = copy.binderRows,
+            showDivider = model.packageRows.isNotEmpty() || model.policyRows.isNotEmpty() ||
+                model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() ||
+                model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.packageRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.packagesModules.resolve(),
+            icon = Icons.Rounded.Apps,
+            rows = model.packageRows,
+            copyRows = copy.packageRows,
+            showDivider = model.policyRows.isNotEmpty() || model.nativeRows.isNotEmpty() ||
+                model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.policyRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.seLinuxPolicy.resolve(),
+            icon = Icons.Rounded.Security,
+            rows = model.policyRows,
+            copyRows = copy.policyRows,
+            showDivider = model.nativeRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
+                model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.nativeRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.nativeTraces.resolve(),
+            icon = Icons.Rounded.Memory,
+            rows = model.nativeRows,
+            copyRows = copy.nativeRows,
+            showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.impactItems.isNotEmpty()) {
+        LSPosedImpactSection(
+            title = copy.sections.impact.resolve(),
+            icon = Icons.Rounded.CrisisAlert,
+            items = model.impactItems,
+            copyItems = copy.impactItems,
+            showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.methodRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.detectionMethods.resolve(),
+            icon = Icons.Rounded.Search,
+            rows = model.methodRows,
+            copyRows = copy.methodRows,
+            showDivider = model.scanRows.isNotEmpty(),
+        )
+    }
+    item(visible = model.scanRows.isNotEmpty()) {
+        LSPosedDetailSection(
+            title = copy.sections.scanSummary.resolve(),
+            icon = Icons.Rounded.Info,
+            rows = model.scanRows,
+            copyRows = copy.scanRows,
+            showDivider = false,
+        )
+    }
+}
+}
 }
 
 @Composable
 private fun LSPosedCollapsedOverview(
     model: LSPosedCardModel,
 ) {
-    val critical = model.headerFacts.firstOrNull { it.fact == LSPosedHeaderFact.CRITICAL } ?: return
-    val review = model.headerFacts.firstOrNull { it.fact == LSPosedHeaderFact.REVIEW } ?: return
-    val bridge = model.headerFacts.firstOrNull { it.fact == LSPosedHeaderFact.BRIDGE } ?: return
-    val packages = model.headerFacts.firstOrNull { it.fact == LSPosedHeaderFact.PACKAGES } ?: return
+    val facts = model.headerFacts
+    val copies = model.copy?.headerFacts ?: return
+    val critical = facts.firstOrNull { it.fact == LSPosedHeaderFact.CRITICAL } ?: return
+    val review = facts.firstOrNull { it.fact == LSPosedHeaderFact.REVIEW } ?: return
+    val bridge = facts.firstOrNull { it.fact == LSPosedHeaderFact.BRIDGE } ?: return
+    val packages = facts.firstOrNull { it.fact == LSPosedHeaderFact.PACKAGES } ?: return
+    fun copyFor(fact: LSPosedHeaderFact): LSPosedHeaderFactCopy =
+        copies.first { it.fact == fact }
 
     DetectorFactPairsRow(
-        topStart = critical.asDetectorFact(),
-        bottomStart = review.asDetectorFact(),
-        topEnd = bridge.asDetectorFact(),
-        bottomEnd = packages.asDetectorFact(),
+        topStart = critical.asDetectorFact(copyFor(LSPosedHeaderFact.CRITICAL)),
+        bottomStart = review.asDetectorFact(copyFor(LSPosedHeaderFact.REVIEW)),
+        topEnd = bridge.asDetectorFact(copyFor(LSPosedHeaderFact.BRIDGE)),
+        bottomEnd = packages.asDetectorFact(copyFor(LSPosedHeaderFact.PACKAGES)),
     )
 }
 
 @Composable
-private fun LSPosedFactPairCard(
-    primary: LSPosedHeaderFactModel,
-    secondary: LSPosedHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun LSPosedHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+private fun LSPosedHeaderFactModel.asDetectorFact(copy: LSPosedHeaderFactCopy) =
+    DetectorFact(label = copy.label.resolve(), value = copy.value.resolve(), status = status)
 
 @Composable
 private fun LSPosedDetailSection(
     title: String,
     icon: ImageVector,
     rows: List<LSPosedDetailRowModel>,
+    copyRows: List<LSPosedRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -242,7 +245,7 @@ private fun LSPosedDetailSection(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             rows.forEachIndexed { index, row ->
-                LSPosedDetailRow(row = row)
+                LSPosedDetailRow(row = row, copy = copyRows[index])
                 if (index < rows.lastIndex) {
                     DetectorHairline()
                 }
@@ -254,14 +257,15 @@ private fun LSPosedDetailSection(
 @Composable
 private fun LSPosedDetailRow(
     row: LSPosedDetailRowModel,
+    copy: LSPosedRowCopy,
 ) {
     val appearance = rememberStatusAppearance(row.status)
     DetectorDetailRowBlock(
         modifier = if (row.canExportHeap) Modifier.heapExportOnDoubleTap() else Modifier,
-        label = row.label,
-        value = row.value,
+        label = copy.label.resolve(),
+        value = copy.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = copy.detail?.resolve() ?: "",
         detailMonospace = row.detailMonospace,
         statusIcon = rowIcon(row, appearance.icon),
     )
@@ -272,6 +276,7 @@ private fun LSPosedImpactSection(
     title: String,
     icon: ImageVector,
     items: List<LSPosedImpactItemModel>,
+    copyItems: List<com.eltavine.duckdetector.core.copy.UiText>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -281,8 +286,8 @@ private fun LSPosedImpactSection(
         showDivider = showDivider,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items.forEach { item ->
-                LSPosedImpactRow(item = item)
+            items.forEachIndexed { index, item ->
+                LSPosedImpactRow(item = item, copy = copyItems[index])
             }
         }
     }
@@ -291,10 +296,11 @@ private fun LSPosedImpactSection(
 @Composable
 private fun LSPosedImpactRow(
     item: LSPosedImpactItemModel,
+    copy: com.eltavine.duckdetector.core.copy.UiText,
 ) {
     DetectorImpactRow(
         status = item.status,
-        text = item.text,
+        text = copy.resolve(),
     )
 }
 

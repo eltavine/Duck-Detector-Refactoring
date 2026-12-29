@@ -18,6 +18,7 @@
 package com.eltavine.duckdetector.features.bootloader.data.repository
 
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
+import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySeverity
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
 import com.eltavine.duckdetector.features.bootloader.data.widevine.WidevineBootloaderEvidence
@@ -27,11 +28,13 @@ import com.eltavine.duckdetector.features.bootloader.domain.BootloaderFindingSev
 
 internal fun buildConsistencyFindings(
     bootConsistency: BootConsistencyResult,
+    attestation: AttestationSnapshot? = null,
     sourceSignals: List<SystemPropertySignal>,
     consistencySignals: List<SystemPropertySignal>,
     widevineEvidence: WidevineBootloaderEvidence,
 ): List<BootloaderFinding> {
     val findings = mutableListOf<BootloaderFinding>()
+    val consistencyDetail = attestation?.let { bootConsistencyDetailCopy(bootConsistency, it) }
 
     if (bootConsistency.vbmetaDigestMismatch) {
         findings += BootloaderFinding(
@@ -41,6 +44,7 @@ internal fun buildConsistencyFindings(
             group = BootloaderFindingGroup.CONSISTENCY,
             severity = BootloaderFindingSeverity.DANGER,
             detail = bootConsistency.detail,
+            detailSpec = consistencyDetail,
         )
     }
     if (bootConsistency.vbmetaDigestMissingWhileAttestedHashPresent) {
@@ -51,6 +55,7 @@ internal fun buildConsistencyFindings(
             group = BootloaderFindingGroup.CONSISTENCY,
             severity = BootloaderFindingSeverity.DANGER,
             detail = bootConsistency.detail,
+            detailSpec = consistencyDetail,
         )
     }
     if (bootConsistency.verifiedBootHashAllZeros) {
@@ -61,6 +66,7 @@ internal fun buildConsistencyFindings(
             group = BootloaderFindingGroup.CONSISTENCY,
             severity = BootloaderFindingSeverity.DANGER,
             detail = bootConsistency.detail,
+            detailSpec = consistencyDetail,
         )
     }
     if (bootConsistency.verifiedBootKeyAllZeros) {
@@ -71,6 +77,7 @@ internal fun buildConsistencyFindings(
             group = BootloaderFindingGroup.CONSISTENCY,
             severity = BootloaderFindingSeverity.DANGER,
             detail = bootConsistency.detail,
+            detailSpec = consistencyDetail,
         )
     }
     if (!bootConsistency.hasHardAnomaly) {
@@ -88,6 +95,7 @@ internal fun buildConsistencyFindings(
                 BootloaderFindingSeverity.INFO
             },
             detail = bootConsistency.detail,
+            detailSpec = consistencyDetail,
         )
     }
 
@@ -112,6 +120,7 @@ private fun systemSignalFinding(
     signal: SystemPropertySignal,
     group: BootloaderFindingGroup,
 ): BootloaderFinding {
+    val typedCopy = signalCopy(signal)
     return BootloaderFinding(
         id = "signal_${signal.property}_${signal.value}",
         label = signal.property,
@@ -133,5 +142,8 @@ private fun systemSignalFinding(
             }
         },
         detailMonospace = true,
+        labelSpec = typedCopy?.label,
+        valueSpec = typedCopy?.value,
+        detailSpec = typedCopy?.detail,
     )
 }

@@ -66,6 +66,7 @@ class MountCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            copy = MountCardCopyMapper().map(report),
         )
     }
 }

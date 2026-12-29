@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.zygisk.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -32,7 +34,10 @@ data class ZygiskCardModel(
     val methodRows: List<ZygiskDetailRowModel>,
     val signalRows: List<ZygiskDetailRowModel>,
     val references: List<String>,
-) : DetectorHeadline
+    val copy: ZygiskCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class ZygiskHeaderFact(val label: String) {

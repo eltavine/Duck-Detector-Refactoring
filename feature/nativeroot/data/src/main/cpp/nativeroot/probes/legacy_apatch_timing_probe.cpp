@@ -18,6 +18,7 @@
 
 #include "nativeroot/probes/legacy_apatch_timing_probe.h"
 #include "common/seccomp_child.h"
+#include "nativeroot/common/native_copy.h"
 #include "nativeroot/probes/legacy_timing_thresholds.h"
 #include <algorithm>
 #include <array>
@@ -29,6 +30,7 @@
 #include <cstring>
 #include <fcntl.h>
 #include <poll.h>
+#include <string>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
@@ -38,6 +40,31 @@
 
 namespace duckdetector::nativeroot {
 namespace {
+
+constexpr char kMincoreLabel[] = "NativeTest APatch mincore";
+constexpr char kTimingLabel[] = "NativeTest APatch timing";
+constexpr char kValueUnavailable[] = "Unavailable";
+constexpr char kValueMet[] = "Legacy APatch threshold met";
+constexpr char kValueBelow[] = "Below threshold";
+constexpr char kValueUnsupportedAbi[] = "Unsupported ABI";
+
+// The raw strings remain canonical evidence; the typed copy carries the same meaning as code and
+// typed arguments so presentation no longer matches on English sentences.
+void append_typed_finding(ProbeResult &result, const char *label, copy::CopyText label_copy,
+                          const char *value, copy::CopyText value_copy, std::string detail,
+                          copy::CopyText detail_copy, Severity severity) {
+  Finding finding;
+  finding.group = "SYSCALL";
+  finding.label = label;
+  finding.value = value;
+  finding.detail = detail;
+  finding.severity = severity;
+  finding.label_copy = label_copy;
+  finding.value_copy = value_copy;
+  finding.detail_copy = detail_copy;
+  result.findings.push_back(finding);
+}
+
 #if defined(__aarch64__)
 constexpr uint64_t kDoAuth = UINT64_C(0x8000000000001008);
 constexpr uint64_t kNoAuth = UINT64_C(0x8000000000000000);
@@ -192,62 +219,71 @@ ProbeResult run_legacy_apatch_timing_observation() {
   // Separate child lifetimes so even a timing trap cannot discard the first result.
   struct utsname kernel{};
   if (uname(&kernel) != 0) {
-    result.findings.push_back({"SYSCALL", "NativeTest APatch mincore", "Unavailable",
-        "Cannot establish legacy kernel applicability.", Severity::kInfo});
+    append_typed_finding(
+        result, kMincoreLabel, copy::LegacyMincoreLabel(), kValueUnavailable,
+        copy::CommonValueUnavailable(), "Cannot establish legacy kernel applicability.",
+        copy::LegacyMincoreDetailUnameFailed(), Severity::kInfo);
   } else if (kernel.release[0] >= '0' && kernel.release[0] <= '4') {
     Measurement residency{};
     int residency_error = 0;
     if (!in_child(residency, residency_error, true) ||
         residency.mincore_no < 0 || residency.mincore_do < 0) {
-      result.findings.push_back({"SYSCALL", "NativeTest APatch mincore", "Unavailable",
-          "Original mincore observation failed (Error 510).", Severity::kInfo});
+      append_typed_finding(
+          result, kMincoreLabel, copy::LegacyMincoreLabel(), kValueUnavailable,
+          copy::CommonValueUnavailable(), "Original mincore observation failed (Error 510).",
+          copy::LegacyMincoreDetailFailed(), Severity::kInfo);
     } else {
       const bool hit = residency.mincore_no == 0 && residency.mincore_do == 1;
-      result.findings.push_back({"SYSCALL", "NativeTest APatch mincore",
-          hit ? "Legacy APatch threshold met" : "Below threshold",
+      append_typed_finding(
+          result, kMincoreLabel, copy::LegacyMincoreLabel(), hit ? kValueMet : kValueBelow,
+          hit ? copy::LegacyValueMet() : copy::TimingValueBelow(),
           "Independent original mincore page-residency differential.",
-          hit ? Severity::kDanger : Severity::kInfo});
+          copy::LegacyMincoreDetailIndependent(), hit ? Severity::kDanger : Severity::kInfo);
     }
   }
   Measurement measure{};
   int error = 0;
   if (!in_child(measure, error) || !measure.valid) {
-    result.findings.push_back(
-        {"SYSCALL", "NativeTest APatch timing", "Unavailable",
-         "Original 20x10-svc comparison could not finish (errno=" +
-             std::to_string(error ? error : measure.error) +
-             "); no negative verdict.",
-         Severity::kInfo});
+    const int failure = error ? error : measure.error;
+    append_typed_finding(
+        result, kTimingLabel, copy::LegacyTimingLabel(), kValueUnavailable,
+        copy::CommonValueUnavailable(),
+        "Original 20x10-svc comparison could not finish (errno=" + std::to_string(failure) +
+            "); no negative verdict.",
+        copy::LegacyTimingDetailUnfinished(failure), Severity::kInfo);
     return result;
   }
   double ratio = 0;
   const auto threshold =
       legacy_timing::apatch_timing(measure.do_auth, measure.no_auth, ratio);
   if (threshold == legacy_timing::Threshold::kUnavailable) {
-    result.findings.push_back({"SYSCALL", "NativeTest APatch timing",
-                               "Unavailable",
-                               "Original 20-pair sorted median ratio was "
-                               "invalid; not an evaluated negative.",
-                               Severity::kInfo});
+    append_typed_finding(
+        result, kTimingLabel, copy::LegacyTimingLabel(), kValueUnavailable,
+        copy::CommonValueUnavailable(),
+        "Original 20-pair sorted median ratio was "
+        "invalid; not an evaluated negative.",
+        copy::LegacyTimingDetailInvalidRatio(), Severity::kInfo);
     return result;
   }
   const bool timing = threshold == legacy_timing::Threshold::kMet;
+  char ratio_text[32]{};
+  std::snprintf(ratio_text, sizeof(ratio_text), "%.4f", ratio);
   char detail[350]{};
   std::snprintf(
       detail, sizeof(detail),
       "NativeTest ARM64 syscall 45: 20 alternating groups of 10 raw svc; "
       "sorted median ratio=%.4f (original >=2.0). Mincore is reported independently.",
       ratio);
-  result.findings.push_back(
-      {"SYSCALL", "NativeTest APatch timing",
-       timing ? "Legacy APatch threshold met"
-                               : "Below threshold",
-       detail, timing ? Severity::kDanger : Severity::kInfo});
+  append_typed_finding(
+      result, kTimingLabel, copy::LegacyTimingLabel(), timing ? kValueMet : kValueBelow,
+      timing ? copy::LegacyValueMet() : copy::TimingValueBelow(), detail,
+      copy::LegacyTimingDetailResult(ratio_text), timing ? Severity::kDanger : Severity::kInfo);
 #else
-  result.findings.push_back(
-      {"SYSCALL", "NativeTest APatch timing", "Unsupported ABI",
-       "The original timing syscall workload only applies to AArch64.",
-       Severity::kInfo});
+  append_typed_finding(
+      result, kTimingLabel, copy::LegacyTimingLabel(), kValueUnsupportedAbi,
+      copy::TimingValueUnsupportedAbi(),
+      "The original timing syscall workload only applies to AArch64.",
+      copy::LegacyTimingDetailArm64Only(), Severity::kInfo);
 #endif
   return result;
 }

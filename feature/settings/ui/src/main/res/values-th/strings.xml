@@ -101,4 +101,8 @@ limitations under the License.
     <string name="settings_style_miuix">MIUIX</string>
     <string name="settings_style_material">Material</string>
     <string name="settings_manage_permissions">จัดการสิทธิ์ของแอป</string>
+    <string name="settings_section_language">ภาษา</string>
+    <string name="settings_language_title">ภาษาของแอป</string>
+    <string name="settings_language_description">เลือกภาษาที่ Duck Detector ใช้</string>
+    <string name="settings_language_system">ตามระบบ</string>
 </resources>

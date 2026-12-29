@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">불일치</string>
+    <string name="adbruntime_copy_section_impact">영향</string>
+    <string name="adbruntime_copy_section_detection_methods">탐지 방법</string>
+    <string name="adbruntime_copy_section_scan_summary">검사 요약</string>
+    <string name="adbruntime_copy_title">ADB 런타임</string>
+    <string name="adbruntime_copy_subtitle">독립적인 Android 하위 시스템 간 디버깅 상태를 교차 검사합니다</string>
+    <string name="adbruntime_copy_verdict_scanning">검사 중</string>
+    <string name="adbruntime_copy_verdict_scan_failed">검사 실패</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB 활성화됨</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">평가되지 않음</string>
+    <string name="adbruntime_copy_verdict_consistent">ADB 상태가 일치함</string>
+    <string name="adbruntime_copy_summary_loading">Android 디버깅 설정, USB 런타임, 속성 및 무선 ADB 검색 결과를 상호 대조하고 있습니다.</string>
+    <string name="adbruntime_copy_summary_failed">증거를 수집하기 전에 검사가 실패했습니다.</string>
+    <string name="adbruntime_copy_summary_findings">독립적인 ADB 상태 출처가 서로 일치하지 않습니다. 아래 행에 지속적인 모순이 표시됩니다.</string>
+    <string name="adbruntime_copy_summary_active">ADB가 활성화되었거나 런타임 활동이 관찰되었습니다. 지속적이고 명확한 런타임 모순은 확인되지 않았습니다.</string>
+    <string name="adbruntime_copy_summary_unprobed">이 앱 프로세스에서는 관찰 가능한 ADB 상태 출처가 없었습니다.</string>
+    <string name="adbruntime_copy_summary_clean">사용 가능한 ADB 상태 출처 간에 지속적인 모순은 관찰되지 않았습니다.</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">네트워크</string>
+    <string name="adbruntime_copy_value_pending">대기 중</string>
+    <string name="adbruntime_copy_value_unavailable">사용할 수 없음</string>
+    <string name="adbruntime_copy_value_failed">실패</string>
+    <string name="adbruntime_copy_value_active">활성</string>
+    <string name="adbruntime_copy_value_not_observed">관찰되지 않음</string>
+    <string name="adbruntime_copy_value_enabled">사용 설정됨</string>
+    <string name="adbruntime_copy_value_disabled">사용 중지됨</string>
+    <string name="adbruntime_copy_value_absent">없음</string>
+    <string name="adbruntime_copy_value_present">존재함</string>
+    <string name="adbruntime_copy_value_not_observable">관찰할 수 없음</string>
+    <string name="adbruntime_copy_value_permission_required">권한 필요</string>
+    <string name="adbruntime_copy_value_not_probed">프로브되지 않음</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">지속적인 모순</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">모순이 확인되지 않음</string>
+    <string name="adbruntime_copy_value_not_established">확인되지 않음</string>
+    <string name="adbruntime_copy_value_present_init_stopped">존재하지만 init은 중지로 보고함</string>
+    <string name="adbruntime_copy_value_present_label_denied">존재함(레이블 읽기 거부)</string>
+    <string name="adbruntime_copy_value_local_adb_service">로컬 ADB 서비스</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">로컬 Wireless ADB TLS 서비스</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">로컬 레거시 ADB TCP 서비스</string>
+    <string name="adbruntime_copy_value_contradiction">불일치</string>
+    <string name="adbruntime_copy_label_tls_connect">무선 디버깅 보안 연결</string>
+    <string name="adbruntime_copy_label_response_auth_token">ADB AUTH 토큰</string>
+    <string name="adbruntime_copy_label_response_connect">ADB CNXN 배너</string>
+    <string name="adbruntime_copy_label_response_start_tls">ADB STLS 요청</string>
+    <string name="adbruntime_copy_label_finding_protocol">ADB 프로토콜과 init 비교</string>
+    <string name="adbruntime_copy_label_finding_init_socket">ADB init 소켓과 init 비교</string>
+    <string name="adbruntime_copy_label_finding_jdwp">ADB JDWP 소켓과 init 비교</string>
+    <string name="adbruntime_copy_row_scan">검사</string>
+    <string name="adbruntime_copy_row_usb_runtime">USB 런타임</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">ADB 프로토콜과 init 비교</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">완료된 런타임 결론을 사용할 수 없습니다.</string>
+    <string name="adbruntime_copy_detail_impact_findings">ADB 런타임 정보가 init 수명 주기와 일치하지 않습니다. 이것만으로 Root 또는 은폐 구현을 특정할 수는 없습니다.</string>
+    <string name="adbruntime_copy_detail_impact_active">디버깅 설정 또는 런타임 활동이 관찰되었습니다. 일반 기기에서도 ADB를 활성화할 수 있으므로 Root 접근을 입증하지는 않습니다.</string>
+    <string name="adbruntime_copy_detail_impact_caution">사용 가능한 출처만 평가했습니다. 권한 제한, 검색 실패 및 수명 주기 전환으로 인해 미탐지 결과의 의미가 제한됩니다.</string>
+</resources>

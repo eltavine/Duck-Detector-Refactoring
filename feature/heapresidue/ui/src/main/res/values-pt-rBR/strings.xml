@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Resíduo na heap do Zygote</string>
+    <string name="heapresidue_copy_subtitle">Snapshot experimental do ART · baixa confiança</string>
+    <string name="heapresidue_copy_verdict_scanning">Verificando</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">Sonda indisponível</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">Não avaliado</string>
+    <string name="heapresidue_copy_verdict_unsupported">Não suportado</string>
+    <string name="heapresidue_copy_verdict_inconclusive">Inconclusivo</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">Nenhum rastro de alvo observado</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">Rastros de argumento de alvo observados</string>
+    <string name="heapresidue_copy_summary_loading">Capturando um novo heap de processo isolado.</string>
+    <string name="heapresidue_copy_summary_failed">A sondagem de heap isolado falhou antes que a avaliação fosse concluída.</string>
+    <string name="heapresidue_copy_summary_not_evaluated">Nenhuma avaliação de snapshot foi concluída. A cobertura histórica é desconhecida.</string>
+    <string name="heapresidue_copy_summary_unsupported">Esta versão é anterior às baselines auditadas do Android 12 ao 17 e não é suportada.</string>
+    <string name="heapresidue_copy_summary_unavailable">A sondagem de heap isolado ficou indisponível. Nenhuma conclusão de ausência é possível.</string>
+    <string name="heapresidue_copy_summary_inconclusive">O snapshot não pôde estabelecer evidências utilizáveis de argumentos de inicialização. A cobertura é desconhecida.</string>
+    <string name="heapresidue_copy_summary_not_observed">Nenhum rastro alvo foi observado neste snapshot. GC, USAP, caminhos de fork nativo e outras instâncias de zygote podem ocultar rastros; o histórico de inicialização está incompleto.</string>
+    <string name="heapresidue_copy_value_pending">Pendente</string>
+    <string name="heapresidue_copy_value_unavailable">Indisponível</string>
+    <string name="heapresidue_copy_value_unsupported">Não suportado</string>
+    <string name="heapresidue_copy_value_inconclusive">Inconclusivo</string>
+    <string name="heapresidue_copy_value_not_evaluated">Não avaliado</string>
+    <string name="heapresidue_copy_value_unknown">Desconhecido</string>
+    <string name="heapresidue_copy_value_saved_locally">Salvo localmente</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">Limite de tamanho excedido</string>
+    <string name="heapresidue_copy_value_retention_failed">Falha na retenção</string>
+    <string name="heapresidue_copy_label_traces">Rastros</string>
+    <string name="heapresidue_copy_label_arguments">Argumentos</string>
+    <string name="heapresidue_copy_label_snapshot">Snapshot</string>
+    <string name="heapresidue_copy_label_coverage">Cobertura</string>
+    <string name="heapresidue_copy_section_signals">Sinais</string>
+    <string name="heapresidue_copy_section_impact">Impacto</string>
+    <string name="heapresidue_copy_section_methods">Métodos de detecção</string>
+    <string name="heapresidue_copy_section_scan">Resumo da verificação</string>
+</resources>

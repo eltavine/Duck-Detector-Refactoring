@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.bootloader.data.widevine
 
+import com.eltavine.duckdetector.features.bootloader.domain.BootloaderCopyText
+
 internal const val WIDEVINE_SENTINEL_SYSTEM_ID = "2147483647"
 internal const val MAX_WIDEVINE_PROPERTY_VALUE_LENGTH = 64
 
@@ -141,6 +143,9 @@ internal data class WidevineAssessmentFinding(
     val severity: WidevineAssessmentSeverity,
     val detail: String,
     val corroborating: Boolean = false,
+    val labelCopy: BootloaderCopyText? = null,
+    val valueCopy: BootloaderCopyText? = null,
+    val detailCopy: BootloaderCopyText? = null,
 )
 
 internal data class WidevineCredentialAssessment(
@@ -149,6 +154,7 @@ internal data class WidevineCredentialAssessment(
     val methodSeverity: WidevineAssessmentSeverity,
     val methodDetail: String,
     val impact: WidevineAssessmentFinding? = null,
+    val methodDetailCopy: BootloaderCopyText? = null,
 ) {
     val anomalyCount: Int
         get() = findings.count { it.severity == WidevineAssessmentSeverity.WARNING }

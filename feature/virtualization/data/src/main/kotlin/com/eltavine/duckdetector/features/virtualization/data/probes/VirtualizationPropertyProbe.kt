@@ -19,9 +19,14 @@ package com.eltavine.duckdetector.features.virtualization.data.probes
 
 import android.os.Build
 import com.eltavine.duckdetector.core.platform.HiddenSystemProperties
+import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignal
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalGroup
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationSignalSeverity
+import com.eltavine.duckdetector.features.virtualization.domain.countArg
+import com.eltavine.duckdetector.features.virtualization.domain.message
+import com.eltavine.duckdetector.features.virtualization.domain.plural
+import com.eltavine.duckdetector.features.virtualization.domain.rawArg
 
 open class VirtualizationPropertyProbe {
 
@@ -37,6 +42,8 @@ open class VirtualizationPropertyProbe {
                 group = VirtualizationSignalGroup.ENVIRONMENT,
                 severity = VirtualizationSignalSeverity.DANGER,
                 detail = "ro.kernel.qemu=1 is a direct emulator guest property.",
+                valueCopy = message(VirtualizationCopyId.VALUE_GUEST),
+                detailCopy = message(VirtualizationCopyId.SIGNAL_QEMU_GUEST_DETAIL),
             )
         }
 
@@ -54,6 +61,12 @@ open class VirtualizationPropertyProbe {
                 severity = VirtualizationSignalSeverity.DANGER,
                 detail = qemuGuestProps.joinToString(separator = "\n") { "${it.first}=${it.second}" },
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_QEMU_GUEST_PROPERTIES),
+                valueCopy = plural(
+                    VirtualizationCopyId.VALUE_HIT_COUNT,
+                    qemuGuestProps.size,
+                    countArg(qemuGuestProps.size),
+                ),
             )
         }
 
@@ -75,6 +88,7 @@ open class VirtualizationPropertyProbe {
                 severity = VirtualizationSignalSeverity.DANGER,
                 detail = hardwareHits.joinToString(separator = "\n") { "${it.first}=${it.second}" },
                 detailMonospace = true,
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_EMULATOR_HARDWARE_PROPS),
             )
         }
 
@@ -88,6 +102,7 @@ open class VirtualizationPropertyProbe {
                 severity = VirtualizationSignalSeverity.WARNING,
                 detail = "ART native bridge is configured for translated execution.",
                 detailMonospace = true,
+                detailCopy = message(VirtualizationCopyId.SIGNAL_NATIVE_BRIDGE_DETAIL),
             )
 
             val abiList = readProperty("ro.product.cpu.abilist")
@@ -103,6 +118,13 @@ open class VirtualizationPropertyProbe {
                     severity = VirtualizationSignalSeverity.WARNING,
                     detail = "ro.product.cpu.abilist=$abiList while Build.SUPPORTED_ABIS=${Build.SUPPORTED_ABIS.joinToString()}",
                     detailMonospace = true,
+                    labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_TRANSLATED_ABI_SURFACE),
+                    valueCopy = message(VirtualizationCopyId.VALUE_MIXED),
+                    detailCopy = message(
+                        VirtualizationCopyId.SIGNAL_ABI_SURFACE_DETAIL,
+                        rawArg(abiList),
+                        rawArg(Build.SUPPORTED_ABIS.joinToString()),
+                    ),
                 )
             }
         }
@@ -116,6 +138,8 @@ open class VirtualizationPropertyProbe {
                 group = VirtualizationSignalGroup.ENVIRONMENT,
                 severity = VirtualizationSignalSeverity.INFO,
                 detail = "Capability-only signal. This does not mean the current app is running inside a guest.",
+                labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_HYPERVISOR_CAPABILITY),
+                detailCopy = message(VirtualizationCopyId.SIGNAL_HYPERVISOR_CAPABILITY_DETAIL),
             )
         }
 

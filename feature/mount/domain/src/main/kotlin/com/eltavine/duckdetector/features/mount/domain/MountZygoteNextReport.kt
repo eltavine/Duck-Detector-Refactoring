@@ -163,6 +163,34 @@ data class MountZygoteNextReport(
                 if (reasons.isEmpty()) "." else ": ${reasons.joinToString()}."
         }
 
+    /** Typed reasons behind an unverified namespace assessment. */
+    val namespaceCoverageReasons: List<MountNamespaceCoverageReason>
+        get() {
+            if (state != MountZygoteNextState.READY) {
+                return listOf(MountNamespaceCoverageReason.ROUTE_NOT_VALIDATED)
+            }
+            if (!isolatedRouteValidated) {
+                return listOf(MountNamespaceCoverageReason.ROUTE_NOT_VALIDATED)
+            }
+            return buildList {
+                if (!namespaceSeparated) add(MountNamespaceCoverageReason.IDENTITIES_MISSING_OR_EQUAL)
+                if (!isolatedRootIsSharedNonSlave) {
+                    add(MountNamespaceCoverageReason.NATIVE_ROOT_NOT_SHARED_NON_SLAVE)
+                }
+                if (!mainRootIsSlaveNonShared) {
+                    add(MountNamespaceCoverageReason.CLASSIC_ROOT_NOT_SLAVE_NON_SHARED)
+                }
+                if (!mountRecordCountsSufficient) {
+                    add(MountNamespaceCoverageReason.RECORD_COUNT_TOO_SMALL)
+                }
+                if (anchorPairs.size < MIN_ANCHOR_PAIRS) {
+                    add(MountNamespaceCoverageReason.TOO_FEW_COMMON_ANCHORS)
+                } else if (!anchorChronologySupported) {
+                    add(MountNamespaceCoverageReason.ANCHORS_NOT_OLDER)
+                }
+            }
+        }
+
     val contrastObserved: Boolean
         get() = hasInitNamespaceCoverage
 

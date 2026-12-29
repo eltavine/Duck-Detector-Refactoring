@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.networkrisk.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -28,7 +30,11 @@ data class NetworkRiskCardModel(
     override val summary: String,
     val headerFacts: List<NetworkRiskDetailRowModel>,
     val sections: List<NetworkRiskSectionModel>,
-) : DetectorHeadline
+    /** Localized presentation of every visible field, rendered by the ui layer. */
+    val copy: NetworkRiskCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 data class NetworkRiskSectionModel(val key: String, val title: String, val rows: List<NetworkRiskDetailRowModel>)
 data class NetworkRiskDetailRowModel(

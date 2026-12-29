@@ -36,9 +36,12 @@ object HmaBroadcastPolicy {
         budgetExpired: Boolean = false,
     ): List<HmaBehaviorCheck> {
         val kinds = listOf(HmaCheckKind.BROADCAST_RESULT_COMPLETION, HmaCheckKind.BROADCAST_RESULT_TO)
-        if (!initialControl.consistent) return kinds.map {
-            HmaBehaviorCheck(it, failureState(listOf(initialControl)),
-                "Initial caller-package callback control failed (${initialControl.controlDetail()}); target calls were skipped.")
+        if (!initialControl.consistent) {
+            val explanation = HmaBroadcastInitialFailureDetail(initialControl.controlDetail())
+            return kinds.map {
+                HmaBehaviorCheck(it, failureState(listOf(initialControl)),
+                    explanation.english(), explanation = explanation)
+            }
         }
         val controlled = observations.filter { it.controlsPassed }
         val semanticMismatches = controlled.filter {
@@ -58,27 +61,46 @@ object HmaBroadcastPolicy {
             observations.size < expectedCount -> HmaCheckState.PARTIAL
             else -> HmaCheckState.CONSISTENT
         }
-        val detail = "${observations.size}/$expectedCount target(s) completed paired calls; " +
-            "${controlled.size} passed caller controls before, between and after. " +
-            "Target outcomes: ${targets.count { it.timedOut }} timeout(s), " +
-            "${targets.count { it.failure == HmaCallbackFailure.PERMISSION_DENIED }} denial(s), " +
-            "${targets.count { it.failure == HmaCallbackFailure.FAILED }} failure(s). " +
-            "Batch deadline reached=$budgetExpired. Failed controls: " +
-            controls.filter { !it.consistent }.joinToString { it.controlDetail() }.ifEmpty { "none" } + "."
+        val failedControls = controls.filter { !it.consistent }.map { it.controlDetail() }
+        val timeoutsCount = targets.count { it.timedOut }
+        val denialsCount = targets.count { it.failure == HmaCallbackFailure.PERMISSION_DENIED }
+        val failuresCount = targets.count { it.failure == HmaCallbackFailure.FAILED }
+        val completionExplanation = HmaBroadcastCompletionDetail(
+            observed = observations.size,
+            expected = expectedCount,
+            controlled = controlled.size,
+            timeouts = timeoutsCount,
+            denials = denialsCount,
+            failures = failuresCount,
+            budgetExpired = budgetExpired,
+            failedControls = failedControls,
+            timedOutTargets = timeouts.size,
+        )
+        val mismatchExplanation = HmaBroadcastMismatchDetail(
+            observed = observations.size,
+            expected = expectedCount,
+            controlled = controlled.size,
+            timeouts = timeoutsCount,
+            denials = denialsCount,
+            failures = failuresCount,
+            budgetExpired = budgetExpired,
+            failedControls = failedControls,
+            mismatchCount = semanticMismatches.size,
+        )
         return listOf(
             HmaBehaviorCheck(HmaCheckKind.BROADCAST_RESULT_COMPLETION,
                 if (timeouts.isNotEmpty()) HmaCheckState.TIMING_ANOMALY else baseState,
-                "$detail ${timeouts.size} target(s) repeatedly missed the callback deadline with passing interleaved controls. " +
-                    "This is a lower-confidence timing observation, not proof of a hook or permanent callback loss.",
-                packages = timeouts.map { it.packageName }),
+                completionExplanation.english(),
+                packages = timeouts.map { it.packageName },
+                explanation = completionExplanation),
             HmaBehaviorCheck(HmaCheckKind.BROADCAST_RESULT_TO, when {
                 semanticMismatches.isNotEmpty() -> HmaCheckState.INCONSISTENT
                 controlled.any { !it.first.consistent || !it.repeat.consistent } &&
                     baseState in setOf(HmaCheckState.CONSISTENT, HmaCheckState.PARTIAL) -> HmaCheckState.INCONCLUSIVE
                 else -> baseState
-            }, "$detail ${semanticMismatches.size} repeated flag, result-payload or callback-intent mismatch(es). " +
-                "Missing callbacks cannot establish a semantic mismatch.",
-                packages = semanticMismatches.map { it.packageName }),
+            }, mismatchExplanation.english(),
+                packages = semanticMismatches.map { it.packageName },
+                explanation = mismatchExplanation),
         )
     }
 

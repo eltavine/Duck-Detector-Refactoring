@@ -24,13 +24,16 @@ import com.eltavine.duckdetector.features.playintegrityfix.data.utils.PlayIntegr
 import com.eltavine.duckdetector.features.playintegrityfix.data.utils.PlayIntegrityPropertyReadUtils
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixGroup
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixMethodOutcome
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixMethodKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixMethodResult
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixPropertyCategory
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixReport
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignal
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalDetailKind
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSignalSeverity
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixSource
 import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixStage
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixValueKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -42,9 +45,12 @@ class PlayIntegrityFixRepository(
     override suspend fun scan(): PlayIntegrityFixReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                PlayIntegrityFixReport.failed(
-                    throwable.message ?: "Play Integrity Fix scan failed."
-                )
+                val message = throwable.message
+                if (message != null) {
+                    PlayIntegrityFixReport.failed(message)
+                } else {
+                    PlayIntegrityFixReport.scanFailed()
+                }
             }
     }
 
@@ -61,20 +67,27 @@ class PlayIntegrityFixRepository(
         }
         val consistencySignals = consistencyUtils.buildSourceMismatchSignals(cache.values)
         val nativeSignals = nativeSnapshot.runtimeTraces.mapIndexed { index, trace ->
+            val severity = if (trace.severity == "DANGER") {
+                PlayIntegrityFixSignalSeverity.DANGER
+            } else {
+                PlayIntegrityFixSignalSeverity.WARNING
+            }
             PlayIntegrityFixSignal(
                 id = "native_$index",
                 label = trace.label,
                 value = if (trace.severity == "DANGER") "Danger" else "Review",
                 group = PlayIntegrityFixGroup.NATIVE,
                 category = PlayIntegrityFixPropertyCategory.RUNTIME,
-                severity = if (trace.severity == "DANGER") {
-                    PlayIntegrityFixSignalSeverity.DANGER
-                } else {
-                    PlayIntegrityFixSignalSeverity.WARNING
-                },
+                severity = severity,
                 source = PlayIntegrityFixSource.NATIVE_MAPS,
                 detail = trace.detail,
                 detailMonospace = true,
+                traceLabelKind = trace.labelKind,
+                valueKind = if (severity == PlayIntegrityFixSignalSeverity.DANGER) {
+                    PlayIntegrityFixValueKind.DANGER
+                } else {
+                    PlayIntegrityFixValueKind.REVIEW
+                },
             )
         }
 
@@ -147,6 +160,16 @@ class PlayIntegrityFixRepository(
                 }
             },
             detailMonospace = true,
+            labelKind = read.rule.labelKind,
+            valueKind = if (read.preferredValue.trim().length > MAX_BADGE_LENGTH) {
+                PlayIntegrityFixValueKind.SET
+            } else {
+                PlayIntegrityFixValueKind.RAW
+            },
+            detailKind = PlayIntegrityFixSignalDetailKind.PROPERTY,
+            propertyName = read.rule.property,
+            rawValue = read.preferredValue,
+            nonEmptySourceCount = nonBlankSourceCount,
         )
     }
 
@@ -167,18 +190,21 @@ class PlayIntegrityFixRepository(
                 summary = if (reflectionHitCount > 0) "$reflectionHitCount hit(s)" else "Unavailable",
                 outcome = if (reflectionHitCount > 0) PlayIntegrityFixMethodOutcome.CLEAN else PlayIntegrityFixMethodOutcome.SUPPORT,
                 detail = "android.os.SystemProperties reflection reads for PIF residue properties.",
+                kind = PlayIntegrityFixMethodKind.REFLECTION_API,
             ),
             PlayIntegrityFixMethodResult(
                 label = "getprop snapshot",
                 summary = if (getpropHitCount > 0) "$getpropHitCount hit(s)" else "Unavailable",
                 outcome = if (getpropHitCount > 0) PlayIntegrityFixMethodOutcome.CLEAN else PlayIntegrityFixMethodOutcome.SUPPORT,
                 detail = "Single getprop dump reused for all PIF property checks.",
+                kind = PlayIntegrityFixMethodKind.GETPROP_SNAPSHOT,
             ),
             PlayIntegrityFixMethodResult(
                 label = "JVM fallback",
                 summary = if (jvmHitCount > 0) "$jvmHitCount fallback(s)" else "Not needed",
                 outcome = if (jvmHitCount > 0) PlayIntegrityFixMethodOutcome.SUPPORT else PlayIntegrityFixMethodOutcome.CLEAN,
                 detail = "System.getProperty fallback, mainly useful as a weak consistency source.",
+                kind = PlayIntegrityFixMethodKind.JVM_FALLBACK,
             ),
             PlayIntegrityFixMethodResult(
                 label = "Native libc props",
@@ -189,6 +215,7 @@ class PlayIntegrityFixRepository(
                     else -> PlayIntegrityFixMethodOutcome.SUPPORT
                 },
                 detail = "__system_property_get checks for PIF-specific persist.sys residue.",
+                kind = PlayIntegrityFixMethodKind.NATIVE_LIBC_PROPS,
             ),
             PlayIntegrityFixMethodResult(
                 label = "Native maps",
@@ -200,6 +227,7 @@ class PlayIntegrityFixRepository(
                     else -> PlayIntegrityFixMethodOutcome.SUPPORT
                 },
                 detail = "Scans current-process memory maps for playintegrity/pihooks/pixelprops/keystore-related runtime traces.",
+                kind = PlayIntegrityFixMethodKind.NATIVE_MAPS,
             ),
             PlayIntegrityFixMethodResult(
                 label = "Property catalog",
@@ -210,6 +238,7 @@ class PlayIntegrityFixRepository(
                     else -> PlayIntegrityFixMethodOutcome.CLEAN
                 },
                 detail = "Checks PIF control, Pixel props, spoofed device identity, and security patch residue properties.",
+                kind = PlayIntegrityFixMethodKind.PROPERTY_CATALOG,
             ),
             PlayIntegrityFixMethodResult(
                 label = "Source consistency",
@@ -224,6 +253,7 @@ class PlayIntegrityFixRepository(
                     else -> PlayIntegrityFixMethodOutcome.SUPPORT
                 },
                 detail = "Flags cases where reflection, getprop, JVM, and native libc disagree for the same PIF residue property.",
+                kind = PlayIntegrityFixMethodKind.SOURCE_CONSISTENCY,
             ),
         )
     }
@@ -234,6 +264,7 @@ class PlayIntegrityFixRepository(
     }
 
     private companion object {
+        private const val MAX_BADGE_LENGTH = 18
         private val DISABLED_VALUES = setOf("0", "false", "off", "disabled", "none")
     }
 }

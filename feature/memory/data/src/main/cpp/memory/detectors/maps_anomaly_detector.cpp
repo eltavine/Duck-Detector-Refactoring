@@ -18,18 +18,33 @@
 #include "memory/detectors/maps_anomaly_detector.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 #include "memory/detectors/legacy_map_identity_detector.h"
 
 #include <sstream>
+#include <utility>
 
 namespace duckdetector::memory {
     namespace {
+
+        std::string hex_value(const std::uintptr_t value) {
+            std::ostringstream out;
+            out << std::hex << value;
+            return out.str();
+        }
+
+        copy::CopyArg region_copy_arg(const std::string &path) {
+            return path.empty() ? copy::CopyArg(copy::MapsRegionAnonymous())
+                                : copy::CopyArg(path);
+        }
 
         Finding make_map_finding(
                 const char *category,
                 const char *label,
                 const FindingSeverity severity,
-                const std::string &detail
+                const std::string &detail,
+                copy::CopyText labelCopy,
+                copy::CopyText detailCopy
         ) {
             return Finding{
                     .section = "MAPS",
@@ -37,6 +52,8 @@ namespace duckdetector::memory {
                     .label = label,
                     .detail = detail,
                     .severity = severity,
+                    .label_copy = std::move(labelCopy),
+                    .detail_copy = std::move(detailCopy),
             };
         }
 
@@ -66,7 +83,11 @@ namespace duckdetector::memory {
                        << (entry.path.empty() ? "[anonymous]" : entry.path);
                 signals.findings.push_back(
                         make_map_finding("TEXT_SECTION", "Writable executable region",
-                                         FindingSeverity::kHigh, detail.str())
+                                         FindingSeverity::kHigh, detail.str(),
+                                         copy::MapsAnomalyWritableExecutable(),
+                                         copy::MapsAnomalyDetailWritableExecutable(
+                                                 hex_value(entry.start), hex_value(entry.end),
+                                                 region_copy_arg(entry.path)))
                 );
             }
 
@@ -78,7 +99,11 @@ namespace duckdetector::memory {
                        << (entry.path.empty() ? "[anonymous]" : entry.path);
                 signals.findings.push_back(
                         make_map_finding("SMAPS", "Anonymous executable code",
-                                         FindingSeverity::kHigh, detail.str())
+                                         FindingSeverity::kHigh, detail.str(),
+                                         copy::MapsAnomalyAnonymousExecutable(),
+                                         copy::MapsAnomalyDetailAnonymousExecutable(
+                                                 hex_value(entry.start), hex_value(entry.end),
+                                                 region_copy_arg(entry.path)))
                 );
             }
         }
@@ -95,7 +120,10 @@ namespace duckdetector::memory {
                        << " kB swapped executable pages";
                 signals.findings.push_back(
                         make_map_finding("SMAPS", "Swapped executable pages",
-                                         FindingSeverity::kMedium, detail.str())
+                                         FindingSeverity::kMedium, detail.str(),
+                                         copy::MapsAnomalySwappedExecutable(),
+                                         copy::MapsAnomalyDetailSwappedExecutable(
+                                                 entry.map.path, entry.swap_kb))
                 );
             }
 
@@ -106,7 +134,10 @@ namespace duckdetector::memory {
                        << " kB shared-dirty executable pages";
                 signals.findings.push_back(
                         make_map_finding("SMAPS", "Shared-dirty system code",
-                                         FindingSeverity::kHigh, detail.str())
+                                         FindingSeverity::kHigh, detail.str(),
+                                         copy::MapsAnomalySharedDirtySystem(),
+                                         copy::MapsAnomalyDetailSharedDirtySystem(
+                                                 entry.map.path, entry.shared_dirty_kb))
                 );
             }
         }

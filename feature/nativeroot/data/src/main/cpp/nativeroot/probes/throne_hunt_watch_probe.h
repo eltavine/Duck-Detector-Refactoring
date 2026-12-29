@@ -20,6 +20,8 @@
 
 #include <string>
 
+#include "nativeroot/common/copy_text.h"
+
 namespace duckdetector::nativeroot {
 
     // Result of the app_zygote-side watch stage. The watch fd itself is deliberately not part
@@ -31,6 +33,7 @@ namespace duckdetector::nativeroot {
         int watch_descriptor = -1;
         int error_number = 0;
         std::string detail;
+        copy::CopyText detail_copy{};
         std::string package_directory;
     };
 
@@ -47,6 +50,7 @@ namespace duckdetector::nativeroot {
         int raw_event_count = 0;
         int invalid_count = 0;
         std::string detail;
+        copy::CopyText detail_copy{};
     };
 
     ThroneHuntEventSummary drain_throne_hunt_watch(int watch_descriptor);

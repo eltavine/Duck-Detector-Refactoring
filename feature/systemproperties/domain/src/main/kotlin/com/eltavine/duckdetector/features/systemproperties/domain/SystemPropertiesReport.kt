@@ -27,6 +27,16 @@ enum class SystemPropertiesStage {
     FAILED,
 }
 
+/** Origin of a failed report; canonical [SystemPropertiesReport.errorMessage] stays unchanged. */
+enum class SystemPropertiesFailureKind {
+    /** Runtime diagnostic from the producer; shown verbatim as technical detail. */
+    MESSAGE,
+    /** The scan completed but no readable evidence could be collected. */
+    NO_EVIDENCE,
+    /** The scan aborted without a diagnostic message. */
+    SCAN_FAILED,
+}
+
 enum class SystemPropertiesMethodOutcome {
     CLEAN,
     WARNING,
@@ -40,6 +50,8 @@ data class SystemPropertiesMethodResult(
     val summary: String,
     val outcome: SystemPropertiesMethodOutcome,
     val detail: String? = null,
+    /** Typed meaning assigned by the feature producer; null keeps the row verbatim. */
+    val semantics: SystemPropertiesMethodSemantics? = null,
 )
 
 data class SystemPropertiesReport(
@@ -64,6 +76,8 @@ data class SystemPropertiesReport(
     val propAreaParseFailures: Int = 0,
     val methods: List<SystemPropertiesMethodResult>,
     val errorMessage: String? = null,
+    /** Tells presentation which failures are feature-authored copy instead of raw diagnostics. */
+    val failureKind: SystemPropertiesFailureKind = SystemPropertiesFailureKind.MESSAGE,
     /** Diagnostic only: the status, verdict and review counts never read it. */
     val propertyAreaMtimes: List<PropertyAreaMtime> = emptyList(),
     // Null means this snapshot did not run the mapped value check
@@ -71,6 +85,8 @@ data class SystemPropertiesReport(
     // Null means this snapshot did not run the Build property consistency check
     val buildPropertyConsistencyAvailable: Boolean? = null,
     val propAreaOverlapContexts: List<String> = emptyList(),
+    /** Parallel typed evidence for the signals above; absent means opaque literal signals. */
+    val typedEvidence: SystemPropertiesTypedEvidence = SystemPropertiesTypedEvidence(),
 ) {
     val signals: List<SystemPropertySignal>
         get() = propertySignals + propAreaSignals
@@ -140,7 +156,28 @@ data class SystemPropertiesReport(
             )
         }
 
-        fun failed(message: String): SystemPropertiesReport {
+        /** Failure carrying an untranslated runtime diagnostic (or canonical legacy text). */
+        fun failed(message: String): SystemPropertiesReport = failedReport(
+            message = message,
+            kind = SystemPropertiesFailureKind.MESSAGE,
+        )
+
+        /** No readable properties, raw boot parameters, or build constants were collected. */
+        fun noEvidence(): SystemPropertiesReport = failedReport(
+            message = "No readable system properties, raw boot parameters, or build constants were collected.",
+            kind = SystemPropertiesFailureKind.NO_EVIDENCE,
+        )
+
+        /** The scan threw without a message; the fixed explanation is localizable copy. */
+        fun scanFailed(): SystemPropertiesReport = failedReport(
+            message = "System Properties scan failed.",
+            kind = SystemPropertiesFailureKind.SCAN_FAILED,
+        )
+
+        private fun failedReport(
+            message: String,
+            kind: SystemPropertiesFailureKind,
+        ): SystemPropertiesReport {
             return SystemPropertiesReport(
                 stage = SystemPropertiesStage.FAILED,
                 propertySignals = emptyList(),
@@ -160,6 +197,7 @@ data class SystemPropertiesReport(
                 propAreaHoleCount = 0,
                 methods = emptyList(),
                 errorMessage = message,
+                failureKind = kind,
             )
         }
     }

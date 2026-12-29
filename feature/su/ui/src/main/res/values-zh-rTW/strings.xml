@@ -20,4 +20,27 @@ limitations under the License.
     <string name="su_section_impact">影響</string>
     <string name="su_section_detection_methods">偵測方法</string>
     <string name="su_section_scan_summary">掃描摘要</string>
+    <string name="su_copy_verdict_no_indicators">未發現 Root 痕跡</string>
+    <string name="su_copy_verdict_no_indicators_limited">現有探針未發現 Root 指標</string>
+    <string name="su_copy_summary_clean">未發現常見 su 二進位檔、adb 背景程序或原生 SELinux 上下文探針異常。</string>
+    <string name="su_copy_subtitle_ready_native">SU 路徑 %1$s 個 · adb 背景程序路徑 %2$s 個 · 原生 /proc 掃描</string>
+    <string name="su_copy_subtitle_ready_fallback">SU 路徑 %1$s 個 · adb 背景程序路徑 %2$s 個 · 備援自身上下文</string>
+    <string name="su_copy_verdict_loading">正在掃描 Root 痕跡</string>
+    <string name="su_copy_summary_loading">正在透過檔案、PATH、ADB 背景服務、SELinux 上下文與 /proc 可見性探針收集本機證據。</string>
+    <string name="su_copy_summary_failed">SU 掃描在收集 Root 證據前失敗。</string>
+    <string name="su_copy_summary_abnormal_context">SELinux 上下文探針發現異常的應用程式標籤，或與 Root 環境相符的程序上下文殘留。</string>
+    <string name="su_copy_summary_su_binaries">在系統目錄或 ADB 管理的位置發現常見的 su 二進位檔。</string>
+    <string name="su_copy_summary_proc_unavailable">檔案與背景服務探針未發現異常，但 JNI 支援的 /proc 程序列舉無法使用。</string>
+    <string name="su_copy_impact_gathering">正在收集本機 Root 證據。</string>
+    <string name="su_copy_impact_privilege_tools">從目前應用程式的視角可以觀察到提權工具或相關痕跡。</string>
+    <string name="su_copy_impact_root_manager">Root 管理器可能隱藏檔案、改變系統行為，並削弱應用程式對裝置可信度的判斷。</string>
+    <string name="su_copy_impact_sensitive_apps">銀行、支付、DRM 以及依賴裝置完整性驗證的應用程式可能拒絕執行。</string>
+    <string name="su_copy_impact_no_common_artifacts">未發現常見的 SU 二進位檔或 adb root 常駐程式。</string>
+    <string name="su_copy_impact_context_normal">原生 SELinux 上下文探針的結果仍處於一般應用程式的正常權限邊界內。</string>
+    <string name="su_copy_impact_heuristic_not_proof">這仍然屬於啟發式證據，不能證明裝置未經修改。</string>
+    <string name="su_copy_impact_file_adb_clean">檔案和 adb 常駐程式探針未發現異常。</string>
+    <string name="su_copy_impact_proc_unavailable">此建置無法進行原生 /proc 程序上下文偵測。</string>
+    <string name="su_copy_impact_absence_not_proof">未發現常見 SU 痕跡，並不代表裝置不可能具有 Root。</string>
+    <string name="su_copy_row_su_binaries">SU 二進位檔</string>
+    <string name="su_copy_scan_su_paths_checked">已檢查 SU 路徑</string>
 </resources>

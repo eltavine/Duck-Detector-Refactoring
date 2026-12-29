@@ -5,7 +5,13 @@ import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtySepol
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtySepolicyCompatibilityVerdict
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxRawContextCollectionState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.sameEpochDecisionSplits
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.argNested
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 
 /** Raw response integrity supplements, but does not replace, the existing Native/Java rule tracks. */
 internal fun buildDirtyPolicyAccessProtocolMethod(snapshot: SelinuxContextValiditySnapshot): SelinuxCheckResult =
@@ -31,6 +37,28 @@ internal fun buildDirtyPolicyAccessProtocolMethod(snapshot: SelinuxContextValidi
                 else -> "Response valid"
             }
         },
+        statusCopy = with(snapshot.dirtySepolicyRaw) {
+            uiMsg(
+                when {
+                    compatibility.verdict == SelinuxDirtySepolicyCompatibilityVerdict.ERROR -> K.STATUS_DIRTY_SEPOLICY_ERROR
+                    state == SelinuxDirtySepolicyRawState.INVALID_ACCESS_RESULT -> K.STATUS_INVALID_ACCESS_RESULT
+                    compatibility.verdict == SelinuxDirtySepolicyCompatibilityVerdict.WARNING -> K.STATUS_DIRTY_SEPOLICY_WARNING
+                    statusWarnings.isNotEmpty() -> K.STATUS_STATUS_HEADER_ANOMALY
+                    recognizedContexts.isNotEmpty() -> K.STATUS_ROOT_CONTEXTS_OBSERVED
+                    warningRules.isNotEmpty() -> K.STATUS_ALLOWED_RULES_OBSERVED
+                    controlsPassed && apiDisagreements.isNotEmpty() -> K.STATUS_RAW_API_DISAGREEMENT
+                    sameEpochDecisionSplits().isNotEmpty() -> K.STATUS_REPEATED_ACCESS_DISAGREEMENT
+                    state == SelinuxDirtySepolicyRawState.PARTIAL -> K.STATUS_PARTIALLY_COLLECTED
+                    state == SelinuxDirtySepolicyRawState.UNTRUSTED -> K.STATUS_UNTRUSTED_ACCESS_CONTROLS
+                    state == SelinuxDirtySepolicyRawState.UNAVAILABLE -> K.STATUS_UNAVAILABLE
+                    state == SelinuxDirtySepolicyRawState.NOT_COLLECTED -> K.STATUS_NOT_COLLECTED
+                    contextCollection == SelinuxRawContextCollectionState.PARTIAL -> K.STATUS_CONTEXT_PARTIALLY_COLLECTED
+                    allowedRules.isNotEmpty() -> K.STATUS_POLICY_OBSERVATIONS
+                    epochDeviation -> K.STATUS_NON_INITIAL_POLICY_EPOCH
+                    else -> K.STATUS_RESPONSE_VALID
+                },
+            )
+        },
         isSecure = with(snapshot.dirtySepolicyRaw) {
             if (state == SelinuxDirtySepolicyRawState.INVALID_ACCESS_RESULT ||
                 compatibility.verdict == SelinuxDirtySepolicyCompatibilityVerdict.ERROR ||
@@ -48,6 +76,48 @@ internal fun buildDirtyPolicyAccessProtocolMethod(snapshot: SelinuxContextValidi
                 sameEpochDecisionSplits().isNotEmpty()
         },
         permissionDenied = false,
+        detailCopy = with(snapshot.dirtySepolicyRaw) {
+            val raw = this
+            val typed = mutableListOf<SelinuxText>()
+            fun binary(flag: Boolean): SelinuxText = uiMsg(if (flag) K.VALUE_PASSED else K.VALUE_FAILED)
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_METHOD)
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_TRANSACTIONS, argRaw(raw.observations.size), argRaw(raw.observations.map { it.query }.distinct().size))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_SIX_FIELD, argRaw(raw.observations.count { it.response != null && it.outcome != "INVALID_ACCESS_RESULT" }))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_INVALID, argRaw(raw.observations.count { it.outcome == "INVALID_ACCESS_RESULT" }))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_UNAVAILABLE, argRaw(raw.observations.count { it.outcome == "UNAVAILABLE" }))
+            typed += uiMsg(
+                K.DETAIL_DIRTY_RAW_CONTROLS,
+                argNested(binary(raw.controlsPassed)),
+                argNested(uiMsg(if (raw.stable) K.VALUE_STABLE else K.VALUE_UNSTABLE)),
+            )
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_ACCESS_COLLECTION, argRaw(raw.state.name), argRaw(raw.contextCollection.name))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_COMPATIBILITY, argRaw(raw.compatibility.verdict.name))
+            if (raw.compatibility.reasons.isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_ORIGINAL_CHECKS, argRaw(raw.compatibility.reasons.joinToString()))
+            if (raw.allowedRules.isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_TRUSTED_ALLOWS, argRaw(raw.allowedRules.joinToString()))
+            if (raw.warningRules.isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_WARNING_RULES, argRaw(raw.warningRules.joinToString()))
+            if (raw.apiDisagreements.isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_API_DISAGREEMENT, argRaw(raw.apiDisagreements.joinToString()))
+            if (raw.sameEpochDecisionSplits().isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_SAME_EPOCH, argRaw(raw.sameEpochDecisionSplits().joinToString()))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_CONTEXT_CONTROLS, argNested(binary(raw.contextControlsPassed)))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_CLASS_ZERO_CONTROLS, argNested(binary(raw.classZeroControlsPassed)))
+            if (raw.recognizedContexts.isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_CONTEXT_HITS, argRaw(raw.recognizedContexts.joinToString()))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_AVD_SEQNO, argRaw(raw.avdSeqno ?: "N/A"))
+            if (raw.epochDeviation) typed += uiMsg(K.DETAIL_DIRTY_RAW_EPOCH_DEVIATION)
+            if (raw.permissiveDecisionSeen) typed += uiMsg(K.DETAIL_DIRTY_RAW_PERMISSIVE)
+            raw.statusEpoch?.let { typed += uiMsg(K.DETAIL_DIRTY_RAW_STATUS_BASELINE, argRaw(it)) }
+            if (raw.statusWarnings.isNotEmpty()) typed += uiMsg(K.DETAIL_DIRTY_RAW_STATUS_DEVIATIONS, argRaw(raw.statusWarnings.joinToString()))
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_CONTEXT_FALLBACK, argRaw(raw.contextChecks.size))
+            raw.contextChecks.forEach { context ->
+                typed += uiMsg(K.DETAIL_DIRTY_RAW_CONTEXT_LINE, argRaw(context.context), argRaw(context.contextNode), argRaw(context.accessNode), argRaw(context.attrCurrent), argRaw(context.verdict))
+            }
+            raw.observations.groupBy { it.query }.forEach { (query, samples) ->
+                typed += uiMsg(K.DETAIL_DIRTY_RAW_QUERY_LINE, argRaw(query), argRaw(samples.joinToString("/") { it.outcome }))
+            }
+            raw.failedQuery?.let { typed += uiMsg(K.DETAIL_DIRTY_RAW_FAILED_QUERY, argRaw(it)) }
+            raw.rawResponse?.let { typed += uiMsg(K.DETAIL_DIRTY_RAW_RESPONSE, argRaw(it)) }
+            raw.failureReason?.let { typed += uiRaw(it) }
+            typed += uiMsg(K.DETAIL_DIRTY_RAW_TRANSPORT_NOTE)
+            typed
+        },
         details = buildList {
             val raw = snapshot.dirtySepolicyRaw
             add("Method=direct /sys/fs/selinux/access; replay of existing Dirty Policy rule queries")

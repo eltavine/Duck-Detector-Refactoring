@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.tee.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -30,6 +34,7 @@ import com.eltavine.duckdetector.features.tee.data.preferences.TeeNetworkConsent
 import com.eltavine.duckdetector.features.tee.data.preferences.TeeNetworkPrefsStore
 import com.eltavine.duckdetector.features.tee.data.report.TeeReportReducer
 import com.eltavine.duckdetector.features.tee.data.report.TeeScanArtifacts
+import com.eltavine.duckdetector.features.tee.data.report.TeePostProcessingSkipReason
 import com.eltavine.duckdetector.features.tee.data.soter.SoterCapabilityProbe
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyProbe
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
@@ -48,6 +53,9 @@ import com.eltavine.duckdetector.features.tee.data.verification.strongbox.inspec
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.tee.domain.TeeSoterState
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,7 +91,14 @@ class TeeRepository(
             val native =
                 nativeBridge.collectSnapshot(snapshot.rawCertificates.firstOrNull()?.encoded)
             val soter = runCatching { soterProbe.inspect() }.getOrElse {
-                TeeSoterState(coverageLimited = true, summary = "Soter probe unavailable: ${PlatformFailureName.of(it)}")
+                TeeSoterState(
+                    coverageLimited = true,
+                    summary = "Soter probe unavailable: ${PlatformFailureName.of(it)}",
+                    summaryCopy = DomainCopyText.Message(
+                        TeeIndicatorCopyKey.IND_SOTER_PROBE_UNAVAILABLE_BODY,
+                        listOf(DomainCopyArg.Literal(PlatformFailureName.of(it))),
+                    ),
+                )
             }
             val bootConsistency = bootConsistencyProbe.inspect(snapshot)
             val isolatedDigest = IsolatedHelperProbeManager(appContext).readIsolatedVbmetaDigest()
@@ -109,13 +124,17 @@ class TeeRepository(
             // This probe generates attested keys pairwise and is visibly expensive, so it only runs on a hardware KeyMint tier.
             // keystore2 的 RkpdProvisioned 分支从 Android 15 起才有 process_certificate_chain 调用点
             // keystore2's RkpdProvisioned arm has no process_certificate_chain call site before Android 15
-            val postProcessing = if (Build.VERSION.SDK_INT < 35) {
-                Keystore2PostProcessingResult(
+            val postProcessing: Keystore2PostProcessingResult
+            val postProcessingSkipReason: TeePostProcessingSkipReason?
+            if (Build.VERSION.SDK_INT < 35) {
+                postProcessing = Keystore2PostProcessingResult(
                     probeRan = false,
                     detail = "Skipped because keystore2 has no certificate post-processing call site below Android 15.",
                 )
+                postProcessingSkipReason = TeePostProcessingSkipReason.PLATFORM_BELOW_ANDROID_15
             } else if (deepChecksAllowed) {
-                runCatching {
+                postProcessingSkipReason = null
+                postProcessing = runCatching {
                     postProcessingProbe.inspect(useStrongBox = snapshot.tier == TeeTier.STRONGBOX)
                 }.getOrElse {
                     Keystore2PostProcessingResult(
@@ -124,10 +143,11 @@ class TeeRepository(
                     )
                 }
             } else {
-                Keystore2PostProcessingResult(
+                postProcessing = Keystore2PostProcessingResult(
                     probeRan = false,
                     detail = "Skipped because the device did not expose a hardware-backed KeyMint tier.",
                 )
+                postProcessingSkipReason = TeePostProcessingSkipReason.HARDWARE_KEYMINT_TIER_UNAVAILABLE
             }
             val timingSideChannel = timingSideChannelProbe.inspect(
                 useStrongBox = false,
@@ -186,6 +206,7 @@ class TeeRepository(
                     keystore2Hook = deepChecks.keystore2Hook,
                     generateModeParcelFingerprint = deepChecks.generateModeParcelFingerprint,
                     postProcessing = postProcessing,
+                    postProcessingSkipReason = postProcessingSkipReason,
                     rkpProvisionedManufacturer = rkpProvisionedManufacturerProbe.inspect(rkp, snapshot),
                     grantDomainFullChainSplit = deepChecks.grantDomainFullChainSplit,
                     syntheticGrantGranteeBlindReadback = deepChecks.syntheticGrantGranteeBlindReadback,
@@ -216,6 +237,7 @@ class TeeRepository(
                     bootConsistency = bootConsistency,
                     isolatedVbmeta = isolatedVbmeta,
                     chainValidation = chainValidation,
+                    deepChecksSkipped = !deepChecksAllowed,
                 ),
             )
         }.getOrElse { throwable ->

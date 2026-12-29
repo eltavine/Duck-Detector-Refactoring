@@ -27,6 +27,7 @@ import android.os.Parcel
 import android.os.Process
 import android.os.Bundle
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import java.util.concurrent.CountDownLatch
@@ -70,14 +71,21 @@ internal object OriginalLegacyRequestProbe {
     }
 
     fun describe(outcome: Outcome): SuiSignal {
-        val label = if (outcome.isolated) "Isolated legacy raw Binder" else "Legacy raw Binder"
-        return SuiSignal(label, outcome.report(), when {
-            outcome.confirmed -> SuiSignalState.DETECTED
-            outcome.failure in setOf(Failure.UNSUPPORTED_LAYOUT, Failure.TARGET_INSTALLED) -> SuiSignalState.UNSUPPORTED
-            outcome.transacted == true && outcome.failure in setOf(Failure.NONE, Failure.REPLY_DENIED) &&
-                !outcome.callback -> SuiSignalState.NOT_OBSERVED
-            else -> SuiSignalState.UNAVAILABLE
-        })
+        val label = fixedLabel(
+            if (outcome.isolated) SuiFixedLabel.ISOLATED_LEGACY_RAW_BINDER
+            else SuiFixedLabel.LEGACY_RAW_BINDER,
+        )
+        return typedSignal(
+            label = label,
+            detail = rawDetail(outcome.report()),
+            state = when {
+                outcome.confirmed -> SuiSignalState.DETECTED
+                outcome.failure in setOf(Failure.UNSUPPORTED_LAYOUT, Failure.TARGET_INSTALLED) -> SuiSignalState.UNSUPPORTED
+                outcome.transacted == true && outcome.failure in setOf(Failure.NONE, Failure.REPLY_DENIED) &&
+                    !outcome.callback -> SuiSignalState.NOT_OBSERVED
+                else -> SuiSignalState.UNAVAILABLE
+            },
+        )
     }
 
     fun collect(context: Context, requireIsolated: Boolean = true): Outcome {

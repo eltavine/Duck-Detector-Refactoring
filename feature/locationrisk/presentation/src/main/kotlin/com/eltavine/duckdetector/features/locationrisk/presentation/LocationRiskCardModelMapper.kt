@@ -23,6 +23,7 @@ import com.eltavine.duckdetector.features.locationrisk.domain.*
 import com.eltavine.duckdetector.features.locationrisk.presentation.model.*
 
 class LocationRiskCardModelMapper {
+    private val copyMapper = LocationRiskCardCopyMapper()
     fun map(report: LocationRiskReport): LocationRiskCardModel {
         val mismatches = report.contracts.count { it.state == LocationState.OBSERVED }
         val mockSamples = report.cache?.samples.orEmpty().count { it.hasMockEvidence() }
@@ -82,6 +83,7 @@ class LocationRiskCardModelMapper {
                         "No external endpoints or network payloads. No active fixes, listeners or background location permission. Coordinates, raw fix times, extras and history are never retained in reports or export."),
                 )),
             ),
+            copy = copyMapper.map(report),
         )
     }
 

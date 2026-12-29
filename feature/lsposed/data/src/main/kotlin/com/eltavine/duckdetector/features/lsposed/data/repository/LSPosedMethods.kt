@@ -7,12 +7,6 @@
  * You may obtain a copy of the License at
  *
  *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
  */
 
 package com.eltavine.duckdetector.features.lsposed.data.repository
@@ -21,23 +15,30 @@ import com.eltavine.duckdetector.features.lsposed.data.native.LSPosedNativeSnaps
 import com.eltavine.duckdetector.features.lsposed.data.probes.LegacyBinderObservation
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedBridgeFieldProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedClassLoaderProbeResult
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbeResult
+import com.eltavine.duckdetector.features.lsposed.data.probes.detailCopy
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedHookCallbackProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedLogcatProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedRuntimeArtifactProbeResult
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedZygotePermissionProbeResult
-import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedReadprocState
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedClassLoaderCensus
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapAssessment
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStartupIo
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedStartupIo
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.copyLabel
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedPlural
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedCountedText
 
+@Suppress("LongMethod")
 internal fun LSPosedRepository.buildMethods(
     classHitCount: Int,
     classLoaderResult: LSPosedClassLoaderProbeResult,
@@ -60,7 +61,7 @@ internal fun LSPosedRepository.buildMethods(
     loaderCensus: LSPosedClassLoaderCensus,
     signals: List<LSPosedSignal>,
 ): List<LSPosedMethodResult> {
-    val signalSummaryReducedCoverage = !nativeSnapshot.available ||
+    val reduced = !nativeSnapshot.available ||
             !nativeSnapshot.mapsAvailable ||
             !nativeSnapshot.hasCompleteEarlyHeapCoverage() ||
             !nativeSnapshot.artClassLoaderAvailable ||
@@ -70,31 +71,41 @@ internal fun LSPosedRepository.buildMethods(
             startupIo.coverageLimited || serverObservation.coverageLimited || timingObservation.coverageLimited ||
             packageVisibility != LSPosedPackageVisibility.FULL
     return listOf(
-        LSPosedMethodResult(
-            method = LSPosedMethod.CLASS_LOAD,
+        LSPosedMethod.CLASS_LOAD.result(
             summary = if (classHitCount > 0) "$classHitCount hit(s)" else "Clean",
+            summaryCopy = if (classHitCount > 0) {
+                lsposedPlural(LSPosedCopyKey.MS_HIT, classHitCount)
+            } else lsposedText(LSPosedCopyKey.VALUE_CLEAN),
             outcome = if (classHitCount > 0) LSPosedMethodOutcome.DETECTED else LSPosedMethodOutcome.CLEAN,
             detail = "Resolve known Xposed, libXposed, and LSPosed runtime classes through boot and app-facing class loaders.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_CLASS_LOAD),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.CLASS_LOADER_CHAIN,
+        LSPosedMethod.CLASS_LOADER_CHAIN.result(
             summary = probeSummary(classLoaderResult.signals),
+            summaryCopy = probeSummaryCopy(classLoaderResult.signals),
             outcome = probeOutcome(classLoaderResult.signals, available = true),
             detail = "Walks app-facing ClassLoader parent chains and flags loader names or chain depth that resemble LSPosed/Xposed injection.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_CLASS_LOADER_CHAIN),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.XPOSED_BRIDGE_FIELDS,
+        LSPosedMethod.XPOSED_BRIDGE_FIELDS.result(
             summary = probeSummary(bridgeFieldResult.signals),
+            summaryCopy = probeSummaryCopy(bridgeFieldResult.signals),
             outcome = probeOutcome(bridgeFieldResult.signals, available = true),
             detail = "Reflects XposedBridge.disableHooks and XposedBridge.sHookedMethodCallbacks to confirm live bridge state rather than class residue alone.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_XPOSED_BRIDGE_FIELDS),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.PACKAGE_CATALOG,
+        LSPosedMethod.PACKAGE_CATALOG.result(
             summary = when {
                 managerPackageCount > 0 -> "$managerPackageCount installed"
                 packageVisibility == LSPosedPackageVisibility.FULL -> "Clean"
                 packageVisibility == LSPosedPackageVisibility.RESTRICTED -> "Restricted"
                 else -> "Unknown"
+            },
+            summaryCopy = when {
+                managerPackageCount > 0 -> lsposedPlural(LSPosedCopyKey.MS_PACKAGE_INSTALLED, managerPackageCount)
+                packageVisibility == LSPosedPackageVisibility.FULL -> lsposedText(LSPosedCopyKey.VALUE_CLEAN)
+                packageVisibility == LSPosedPackageVisibility.RESTRICTED -> lsposedText(LSPosedCopyKey.VALUE_RESTRICTED)
+                else -> lsposedText(LSPosedCopyKey.VALUE_UNKNOWN)
             },
             outcome = when {
                 managerPackageCount > 0 -> LSPosedMethodOutcome.WARNING
@@ -102,14 +113,20 @@ internal fun LSPosedRepository.buildMethods(
                 else -> LSPosedMethodOutcome.SUPPORT
             },
             detail = "Checks for LSPosed, LSPatch, EdXposed, Xposed installer, TaiChi, VirtualXposed, and common module-manager packages.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_PACKAGE_CATALOG),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.XPOSED_META_DATA,
+        LSPosedMethod.XPOSED_META_DATA.result(
             summary = when {
                 moduleAppCount > 0 -> "$moduleAppCount module(s)"
                 packageVisibility == LSPosedPackageVisibility.FULL -> "Clean"
                 packageVisibility == LSPosedPackageVisibility.RESTRICTED -> "Restricted"
                 else -> "Unknown"
+            },
+            summaryCopy = when {
+                moduleAppCount > 0 -> lsposedPlural(LSPosedCopyKey.MS_MODULE_COUNT, moduleAppCount)
+                packageVisibility == LSPosedPackageVisibility.FULL -> lsposedText(LSPosedCopyKey.VALUE_CLEAN)
+                packageVisibility == LSPosedPackageVisibility.RESTRICTED -> lsposedText(LSPosedCopyKey.VALUE_RESTRICTED)
+                else -> lsposedText(LSPosedCopyKey.VALUE_UNKNOWN)
             },
             outcome = when {
                 moduleAppCount > 0 -> LSPosedMethodOutcome.WARNING
@@ -117,71 +134,84 @@ internal fun LSPosedRepository.buildMethods(
                 else -> LSPosedMethodOutcome.SUPPORT
             },
             detail = "Scans installed app manifest meta-data such as xposedmodule, xposedminversion, and xposedscope.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_XPOSED_META_DATA),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.STACK_TRACE,
+        LSPosedMethod.STACK_TRACE.result(
             summary = if (stackHitCount > 0) "$stackHitCount matched" else "Clean",
+            summaryCopy = if (stackHitCount > 0) {
+                lsposedPlural(LSPosedCopyKey.MS_STACK_MATCHED, stackHitCount)
+            } else lsposedText(LSPosedCopyKey.VALUE_CLEAN),
             outcome = if (stackHitCount > 0) LSPosedMethodOutcome.DETECTED else LSPosedMethodOutcome.CLEAN,
             detail = "Analyzes current-thread and synthetic throwable stacks for XposedBridge, LSPosedBridge, LSPHooker_, and related hook callback tokens.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_STACK_TRACE),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.HOOK_CALLBACKS,
+        LSPosedMethod.HOOK_CALLBACKS.result(
             summary = probeSummary(hookCallbackResult.signals),
+            summaryCopy = probeSummaryCopy(hookCallbackResult.signals),
             outcome = probeOutcome(hookCallbackResult.signals, available = true),
             detail = "Checks whether the default uncaught-exception handler class points back to Xposed or LSPosed runtime code.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_HOOK_CALLBACKS),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.BINDER_BRIDGE,
+        LSPosedMethod.BINDER_BRIDGE.result(
             summary = if (binderHitCount > 0) "$binderHitCount hit(s)" else "Clean",
+            summaryCopy = if (binderHitCount > 0) {
+                lsposedPlural(LSPosedCopyKey.MS_HIT, binderHitCount)
+            } else lsposedText(LSPosedCopyKey.VALUE_CLEAN),
             outcome = if (binderHitCount > 0) LSPosedMethodOutcome.DETECTED else LSPosedMethodOutcome.CLEAN,
             detail = "Probes activity and serial Binder services for LSPosed bridge transaction behavior and descriptors.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_BINDER_BRIDGE),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.SYSTEM_SERVER_OUTPUT,
+        LSPosedMethod.SYSTEM_SERVER_OUTPUT.result(
             summary = serverObservation.summary,
+            summaryCopy = serverObservation.summaryCopy(),
             outcome = serverObservation.outcome,
             detail = serverObservation.detail,
+            detailCopy = serverObservation.detailCopy(),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.BINDER_TIMING,
+        LSPosedMethod.BINDER_TIMING.result(
             summary = timingObservation.summary,
+            summaryCopy = timingObservation.summaryCopy(),
             outcome = timingObservation.outcome,
             detail = timingObservation.detail,
+            detailCopy = timingObservation.detailCopy(),
         ),
         zygotePermissionMethod(zygotePermissionResult),
-        LSPosedMethodResult(
-            method = LSPosedMethod.RUNTIME_ARTIFACTS,
+        LSPosedMethod.RUNTIME_ARTIFACTS.result(
             summary = runtimeProbeSummary(runtimeArtifactResult),
-            outcome = probeOutcome(
-                signals = runtimeArtifactResult.signals,
-                available = runtimeArtifactResult.available,
-            ),
+            summaryCopy = runtimeProbeSummaryCopy(runtimeArtifactResult),
+            outcome = probeOutcome(runtimeArtifactResult.signals, runtimeArtifactResult.available),
             detail = runtimeArtifactResult.failureReason
                 ?: "Scans /proc/self/net/unix, /proc/self/fd, and environment variables for LSPosed/Xposed runtime residue that leaks into the current app process.",
+            detailCopy = runtimeArtifactResult.failureCopy
+                ?: lsposedText(LSPosedCopyKey.MD_RUNTIME_ARTIFACTS),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.LOGCAT_LEAKS,
+        LSPosedMethod.LOGCAT_LEAKS.result(
             summary = runtimeProbeSummary(logcatResult),
-            outcome = probeOutcome(
-                signals = logcatResult.signals,
-                available = logcatResult.available,
-            ),
+            summaryCopy = runtimeProbeSummaryCopy(logcatResult),
+            outcome = probeOutcome(logcatResult.signals, logcatResult.available),
             detail = logcatResult.failureReason
                 ?: "Samples recent logcat buffers for LSPosed tags, control messages, bridge traces, and org.lsposed.daemon process leakage without requesting extra permissions.",
+            detailCopy = logcatResult.failureCopy
+                ?: lsposedText(LSPosedCopyKey.MD_LOGCAT_LEAKS),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.DIRTY_SEPOLICY,
+        LSPosedMethod.DIRTY_SEPOLICY.result(
             summary = dirtyPolicyResult.summary,
+            summaryCopy = dirtyPolicyResult.summaryCopy(),
             outcome = dirtyPolicyResult.outcome,
             detail = dirtyPolicyResult.detail,
+            detailCopy = dirtyPolicyResult.detailCopy,
         ),
         startupIo.method(),
-        LSPosedMethodResult(
-            method = LSPosedMethod.NATIVE_MAPS,
+        LSPosedMethod.NATIVE_MAPS.result(
             summary = when {
                 nativeSnapshot.mapsHitCount > 0 -> "${nativeSnapshot.mapsHitCount} hit(s)"
                 nativeSnapshot.mapsAvailable -> "Clean"
                 else -> "Unavailable"
+            },
+            summaryCopy = when {
+                nativeSnapshot.mapsHitCount > 0 -> lsposedPlural(LSPosedCopyKey.MS_HIT, nativeSnapshot.mapsHitCount)
+                nativeSnapshot.mapsAvailable -> lsposedText(LSPosedCopyKey.VALUE_CLEAN)
+                else -> lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE)
             },
             outcome = when {
                 nativeSnapshot.mapsHitCount > 0 -> LSPosedMethodOutcome.DETECTED
@@ -189,9 +219,9 @@ internal fun LSPosedRepository.buildMethods(
                 else -> LSPosedMethodOutcome.SUPPORT
             },
             detail = "Scans /proc/self/maps for LSPosed, XposedBridge, libXposed, LSPlant, EdXposed, and LSPatch runtime mappings.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_NATIVE_MAPS),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.NATIVE_HEAP,
+        LSPosedMethod.NATIVE_HEAP.result(
             summary = when {
                 nativeSnapshot.earlyHeap.hitCount > 0 ->
                     "Early ${nativeSnapshot.earlyHeap.hitCount} / Runtime ${nativeSnapshot.heapHitCount}"
@@ -202,24 +232,56 @@ internal fun LSPosedRepository.buildMethods(
                 nativeSnapshot.hasCompleteEarlyHeapCoverage() -> "No early hits"
                 else -> "Early coverage limited"
             },
+            summaryCopy = when {
+                nativeSnapshot.earlyHeap.hitCount > 0 -> lsposedText(
+                    LSPosedCopyKey.MS_EARLY_RUNTIME,
+                    lsposedLiteral(nativeSnapshot.earlyHeap.hitCount.toString()),
+                    lsposedLiteral(nativeSnapshot.heapHitCount.toString()),
+                )
+                nativeSnapshot.heapHitCount > 0 -> lsposedPlural(
+                    if (nativeSnapshot.hasCompleteEarlyHeapCoverage()) LSPosedCopyKey.MS_EARLY_CLEAN_DIAG
+                    else LSPosedCopyKey.MS_EARLY_LIMITED_DIAG,
+                    nativeSnapshot.heapHitCount,
+                )
+                nativeSnapshot.hasCompleteEarlyHeapCoverage() ->
+                    lsposedText(LSPosedCopyKey.MS_NO_EARLY_HITS)
+                else -> lsposedText(LSPosedCopyKey.MS_EARLY_LIMITED)
+            },
             outcome = when {
                 heapAssessment.heapSeverity == LSPosedSignalSeverity.DANGER -> LSPosedMethodOutcome.DETECTED
                 heapAssessment.heapSeverity == LSPosedSignalSeverity.WARNING -> LSPosedMethodOutcome.WARNING
-                nativeSnapshot.hasCompleteEarlyHeapCoverage() ->
-                    LSPosedMethodOutcome.CLEAN
+                nativeSnapshot.hasCompleteEarlyHeapCoverage() -> LSPosedMethodOutcome.CLEAN
                 else -> LSPosedMethodOutcome.SUPPORT
             },
             detail = "Only Early Heap generates a detection signal; Runtime Heap " +
                 "(${nativeSnapshot.heapPhase}) is diagnostic-only and does not affect severity. " +
                 "${heapAssessment.classification.label}: ${heapAssessment.reasoning}",
+            detailCopy = lsposedText(
+                LSPosedCopyKey.MD_NATIVE_HEAP,
+                lsposedLiteral(nativeSnapshot.heapPhase),
+                heapAssessment.classification.copyLabel(),
+                heapAssessment.reasoningCopy ?: lsposedLiteral(heapAssessment.reasoning),
+            ),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.ART_CLASSLOADERS,
+        LSPosedMethod.ART_CLASSLOADERS.result(
             summary = when {
                 !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> "Unavailable"
                 loaderCensus.censusGapCount > 0 ->
                     "${nativeSnapshot.artClassLoaderCount} (${loaderCensus.censusGapCount} count gap)"
                 else -> "${nativeSnapshot.artClassLoaderCount} observed"
+            },
+            summaryCopy = when {
+                !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable ->
+                    lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE)
+                loaderCensus.censusGapCount > 0 -> lsposedText(
+                    LSPosedCopyKey.MS_ART_GAP,
+                    lsposedLiteral(nativeSnapshot.artClassLoaderCount.toString()),
+                    lsposedLiteral(loaderCensus.censusGapCount.toString()),
+                )
+                else -> lsposedText(
+                    LSPosedCopyKey.MS_ART_OBSERVED,
+                    lsposedLiteral(nativeSnapshot.artClassLoaderCount.toString()),
+                )
             },
             outcome = when {
                 !nativeSnapshot.available || !nativeSnapshot.artClassLoaderAvailable -> LSPosedMethodOutcome.SUPPORT
@@ -233,99 +295,47 @@ internal fun LSPosedRepository.buildMethods(
             },
             detail = "Compares ART ClassLinker entries with JVM parent chains. " +
                 "Their count difference is heuristic and not a confirmed number of hidden loaders.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_ART_CLASSLOADERS),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.NATIVE_LIBRARY,
+        LSPosedMethod.NATIVE_LIBRARY.result(
             summary = if (nativeSnapshot.available) "Loaded" else "Unavailable",
+            summaryCopy = lsposedText(
+                if (nativeSnapshot.available) LSPosedCopyKey.VALUE_LOADED
+                else LSPosedCopyKey.VALUE_UNAVAILABLE,
+            ),
             outcome = if (nativeSnapshot.available) LSPosedMethodOutcome.CLEAN else LSPosedMethodOutcome.SUPPORT,
             detail = "JNI-backed maps and heap probes for LSPosed-specific runtime evidence.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_NATIVE_LIBRARY),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.SIGNAL_SUMMARY,
+        LSPosedMethod.SIGNAL_SUMMARY.result(
             summary = when {
-                signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> "${signals.count { it.severity == LSPosedSignalSeverity.DANGER }} strong"
+                signals.any { it.severity == LSPosedSignalSeverity.DANGER } ->
+                    "${signals.count { it.severity == LSPosedSignalSeverity.DANGER }} strong"
                 signals.any { it.severity == LSPosedSignalSeverity.WARNING } ->
                     "${signals.count { it.severity == LSPosedSignalSeverity.WARNING }} weak"
-                signalSummaryReducedCoverage -> "Partial"
+                reduced -> "Partial"
                 else -> "Clean"
+            },
+            summaryCopy = when {
+                signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> lsposedPlural(
+                    LSPosedCopyKey.MS_STRONG,
+                    signals.count { it.severity == LSPosedSignalSeverity.DANGER },
+                )
+                signals.any { it.severity == LSPosedSignalSeverity.WARNING } -> lsposedPlural(
+                    LSPosedCopyKey.MS_WEAK,
+                    signals.count { it.severity == LSPosedSignalSeverity.WARNING },
+                )
+                reduced -> lsposedText(LSPosedCopyKey.VALUE_PARTIAL)
+                else -> lsposedText(LSPosedCopyKey.VALUE_CLEAN)
             },
             outcome = when {
                 signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> LSPosedMethodOutcome.DETECTED
                 signals.any { it.severity == LSPosedSignalSeverity.WARNING } -> LSPosedMethodOutcome.WARNING
-                signalSummaryReducedCoverage -> LSPosedMethodOutcome.SUPPORT
+                reduced -> LSPosedMethodOutcome.SUPPORT
                 else -> LSPosedMethodOutcome.CLEAN
             },
             detail = "Runtime classes, stacks, Binder replies and native mappings are distinct from indirect package and cold-start observations.",
+            detailCopy = lsposedText(LSPosedCopyKey.MD_SIGNAL_SUMMARY),
         ),
     )
-}
-
-internal fun LSPosedNativeSnapshot.hasCompleteEarlyHeapCoverage(): Boolean {
-    return earlyHeap.captured && earlyHeap.available &&
-            earlyHeap.coverageKnown && earlyHeap.coverageComplete
-}
-
-internal fun zygotePermissionMethod(result: LSPosedZygotePermissionProbeResult) = LSPosedMethodResult(
-    method = LSPosedMethod.ZYGOTE_PERMISSIONS,
-    summary = when {
-        result.mismatchCount > 0 -> "${result.mismatchCount} permission GID mismatch(es)"
-        result.isolatedReadproc == LSPosedReadprocState.MISSING -> "Isolated readproc missing"
-        !result.available -> "Partial"
-        else -> "${result.auditedGrantCount} grant(s) clean; isolated readproc present"
-    },
-    outcome = when {
-        result.signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> LSPosedMethodOutcome.DETECTED
-        result.signals.any { it.severity == LSPosedSignalSeverity.WARNING } -> LSPosedMethodOutcome.WARNING
-        !result.available -> LSPosedMethodOutcome.SUPPORT
-        else -> LSPosedMethodOutcome.CLEAN
-    },
-    detail = "Checks granted permission GIDs in the app and inherited readproc in a plain isolated helper. " + result.detail,
-)
-
-internal fun LSPosedRepository.probeSummary(
-    signals: List<LSPosedSignal>,
-): String {
-    if (signals.isEmpty()) {
-        return "Clean"
-    }
-
-    val dangerCount = signals.count { it.severity == LSPosedSignalSeverity.DANGER }
-    val warningCount = signals.count { it.severity == LSPosedSignalSeverity.WARNING }
-    return when {
-        dangerCount > 0 && warningCount > 0 -> "${dangerCount + warningCount} hit(s)"
-        dangerCount > 0 -> "$dangerCount hit(s)"
-        else -> "$warningCount review"
-    }
-}
-
-internal fun LSPosedRepository.runtimeProbeSummary(
-    result: Any,
-): String {
-    return when (result) {
-        is LSPosedRuntimeArtifactProbeResult -> when {
-            !result.available -> "Unavailable"
-            result.signals.isEmpty() -> "Clean"
-            else -> probeSummary(result.signals)
-        }
-
-        is LSPosedLogcatProbeResult -> when {
-            !result.available -> "Unavailable"
-            result.signals.isEmpty() -> "Clean"
-            else -> probeSummary(result.signals)
-        }
-
-        else -> "Unavailable"
-    }
-}
-
-internal fun LSPosedRepository.probeOutcome(
-    signals: List<LSPosedSignal>,
-    available: Boolean,
-): LSPosedMethodOutcome {
-    return when {
-        !available -> LSPosedMethodOutcome.SUPPORT
-        signals.any { it.severity == LSPosedSignalSeverity.DANGER } -> LSPosedMethodOutcome.DETECTED
-        signals.any { it.severity == LSPosedSignalSeverity.WARNING } -> LSPosedMethodOutcome.WARNING
-        else -> LSPosedMethodOutcome.CLEAN
-    }
 }

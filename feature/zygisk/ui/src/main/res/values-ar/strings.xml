@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">حالة الأمان</string>
-    <string name="zygisk_section_impact">التأثير</string>
-    <string name="zygisk_section_detection_methods">طرق الكشف</string>
-    <string name="zygisk_section_signals">المؤشرات</string>
-    <string name="zygisk_section_references">المراجع</string>
+
+    <string name="zygisk_copy_section_security_state">حالة الأمان</string>
+    <string name="zygisk_copy_section_impact">التأثير</string>
+    <string name="zygisk_copy_section_detection_methods">طرق الكشف</string>
+    <string name="zygisk_copy_section_signals">المؤشرات</string>
+    <string name="zygisk_copy_section_references">المراجع</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">جارٍ فحص آثار تشغيل Zygisk</string>
+    <string name="zygisk_copy_verdict_heuristic_one">تحتاج إحدى عائلات المؤشرات الاستدلالية إلى المراجعة</string>
+    <string name="zygisk_copy_verdict_clean">لم تُرصد أي إشارة لوقت تشغيل Zygisk</string>
+    <string name="zygisk_copy_summary_failed">فشل اكتشاف Zygisk قبل تجميع الأدلة.</string>
+    <string name="zygisk_copy_summary_danger_strong">كشفت مصيدة FD أو فحوص وقت التشغيل المباشرة عن أدلة تتوافق مع تسرب TMP_PATH أو العبث بالتخصص أو تجاوز namespace أو إعادة توجيه linker أو إرفاق ptrace أو آثار libc Hook.</string>
+    <string name="zygisk_copy_summary_danger_heuristic">ظهرت عدة مجموعات من المؤشرات الاستدلالية في العملية الحالية. راجع النتائج الفردية والأسباب الحميدة؛ فهذه الملاحظات لا تثبت حقن Zygisk.</string>
+    <string name="zygisk_copy_summary_warning_heuristic">لم تظهر سوى آثار استدلالية؛ لذا ينبغي قراءة هذه النتيجة مع نتائج الذاكرة والتركيب قبل اعتبارها تشغيلًا مؤكدًا لـ Zygisk.</string>
+    <string name="zygisk_copy_summary_clean">ظلت مصيدة FD سليمة، ولم تكشف لقطة وقت التشغيل الأصلية عن آثار TMP_PATH أو linker أو maps أو heap أو thread أو descriptors المرتبطة بحقن شبيه بـ Zygisk.</string>
+    <string name="zygisk_copy_label_state">الحالة</string>
+    <string name="zygisk_copy_label_confidence">مستوى الثقة</string>
+    <string name="zygisk_copy_label_strong_signals">إشارات قوية</string>
+    <string name="zygisk_copy_label_heuristic_signals">إشارات استدلالية</string>
+    <string name="zygisk_copy_header_fd_trap">مصيدة FD</string>
+    <string name="zygisk_copy_header_native">أصلي</string>
+    <string name="zygisk_copy_value_pending">قيد الانتظار</string>
+    <string name="zygisk_copy_value_error">خطأ</string>
+    <string name="zygisk_copy_value_danger">خطر</string>
+    <string name="zygisk_copy_value_support">دعم</string>
+    <string name="zygisk_copy_value_high">مرتفع</string>
+    <string name="zygisk_copy_value_medium">متوسط</string>
+    <string name="zygisk_copy_value_partial">جزئي</string>
+    <string name="zygisk_copy_value_detected">تم الكشف</string>
+    <string name="zygisk_copy_value_clean">سليم</string>
+    <string name="zygisk_copy_value_unavailable">غير متاح</string>
+    <string name="zygisk_copy_value_ready">جاهز</string>
+    <string name="zygisk_copy_value_review">مراجعة</string>
+    <string name="zygisk_copy_state_detail">يُعد FD trap أو اكتشاف مباشر قوي أثناء التشغيل إشارة حمراء. عائلة استدلالية واحدة تعني الأصفر، وتؤدي عدة عائلات إلى الأحمر. وتُحسب بقايا مسار التحميل في maps وFD كعائلة واحدة.</string>
+    <string name="zygisk_copy_method_summary_clean">سليم</string>
+    <string name="zygisk_copy_method_summary_unavailable">غير متاح</string>
+    <string name="zygisk_copy_method_summary_anomalies">حالات شاذة</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">تم التخطي</string>
+    <string name="zygisk_copy_method_summary_not_collected">لم يتم الجمع</string>
+    <string name="zygisk_copy_method_summary_unsupported">غير مدعوم</string>
+    <string name="zygisk_copy_method_summary_permission_limited">مقيّد بالأذونات</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">تم التقييم جزئيًا</string>
+    <string name="zygisk_copy_method_summary_inconclusive">غير حاسم</string>
+    <string name="zygisk_copy_impact_danger_caution">اقرأ النتائج الفردية مع Memory وMount؛ فقد تكون لآثار وقت التشغيل أسباب مشروعة أيضًا.</string>
+    <string name="zygisk_copy_impact_warning_lead">يعني اللون الأصفر العثور على آثار تأكيد أضعف فقط، وليس وجود آلية مباشرة وحاسمة بمفردها.</string>
+    <string name="zygisk_copy_impact_warning_with_memory">اقرأ هذه النتيجة مع Memory وMount، إذ قد تكشفان أيضًا آثار المحمّل وتعيينات الذاكرة.</string>
+    <string name="zygisk_copy_impact_clean_lead">لم تظهر إشارة مباشرة أثناء التشغيل أو مجموعة مؤشرات استدلالية متضافرة في عملية التطبيق الحالية.</string>
+    <string name="zygisk_copy_impact_clean_caution">تقلل النتيجة النظيفة الثقة بوجود عبث نشط على نمط Zygisk في هذه العملية، لكنها لا تثبت أن الجهاز بأكمله بحالة المصنع.</string>
+    <string name="zygisk_copy_signal_fd_trap_label">مصيدة FD</string>
+    <string name="zygisk_copy_signal_group_runtime">وقت التشغيل</string>
+    <string name="zygisk_copy_signal_signals_label">المؤشرات</string>
 </resources>

@@ -18,27 +18,39 @@
 package com.eltavine.duckdetector.features.tee.presentation
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSectionKind
-import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
-import com.eltavine.duckdetector.features.tee.domain.TeeGrantProbe
-import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+import com.eltavine.duckdetector.features.tee.domain.TeeGrantProbe
+import com.eltavine.duckdetector.features.tee.domain.TeeNetworkMode
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
+import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCardCopyKey
 import com.eltavine.duckdetector.features.tee.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.tee.presentation.copy.teeMessage
+import com.eltavine.duckdetector.features.tee.presentation.copy.toUiText
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeCardModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeCardCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeCertificateSummaryModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeCertificateSummaryCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactGroupModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactGroupCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactIcon
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactRowModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactRowCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFooterActionId
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFooterActionModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeFooterActionCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFact
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeNetworkStateModel
+import com.eltavine.duckdetector.features.tee.presentation.model.TeeNetworkStateCopy
 
 class TeeCardModelMapper {
 
@@ -47,6 +59,12 @@ class TeeCardModelMapper {
         isExpanded: Boolean,
     ): TeeCardModel {
         val status = report.toDetectorStatus()
+        val titleCopy = teeMessage(TeeCardCopyKey.CARD_TITLE)
+        val subtitleCopy = report.copy?.trustSummary?.toUiText() ?: UiText.Literal(report.trustSummary)
+        val verdictCopy = report.copy?.headline?.toUiText() ?: UiText.Literal(report.headline)
+        val summaryCopy = report.copy?.summary?.toUiText() ?: UiText.Literal(report.summary)
+        val findingDetailCopy = report.topFindingDetailCopy()
+        val rkpBadgeCopy = rkpBadgeLabel(report)?.let { teeMessage(TeeCardCopyKey.RKP_BADGE) }
         return TeeCardModel(
             title = "TEE",
             subtitle = report.trustSummary,
@@ -62,6 +80,10 @@ class TeeCardModelMapper {
                     label = signal.label,
                     value = signal.value,
                     status = signal.level.toDetectorStatus(),
+                    copy = TeeHighlightSignalCopy(
+                        label = signal.copy?.label?.toUiText() ?: UiText.Literal(signal.label),
+                        value = signal.copy?.value?.toUiText() ?: UiText.Literal(signal.value),
+                    ),
                 )
             },
             factGroups = report.sections.map { section ->
@@ -74,19 +96,33 @@ class TeeCardModelMapper {
                             value = item.body,
                             status = item.level.toDetectorStatus(),
                             hiddenCopyText = item.hiddenCopyText,
+                            copy = TeeFactRowCopy(
+                                label = item.copy?.title?.toUiText() ?: UiText.Literal(item.title),
+                                value = item.copy?.body?.toUiText() ?: UiText.Literal(item.body),
+                            ),
                         )
                     },
+                    copy = TeeFactGroupCopy(teeMessage(section.kind.copyKey)),
                 )
             },
             certificateSummary = TeeCertificateSummaryModel(
                 label = "Certificate chain",
                 count = report.certificates.size.toString(),
                 certificates = report.certificates,
+                copy = TeeCertificateSummaryCopy(
+                    label = teeMessage(TeeCardCopyKey.FACT_CERTIFICATE_CHAIN),
+                    count = UiText.Literal(report.certificates.size.toString()),
+                ),
             ),
             actions = buildActions(report),
             networkState = TeeNetworkStateModel(
                 label = "Network",
                 summary = report.networkState.summary,
+                copy = TeeNetworkStateCopy(
+                    label = teeMessage(TeeCardCopyKey.NETWORK_LABEL),
+                    summary = report.networkState.summaryCopy?.toUiText()
+                        ?: UiText.Literal(report.networkState.summary),
+                ),
                 status = when (report.networkState.mode) {
                     TeeNetworkMode.ACTIVE -> DetectorStatus.allClear()
                     TeeNetworkMode.CONSENT_REQUIRED -> DetectorStatus.info(InfoKind.SUPPORT)
@@ -101,6 +137,16 @@ class TeeCardModelMapper {
                 .flatMap { it.items }
                 .filter { it.topic == TeeEvidenceTopic.CERTIFICATE_PATH }
                 .mapNotNull { it.hiddenCopyText?.takeIf(String::isNotBlank) },
+            copy = report.copy?.let {
+                TeeCardCopy(
+                    title = titleCopy,
+                    subtitle = subtitleCopy,
+                    verdict = verdictCopy,
+                    summary = summaryCopy,
+                    findingDetail = findingDetailCopy,
+                    rkpBadgeLabel = rkpBadgeCopy,
+                )
+            },
         )
     }
 
@@ -118,22 +164,62 @@ class TeeCardModelMapper {
             DetectorStatus.allClear()
         }
         return listOf(
-            TeeHeaderFactModel(TeeHeaderFact.VERDICT, verdictValue(report), status),
-            TeeHeaderFactModel(TeeHeaderFact.TIER, report.tier.displayName(), report.tierStatus()),
-            TeeHeaderFactModel(TeeHeaderFact.TRUST, trustRootValue(report), report.trustStatus()),
-            TeeHeaderFactModel(TeeHeaderFact.SCORE, report.tamperScore.toString(), scoreStatus),
+            TeeHeaderFactModel(
+                TeeHeaderFact.VERDICT,
+                verdictValue(report),
+                status,
+                TeeHeaderFactCopy(
+                    label = teeMessage(TeeCardCopyKey.HEADER_VERDICT),
+                    value = verdictValueCopy(report),
+                ),
+            ),
+            TeeHeaderFactModel(
+                TeeHeaderFact.TIER,
+                report.tier.displayName(),
+                report.tierStatus(),
+                TeeHeaderFactCopy(
+                    label = teeMessage(TeeCardCopyKey.HEADER_TIER),
+                    value = tierValueCopy(report),
+                ),
+            ),
+            TeeHeaderFactModel(
+                TeeHeaderFact.TRUST,
+                trustRootValue(report),
+                report.trustStatus(),
+                TeeHeaderFactCopy(
+                    label = teeMessage(TeeCardCopyKey.HEADER_TRUST),
+                    value = trustRootValueCopy(report),
+                ),
+            ),
+            TeeHeaderFactModel(
+                TeeHeaderFact.SCORE,
+                report.tamperScore.toString(),
+                scoreStatus,
+                TeeHeaderFactCopy(
+                    label = teeMessage(TeeCardCopyKey.HEADER_SCORE),
+                    value = UiText.Literal(report.tamperScore.toString()),
+                ),
+            ),
         )
     }
 
     private fun buildActions(report: TeeReport): List<TeeFooterActionModel> {
         val actions = mutableListOf(
-            TeeFooterActionModel(TeeFooterActionId.DETAILS, "Details"),
+            TeeFooterActionModel(
+                TeeFooterActionId.DETAILS,
+                "Details",
+                copy = TeeFooterActionCopy(footerActionLabelCopy(TeeCardCopyKey.ACTION_DETAILS)),
+            ),
         )
         if (report.certificates.isNotEmpty()) {
+            val certificateCount = report.certificates.size.toString()
             actions += TeeFooterActionModel(
                 id = TeeFooterActionId.CERTIFICATES,
                 label = "Certificates",
-                counter = report.certificates.size.toString(),
+                counter = certificateCount,
+                copy = TeeFooterActionCopy(
+                    footerActionLabelCopy(TeeCardCopyKey.ACTION_CERTIFICATES, certificateCount),
+                ),
             )
         }
         return actions

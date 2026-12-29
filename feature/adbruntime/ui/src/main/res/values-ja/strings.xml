@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">不整合</string>
+    <string name="adbruntime_copy_section_impact">影響</string>
+    <string name="adbruntime_copy_section_detection_methods">検出方法</string>
+    <string name="adbruntime_copy_section_scan_summary">スキャンの概要</string>
+    <string name="adbruntime_copy_title">ADB ランタイム</string>
+    <string name="adbruntime_copy_subtitle">独立した Android サブシステム間でデバッグ状態を照合します</string>
+    <string name="adbruntime_copy_verdict_scanning">スキャン中</string>
+    <string name="adbruntime_copy_verdict_scan_failed">スキャン失敗</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">ADB 有効</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">未評価</string>
+    <string name="adbruntime_copy_verdict_consistent">ADB の状態は整合しています</string>
+    <string name="adbruntime_copy_summary_loading">Android のデバッグ設定、USB の実行状態、プロパティ、ワイヤレス ADB の検出結果を照合しています。</string>
+    <string name="adbruntime_copy_summary_failed">証拠を収集する前にスキャンが失敗しました。</string>
+    <string name="adbruntime_copy_summary_findings">独立した ADB 状態ソース間に不一致があります。以下の行に継続的な矛盾を示します。</string>
+    <string name="adbruntime_copy_summary_active">ADB が有効、またはランタイムアクティビティが観測されました。継続的で明確なランタイム矛盾は確認されていません。</string>
+    <string name="adbruntime_copy_summary_unprobed">このアプリプロセスから観測できる ADB 状態ソースはありませんでした。</string>
+    <string name="adbruntime_copy_summary_clean">利用可能な ADB 状態ソース間で継続的な矛盾は確認されませんでした。</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">ネットワーク</string>
+    <string name="adbruntime_copy_value_pending">保留中</string>
+    <string name="adbruntime_copy_value_unavailable">利用不可</string>
+    <string name="adbruntime_copy_value_failed">失敗</string>
+    <string name="adbruntime_copy_value_active">有効</string>
+    <string name="adbruntime_copy_value_not_observed">未検出</string>
+    <string name="adbruntime_copy_value_enabled">有効</string>
+    <string name="adbruntime_copy_value_disabled">無効</string>
+    <string name="adbruntime_copy_value_absent">存在しない</string>
+    <string name="adbruntime_copy_value_present">存在</string>
+    <string name="adbruntime_copy_value_not_observable">観測不可</string>
+    <string name="adbruntime_copy_value_permission_required">権限が必要</string>
+    <string name="adbruntime_copy_value_not_probed">未プローブ</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">継続的な矛盾</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">矛盾は確認されていません</string>
+    <string name="adbruntime_copy_value_not_established">未確認</string>
+    <string name="adbruntime_copy_value_present_init_stopped">存在、init は停止と報告</string>
+    <string name="adbruntime_copy_value_present_label_denied">存在（ラベル読み取り拒否）</string>
+    <string name="adbruntime_copy_value_local_adb_service">ローカル ADB サービス</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">ローカル Wireless ADB TLS サービス</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">ローカルの旧 ADB TCP サービス</string>
+    <string name="adbruntime_copy_value_contradiction">矛盾</string>
+    <string name="adbruntime_copy_label_tls_connect">ワイヤレスデバッグのセキュア接続</string>
+    <string name="adbruntime_copy_label_response_auth_token">ADB AUTH トークン</string>
+    <string name="adbruntime_copy_label_response_connect">ADB CNXN バナー</string>
+    <string name="adbruntime_copy_label_response_start_tls">ADB STLS リクエスト</string>
+    <string name="adbruntime_copy_label_finding_protocol">ADB プロトコルと init の比較</string>
+    <string name="adbruntime_copy_label_finding_init_socket">ADB init ソケットと init の比較</string>
+    <string name="adbruntime_copy_label_finding_jdwp">ADB JDWP ソケットと init の比較</string>
+    <string name="adbruntime_copy_row_scan">スキャン</string>
+    <string name="adbruntime_copy_row_usb_runtime">USB ランタイム</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">ADB プロトコルと init の比較</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">完了したランタイム判定はありません。</string>
+    <string name="adbruntime_copy_detail_impact_findings">ADB のランタイム情報と init のライフサイクルが一致していません。ただし、これだけで Root や隠蔽の実装を特定することはできません。</string>
+    <string name="adbruntime_copy_detail_impact_active">デバッグ設定またはランタイムの動作が確認されました。通常の端末でも ADB は有効にできるため、これだけで Root 権限があるとは言えません。</string>
+    <string name="adbruntime_copy_detail_impact_caution">利用可能なソースのみを評価しました。権限制限、検出失敗、ライフサイクルの遷移により、否定的な観測の信頼性は制限されます。</string>
+</resources>

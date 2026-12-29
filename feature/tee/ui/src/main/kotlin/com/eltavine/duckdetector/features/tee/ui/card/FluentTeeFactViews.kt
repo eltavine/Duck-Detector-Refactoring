@@ -51,7 +51,7 @@ import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHeaderFactModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeHighlightSignalModel
@@ -98,6 +98,8 @@ private fun FluentTeeSummaryCell(
     trailingBadge: (@Composable () -> Unit)? = null,
 ) {
     val appearance = rememberStatusAppearance(fact.status)
+    val label = fact.visibleLabel().resolve()
+    val value = fact.visibleValue().resolve()
     val valueColor = when (fact.status.severity) {
         DetectionSeverity.DANGER, DetectionSeverity.WARNING -> appearance.iconTint
         DetectionSeverity.INFO -> if (fact.status.infoKind == InfoKind.ERROR) {
@@ -128,7 +130,7 @@ private fun FluentTeeSummaryCell(
                     modifier = Modifier.size(13.dp),
                 )
                 WrapSafeText(
-                    text = localizeDetectorCopy(fact.label),
+                    text = label,
                     style = DuckTypography.PanelCaption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -138,7 +140,7 @@ private fun FluentTeeSummaryCell(
             trailingBadge?.invoke()
         }
         WrapSafeText(
-            text = localizeDetectorCopy(fact.value),
+            text = value,
             style = DuckTypography.PanelTitle,
             color = valueColor,
         )
@@ -173,7 +175,8 @@ internal fun FluentTeeStatusTable(
             } else {
                 MaterialTheme.colorScheme.onSurface
             }
-            val label = localizeDetectorCopy(row.label)
+            val label = row.visibleLabel().resolve()
+            val valueText = row.visibleValue().resolve()
             val labelStyle = MaterialTheme.typography.bodySmall.copy(
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Normal,
@@ -192,7 +195,7 @@ internal fun FluentTeeStatusTable(
                 val labelMaxWidth = maxWidth * 0.38f
                 val labelWidth = textMeasurer.measure(AnnotatedString(label), style = labelStyle, softWrap = false)
                     .size.width.coerceAtMost(with(density) { labelMaxWidth.roundToPx() }) + iconSlotPx
-                val value = AnnotatedString(row.value)
+                val value = AnnotatedString(valueText)
                 val valueLayout = textMeasurer.measure(value, style = valueStyle, softWrap = false)
                 val singleLineWidth = valueLayout.size.width.takeIf { valueLayout.lineCount == 1 }
                 val fullWidth = constraints.maxWidth
@@ -235,13 +238,12 @@ internal fun FluentTeeStatusTable(
                             text = label,
                             style = labelStyle,
                             color = labelColor,
-                            localize = false,
                         )
                     }
                 }
                 val renderSingleLineValue: @Composable (Modifier) -> Unit = { valueModifier ->
                     Text(
-                        text = row.value,
+                        text = valueText,
                         modifier = valueModifier,
                         style = valueStyle,
                         color = valueColor,
@@ -261,12 +263,11 @@ internal fun FluentTeeStatusTable(
                             renderSingleLineValue(Modifier.weight(1f))
                         } else {
                             WrapSafeText(
-                                text = row.value,
+                                text = valueText,
                                 modifier = Modifier.weight(1f),
                                 style = valueStyle,
                                 color = valueColor,
                                 textAlign = TextAlign.End,
-                                localize = false,
                             )
                         }
                     }

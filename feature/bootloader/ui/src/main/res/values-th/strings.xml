@@ -23,4 +23,39 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">วิธีการตรวจจับ</string>
     <string name="bootloader_section_scan_summary">สรุปการสแกน</string>
     <string name="bootloader_widevine_consistency_review">ต้องตรวจสอบความสอดคล้องของ Widevine</string>
+    <string name="bootloader_copy_title">บูตโหลดเดอร์</string>
+    <string name="bootloader_copy_verdict_loading">กำลังตรวจสอบสถานะการบูตและหลักฐาน Verified Boot</string>
+    <string name="bootloader_copy_summary_failed">การสแกน bootloader ล้มเหลวก่อนรวบรวมหลักฐาน</string>
+    <string name="bootloader_copy_summary_danger">สถานะปลดล็อก ความขัดแย้งของ Attestation ความเชื่อถือใบรับรองที่เสียหาย หรือ Verified Boot ล้มเหลว บ่งชี้ว่าความน่าเชื่อถือของอุปกรณ์ลดลง</string>
+    <string name="bootloader_copy_summary_warning">ไม่พบความเสียหายชัดเจนใน boot chain แต่ยังต้องตรวจสอบสัญญาณ custom root, หลักฐานแบบซอฟต์แวร์เท่านั้น, Widevine DRM หรือความสอดคล้องระหว่างหลายแหล่ง</string>
+    <string name="bootloader_copy_summary_properties_only">property การบูตดูเป็นไปตามค่าที่คาดไว้ แต่ไม่มี Attestation RootOfTrust จึงต้องอาศัยสัญญาณที่อ่านได้จากซอฟต์แวร์</string>
+    <string name="bootloader_copy_summary_unavailable">ทั้ง Attestation RootOfTrust และ boot property ที่อ่านได้ให้ข้อมูลไม่เพียงพอสำหรับตัดสิน bootloader อย่างมั่นใจ</string>
+    <string name="bootloader_copy_summary_clean">ไม่พบการปลดล็อกหรือความขัดแย้งด้านความสมบูรณ์จากหลักฐานการบูตที่มี การตรวจแต่ละรายการแสดงขอบเขตการเปรียบเทียบ</string>
+    <string name="bootloader_copy_fact_state">สถานะ</string>
+    <string name="bootloader_copy_fact_tier">ระดับความปลอดภัย</string>
+    <string name="bootloader_copy_fact_trust">ความน่าเชื่อถือ</string>
+    <string name="bootloader_copy_value_pending">รอดำเนินการ</string>
+    <string name="bootloader_copy_value_error">ข้อผิดพลาด</string>
+    <string name="bootloader_copy_state_verified">ยืนยันแล้ว</string>
+    <string name="bootloader_copy_state_failed">ล้มเหลว</string>
+    <string name="bootloader_copy_state_unknown">ไม่ทราบ</string>
+    <string name="bootloader_copy_proof_properties">พร็อพเพอร์ตี</string>
+    <string name="bootloader_copy_proof_unavailable">ไม่เกี่ยวข้อง</string>
+    <string name="bootloader_copy_tier_software">ซอฟต์แวร์</string>
+    <string name="bootloader_copy_tier_none">ไม่มี</string>
+    <string name="bootloader_copy_tier_unknown">ไม่ทราบ</string>
+    <string name="bootloader_copy_trust_factory">โรงงาน</string>
+    <string name="bootloader_copy_trust_unknown">ไม่ทราบ</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="one">สัญญาณ ความสมบูรณ์ของการบูตระดับวิกฤต %1$s รายการ</item>
+        <item quantity="other">สัญญาณ ความสมบูรณ์ของการบูตระดับวิกฤต %1$s รายการ</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="one">ต้องตรวจสอบสัญญาณ ความสอดคล้องของ DRM %1$s รายการ</item>
+        <item quantity="other">ต้องตรวจสอบสัญญาณ ความสอดคล้องของ DRM %1$s รายการ</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="one">ต้องตรวจสอบสัญญาณ สถานะการบูต %1$s รายการ</item>
+        <item quantity="other">ต้องตรวจสอบสัญญาณ สถานะการบูต %1$s รายการ</item>
+    </plurals>
 </resources>

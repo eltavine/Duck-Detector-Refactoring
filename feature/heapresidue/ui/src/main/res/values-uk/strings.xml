@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Залишки купи Zygote</string>
+    <string name="heapresidue_copy_subtitle">Експериментальний знімок ART · низька достовірність</string>
+    <string name="heapresidue_copy_verdict_scanning">Сканування</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">Зонд недоступний</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">Не оцінено</string>
+    <string name="heapresidue_copy_verdict_unsupported">Не підтримується</string>
+    <string name="heapresidue_copy_verdict_inconclusive">Неоднозначно</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">Цільових слідів не виявлено</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">Виявлено сліди цільових аргументів</string>
+    <string name="heapresidue_copy_summary_loading">Знімаємо свіжий heap ізольованого процесу.</string>
+    <string name="heapresidue_copy_summary_failed">Проба heap ізольованого процесу завершилася помилкою до завершення оцінювання.</string>
+    <string name="heapresidue_copy_summary_not_evaluated">Оцінювання знімка ще не завершено. Історичне охоплення невідоме.</string>
+    <string name="heapresidue_copy_summary_unsupported">Цей випуск передує перевіреним базовим версіям Android 12–17 і не підтримується.</string>
+    <string name="heapresidue_copy_summary_unavailable">Проба heap ізольованого процесу була недоступна. Відсутність ознак не можна стверджувати.</string>
+    <string name="heapresidue_copy_summary_inconclusive">Знімок не зміг надати придатні докази аргументів запуску. Охоплення невідоме.</string>
+    <string name="heapresidue_copy_summary_not_observed">У цьому знімку не виявлено цільового trace. GC, USAP, шляхи native fork та інші екземпляри Zygote можуть приховувати trace; історія запуску неповна.</string>
+    <string name="heapresidue_copy_value_pending">Очікування</string>
+    <string name="heapresidue_copy_value_unavailable">Недоступно</string>
+    <string name="heapresidue_copy_value_unsupported">Не підтримується</string>
+    <string name="heapresidue_copy_value_inconclusive">Неоднозначно</string>
+    <string name="heapresidue_copy_value_not_evaluated">Не оцінено</string>
+    <string name="heapresidue_copy_value_unknown">Невідомо</string>
+    <string name="heapresidue_copy_value_saved_locally">Збережено локально</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">Перевищено обмеження розміру</string>
+    <string name="heapresidue_copy_value_retention_failed">Не вдалося зберегти</string>
+    <string name="heapresidue_copy_label_traces">Сліди</string>
+    <string name="heapresidue_copy_label_arguments">Аргументи</string>
+    <string name="heapresidue_copy_label_snapshot">Знімок</string>
+    <string name="heapresidue_copy_label_coverage">Покриття</string>
+    <string name="heapresidue_copy_section_signals">Сигнали</string>
+    <string name="heapresidue_copy_section_impact">Вплив</string>
+    <string name="heapresidue_copy_section_methods">Методи виявлення</string>
+    <string name="heapresidue_copy_section_scan">Підсумок сканування</string>
+</resources>

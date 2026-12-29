@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":capability:packageinventory:data"))
     api(project(":capability:packageinventory:domain"))
     api(project(":capability:selinuxpolicy:data"))
+    api(project(":core:copy"))
     api(project(":core:detector"))
     api(project(":core:native"))
     implementation(project(":core:platform"))

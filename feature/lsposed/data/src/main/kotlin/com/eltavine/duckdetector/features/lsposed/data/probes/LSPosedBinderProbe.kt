@@ -26,6 +26,10 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedBinderProbeResult(
     val signals: List<LSPosedSignal>,
@@ -87,7 +91,7 @@ class LSPosedBinderProbe {
                         severity = LSPosedSignalSeverity.DANGER,
                         detail = detail,
                         detailMonospace = true,
-                    ),
+                    ).localized(LSPosedCopyKey.SL_ACTIVITY_SERVICE_BRIDGE, value = lsposedLiteral(replyDetail)),
                 )
             }
         } catch (_: DeadObjectException) {
@@ -106,6 +110,9 @@ class LSPosedBinderProbe {
                             severity = LSPosedSignalSeverity.DANGER,
                             detail = message,
                             detailMonospace = true,
+                        ).localized(
+                            LSPosedCopyKey.SL_ACTIVITY_BRIDGE_EXCEPTION,
+                            value = lsposedText(LSPosedCopyKey.SV_LSPOSED_REF),
                         ),
                     )
                 }
@@ -124,6 +131,9 @@ class LSPosedBinderProbe {
                             severity = LSPosedSignalSeverity.WARNING,
                             detail = message,
                             detailMonospace = true,
+                        ).localized(
+                            LSPosedCopyKey.SL_ACTIVITY_BRIDGE_THROWABLE,
+                            value = lsposedText(LSPosedCopyKey.SV_REVIEW),
                         ),
                     )
                 }
@@ -151,6 +161,9 @@ class LSPosedBinderProbe {
                     severity = LSPosedSignalSeverity.DANGER,
                     detail = descriptor,
                     detailMonospace = true,
+                ).localized(
+                    LSPosedCopyKey.SL_SERIAL_SERVICE_DESCRIPTOR,
+                    value = lsposedText(LSPosedCopyKey.SV_HOOK_TOKEN),
                 )
             }
 
@@ -178,6 +191,9 @@ class LSPosedBinderProbe {
                         append("Unexpected Binder bridge response from serial service.")
                     },
                     detailMonospace = true,
+                ).localized(
+                    LSPosedCopyKey.SL_SERIAL_SERVICE_BRIDGE,
+                    value = lsposedText(LSPosedCopyKey.SV_RESPONDED),
                 )
             }
         } catch (_: DeadObjectException) {
@@ -195,6 +211,9 @@ class LSPosedBinderProbe {
                         severity = LSPosedSignalSeverity.DANGER,
                         detail = message,
                         detailMonospace = true,
+                    ).localized(
+                        LSPosedCopyKey.SL_SERIAL_BRIDGE_EXCEPTION,
+                        value = lsposedText(LSPosedCopyKey.SV_LSPOSED_REF),
                     )
                 }
         } catch (throwable: Throwable) {
@@ -210,6 +229,9 @@ class LSPosedBinderProbe {
                         severity = LSPosedSignalSeverity.WARNING,
                         detail = message,
                         detailMonospace = true,
+                    ).localized(
+                        LSPosedCopyKey.SL_SERIAL_BRIDGE_THROWABLE,
+                        value = lsposedText(LSPosedCopyKey.SV_REVIEW),
                     )
                 }
         } finally {

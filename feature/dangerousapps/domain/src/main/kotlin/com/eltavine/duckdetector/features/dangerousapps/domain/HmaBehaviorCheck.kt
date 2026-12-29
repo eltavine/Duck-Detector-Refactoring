@@ -50,6 +50,7 @@ data class HmaBehaviorCheck(
     val packages: List<String> = emptyList(),
     val uids: List<Int> = emptyList(),
     val uidPermissionEvidence: List<HmaUidPermissionEvidence> = emptyList(),
+    val explanation: HmaBehaviorDetail? = null,
 )
 
 enum class HmaCallOutcome { SECURITY_EXCEPTION, RETURNED, NAME_NOT_FOUND, FAILED, UNAVAILABLE }
@@ -87,19 +88,26 @@ object HmaBehaviorPolicy {
         if (before != HmaCallOutcome.SECURITY_EXCEPTION || after != HmaCallOutcome.SECURITY_EXCEPTION) {
             val state = if (before == HmaCallOutcome.UNAVAILABLE || after == HmaCallOutcome.UNAVAILABLE)
                 HmaCheckState.UNAVAILABLE else HmaCheckState.INCONCLUSIVE
-            return HmaBehaviorCheck(kind, state,
-                "Caller-package control outcomes: $before / $after; both must throw SecurityException.")
+            val explanation = HmaExceptionDetail.ControlOutcomes(before, after)
+            return HmaBehaviorCheck(kind, state, explanation.english(), explanation = explanation)
         }
         val mismatch = observations.filter { it.first.isSkippedException() && it.repeat.isSkippedException() }
         val incomplete = observations.any { it.first != it.repeat || it.first in setOf(HmaCallOutcome.FAILED, HmaCallOutcome.UNAVAILABLE) }
         val outcomes = observations.flatMap { listOf(it.first, it.repeat) }
-        val counts = HmaCallOutcome.entries.joinToString { outcome -> "$outcome=${outcomes.count { it == outcome }}" }
+        val explanation = HmaExceptionDetail.Mismatch(
+            checked = observations.size,
+            mismatches = mismatch.size,
+            outcomes = HmaCallOutcome.entries.map { outcome ->
+                HmaOutcomeCount(outcome, outcomes.count { it == outcome })
+            },
+        )
         return HmaBehaviorCheck(kind, when {
             mismatch.isNotEmpty() -> HmaCheckState.INCONSISTENT
             incomplete || observations.isEmpty() -> HmaCheckState.INCONCLUSIVE
             else -> HmaCheckState.CONSISTENT
-        }, "${observations.size} package(s) checked twice between permission controls; ${mismatch.size} repeated exception mismatch(es). Outcomes: $counts.",
-            packages = mismatch.map { it.packageName })
+        }, explanation.english(),
+            packages = mismatch.map { it.packageName },
+            explanation = explanation)
     }
 
     private fun HmaCallOutcome.isSkippedException(): Boolean =

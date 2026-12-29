@@ -22,11 +22,15 @@ import com.eltavine.duckdetector.capability.systemproperties.data.SystemProperty
 import com.eltavine.duckdetector.capability.systemproperties.domain.MultiSourcePropertyRead
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertyCategory
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
+import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignalSemantics
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 import com.eltavine.duckdetector.core.detector.DetectorScanner
 import com.eltavine.duckdetector.features.systemproperties.data.rules.SystemPropertiesCatalog
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesReport
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalEvidence
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalSemantics
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesStage
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesTypedEvidence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -40,7 +44,8 @@ class SystemPropertiesRepository(
     override suspend fun scan(): SystemPropertiesReport = withContext(Dispatchers.IO) {
         runCatching { scanInternal() }
             .getOrElse { throwable ->
-                SystemPropertiesReport.failed(throwable.message ?: "System Properties scan failed.")
+                throwable.message?.let(SystemPropertiesReport::failed)
+                    ?: SystemPropertiesReport.scanFailed()
             }
     }
 
@@ -52,7 +57,9 @@ class SystemPropertiesRepository(
         val nativeSnapshot = readUtils.collectNativeSnapshot(trackedProperties)
         val propertyCache = linkedMapOf<String, MultiSourcePropertyRead>()
         val ruleSignals = mutableListOf<SystemPropertySignal>()
+        val ruleEvidence = mutableListOf<SystemPropertiesSignalEvidence>()
         val infoSignals = mutableListOf<SystemPropertySignal>()
+        val infoEvidence = mutableListOf<SystemPropertiesSignalEvidence>()
 
         SystemPropertiesCatalog.rules.forEach { rule ->
             if (rule.property == SERVICE_ADB_ROOT) {
@@ -67,10 +74,15 @@ class SystemPropertiesRepository(
             if (read.preferredValue.isBlank()) {
                 return@forEach
             }
-            ruleSignals += buildRuleSignal(rule, read)
+            val evidence = buildRuleEvidence(rule, read)
+            ruleSignals += evidence.signal
+            ruleEvidence += evidence
         }
 
-        buildAdbRootSignal(propertyCache, nativeSnapshot)?.let(ruleSignals::add)
+        buildAdbRootEvidence(propertyCache, nativeSnapshot)?.let {
+            ruleSignals += it.signal
+            ruleEvidence += it
+        }
 
         SystemPropertiesCatalog.infoProperties.forEach { property ->
             val read = readUtils.readProperty(
@@ -83,11 +95,14 @@ class SystemPropertiesRepository(
                 return@forEach
             }
             if (ruleSignals.none { it.property == property }) {
-                infoSignals += buildInfoSignal(property, read)
+                val evidence = buildInfoEvidence(property, read)
+                infoSignals += evidence.signal
+                infoEvidence += evidence
             }
         }
 
-        val buildSignals = buildBuildConstantSignals()
+        val buildEvidence = buildBuildConstantEvidence()
+        val buildSignals = buildEvidence.map { it.signal }
         val sourceSignals = consistencyUtils.buildSourceMismatchSignals(propertyCache.values)
         // Preserve the original independent Build.TYPE/TAGS/FINGERPRINT
         // versus property WARNING checks. The newer Build/libc/mapped-area
@@ -98,9 +113,11 @@ class SystemPropertiesRepository(
             readsByProperty = propertyCache,
             nativeSnapshot = nativeSnapshot,
         )
-        val propAreaSignals = buildPropAreaSignals(nativeSnapshot)
+        val propAreaEvidence = buildPropAreaEvidence(nativeSnapshot)
+        val propAreaSignals = propAreaEvidence.map { it.signal }
         val propAreaOverlapContexts = nativeSnapshot.propAreaFindings.filter { it.allocationOverlap }.map { it.context }
-        val rawPropertySignals = buildRawPropertySignals(nativeSnapshot)
+        val rawPropertyEvidence = buildRawPropertyEvidence(nativeSnapshot)
+        val rawPropertySignals = rawPropertyEvidence.map { it.signal }
         val buildPropertyConsistency = buildPropertyConsistencyProbe.inspect(nativeSnapshot)
 
         val propertySignals =
@@ -117,9 +134,7 @@ class SystemPropertiesRepository(
             propAreaOverlapContexts.isEmpty() &&
             !nativeSnapshot.propAreaAvailable
         ) {
-            return SystemPropertiesReport.failed(
-                "No readable system properties, raw boot parameters, or build constants were collected.",
-            )
+            return SystemPropertiesReport.noEvidence()
         }
 
         val observedRuleCount =
@@ -175,6 +190,24 @@ class SystemPropertiesRepository(
             propertyAreaMtimes = propertyAreaMtimeProbe.read(),
             mappedPropertyValuesAvailable = nativeSnapshot.rawPropertyReads.isNotEmpty(),
             buildPropertyConsistencyAvailable = buildPropertyConsistency.complete,
+            typedEvidence = SystemPropertiesTypedEvidence(
+                propertySignals = ruleEvidence +
+                        buildEvidence +
+                        sourceSignals.map { it.asFeatureEvidence() } +
+                        consistencySignals.map { it.asFeatureEvidence() } +
+                        rawPropertyEvidence +
+                        buildPropertyConsistency.comparisons.filter { it.mismatch }.mapIndexed { index, comparison ->
+                            SystemPropertiesSignalEvidence(
+                                signal = buildPropertyConsistency.signals[index],
+                                semantics = SystemPropertiesSignalSemantics.BuildMismatch(
+                                    propertyName = comparison.property,
+                                    evidence = comparison.evidence,
+                                ),
+                            )
+                        },
+                propAreaSignals = propAreaEvidence,
+                infoSignals = infoEvidence,
+            ),
         )
     }
 
@@ -188,4 +221,16 @@ class SystemPropertiesRepository(
         }
     }
 
+}
+
+private fun SystemPropertySignal.asFeatureEvidence(): SystemPropertiesSignalEvidence {
+    val typed = semantics
+    return SystemPropertiesSignalEvidence(
+        signal = this,
+        semantics = if (typed is SystemPropertySignalSemantics.Literal) {
+            SystemPropertiesSignalSemantics.Literal
+        } else {
+            SystemPropertiesSignalSemantics.Shared(typed)
+        },
+    )
 }

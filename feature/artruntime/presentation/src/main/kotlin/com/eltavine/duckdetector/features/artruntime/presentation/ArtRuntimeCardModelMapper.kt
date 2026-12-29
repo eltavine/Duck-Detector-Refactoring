@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeReport
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeSeverity
 import com.eltavine.duckdetector.features.artruntime.domain.ArtRuntimeStage
 import com.eltavine.duckdetector.features.artruntime.domain.toDetectorStatus
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeCardCopyMapper
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeCardModel
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeDetailRowModel
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeHeaderFact
@@ -36,6 +37,8 @@ import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRunti
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeThreadRowModel
 
 class ArtRuntimeCardModelMapper {
+
+    private val copyMapper = ArtRuntimeCardCopyMapper()
 
     fun map(report: ArtRuntimeReport): ArtRuntimeCardModel = ArtRuntimeCardModel(
         title = TITLE,
@@ -58,6 +61,7 @@ class ArtRuntimeCardModelMapper {
         inspectorVisible = report.stage == ArtRuntimeStage.READY && report.probed,
         totalTaskCount = report.totalTaskCount,
         artDaemonCount = report.artDaemonThreadCount,
+        copy = copyMapper.map(report),
     )
 
     private fun buildSubtitle(report: ArtRuntimeReport): String = when (report.stage) {

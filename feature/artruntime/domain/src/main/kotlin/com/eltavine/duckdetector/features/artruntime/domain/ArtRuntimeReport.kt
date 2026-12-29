@@ -23,6 +23,18 @@ enum class ArtRuntimeStage {
     FAILED,
 }
 
+/**
+ * Machine-readable cause of a [ArtRuntimeStage.FAILED] report.
+ *
+ * [MESSAGE] is an unclassified diagnostic that must be shown verbatim; [PROBE_FAILED] marks an
+ * unexpected exception thrown while collecting evidence, with the technical detail kept in
+ * [ArtRuntimeReport.errorMessage].
+ */
+enum class ArtRuntimeFailureKind {
+    MESSAGE,
+    PROBE_FAILED,
+}
+
 enum class ArtRuntimeSeverity(val label: String) {
     DANGER("Danger"),
     WARNING("Review"),
@@ -55,6 +67,7 @@ data class ArtRuntimeSignal(
     val severity: ArtRuntimeSeverity,
     val detail: String,
     val detailMonospace: Boolean = false,
+    val semantics: ArtRuntimeSignalSemantics? = null,
 )
 
 data class ArtRuntimeMethodResult(
@@ -62,6 +75,8 @@ data class ArtRuntimeMethodResult(
     val summary: String,
     val outcome: ArtRuntimeMethodOutcome,
     val detail: String,
+    val summaryCopy: ArtRuntimeMethodSummary? = null,
+    val detailCopy: ArtRuntimeMethodDetail? = null,
 ) {
     val label: String get() = probe.label
 }
@@ -93,7 +108,9 @@ data class ArtRuntimeReport(
     val methods: List<ArtRuntimeMethodResult> = emptyList(),
     val threadEntries: List<ArtRuntimeThreadEntry> = emptyList(),
     val unavailableReason: String? = null,
+    val unavailableKind: ArtRuntimeUnavailableReason? = null,
     val errorMessage: String? = null,
+    val failureKind: ArtRuntimeFailureKind = ArtRuntimeFailureKind.MESSAGE,
 ) {
     val dangerCount: Int
         get() = signals.count { it.severity == ArtRuntimeSeverity.DANGER }
@@ -124,10 +141,14 @@ data class ArtRuntimeReport(
             probed = false,
         )
 
-        fun failed(message: String): ArtRuntimeReport = ArtRuntimeReport(
+        fun failed(
+            message: String,
+            failureKind: ArtRuntimeFailureKind = ArtRuntimeFailureKind.MESSAGE,
+        ): ArtRuntimeReport = ArtRuntimeReport(
             stage = ArtRuntimeStage.FAILED,
             probed = false,
             errorMessage = message,
+            failureKind = failureKind,
         )
     }
 }

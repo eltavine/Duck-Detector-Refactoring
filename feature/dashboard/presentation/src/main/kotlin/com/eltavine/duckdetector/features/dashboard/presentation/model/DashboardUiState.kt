@@ -17,12 +17,17 @@
 
 package com.eltavine.duckdetector.features.dashboard.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.DomainVerdict
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.scan.DetectorSummary
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardFindingCopy
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardOverviewCopy
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -66,11 +71,25 @@ data class DashboardOverviewModel(
     val metrics: List<DashboardOverviewMetricModel>,
     val verdict: OverviewVerdict,
     val focusTitles: List<String> = emptyList(),
+    /**
+     * Typed focus titles aligned with [focusTitles]: the detector's published title when available,
+     * otherwise its canonical title as an explicit literal fallback.
+     */
+    val focusTitleCopies: List<UiText> = focusTitles.map { UiText.Literal(it) },
     val scanDurationMillis: Long? = null,
     val scanCompletedAtEpochMillis: Long? = null,
     /** True when [title] reports the completion time and duration of a finished scan. */
     val titleDescribesCompletedScan: Boolean,
     val showTitleIcon: Boolean = false,
+    /** Typed, locale-independent copy for the overview surface; canonical fields stay for export. */
+    val copy: DashboardOverviewCopy = DashboardCopyMapper.overviewCopy(
+        verdict = verdict,
+        focusTitles = focusTitleCopies,
+        metrics = metrics,
+        titleDescribesCompletedScan = titleDescribesCompletedScan,
+        scanDurationMillis = scanDurationMillis,
+        scanCompletedAtEpochMillis = scanCompletedAtEpochMillis,
+    ),
 )
 
 data class DashboardFindingModel(
@@ -82,6 +101,17 @@ data class DashboardFindingModel(
     val kind: DashboardFindingKind = DashboardFindingKind.DETECTOR,
     val displaySeverity: DetectionSeverity = status.severity,
     val displayInfoKind: InfoKind? = status.infoKind,
+    /** Typed headline published by the detector; null when its card has not wired the contract. */
+    val detectorCopy: DetectorHeadlineCopy? = null,
+    /** Typed copy for the row's dashboard-owned label and its typed or detector-sourced route. */
+    val copy: DashboardFindingCopy = DashboardCopyMapper.findingCopy(
+        kind = kind,
+        detectorTitle = detectorTitle,
+        headline = headline,
+        detail = detail,
+        displaySeverity = displaySeverity,
+        detectorCopy = detectorCopy,
+    ),
 )
 
 enum class DashboardFindingKind {
@@ -114,6 +144,7 @@ fun buildDashboardOverview(
 
     val focus = prioritizedContributions(contributions).take(2)
     val focusTitles = focus.map { it.title }
+    val focusTitleCopies = focus.map { it.typedCopy?.title ?: UiText.Literal(it.title) }
 
     val verdict = when {
         dangerCount > 0 -> OverviewVerdict.DANGER
@@ -147,6 +178,7 @@ fun buildDashboardOverview(
         status = DetectorStatus(verdict.severity, verdict.infoKind),
         verdict = verdict,
         focusTitles = focusTitles,
+        focusTitleCopies = focusTitleCopies,
         scanDurationMillis = scanDurationMillis,
         scanCompletedAtEpochMillis = scanCompletedAtEpochMillis,
         titleDescribesCompletedScan = titleDescribesCompletedScan,
@@ -256,6 +288,7 @@ fun buildDashboardFindings(
                 status = contribution.status,
                 displaySeverity = contribution.effectiveSeverity(),
                 displayInfoKind = contribution.effectiveInfoKind(),
+                detectorCopy = contribution.typedCopy,
             )
         }
     }

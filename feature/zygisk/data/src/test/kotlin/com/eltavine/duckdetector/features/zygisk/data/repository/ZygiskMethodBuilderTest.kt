@@ -6,8 +6,11 @@ import com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapNativeB
 import com.eltavine.duckdetector.features.zygisk.data.native.ZygiskNativeSnapshot
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskAtexitState
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSemantic
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSummaryKey
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskPthreadKeyState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskSimdStackObservation
@@ -98,5 +101,27 @@ class ZygiskMethodBuilderTest {
             val methods = buildZygiskMethods(cleanFdTrap(), ZygiskNativeSnapshot(simdStack = observation))
             assertEquals(expected, methods.single { it.method == ZygiskMethod.SIMD_STACK_RESIDUE }.outcome)
         }
+    }
+
+    @Test
+    fun `fd trap method semantic carries typed detail while canonical method text stays english`() {
+        val canonical = "fstat returned EBADF. The trap descriptor was already closed in the specialized child process."
+        val detection = ZygiskFdTrapDetectionResult.fromResultCode(
+            resultCode = ZygiskFdTrapNativeBridge.RESULT_EBADF,
+            detail = canonical,
+            detailKind = ZygiskFdTrapDetailKind.VERIFY_EBADF,
+        )
+
+        val method = buildZygiskMethods(detection, ZygiskNativeSnapshot())
+            .single { it.method == ZygiskMethod.CROSS_PROCESS_FD_TRAP }
+
+        assertEquals(ZygiskMethodOutcome.DETECTED, method.outcome)
+        assertEquals("Closed during specialization", method.summary)
+        assertEquals(canonical, method.detail)
+        val semantic = method.copySemantic as ZygiskMethodSemantic.FdTrap
+        assertEquals(ZygiskMethodSummaryKey.FD_CLOSED_DURING_SPECIALIZATION, semantic.summaryKey)
+        assertEquals(canonical, semantic.detail)
+        assertEquals(ZygiskFdTrapDetailKind.VERIFY_EBADF, semantic.detailKind)
+        assertEquals("", semantic.detailParameter)
     }
 }

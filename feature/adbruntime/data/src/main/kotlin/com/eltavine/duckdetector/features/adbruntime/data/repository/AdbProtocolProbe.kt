@@ -21,6 +21,7 @@ import android.system.ErrnoException
 import android.system.OsConstants
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbMdnsServiceKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolResponseKind
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProtocolSnapshot
 import java.io.EOFException
@@ -56,6 +57,7 @@ internal class AdbProtocolProbe(
             return AdbProtocolSnapshot(
                 state = AdbProbeState.UNAVAILABLE,
                 detail = "The advertised ADB endpoint was not valid.",
+                detailNote = AdbProtocolDetailNote.INVALID_ENDPOINT,
             )
         }
 
@@ -73,21 +75,27 @@ internal class AdbProtocolProbe(
             AdbProtocolSnapshot(
                 state = AdbProbeState.NOT_OBSERVED,
                 detail = "The local listener did not answer the ADB handshake before timeout.",
+                detailNote = AdbProtocolDetailNote.TIMEOUT,
             )
         } catch (_: EOFException) {
             AdbProtocolSnapshot(
                 state = AdbProbeState.NOT_OBSERVED,
                 detail = "The local listener closed before returning an ADB packet.",
+                detailNote = AdbProtocolDetailNote.CLOSED_EARLY,
             )
         } catch (failure: IOException) {
+            val message = failure.message
             AdbProtocolSnapshot(
                 state = failure.probeState(),
-                detail = failure.message ?: "The local listener did not complete an ADB handshake.",
+                detail = message ?: "The local listener did not complete an ADB handshake.",
+                detailNote = if (message == null) AdbProtocolDetailNote.INCOMPLETE_HANDSHAKE else null,
             )
         } catch (failure: RuntimeException) {
+            val message = failure.message
             AdbProtocolSnapshot(
                 state = AdbProbeState.UNAVAILABLE,
-                detail = failure.message ?: "ADB protocol probe unavailable.",
+                detail = message ?: "ADB protocol probe unavailable.",
+                detailNote = if (message == null) AdbProtocolDetailNote.PROBE_UNAVAILABLE else null,
             )
         }
     }
@@ -120,12 +128,15 @@ internal class AdbProtocolProbe(
         val magic = header.int
 
         if (magic != (command xor -1) || dataLength !in 0..MAX_INITIAL_RESPONSE_PAYLOAD) {
-            return invalid("The listener returned an invalid ADB header.")
+            return invalid("The listener returned an invalid ADB header.", AdbProtocolDetailNote.INVALID_HEADER)
         }
 
         val payload = readExactly(input, dataLength)
         if (dataCheck != 0 && dataCheck != checksum(payload)) {
-            return invalid("The listener returned an ADB packet with an invalid checksum.")
+            return invalid(
+                "The listener returned an ADB packet with an invalid checksum.",
+                AdbProtocolDetailNote.INVALID_CHECKSUM,
+            )
         }
 
         return when {
@@ -138,6 +149,7 @@ internal class AdbProtocolProbe(
                     state = AdbProbeState.OBSERVED,
                     responseKind = AdbProtocolResponseKind.AUTH_TOKEN,
                     detail = "The local listener answered A_CNXN with an ADB AUTH token.",
+                    detailNote = AdbProtocolDetailNote.AUTH_TOKEN_RESPONSE,
                 )
 
             serviceKind == AdbMdnsServiceKind.LEGACY_TCP &&
@@ -149,6 +161,7 @@ internal class AdbProtocolProbe(
                     state = AdbProbeState.OBSERVED,
                     responseKind = AdbProtocolResponseKind.CONNECT,
                     detail = "The local listener answered with a valid ADB CNXN banner.",
+                    detailNote = AdbProtocolDetailNote.CONNECT_RESPONSE,
                 )
 
             serviceKind == AdbMdnsServiceKind.TLS_CONNECT &&
@@ -160,15 +173,20 @@ internal class AdbProtocolProbe(
                     state = AdbProbeState.OBSERVED,
                     responseKind = AdbProtocolResponseKind.START_TLS,
                     detail = "The local listener answered A_CNXN with the ADB START_TLS packet.",
+                    detailNote = AdbProtocolDetailNote.START_TLS_RESPONSE,
                 )
 
-            else -> invalid("The local listener did not return the expected ADB first packet for this service type.")
+            else -> invalid(
+                "The local listener did not return the expected ADB first packet for this service type.",
+                AdbProtocolDetailNote.UNEXPECTED_PACKET,
+            )
         }
     }
 
-    private fun invalid(detail: String) = AdbProtocolSnapshot(
+    private fun invalid(detail: String, note: AdbProtocolDetailNote) = AdbProtocolSnapshot(
         state = AdbProbeState.NOT_OBSERVED,
         detail = detail,
+        detailNote = note,
     )
 
     private fun readExactly(input: InputStream, length: Int): ByteArray {

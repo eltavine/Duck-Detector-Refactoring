@@ -17,6 +17,7 @@
 
 #include "nativeroot/probes/permission_boundary_netlink.h"
 #include "nativeroot/probes/permission_boundary_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <arpa/inet.h>
 #include <linux/neighbour.h>
@@ -82,6 +83,7 @@ namespace duckdetector::nativeroot::permission_boundary {
         if (!getneigh_restricted(api_level, target_sdk)) {
             append_line(result.extra_text, "Netlink neigh boundary: not applicable, Android lets this process send RTM_GETNEIGH (" +
                                            scope_label(api_level, target_sdk) + ").");
+            append_copy_line(result, copy::PboundaryNeighNotApplicable(scope_copy(api_level, target_sdk)));
             return;
         }
 
@@ -90,6 +92,7 @@ namespace duckdetector::nativeroot::permission_boundary {
         if (!sock.valid()) {
             append_line(result.extra_text, "Netlink neigh boundary: not evaluated, socket creation failed (errno=" +
                                            std::to_string(errno) + ").");
+            append_copy_line(result, copy::PboundaryNeighSocketFailed(errno));
             return;
         }
 
@@ -110,9 +113,11 @@ namespace duckdetector::nativeroot::permission_boundary {
             if (send_err == EACCES) {
                 result.aux_flags |= kBoundaryAuxEvaluated;
                 append_line(result.extra_text, "Netlink neigh boundary: enforced, SELinux denied RTM_GETNEIGH (EACCES).");
+                append_copy_line(result, copy::PboundaryNeighEnforced());
             } else {
                 append_line(result.extra_text, "Netlink neigh boundary: not evaluated, sendto failed (errno=" +
                                                std::to_string(send_err) + ").");
+                append_copy_line(result, copy::PboundaryNeighSendFailed(send_err));
             }
             return;
         }
@@ -187,11 +192,17 @@ namespace duckdetector::nativeroot::permission_boundary {
             finding.detail = "SELinux answered RTM_GETNEIGH and exposed a LAN neighbour (" +
                              leaked_ip + " -> " + leaked_mac + ") although AOSP policy and CTS require a denial for this process (" +
                              scope_label(api_level, target_sdk) + ").";
+            finding.label_copy = copy::PboundaryNeighLabelNeighborLeak();
+            finding.value_copy = copy::PboundaryNeighValueArpNeighborExposed();
+            finding.detail_copy = copy::PboundaryNeighDetailLeak(
+                    leaked_ip, leaked_mac, scope_copy(api_level, target_sdk));
             result.findings.push_back(finding);
             append_line(result.extra_text, "Netlink neigh boundary: not enforced, LAN neighbour exposed (" +
                                            leaked_ip + " " + leaked_mac + ").");
+            append_copy_line(result, copy::PboundaryNeighLeak(leaked_ip, leaked_mac));
         } else {
             append_line(result.extra_text, "Netlink neigh boundary: not enforced, RTM_GETNEIGH was answered but exposed no unicast neighbour.");
+            append_copy_line(result, copy::PboundaryNeighNoLeak());
         }
     }
 

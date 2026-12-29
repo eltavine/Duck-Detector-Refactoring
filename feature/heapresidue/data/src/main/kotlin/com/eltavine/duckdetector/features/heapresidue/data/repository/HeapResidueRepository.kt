@@ -57,7 +57,7 @@ class HeapResidueRepository(context: Context) : DetectorScanner<HeapResidueRepor
                 return@withContext HeapResidueReport(stage = HeapResidueStage.READY, outcome = HeapResidueOutcome.UNSUPPORTED)
             }
             val report = try {
-                withTimeoutOrNull(30_000) { collect() } ?: HeapResidueReport.failed("Heap capture timed out").copy(probeFailure = HeapResidueProbeFailure.TIMEOUT)
+                withTimeoutOrNull(30_000) { collect() } ?: HeapResidueReport.captureTimedOut()
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (failure: HprofFormatException) {

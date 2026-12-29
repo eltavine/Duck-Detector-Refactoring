@@ -32,4 +32,104 @@ limitations under the License.
     <string name="artruntime_inspector_total_threads">总线程数</string>
     <string name="artruntime_inspector_empty_title">未采集到进程线程条目</string>
     <string name="artruntime_inspector_empty_summary">当前环境无法读取 /proc/self/task 线程列表。</string>
+    <!-- artruntime-copy:start -->
+    <string name="artruntime_copy_title">ART 运行时</string>
+    <string name="artruntime_copy_subtitle_loading">ArtMethod 标志 + JDWP/TracerPid + /proc/self/task</string>
+    <string name="artruntime_copy_subtitle_failed">ART 运行时探测失败</string>
+    <string name="artruntime_copy_subtitle_ready">%1$s 个方法 · %2$s 个线程 · 当前 VM</string>
+    <string name="artruntime_copy_verdict_loading">正在扫描 ART 运行时</string>
+    <string name="artruntime_copy_verdict_failed">ART 运行时扫描失败</string>
+    <plurals name="artruntime_copy_verdict_danger">
+        <item quantity="other">检测到 %1$s 项高风险 ART 运行时信号</item>
+    </plurals>
+    <string name="artruntime_copy_verdict_review">ART 运行时状态需要复核</string>
+    <string name="artruntime_copy_verdict_not_evaluated">未评估</string>
+    <string name="artruntime_copy_verdict_clean">未发现 ART 方法标志或调试器信号</string>
+    <string name="artruntime_copy_summary_loading">正在审计纯 Java 框架方法修饰符、VM 调试器状态、TracerPid 以及进程工作线程。</string>
+    <string name="artruntime_copy_summary_failed_probe">ART 运行时探测失败：%1$s</string>
+    <string name="artruntime_copy_summary_failed_fallback">ART 运行时检测在采集到证据之前失败。</string>
+    <string name="artruntime_copy_summary_danger">高风险信号表明纯 Java 框架的 kAccNative 被篡改、存在活动中的 ptrace/JDWP 附加，或存在活动的插桩工作线程。</string>
+    <string name="artruntime_copy_summary_warning">未发现高置信度的 ArtMethod 标志挂钩，但开发者 JDWP、Seccomp 状态或 GLib 事件循环线程需要复核。</string>
+    <string name="artruntime_copy_summary_unavailable_fallback">一项或多项 ART 运行时观测不可用，因此无法确认不存在。</string>
+    <string name="artruntime_copy_summary_unavailable_runtime_files">无法观测 ART 方法元数据与 /proc/self 运行时文件。</string>
+    <string name="artruntime_copy_summary_clean">已审计的框架生命周期方法均保持非原生，TracerPid 为 0，未附加 JDWP 会话，也未发现代理循环线程。</string>
+    <string name="artruntime_copy_fact_methods">方法</string>
+    <string name="artruntime_copy_fact_debugger">调试器</string>
+    <string name="artruntime_copy_fact_tracer">TracerPid</string>
+    <string name="artruntime_copy_fact_threads">线程</string>
+    <string name="artruntime_copy_value_pending">等待中</string>
+    <string name="artruntime_copy_value_error">错误</string>
+    <string name="artruntime_copy_value_not_available">不可用</string>
+    <string name="artruntime_copy_value_clean">正常</string>
+    <string name="artruntime_copy_value_hooked">%1$s 个已挂钩</string>
+    <string name="artruntime_copy_value_method_ratio">%1$s/%2$s</string>
+    <string name="artruntime_copy_value_attached">已附加</string>
+    <string name="artruntime_copy_value_waiting">等待中</string>
+    <string name="artruntime_copy_value_off">关闭</string>
+    <string name="artruntime_copy_value_partial">%1$s（部分）</string>
+    <string name="artruntime_copy_value_unavailable">不可用</string>
+    <string name="artruntime_copy_value_review">需复核</string>
+    <string name="artruntime_copy_value_partial_status">部分完成</string>
+    <string name="artruntime_copy_value_debuggable">可调试</string>
+    <string name="artruntime_copy_value_release">发布版</string>
+    <string name="artruntime_copy_value_agent_hit">命中代理线程</string>
+    <string name="artruntime_copy_value_glib_pair">GLib 配对</string>
+    <string name="artruntime_copy_value_unreadable_tasks">%1$s 个可读 · %2$s 个不可读</string>
+    <string name="artruntime_copy_value_threads_with_unreadable">%1$s（%2$s 个不可读）</string>
+    <string name="artruntime_copy_value_native_flagged">%1$s 个标记为原生</string>
+    <string name="artruntime_copy_value_clean_count">%1$s 个正常</string>
+    <string name="artruntime_copy_value_count">%1$s</string>
+    <string name="artruntime_copy_value_seccomp_bpf">BPF (2)</string>
+    <string name="artruntime_copy_value_seccomp_strict">严格 (1)</string>
+    <string name="artruntime_copy_value_seccomp_off">关闭 (0)</string>
+    <string name="artruntime_copy_value_audited_partial">%1$s/%2$s（部分）</string>
+    <string name="artruntime_copy_metric_java_methods">Java 方法</string>
+    <string name="artruntime_copy_metric_seccomp">Seccomp</string>
+    <string name="artruntime_copy_metric_art_daemons">ART 守护线程</string>
+    <string name="artruntime_copy_section_telemetry">VM 与沙盒遥测</string>
+    <string name="artruntime_copy_section_signals">运行时信号</string>
+    <string name="artruntime_copy_section_methods">检测方法</string>
+    <string name="artruntime_copy_section_scan">扫描摘要</string>
+    <string name="artruntime_copy_signal_loading_label">ART 信号</string>
+    <string name="artruntime_copy_signal_ready_label">ART 运行时信号</string>
+    <string name="artruntime_copy_no_unexpected_signals_detail">未观察到意外的 Modifier.NATIVE 标志、活动调试器或代理循环线程。</string>
+    <string name="artruntime_copy_signal_method_native_value">Modifier.NATIVE</string>
+    <string name="artruntime_copy_signal_method_native_detail">%1$s 带有 kAccNative（modifiers=%2$s）；AOSP 以 Java 字节码实现该生命周期方法。</string>
+    <string name="artruntime_copy_signal_tracer_label">ptrace TracerPid</string>
+    <string name="artruntime_copy_signal_tracer_value">PID %1$s</string>
+    <string name="artruntime_copy_signal_tracer_detail">/proc/self/status 报告 TracerPid=%1$s 已附加到当前应用进程。</string>
+    <string name="artruntime_copy_signal_jdwp_label">ART JDWP 会话</string>
+    <string name="artruntime_copy_signal_jdwp_connected">已连接</string>
+    <string name="artruntime_copy_signal_jdwp_detail">Debug.isDebuggerConnected=%1$s，waitingForDebugger=%2$s（%3$s）</string>
+    <string name="artruntime_copy_signal_seccomp_label">应用 seccomp 过滤器</string>
+    <string name="artruntime_copy_signal_seccomp_value">已禁用</string>
+    <string name="artruntime_copy_signal_seccomp_detail">/proc/self/status 报告 Seccomp=0；请调查系统策略。这不能证明存在 ART 挂钩。</string>
+    <string name="artruntime_copy_signal_agent_label">代理线程（%1$s）</string>
+    <plurals name="artruntime_copy_signal_agent_value">
+        <item quantity="other">%1$s 个线程</item>
+    </plurals>
+    <string name="artruntime_copy_signal_agent_detail">/proc/self/task 暴露了插桩工作线程 \'%1$s\'（%2$s）。</string>
+    <string name="artruntime_copy_signal_glib_label">GLib 事件循环配对</string>
+    <string name="artruntime_copy_signal_glib_value">%1$s + %2$s</string>
+    <string name="artruntime_copy_signal_glib_detail">/proc/self/task 中同时存在 \'gmain\' 与 \'gdbus\' 线程；原生 GLib 事件循环既被 Frida Gum 使用，也被合法的 GLib 消费者使用。</string>
+    <string name="artruntime_copy_probe_method_modifiers">框架方法修饰符</string>
+    <string name="artruntime_copy_probe_debugger_tracer">VM 调试器与 TracerPid</string>
+    <string name="artruntime_copy_probe_task_threads">进程任务线程</string>
+    <string name="artruntime_copy_method_detail_modifiers">验证纯 Java AOSP 生命周期与 ClassLoader 方法没有携带来自 ArtMethod 标志挂钩的 kAccNative（Modifier.NATIVE）。</string>
+    <string name="artruntime_copy_method_detail_debugger">关联 Debug.isDebuggerConnected()、waitingForDebugger() 与 /proc/self/status 的 TracerPid、Seccomp 过滤器状态。</string>
+    <string name="artruntime_copy_method_detail_threads">枚举 ART 附加线程与原生工作线程的 /proc/self/task/*/comm，以查找插桩事件循环。</string>
+    <string name="artruntime_copy_row_scan_debuggable_label">构建可调试标志</string>
+    <string name="artruntime_copy_row_scan_methods_label">已审计 Java 方法</string>
+    <string name="artruntime_copy_thread_group_art_daemons">ART 运行时守护线程</string>
+    <string name="artruntime_copy_thread_group_instrumentation">插桩 / 代理线程</string>
+    <string name="artruntime_copy_thread_group_app_native">应用与原生线程</string>
+    <string name="artruntime_copy_inspector_action">查看运行时线程清册 (%1$s)</string>
+    <string name="artruntime_copy_inspector_title">ART 运行时线程清册</string>
+    <string name="artruntime_copy_inspector_summary">盘点当前 VM 的 /proc/self/task 原生与 ART 守护线程名称。</string>
+    <string name="artruntime_copy_inspector_close">关闭</string>
+    <string name="artruntime_copy_inspector_overview">概览</string>
+    <string name="artruntime_copy_inspector_total_threads">总线程数</string>
+    <string name="artruntime_copy_inspector_empty_title">未采集到进程线程条目</string>
+    <string name="artruntime_copy_inspector_empty_summary">当前环境无法读取 /proc/self/task 线程列表。</string>
+    <!-- artruntime-copy:end -->
 </resources>

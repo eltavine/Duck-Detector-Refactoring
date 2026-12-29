@@ -18,8 +18,10 @@
 package com.eltavine.duckdetector.features.customrom.data.repository
 
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodKind
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodOutcome
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodResult
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomMethodSummary
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationFinding
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomPackageVisibility
 
@@ -58,6 +60,12 @@ internal fun buildMethods(
                 ?.joinToString(separator = "\n") {
                     "${it.signal} = ${it.detail}"
                 },
+            kind = CustomRomMethodKind.PROPERTY_SCAN,
+            summaryCopy = if (propertyFindings.isNotEmpty()) {
+                CustomRomMethodSummary.HitCount(propertyFindings.size)
+            } else {
+                CustomRomMethodSummary.Clean
+            },
         ),
         CustomRomMethodResult(
             label = "buildFieldScan",
@@ -65,6 +73,12 @@ internal fun buildMethods(
             outcome = if (buildFindings.isNotEmpty()) CustomRomMethodOutcome.DETECTED else CustomRomMethodOutcome.CLEAN,
             detail = buildFindings.takeIf { it.isNotEmpty() }?.joinToString(separator = "\n") {
                 "${it.signal} = ${it.detail}"
+            },
+            kind = CustomRomMethodKind.BUILD_FIELD_SCAN,
+            summaryCopy = if (buildFindings.isNotEmpty()) {
+                CustomRomMethodSummary.HitCount(buildFindings.size)
+            } else {
+                CustomRomMethodSummary.Clean
             },
         ),
         CustomRomMethodResult(
@@ -117,6 +131,14 @@ internal fun buildMethods(
                 else ->
                     "Native property-area coverage was unavailable on this build."
             },
+            kind = CustomRomMethodKind.MODIFICATION_SCAN,
+            summaryCopy = when {
+                modificationFindings.isNotEmpty() -> CustomRomMethodSummary.SignalCount(modificationFindings.size)
+                propertyAreaOverlapContexts.isNotEmpty() -> CustomRomMethodSummary.LayoutError
+                propertyAreaParseFailures > 0 -> CustomRomMethodSummary.PartialCoverage
+                propertyAreaAvailable -> CustomRomMethodSummary.Clean
+                else -> CustomRomMethodSummary.Unavailable
+            },
         ),
         CustomRomMethodResult(
             label = "packageScan",
@@ -143,6 +165,13 @@ internal fun buildMethods(
                     "PackageManager inventory was unavailable or failed its caller-package baseline."
 
                 else -> null
+            },
+            kind = CustomRomMethodKind.PACKAGE_SCAN,
+            summaryCopy = when {
+                packageFindings.isNotEmpty() -> CustomRomMethodSummary.PackageCount(packageFindings.size)
+                packageVisibility == CustomRomPackageVisibility.RESTRICTED -> CustomRomMethodSummary.Scoped
+                packageVisibility == CustomRomPackageVisibility.UNKNOWN -> CustomRomMethodSummary.Unavailable
+                else -> CustomRomMethodSummary.Clean
             },
         ),
         CustomRomMethodResult(
@@ -174,6 +203,12 @@ internal fun buildMethods(
                     )
                 }
             },
+            kind = CustomRomMethodKind.SERVICE_SCAN,
+            summaryCopy = when {
+                serviceFindings.isNotEmpty() -> CustomRomMethodSummary.ServiceCount(serviceFindings.size)
+                serviceScanAvailable -> CustomRomMethodSummary.Clean
+                else -> CustomRomMethodSummary.Unavailable
+            },
         ),
         CustomRomMethodResult(
             label = "reflectionScan",
@@ -183,6 +218,12 @@ internal fun buildMethods(
                 ?.joinToString(separator = "\n") {
                     "${it.signal} = ${it.detail}"
                 },
+            kind = CustomRomMethodKind.REFLECTION_SCAN,
+            summaryCopy = if (reflectionFindings.isNotEmpty()) {
+                CustomRomMethodSummary.ConstantsFound
+            } else {
+                CustomRomMethodSummary.Clean
+            },
         ),
         CustomRomMethodResult(
             label = "mapsInjection",
@@ -200,6 +241,13 @@ internal fun buildMethods(
                 ?.joinToString(separator = "\n\n") {
                     "${it.signal}: ${it.detail}"
                 },
+            kind = CustomRomMethodKind.MAPS_INJECTION,
+            summaryCopy = when {
+                resourceInjectionFindings.isNotEmpty() ->
+                    CustomRomMethodSummary.TraceCount(resourceInjectionFindings.size)
+                nativeAvailable -> CustomRomMethodSummary.Clean
+                else -> CustomRomMethodSummary.Unavailable
+            },
         ),
         CustomRomMethodResult(
             label = "nativeFiles",
@@ -218,6 +266,12 @@ internal fun buildMethods(
                 recoveryScripts,
                 overlayFindings
             ),
+            kind = CustomRomMethodKind.NATIVE_FILES,
+            summaryCopy = when {
+                nativeFileCount > 0 -> CustomRomMethodSummary.TraceCount(nativeFileCount)
+                nativeAvailable -> CustomRomMethodSummary.Clean
+                else -> CustomRomMethodSummary.Unavailable
+            },
         ),
         CustomRomMethodResult(
             label = "nativePolicy",
@@ -233,6 +287,12 @@ internal fun buildMethods(
             },
             detail = policyFindings.takeIf { it.isNotEmpty() }?.joinToString(separator = "\n") {
                 "${it.romName}: ${it.detail}"
+            },
+            kind = CustomRomMethodKind.NATIVE_POLICY,
+            summaryCopy = when {
+                policyFindings.isNotEmpty() -> CustomRomMethodSummary.HitCount(policyFindings.size)
+                nativeAvailable -> CustomRomMethodSummary.Clean
+                else -> CustomRomMethodSummary.Unavailable
             },
         ),
         CustomRomMethodResult(
@@ -263,11 +323,20 @@ internal fun buildMethods(
 
                 else -> null
             },
+            kind = CustomRomMethodKind.NATIVE_SYMBOLS,
+            summaryCopy = when {
+                symbolFindings.isNotEmpty() -> CustomRomMethodSummary.TraceCount(symbolFindings.size)
+                !nativeAvailable -> CustomRomMethodSummary.Unavailable
+                !symbolScanAvailable -> CustomRomMethodSummary.Unsupported
+                else -> CustomRomMethodSummary.Clean
+            },
         ),
         CustomRomMethodResult(
             label = "nativeLibrary",
             summary = if (nativeAvailable) "Loaded" else "Unavailable",
             outcome = if (nativeAvailable) CustomRomMethodOutcome.CLEAN else CustomRomMethodOutcome.SUPPORT,
+            kind = CustomRomMethodKind.NATIVE_LIBRARY,
+            summaryCopy = if (nativeAvailable) CustomRomMethodSummary.Loaded else CustomRomMethodSummary.Unavailable,
         ),
     )
 }

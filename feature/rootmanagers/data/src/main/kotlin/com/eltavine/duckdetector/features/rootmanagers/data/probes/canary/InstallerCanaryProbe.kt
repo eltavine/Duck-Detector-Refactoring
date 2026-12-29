@@ -30,6 +30,7 @@ import android.os.Build
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.detector.ConsentDecision
 import com.eltavine.duckdetector.core.evidence.FailureName
+import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryDetail
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryObservation
 import com.eltavine.duckdetector.features.rootmanagers.domain.InstallerCanaryState
 import java.io.File
@@ -50,26 +51,38 @@ class InstallerCanaryProbe(
     suspend fun observe(): InstallerCanaryObservation {
         return try {
             if (InstallerCanaryConsentStore(context).decision() != ConsentDecision.GRANTED) return InstallerCanaryObservation()
-            if (Build.VERSION.SDK_INT !in 33..37) return state(InstallerCanaryState.UNSUPPORTED, "Researched platform range: Android 13–17.")
+            if (Build.VERSION.SDK_INT !in 33..37) return state(
+                InstallerCanaryState.UNSUPPORTED,
+                InstallerCanaryDetail.ResearchedPlatformRange,
+            )
             try {
                 context.assets.open("rootmanagers/installer-canary.apk").close()
             } catch (_: java.io.IOException) {
-                return state(InstallerCanaryState.UNAVAILABLE, "A host-signed installer canary asset is not available.")
+                return state(InstallerCanaryState.UNAVAILABLE, InstallerCanaryDetail.HostSignedAssetMissing)
             }
             if (context.checkSelfPermission(Manifest.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION) != PackageManager.PERMISSION_GRANTED) {
-                return state(InstallerCanaryState.UNAVAILABLE, "The host does not hold UPDATE_PACKAGES_WITHOUT_USER_ACTION.")
+                return state(InstallerCanaryState.UNAVAILABLE, InstallerCanaryDetail.UpdatePackagesPermissionMissing)
             }
             if (!context.packageManager.canRequestPackageInstalls()) {
-                return state(InstallerCanaryState.USER_ACTION_REQUIRED, "Source-install authorization is unavailable; no settings screen was opened.")
+                return state(
+                    InstallerCanaryState.USER_ACTION_REQUIRED,
+                    InstallerCanaryDetail.SourceInstallAuthorizationUnavailable,
+                )
             }
             FileOutputStream(File(context.filesDir, "installer-canary.lock"), true).channel.use { channel ->
                 val lock = try { channel.tryLock() } catch (_: OverlappingFileLockException) { null }
-                if (lock == null) return state(InstallerCanaryState.THROTTLED, "Another probe owns the installer session.")
+                if (lock == null) return state(
+                    InstallerCanaryState.THROTTLED,
+                    InstallerCanaryDetail.AnotherProbeOwnsSession,
+                )
                 lock.use {
                     val prefs = context.getSharedPreferences("installer_permission_canary", Context.MODE_PRIVATE)
                     val now = SystemClock.elapsedRealtime()
                     val last = prefs.getLong("last_attempt_elapsed", -60_001)
-                    if (now - last in 0..60_000) return state(InstallerCanaryState.THROTTLED, "Wait at least 60 seconds between installation checks.")
+                    if (now - last in 0..60_000) return state(
+                        InstallerCanaryState.THROTTLED,
+                        InstallerCanaryDetail.RateLimitCooldown(seconds = 60),
+                    )
                     val file = File.createTempFile("installer-canary-", ".apk", context.cacheDir)
                     try {
                         context.assets.open("rootmanagers/installer-canary.apk").use { input ->
@@ -92,7 +105,10 @@ class InstallerCanaryProbe(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            state(InstallerCanaryState.UNAVAILABLE, FailureName.messageOrName(failure))
+            state(
+                InstallerCanaryState.UNAVAILABLE,
+                InstallerCanaryDetail.Raw(FailureName.messageOrName(failure)),
+            )
         }
     }
 
@@ -135,7 +151,7 @@ class InstallerCanaryProbe(
                 session.commit(pending.intentSender)
             }
             return withTimeoutOrNull(callbackTimeoutMillis) { result.await() }
-                ?: state(InstallerCanaryState.TIMED_OUT, "Installer callback timed out.")
+                ?: state(InstallerCanaryState.TIMED_OUT, InstallerCanaryDetail.CallbackTimedOut)
         } finally {
             // Only abandon this probe's own session, including pending-user-action sessions.
             runCatching { installer.abandonSession(sessionId) }
@@ -144,5 +160,9 @@ class InstallerCanaryProbe(
         }
     }
 
-    private fun state(state: InstallerCanaryState, detail: String) = InstallerCanaryObservation(state, detail = detail)
+    private fun state(state: InstallerCanaryState, detail: InstallerCanaryDetail) = InstallerCanaryObservation(
+        state = state,
+        detail = detail.canonicalEnglish(),
+        detailKind = detail,
+    )
 }

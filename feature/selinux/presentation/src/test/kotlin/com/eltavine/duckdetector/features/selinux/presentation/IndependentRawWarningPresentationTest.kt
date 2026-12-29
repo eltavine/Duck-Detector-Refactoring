@@ -81,10 +81,15 @@ class IndependentRawWarningPresentationTest {
         val report = SelinuxReport.loading().copy(
             stage = SelinuxStage.READY, mode = SelinuxMode.ENFORCING,
             methods = listOf(
-                SelinuxCheckResult(SelinuxOracle.POLICYLOAD_SEQNO.label, "Seqno split", false, false,
-                    oracle = SelinuxOracle.POLICYLOAD_SEQNO),
-                SelinuxCheckResult(SelinuxOracle.DIRTY_SEPOLICY_RAW.label, "Raw/API disagreement", false, false,
-                    oracle = SelinuxOracle.DIRTY_SEPOLICY_RAW, dirtySepolicyDanger = true),
+                SelinuxCheckResult(
+                    method = SelinuxOracle.POLICYLOAD_SEQNO.label, status = "Seqno split",
+                    isSecure = false, permissionDenied = false, oracle = SelinuxOracle.POLICYLOAD_SEQNO,
+                ),
+                SelinuxCheckResult(
+                    method = SelinuxOracle.DIRTY_SEPOLICY_RAW.label, status = "Raw/API disagreement",
+                    isSecure = false, permissionDenied = false,
+                    oracle = SelinuxOracle.DIRTY_SEPOLICY_RAW, dirtySepolicyDanger = true,
+                ),
             ),
         )
         val model = SelinuxCardModelMapper().map(report)

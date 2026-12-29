@@ -27,6 +27,7 @@
 #include <fcntl.h>
 
 #include "nativeroot/common/io_utils.h"
+#include "nativeroot/common/native_copy.h"
 
 namespace duckdetector::nativeroot {
     namespace {
@@ -45,15 +46,16 @@ namespace duckdetector::nativeroot {
             bool kernel_su;
             bool apatch;
             bool magisk;
+            copy::CopyText (*label_copy)();
         };
 
         constexpr ProcessRule kProcessRules[] = {
-                {"ksud",     "KernelSU process",    true,  false, false},
-                {"kernelsu", "KernelSU process",    true,  false, false},
-                {"apd",      "APatch process",      false, true,  false},
-                {"apatch",   "APatch process",      false, true,  false},
-                {"kpatch",   "KernelPatch process", false, true,  false},
-                {"magiskd",  "Magisk process",      false, false, true},
+                {"ksud",     "KernelSU process",    true,  false, false, &copy::ProcessLabelKernelsu},
+                {"kernelsu", "KernelSU process",    true,  false, false, &copy::ProcessLabelKernelsu},
+                {"apd",      "APatch process",      false, true,  false, &copy::ProcessLabelApatch},
+                {"apatch",   "APatch process",      false, true,  false, &copy::ProcessLabelApatch},
+                {"kpatch",   "KernelPatch process", false, true,  false, &copy::ProcessLabelKpatch},
+                {"magiskd",  "Magisk process",      false, false, true,  &copy::ProcessLabelMagisk},
         };
 
         std::string read_process_label(const char *pid_name) {
@@ -140,6 +142,9 @@ namespace duckdetector::nativeroot {
                                             .detail = "PID " + std::string(entry->d_name) + ": " +
                                                       label,
                                             .severity = Severity::kDanger,
+                                            .label_copy = rule.label_copy(),
+                                            .detail_copy = copy::ProcessDetailPid(
+                                                    std::string(entry->d_name), label),
                                     }
                             );
                         }

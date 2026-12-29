@@ -16,6 +16,7 @@
  */
 
 #include "nativeroot/probes/ksu_supercall_probe.h"
+#include "nativeroot/common/native_copy.h"
 
 #include "common/seccomp_child.h"
 
@@ -155,7 +156,9 @@ namespace duckdetector::nativeroot {
         Finding build_finding(
                 const std::string &value,
                 const std::string &detail,
-                const Severity severity
+                const Severity severity,
+                const copy::CopyText &value_copy,
+                const copy::CopyText &detail_copy
         ) {
             return Finding{
                     .group = "SYSCALL",
@@ -163,6 +166,9 @@ namespace duckdetector::nativeroot {
                     .value = value,
                     .detail = detail,
                     .severity = severity,
+                    .label_copy = copy::KsuSupercallLabel(),
+                    .value_copy = value_copy,
+                    .detail_copy = detail_copy,
             };
         }
 
@@ -218,11 +224,36 @@ namespace duckdetector::nativeroot {
             detail += "\nSafe mode: unavailable";
         }
 
+        const copy::CopyArg lkm_flag = is_lkm ? copy::CopyArg(copy::KsuSupercallFlagLkm())
+                                              : copy::CopyArg(copy::KsuSupercallFlagNonLkm());
+        const copy::CopyArg load_flag = is_late_load
+                ? copy::CopyArg(copy::KsuSupercallFlagLateLoad())
+                : copy::CopyArg(copy::KsuSupercallFlagEarlyLoad());
+        const copy::CopyText flags_copy = is_pr_build
+                ? (is_manager ? copy::KsuSupercallFlagsPrManager(lkm_flag, load_flag)
+                              : copy::KsuSupercallFlagsPr(lkm_flag, load_flag))
+                : (is_manager ? copy::KsuSupercallFlagsManager(lkm_flag, load_flag)
+                              : copy::KsuSupercallFlagsPlain(lkm_flag, load_flag));
+        const copy::CopyText safe_mode_copy = copy::KsuSupercallSafeMode(
+                packet.safemode_supported != 0
+                        ? (in_safe_mode ? copy::CopyArg(copy::KsuSupercallSafeModeEnabled())
+                                        : copy::CopyArg(copy::KsuSupercallSafeModeDisabled()))
+                        : copy::CopyArg(copy::KsuSupercallSafeModeUnavailable())
+        );
+        const copy::CopyText detail_copy = copy::KsuSupercallDetail(
+                packet.version,
+                flags_copy,
+                packet.features,
+                safe_mode_copy
+        );
+
         result.findings.push_back(
                 build_finding(
                         "v" + std::to_string(packet.version),
                         detail,
-                        Severity::kDanger
+                        Severity::kDanger,
+                        copy::KsuSupercallValueVersion(packet.version),
+                        detail_copy
                 )
         );
 
@@ -234,6 +265,9 @@ namespace duckdetector::nativeroot {
                             .value = "Enabled",
                             .detail = "KSU_IOCTL_CHECK_SAFEMODE reported safe mode enabled.",
                             .severity = Severity::kInfo,
+                            .label_copy = copy::KsuSafeModeLabel(),
+                            .value_copy = copy::KsuSafeModeValueEnabled(),
+                            .detail_copy = copy::KsuSafeModeDetailEnabled(),
                     }
             );
         }

@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">مؤشرات البناء</string>
-    <string name="customrom_section_runtime_signals">مؤشرات وقت التشغيل</string>
-    <string name="customrom_section_framework_traces">آثار Framework</string>
-    <string name="customrom_section_impact">التأثير</string>
-    <string name="customrom_section_detection_methods">طرق الكشف</string>
-    <string name="customrom_section_scan_summary">ملخص الفحص</string>
+    <string name="customrom_copy_title">ROM مخصص</string>
+    <string name="customrom_copy_subtitle_ready_full">%1$s خاصية · %2$s خاصية تعديل · %3$s حزمة · %4$s خدمة مسماة</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">%1$s خاصية · خصائص التعديل غير متاحة · %2$s حزمة · %3$s خدمة مسماة</string>
+    <string name="customrom_copy_verdict_loading">جارٍ فحص مؤشرات البرامج الثابتة المعدّلة</string>
+    <string name="customrom_copy_verdict_reduced">تغطية فحص ROM المخصص محدودة</string>
+    <string name="customrom_copy_summary_loading">تجمع فحوص خصائص النظام وسلامة منطقة الخصائص والحزم والخدمات أثناء التشغيل وآثار إطار العمل وخرائط الموارد أدلة البرامج الثابتة المحلية.</string>
+    <string name="customrom_copy_summary_failed">فشل فحص Custom ROM قبل تجميع الأدلة.</string>
+    <string name="customrom_copy_summary_detected">تشير خصائص البناء أو سلامة منطقة الخصائص أو حالة محمّل الإقلاع أو حزم وخدمات التشغيل أو آثار إطار العمل والرموز الأصلية أو شذوذ خرائط الموارد إلى برنامج ثابت معدّل أو تغييرات بأسلوب resetprop أو سلسلة إقلاع مفتوحة القفل.</string>
+    <string name="customrom_copy_summary_native_unavailable">لم تكن تغطية الفحوص الأصلية متاحة في هذا الإصدار، لذا استُخدمت فحوص Java فقط.</string>
+    <string name="customrom_copy_summary_reduced_coverage">كانت الفحوص المتاحة سليمة، لكن تغطية ظهور الحزم أو منطقة الخصائص أو الرموز الأصلية غير مكتملة في هذا الإصدار.</string>
+    <string name="customrom_copy_summary_clean">لم تكشف الفحوص المحلية عن علامات شائعة لـ Custom ROM أو شذوذ في منطقة الخصائص أو الخدمات أو الحزم أو آثار إطار العمل والرموز الأصلية أو خرائط الموارد.</string>
+    <string name="customrom_copy_label_roms">ROMs</string>
+    <string name="customrom_copy_label_build">البناء</string>
+    <string name="customrom_copy_label_runtime">وقت التشغيل</string>
+    <string name="customrom_copy_label_native">أصلي</string>
+    <string name="customrom_copy_value_pending">قيد الانتظار</string>
+    <string name="customrom_copy_value_none">لا يوجد</string>
+    <string name="customrom_copy_value_unavailable">غير متاح</string>
+    <string name="customrom_copy_value_loaded">تم التحميل</string>
+    <string name="customrom_copy_text_impact_gathering">جارٍ جمع أدلة العلامة التجارية للبرنامج الثابت المحلي وإطار العمل.</string>
+    <string name="customrom_copy_text_impact_aftermarket">يمكن للبرامج الثابتة المعدّلة أن تغيّر بشكل مشروع خصائص البناء وتخزين الخصائص وحالة محمّل الإقلاع والخدمات ذات الامتيازات والإعدادات الأمنية الافتراضية.</string>
+    <string name="customrom_copy_text_impact_attestation">قد يختلف سلوك Attestation وPlay Integrity وبعض تطبيقات البنوك أو التطبيقات الحساسة لـ DRM على custom ROM أو boot chain معدلة.</string>
+    <string name="customrom_copy_text_impact_not_proof">هذه الإشارة وحدها لا تثبت وجود اختراق ضار أو وصول Root نشط.</string>
+    <string name="customrom_copy_text_impact_native_unavailable">لم تتوفر التغطية الأصلية في هذا الإصدار، لذلك لا توجد نتائج تتبّع أصلية نظيفة.</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">لم تظهر أي علامة على ROM مخصصة في الفحوص المتاحة، لكن تغطية ظهور الحزم أو الخدمات أو منطقة الخصائص أو الرموز الأصلية كانت غير مكتملة.</string>
+    <string name="customrom_copy_text_impact_no_common_traces">لم يتم العثور على علامات شائعة للبرامج الثابتة المعدّلة أو منطقة الخصائص أو إطار العمل.</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">يمكن لذاكرة ROM مصممة بعناية إزالة العلامات الواضحة، لذا فإن غيابها لا يثبت استخدام البرنامج الثابت الأصلي.</string>
+    <string name="customrom_copy_label_system_properties">خصائص النظام</string>
+    <string name="customrom_copy_label_build_fields">حقول البناء</string>
+    <string name="customrom_copy_label_modification">التعديل</string>
+    <string name="customrom_copy_label_packages">الحزم</string>
+    <string name="customrom_copy_label_services">الخدمات</string>
+    <string name="customrom_copy_label_reflection">الانعكاس</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">لم تتوفر تغطية تتبّع إطار العمل الأصلي في هذا الإصدار.</string>
+    <string name="customrom_copy_label_properties_checked">الخصائص التي تم فحصها</string>
+    <string name="customrom_copy_label_build_fields_checked">حقول البناء التي تم فحصها</string>
+    <string name="customrom_copy_label_modification_props_checked">خصائص التعديل التي تم فحصها</string>
+    <string name="customrom_copy_label_prop_area_contexts">سياقات منطقة الخصائص</string>
+    <string name="customrom_copy_label_prop_area_anomalies">شذوذات منطقة الخصائص</string>
+    <string name="customrom_copy_label_prop_item_anomalies">شذوذات عناصر الخصائص</string>
+    <string name="customrom_copy_label_packages_checked">الحزم التي تم فحصها</string>
+    <string name="customrom_copy_label_package_visibility">إمكانية رؤية الحزم</string>
+    <string name="customrom_copy_label_named_services_checked">الخدمات المسماة التي تم فحصها</string>
+    <string name="customrom_copy_label_services_listed">الخدمات المدرجة</string>
+    <string name="customrom_copy_label_native_library">المكتبة الأصلية</string>
+    <string name="customrom_copy_value_full">كامل</string>
+    <string name="customrom_copy_value_unknown">غير معروف</string>
+    <string name="customrom_copy_label_method_property_scan">فحص الخصائص</string>
+    <string name="customrom_copy_label_method_build_field_scan">فحص حقول البناء</string>
+    <string name="customrom_copy_label_method_modification_scan">فحص التعديلات</string>
+    <string name="customrom_copy_label_method_package_scan">فحص الحزم</string>
+    <string name="customrom_copy_label_method_service_scan">فحص الخدمات</string>
+    <string name="customrom_copy_label_method_reflection_scan">فحص reflection</string>
+    <string name="customrom_copy_label_method_maps_injection">حقن maps</string>
+    <string name="customrom_copy_label_method_native_files">فحوص الملفات الأصلية</string>
+    <string name="customrom_copy_label_method_native_policy">فحوص السياسة الأصلية</string>
+    <string name="customrom_copy_label_method_native_symbols">فحوص الرموز الأصلية</string>
+    <string name="customrom_copy_section_build_signals">مؤشرات البناء</string>
+    <string name="customrom_copy_section_runtime_signals">مؤشرات وقت التشغيل</string>
+    <string name="customrom_copy_section_framework_traces">آثار Framework</string>
+    <string name="customrom_copy_section_impact">التأثير</string>
+    <string name="customrom_copy_section_methods">طرق الكشف</string>
+    <string name="customrom_copy_section_scan_summary">ملخص الفحص</string>
 </resources>

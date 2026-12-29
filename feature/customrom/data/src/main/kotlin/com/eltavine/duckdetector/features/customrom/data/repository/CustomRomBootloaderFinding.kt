@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.customrom.data.repository
 
 import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationFinding
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationCopy
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomModificationKind
 
 private val UNLOCKED_VALUES = setOf("0", "unlocked", "false")
 
@@ -37,5 +39,6 @@ internal fun bootloaderUnlockFinding(lockState: String?): CustomRomModificationF
         signal = "ro.boot.flash.locked",
         summary = "Unlocked bootloader",
         detail = "ro.boot.flash.locked=$value",
+        copy = CustomRomModificationCopy(CustomRomModificationKind.BOOTLOADER),
     )
 }

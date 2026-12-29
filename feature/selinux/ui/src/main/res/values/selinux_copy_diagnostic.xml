@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_status_error">Error</string>
+    <string name="selinux_copy_status_unknown">Unknown</string>
+    <string name="selinux_copy_status_not_found">Not found</string>
+    <string name="selinux_copy_status_timeout">Timed out</string>
+    <string name="selinux_copy_status_no_output">No output</string>
+    <string name="selinux_copy_status_failed">Failed</string>
+    <string name="selinux_copy_status_blocked">Blocked</string>
+    <string name="selinux_copy_status_unreadable">Unreadable</string>
+    <string name="selinux_copy_status_empty">Empty</string>
+    <string name="selinux_copy_status_unexpected_context">Unexpected context</string>
+    <string name="selinux_copy_status_unknown_context">Unknown context</string>
+    <string name="selinux_copy_status_detected">Detected</string>
+    <string name="selinux_copy_status_inconclusive">Inconclusive</string>
+    <string name="selinux_copy_status_permission_limited">Permission limited</string>
+    <string name="selinux_copy_status_unsupported">Unsupported</string>
+    <string name="selinux_copy_status_unavailable">Unavailable</string>
+    <string name="selinux_copy_status_filesystem_not_mounted">SELinux filesystem not mounted</string>
+    <string name="selinux_copy_status_filesystem_not_observable">SELinux filesystem not observable</string>
+    <string name="selinux_copy_status_filesystem_active">SELinux filesystem active</string>
+    <string name="selinux_copy_status_filesystem_mounted">SELinux filesystem mounted</string>
+    <string name="selinux_copy_status_enforcing">Enforcing</string>
+    <string name="selinux_copy_status_permissive">Permissive</string>
+    <string name="selinux_copy_status_disabled">Disabled</string>
+    <string name="selinux_copy_status_blocked_enforcing">Blocked (enforcing)</string>
+    <string name="selinux_copy_status_proc_attr_labeled">Labeled process context</string>
+    <string name="selinux_copy_status_socket_privileged_recognized">Privileged socket context recognized</string>
+    <string name="selinux_copy_status_socket_tested_not_recognized">Tested socket contexts not recognized</string>
+    <string name="selinux_copy_status_status_header_anomaly">Status header anomaly</string>
+    <string name="selinux_copy_status_dirty_sepolicy_error">DirtySepolicy error</string>
+    <string name="selinux_copy_status_timing_strong_asymmetry">Strong timing asymmetry (experimental)</string>
+    <string name="selinux_copy_status_timing_no_reproducible_asymmetry">No reproducible asymmetry</string>
+    <string name="selinux_copy_status_timing_direction_counts_unavailable">Timing direction counts unavailable</string>
+    <string name="selinux_copy_status_ksu_faster">KernelSU path returned faster in %1$s of %2$s pairs</string>
+    <string name="selinux_copy_status_ksu_slower">KernelSU path was not faster: %1$s slower of %2$s pairs</string>
+    <string name="selinux_copy_detail_filesystem_absent">No SELinux filesystem entry was found at %1$s.</string>
+    <string name="selinux_copy_detail_filesystem_not_observable">The SELinux filesystem at %1$s is not observable.</string>
+    <string name="selinux_copy_detail_filesystem_check_failed">SELinux filesystem check failed.</string>
+    <string name="selinux_copy_detail_filesystem_active_nodes">Active SELinux filesystem nodes were observed.</string>
+    <string name="selinux_copy_detail_filesystem_present">The SELinux filesystem is present and mounted.</string>
+    <string name="selinux_copy_detail_sysfs_enforce_value">SELinux status at %1$s reports enforce=%2$s.</string>
+    <string name="selinux_copy_detail_sysfs_unexpected_value">SELinux status reported an unexpected enforce value.</string>
+    <string name="selinux_copy_detail_sysfs_enforce_unreadable">SELinux status enforce value was unreadable.</string>
+    <string name="selinux_copy_detail_sysfs_enforce_absent">SELinux status enforce node is absent.</string>
+    <string name="selinux_copy_detail_access_blocked_by_policy">Access to the SELinux filesystem was blocked by policy.</string>
+    <string name="selinux_copy_detail_sysfs_check_failed">SELinux status check failed.</string>
+    <string name="selinux_copy_detail_getenforce_timeout">getenforce timed out after %1$s seconds.</string>
+    <string name="selinux_copy_detail_command_returned">getenforce returned %1$s.</string>
+    <string name="selinux_copy_detail_command_blocked">getenforce was blocked.</string>
+    <string name="selinux_copy_detail_command_stderr">getenforce stderr: %1$s</string>
+    <string name="selinux_copy_detail_command_empty">getenforce produced no output.</string>
+    <string name="selinux_copy_detail_command_unexpected">getenforce returned an unexpected value: %1$s</string>
+    <string name="selinux_copy_detail_execution_blocked">Command execution was blocked.</string>
+    <string name="selinux_copy_detail_getenforce_failed">getenforce failed.</string>
+    <string name="selinux_copy_detail_access_denied">Access denied (EACCES).</string>
+    <string name="selinux_copy_detail_file_not_found">File not found.</string>
+    <string name="selinux_copy_detail_security_exception">SecurityException while reading proc attr.</string>
+    <string name="selinux_copy_detail_proc_attr_check_failed">Failed to read proc attr/current.</string>
+    <string name="selinux_copy_detail_context_file_empty">The proc attr/current file was empty.</string>
+    <string name="selinux_copy_detail_raw_value">Raw context: %1$s</string>
+    <string name="selinux_copy_detail_context_kernel_init_domain">Process context %1$s uses kernel/init domain type %2$s.</string>
+    <string name="selinux_copy_detail_context_untrusted_app_expected">Expected untrusted_app context; observed %1$s.</string>
+    <string name="selinux_copy_detail_context_labeled_enabled">Process context %1$s is labeled and SELinux is enabled.</string>
+    <string name="selinux_copy_status_with_detections">Detections: %1$s; %2$s</string>
+    <string name="selinux_copy_diag_value_yes">Yes</string>
+    <string name="selinux_copy_diag_value_no">No</string>
+    <string name="selinux_copy_value_accepted">Accepted</string>
+    <string name="selinux_copy_value_rejected">Rejected</string>
+    <string name="selinux_copy_diag_value_unavailable">Unavailable</string>
+    <string name="selinux_copy_value_stable">Stable</string>
+    <string name="selinux_copy_value_unstable">Unstable</string>
+    <string name="selinux_copy_value_dedicated_carrier">Dedicated carrier</string>
+    <string name="selinux_copy_value_raw_selinuxfs_write">Raw selinuxfs write</string>
+    <string name="selinux_copy_detail_carrier">Carrier context: %1$s</string>
+    <string name="selinux_copy_detail_carrier_state">Carrier state: %1$s</string>
+    <string name="selinux_copy_detail_carrier_match">Carrier matches expected context: %1$s</string>
+    <string name="selinux_copy_detail_carrier_control">Carrier control: %1$s</string>
+    <string name="selinux_copy_detail_negative_control">Negative control: %1$s</string>
+    <string name="selinux_copy_detail_file_control">File control: %1$s</string>
+    <string name="selinux_copy_detail_file_negative_control">File negative control: %1$s</string>
+    <string name="selinux_copy_detail_oracle_trusted">Oracle controls trusted: %1$s</string>
+    <string name="selinux_copy_detail_repeatability">Repeatability: %1$s</string>
+    <string name="selinux_copy_detail_evidence_source">Evidence source: %1$s</string>
+    <string name="selinux_copy_detail_query">Query: %1$s</string>
+    <string name="selinux_copy_detail_carrier_failed_before_trusted_result">Carrier failed before a trusted result was available.</string>
+    <string name="selinux_copy_detail_carrier_reachable_wrong_context">Carrier was reachable but reported the wrong context.</string>
+    <string name="selinux_copy_detail_carrier_snapshot_unavailable">Carrier snapshot unavailable.</string>
+    <string name="selinux_copy_detail_ksu_contexts_not_found">Neither KSU context label was found.</string>
+    <string name="selinux_copy_detail_both_ksu_contexts_found">Both KSU context labels were found.</string>
+    <string name="selinux_copy_detail_ksu_contexts_split">KSU contexts split across the probe set.</string>
+    <string name="selinux_copy_detail_context_validity_untrusted">Context validity self-test was untrusted.</string>
+    <string name="selinux_copy_detail_zygote_preload_required">Zygote preload is required for this probe.</string>
+    <string name="selinux_copy_detail_probe_attempted">Probe attempted: %1$s</string>
+    <string name="selinux_copy_detail_status_sequence">status seqno: %1$s</string>
+    <string name="selinux_copy_detail_status_policyload">status policyload: %1$s</string>
+    <string name="selinux_copy_detail_access_avd_seqno">access avd seqno: %1$s</string>
+    <string name="selinux_copy_detail_process_class">process class: %1$s</string>
+    <string name="selinux_copy_detail_failure">Failure: %1$s</string>
+    <string name="selinux_copy_detail_proc_attr_probe_skipped">The proc attr current probe was skipped.</string>
+    <string name="selinux_copy_detail_proc_attr_probe_no_results">The proc attr current probe produced no results.</string>
+    <string name="selinux_copy_detail_proc_attr_controls_note">Control outcomes for each probed context:</string>
+    <string name="selinux_copy_detail_outcome_line">%1$s: outcome=%2$s, target=%3$s, raw=%4$s</string>
+    <string name="selinux_copy_detail_both_ksu_contexts_accepted">Both KSU contexts were accepted.</string>
+    <string name="selinux_copy_detail_ksu_contexts_split_bits">KSU contexts split on individual bits.</string>
+    <string name="selinux_copy_detail_self_test_untrusted">Self-test was untrusted.</string>
+    <string name="selinux_copy_detail_ksu_proc_attr_no_sample">No /proc/attr timing sample was collected.</string>
+    <string name="selinux_copy_detail_ksu_context_timing_unavailable">KSU context timing was unavailable.</string>
+    <string name="selinux_copy_detail_ksu_timing_header">Dedicated carrier timing samples (nanoseconds):</string>
+    <string name="selinux_copy_detail_ksu_timing_median">Median difference=%1$s ns; mean per pair=%2$s ns.</string>
+    <string name="selinux_copy_detail_ksu_timing_trimmed">Trimmed mean difference=%1$s ns.</string>
+    <string name="selinux_copy_detail_ksu_timing_threshold">Flagged when at least %1$s batches lean the same direction.</string>
+    <string name="selinux_copy_detail_ksu_timing_totals">Totals: KSU slower=%1$s, KSU faster=%2$s, equal=%3$s.</string>
+    <string name="selinux_copy_detail_ksu_timing_batch_header">Per-batch breakdown:</string>
+    <string name="selinux_copy_detail_ksu_timing_batch">Batch %1$s: valid pairs=%2$s/%3$s (KSU slower=%4$s, faster=%5$s, equal=%6$s), mean per pair=%7$s ns.</string>
+    <string name="selinux_copy_detail_hide_timing_unavailable">Hide timing measurement was unavailable.</string>
+    <string name="selinux_copy_detail_hide_timing_header">Timing of %1$s (nanoseconds):</string>
+    <string name="selinux_copy_detail_hide_timing_method">Paired reads on the same ordinary-app thread: A is a valid context and B is an equal-length variant with a leading newline; both writes return -EACCES.</string>
+    <string name="selinux_copy_detail_hide_timing_pairs">Pairs=%1$s; A median=%2$s ns; B median=%3$s ns.</string>
+    <string name="selinux_copy_detail_hide_timing_paired">Paired A-B p10/median/p90=%1$s/%2$s/%3$s ns.</string>
+    <string name="selinux_copy_detail_hide_timing_halves">First/second half medians=%1$s/%2$s ns.</string>
+    <string name="selinux_copy_detail_hide_timing_slower">A slower=%1$s/%2$s; context length=%3$s bytes.</string>
+    <string name="selinux_copy_detail_hide_timing_interpretation">Timing alone is device-dependent and not proof of KernelSU; no asymmetry cannot rule out hidden policy.</string>
+    <string name="selinux_copy_detail_socket_no_observations">No App Zygote socket-context observations were recorded.</string>
+    <string name="selinux_copy_detail_socket_oversized">Socket-context report exceeded 16000 characters.</string>
+    <string name="selinux_copy_detail_socket_unknown_schema">Unknown or duplicated socket-context schema.</string>
+    <string name="selinux_copy_detail_socket_identity_gate">App Zygote/enforcing identity gate did not pass.</string>
+    <string name="selinux_copy_detail_socket_invalid_identity">Carrier PID or application UID was invalid.</string>
+    <string name="selinux_copy_detail_socket_malformed">Malformed socket-context record.</string>
+    <string name="selinux_copy_detail_socket_unknown_case">Unknown socket-context case, round or numeric value.</string>
+    <string name="selinux_copy_detail_socket_duplicate">Duplicated socket-context record.</string>
+    <string name="selinux_copy_detail_socket_setup_denied">Socket setup was denied; no context conclusion.</string>
+    <string name="selinux_copy_detail_socket_unavailable">NETLINK_SELINUX socket or xattr is unavailable.</string>
+    <string name="selinux_copy_detail_socket_incomplete">Incomplete socket-context collection, changed identity, unexpected success or extra records.</string>
+    <string name="selinux_copy_detail_socket_controls_failed">Malformed, absent-type or stock socket controls failed; no context conclusion.</string>
+    <string name="selinux_copy_detail_socket_unstable_refusal">Unstable or unclassified target refusal: %1$s</string>
+    <string name="selinux_copy_detail_socket_recognized_prefix">NETLINK_SELINUX socket relabels recognized: %1$s.</string>
+    <string name="selinux_copy_detail_socket_recognized_controls">Three rounds matched EINVAL malformed/absent controls and an EACCES stock control before and after.</string>
+    <string name="selinux_copy_detail_socket_recognized_limit">This supports non-stock SELinux policy, not active root privilege.</string>
+    <string name="selinux_copy_detail_socket_recognized_correlation">Correlated with other context-validity probes; updated KernelSU hiding can suppress it.</string>
+    <string name="selinux_copy_detail_socket_not_recognized">Controls passed; tested labels returned EINVAL. Hidden policy is not excluded.</string>
+    <string name="selinux_copy_status_ignored_tail_rejection_observed">Ignored-tail rejection observed</string>
+    <string name="selinux_copy_status_no_ignored_tail_rejection">No ignored-tail rejection observed</string>
+    <string name="selinux_copy_status_nul_rejection_observed">NUL-tail rejection observed</string>
+    <string name="selinux_copy_status_no_nul_rejection">No NUL-tail rejection observed</string>
+    <string name="selinux_copy_status_fd_early_return">Early return observed (%1$s)</string>
+    <string name="selinux_copy_status_no_fd_bypass">No FD bypass observed</string>
+    <string name="selinux_copy_diag_value_missing">Missing</string>
+    <string name="selinux_copy_detail_access_tail_unavailable">No App Zygote parent /access ignored-tail result.</string>
+    <string name="selinux_copy_detail_access_tail_oversized">Oversized native ignored-tail report.</string>
+    <string name="selinux_copy_detail_access_tail_unverified_identity">Unverified App Zygote parent identity.</string>
+    <string name="selinux_copy_detail_access_tail_gate_failed">App Zygote, enforcing or seccomp gate failed: %1$s.</string>
+    <string name="selinux_copy_detail_access_tail_incomplete">Incomplete experiment or changed process identity.</string>
+    <string name="selinux_copy_detail_access_tail_missing_prefix">Missing frozen SELinuxFS access prefix.</string>
+    <string name="selinux_copy_detail_access_tail_malformed_prefix">Malformed or inconsistent self-access query prefix.</string>
+    <string name="selinux_copy_detail_access_tail_placebo_length">Hidden tails and placebo lengths differ.</string>
+    <string name="selinux_copy_detail_access_tail_malformed_record">Malformed native /access record: %1$s</string>
+    <string name="selinux_copy_detail_access_tail_unknown_record">Unknown case, round or numeric record.</string>
+    <string name="selinux_copy_detail_access_tail_duplicate">Duplicate /access record.</string>
+    <string name="selinux_copy_detail_access_tail_missing_records">Missing /access records: %1$s/%2$s.</string>
+    <string name="selinux_copy_detail_access_tail_permission_denied">The App Zygote /access request was denied by a permission gate.</string>
+    <string name="selinux_copy_detail_access_tail_baseline_not_av">Baseline reply is not a six-field AV decision.</string>
+    <string name="selinux_copy_detail_access_tail_control_failed">Ordinary /access control or reply equality failed: %1$s round=%2$s</string>
+    <string name="selinux_copy_detail_access_tail_invalid_source">Invalid source control did not return EINVAL.</string>
+    <string name="selinux_copy_detail_access_tail_experiment_summary">App Zygote pid=%1$s uid=%2$s context=%3$s, enforcing=1 seccomp=2. Four rounds with the same source, target and class. Base, equal-length :inv:/:inv_file: placebos and :ksuX all returned the same six-field access response; invalid-source EINVAL verified. %4$s.</string>
+    <string name="selinux_copy_detail_access_tail_rejected_suffix">Both hidden-type tails returned EINVAL in every round while the parser-equivalent control tails succeeded. Implementation-specific parser/scanner mismatch, not universal root proof. Shared mechanism with other SELinux Hide probes must not be counted as independent evidence.</string>
+    <string name="selinux_copy_detail_access_tail_succeeded_suffix">Both hidden suffixes were accepted. Absence does not exclude a hook.</string>
+    <string name="selinux_copy_detail_access_tail_mixed_suffix">Mixed, missing or otherwise unexpected hidden-tail results.</string>
+    <string name="selinux_copy_detail_context_nul_unavailable">No App Zygote /context NUL-tail record.</string>
+    <string name="selinux_copy_detail_context_nul_oversized">Oversized SELinuxFS NUL-tail report.</string>
+    <string name="selinux_copy_detail_context_nul_not_collected">The carrier did not collect /context NUL-tail observations.</string>
+    <string name="selinux_copy_detail_context_nul_unverified_identity">Unverified App Zygote parent identity.</string>
+    <string name="selinux_copy_detail_context_nul_gate_failed">App Zygote, UID, enforcing or seccomp gate failed.</string>
+    <string name="selinux_copy_detail_context_nul_incomplete">Incomplete /context NUL-tail collection or changed identity.</string>
+    <string name="selinux_copy_detail_context_nul_placebo_length">Hidden NUL tails and placebos have different lengths.</string>
+    <string name="selinux_copy_detail_context_nul_malformed_record">Malformed /context record: %1$s</string>
+    <string name="selinux_copy_detail_context_nul_unknown_record">Unknown NUL-tail case, round or result.</string>
+    <string name="selinux_copy_detail_context_nul_duplicate">Duplicate /context NUL-tail record.</string>
+    <string name="selinux_copy_detail_context_nul_missing_records">Missing NUL-tail records: %1$s/%2$s.</string>
+    <string name="selinux_copy_detail_context_nul_denied">App Zygote /context open/write denied.</string>
+    <string name="selinux_copy_detail_context_nul_baseline_not_carrier">Baseline /context response is not the current carrier label.</string>
+    <string name="selinux_copy_detail_context_nul_control_failed">NUL-tail control failed: %1$s round=%2$s</string>
+    <string name="selinux_copy_detail_context_nul_summary">App Zygote context=%1$s, enforcing=1 seccomp=2. Four rounds using the same valid context before the first NUL. Base, equal-length placebos and :ksuX all returned the same canonical context. %2$s.</string>
+    <string name="selinux_copy_detail_context_nul_rejected_suffix">Only hidden-type bytes beyond the first NUL returned EINVAL. This parser/scanner mismatch shares the same Hide mechanism as /access; it is not independent or universal proof of root.</string>
+    <string name="selinux_copy_detail_context_nul_accepted_suffix">Both hidden tails succeeded; absence does not exclude SELinux Hide.</string>
+    <string name="selinux_copy_detail_context_nul_mixed_suffix">Mixed or unexpected hidden-tail results cannot prove a scanner mismatch.</string>
+    <string name="selinux_copy_detail_fd_unavailable">No app_zygote parent same-FD record.</string>
+    <string name="selinux_copy_detail_fd_oversized">Oversized native transaction report.</string>
+    <string name="selinux_copy_detail_fd_unverified_identity">Unverified app_zygote parent identity.</string>
+    <string name="selinux_copy_detail_fd_malformed_records">Malformed same-FD record collection.</string>
+    <string name="selinux_copy_detail_fd_controls_failed">FD-reuse preflight or record controls failed.</string>
+    <string name="selinux_copy_detail_fd_record_summary">App Zygote PID=%1$s UID=%2$s context=%3$s. Native verdict=%4$s; verified verdict=%5$s.</string>
+    <string name="selinux_copy_detail_fd_record_preflight">Preflight: valid→valid, invalid→invalid, invalid→valid all consumed their FD.</string>
+    <string name="selinux_copy_detail_fd_record_case">%1$s: %2$s</string>
+    <string name="selinux_copy_detail_fd_record_native_mismatch">Native summary differs from the verified raw write records; the per-write errno and controls take precedence.</string>
+    <string name="selinux_copy_detail_fd_record_detected">A complete same-FD early-return signature was observed for at least one xxksu-specific context. This is a strong, implementation-specific transaction-state anomaly, not universal proof of root.</string>
+    <string name="selinux_copy_detail_fd_record_stock">No same-FD early-return signature was observed; both candidate contexts consumed their transaction FD. This does not exclude xxksu or root.</string>
+    <string name="selinux_copy_detail_fd_record_inconclusive">No complete early-return signature was established. One or more candidate responses were unexpected; the result does not establish absence or presence of xxksu.</string>
+    <string name="selinux_copy_detail_rule_system_server_execmem">Observed edge: system_server -&gt; system_server:process execmem. This should stay denied on stock policy because executable system_server memory is supporting dirty-policy evidence.</string>
+    <string name="selinux_copy_detail_rule_fsck_sys_admin">Observed edge: fsck_untrusted -&gt; fsck_untrusted:capability sys_admin. Informational only: AOSP Android 14 forbids this permission, but device or ROM policies may differ. An allowed result alone does not establish root or policy tampering and does not contribute to the dirty-policy warning.</string>
+    <string name="selinux_copy_detail_rule_shell_su_transition">Observed edge: shell -&gt; su:process transition. This is only evaluated for confirmed user builds because stock user builds should not expose an AOSP su transition path.</string>
+    <string name="selinux_copy_detail_rule_adbd_adbroot_binder">Observed edge: adbd -&gt; adbroot:binder call. This should stay denied on stock policy because it is supporting adb-root dirty-policy evidence.</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_magisk_binder">Observed edge: untrusted_app -&gt; magisk:binder call. This should stay denied on stock policy because ordinary apps should not talk to a Magisk domain over binder.</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_ksu_file_read">Observed edge: untrusted_app -&gt; ksu_file:file read. This should stay denied on stock policy because ordinary apps should not read KernelSU-labeled files.</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_lsposed_file_read">Observed edge: untrusted_app -&gt; lsposed_file:file read. This should stay denied on stock policy because ordinary apps should not read LSPosed-labeled files.</string>
+    <string name="selinux_copy_detail_rule_magisk_droidspacesd_transition">Observed edge: magisk -&gt; droidspacesd:process dyntransition. Droidspaces seeds this transition from its module policy so Magisk-rooted execution can move into the dedicated droidspacesd domain.</string>
+    <string name="selinux_copy_detail_rule_su_droidspacesd_transition">Observed edge: su -&gt; droidspacesd:process dyntransition. Droidspaces exposes this transition so an su-rooted process can enter the dedicated droidspacesd domain.</string>
+    <string name="selinux_copy_detail_rule_system_server_droidspacesd_binder">Observed edge: system_server -&gt; droidspacesd:binder call. Droidspaces allows system_server to talk to the dedicated droidspacesd service over binder.</string>
+    <string name="selinux_copy_detail_rule_msd_app_daemon_connect">Observed edge: msd_app -&gt; msd_daemon:unix_stream_socket connectto. MSD relies on this dedicated app/domain socket path to talk to its daemon.</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_self_connect">Observed edge: msd_daemon -&gt; msd_daemon:unix_stream_socket connectto. MSD explicitly denies self-connect as a sanity check for its loaded policy shape.</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_selinuxfs_read">Observed edge: msd_daemon -&gt; selinuxfs:file read. MSD\'s daemon uses this to verify enforcing SELinux state before accepting clients.</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_configfs_dir_search">Observed edge: msd_daemon -&gt; configfs:dir search. MSD\'s daemon needs this to traverse USB gadget configfs state.</string>
+    <string name="selinux_copy_detail_rule_msd_daemon_configfs_file_write">Observed edge: msd_daemon -&gt; configfs:file write. MSD\'s daemon needs this to configure USB gadget mass-storage state.</string>
+    <string name="selinux_copy_detail_rule_untrusted_app_xposed_data_read">Observed edge: untrusted_app -&gt; xposed_data:file read. This should stay denied on stock policy because ordinary apps should not read Xposed data directly.</string>
+    <string name="selinux_copy_detail_rule_zygote_adb_data_search">Observed edge: zygote -&gt; adb_data_file:dir search. This should stay denied on stock policy because zygote should not traverse adb data directories.</string>
+    <string name="selinux_copy_detail_rule_additional">Observed edge: %1$s. DirtySepolicy 2.2 checks this access rule; an allowed edge alone cannot identify its origin.</string>
+    <string name="selinux_copy_detail_dirty_evidence_source">Evidence source=%1$s</string>
+    <string name="selinux_copy_detail_dirty_oracles_allowed">The dedicated access oracles reported this edge as allowed.</string>
+    <string name="selinux_copy_detail_dirty_oracles_denied">The dedicated access oracles reported this edge as denied.</string>
+    <string name="selinux_copy_detail_dirty_oracles_no_verdict">The dedicated access oracles could not produce a verdict for this edge.</string>
+    <string name="selinux_copy_detail_dirty_tracks_disagree">The dedicated native and java app_zygote tracks disagreed on this edge, so the verdict was not trusted.</string>
+    <string name="selinux_copy_detail_dirty_native_track">Native dedicated=%1$s</string>
+    <string name="selinux_copy_detail_dirty_java_track">Java dedicated=%1$s</string>
+    <string name="selinux_copy_status_dirty_sepolicy_warning">DirtySepolicy warning</string>
+    <string name="selinux_copy_status_invalid_access_result">Invalid access result</string>
+    <string name="selinux_copy_status_allowed_rules_observed">Allowed rules observed</string>
+    <string name="selinux_copy_status_root_contexts_observed">Root contexts observed</string>
+    <string name="selinux_copy_status_raw_api_disagreement">Raw API disagreement</string>
+    <string name="selinux_copy_status_repeated_access_disagreement">Repeated access disagreement</string>
+    <string name="selinux_copy_status_partially_collected">Partially collected</string>
+    <string name="selinux_copy_status_untrusted_access_controls">Untrusted access controls</string>
+    <string name="selinux_copy_status_not_collected">Not collected</string>
+    <string name="selinux_copy_status_context_partially_collected">Context partially collected</string>
+    <string name="selinux_copy_status_policy_observations">Policy observations</string>
+    <string name="selinux_copy_status_non_initial_policy_epoch">Non-initial policy epoch</string>
+    <string name="selinux_copy_status_response_valid">Response valid</string>
+    <string name="selinux_copy_value_passed">Passed</string>
+    <string name="selinux_copy_diag_value_failed">Failed</string>
+    <string name="selinux_copy_detail_dirty_raw_method">Method=direct /sys/fs/selinux/access; replay of existing Dirty Policy rule queries</string>
+    <string name="selinux_copy_detail_dirty_raw_transactions">Transactions=%1$s, distinct queries=%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_six_field">Six-field responses=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_invalid">Invalid=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_unavailable">Unavailable=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_controls">Controls=%1$s; stable=%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_access_collection">Access collection=%1$s; context collection=%2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_compatibility">DirtySepolicy 2.2 compatibility=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_original_checks">DirtySepolicy original checks=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_trusted_allows">Trusted raw allows=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_warning_rules">Alert-eligible allowed rules=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_api_disagreement">Raw vs Java disagreement=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_same_epoch">Same-epoch repeated access disagreement=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_context_controls">Context controls=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_class_zero_controls">Class=0 controls=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_context_hits">Context hits=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_avd_seqno">DirtySepolicy avdSeqNo=%1$s; original query uses class=0</string>
+    <string name="selinux_copy_detail_dirty_raw_epoch_deviation">Non-initial avdSeqNo; may be a legitimate policy reload</string>
+    <string name="selinux_copy_detail_dirty_raw_permissive">SELinux access permissive flags observed; API and raw decisions may differ normally</string>
+    <string name="selinux_copy_detail_dirty_raw_status_baseline">Status baseline=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_status_deviations">Status deviations=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_context_fallback">Context fallback=%1$s targets (context -&gt; access -&gt; controlled attr/current)</string>
+    <string name="selinux_copy_detail_dirty_raw_context_line">%1$s: context=%2$s, access=%3$s, attr=%4$s, verdict=%5$s</string>
+    <string name="selinux_copy_detail_dirty_raw_query_line">%1$s: %2$s</string>
+    <string name="selinux_copy_detail_dirty_raw_failed_query">Failed query=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_response">Raw response=%1$s</string>
+    <string name="selinux_copy_detail_dirty_raw_transport_note">A valid response is transport evidence, not proof of a clean policy.</string>
+    <string name="selinux_copy_status_no_anomaly_observed">No anomaly observed</string>
+    <string name="selinux_copy_diag_value_unknown">Unknown</string>
+    <string name="selinux_copy_value_none_observed_or_unavailable">None observed or unavailable</string>
+    <string name="selinux_copy_detail_mount_preload_captured">App zygote preload captured=%1$s</string>
+    <string name="selinux_copy_detail_mount_carrier_verified">Carrier verified=%1$s</string>
+    <string name="selinux_copy_detail_mount_available">Available=%1$s</string>
+    <string name="selinux_copy_detail_mount_attr_ctime">attr/current ctime delta ns=%1$s; errno=%2$s; native coarse clock=%3$s</string>
+    <string name="selinux_copy_detail_mount_attr_condition">NativeTest original attr/current bit1 negative-delta condition=%1$s; NativeTest excludes vivo/VIVO; normal clocks and inode ages can also produce negative deltas.</string>
+    <string name="selinux_copy_detail_mount_info_available">App zygote mountinfo available=%1$s; errno=%2$s</string>
+    <string name="selinux_copy_detail_mount_path_line">%1$s: label=%2$s; errno=%3$s; directory attempted=%4$s; directory result available=%5$s; first readdir entry=%6$s; dir errno=%7$s; app_zygote mount id=%8$s; fs=%9$s; source=%10$s</string>
+    <string name="selinux_copy_detail_mount_comparison_line">Cross-process mount ID %1$s: app_zygote=%2$s, app=%3$s, equal=%4$s</string>
+    <string name="selinux_copy_detail_mount_zygote_gaps">App zygote mount ID gaps=%1$s</string>
+    <string name="selinux_copy_detail_mount_main_gaps">Main process mount ID gaps=%1$s</string>
+    <string name="selinux_copy_detail_mount_native_positives">NativeTest original positives: attr/current=%1$s, directory=%2$s, correlated mount bits=%3$s</string>
+    <string name="selinux_copy_detail_mount_carrier_failed">NativeTest Error 999: App Zygote carrier failed; main mount ID fallback applies.</string>
+    <string name="selinux_copy_detail_mount_coverage_mount">Original mount ID predicate coverage incomplete.</string>
+    <string name="selinux_copy_detail_mount_coverage_directory">Original directory predicate coverage incomplete.</string>
+    <string name="selinux_copy_detail_mount_cross_ns_note">Cross-namespace mount IDs may legitimately differ; original bit predicates are anomalies, not proof of root.</string>
+    <string name="selinux_copy_detail_status_abi_violation">The status node granted requests stock selinuxfs rejects: %1$s.</string>
+    <string name="selinux_copy_detail_status_abi_violation_unfinished">The request set did not finish: %1$s</string>
+    <string name="selinux_copy_detail_status_abi_no_violation">Every nonconforming mmap/mprotect request to the status node was rejected, like stock selinuxfs. A handler that keeps the upstream checks answers the same way.</string>
+    <string name="selinux_copy_status_boundary_verdict_with_mode">%1$s (%2$s)</string>
+    <string name="selinux_copy_detail_boundary_reason">reason=%1$s</string>
+    <string name="selinux_copy_detail_tiocsti_boundary_evidence">Mode=%1$s UID=%2$s context=%3$s tracer=%4$s ptmx_errno=%5$s ptn=%6$s tiocgptn_errno=%7$s tiocsptlck_errno=%8$s pts_errno=%9$s tiocsti_ret=%10$s tiocsti_errno=%11$s</string>
+    <string name="selinux_copy_detail_tiocsti_no_observation">No TIOCSTI boundary observation.</string>
+    <string name="selinux_copy_detail_tiocsti_context_not_ordinary">Context is not an ordinary untrusted_app domain; strong classification requires it.</string>
+    <string name="selinux_copy_detail_tiocsti_denied_eacces">EACCES is the stock enforcing denial; it does not prove an unmodified policy.</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_strong">The ioctl was not denied by SELinux while the report mode is %1$s; this supports modified policy or an unexpected kernel path, not root-tool identification.</string>
+    <string name="selinux_copy_detail_tiocsti_not_denied_mode">SELinux mode is %1$s, so the outcome is attributed to the mode rather than a boundary bypass.</string>
+    <string name="selinux_copy_detail_isolated_boundary_evidence">Mode=%1$s UID=%2$s context=%3$s tracer=%4$s data_dir=%5$s stat_ret=%6$s stat_errno=%7$s enforce_state=%8$s enforce_value=%9$s</string>
+    <string name="selinux_copy_detail_isolated_no_observation">No isolated app-data boundary observation.</string>
+    <string name="selinux_copy_detail_isolated_uid_range">UID is outside the isolated range.</string>
+    <string name="selinux_copy_detail_isolated_context_mismatch">Context is not an isolated_app domain.</string>
+    <string name="selinux_copy_detail_isolated_denied_eacces">EACCES is the expected stock denial; it does not prove an unmodified policy.</string>
+    <string name="selinux_copy_detail_isolated_path_unresolved">Data directory path did not resolve, so denial and absence cannot be separated.</string>
+    <string name="selinux_copy_detail_isolated_allowed_enforcing">Access succeeded while SELinux was enforcing; AOSP policy does not grant isolated_app this access. This is a policy observation, not identification of a root tool.</string>
+    <string name="selinux_copy_detail_isolated_allowed_permissive">Access succeeded with enforce=0; this is attributed to permissive mode.</string>
+    <string name="selinux_copy_detail_isolated_enforce_unresolved">Enforce state could not be resolved; no integrity conclusion.</string>
+</resources>

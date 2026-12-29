@@ -1,25 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-
-    <string name="customrom_section_build_signals">Sinais de build</string>
-    <string name="customrom_section_runtime_signals">Sinais de tempo de execução</string>
-    <string name="customrom_section_framework_traces">Rastros do framework</string>
-    <string name="customrom_section_impact">Impacto</string>
-    <string name="customrom_section_detection_methods">Métodos de detecção</string>
-    <string name="customrom_section_scan_summary">Resumo da verificação</string>
+    <string name="customrom_copy_title">Custom ROM</string>
+    <string name="customrom_copy_subtitle_ready_full">%1$s props · %2$s props de mod · %3$s pacotes · %4$s serviços nomeados</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">%1$s props · props de mod indisponíveis · %2$s pacotes · %3$s serviços nomeados</string>
+    <string name="customrom_copy_verdict_loading">Verificando sinais de firmware de mercado paralelo</string>
+    <string name="customrom_copy_verdict_reduced">A verificação de custom ROM tem cobertura reduzida</string>
+    <string name="customrom_copy_summary_loading">As propriedades do sistema, a integridade de propriedades, os pacotes/serviços de runtime, os rastros do framework e as verificações de mapa de recursos estão coletando evidências locais de firmware.</string>
+    <string name="customrom_copy_summary_failed">A varredura de ROM personalizada falhou antes de as evidências poderem ser reunidas.</string>
+    <string name="customrom_copy_summary_detected">Propriedades de build, integridade da área de propriedades, estado do bootloader, pacotes ou serviços de runtime, rastros do framework, rastros de símbolos nativos ou anomalias de mapa de recursos indicam firmware de mercado paralelo, alterações no estilo resetprop ou uma cadeia de boot desbloqueada.</string>
+    <string name="customrom_copy_summary_native_unavailable">A cobertura nativa estava indisponível nesta build, então apenas as sondas do lado Java foram usadas.</string>
+    <string name="customrom_copy_summary_reduced_coverage">As sondas disponíveis estavam limpas, mas a cobertura de visibilidade de pacotes, área de propriedades ou símbolos nativos estava incompleta neste build.</string>
+    <string name="customrom_copy_summary_clean">Nenhuma marca comum de ROM personalizada, área de propriedades, serviço, pacote, rastro de framework, rastro de símbolo nativo ou anomalia de mapa de recursos surgiu nas sondas locais.</string>
+    <string name="customrom_copy_label_roms">ROMs</string>
+    <string name="customrom_copy_label_build">Build</string>
+    <string name="customrom_copy_label_runtime">Runtime</string>
+    <string name="customrom_copy_label_native">Nativo</string>
+    <string name="customrom_copy_value_pending">Pendente</string>
+    <string name="customrom_copy_value_none">Nenhum</string>
+    <string name="customrom_copy_value_unavailable">Indisponível</string>
+    <string name="customrom_copy_value_loaded">Carregado</string>
+    <string name="customrom_copy_text_impact_gathering">Coletando evidências locais de branding de firmware e framework.</string>
+    <string name="customrom_copy_text_impact_aftermarket">Firmware de pós-venda pode alterar legitimamente propriedades de build, armazenamento de propriedades, estado do bootloader, serviços privilegiados e padrões de segurança.</string>
+    <string name="customrom_copy_text_impact_attestation">O comportamento de atestação, o Play Integrity e alguns apps bancários ou de DRM podem se comportar de forma diferente em ROMs personalizadas ou cadeias de boot modificadas.</string>
+    <string name="customrom_copy_text_impact_not_proof">Este sinal por si só não prova comprometimento malicioso ou acesso root ativo.</string>
+    <string name="customrom_copy_text_impact_native_unavailable">A cobertura nativa estava indisponível neste build, portanto resultados de rastros nativos limpos não estão disponíveis.</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">Nenhuma assinatura de ROM personalizada surgiu das sondas disponíveis, mas a cobertura de visibilidade de pacotes, serviço, área de propriedades ou símbolos nativos estava incompleta.</string>
+    <string name="customrom_copy_text_impact_no_common_traces">Nenhum rastro comum de branding de firmware de pós-venda, área de propriedades ou framework foi encontrado.</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">Uma ROM determinada pode remover assinaturas óbvias, portanto a ausência não é prova de firmware de fábrica.</string>
+    <string name="customrom_copy_label_system_properties">Propriedades do sistema</string>
+    <string name="customrom_copy_label_build_fields">Campos de build</string>
+    <string name="customrom_copy_label_modification">Modificação</string>
+    <string name="customrom_copy_label_packages">Pacotes</string>
+    <string name="customrom_copy_label_services">Serviços</string>
+    <string name="customrom_copy_label_reflection">Reflexão</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">A cobertura de rastros nativos do framework estava indisponível nesta build.</string>
+    <string name="customrom_copy_label_properties_checked">Propriedades verificadas</string>
+    <string name="customrom_copy_label_build_fields_checked">Campos de build verificados</string>
+    <string name="customrom_copy_label_modification_props_checked">Propriedades de modificação verificadas</string>
+    <string name="customrom_copy_label_prop_area_contexts">Contextos da área de propriedades</string>
+    <string name="customrom_copy_label_prop_area_anomalies">Anomalias na área de propriedades</string>
+    <string name="customrom_copy_label_prop_item_anomalies">Anomalias de itens de propriedades</string>
+    <string name="customrom_copy_label_packages_checked">Pacotes verificados</string>
+    <string name="customrom_copy_label_package_visibility">Visibilidade de pacotes</string>
+    <string name="customrom_copy_label_named_services_checked">Serviços nomeados verificados</string>
+    <string name="customrom_copy_label_services_listed">Serviços listados</string>
+    <string name="customrom_copy_label_native_library">Biblioteca nativa</string>
+    <string name="customrom_copy_value_full">Completo</string>
+    <string name="customrom_copy_value_unknown">Desconhecido</string>
+    <string name="customrom_copy_label_method_property_scan">Varredura de propriedades</string>
+    <string name="customrom_copy_label_method_build_field_scan">Varredura de campos de build</string>
+    <string name="customrom_copy_label_method_modification_scan">Varredura de modificações</string>
+    <string name="customrom_copy_label_method_package_scan">Varredura de pacotes</string>
+    <string name="customrom_copy_label_method_service_scan">Varredura de serviços</string>
+    <string name="customrom_copy_label_method_reflection_scan">Varredura por reflexão</string>
+    <string name="customrom_copy_label_method_maps_injection">Injeção em maps</string>
+    <string name="customrom_copy_label_method_native_files">Verificações de arquivos nativos</string>
+    <string name="customrom_copy_label_method_native_policy">Verificações de política nativas</string>
+    <string name="customrom_copy_label_method_native_symbols">Verificações de símbolos nativos</string>
+    <string name="customrom_copy_section_build_signals">Sinais de build</string>
+    <string name="customrom_copy_section_runtime_signals">Sinais de tempo de execução</string>
+    <string name="customrom_copy_section_framework_traces">Rastros do framework</string>
+    <string name="customrom_copy_section_impact">Impacto</string>
+    <string name="customrom_copy_section_methods">Métodos de detecção</string>
+    <string name="customrom_copy_section_scan_summary">Resumo da verificação</string>
 </resources>

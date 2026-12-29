@@ -23,11 +23,13 @@ import android.os.Process
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeManager
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeState
 import com.eltavine.duckdetector.capability.helperprocess.data.zygotenext.ZygoteNextProbeResult
+import com.eltavine.duckdetector.features.sui.domain.SuiDetailKind
+import com.eltavine.duckdetector.features.sui.domain.SuiFixedLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 
 internal object SuiNativeMountProbe {
-    private const val LABEL = "Native isolated Sui mounts"
+    private val LABEL = fixedLabel(SuiFixedLabel.NATIVE_ISOLATED_MOUNTS)
 
     suspend fun collect(context: Context): SuiSignal {
         val result = ZygoteNextProbeManager(context).collect()
@@ -41,24 +43,33 @@ internal object SuiNativeMountProbe {
         val snapshot = result.suiMountSnapshot
         return when {
             result.state == ZygoteNextProbeState.UNSUPPORTED ->
-                SuiSignal(LABEL, result.errorDetail, SuiSignalState.UNSUPPORTED)
+                typedSignal(LABEL, rawDetail(result.errorDetail), SuiSignalState.UNSUPPORTED)
             snapshot == null ->
-                SuiSignal(LABEL, result.errorDetail.ifBlank { "Native Sui-specific scan not available" }, SuiSignalState.UNAVAILABLE)
+                typedSignal(
+                    LABEL,
+                    if (result.errorDetail.isNotBlank()) rawDetail(result.errorDetail)
+                    else messageDetail(SuiDetailKind.NATIVE_SCAN_UNAVAILABLE),
+                    SuiSignalState.UNAVAILABLE,
+                )
             snapshot.uid == callerUid || snapshot.uid % 100000 !in 99000..99999 ->
-                SuiSignal(LABEL, "Unexpected isolated UID: ${snapshot.uid}", SuiSignalState.UNAVAILABLE)
+                typedSignal(
+                    LABEL,
+                    messageDetail(SuiDetailKind.UNEXPECTED_ISOLATED_UID, rawArg(snapshot.uid.toString())),
+                    SuiSignalState.UNAVAILABLE,
+                )
             else -> {
                 val matches = snapshot.lines.filter(SuiRules::isSpecificMount)
                 val detail = "uid=${snapshot.uid}, complete=${snapshot.complete}, genericState=${result.state}" +
                     if (result.isolatedProcess.available) {
                         ", namespace=${result.isolatedProcess.mountNamespaceInode}, mounts=${result.isolatedProcess.mountCount}"
                     } else ""
-                SuiSignal(
-                    LABEL,
-                    buildString {
+                typedSignal(
+                    label = LABEL,
+                    detail = rawDetail(buildString {
                         append(detail)
                         if (matches.isNotEmpty()) append("\n" + matches.take(8).joinToString("\n"))
-                    },
-                    when {
+                    }),
+                    state = when {
                         matches.isNotEmpty() -> SuiSignalState.ARTIFACT
                         !snapshot.complete -> SuiSignalState.UNAVAILABLE
                         else -> SuiSignalState.NOT_OBSERVED

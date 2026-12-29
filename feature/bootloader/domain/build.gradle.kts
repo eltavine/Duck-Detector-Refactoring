@@ -20,6 +20,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:copy"))
     api(project(":capability:attestation:domain"))
     api(project(":core:evidence"))
 }

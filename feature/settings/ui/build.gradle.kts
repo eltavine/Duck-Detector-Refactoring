@@ -25,6 +25,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.annotation)
     api(libs.uihelper)
     implementation(libs.miuix.ui)
     implementation(libs.glasmio.core)

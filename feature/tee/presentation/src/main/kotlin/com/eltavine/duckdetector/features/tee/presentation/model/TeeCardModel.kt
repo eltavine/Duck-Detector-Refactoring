@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.tee.presentation.model
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -52,6 +54,8 @@ data class TeeHeaderFactModel(
     val fact: TeeHeaderFact,
     val value: String,
     val status: DetectorStatus,
+    /** Typed visible label/value; null only for legacy model fixtures. */
+    val copy: TeeHeaderFactCopy? = null,
 ) {
     val label: String get() = fact.label
 }
@@ -60,6 +64,8 @@ data class TeeHighlightSignalModel(
     val label: String,
     val value: String,
     val status: DetectorStatus,
+    /** Typed visible label/value; null only for legacy model fixtures. */
+    val copy: TeeHighlightSignalCopy? = null,
 )
 
 data class TeeFactRowModel(
@@ -70,17 +76,23 @@ data class TeeFactRowModel(
     // 只给实现层透传隐藏复制载荷，展示层看到 null 就表示该行没有任何额外交互。
     // Only carries hidden copy payload through the UI model layer; null means the row has no extra interaction.
     val hiddenCopyText: String? = null,
+    /** Typed visible label/value; null only for legacy model fixtures. */
+    val copy: TeeFactRowCopy? = null,
 )
 
 data class TeeFactGroupModel(
     val title: String,
     val rows: List<TeeFactRowModel>,
+    /** Typed visible title; null only for legacy model fixtures. */
+    val copy: TeeFactGroupCopy? = null,
 )
 
 data class TeeCertificateSummaryModel(
     val label: String,
     val count: String,
     val certificates: List<TeeCertificateItem>,
+    /** Typed visible label/count; null only for legacy model fixtures. */
+    val copy: TeeCertificateSummaryCopy? = null,
 )
 
 enum class TeeFooterActionId {
@@ -94,12 +106,16 @@ data class TeeFooterActionModel(
     val label: String,
     val counter: String? = null,
     val enabled: Boolean = true,
+    /** Typed visible label; null only for legacy model fixtures. */
+    val copy: TeeFooterActionCopy? = null,
 )
 
 data class TeeNetworkStateModel(
     val label: String,
     val summary: String,
     val status: DetectorStatus,
+    /** Typed visible label/summary; null only for legacy model fixtures. */
+    val copy: TeeNetworkStateCopy? = null,
 )
 
 data class TeeCardModel(
@@ -121,4 +137,9 @@ data class TeeCardModel(
     val exportText: String,
     val rkpBadgeLabel: String? = null,
     val certificateDiagnostics: List<String> = emptyList(),
-) : DetectorHeadline
+    /** Typed visible copy resolved by the UI; canonical fields above remain for export. */
+    val copy: TeeCardCopy? = null,
+) : DetectorHeadline, HasHeadlineCopy {
+    /** Only a genuinely typed card copy is published; legacy canonical fallbacks stay null. */
+    override val typedCopy: DetectorHeadlineCopy? get() = copy
+}

@@ -15,9 +15,55 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="zygisk_section_security_state">สถานะความปลอดภัย</string>
-    <string name="zygisk_section_impact">ผลกระทบ</string>
-    <string name="zygisk_section_detection_methods">วิธีการตรวจจับ</string>
-    <string name="zygisk_section_signals">สัญญาณ</string>
-    <string name="zygisk_section_references">เอกสารอ้างอิง</string>
+
+    <string name="zygisk_copy_section_security_state">สถานะความปลอดภัย</string>
+    <string name="zygisk_copy_section_impact">ผลกระทบ</string>
+    <string name="zygisk_copy_section_detection_methods">วิธีการตรวจจับ</string>
+    <string name="zygisk_copy_section_signals">สัญญาณ</string>
+    <string name="zygisk_copy_section_references">เอกสารอ้างอิง</string>
+    <string name="zygisk_copy_title">Zygisk</string>
+    <string name="zygisk_copy_verdict_loading">กำลังตรวจสอบร่องรอย runtime ของ Zygisk</string>
+    <string name="zygisk_copy_verdict_heuristic_one">ต้องตรวจสอบฮิวริสติก 1 กลุ่ม</string>
+    <string name="zygisk_copy_verdict_clean">ไม่พบสัญญาณรันไทม์ของ Zygisk</string>
+    <string name="zygisk_copy_summary_failed">การตรวจจับ Zygisk ล้มเหลวก่อนรวบรวมหลักฐาน</string>
+    <string name="zygisk_copy_summary_danger_strong">FD trap หรือ probe runtime โดยตรงพบหลักฐานที่สอดคล้องกับ TMP_PATH รั่วไหล, การแก้ไข specialization, การข้าม namespace, การเปลี่ยนเส้นทาง linker, การแนบ ptrace หรือผลข้างเคียงจาก libc hook</string>
+    <string name="zygisk_copy_summary_danger_heuristic">พบ heuristic หลายกลุ่มใน process ปัจจุบัน โปรดตรวจสอบผลแต่ละรายการและสาเหตุที่ไม่เป็นอันตราย ข้อสังเกตเหล่านี้ไม่ได้ยืนยันการฉีด Zygisk</string>
+    <string name="zygisk_copy_summary_warning_heuristic">พบเพียงร่องรอย heuristic เท่านั้น ควรอ่านผลนี้ร่วมกับ Memory และ Mount ก่อนสรุปว่าเป็น runtime ของ Zygisk ที่ยืนยันแล้ว</string>
+    <string name="zygisk_copy_summary_clean">FD trap ไม่พบความผิดปกติ และ native runtime snapshot ไม่พบร่องรอย TMP_PATH, linker, maps, heap, thread หรือ descriptor ที่เกี่ยวข้องกับการฉีดแบบ Zygisk</string>
+    <string name="zygisk_copy_label_state">สถานะ</string>
+    <string name="zygisk_copy_label_confidence">ความเชื่อมั่น</string>
+    <string name="zygisk_copy_label_strong_signals">สัญญาณที่ชัดเจน</string>
+    <string name="zygisk_copy_label_heuristic_signals">สัญญาณฮิวริสติก</string>
+    <string name="zygisk_copy_header_fd_trap">กับดัก FD</string>
+    <string name="zygisk_copy_header_native">เนทีฟ</string>
+    <string name="zygisk_copy_value_pending">รอดำเนินการ</string>
+    <string name="zygisk_copy_value_error">ข้อผิดพลาด</string>
+    <string name="zygisk_copy_value_danger">อันตราย</string>
+    <string name="zygisk_copy_value_support">การรองรับ</string>
+    <string name="zygisk_copy_value_high">สูง</string>
+    <string name="zygisk_copy_value_medium">ปานกลาง</string>
+    <string name="zygisk_copy_value_partial">บางส่วน</string>
+    <string name="zygisk_copy_value_detected">ตรวจพบ</string>
+    <string name="zygisk_copy_value_clean">ปกติ</string>
+    <string name="zygisk_copy_value_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="zygisk_copy_value_ready">พร้อม</string>
+    <string name="zygisk_copy_value_review">ตรวจสอบ</string>
+    <string name="zygisk_copy_state_detail">FD trap หรือสัญญาณ runtime โดยตรงที่มีน้ำหนักสูงจะเป็นสีแดง หากพบ heuristic หนึ่งกลุ่มจะเป็นสีเหลือง และหลายกลุ่มจะยกระดับเป็นสีแดง ร่องรอยเส้นทาง loader ใน maps และ FD นับเป็นกลุ่มเดียว</string>
+    <string name="zygisk_copy_method_summary_clean">ปกติ</string>
+    <string name="zygisk_copy_method_summary_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="zygisk_copy_method_summary_anomalies">ความผิดปกติ</string>
+    <string name="zygisk_copy_method_summary_fd_skipped">ข้ามแล้ว</string>
+    <string name="zygisk_copy_method_summary_not_collected">ไม่ได้เก็บรวบรวม</string>
+    <string name="zygisk_copy_method_summary_unsupported">ไม่รองรับ</string>
+    <string name="zygisk_copy_method_summary_permission_limited">ถูกจำกัดด้วยสิทธิ์</string>
+    <string name="zygisk_copy_method_summary_partially_evaluated">ประเมินแล้วบางส่วน</string>
+    <string name="zygisk_copy_method_summary_inconclusive">ยังสรุปไม่ได้</string>
+    <string name="zygisk_copy_impact_danger_caution">อ่านผลการตรวจแต่ละรายการร่วมกับ Memory และ Mount เพราะร่องรอย runtime อาจเกิดจากสาเหตุที่ถูกต้องได้เช่นกัน</string>
+    <string name="zygisk_copy_impact_warning_lead">สีเหลืองหมายถึงพบเพียงร่องรอยยืนยันที่มีน้ำหนักน้อยกว่า ไม่ใช่ primitive runtime ที่ชี้ขาดได้ด้วยตัวเอง</string>
+    <string name="zygisk_copy_impact_warning_with_memory">อ่านผลนี้ร่วมกับ Memory และ Mount เพราะอาจพบร่องรอย loader และ mapping เพิ่มเติมได้</string>
+    <string name="zygisk_copy_impact_clean_lead">ไม่พบสัญญาณ runtime โดยตรงหรือสัญญาณ heuristic หลายรายการที่สอดคล้องกันในโปรเซสแอปปัจจุบัน</string>
+    <string name="zygisk_copy_impact_clean_caution">ผลปกติช่วยลดความเป็นไปได้ของการดัดแปลงแบบ Zygisk ที่กำลังทำงานในโปรเซสนี้ แต่ไม่ได้พิสูจน์ว่าอุปกรณ์ทั้งหมดเป็นระบบเดิมจากโรงงาน</string>
+    <string name="zygisk_copy_signal_fd_trap_label">กับดัก FD</string>
+    <string name="zygisk_copy_signal_group_runtime">รันไทม์</string>
+    <string name="zygisk_copy_signal_signals_label">สัญญาณ</string>
 </resources>

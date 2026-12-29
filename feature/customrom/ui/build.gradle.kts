@@ -25,6 +25,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
     implementation(project(":core:detector"))
     implementation(project(":core:evidence"))
     api(project(":core:ui"))
@@ -34,4 +35,5 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
+    testImplementation(project(":feature:customrom:domain"))
 }

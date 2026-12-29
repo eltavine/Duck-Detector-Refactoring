@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.su.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -32,7 +34,10 @@ data class SuCardModel(
     val impactItems: List<SuImpactItemModel>,
     val methodRows: List<SuDetailRowModel>,
     val scanRows: List<SuDetailRowModel>,
-) : DetectorHeadline
+    val copy: SuCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class SuHeaderFact(val label: String) {

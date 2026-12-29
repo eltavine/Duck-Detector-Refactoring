@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Zygote 힙 잔여물</string>
+    <string name="heapresidue_copy_subtitle">실험적 ART 스냅샷 · 낮은 신뢰도</string>
+    <string name="heapresidue_copy_verdict_scanning">검사 중</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">프로브 사용 불가</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">평가되지 않음</string>
+    <string name="heapresidue_copy_verdict_unsupported">지원되지 않음</string>
+    <string name="heapresidue_copy_verdict_inconclusive">결론 불가</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">대상 추적이 관찰되지 않음</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">대상 인수 추적이 관찰됨</string>
+    <string name="heapresidue_copy_summary_loading">새 격리 프로세스 힙을 캡처하는 중입니다.</string>
+    <string name="heapresidue_copy_summary_failed">격리 프로세스 힙 프로브가 평가를 완료하기 전에 실패했습니다.</string>
+    <string name="heapresidue_copy_summary_not_evaluated">스냅샷 평가가 아직 완료되지 않았습니다. 과거 검사 범위는 알 수 없습니다.</string>
+    <string name="heapresidue_copy_summary_unsupported">이 릴리스는 감사된 Android 12~17 기준보다 이전 버전이므로 지원되지 않습니다.</string>
+    <string name="heapresidue_copy_summary_unavailable">격리 프로세스 힙 프로브를 사용할 수 없어 흔적이 없다고 결론 내릴 수 없습니다.</string>
+    <string name="heapresidue_copy_summary_inconclusive">스냅샷에서 유효한 시작 인수 증거를 확인할 수 없었습니다. 검사 범위는 알 수 없습니다.</string>
+    <string name="heapresidue_copy_summary_not_observed">이 스냅샷에서 대상 trace가 관찰되지 않았습니다. GC, USAP, native fork 경로 및 다른 Zygote 인스턴스가 trace를 숨길 수 있으며 시작 이력도 불완전합니다.</string>
+    <string name="heapresidue_copy_value_pending">대기 중</string>
+    <string name="heapresidue_copy_value_unavailable">사용할 수 없음</string>
+    <string name="heapresidue_copy_value_unsupported">지원되지 않음</string>
+    <string name="heapresidue_copy_value_inconclusive">결론 불가</string>
+    <string name="heapresidue_copy_value_not_evaluated">평가되지 않음</string>
+    <string name="heapresidue_copy_value_unknown">알 수 없음</string>
+    <string name="heapresidue_copy_value_saved_locally">로컬에 저장됨</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">크기 제한 초과</string>
+    <string name="heapresidue_copy_value_retention_failed">보존 실패</string>
+    <string name="heapresidue_copy_label_traces">흔적</string>
+    <string name="heapresidue_copy_label_arguments">인수</string>
+    <string name="heapresidue_copy_label_snapshot">스냅샷</string>
+    <string name="heapresidue_copy_label_coverage">검사 범위</string>
+    <string name="heapresidue_copy_section_signals">신호</string>
+    <string name="heapresidue_copy_section_impact">영향</string>
+    <string name="heapresidue_copy_section_methods">탐지 방법</string>
+    <string name="heapresidue_copy_section_scan">검사 요약</string>
+</resources>

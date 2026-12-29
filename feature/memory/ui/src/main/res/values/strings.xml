@@ -15,7 +15,6 @@ limitations under the License.
 -->
 
 <resources>
-
     <string name="memory_section_code_integrity">Code integrity and trampoline telemetry</string>
     <string name="memory_section_function_hooks">Function hooks</string>
     <string name="memory_section_mappings_fd_code">Mappings and FD-backed code</string>
@@ -23,12 +22,10 @@ limitations under the License.
     <string name="memory_section_impact">Impact</string>
     <string name="memory_section_detection_methods">Detection methods</string>
     <string name="memory_section_scan_summary">Scan summary</string>
-
     <string name="memory_metric_elf_crc">ELF .text CRC</string>
     <string name="memory_metric_external_view">External view</string>
     <string name="memory_metric_arm64_jumps">ARM64 jump scan</string>
     <string name="memory_metric_anon_slabs">Anon r-x &lt;256 KiB</string>
-
     <string name="memory_inspector_open_action">Inspect executable memory (%1$d)</string>
     <string name="memory_inspector_title">Executable memory inspector</string>
     <string name="memory_inspector_summary">Core ELF .text verification, external process_vm_readv state, ARM64 trampoline branches, and executable VMA slices.</string>
@@ -40,4 +37,152 @@ limitations under the License.
     <string name="memory_inspector_jit_caches">JIT caches</string>
     <string name="memory_inspector_empty_title">No executable region entries captured</string>
     <string name="memory_inspector_empty_summary">Executable /proc/self/maps segments were unavailable in this environment.</string>
+
+    <string name="memory_copy_title">Memory</string>
+    <string name="memory_copy_subtitle_loading">function entry + ELF .text CRC + ARM64 jump scan + maps/smaps + fd + signal + linker</string>
+    <string name="memory_copy_subtitle_failed">local native probe failed</string>
+    <string name="memory_copy_subtitle_ready">%1$s native detector families · current-process memory only</string>
+    <string name="memory_copy_verdict_loading">Scanning runtime memory</string>
+    <string name="memory_copy_verdict_failed">Memory scan failed</string>
+    <plurals name="memory_copy_verdict_danger">
+        <item quantity="one">%1$s high-risk memory signal</item>
+        <item quantity="other">%1$s high-risk memory signals</item>
+    </plurals>
+    <string name="memory_copy_verdict_review">Runtime memory needs review</string>
+    <string name="memory_copy_verdict_reduced">Memory scan has reduced native coverage</string>
+    <string name="memory_copy_verdict_clean">No hook-like memory signals</string>
+    <string name="memory_copy_summary_loading">This detector checks symbol resolution, function entry bytes, executable mappings, suspicious memfd or deleted libraries, signal handlers, and loader visibility.</string>
+    <string name="memory_copy_summary_failed_fallback">Memory detection failed before native evidence could be assembled.</string>
+    <string name="memory_copy_summary_failed_native_snapshot">Native memory snapshot was unavailable.</string>
+    <string name="memory_copy_summary_failed_native_snapshot_detail">Native memory snapshot was unavailable: %1$s</string>
+    <string name="memory_copy_summary_danger">High-risk findings point to hook-like code redirection, suspicious executable mappings, or loader-visible runtime artifacts.</string>
+    <string name="memory_copy_summary_review">The current process memory stayed mostly clean, but there are still runtime indicators that deserve review.</string>
+    <string name="memory_copy_summary_reduced">Some native memory observations were unavailable or inconclusive, so the absence of high-risk findings is not a complete negative.</string>
+    <string name="memory_copy_summary_clean">No hook-style prologue changes, suspicious executable memfd paths, or loader visibility mismatches surfaced.</string>
+    <string name="memory_copy_value_pending">Pending</string>
+    <string name="memory_copy_value_error">Error</string>
+    <string name="memory_copy_value_not_available">N/A</string>
+    <string name="memory_copy_value_clean">Clean</string>
+    <string name="memory_copy_value_unavailable">Unavailable</string>
+    <string name="memory_copy_value_loaded">Loaded</string>
+    <string name="memory_copy_value_count">%1$s</string>
+    <string name="memory_copy_value_mismatch">Mismatch</string>
+    <string name="memory_copy_value_critical">Critical</string>
+    <string name="memory_copy_value_high">High</string>
+    <string name="memory_copy_value_review">Review</string>
+    <string name="memory_copy_value_low">Low</string>
+    <string name="memory_copy_fact_hooks">Hooks</string>
+    <string name="memory_copy_fact_runtime">Runtime</string>
+    <string name="memory_copy_section_integrity">Code integrity and trampoline telemetry</string>
+    <string name="memory_copy_section_hooks">Function hooks</string>
+    <string name="memory_copy_section_mappings">Mappings and FD-backed code</string>
+    <string name="memory_copy_section_loader">Loader visibility</string>
+    <string name="memory_copy_section_impact">Impact</string>
+    <string name="memory_copy_section_methods">Detection methods</string>
+    <string name="memory_copy_section_scan">Scan summary</string>
+    <string name="memory_copy_row_hooks">Function hooks</string>
+    <string name="memory_copy_row_mappings">Mappings</string>
+    <string name="memory_copy_row_loader">Loader visibility</string>
+    <string name="memory_copy_slice_clean_detail">No suspicious evidence surfaced in this memory slice.</string>
+    <string name="memory_copy_slice_unavailable_detail">Native memory evidence was unavailable, so this slice could not be verified.</string>
+    <string name="memory_copy_impact_gathering">Gathering local runtime memory evidence.</string>
+    <string name="memory_copy_impact_failed_fallback">Memory scan failed.</string>
+    <string name="memory_copy_impact_failed_native_snapshot">Native memory snapshot was unavailable, so runtime memory could not be evaluated.</string>
+    <string name="memory_copy_impact_failed_native_snapshot_detail">Native memory snapshot was unavailable, so runtime memory could not be evaluated: %1$s</string>
+    <string name="memory_copy_impact_danger_direct">Hook-like entry changes, deleted executable loaders, or anonymous signal handlers are stronger runtime tampering signals than filesystem-only artifacts.</string>
+    <string name="memory_copy_impact_danger_scope">This card only sees the current app process, so it should be read together with mount, SU, kernel, and TEE evidence.</string>
+    <string name="memory_copy_impact_review_weaker">The findings here are weaker than a direct hook or deleted loader hit, but they still mean the runtime view is not fully boring.</string>
+    <string name="memory_copy_impact_review_hygiene">Review findings often come from mapping hygiene, loader visibility, or vDSO consistency rather than a direct redirection primitive.</string>
+    <string name="memory_copy_impact_clean_direct">The current process did not expose branch-heavy function entries, suspicious executable memfd paths, or loader visibility mismatches.</string>
+    <string name="memory_copy_impact_clean_unavailable">Native memory evidence was unavailable, so this support-only result should not be treated as clean.</string>
+    <string name="memory_copy_impact_clean_scope">A clean memory slice reduces confidence in in-process runtime hooking only when the native probe ran successfully.</string>
+    <string name="memory_copy_method_got_plt_resolution">GOT/PLT resolution</string>
+    <string name="memory_copy_method_entry_prologue">Entry prologue</string>
+    <string name="memory_copy_method_elf_text_crc">ELF .text CRC</string>
+    <string name="memory_copy_method_cross_segment_jumps">Cross-segment jumps</string>
+    <string name="memory_copy_method_maps_smaps">maps + smaps</string>
+    <string name="memory_copy_method_fd_backed_code">FD-backed code</string>
+    <string name="memory_copy_method_signal_handlers">Signal handlers</string>
+    <string name="memory_copy_method_loader_visibility">Loader visibility</string>
+    <string name="memory_copy_method_jni_tables">JNI function tables</string>
+    <string name="memory_copy_method_detail_got_plt_resolution">Checks whether critical libc and linker symbols still resolve into their expected native modules and whether loaded PT_GNU_RELRO segments were replaced anonymously while stashing their displaced file-backed VMAs.</string>
+    <string name="memory_copy_method_detail_entry_prologue">Looks for branch-heavy entry bytes and trampoline-style handoff patterns at sensitive function starts. The byte patterns are arm64 and x86_64 instructions, so other ABIs report this check as unsupported.</string>
+    <string name="memory_copy_method_detail_elf_text_crc">Compares libc.so, libart.so, and linker executable PT_LOAD segments against verified backing ELF files via fault-safe pipe reads and child process_vm_readv external view.</string>
+    <string name="memory_copy_method_detail_cross_segment_jumps">Scans verified core system ELF executable sections for B/BL branches and named code segments for X16/X17 indirect branches targeting anonymous, memfd, or ashmem executable trampolines. Instruction decoding is arm64-only; other ABIs report this check as unsupported.</string>
+    <string name="memory_copy_method_detail_maps_smaps">Scans non-ART executable mappings for writable or anonymous code, shared-dirty system code and swapped pages, compares privately copied system code with its file, cross-checks inherited maps gaps with native VMA probes in a disposable child, and observes paired procfs read timing.</string>
+    <string name="memory_copy_method_detail_fd_backed_code">Cross-checks executable mappings and live file descriptors for deleted libraries, memfd loaders, ashmem, and /dev/zero execution.</string>
+    <string name="memory_copy_method_detail_signal_handlers">Enumerates SIGTRAP/SIGBUS/SIGSEGV/SIGILL handlers and checks whether they point into anonymous or loader-suspicious memory.</string>
+    <string name="memory_copy_method_detail_loader_visibility">Compares /proc/self/maps against dl_iterate_phdr and sanity-checks the current process [vdso] view.</string>
+    <string name="memory_copy_method_detail_loader_visibility_no_vdso">Compares /proc/self/maps against dl_iterate_phdr. The kernel mapped no vDSO into this process, which is normal for 32-bit processes on kernels built without a compat vDSO, so there was no [vdso] view to check.</string>
+    <string name="memory_copy_method_detail_jni_tables_unavailable">JNI function tables were not sampled.</string>
+    <string name="memory_copy_summary_value_hook_like">Hook-like</string>
+    <string name="memory_copy_summary_value_jump_entry">Jump entry</string>
+    <string name="memory_copy_summary_value_unsupported_abi">Unsupported ABI</string>
+    <string name="memory_copy_summary_value_external_mismatch">External mismatch</string>
+    <string name="memory_copy_summary_value_crc_mismatch">CRC mismatch</string>
+    <string name="memory_copy_summary_value_checked_unverified">%1$s checked · %2$s unverified</string>
+    <string name="memory_copy_summary_value_ext_verified">%1$s ext-verified</string>
+    <string name="memory_copy_summary_value_in_proc_clean">%1$s in-proc clean</string>
+    <plurals name="memory_copy_plural_hits">
+        <item quantity="one">%1$s hit</item>
+        <item quantity="other">%1$s hits</item>
+    </plurals>
+    <plurals name="memory_copy_plural_slabs">
+        <item quantity="one">%1$s slab</item>
+        <item quantity="other">%1$s slabs</item>
+    </plurals>
+    <string name="memory_copy_summary_value_anomaly">Anomaly</string>
+    <string name="memory_copy_summary_value_observation_partial">Observation / partial coverage</string>
+    <string name="memory_copy_summary_value_suspicious">Suspicious</string>
+    <string name="memory_copy_summary_value_observation">Observation</string>
+    <string name="memory_copy_value_unsupported">Unsupported</string>
+    <string name="memory_copy_value_tampered">Tampered</string>
+    <string name="memory_copy_value_verified">Verified</string>
+    <string name="memory_copy_value_in_process">In-process</string>
+    <string name="memory_copy_value_partial">%1$s partial</string>
+    <string name="memory_copy_value_clean_count">%1$s clean</string>
+    <string name="memory_copy_scan_danger_findings">Danger findings</string>
+    <string name="memory_copy_scan_review_findings">Review findings</string>
+    <string name="memory_copy_scan_modified_functions">Modified functions</string>
+    <string name="memory_copy_scan_elf_text_segments">ELF .text segments</string>
+    <string name="memory_copy_scan_native_library">Native library</string>
+    <string name="memory_copy_scan_elf_text_unverified">%1$s (%2$s unverified)</string>
+    <string name="memory_copy_scan_elf_text_process_vm">%1$s (process_vm)</string>
+    <string name="memory_copy_scan_elf_text_in_proc">%1$s (in-proc)</string>
+    <string name="memory_copy_metric_external_process_view">External view</string>
+    <string name="memory_copy_metric_arm64_jump_scan">ARM64 jump scan</string>
+    <string name="memory_copy_metric_anon_trampoline_slabs">Anon r-x &lt;256 KiB</string>
+    <string name="memory_copy_alert_external_title">External process view diverged from backing ELF</string>
+    <string name="memory_copy_alert_external_detail">Child process_vm_readv observed modified executable PT_LOAD bytes in libc/libart/linker compared with verified on-disk ELF segments.</string>
+    <string name="memory_copy_alert_jump_title">ARM64 cross-segment trampoline branch detected</string>
+    <plurals name="memory_copy_alert_jump_detail">
+        <item quantity="one">%1$s instruction sequence in system code branches directly into anonymous, memfd, or ashmem executable slabs.</item>
+        <item quantity="other">%1$s instruction sequences in system code branch directly into anonymous, memfd, or ashmem executable slabs.</item>
+    </plurals>
+    <string name="memory_copy_alert_elf_title">Executable ELF .text CRC mismatch</string>
+    <string name="memory_copy_alert_elf_detail">In-process fault-safe pipe reads detected patched instruction bytes inside a read-only system ELF segment.</string>
+    <plurals name="memory_copy_alert_slab_title">
+        <item quantity="one">Sub-256 KiB anonymous executable slab mapped</item>
+        <item quantity="other">Sub-256 KiB anonymous executable slabs mapped</item>
+    </plurals>
+    <plurals name="memory_copy_alert_slab_detail">
+        <item quantity="one">%1$s small anonymous r-x region mapped outside ART JIT; inspect executable mappings to confirm whether hook trampolines are allocated.</item>
+        <item quantity="other">%1$s small anonymous r-x regions mapped outside ART JIT; inspect executable mappings to confirm whether hook trampolines are allocated.</item>
+    </plurals>
+    <string name="memory_copy_region_core_system_elf">Core system ELF</string>
+    <string name="memory_copy_region_trampoline_slab">Anonymous r-x slab (&lt;256 KiB)</string>
+    <string name="memory_copy_region_jit_code_cache">ART / JIT code cache</string>
+    <string name="memory_copy_region_fd_or_memfd_exec">FD / memfd executable</string>
+    <string name="memory_copy_region_title_anonymous_rx">[anonymous r-x]</string>
+    <string name="memory_copy_inspector_action">Inspect executable memory (%1$s)</string>
+    <string name="memory_copy_inspector_title">Executable memory inspector</string>
+    <string name="memory_copy_inspector_summary">Core ELF .text verification, external process_vm_readv state, ARM64 trampoline branches, and executable VMA slices.</string>
+    <string name="memory_copy_inspector_close">Close</string>
+    <string name="memory_copy_inspector_overview">Overview</string>
+    <string name="memory_copy_inspector_checked_elfs">Core ELFs</string>
+    <string name="memory_copy_inspector_jump_hits">Jump hits</string>
+    <string name="memory_copy_inspector_anon_slabs">Anon &lt;256K</string>
+    <string name="memory_copy_inspector_jit_caches">JIT caches</string>
+    <string name="memory_copy_inspector_empty_title">No executable region entries captured</string>
+    <string name="memory_copy_inspector_empty_summary">Executable /proc/self/maps segments were unavailable in this environment.</string>
 </resources>

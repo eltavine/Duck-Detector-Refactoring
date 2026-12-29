@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.dangerousapps.data.probes
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class SceneLoopbackProbeTest {
 
@@ -82,5 +83,33 @@ class SceneLoopbackProbeTest {
 
         assertFalse(result.detected)
         assertFalse(result.sideChannelClosed)
+    }
+
+    @Test
+    fun `ascii http statuses still match under an arabic default locale`() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            val result = probe.evaluate(
+                httpGet = SceneLoopbackProbe.ProbeExchange(
+                    connected = true,
+                    firstLine = "HTTP/1.1 404 Not Found",
+                ),
+                invalidPayload = SceneLoopbackProbe.ProbeExchange(
+                    connected = true,
+                    firstLine = "HTTP/1.1 400 Bad Request",
+                ),
+                sideChannel = SceneLoopbackProbe.ProbeExchange(
+                    connected = true,
+                    firstLine = null,
+                ),
+            )
+
+            assertTrue(result.get404Matched)
+            assertTrue(result.invalid400Matched)
+            assertTrue(result.detected)
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }

@@ -17,132 +17,132 @@
 
 package com.eltavine.duckdetector.features.kernelcheck.ui.card
 
-import com.eltavine.duckdetector.features.kernelcheck.ui.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CrisisAlert
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
-import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorDetailRowBlock
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
-import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckCardModel
-import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckDetailRowModel
+import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckDetailRowCopy
 import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckHeaderFact
-import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckHeaderFactModel
-import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckImpactItemModel
+import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckHeaderFactCopy
+import com.eltavine.duckdetector.features.kernelcheck.presentation.model.KernelCheckImpactItemCopy
 
 @Composable
 internal fun KernelCheckDetectorCard(
     model: KernelCheckCardModel,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.DeveloperBoard,
-        modifier = modifier,
-        headerFacts = {
-            KernelCheckCollapsedOverview(model = model)
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.identityRows.isNotEmpty()) {
-                KernelCheckDetailSection(
-                title = stringResource(R.string.kernelcheck_section_identity),
+    val copy = model.copy
+    val sections = copy.sections
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.DeveloperBoard,
+    modifier = modifier,
+    headerFacts = {
+        KernelCheckCollapsedOverview(facts = copy.headerFacts)
+    },
+) {
+    DetectorSectionGroup {
+        item(visible = copy.identityRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.identity.resolve(),
                 icon = Icons.Rounded.Description,
-                rows = model.identityRows,
-                showDivider = model.anomalyRows.isNotEmpty() || model.behaviorRows.isNotEmpty() ||
-                    model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = copy.identityRows,
+                showDivider = copy.anomalyRows.isNotEmpty() || copy.behaviorRows.isNotEmpty() ||
+                    copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.anomalyRows.isNotEmpty()) {
-                KernelCheckDetailSection(
-                title = stringResource(R.string.kernelcheck_section_anomalies),
+        item(visible = copy.anomalyRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.anomalies.resolve(),
                 icon = Icons.Rounded.Warning,
-                rows = model.anomalyRows,
-                showDivider = model.behaviorRows.isNotEmpty() || model.impactItems.isNotEmpty() ||
-                    model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = copy.anomalyRows,
+                showDivider = copy.behaviorRows.isNotEmpty() || copy.impactItems.isNotEmpty() ||
+                    copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.behaviorRows.isNotEmpty()) {
-                KernelCheckDetailSection(
-                title = stringResource(R.string.kernelcheck_section_behavior),
+        item(visible = copy.behaviorRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.behavior.resolve(),
                 icon = Icons.Rounded.BugReport,
-                rows = model.behaviorRows,
-                showDivider = model.impactItems.isNotEmpty() || model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = copy.behaviorRows,
+                showDivider = copy.impactItems.isNotEmpty() || copy.methodRows.isNotEmpty() ||
+                    copy.scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.impactItems.isNotEmpty()) {
-                KernelCheckImpactSection(
-                title = stringResource(R.string.kernelcheck_section_impact),
+        item(visible = copy.impactItems.isNotEmpty()) {
+            KernelCheckImpactSection(
+                title = sections.impact.resolve(),
                 icon = Icons.Rounded.CrisisAlert,
-                items = model.impactItems,
-                showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
+                items = copy.impactItems,
+                showDivider = copy.methodRows.isNotEmpty() || copy.scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.methodRows.isNotEmpty()) {
-                KernelCheckDetailSection(
-                title = stringResource(R.string.kernelcheck_section_detection_methods),
+        item(visible = copy.methodRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.methods.resolve(),
                 icon = Icons.Rounded.Search,
-                rows = model.methodRows,
-                showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
+                rows = copy.methodRows,
+                showDivider = copy.scanRows.isNotEmpty(),
+            )
+        }
 
-            item(visible = model.scanRows.isNotEmpty()) {
-                KernelCheckDetailSection(
-                title = stringResource(R.string.kernelcheck_section_scan_summary),
+        item(visible = copy.scanRows.isNotEmpty()) {
+            KernelCheckDetailSection(
+                title = sections.scan.resolve(),
                 icon = Icons.Rounded.Info,
-                rows = model.scanRows,
+                rows = copy.scanRows,
                 showDivider = false,
-                )
-            }
+            )
         }
     }
+}
 }
 
 @Composable
 private fun KernelCheckCollapsedOverview(
-    model: KernelCheckCardModel,
+    facts: List<KernelCheckHeaderFactCopy>,
 ) {
-    val identity = model.headerFacts.firstOrNull { it.fact == KernelCheckHeaderFact.IDENTITY } ?: return
-    val boot = model.headerFacts.firstOrNull { it.fact == KernelCheckHeaderFact.BOOT } ?: return
-    val behavior = model.headerFacts.firstOrNull { it.fact == KernelCheckHeaderFact.BEHAVIOR } ?: return
-    val native = model.headerFacts.firstOrNull { it.fact == KernelCheckHeaderFact.NATIVE } ?: return
+    val identity = facts.firstOrNull { it.fact == KernelCheckHeaderFact.IDENTITY } ?: return
+    val boot = facts.firstOrNull { it.fact == KernelCheckHeaderFact.BOOT } ?: return
+    val behavior = facts.firstOrNull { it.fact == KernelCheckHeaderFact.BEHAVIOR } ?: return
+    val native = facts.firstOrNull { it.fact == KernelCheckHeaderFact.NATIVE } ?: return
 
     DetectorFactPairsRow(
         topStart = identity.asDetectorFact(),
@@ -153,26 +153,14 @@ private fun KernelCheckCollapsedOverview(
 }
 
 @Composable
-private fun KernelCheckFactPairCard(
-    primary: KernelCheckHeaderFactModel,
-    secondary: KernelCheckHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = primary.asDetectorFact(),
-        secondary = secondary.asDetectorFact(),
-        modifier = modifier,
-    )
-}
-
-private fun KernelCheckHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+private fun KernelCheckHeaderFactCopy.asDetectorFact() =
+    DetectorFact(label = label.resolve(), value = value.resolve(), status = status)
 
 @Composable
 private fun KernelCheckDetailSection(
     title: String,
     icon: ImageVector,
-    rows: List<KernelCheckDetailRowModel>,
+    rows: List<KernelCheckDetailRowCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -194,13 +182,13 @@ private fun KernelCheckDetailSection(
 
 @Composable
 private fun KernelCheckDetailRow(
-    row: KernelCheckDetailRowModel,
+    row: KernelCheckDetailRowCopy,
 ) {
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = row.label.resolve(),
+        value = row.value.resolve(),
         status = row.status,
-        detail = row.detail,
+        detail = row.detail.map { it.resolve() }.joinToString("\n").ifEmpty { null },
         detailMonospace = row.detailMonospace,
     )
 }
@@ -209,7 +197,7 @@ private fun KernelCheckDetailRow(
 private fun KernelCheckImpactSection(
     title: String,
     icon: ImageVector,
-    items: List<KernelCheckImpactItemModel>,
+    items: List<KernelCheckImpactItemCopy>,
     showDivider: Boolean = true,
 ) {
     DetectorSectionFrame(
@@ -228,7 +216,7 @@ private fun KernelCheckImpactSection(
 
 @Composable
 private fun KernelCheckImpactRow(
-    item: KernelCheckImpactItemModel,
+    item: KernelCheckImpactItemCopy,
 ) {
     val appearance = rememberStatusAppearance(item.status)
     Row(
@@ -243,7 +231,7 @@ private fun KernelCheckImpactRow(
             modifier = Modifier.size(16.dp),
         )
         WrapSafeText(
-            text = item.text,
+            text = item.text.resolve(),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

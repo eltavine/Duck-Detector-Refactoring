@@ -23,4 +23,51 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">طرق الكشف</string>
     <string name="bootloader_section_scan_summary">ملخص الفحص</string>
     <string name="bootloader_widevine_consistency_review">يتطلب اتساق Widevine المراجعة</string>
+    <string name="bootloader_copy_title">محمل الإقلاع</string>
+    <string name="bootloader_copy_verdict_loading">جارٍ فحص حالة الإقلاع وأدلة Verified Boot</string>
+    <string name="bootloader_copy_summary_failed">فشل فحص محمّل الإقلاع قبل تجميع الأدلة.</string>
+    <string name="bootloader_copy_summary_danger">تشير حالة إلغاء القفل أو تناقضات Attestation أو تعطل الثقة بالشهادة أو إخفاقات Verified Boot إلى انخفاض الثقة بالجهاز.</string>
+    <string name="bootloader_copy_summary_warning">لا يظهر خلل واضح في سلسلة الإقلاع، لكن إشارات root المخصص أو الاعتماد على البرمجيات فقط أو Widevine DRM أو اتساق المصادر المتعددة ما زالت تحتاج إلى مراجعة.</string>
+    <string name="bootloader_copy_summary_properties_only">تبدو خصائص الإقلاع محافظة، لكن تعذر استخدام Attestation RootOfTrust، لذا تعتمد النتيجة على إشارات قابلة للقراءة برمجيًا.</string>
+    <string name="bootloader_copy_summary_unavailable">لم يوفر Attestation RootOfTrust ولا خصائص الإقلاع القابلة للقراءة بيانات كافية لإصدار حكم موثوق على bootloader.</string>
+    <string name="bootloader_copy_summary_clean">لم يُرصد فتح للقفل أو تناقض في السلامة ضمن أدلة الإقلاع المتاحة. وتوضح الفحوص الفردية نطاق المقارنة.</string>
+    <string name="bootloader_copy_fact_state">الحالة</string>
+    <string name="bootloader_copy_fact_tier">المستوى</string>
+    <string name="bootloader_copy_fact_trust">الثقة</string>
+    <string name="bootloader_copy_value_pending">قيد الانتظار</string>
+    <string name="bootloader_copy_value_error">خطأ</string>
+    <string name="bootloader_copy_state_verified">تم التحقق</string>
+    <string name="bootloader_copy_state_failed">فشل</string>
+    <string name="bootloader_copy_state_unknown">غير معروف</string>
+    <string name="bootloader_copy_proof_properties">الخصائص</string>
+    <string name="bootloader_copy_proof_unavailable">لا ينطبق</string>
+    <string name="bootloader_copy_tier_software">برمجي</string>
+    <string name="bootloader_copy_tier_none">لا يوجد</string>
+    <string name="bootloader_copy_tier_unknown">غير معروف</string>
+    <string name="bootloader_copy_trust_factory">المصنّع</string>
+    <string name="bootloader_copy_trust_unknown">غير معروف</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="zero">لا توجد إشارات سلامة الإقلاع الحرجة</item>
+        <item quantity="one">%1$s إشارة سلامة الإقلاع الحرجة واحدة</item>
+        <item quantity="two">إشارتان من سلامة الإقلاع الحرجة</item>
+        <item quantity="few">%1$s إشارات سلامة الإقلاع الحرجة</item>
+        <item quantity="many">%1$s إشارة سلامة الإقلاع الحرجة</item>
+        <item quantity="other">%1$s إشارة سلامة الإقلاع الحرجة</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="zero">لا توجد إشارات اتساق DRM تحتاج إلى مراجعة</item>
+        <item quantity="one">%1$s إشارة اتساق DRM واحدة تحتاج إلى مراجعة</item>
+        <item quantity="two">إشارتان من اتساق DRM تحتاجان إلى مراجعة</item>
+        <item quantity="few">%1$s إشارات اتساق DRM تحتاج إلى مراجعة</item>
+        <item quantity="many">%1$s إشارة اتساق DRM تحتاج إلى مراجعة</item>
+        <item quantity="other">%1$s إشارة اتساق DRM تحتاج إلى مراجعة</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="zero">لا توجد إشارات حالة الإقلاع تحتاج إلى مراجعة</item>
+        <item quantity="one">%1$s إشارة حالة الإقلاع واحدة تحتاج إلى مراجعة</item>
+        <item quantity="two">إشارتان من حالة الإقلاع تحتاجان إلى مراجعة</item>
+        <item quantity="few">%1$s إشارات حالة الإقلاع تحتاج إلى مراجعة</item>
+        <item quantity="many">%1$s إشارة حالة الإقلاع تحتاج إلى مراجعة</item>
+        <item quantity="other">%1$s إشارة حالة الإقلاع تحتاج إلى مراجعة</item>
+    </plurals>
 </resources>

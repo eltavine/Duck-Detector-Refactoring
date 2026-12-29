@@ -17,11 +17,18 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.platform.PathState
 import com.eltavine.duckdetector.core.platform.PathStat
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -109,21 +116,39 @@ class TempRootArtifactProbe internal constructor(
                 findings += NativeRootFinding(
                     id = "temp_root_cve_${findings.size}",
                     label = "Temp root CVE exploit artifact",
+                    kind = NativeRootFindingKind.TEMP_ROOT_CVE_ARTIFACT,
                     value = name,
                     detail = "File \"$name\" in $TMP_PATH matches the CVE-2026-43499 temp root tooling, so that tooling was staged on this device.",
                     group = NativeRootGroup.PATH,
                     severity = NativeRootFindingSeverity.DANGER,
                     detailMonospace = true,
+                    copy = NativeRootFindingCopy(
+                        label = DomainCopyText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_CVE_ARTIFACT),
+                        detail = DomainCopyText.Message(
+                            NativeRootCopyId.TEMP_ROOT_DETAIL_CVE,
+                            DomainCopyArg.Literal(name),
+                            DomainCopyArg.Literal(TMP_PATH),
+                        ),
+                    ),
                 )
             } else if (isKnownArtifact) {
                 findings += NativeRootFinding(
                     id = "temp_root_artifact_${findings.size}",
                     label = "Temp root artifact",
+                    kind = NativeRootFindingKind.TEMP_ROOT_ARTIFACT,
                     value = name,
                     detail = "File \"$name\" in $TMP_PATH is a known temporary root infrastructure artifact (ksud/temp_su/ksu-helper/ksu-payload).",
                     group = NativeRootGroup.PATH,
                     severity = NativeRootFindingSeverity.DANGER,
                     detailMonospace = true,
+                    copy = NativeRootFindingCopy(
+                        label = DomainCopyText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_ARTIFACT),
+                        detail = DomainCopyText.Message(
+                            NativeRootCopyId.TEMP_ROOT_DETAIL_ARTIFACT,
+                            DomainCopyArg.Literal(name),
+                            DomainCopyArg.Literal(TMP_PATH),
+                        ),
+                    ),
                 )
             }
         }

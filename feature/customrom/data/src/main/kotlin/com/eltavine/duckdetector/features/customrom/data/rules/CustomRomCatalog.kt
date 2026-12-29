@@ -17,9 +17,12 @@
 
 package com.eltavine.duckdetector.features.customrom.data.rules
 
+import com.eltavine.duckdetector.features.customrom.domain.CustomRomLabel
+
 data class CustomRomPropertySignature(
     val property: String,
     val romName: String,
+    val romLabel: CustomRomLabel? = null,
 )
 
 data class CustomRomBuildFieldSignature(
@@ -31,6 +34,7 @@ data class CustomRomPackageSignature(
     val packageName: String,
     val appName: String,
     val romName: String,
+    val romLabel: CustomRomLabel? = null,
 )
 
 data class CustomRomServiceSignature(
@@ -52,7 +56,7 @@ data class CustomRomPlatformFileSignature(
 object CustomRomCatalog {
 
     val propertySignatures = listOf(
-        CustomRomPropertySignature("ro.modversion", "Custom ROM"),
+        CustomRomPropertySignature("ro.modversion", "Custom ROM", CustomRomLabel.CUSTOM_ROM),
         CustomRomPropertySignature("ro.cm.version", "LineageOS"),
         CustomRomPropertySignature("ro.lineage.version", "LineageOS"),
         CustomRomPropertySignature("ro.resurrection.version", "ResurrectionRemix"),
@@ -99,7 +103,12 @@ object CustomRomCatalog {
         CustomRomPackageSignature("org.protonaosp.deviceconfig", "Device Config", "ProtonAOSP"),
         CustomRomPackageSignature("org.omnirom.omnijaws", "OmniJaws Weather", "OmniROM"),
         CustomRomPackageSignature("org.omnirom.omnistyle", "OmniStyle", "OmniROM"),
-        CustomRomPackageSignature("io.chaldeaprjkt.gamespace", "GameSpace", "Other Custom ROM"),
+        CustomRomPackageSignature(
+            "io.chaldeaprjkt.gamespace",
+            "GameSpace",
+            "Other Custom ROM",
+            CustomRomLabel.OTHER_CUSTOM_ROM,
+        ),
     )
 
     val specificServices = listOf(

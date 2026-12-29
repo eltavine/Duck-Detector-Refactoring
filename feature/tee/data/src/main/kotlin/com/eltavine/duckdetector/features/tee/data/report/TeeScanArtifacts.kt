@@ -115,4 +115,12 @@ data class TeeScanArtifacts(
     val chainValidation: SystemAttestationChainResult = SystemAttestationChainResult(),
     val mainCrl: CrlStatusResult = crl,
     val purposeObservation: PurposeObservation? = null,
+    val deepChecksSkipped: Boolean = false,
+    val postProcessingSkipReason: TeePostProcessingSkipReason? = null,
 )
+
+/** Why certificate post-processing was deliberately skipped; raw probe failures leave this null. */
+enum class TeePostProcessingSkipReason {
+    PLATFORM_BELOW_ANDROID_15,
+    HARDWARE_KEYMINT_TIER_UNAVAILABLE,
+}

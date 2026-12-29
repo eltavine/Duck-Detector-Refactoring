@@ -18,11 +18,17 @@
 package com.eltavine.duckdetector.features.sui.data.repository
 
 import com.eltavine.duckdetector.features.sui.domain.SuiSignal
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalDetail
+import com.eltavine.duckdetector.features.sui.domain.SuiSignalLabel
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 
-internal fun Finding.toSignal() = SuiSignal(id, evidence, when (verdict) {
+internal fun Finding.toSignal(): SuiSignal = typedSignal(
+    label = SuiSignalLabel.Raw(id),
+    detail = SuiSignalDetail.Raw(evidence),
+    state = when (verdict) {
     Verdict.CONFIRMED -> SuiSignalState.ARTIFACT
     Verdict.NON_SPECIFIC -> SuiSignalState.CONTEXT
     Verdict.NOT_OBSERVED -> SuiSignalState.NOT_OBSERVED
     Verdict.BLOCKED_AT_GATE, Verdict.INCONCLUSIVE -> SuiSignalState.UNAVAILABLE
-})
+    },
+)

@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeReport
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeSample
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeStage
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbUnavailableNote
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -84,6 +85,7 @@ class AdbRuntimeRepository(
             unavailableReason = if (probed) null else {
                 "Settings, USB state, properties, socket probes and mDNS were all unavailable from this app process."
             },
+            unavailableNote = if (probed) null else AdbUnavailableNote.NO_OBSERVABLE_SOURCE,
         )
     }
 

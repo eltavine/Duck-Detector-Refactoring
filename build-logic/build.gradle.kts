@@ -38,6 +38,10 @@ dependencies {
     testImplementation(libs.junit)
 }
 
+tasks.processTestResources {
+    from("../.github/policies/module-boundaries.json")
+}
+
 tasks.test {
     useJUnit()
 }

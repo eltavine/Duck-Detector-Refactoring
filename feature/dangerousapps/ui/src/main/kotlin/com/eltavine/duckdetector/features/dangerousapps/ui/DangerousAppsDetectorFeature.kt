@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.dangerousapps.detector.DangerousAppsDetector
 import com.eltavine.duckdetector.features.dangerousapps.ui.card.DangerousAppsDetectorCard
+import com.eltavine.duckdetector.features.dangerousapps.ui.copy.DangerousAppsCopyCatalog
 
 /** The Dangerous Apps card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(DangerousAppsDetector) { model -> DangerousAppsDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = DangerousAppsDetector,
+    copyCatalog = DangerousAppsCopyCatalog,
+) { model -> DangerousAppsDetectorCard(model = model) }

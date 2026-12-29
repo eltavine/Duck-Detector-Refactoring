@@ -22,10 +22,11 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
 import com.eltavine.duckdetector.core.ui.detector.mergeSharedAuditReports
@@ -34,7 +35,9 @@ import com.eltavine.duckdetector.core.ui.shareExport
 import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardExport
 import com.eltavine.duckdetector.features.dashboard.presentation.export.DashboardReportRenderer
 import com.eltavine.duckdetector.features.dashboard.presentation.export.ExportHeader
+import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
+import com.eltavine.duckdetector.features.dashboard.ui.copy.rememberDashboardCopyResolver
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -52,7 +55,10 @@ internal fun rememberReportExporter(
 ): () -> Unit {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
-    val resources = LocalResources.current
+    val copyResolver = rememberDashboardCopyResolver()
+    val reportSavedMessage = remember(copyResolver) {
+        copyResolver.resolve(DashboardCopyMapper.reportSavedCopy())
+    }
     val buildInfo = LocalAppBuildInfo.current
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
@@ -83,21 +89,19 @@ internal fun rememberReportExporter(
                 }
                 Toast.makeText(
                     context,
-                    resources.getString(R.string.dashboard_report_saved),
+                    reportSavedMessage,
                     Toast.LENGTH_SHORT,
                 ).show()
                 context.shareExport(uri, "text/plain")
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (e: Exception) {
+                val feedback = DashboardCopyMapper.reportSaveFailedCopy(
+                    e.message?.takeIf(String::isNotBlank),
+                )
                 Toast.makeText(
                     context,
-                    e.message
-                        ?.takeIf(String::isNotBlank)
-                        ?.let { message ->
-                            resources.getString(R.string.dashboard_report_save_failed, message)
-                        }
-                        ?: resources.getString(R.string.dashboard_report_save_failed_unknown),
+                    copyResolver.resolve(feedback),
                     Toast.LENGTH_SHORT,
                 ).show()
             }

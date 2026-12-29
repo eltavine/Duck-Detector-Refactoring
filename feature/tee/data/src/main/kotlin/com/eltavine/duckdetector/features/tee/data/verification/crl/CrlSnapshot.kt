@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.crl
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
+
 internal sealed interface CrlSnapshotResult {
     data class Success(val entries: Map<String, CrlEntry>) : CrlSnapshotResult
 
@@ -26,6 +28,8 @@ internal sealed interface CrlSnapshotResult {
 internal data class CrlFailure(
     val summary: String,
     val detail: String? = null,
+    /** Typed visible summary; canonical [summary] stays for export and detail assembly. */
+    val summaryCopy: TeeText? = null,
 ) {
     fun withPreflightDetail(preflightDetail: String?): CrlFailure {
         if (preflightDetail.isNullOrBlank()) {

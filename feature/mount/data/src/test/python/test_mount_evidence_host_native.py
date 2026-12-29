@@ -52,6 +52,12 @@ constexpr unsigned int kStatxMountIdMask = 0x1000, kStatxMountRootMask = 0x2000;
 inline bool is_statx_supported() { return true; }
 int syscall_open_readonly(const char *, int = O_RDONLY | O_CLOEXEC);
 std::string lowercase_copy(std::string);
+bool starts_with(const std::string &, const std::string &);
+void add_finding(
+    MountSnapshot &, std::unordered_set<std::string> &,
+    const std::string &, const std::string &, const std::string &,
+    const std::string &, const std::string &, const std::string &,
+    std::vector<MountCopyPartRecord> = {});
 std::string read_file_direct(const char *, size_t, bool * = nullptr);
 std::vector<MountInfoEntry> parse_mount_info(const std::string &, bool * = nullptr);
 }

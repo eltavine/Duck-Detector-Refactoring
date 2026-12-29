@@ -18,6 +18,7 @@
 #include "nativeroot/probes/susfs_probe.h"
 
 #include "common/seccomp_child.h"
+#include "nativeroot/common/native_copy.h"
 
 #include <cerrno>
 #include <csignal>
@@ -38,6 +39,7 @@ namespace duckdetector::nativeroot {
         const uid_t current_uid = getuid();
         if (current_uid == 0) {
             result.extra_text = "Not run: the process already has uid 0.";
+            result.extra_copy = copy::SusfsDetailUidRoot();
             return result;
         }
 
@@ -49,12 +51,14 @@ namespace duckdetector::nativeroot {
         }
         if (target_uid >= current_uid) {
             result.extra_text = "Not run: no lower uid to request.";
+            result.extra_copy = copy::SusfsDetailNoLowerUid();
             return result;
         }
 
         const pid_t pid = fork();
         if (pid < 0) {
             result.extra_text = "Not run: fork failed (errno=" + std::to_string(errno) + ").";
+            result.extra_copy = copy::SusfsDetailForkFailed(errno);
             return result;
         }
 
@@ -69,6 +73,7 @@ namespace duckdetector::nativeroot {
         int status = 0;
         if (waitpid(pid, &status, 0) < 0) {
             result.extra_text = "Not observed: waitpid failed (errno=" + std::to_string(errno) + ").";
+            result.extra_copy = copy::SusfsDetailWaitpidFailed(errno);
             return result;
         }
 
@@ -88,6 +93,9 @@ namespace duckdetector::nativeroot {
                             .value = "SIGKILL",
                             .detail = detail.str(),
                             .severity = Severity::kDanger,
+                            .label_copy = copy::SusfsLabelSideChannel(),
+                            .value_copy = copy::SusfsValueSigkill(),
+                            .detail_copy = copy::SusfsDetailKilledFull(current_uid, target_uid),
                     }
             );
             return result;
@@ -96,6 +104,7 @@ namespace duckdetector::nativeroot {
         if (common::seccomp_trapped(status)) {
             detail << " Seccomp refused setresuid in the child, so the kernel's answer was not observed.";
             result.extra_text = detail.str();
+            result.extra_copy = copy::SusfsDetailSeccompFull(current_uid, target_uid);
             return result;
         }
 
@@ -110,6 +119,9 @@ namespace duckdetector::nativeroot {
                             .value = "Unexpected success",
                             .detail = detail.str(),
                             .severity = Severity::kDanger,
+                            .label_copy = copy::SusfsLabelPrivilegeChange(),
+                            .value_copy = copy::SusfsValueUnexpectedSuccess(),
+                            .detail_copy = copy::SusfsDetailChangedUidFull(current_uid, target_uid),
                     }
             );
             return result;
@@ -122,6 +134,9 @@ namespace duckdetector::nativeroot {
             detail << " The child ended without reporting how the kernel answered.";
         }
         result.extra_text = detail.str();
+        result.extra_copy = result.numeric_value == static_cast<long>(SusfsOutcome::kDenied)
+                                    ? copy::SusfsDetailDeniedFull(current_uid, target_uid)
+                                    : copy::SusfsDetailUnknownFull(current_uid, target_uid);
         return result;
     }
 

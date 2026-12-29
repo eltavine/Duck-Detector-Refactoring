@@ -24,4 +24,13 @@ limitations under the License.
     <string name="virtualization_section_detection_methods">วิธีการตรวจจับ</string>
     <string name="virtualization_section_scan_state">สถานะการสแกน</string>
     <string name="virtualization_section_references">เอกสารอ้างอิง</string>
+    <string name="virtualization_copy_section_environment">สภาพแวดล้อม</string>
+    <string name="virtualization_copy_section_runtime">ขณะทำงาน</string>
+    <string name="virtualization_copy_section_consistency">ความสอดคล้อง</string>
+    <string name="virtualization_copy_section_honeypots">กับดักตรวจจับ</string>
+    <string name="virtualization_copy_section_host_apps">แอปโฮสต์</string>
+    <string name="virtualization_copy_section_impact">ผลกระทบ</string>
+    <string name="virtualization_copy_section_methods">วิธีการตรวจจับ</string>
+    <string name="virtualization_copy_section_scan">สถานะการสแกน</string>
+    <string name="virtualization_copy_section_references">เอกสารอ้างอิง</string>
 </resources>

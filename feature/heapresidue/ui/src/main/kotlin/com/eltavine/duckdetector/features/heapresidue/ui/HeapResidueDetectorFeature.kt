@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.heapresidue.detector.HeapResidueDetector
 import com.eltavine.duckdetector.features.heapresidue.ui.card.HeapResidueDetectorCard
+import com.eltavine.duckdetector.features.heapresidue.ui.copy.HeapResidueCopyCatalog
 
 /** The Zygote heap residue card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(HeapResidueDetector) { model -> HeapResidueDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = HeapResidueDetector,
+    copyCatalog = HeapResidueCopyCatalog,
+) { model -> HeapResidueDetectorCard(model = model) }

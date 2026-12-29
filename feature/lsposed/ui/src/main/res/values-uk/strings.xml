@@ -15,12 +15,12 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="lsposed_section_runtime_checks">Перевірки під час виконання</string>
-    <string name="lsposed_section_binder_services">Binder і служби</string>
-    <string name="lsposed_section_packages_modules">Пакети й модулі</string>
-    <string name="lsposed_section_selinux_policy">Політика SELinux</string>
-    <string name="lsposed_section_native_traces">Нативні сліди</string>
-    <string name="lsposed_section_impact">Вплив</string>
-    <string name="lsposed_section_detection_methods">Методи виявлення</string>
-    <string name="lsposed_section_scan_summary">Підсумок сканування</string>
+    <string name="lsposed_copy_section_runtime_checks">Перевірки під час виконання</string>
+    <string name="lsposed_copy_section_binder_services">Binder і служби</string>
+    <string name="lsposed_copy_section_packages_modules">Пакети й модулі</string>
+    <string name="lsposed_copy_section_selinux_policy">Політика SELinux</string>
+    <string name="lsposed_copy_section_native_traces">Нативні сліди</string>
+    <string name="lsposed_copy_section_impact">Вплив</string>
+    <string name="lsposed_copy_section_detection_methods">Методи виявлення</string>
+    <string name="lsposed_copy_section_scan_summary">Підсумок сканування</string>
 </resources>

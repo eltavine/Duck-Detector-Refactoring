@@ -19,7 +19,11 @@ package com.eltavine.duckdetector.features.selinux.data.repository
 
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextValiditySnapshot
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtyPolicyRuleClassification
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyRule
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxPolicyRuleSet
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxRuleVerdict
@@ -36,6 +40,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.systemServerExecmemAllowed,
             javaAllowed = javaTrack.systemServerExecmemAllowed,
             detail = "Observed edge: system_server -> system_server:process execmem. This should stay denied on stock policy because executable system_server memory is supporting dirty-policy evidence.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_SYSTEM_SERVER_EXECMEM),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -49,6 +54,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.fsckSysAdminAllowed,
             javaAllowed = javaTrack.fsckSysAdminAllowed,
             detail = "Observed edge: fsck_untrusted -> fsck_untrusted:capability sys_admin. Informational only: AOSP Android 14 forbids this permission, but device or ROM policies may differ. An allowed result alone does not establish root or policy tampering and does not contribute to the dirty-policy warning.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_FSCK_SYS_ADMIN),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ).copy(isSecure = null),
@@ -58,6 +64,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.shellSuTransitionAllowed,
             javaAllowed = javaTrack.shellSuTransitionAllowed,
             detail = "Observed edge: shell -> su:process transition. This is only evaluated for confirmed user builds because stock user builds should not expose an AOSP su transition path.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_SHELL_SU_TRANSITION),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -67,6 +74,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.adbdAdbrootBinderCallAllowed,
             javaAllowed = javaTrack.adbdAdbrootBinderCallAllowed,
             detail = "Observed edge: adbd -> adbroot:binder call. This should stay denied on stock policy because it is supporting adb-root dirty-policy evidence.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_ADBD_ADBROOT_BINDER),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -76,6 +84,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.magiskBinderCallAllowed,
             javaAllowed = javaTrack.magiskBinderCallAllowed,
             detail = "Observed edge: untrusted_app -> magisk:binder call. This should stay denied on stock policy because ordinary apps should not talk to a Magisk domain over binder.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_UNTRUSTED_APP_MAGISK_BINDER),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -85,6 +94,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.ksuFileReadAllowed,
             javaAllowed = javaTrack.ksuFileReadAllowed,
             detail = "Observed edge: untrusted_app -> ksu_file:file read. This should stay denied on stock policy because ordinary apps should not read KernelSU-labeled files.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_UNTRUSTED_APP_KSU_FILE_READ),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -94,6 +104,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.lsposedFileReadAllowed,
             javaAllowed = javaTrack.lsposedFileReadAllowed,
             detail = "Observed edge: untrusted_app -> lsposed_file:file read. This should stay denied on stock policy because ordinary apps should not read LSPosed-labeled files.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_UNTRUSTED_APP_LSPOSED_FILE_READ),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -103,6 +114,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.magiskDroidspacesdTransitionAllowed,
             javaAllowed = javaTrack.magiskDroidspacesdTransitionAllowed,
             detail = "Observed edge: magisk -> droidspacesd:process dyntransition. Droidspaces seeds this transition from its module policy so Magisk-rooted execution can move into the dedicated droidspacesd domain.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_MAGISK_DROIDSPACESD_TRANSITION),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -112,6 +124,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.suDroidspacesdTransitionAllowed,
             javaAllowed = javaTrack.suDroidspacesdTransitionAllowed,
             detail = "Observed edge: su -> droidspacesd:process dyntransition. Droidspaces exposes this transition so an su-rooted process can enter the dedicated droidspacesd domain.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_SU_DROIDSPACESD_TRANSITION),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -121,6 +134,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.systemServerDroidspacesdBinderCallAllowed,
             javaAllowed = javaTrack.systemServerDroidspacesdBinderCallAllowed,
             detail = "Observed edge: system_server -> droidspacesd:binder call. Droidspaces allows system_server to talk to the dedicated droidspacesd service over binder.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_SYSTEM_SERVER_DROIDSPACESD_BINDER),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -130,6 +144,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.msdAppDaemonConnectAllowed,
             javaAllowed = javaTrack.msdAppDaemonConnectAllowed,
             detail = "Observed edge: msd_app -> msd_daemon:unix_stream_socket connectto. MSD relies on this dedicated app/domain socket path to talk to its daemon.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_MSD_APP_DAEMON_CONNECT),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -139,6 +154,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.msdDaemonSelfConnectAllowed,
             javaAllowed = javaTrack.msdDaemonSelfConnectAllowed,
             detail = "Observed edge: msd_daemon -> msd_daemon:unix_stream_socket connectto. MSD explicitly denies self-connect as a sanity check for its loaded policy shape.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_MSD_DAEMON_SELF_CONNECT),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -148,6 +164,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.msdDaemonSelinuxfsReadAllowed,
             javaAllowed = javaTrack.msdDaemonSelinuxfsReadAllowed,
             detail = "Observed edge: msd_daemon -> selinuxfs:file read. MSD's daemon uses this to verify enforcing SELinux state before accepting clients.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_MSD_DAEMON_SELINUXFS_READ),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -157,6 +174,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.msdDaemonConfigfsDirSearchAllowed,
             javaAllowed = javaTrack.msdDaemonConfigfsDirSearchAllowed,
             detail = "Observed edge: msd_daemon -> configfs:dir search. MSD's daemon needs this to traverse USB gadget configfs state.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_MSD_DAEMON_CONFIGFS_DIR_SEARCH),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -166,6 +184,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.msdDaemonConfigfsFileWriteAllowed,
             javaAllowed = javaTrack.msdDaemonConfigfsFileWriteAllowed,
             detail = "Observed edge: msd_daemon -> configfs:file write. MSD's daemon needs this to configure USB gadget mass-storage state.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_MSD_DAEMON_CONFIGFS_FILE_WRITE),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -175,6 +194,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.xposedDataFileReadAllowed,
             javaAllowed = javaTrack.xposedDataFileReadAllowed,
             detail = "Observed edge: untrusted_app -> xposed_data:file read. This should stay denied on stock policy because ordinary apps should not read Xposed data directly.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_UNTRUSTED_APP_XPOSED_DATA_READ),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -184,6 +204,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.zygoteAdbDataSearchAllowed,
             javaAllowed = javaTrack.zygoteAdbDataSearchAllowed,
             detail = "Observed edge: zygote -> adb_data_file:dir search. This should stay denied on stock policy because zygote should not traverse adb data directories.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_ZYGOTE_ADB_DATA_SEARCH),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ),
@@ -194,6 +215,7 @@ fun buildDirtyPolicyMethods(
             nativeAllowed = nativeTrack.additionalRules[edge],
             javaAllowed = javaTrack.additionalRules[edge],
             detail = "Observed edge: $edge. DirtySepolicy 2.2 checks this access rule; an allowed edge alone cannot identify its origin.",
+            ruleDetailCopy = uiMsg(K.DETAIL_RULE_ADDITIONAL, argRaw(edge)),
             nativeTrack = nativeTrack,
             javaTrack = javaTrack,
         ).copy(dirtySepolicyWarningOnly = true)
@@ -206,6 +228,7 @@ private fun aggregateDirtyPolicyRuleMethod(
     nativeAllowed: Boolean?,
     javaAllowed: Boolean?,
     detail: String,
+    ruleDetailCopy: SelinuxText,
     nativeTrack: DirtyPolicyTrack,
     javaTrack: DirtyPolicyTrack,
 ): SelinuxCheckResult {
@@ -240,6 +263,24 @@ private fun aggregateDirtyPolicyRuleMethod(
             else -> if (classification == SelinuxPolicyRuleSet.POLICY_OBSERVATION) null else !allowed
         },
         permissionDenied = false,
+        detailCopy = buildList {
+            add(uiMsg(K.DETAIL_DIRTY_EVIDENCE_SOURCE, argRaw(EvidenceSource.DEDICATED_CARRIER.label)))
+            add(ruleDetailCopy)
+            add(
+                uiMsg(
+                    when (allowed) {
+                        true -> K.DETAIL_DIRTY_ORACLES_ALLOWED
+                        false -> K.DETAIL_DIRTY_ORACLES_DENIED
+                        null -> K.DETAIL_DIRTY_ORACLES_NO_VERDICT
+                    },
+                ),
+            )
+            if (effectiveNativeAllowed != null && effectiveJavaAllowed != null && effectiveNativeAllowed != effectiveJavaAllowed) {
+                add(uiMsg(K.DETAIL_DIRTY_TRACKS_DISAGREE))
+            }
+            add(uiMsg(K.DETAIL_DIRTY_NATIVE_TRACK, argRaw(nativeTrack.describe(nativeAllowed))))
+            add(uiMsg(K.DETAIL_DIRTY_JAVA_TRACK, argRaw(javaTrack.describe(javaAllowed))))
+        },
         details = buildList {
             add("Evidence source=${EvidenceSource.DEDICATED_CARRIER.label}")
             add(

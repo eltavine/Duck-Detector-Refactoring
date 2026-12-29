@@ -18,6 +18,7 @@
 #include "memory/detectors/linker_detector.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <link.h>
 
@@ -189,6 +190,7 @@ namespace duckdetector::memory {
                                     .label = "Deleted mapped library",
                                     .detail = entry.path,
                                     .severity = FindingSeverity::kHigh,
+                                    .label_copy = copy::LinkerDeletedMappedLibrary(),
                             }
                     );
                 }
@@ -249,6 +251,8 @@ namespace duckdetector::memory {
                                 .label = "Maps-only module",
                                 .detail = detail.str(),
                                 .severity = FindingSeverity::kMedium,
+                                .label_copy = copy::LinkerMapsOnlyModule(),
+                                .detail_copy = copy::LinkerDetailMapsOnly(map_lib),
                         }
                 );
             }
@@ -301,6 +305,8 @@ namespace duckdetector::memory {
                                 .label = "Hidden loader entry",
                                 .detail = detail.str(),
                                 .severity = FindingSeverity::kHigh,
+                                .label_copy = copy::LinkerHiddenLoaderEntry(),
+                                .detail_copy = copy::LinkerDetailHiddenEntry(linker_lib),
                         }
                 );
             }

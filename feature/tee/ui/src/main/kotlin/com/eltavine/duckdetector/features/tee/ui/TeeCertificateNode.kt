@@ -46,10 +46,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
 import com.eltavine.duckdetector.core.designsystem.theme.ShapeTokens
+import com.eltavine.duckdetector.core.copy.TextArg
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeSecondaryCopyKey
+import com.eltavine.duckdetector.features.tee.ui.copy.resolveTeeCopy
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveHorizontalDivider
@@ -179,51 +181,47 @@ private fun TeeCertificateNodeMaterial(
                 }
 
                 TeeCertificateGroup(
-                    title = stringResource(R.string.tee_certificate_section_identity),
+                    title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_SECTION_IDENTITY),
                     icon = Icons.Rounded.VerifiedUser,
                 ) {
                     TeeCertificateField(
                         icon = Icons.Rounded.Security,
-                        label = stringResource(R.string.tee_certificate_field_issuer),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_ISSUER),
                         value = certificate.issuer,
                     )
                     if (isFluent) AdaptiveHorizontalDivider() else HorizontalDivider(color = dividerColor, thickness = 1.dp)
                     TeeCertificateField(
                         icon = Icons.Rounded.Fingerprint,
-                        label = stringResource(R.string.tee_certificate_field_serial_number),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_SERIAL_NUMBER),
                         value = certificate.serialNumber,
                     )
                 }
 
                 TeeCertificateGroup(
-                    title = stringResource(R.string.tee_certificate_section_crypto),
+                    title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_SECTION_CRYPTO),
                     icon = Icons.Rounded.Key,
                 ) {
                     TeeCertificateField(
                         icon = Icons.Rounded.Key,
-                        label = stringResource(R.string.tee_certificate_field_public_key),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_PUBLIC_KEY),
                         value = certificate.publicKeySummary,
                     )
                     if (isFluent) AdaptiveHorizontalDivider() else HorizontalDivider(color = dividerColor, thickness = 1.dp)
                     TeeCertificateField(
                         icon = Icons.Rounded.VpnKey,
-                        label = stringResource(R.string.tee_certificate_field_signature_algorithm),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_SIGNATURE_ALGORITHM),
                         value = certificate.signatureAlgorithm,
                     )
                 }
 
                 TeeCertificateGroup(
-                    title = stringResource(R.string.tee_certificate_section_validity),
+                    title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_SECTION_VALIDITY),
                     icon = Icons.Rounded.Schedule,
                 ) {
                     TeeCertificateField(
                         icon = Icons.Rounded.Schedule,
-                        label = stringResource(R.string.tee_certificate_field_active_window),
-                        value = stringResource(
-                            R.string.tee_certificate_active_window_value,
-                            certificate.validFrom,
-                            certificate.validUntil,
-                        ),
+                        label = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_ACTIVE_WINDOW),
+                        value = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_ACTIVE_WINDOW_VALUE, TextArg.Literal(certificate.validFrom), TextArg.Literal(certificate.validUntil)),
                     )
                 }
             }
@@ -238,48 +236,44 @@ private fun TeeCertificateNodeMiuix(
     MiuixDetailSectionsCard(
         sections = listOf(
             MiuixDetailSection(
-                title = stringResource(R.string.tee_certificate_section_identity),
+                title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_SECTION_IDENTITY),
                 icon = Icons.Rounded.VerifiedUser,
                 fields = listOf(
                     MiuixDetailField(
-                        stringResource(R.string.tee_certificate_field_subject),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_SUBJECT),
                         certificate.subject,
                     ),
                     MiuixDetailField(
-                        stringResource(R.string.tee_certificate_field_issuer),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_ISSUER),
                         certificate.issuer,
                     ),
                     MiuixDetailField(
-                        stringResource(R.string.tee_certificate_field_serial_number),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_SERIAL_NUMBER),
                         certificate.serialNumber,
                     ),
                 ),
             ),
             MiuixDetailSection(
-                title = stringResource(R.string.tee_certificate_section_crypto),
+                title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_SECTION_CRYPTO),
                 icon = Icons.Rounded.Key,
                 fields = listOf(
                     MiuixDetailField(
-                        stringResource(R.string.tee_certificate_field_public_key),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_PUBLIC_KEY),
                         certificate.publicKeySummary,
                     ),
                     MiuixDetailField(
-                        stringResource(R.string.tee_certificate_field_signature_algorithm),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_SIGNATURE_ALGORITHM),
                         certificate.signatureAlgorithm,
                     ),
                 ),
             ),
             MiuixDetailSection(
-                title = stringResource(R.string.tee_certificate_section_validity),
+                title = resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_SECTION_VALIDITY),
                 icon = Icons.Rounded.Schedule,
                 fields = listOf(
                     MiuixDetailField(
-                        stringResource(R.string.tee_certificate_field_active_window),
-                        stringResource(
-                            R.string.tee_certificate_active_window_value,
-                            certificate.validFrom,
-                            certificate.validUntil,
-                        ),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_FIELD_ACTIVE_WINDOW),
+                        resolveTeeCopy(TeeSecondaryCopyKey.CERTIFICATE_ACTIVE_WINDOW_VALUE, TextArg.Literal(certificate.validFrom), TextArg.Literal(certificate.validUntil)),
                     ),
                 ),
             ),

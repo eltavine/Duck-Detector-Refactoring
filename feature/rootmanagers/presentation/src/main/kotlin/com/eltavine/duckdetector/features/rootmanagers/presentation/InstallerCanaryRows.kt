@@ -37,18 +37,7 @@ internal fun installerCanaryRows(observation: InstallerCanaryObservation): List<
         InstallerCanaryState.PERMISSION_OWNER_OBSERVED -> "Permission owner observed"
         InstallerCanaryState.PERMISSION_NOT_OBSERVED -> "Permission conflict not observed"
     }
-    val diagnostic = buildString {
-        appendLine("Installer permission-owner observation: ${observation.state}")
-        appendLine("Candidate permission: ${InstallerCanaryTarget.PERMISSION}")
-        observation.ownerPackageName?.let { appendLine("Registry owner: $it (identity unverified)") }
-        observation.detail?.let { appendLine(it) }
-        observation.locations.forEach { appendLine("Directory observation: user=${it.userId}, uid=${it.uid}, appId=${it.appId}") }
-        if (observation.ownerPackageName != null) {
-            appendLine("Directory search: user IDs 0–999; not exhaustive. Failed stat does not establish absence.")
-            appendLine("Directory errno counts: ${observation.directoryErrors}")
-        }
-        append("A rebuilt permission may differ; no result establishes root access or execution history.")
-    }
+    val diagnostic = installerCanaryDiagnostic(observation)
     val status = DetectorStatus.info(if (observation.state == InstallerCanaryState.UNEXPECTED_SUCCESS) InfoKind.ERROR else InfoKind.SUPPORT)
     return buildList {
         add(RootManagersDetailRowModel("Installer permission probe", value,
@@ -63,4 +52,17 @@ internal fun installerCanaryRows(observation: InstallerCanaryObservation): List<
                 detail = "User IDs 0–999 searched. Mount namespaces and access restrictions can hide existing directories.", hiddenCopyText = diagnostic))
         }
     }
+}
+
+internal fun installerCanaryDiagnostic(observation: InstallerCanaryObservation): String = buildString {
+        appendLine("Installer permission-owner observation: ${observation.state}")
+        appendLine("Candidate permission: ${InstallerCanaryTarget.PERMISSION}")
+        observation.ownerPackageName?.let { appendLine("Registry owner: $it (identity unverified)") }
+        observation.detail?.let { appendLine(it) }
+        observation.locations.forEach { appendLine("Directory observation: user=${it.userId}, uid=${it.uid}, appId=${it.appId}") }
+        if (observation.ownerPackageName != null) {
+            appendLine("Directory search: user IDs 0–999; not exhaustive. Failed stat does not establish absence.")
+            appendLine("Directory errno counts: ${observation.directoryErrors}")
+        }
+        append("A rebuilt permission may differ; no result establishes root access or execution history.")
 }

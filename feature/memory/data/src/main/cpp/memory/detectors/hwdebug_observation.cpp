@@ -17,6 +17,7 @@
 
 #include "memory/detectors/hwdebug_observation.h"
 #include "memory/detectors/hwdebug_result.h"
+#include "memory/common/native_copy.h"
 #include "common/disposable_child.h"
 #include <cerrno>
 #include <chrono>
@@ -38,8 +39,11 @@
 
 namespace duckdetector::memory {
 namespace {
-std::vector<Finding> report(const char* label, std::string detail, FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
-    return {{"LINKER", "HWDEBUG", label, std::move(detail), severity, false, {}, coverage}};
+std::vector<Finding> report(const char* label, std::string detail, copy::CopyText labelCopy, copy::CopyText detailCopy,
+                            FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {Finding{.section = "LINKER", .category = "HWDEBUG", .label = label,
+                    .detail = std::move(detail), .severity = severity, .coverage = coverage,
+                    .label_copy = std::move(labelCopy), .detail_copy = std::move(detailCopy)}};
 }
 #if defined(__aarch64__)
 using hwdebug::Sample;
@@ -144,7 +148,10 @@ std::vector<Finding> inspect_child_hwdebug(HardwareDebugVerification* status) {
         end.end == common::ChildEnd::kExited && end.exit_status == 0);
     if (outcome == hwdebug::Outcome::kUnavailable) {
         return report("Child hardware debug unavailable", "ARM64 child regset observation did not complete; errno=" + std::to_string(sample.error) +
-            ", child state=" + std::to_string(static_cast<int>(end.end)), FindingSeverity::kLow, FindingCoverage::kIncomplete);
+            ", child state=" + std::to_string(static_cast<int>(end.end)),
+            copy::HwdebugChildUnavailable(),
+            copy::HwdebugDetailObservationUnavailable(std::to_string(sample.error), std::to_string(static_cast<int>(end.end))),
+            FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     const std::string detail = "Breakpoints=" + std::to_string(sample.break_count) + "; watchpoints=" + std::to_string(sample.watch_count) +
         "; enabled=" + std::to_string(sample.active) + "; configured=" + std::to_string(sample.configured) +
@@ -156,25 +163,42 @@ std::vector<Finding> inspect_child_hwdebug(HardwareDebugVerification* status) {
         "; post configured=" + std::to_string(sample.post_configured) +
         "; child errno=" + std::to_string(sample.error) +
         ". All writes target a disposable traced child only.";
+    const auto statsCopy = [&sample] {
+        return copy::HwdebugDetailStats(
+            std::to_string(sample.break_count), std::to_string(sample.watch_count),
+            std::to_string(sample.active), std::to_string(sample.configured),
+            std::to_string(sample.active_set_attempted), std::to_string(sample.set_break_error),
+            std::to_string(sample.set_watch_error), std::to_string(sample.get_break_error),
+            std::to_string(sample.get_watch_error), std::to_string(sample.post_break_error),
+            std::to_string(sample.post_watch_error), std::to_string(sample.post_configured),
+            std::to_string(sample.error));
+    };
     if (outcome == hwdebug::Outcome::kAnomaly) {
         if (status) *status = HardwareDebugVerification::kAnomaly;
-        return report("NativeTest hardware breakpoint anomaly", detail, FindingSeverity::kHigh);
+        return report("NativeTest hardware breakpoint anomaly", detail,
+            copy::HwdebugNativetestAnomaly(), statsCopy(), FindingSeverity::kHigh);
     }
     if (outcome == hwdebug::Outcome::kInitialUnavailable) {
-        return report("Child hardware debug unavailable", detail, FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        return report("Child hardware debug unavailable", detail,
+            copy::HwdebugChildUnavailable(), statsCopy(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     if (outcome == hwdebug::Outcome::kNotApplicable) {
         if (status) *status = HardwareDebugVerification::kNotApplicable;
-        return report("Child hardware debug unsupported regsets", detail, FindingSeverity::kLow, FindingCoverage::kNotApplicable);
+        return report("Child hardware debug unsupported regsets", detail,
+            copy::HwdebugUnsupportedRegsets(), statsCopy(), FindingSeverity::kLow, FindingCoverage::kNotApplicable);
     }
     if (outcome == hwdebug::Outcome::kSetUnavailable) {
-        return report("Child hardware SETREGSET unavailable", detail, FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        return report("Child hardware SETREGSET unavailable", detail,
+            copy::HwdebugSetregsetUnavailable(), statsCopy(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     if (status) *status = HardwareDebugVerification::kMatched;
-    return report("Child hardware breakpoint active checks passed", detail, FindingSeverity::kLow);
+    return report("Child hardware breakpoint active checks passed", detail,
+        copy::HwdebugActiveChecksPassed(), statsCopy(), FindingSeverity::kLow);
 #else
     if (status) *status = HardwareDebugVerification::kNotApplicable;
-    return report("Child hardware debug unsupported ABI", "ARM64 hardware debug regsets are not applicable to this ABI.", FindingSeverity::kLow, FindingCoverage::kNotApplicable);
+    return report("Child hardware debug unsupported ABI", "ARM64 hardware debug regsets are not applicable to this ABI.",
+        copy::HwdebugUnsupportedAbi(), copy::HwdebugDetailUnsupportedAbi(),
+        FindingSeverity::kLow, FindingCoverage::kNotApplicable);
 #endif
 }
 } // namespace duckdetector::memory

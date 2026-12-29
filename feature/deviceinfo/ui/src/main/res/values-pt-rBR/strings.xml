@@ -1,0 +1,57 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">Informações do dispositivo</string>
+    <string name="deviceinfo_copy_verdict_ready">Perfil do dispositivo coletado</string>
+    <string name="deviceinfo_copy_placeholder_pending">Pendente</string>
+    <string name="deviceinfo_copy_placeholder_error">Erro</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">Indisponível</string>
+    <string name="deviceinfo_copy_loading_label">Carregando</string>
+    <string name="deviceinfo_copy_error_reason_label">Motivo</string>
+    <string name="deviceinfo_copy_section_identity">Identidade</string>
+    <string name="deviceinfo_copy_section_build">Build</string>
+    <string name="deviceinfo_copy_section_runtime">Runtime</string>
+    <string name="deviceinfo_copy_label_brand">Marca</string>
+    <string name="deviceinfo_copy_label_manufacturer">Fabricante</string>
+    <string name="deviceinfo_copy_label_model">Modelo</string>
+    <string name="deviceinfo_copy_label_device">Dispositivo</string>
+    <string name="deviceinfo_copy_label_product">Produto</string>
+    <string name="deviceinfo_copy_label_board">Placa</string>
+    <string name="deviceinfo_copy_label_hardware">Hardware</string>
+    <string name="deviceinfo_copy_label_bootloader">Bootloader</string>
+    <string name="deviceinfo_copy_label_fingerprint">Fingerprint</string>
+    <string name="deviceinfo_copy_label_build_id">ID da build</string>
+    <string name="deviceinfo_copy_label_incremental">Incremental</string>
+    <string name="deviceinfo_copy_label_build_type">Tipo de build</string>
+    <string name="deviceinfo_copy_label_tags">Tags</string>
+    <string name="deviceinfo_copy_label_build_user">Usuário da build</string>
+    <string name="deviceinfo_copy_label_build_host">Host da build</string>
+    <string name="deviceinfo_copy_label_release">Versão</string>
+    <string name="deviceinfo_copy_label_codename">Codinome</string>
+    <string name="deviceinfo_copy_label_security_patch">Patch de segurança</string>
+    <string name="deviceinfo_copy_label_preview_sdk">SDK de prévia</string>
+    <string name="deviceinfo_copy_label_primary_abi">ABI primária</string>
+    <string name="deviceinfo_copy_label_abi_list">Lista de ABIs</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">ABIs de 32 bits</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">ABIs de 64 bits</string>
+    <string name="deviceinfo_copy_label_kernel">Kernel</string>
+    <string name="deviceinfo_copy_label_locale">Localidade</string>
+    <string name="deviceinfo_copy_label_time_zone">Fuso horário</string>
+    <string name="deviceinfo_copy_label_resolution">Resolução</string>
+    <string name="deviceinfo_copy_label_density">Densidade</string>
+    <string name="deviceinfo_copy_label_refresh_rate">Taxa de atualização</string>
+</resources>

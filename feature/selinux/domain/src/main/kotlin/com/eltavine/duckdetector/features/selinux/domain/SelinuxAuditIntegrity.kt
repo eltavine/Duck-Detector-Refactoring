@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.selinux.domain
 
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+
 enum class SelinuxAuditIntegrityState {
     CLEAR,
     RESIDUE,
@@ -30,6 +32,9 @@ data class SelinuxAuditEvidence(
     val value: String,
     val detail: String? = null,
     val strongSignal: Boolean = false,
+    val labelCopy: SelinuxText? = null,
+    val valueCopy: SelinuxText? = null,
+    val detailCopy: SelinuxText? = null,
 )
 
 /** What an audit integrity note says. */
@@ -50,6 +55,7 @@ enum class SelinuxAuditNoteKind {
 data class SelinuxAuditNote(
     val kind: SelinuxAuditNoteKind,
     val text: String,
+    val textCopy: SelinuxText? = null,
 )
 
 data class SelinuxAuditIntegrityAnalysis(

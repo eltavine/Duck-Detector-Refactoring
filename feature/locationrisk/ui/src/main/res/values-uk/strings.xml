@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">Кешовану діагностику вимкнено</string>
     <string name="location_cache_declined_detail">Локальні синтетичні перевірки залишаються доступними. Кешовані метадані можна ввімкнути пізніше в налаштуваннях.</string>
     <string name="location_cache_setting_summary">Необов’язкові кешовані позначки фіктивного місцеположення та діапазони давності; лише дозвіл на приблизне місцеположення на передньому плані. Без координат і активного визначення місцеположення.</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">Ризик місцезнаходження</string>
+    <string name="locationrisk_copy_subtitle">Контракти Location API та необов’язкові кешовані метадані імітації</string>
+    <string name="locationrisk_copy_verdict_loading">Сканування</string>
+    <string name="locationrisk_copy_verdict_failed">Помилка сканування</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">Локальних невідповідностей контрактів не виявлено</string>
+    <string name="locationrisk_copy_summary_warning">Попередження стосуються невідповідностей локальних контрактів Location API, кешованих позначок mock location або еталонного пакета. Кешовані позначки можуть бути історичними чи результатом легітимних тестів; особу пакета не перевірено, а встановлення не доводить активність. Жодна перевірка не підтверджує реальне місцезнаходження.</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">Локальні контракти Location API</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">Кешовані mock-позначки</string>
+    <string name="locationrisk_copy_label_fact_reference_package">Еталонний пакет</string>
+    <string name="locationrisk_copy_label_fact_cache_access">Доступ до кешу</string>
+    <string name="locationrisk_copy_detail_contracts">Чотири контракти використовують одну поверхню фреймворку, тому не є незалежними джерелами довіри.</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">Це лише історичні кешовані координати; значення false не підтверджує справжність місця.</string>
+    <string name="locationrisk_copy_detail_reference_package">Точна назва пакета; особу не перевірено, а встановлення не доводить активність.</string>
+    <string name="locationrisk_copy_detail_cache_access">Потрібна явна згода та дозвіл foreground; кеш читається не більше трьох разів, запитів до сенсорів немає.</string>
+    <string name="locationrisk_copy_state_observed">Виявлено</string>
+    <string name="locationrisk_copy_state_not_observed">Не виявлено</string>
+    <string name="locationrisk_copy_state_unavailable">Недоступно</string>
+    <string name="locationrisk_copy_state_permission_limited">Обмежено дозволами</string>
+    <string name="locationrisk_copy_state_unsupported">Не підтримується</string>
+    <string name="locationrisk_copy_state_inconclusive">Неоднозначно</string>
+    <string name="locationrisk_copy_section_contracts">Контракти Location API, що належать застосунку</string>
+    <string name="locationrisk_copy_section_cache">Необов’язковий кешований контекст місцезнаходження</string>
+    <string name="locationrisk_copy_section_package">Еталонний пакет проєкту</string>
+    <string name="locationrisk_copy_section_scope">Охоплення та конфіденційність</string>
+    <string name="locationrisk_copy_label_contract_values">Перевірка циклу Setter / getter</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">Прапорці необов’язкових полів</string>
+    <string name="locationrisk_copy_label_contract_reset">Семантика скидання</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">Перевірка циклу прапорця synthetic mock</string>
+    <string name="locationrisk_copy_detail_synthetic">До двох синтетичних об’єктів; реальні координати не отримуються. Поля: %1$s.</string>
+    <string name="locationrisk_copy_detail_setmock">Публічний setMock потребує API 31; старіші версії не підтримуються.</string>
+    <string name="locationrisk_copy_label_cache_collection">Збирання кешу</string>
+    <string name="locationrisk_copy_label_virtual_location_package">Пакет VirtualLocation</string>
+    <string name="locationrisk_copy_label_package_visibility">Видимість пакетів</string>
+    <string name="locationrisk_copy_label_observation_boundary">Межі спостереження</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">Допустимі сценарії</string>
+    <string name="locationrisk_copy_label_data_budget">Обсяг обробки даних</string>
+    <string name="locationrisk_copy_detail_observation_boundary">Підміна лише через системні служби, вибіркові хуки, виключений застосунок або узгоджені підроблені метадані можуть пройти локальні перевірки. Немає перехресної перевірки з GNSS, Wi-Fi, стільниковою мережею, IP чи траєкторією; модуль не визначається.</string>
+    <!-- locationrisk-copy:end -->
 </resources>

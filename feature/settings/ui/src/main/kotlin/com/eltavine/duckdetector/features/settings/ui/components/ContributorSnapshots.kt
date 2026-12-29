@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.settings.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.runtime.getValue
@@ -50,36 +51,36 @@ internal data class ContributorSnapshot(
 )
 
 internal sealed class AuthorContribution(
-    val label: String,
+    @get:StringRes val labelRes: Int,
     val icon: ImageVector,
     val tint: Color,
 ) {
     data object Ui : AuthorContribution(
-        label = "UI",
+        labelRes = R.string.author_contribution_ui,
         icon = SimpleIcons.Figma,
         tint = Color(0xFFF24E1E),
     )
 
     data object Cpp : AuthorContribution(
-        label = "C++",
+        labelRes = R.string.author_contribution_cpp,
         icon = SimpleIcons.Cplusplus,
         tint = Color(0xFF00599C),
     )
 
     data object Asm : AuthorContribution(
-        label = "ASM",
+        labelRes = R.string.author_contribution_asm,
         icon = SimpleIcons.Assemblyscript,
         tint = Color(0xFF007AAC),
     )
 
     data object Kotlin : AuthorContribution(
-        label = "Kotlin",
+        labelRes = R.string.author_contribution_kotlin,
         icon = SimpleIcons.Kotlin,
         tint = Color(0xFF7F52FF),
     )
 
     data object Security : AuthorContribution(
-        label = "Security",
+        labelRes = R.string.author_contribution_security,
         icon = Icons.Rounded.BugReport,
         tint = Color(0xFFD32F2F),
     )

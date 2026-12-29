@@ -25,11 +25,16 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import com.eltavine.duckdetector.core.platform.HiddenServiceManager
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedSignalCopy
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import java.io.File
 import java.io.RandomAccessFile
 
@@ -39,9 +44,17 @@ internal data class LegacyBinderObservation(
     val outcome: LSPosedMethodOutcome = LSPosedMethodOutcome.SUPPORT,
     val signals: List<LSPosedSignal> = emptyList(),
     val coverageLimited: Boolean = false,
+        val summaryCopy: LSPosedText? = null,
+        val detailCopy: LSPosedText? = null,
 )
 
-private fun unavailable(reason: String) = LegacyBinderObservation("Unavailable", reason, coverageLimited = true)
+private fun unavailable(reason: String) = LegacyBinderObservation(
+    "Unavailable",
+    reason,
+    coverageLimited = true,
+    summaryCopy = lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE),
+    detailCopy = lsposedLiteral(reason),
+)
 
 /** NativeTest FindSystemServer: a single read-only package path command with missing argument.
  * AOSP PackageManagerShellCommand.runPath/getNextArgRequired is caught by BasicShellCommandHandler.exec.
@@ -55,6 +68,8 @@ internal object LegacySystemServerProbe {
         // Android 13–16 source audit; Android 17 is gated by the same exact runtime error control.
         if (Build.VERSION.SDK_INT !in 33..37) return LegacyBinderObservation(
             "Unsupported", "Package shell observation enabled for Android 13–17; expected response required",
+            summaryCopy = lsposedText(LSPosedCopyKey.SM_UNSUPPORTED),
+            detailCopy = lsposedLiteral("Package shell observation enabled for Android 13–17; expected response required"),
         )
         return worker.run { expired ->
             val binder = HiddenServiceManager.getService("package").getOrNull()
@@ -106,13 +121,26 @@ internal object LegacySystemServerProbe {
                 LSPosedMethodOutcome.DETECTED,
                 listOf(LSPosedSignal("legacy_system_server_hook", LSPosedProbe.BINDER,
                     "Package shell hook fingerprint", token, LSPosedSignalGroup.BINDER,
-                    LSPosedSignalSeverity.DANGER, "NativeTest FindSystemServer: captured Binder reply contains $token")))
+                    LSPosedSignalSeverity.DANGER, "NativeTest FindSystemServer: captured Binder reply contains $token",
+                    copy = LSPosedSignalCopy(
+                        label = lsposedText(LSPosedCopyKey.SL_PACKAGE_SHELL_FINGERPRINT),
+                        value = lsposedLiteral(token),
+                        detail = lsposedText(
+                            LSPosedCopyKey.SD_SYSTEM_SERVER_HOOK,
+                            lsposedLiteral(token),
+                        ),
+                    ))),
+                summaryCopy = lsposedText(LSPosedCopyKey.SM_HOOK_FINGERPRINT),
+                detailCopy = lsposedText(LSPosedCopyKey.SD_SYSTEM_SERVER_HOOK, lsposedLiteral(token)),
+            )
         }
         val expected = output.contains("Argument expected after \"path\"") &&
             output.contains("PackageManagerShellCommand")
         return if (expected) {
             LegacyBinderObservation("Clean", "Expected server argument error, no legacy hook fingerprint",
-                LSPosedMethodOutcome.CLEAN)
+                LSPosedMethodOutcome.CLEAN,
+                summaryCopy = lsposedText(LSPosedCopyKey.VALUE_CLEAN),
+                detailCopy = lsposedLiteral("Expected server argument error, no legacy hook fingerprint"))
         } else {
             unavailable("Expected read-only argument error was not returned; negative cannot be verified")
         }

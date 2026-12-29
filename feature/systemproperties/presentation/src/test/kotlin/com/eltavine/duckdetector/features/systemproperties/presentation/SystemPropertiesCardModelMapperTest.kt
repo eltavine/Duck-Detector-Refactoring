@@ -22,6 +22,8 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySignal
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
+import com.eltavine.duckdetector.core.report.DetectorReport
+import com.eltavine.duckdetector.core.report.ReportBlock
 import com.eltavine.duckdetector.features.systemproperties.domain.PropertyAreaMtime
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodOutcome
 import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesMethodResult
@@ -36,6 +38,57 @@ import org.junit.Test
 class SystemPropertiesCardModelMapperTest {
 
     private val mapper = SystemPropertiesCardModelMapper()
+
+    @Test
+    fun `typed failure factories keep canonical English in model and export`() {
+        val noEvidence = SystemPropertiesReport.noEvidence()
+        assertEquals(
+            "No readable system properties, raw boot parameters, or build constants were collected.",
+            noEvidence.errorMessage,
+        )
+        assertCanonicalFailureExport(
+            report = noEvidence,
+            expectedBullet = "No readable system properties, raw boot parameters, or build constants were collected.",
+        )
+
+        val scanFailed = SystemPropertiesReport.scanFailed()
+        assertEquals("System Properties scan failed.", scanFailed.errorMessage)
+        assertCanonicalFailureExport(
+            report = scanFailed,
+            expectedBullet = "System Properties scan failed.",
+        )
+
+        val runtimeMessage = "java.lang.SecurityException: permission denied"
+        assertCanonicalFailureExport(
+            report = SystemPropertiesReport.failed(runtimeMessage),
+            expectedBullet = runtimeMessage,
+        )
+    }
+
+    private fun assertCanonicalFailureExport(report: SystemPropertiesReport, expectedBullet: String) {
+        val model = mapper.map(report)
+        assertEquals("System Properties", model.title)
+        assertEquals("local property scan failed", model.subtitle)
+        assertEquals("System Properties scan failed", model.verdict)
+        assertEquals(expectedBullet, model.summary)
+        assertEquals(expectedBullet, model.impactItems.single().text)
+
+        val export: DetectorReport = model.toDetectorReport()
+        assertEquals("System Properties", export.title)
+        assertEquals("System Properties scan failed", export.verdict)
+        assertEquals(
+            listOf("Core", "Boot", "Build", "Source", "Consistency", "Info", "Methods", "Scan", "Impact & Guidance"),
+            export.blocks.map(ReportBlock::title),
+        )
+        assertEquals(
+            listOf(expectedBullet),
+            export.blocks.filterIsInstance<ReportBlock.Bullets>().single().items,
+        )
+        assertEquals(
+            listOf("Critical", "Review", "Boot", "Build"),
+            export.quickFacts.map { it.label },
+        )
+    }
 
     @Test
     fun `incomplete Build comparison reduces coverage despite successful property scans`() {

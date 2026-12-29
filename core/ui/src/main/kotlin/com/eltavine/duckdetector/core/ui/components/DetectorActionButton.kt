@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.eltavine.duckdetector.core.designsystem.components.DuckButtonDefaults
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCardActionButton
 
 /**
@@ -40,7 +39,7 @@ public fun DetectorActionButton(
     singleLineLabel: Boolean = false,
 ) {
     AdaptiveCardActionButton(
-        label = localizeDetectorCopy(label),
+        label = label,
         icon = icon,
         onClick = onClick,
         modifier = modifier,

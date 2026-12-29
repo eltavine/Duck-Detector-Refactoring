@@ -17,12 +17,15 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.rkp
 
+import com.eltavine.duckdetector.features.tee.data.report.copyMessage
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.AttestationIssuerKind
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.features.tee.domain.TeeRkpState
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.ChainStructureResult
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 import java.security.cert.X509Certificate
 
 class RkpExtensionAnalyzer {
@@ -46,7 +49,17 @@ class RkpExtensionAnalyzer {
                 provisioned = rkpIssuerAuthenticated,
                 attestationExtensionCount = extensionCount,
                 consistencyIssue = structure.consistencyIssueOrNull(),
+                consistencyIssueCopy = if (structure.provisioningConsistencyIssue) {
+                    copyMessage(TeeIndicatorCopyKey.IND_PROVISIONING_LAYOUT_BODY)
+                } else {
+                    null
+                },
                 provisioningInfoIssue = if (rkpIssuerAuthenticated) "The authenticated RKP chain did not provide provisioning metadata." else null,
+                provisioningInfoIssueCopy = if (rkpIssuerAuthenticated) {
+                    copyMessage(TeeValueCopyKey.VAL_RKP_ISSUE_NO_METADATA)
+                } else {
+                    null
+                },
             )
         }
         if (!trust.googleRootMatched) {
@@ -54,6 +67,7 @@ class RkpExtensionAnalyzer {
                 provisioned = rkpIssuerAuthenticated,
                 attestationExtensionCount = extensionCount,
                 consistencyIssue = "Provisioning info was present, but the chain did not terminate at a Google attestation root.",
+                consistencyIssueCopy = copyMessage(TeeValueCopyKey.VAL_RKP_ISSUE_NO_GOOGLE_ROOT),
             )
         }
         if (
@@ -64,6 +78,7 @@ class RkpExtensionAnalyzer {
             return TeeRkpState(
                 attestationExtensionCount = extensionCount,
                 consistencyIssue = "Provisioning info was not adjacent to the trusted attestation certificate.",
+                consistencyIssueCopy = copyMessage(TeeIndicatorCopyKey.IND_PROVISIONING_LAYOUT_BODY),
                 abuseLevel = TeeSignalLevel.WARN,
             )
         }
@@ -72,6 +87,7 @@ class RkpExtensionAnalyzer {
             return TeeRkpState(
                 attestationExtensionCount = extensionCount,
                 consistencyIssue = "Provisioning info was not authenticated because local chain signatures failed.",
+                consistencyIssueCopy = copyMessage(TeeValueCopyKey.VAL_RKP_ISSUE_LOCAL_SIGNATURES),
             )
         }
         if (!validation.verified) {
@@ -79,12 +95,14 @@ class RkpExtensionAnalyzer {
                 provisioned = rkpIssuerAuthenticated,
                 attestationExtensionCount = extensionCount,
                 provisioningInfoIssue = "Provisioning information was not authenticated because CA authorization and issuance roles were not verified.",
+                provisioningInfoIssueCopy = copyMessage(TeeValueCopyKey.VAL_RKP_ISSUE_CA_ROLES),
             )
         }
         if (!rkpIssuerAuthenticated) {
             return TeeRkpState(
                 attestationExtensionCount = extensionCount,
                 provisioningInfoIssue = "Provisioning information was present without an authenticated RKP issuance profile.",
+                provisioningInfoIssueCopy = copyMessage(TeeValueCopyKey.VAL_RKP_ISSUE_NO_ISSUANCE_PROFILE),
             )
         }
         if (crl.revokedCertificates.isNotEmpty()) {
@@ -92,6 +110,7 @@ class RkpExtensionAnalyzer {
                 provisioned = rkpIssuerAuthenticated,
                 attestationExtensionCount = extensionCount,
                 provisioningInfoIssue = "Provisioning information was not authenticated because this chain matched known revocation data.",
+                provisioningInfoIssueCopy = copyMessage(TeeValueCopyKey.VAL_RKP_ISSUE_REVOKED),
             )
         }
         val raw = chain[provisioningIndex].getExtensionValue(PROVISIONING_INFO_OID)
@@ -109,6 +128,7 @@ class RkpExtensionAnalyzer {
             certsIssued = info.certsIssued,
             buildMetadata = info.buildMetadata,
             provisioningInfoIssue = info.issue,
+            provisioningInfoIssueCopy = info.issueCopy,
             attestationExtensionCount = extensionCount,
             abuseLevel = TeeSignalLevel.INFO,
             abuseSummary = info.certsIssued?.let {

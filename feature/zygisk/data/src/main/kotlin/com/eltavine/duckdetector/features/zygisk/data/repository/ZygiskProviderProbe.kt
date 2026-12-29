@@ -21,11 +21,13 @@ import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextVal
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxDirtySepolicyRawState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.ZygoteAccessRule
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.hasConsistentAccessEpoch
+import com.eltavine.duckdetector.features.zygisk.domain.ProviderPolicyFailure
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderRuleState
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethod
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskProviderObservation
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodSemantic
 import kotlin.coroutines.cancellation.CancellationException
 
 internal suspend fun providerObservation(
@@ -38,20 +40,31 @@ internal suspend fun providerObservation(
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (error: Exception) {
-        return base.copy(policyError = error.message ?: "Policy collection failed")
+        val message = error.message
+        return base.copy(
+            policyError = message ?: "Policy collection failed",
+            policyFailure = if (message == null) ProviderPolicyFailure.COLLECTION_FAILED else null,
+        )
     }
     val raw = snapshot.dirtySepolicyRaw
-    val error = when {
+    val failure = when {
         !snapshot.available || !snapshot.carrierMatchesExpected ->
-            snapshot.failureReason ?: "Unverified app zygote"
-        snapshot.selinuxEnforced != true || raw.permissiveDecisionSeen -> "Enforcement not verified"
-        !snapshot.dirtyPolicyTrusted && !snapshot.javaDirtyPolicyTrusted -> "Policy controls failed"
+            snapshot.failureReason?.let { reason -> reason to null }
+                ?: ("Unverified app zygote" to ProviderPolicyFailure.UNVERIFIED_APP_ZYGOTE)
+        snapshot.selinuxEnforced != true || raw.permissiveDecisionSeen ->
+            "Enforcement not verified" to ProviderPolicyFailure.ENFORCEMENT_NOT_VERIFIED
+        !snapshot.dirtyPolicyTrusted && !snapshot.javaDirtyPolicyTrusted ->
+            "Policy controls failed" to ProviderPolicyFailure.POLICY_CONTROLS_FAILED
         raw.state != SelinuxDirtySepolicyRawState.COMPLETE || !raw.controlsPassed || !raw.stable ->
-            raw.failureReason ?: "Raw policy checks incomplete"
-        !raw.hasConsistentAccessEpoch() -> "Inconsistent policy generation"
+            raw.failureReason?.let { reason -> reason to null }
+                ?: ("Raw policy checks incomplete" to ProviderPolicyFailure.RAW_CHECKS_INCOMPLETE)
+        !raw.hasConsistentAccessEpoch() ->
+            "Inconsistent policy generation" to ProviderPolicyFailure.INCONSISTENT_GENERATION
         else -> null
     }
-    if (error != null) return base.copy(policyError = error)
+    if (failure != null) {
+        return base.copy(policyError = failure.first, policyFailure = failure.second)
+    }
     return base.copy(
         unshareLock = snapshot.rule(ZygoteAccessRule.UNSHARE_LOCK),
         zygiskSocket = snapshot.rule(ZygoteAccessRule.ZYGISK_SOCKET),
@@ -106,4 +119,5 @@ internal fun ZygiskProviderObservation.method() = ZygiskMethodResult(
         else -> ZygiskMethodOutcome.CLEAN
     },
     detail = details(),
+    copySemantic = ZygiskMethodSemantic.ProviderConfiguration(this),
 )

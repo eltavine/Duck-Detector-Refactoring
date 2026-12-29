@@ -21,10 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.BugReport
@@ -37,10 +34,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.DetectorActionButton
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
@@ -52,16 +47,18 @@ import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.MetricChip
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.model.MetricChipModel
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeDetailRowCopy
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeHeaderFactCopy
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeMetricCopy
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeSectionCopy
+import com.eltavine.duckdetector.features.artruntime.presentation.copy.ArtRuntimeSectionKind
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeCardModel
-import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeDetailRowModel
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeHeaderFact
-import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeHeaderFactModel
-import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeMetricKind
 import com.eltavine.duckdetector.features.artruntime.presentation.model.ArtRuntimeRowIcon
 import com.eltavine.duckdetector.features.artruntime.ui.ArtRuntimeInspectorDialog
-import com.eltavine.duckdetector.features.artruntime.ui.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,101 +67,61 @@ internal fun ArtRuntimeDetectorCard(
     modifier: Modifier = Modifier,
 ) {
     var showInspectorDialog by rememberSaveable { mutableStateOf(false) }
+    val copy = model.copy
 
     ArtRuntimeInspectorDialog(
         show = showInspectorDialog,
-        totalTaskCount = model.totalTaskCount,
-        artDaemonCount = model.artDaemonCount,
-        threadRows = model.threadRows,
+        copy = copy.inspector,
         onDismiss = { showInspectorDialog = false },
     )
 
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.DeveloperMode,
-        modifier = modifier,
-        headerFacts = {
-            ArtRuntimeCollapsedOverview(model = model)
-        },
-        footerActions = {
-            if (model.inspectorVisible) {
-                DetectorActionButton(
-                    label = stringResource(
-                        R.string.artruntime_inspector_open_action,
-                        model.threadRows.size,
-                    ),
-                    icon = Icons.Rounded.AccountTree,
-                    onClick = { showInspectorDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+DetectorCardFrame(
+    title = copy.title.resolve(),
+    subtitle = copy.subtitle.resolve(),
+    status = model.status,
+    verdict = copy.verdict.resolve(),
+    summary = copy.summary.resolve(),
+    leadingIcon = Icons.Rounded.DeveloperMode,
+    modifier = modifier,
+    headerFacts = { ArtRuntimeCollapsedOverview(facts = copy.headerFacts) },
+    footerActions = {
+        if (model.inspectorVisible) {
+            DetectorActionButton(
+                label = copy.inspectorAction.resolve(),
+                icon = Icons.Rounded.AccountTree,
+                onClick = { showInspectorDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    },
+) {
+    DetectorSectionGroup {
+        val hasContent: (ArtRuntimeSectionCopy) -> Boolean = { section ->
+            when (section.kind) {
+                ArtRuntimeSectionKind.TELEMETRY -> copy.metrics.isNotEmpty()
+                else -> section.rows.isNotEmpty()
             }
-        },
-    ) {
-        DetectorSectionGroup {
-            item(visible = model.metrics.isNotEmpty()) {
-                DetectorSectionFrame(
-                    stateKey = "artruntime.telemetry",
-                    title = stringResource(R.string.artruntime_section_telemetry),
-                    icon = Icons.Rounded.DeveloperMode,
-                    severity = highestSectionSeverity(model.metrics.map { it.status }),
-                    showDivider = model.signalRows.isNotEmpty() || model.methodRows.isNotEmpty() ||
-                        model.scanRows.isNotEmpty(),
-                ) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        model.metrics.forEach { metric ->
-                            MetricChip(
-                                chip = MetricChipModel(
-                                    label = metricLabel(metric.kind),
-                                    value = metric.value,
-                                    status = metric.status,
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
-            item(visible = model.signalRows.isNotEmpty()) {
-                ArtRuntimeDetailSection(
-                    title = stringResource(R.string.artruntime_section_signals),
-                    icon = Icons.Rounded.BugReport,
-                    rows = model.signalRows,
-                    showDivider = model.methodRows.isNotEmpty() || model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.methodRows.isNotEmpty()) {
-                ArtRuntimeDetailSection(
-                    title = stringResource(R.string.artruntime_section_methods),
-                    icon = Icons.Rounded.Search,
-                    rows = model.methodRows,
-                    showDivider = model.scanRows.isNotEmpty(),
-                )
-            }
-            item(visible = model.scanRows.isNotEmpty()) {
-                ArtRuntimeDetailSection(
-                    title = stringResource(R.string.artruntime_section_scan_summary),
-                    icon = Icons.Rounded.Info,
-                    rows = model.scanRows,
-                    showDivider = false,
+        }
+        copy.sections.forEachIndexed { index, section ->
+            item(visible = hasContent(section)) {
+                ArtRuntimeSectionContent(
+                    section = section,
+                    metrics = copy.metrics,
+                    showDivider = section.kind != ArtRuntimeSectionKind.SCAN &&
+                        copy.sections.drop(index + 1).any(hasContent),
                 )
             }
         }
     }
 }
+}
 
 @Composable
-private fun ArtRuntimeCollapsedOverview(model: ArtRuntimeCardModel) {
-    val methods = model.headerFacts.firstOrNull { it.fact == ArtRuntimeHeaderFact.METHODS } ?: return
-    val debugger = model.headerFacts.firstOrNull { it.fact == ArtRuntimeHeaderFact.DEBUGGER } ?: return
-    val tracer = model.headerFacts.firstOrNull { it.fact == ArtRuntimeHeaderFact.TRACER } ?: return
-    val threads = model.headerFacts.firstOrNull { it.fact == ArtRuntimeHeaderFact.THREADS } ?: return
+private fun ArtRuntimeCollapsedOverview(facts: List<ArtRuntimeHeaderFactCopy>) {
+    val methods = facts.firstOrNull { it.fact == ArtRuntimeHeaderFact.METHODS } ?: return
+    val debugger = facts.firstOrNull { it.fact == ArtRuntimeHeaderFact.DEBUGGER } ?: return
+    val tracer = facts.firstOrNull { it.fact == ArtRuntimeHeaderFact.TRACER } ?: return
+    val threads = facts.firstOrNull { it.fact == ArtRuntimeHeaderFact.THREADS } ?: return
 
     DetectorFactPairsRow(
         topStart = methods.asDetectorFact(),
@@ -174,49 +131,85 @@ private fun ArtRuntimeCollapsedOverview(model: ArtRuntimeCardModel) {
     )
 }
 
-private fun ArtRuntimeHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+@Composable
+private fun ArtRuntimeHeaderFactCopy.asDetectorFact() = DetectorFact(
+    label = label.resolve(),
+    value = value.resolve(),
+    status = status,
+)
 
 @Composable
-private fun ArtRuntimeDetailSection(
-    title: String,
-    icon: ImageVector,
-    rows: List<ArtRuntimeDetailRowModel>,
+private fun ArtRuntimeSectionContent(
+    section: ArtRuntimeSectionCopy,
+    metrics: List<ArtRuntimeMetricCopy>,
     showDivider: Boolean,
 ) {
     DetectorSectionFrame(
-        title = title,
-        icon = icon,
-        severity = highestSectionSeverity(rows.map { it.status }),
+        stateKey = "artruntime.${section.kind.id}",
+        title = section.title.resolve(),
+        icon = section.kind.icon(),
+        severity = if (section.kind == ArtRuntimeSectionKind.TELEMETRY) {
+            highestSectionSeverity(metrics.map { it.status })
+        } else {
+            highestSectionSeverity(section.rows.map { it.status })
+        },
         showDivider = showDivider,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            rows.forEachIndexed { index, row ->
-                val appearance = rememberStatusAppearance(row.status)
-                DetectorDetailRowBlock(
-                    label = row.label,
-                    value = row.value,
-                    status = row.status,
-                    detail = row.detail,
-                    detailMonospace = row.detailMonospace,
-                    statusIcon = when (row.icon) {
-                        ArtRuntimeRowIcon.METHOD_FLAG -> Icons.Rounded.Code
-                        ArtRuntimeRowIcon.DEBUGGER -> Icons.Rounded.BugReport
-                        ArtRuntimeRowIcon.THREADS -> Icons.Rounded.AccountTree
-                        null -> appearance.icon
-                    },
-                )
-                if (index < rows.lastIndex) {
-                    DetectorHairline()
-                }
-            }
+        when (section.kind) {
+            ArtRuntimeSectionKind.TELEMETRY -> ArtRuntimeMetrics(metrics = metrics)
+            else -> ArtRuntimeDetailRows(rows = section.rows)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ArtRuntimeMetrics(metrics: List<ArtRuntimeMetricCopy>) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        metrics.forEach { metric ->
+            MetricChip(
+                chip = MetricChipModel(
+                    label = metric.label.resolve(),
+                    value = metric.value.resolve(),
+                    status = metric.status,
+                ),
+            )
         }
     }
 }
 
 @Composable
-private fun metricLabel(kind: ArtRuntimeMetricKind): String = when (kind) {
-    ArtRuntimeMetricKind.AUDITED_METHODS -> stringResource(R.string.artruntime_metric_audited_methods)
-    ArtRuntimeMetricKind.SECCOMP_MODE -> stringResource(R.string.artruntime_metric_seccomp_mode)
-    ArtRuntimeMetricKind.ART_DAEMONS -> stringResource(R.string.artruntime_metric_art_daemons)
+private fun ArtRuntimeDetailRows(rows: List<ArtRuntimeDetailRowCopy>) {
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        rows.forEachIndexed { index, row ->
+            val appearance = rememberStatusAppearance(row.status)
+            DetectorDetailRowBlock(
+                label = row.label.resolve(),
+                value = row.value.resolve(),
+                status = row.status,
+                detail = row.detail?.resolve(),
+                detailMonospace = row.detailMonospace,
+                statusIcon = when (row.icon) {
+                    ArtRuntimeRowIcon.METHOD_FLAG -> Icons.Rounded.Code
+                    ArtRuntimeRowIcon.DEBUGGER -> Icons.Rounded.BugReport
+                    ArtRuntimeRowIcon.THREADS -> Icons.Rounded.AccountTree
+                    null -> appearance.icon
+                },
+            )
+            if (index < rows.lastIndex) {
+                DetectorHairline()
+            }
+        }
+    }
+}
+
+private fun ArtRuntimeSectionKind.icon(): ImageVector = when (this) {
+    ArtRuntimeSectionKind.TELEMETRY -> Icons.Rounded.DeveloperMode
+    ArtRuntimeSectionKind.SIGNALS -> Icons.Rounded.BugReport
+    ArtRuntimeSectionKind.METHODS -> Icons.Rounded.Search
+    ArtRuntimeSectionKind.SCAN -> Icons.Rounded.Info
 }

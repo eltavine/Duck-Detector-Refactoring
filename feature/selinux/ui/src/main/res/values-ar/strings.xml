@@ -15,11 +15,11 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="selinux_section_security_state">حالة الأمان</string>
-    <string name="selinux_section_impact">التأثير</string>
-    <string name="selinux_section_detection_methods">طرق الكشف</string>
-    <string name="selinux_section_policy_analysis">تحليل السياسة</string>
-    <string name="selinux_section_audit_integrity">سلامة التدقيق</string>
-    <string name="selinux_section_device_info">معلومات الجهاز</string>
-    <string name="selinux_section_reference">المراجع</string>
+    <string name="selinux_copy_security_state">حالة الأمان</string>
+    <string name="selinux_copy_impact">التأثير</string>
+    <string name="selinux_copy_detection_methods">طرق الكشف</string>
+    <string name="selinux_copy_policy_analysis">تحليل السياسة</string>
+    <string name="selinux_copy_audit_integrity">سلامة التدقيق</string>
+    <string name="selinux_copy_device_info">معلومات الجهاز</string>
+    <string name="selinux_copy_reference">المراجع</string>
 </resources>

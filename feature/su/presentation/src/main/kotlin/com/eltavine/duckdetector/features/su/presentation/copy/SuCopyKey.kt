@@ -1,0 +1,106 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.features.su.presentation.copy
+
+import com.eltavine.duckdetector.core.copy.CopyKey
+
+/** Every visible string of the SU detector card, resolved through the SU-owned copy catalog. */
+enum class SuCopyKey : CopyKey {
+    TITLE,
+    SUBTITLE_LOADING,
+    SUBTITLE_FAILED,
+    SUBTITLE_READY_NATIVE,
+    SUBTITLE_READY_FALLBACK,
+    VERDICT_LOADING,
+    VERDICT_FAILED,
+    VERDICT_DAEMON_DETECTED,
+    VERDICT_ABNORMAL_CONTEXT,
+    VERDICT_SU_BINARY_DETECTED,
+    VERDICT_NO_INDICATORS_LIMITED,
+    VERDICT_NO_INDICATORS,
+    SUMMARY_LOADING,
+    SUMMARY_FAILED,
+    ERROR_SCAN_FAILED,
+    SUMMARY_DAEMON_FOOTPRINTS,
+    SUMMARY_ABNORMAL_CONTEXT,
+    SUMMARY_SU_BINARIES,
+    SUMMARY_PROC_UNAVAILABLE,
+    SUMMARY_CLEAN,
+    VALUE_PENDING,
+    VALUE_ERROR,
+    VALUE_FAILED,
+    VALUE_LOADING,
+    VALUE_NONE,
+    VALUE_NOT_AVAILABLE,
+    VALUE_UNAVAILABLE,
+    VALUE_ABNORMAL,
+    VALUE_NORMAL,
+    VALUE_UNKNOWN,
+    VALUE_JNI_SYSCALL_SCAN,
+    VALUE_FALLBACK_SELF_READ,
+    DAEMON_NAMES_OVERFLOW,
+    FACT_ARTIFACTS,
+    FACT_DAEMONS,
+    FACT_CONTEXT,
+    FACT_PROCESSES,
+    ROW_ROOT_DAEMONS,
+    ROW_SU_BINARIES,
+    ROW_SELF_CONTEXT,
+    ROW_SUSPICIOUS_PROCESSES,
+    ROW_PROBE_PATH,
+    DETAIL_NO_SELF_CONTEXT,
+    DETAIL_NO_SUSPICIOUS_PROCESSES,
+    DETAIL_NATIVE_UNAVAILABLE,
+    DETAIL_PROBE_NATIVE,
+    DETAIL_PROBE_FALLBACK,
+    IMPACT_GATHERING,
+    IMPACT_SCAN_FAILED,
+    IMPACT_PRIVILEGE_TOOLS,
+    IMPACT_ROOT_MANAGER,
+    IMPACT_SENSITIVE_APPS,
+    IMPACT_NO_COMMON_ARTIFACTS,
+    IMPACT_CONTEXT_NORMAL,
+    IMPACT_HEURISTIC_NOT_PROOF,
+    IMPACT_FILE_ADB_CLEAN,
+    IMPACT_PROC_UNAVAILABLE,
+    IMPACT_ABSENCE_NOT_PROOF,
+    METHOD_LABEL_DAEMON_SCAN,
+    METHOD_LABEL_FILE_SCAN,
+    METHOD_LABEL_NATIVE_SYSCALL,
+    METHOD_LABEL_NATIVE_LIBRARY,
+    METHOD_SUMMARY_CLEAN,
+    METHOD_SUMMARY_PARTIAL,
+    METHOD_SUMMARY_SU_FOUND,
+    METHOD_SUMMARY_ROOT_CONTEXT,
+    METHOD_SUMMARY_FALLBACK_ABNORMAL,
+    METHOD_SUMMARY_FALLBACK_CONTEXT,
+    METHOD_SUMMARY_UNAVAILABLE,
+    METHOD_SUMMARY_NORMAL,
+    METHOD_SUMMARY_LOADED,
+    METHOD_DETAIL_SELF,
+    METHOD_DETAIL_SELF_WITH_PROCESSES,
+    METHOD_DETAIL_CHECKS,
+    METHOD_DETAIL_CHECKS_WITH_PROCESSES,
+    METHOD_DETAIL_SELF_AND_CHECKS,
+    METHOD_DETAIL_SELF_CHECKS_AND_PROCESSES,
+    METHOD_DETAIL_UNOBSERVED_PATHS,
+    SCAN_SU_PATHS_CHECKED,
+    SCAN_DAEMON_PATHS_CHECKED,
+    SCAN_PROC_CONTEXTS_CHECKED,
+    SCAN_PROC_READS_DENIED,
+}

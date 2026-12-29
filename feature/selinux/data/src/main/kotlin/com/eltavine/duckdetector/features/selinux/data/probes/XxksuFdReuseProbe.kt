@@ -17,8 +17,14 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxText
+import com.eltavine.duckdetector.features.selinux.data.text.argRaw
+import com.eltavine.duckdetector.features.selinux.data.text.argNested
+import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
+import com.eltavine.duckdetector.features.selinux.data.text.uiRaw
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxCheckResult
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxOracle
+import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxDiagnosticCopyKey as K
 
 /**
  * Interprets the native, app_zygote-parent same-FD SELinuxFS record.
@@ -68,19 +74,24 @@ internal object XxksuFdReuseProbe {
     }
 
     fun interpret(raw: String?): SelinuxCheckResult {
-        fun result(status: String, detected: Boolean? = null, reason: String): SelinuxCheckResult =
+        fun result(
+            status: String, statusCopy: SelinuxText, detected: Boolean? = null, reason: String,
+            reasonCopy: List<SelinuxText>,
+        ): SelinuxCheckResult =
             SelinuxCheckResult(
                 method = SelinuxOracle.XXKSU_FD_REUSE.label,
                 oracle = SelinuxOracle.XXKSU_FD_REUSE,
-                status = status,
+                status = status, statusCopy = statusCopy,
                 // Not observed is not proof that a hook or root is absent.
                 isSecure = if (detected == true) false else null,
                 permissionDenied = false,
-                details = reason,
+                details = reason, detailCopy = reasonCopy,
             )
 
-        if (raw.isNullOrBlank()) return result("Unavailable", reason = "No app_zygote parent same-FD record.")
-        if (raw.length > 8192) return result("Inconclusive", reason = "Oversized native transaction report.")
+        if (raw.isNullOrBlank()) return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE),
+            reason = "No app_zygote parent same-FD record.", reasonCopy = listOf(uiMsg(K.DETAIL_FD_UNAVAILABLE)))
+        if (raw.length > 8192) return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+            reason = "Oversized native transaction report.", reasonCopy = listOf(uiMsg(K.DETAIL_FD_OVERSIZED)))
         val lines = raw.lineSequence().toList()
         val carrier = lines.singleOrNull { it.startsWith("fd_reuse_carrier=") }
             ?.substringAfter("fd_reuse_carrier=")?.substringBefore(" read_errno=")
@@ -91,21 +102,27 @@ internal object XxksuFdReuseProbe {
         if (pid == null || pid <= 0 || uid == null || uid < 10000 ||
             carrier == null || (carrier != PREFIX && !carrier.startsWith("$PREFIX:"))
         ) {
-            return result("Unavailable", reason = "Unverified app_zygote parent identity or context.\n$raw")
+            return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE),
+                reason = "Unverified app_zygote parent identity or context.\n$raw",
+                reasonCopy = listOf(uiMsg(K.DETAIL_FD_UNVERIFIED_IDENTITY), uiRaw(raw)))
         }
         val nativeVerdict = lines.singleOrNull { it.startsWith("fd_reuse_verdict=") }
             ?.substringAfter("fd_reuse_verdict=")?.substringBefore(' ')
         if (nativeVerdict == "UNAVAILABLE") {
-            return result("Unavailable", reason = raw)
+            return result("Unavailable", uiMsg(K.STATUS_UNAVAILABLE), reason = raw, reasonCopy = listOf(uiRaw(raw)))
         }
-        val cases = readCases(raw) ?: return result("Inconclusive", reason = "Malformed/duplicate native write records.\n$raw")
+        val cases = readCases(raw) ?: return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+            reason = "Malformed/duplicate native write records.\n$raw",
+            reasonCopy = listOf(uiMsg(K.DETAIL_FD_MALFORMED_RECORDS), uiRaw(raw)))
         val validSize = carrier.toByteArray(Charsets.UTF_8).size
         val controlsPassed = lines.count { it == "fd_reuse_preflight=PASS" } == 1 &&
             cases["preflight_valid_valid"]?.isSequence(validSize, 0, -1, EBUSY) == true &&
             cases["preflight_invalid_invalid"]?.isSequence(-1, EINVAL, -1, EBUSY) == true &&
             cases["invalid_to_valid"]?.isSequence(-1, EINVAL, -1, EBUSY) == true
         if (!controlsPassed) {
-            return result("Inconclusive", reason = "SELinuxFS transaction controls did not match stock semantics.\n$raw")
+            return result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE),
+                reason = "SELinuxFS transaction controls did not match stock semantics.\n$raw",
+                reasonCopy = listOf(uiMsg(K.DETAIL_FD_CONTROLS_FAILED), uiRaw(raw)))
         }
 
         fun earlyReturn(prefix: String): Boolean =
@@ -166,14 +183,33 @@ internal object XxksuFdReuseProbe {
                 )
             }
         }
+        val caseNames = listOf("xxksu_to_valid", "xxksu_to_invalid", "xxksu_file_to_valid", "xxksu_file_to_invalid")
+        val typedRecords = buildList {
+            add(uiMsg(K.DETAIL_FD_RECORD_SUMMARY, argRaw(pid), argRaw(uid), argRaw(carrier), argRaw(nativeVerdict ?: ""), argRaw(resolvedVerdict)))
+            add(uiMsg(K.DETAIL_FD_RECORD_PREFLIGHT))
+            for (name in caseNames) {
+                val description = cases[name]?.describe()?.let(::uiRaw) ?: uiMsg(K.VALUE_MISSING)
+                add(uiMsg(K.DETAIL_FD_RECORD_CASE, argRaw(name), argNested(description)))
+            }
+            if (nativeVerdict != resolvedVerdict) add(uiMsg(K.DETAIL_FD_RECORD_NATIVE_MISMATCH))
+            add(
+                when {
+                    detected -> uiMsg(K.DETAIL_FD_RECORD_DETECTED)
+                    stockLike -> uiMsg(K.DETAIL_FD_RECORD_STOCK)
+                    else -> uiMsg(K.DETAIL_FD_RECORD_INCONCLUSIVE)
+                },
+            )
+        }
+        val candidates = listOfNotNull(
+            "xxksu".takeIf { xxksuEarly }, "xxksu_file".takeIf { fileEarly },
+        ).joinToString(" + ")
         return when {
             detected ->
-                result("Early return observed (${listOfNotNull(
-                    "xxksu".takeIf { xxksuEarly }, "xxksu_file".takeIf { fileEarly },
-                ).joinToString(" + ")})", true, records)
+                result("Early return observed ($candidates)", uiMsg(K.STATUS_FD_EARLY_RETURN, argRaw(candidates)),
+                    true, records, typedRecords)
             stockLike ->
-                result("No FD bypass observed", false, records)
-            else -> result("Inconclusive", reason = records)
+                result("No FD bypass observed", uiMsg(K.STATUS_NO_FD_BYPASS), false, records, typedRecords)
+            else -> result("Inconclusive", uiMsg(K.STATUS_INCONCLUSIVE), reason = records, reasonCopy = typedRecords)
         }
     }
 }

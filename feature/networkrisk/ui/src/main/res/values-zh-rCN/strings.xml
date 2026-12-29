@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="networkrisk_copy_title">网络风险</string>
+    <string name="networkrisk_copy_subtitle">网络上下文、代理配置与客户端证据</string>
+    <string name="networkrisk_copy_verdict_loading">正在扫描</string>
+    <string name="networkrisk_copy_verdict_failed">扫描失败</string>
+    <string name="networkrisk_copy_verdict_warning_incomplete">已观察到网络风险迹象；上下文不完整</string>
+    <string name="networkrisk_copy_verdict_warning_changed">已观察到网络风险迹象；扫描期间网络发生变化</string>
+    <string name="networkrisk_copy_verdict_warning">已观察到网络风险迹象</string>
+    <string name="networkrisk_copy_verdict_incomplete">网络上下文不完整</string>
+    <string name="networkrisk_copy_verdict_changed">扫描期间网络发生变化</string>
+    <string name="networkrisk_copy_verdict_collected">已收集网络上下文</string>
+    <string name="networkrisk_copy_summary_loading">正在收集调用方可见的证据。</string>
+    <string name="networkrisk_copy_summary_failed">采集失败。</string>
+    <string name="networkrisk_copy_summary_ready">警告用于提示已观察到的 VPN/代理配置、客户端包或模块部署痕迹，以便进一步检查。正常的 VPN 和测试也可能触发警告；服务活动和请求路由尚未评估。</string>
+    <string name="networkrisk_copy_summary_ready_incomplete">部分探测失败；保留可用的观察结果。警告用于提示已观察到的 VPN/代理配置、客户端包或模块部署痕迹，以便进一步检查。正常的 VPN 和测试也可能触发警告；服务活动和请求路由尚未评估。</string>
+
+    <string name="networkrisk_copy_state_observed">已观察到</string>
+    <string name="networkrisk_copy_state_not_observed">未观察到</string>
+    <string name="networkrisk_copy_state_unavailable">不可用</string>
+    <string name="networkrisk_copy_state_permission_limited">权限受限</string>
+    <string name="networkrisk_copy_state_unsupported">不支持</string>
+    <string name="networkrisk_copy_state_inconclusive">无法确定</string>
+    <string name="networkrisk_copy_value_unknown">未知</string>
+    <string name="networkrisk_copy_value_unknown_lower">未知</string>
+    <string name="networkrisk_copy_value_disabled">已禁用</string>
+    <string name="networkrisk_copy_value_repeated_sample">重复采样</string>
+    <string name="networkrisk_copy_value_unnamed_interface">未命名</string>
+    <string name="networkrisk_copy_value_aligned">一致</string>
+    <string name="networkrisk_copy_value_views_differ">无法确定：视图不一致</string>
+    <string name="networkrisk_copy_value_not_comparable_pac">无法比较：PAC</string>
+    <string name="networkrisk_copy_value_not_comparable_source">无法比较：来源不可用</string>
+
+    <string name="networkrisk_copy_failure_access_denied">访问被拒绝。</string>
+    <string name="networkrisk_copy_failure_platform_failure">平台查询或读取失败。</string>
+    <string name="networkrisk_copy_failure_disappeared">网络已消失或其属性无法访问。</string>
+    <string name="networkrisk_copy_failure_read_limit">已超出采集预算。</string>
+    <string name="networkrisk_copy_failure_invalid_metadata">元数据格式错误、存在歧义或不是普通文件。</string>
+    <string name="networkrisk_copy_failure_not_evaluated">未评估。</string>
+
+    <string name="networkrisk_copy_proxy_pac">已配置 PAC；URL 已省略；未评估请求级代理选择。</string>
+    <string name="networkrisk_copy_proxy_static">已配置 HTTP 代理；端口 %1$s；%2$s；主机已省略。</string>
+    <plurals name="networkrisk_copy_exclusion_count">
+        <item quantity="one">%1$s 个排除项</item>
+        <item quantity="other">%1$s 个排除项</item>
+    </plurals>
+    <plurals name="networkrisk_copy_route_summary">
+        <item quantity="one">%1$s 条路由（IPv4 %2$s，IPv6 %3$s，默认 %4$s）</item>
+        <item quantity="other">%1$s 条路由（IPv4 %2$s，IPv6 %3$s，默认 %4$s）</item>
+    </plurals>
+    <plurals name="networkrisk_copy_client_package_match_count">
+        <item quantity="one">%1$s</item>
+        <item quantity="other">%1$s</item>
+    </plurals>
+    <plurals name="networkrisk_copy_visible_networks_value">
+        <item quantity="one">%1$s；返回 %2$s 个</item>
+        <item quantity="other">%1$s；返回 %2$s 个</item>
+    </plurals>
+    <string name="networkrisk_copy_value_with_local_handle">%1$s（本地句柄 %2$s）</string>
+    <string name="networkrisk_copy_transports_value">%1$s；%2$s</string>
+    <string name="networkrisk_copy_interface_value">%1$s；%2$s；%3$s</string>
+    <string name="networkrisk_copy_jvm_proxy_value">%1$s；端口 %2$s</string>
+
+    <string name="networkrisk_copy_role_caller_default">调用方默认</string>
+    <string name="networkrisk_copy_role_process_bound">进程已绑定</string>
+    <string name="networkrisk_copy_role_other_visible">其他可见网络</string>
+    <string name="networkrisk_copy_roles_caller_default_process_bound">调用方默认、进程已绑定</string>
+
+    <string name="networkrisk_copy_section_networks">网络上下文</string>
+    <string name="networkrisk_copy_section_proxy">代理与 DNS 上下文</string>
+    <string name="networkrisk_copy_section_clients">客户端包</string>
+    <string name="networkrisk_copy_section_modules">代理模块覆盖情况</string>
+    <string name="networkrisk_copy_section_scan">扫描摘要</string>
+
+    <string name="networkrisk_copy_fact_vpn_transport">VPN 传输方式</string>
+    <string name="networkrisk_copy_fact_vpn_transport_detail">仅限可见网络；这不能确定此应用的请求路径。</string>
+    <string name="networkrisk_copy_fact_http_proxy">HTTP 代理</string>
+    <string name="networkrisk_copy_fact_http_proxy_detail">仅表示配置状态。</string>
+    <string name="networkrisk_copy_fact_client_packages">客户端包</string>
+    <string name="networkrisk_copy_fact_client_packages_detail">包名精确匹配；已安装并不能证明服务正在运行。</string>
+    <string name="networkrisk_copy_fact_active_tests">主动测试</string>
+    <string name="networkrisk_copy_fact_active_tests_detail">已禁用；发送请求数为 0，发送字节数为 0。</string>
+
+    <string name="networkrisk_copy_row_caller_default_network">调用方默认网络</string>
+    <string name="networkrisk_copy_row_process_binding">进程绑定</string>
+    <string name="networkrisk_copy_row_visible_networks">可见网络</string>
+    <string name="networkrisk_copy_row_network_transports">网络 %1$s 的传输方式</string>
+    <string name="networkrisk_copy_row_network_interface">网络 %1$s 的接口 / 路由</string>
+    <string name="networkrisk_copy_row_default_http_proxy">默认 HTTP 代理</string>
+    <string name="networkrisk_copy_row_jvm_http_proxy">JVM HTTP 代理</string>
+    <string name="networkrisk_copy_row_proxy_source_cross_check">代理来源交叉检查</string>
+    <string name="networkrisk_copy_row_network_link_proxy">网络 %1$s 的链路代理 / PAC</string>
+    <string name="networkrisk_copy_row_network_private_dns">网络 %1$s 的专用 DNS</string>
+    <string name="networkrisk_copy_row_package_visibility">软件包可见性</string>
+    <string name="networkrisk_copy_module_name_box4magisk">Box4Magisk</string>
+    <string name="networkrisk_copy_module_name_box_for_root">Box for Root</string>
+    <string name="networkrisk_copy_row_module_deployment_trace">%1$s 部署痕迹</string>
+    <string name="networkrisk_copy_row_module_service_response">%1$s 服务响应</string>
+    <string name="networkrisk_copy_row_module_traffic_effect">%1$s 流量影响</string>
+    <string name="networkrisk_copy_row_sample_consistency">采样一致性</string>
+    <string name="networkrisk_copy_row_active_tests">主动协议 / DNS / 出口测试</string>
+    <string name="networkrisk_copy_row_routing_coverage">路由覆盖范围</string>
+    <string name="networkrisk_copy_row_export_privacy">导出隐私</string>
+
+    <string name="networkrisk_copy_detail_caller_default_network">调用方 UID 范围。null 结果可能表示已断开连接或受到阻止。%1$s</string>
+    <string name="networkrisk_copy_detail_process_binding">仅检查显式进程绑定；未绑定不代表离线。%1$s</string>
+    <string name="networkrisk_copy_detail_visible_networks">仅包含框架可见的句柄；并不涵盖所有 UID、用户资料、套接字或内核路由表。%1$s</string>
+    <string name="networkrisk_copy_detail_network_transports">%1$s；%2$s VPN 传输并不能证明此应用的请求经过代理。</string>
+    <string name="networkrisk_copy_detail_network_interface">%1$s；仅显示 LinkProperties 路由；地址和网关已省略。%2$s</string>
+    <string name="networkrisk_copy_detail_default_http_proxy">优先级依次为全局代理、进程绑定网络，否则使用调用方 UID 的网络。配置状态不代表请求实际使用了代理。%1$s</string>
+    <string name="networkrisk_copy_detail_jvm_http_proxy">仅检查进程本地的 http.proxyHost/http.proxyPort，主机名已省略。不完整或无效的参数对无法得出结论；排除规则、HTTPS/SOCKS 和自定义 ProxySelector 不在检查范围内。%1$s</string>
+    <string name="networkrisk_copy_detail_proxy_source_cross_check">ConnectivityManager 与 JVM 的静态 HTTP 端点视图属于相关来源，并非流量实际使用情况的独立证据。进程覆盖和异步更新可能导致结果不同。</string>
+    <string name="networkrisk_copy_detail_network_link_proxy">仅检查网络专属配置；未获取 PAC，也未发起请求。%1$s</string>
+    <string name="networkrisk_copy_detail_private_dns">仅为上下文信息；不是代理证据。已配置严格名称：%1$s；DNS 服务器：%2$s；名称和地址已省略。</string>
+    <string name="networkrisk_copy_detail_package_visibility">%1$s；仅查询调用方用户/配置文件。不会查询其他用户和工作资料。未观察到绝不表示已在全局卸载。</string>
+    <string name="networkrisk_copy_identity_signature_verified">签名已根据采样的上游发布密钥验证</string>
+    <string name="networkrisk_copy_identity_unverified">身份未验证</string>
+    <string name="networkrisk_copy_detail_client">%1$s；%2$s；签名读取：%3$s；%4$s 版本代码：%5$s。已安装并不意味着正在运行。</string>
+    <string name="networkrisk_copy_detail_module_deployment">仅检查确切的 module.prop ID；版本 %1$s。%2$s 受保护或已重命名的路径不在覆盖范围内；元数据可能被修改。这不能识别正在运行的核心或机制。</string>
+    <string name="networkrisk_copy_detail_module_service">未进行探测。未扫描端口；已更改的端口和已禁用的控制接口不在覆盖范围内。</string>
+    <string name="networkrisk_copy_detail_module_traffic">未评估。无法仅根据安装状态、TUN 接口或服务响应推断应用排除项和直接规则。</string>
+    <plurals name="networkrisk_copy_sample_consistency_detail">
+        <item quantity="one">%1$s 次相邻比较；%2$s 毫秒；采样纪元 %3$s。重复读取并非原子操作，无法排除期间发生的变化。</item>
+        <item quantity="other">%1$s 次相邻比较；%2$s 毫秒；采样纪元 %3$s。重复读取并非原子操作，无法排除期间发生的变化。</item>
+    </plurals>
+    <string name="networkrisk_copy_detail_active_tests">已禁用。未使用端点、载荷、套接字或 DNS 请求；不适用超时；数据预算为 0 字节，请求预算为 0。</string>
+    <string name="networkrisk_copy_detail_routing_coverage">未检查特权防火墙规则、其他 UID 的进程状态、模块日志或逐请求流量。企业 VPN、本地过滤器、DNS64/NAT64 和强制门户都可能是正常环境。</string>
+    <string name="networkrisk_copy_detail_export_privacy">导出内容不包含接口名称或网络句柄；不会保留地址、PAC URL、DNS 主机名、订阅、凭据或连接历史。</string>
+</resources>

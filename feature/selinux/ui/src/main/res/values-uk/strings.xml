@@ -15,11 +15,11 @@ limitations under the License.
 -->
 
 <resources>
-    <string name="selinux_section_security_state">Стан безпеки</string>
-    <string name="selinux_section_impact">Вплив</string>
-    <string name="selinux_section_detection_methods">Методи виявлення</string>
-    <string name="selinux_section_policy_analysis">Аналіз політики</string>
-    <string name="selinux_section_audit_integrity">Цілісність аудиту</string>
-    <string name="selinux_section_device_info">Інформація про пристрій</string>
-    <string name="selinux_section_reference">Довідка</string>
+    <string name="selinux_copy_security_state">Стан безпеки</string>
+    <string name="selinux_copy_impact">Вплив</string>
+    <string name="selinux_copy_detection_methods">Методи виявлення</string>
+    <string name="selinux_copy_policy_analysis">Аналіз політики</string>
+    <string name="selinux_copy_audit_integrity">Цілісність аудиту</string>
+    <string name="selinux_copy_device_info">Інформація про пристрій</string>
+    <string name="selinux_copy_reference">Довідка</string>
 </resources>

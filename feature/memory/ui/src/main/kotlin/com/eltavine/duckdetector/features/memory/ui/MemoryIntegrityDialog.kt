@@ -21,60 +21,58 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailMetric
 import com.eltavine.duckdetector.core.ui.components.GroupedDetailRow
 import com.eltavine.duckdetector.core.ui.components.groupedDetailsContent
-import com.eltavine.duckdetector.features.memory.presentation.model.MemoryIntegrityOverviewModel
+import com.eltavine.duckdetector.core.ui.copy.resolve
+import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryInspectorCopy
+import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryIntegrityOverviewCopy
 import io.github.xiaotong6666.uihelper.dialog.AdaptiveShellLazyDetailsDialog
 
 @Composable
 internal fun MemoryIntegrityDialog(
     show: Boolean,
-    overview: MemoryIntegrityOverviewModel,
+    overview: MemoryIntegrityOverviewCopy,
+    inspector: MemoryInspectorCopy,
     onDismiss: () -> Unit,
 ) {
-    val groupedRegions = remember(overview.regionRows) {
-        overview.regionRows.groupBy { it.groupLabel }
+    val groupedRegions = linkedMapOf<String, List<GroupedDetailRow>>()
+    for ((groupLabel, rows) in overview.regionRows.groupBy { it.groupLabel }) {
+        groupedRegions[groupLabel.resolve()] = rows.mapIndexed { index, row ->
+            GroupedDetailRow(
+                title = row.title.resolve(),
+                summary = row.summary.resolve(),
+                key = "${row.title}:$index",
+            )
+        }
     }
-    val overviewTitle = stringResource(R.string.memory_inspector_overview)
-    val elfCountLabel = stringResource(R.string.memory_inspector_checked_elfs)
-    val jumpHitsLabel = stringResource(R.string.memory_inspector_jump_hits)
-    val anonSlabsLabel = stringResource(R.string.memory_inspector_anon_slabs)
-    val jitRegionsLabel = stringResource(R.string.memory_inspector_jit_caches)
-    val emptyTitle = stringResource(R.string.memory_inspector_empty_title)
-    val emptySummary = stringResource(R.string.memory_inspector_empty_summary)
+    val metrics = inspector.metrics.map { metric ->
+        GroupedDetailMetric(
+            value = metric.value.resolve(),
+            label = metric.label.resolve(),
+        )
+    }
+    val emptyRow = GroupedDetailRow(
+        title = inspector.emptyTitle.resolve(),
+        summary = inspector.emptySummary.resolve(),
+        key = "empty",
+    )
+    val overviewTitle = inspector.overviewTitle.resolve()
 
     AdaptiveShellLazyDetailsDialog(
         show = show,
-        title = stringResource(R.string.memory_inspector_title),
-        summary = stringResource(R.string.memory_inspector_summary),
+        title = inspector.title.resolve(),
+        summary = inspector.summary.resolve(),
         icon = Icons.Rounded.VerifiedUser,
-        closeLabel = stringResource(R.string.memory_inspector_close),
+        closeLabel = inspector.closeLabel.resolve(),
         onDismiss = onDismiss,
         materialTitleStyle = MaterialTheme.typography.titleLarge,
     ) {
         groupedDetailsContent(
             overviewTitle = overviewTitle,
-            metrics = {
-                listOf(
-                    GroupedDetailMetric(value = overview.checkedElfCount.toString(), label = elfCountLabel),
-                    GroupedDetailMetric(value = overview.jumpHitCount.toString(), label = jumpHitsLabel),
-                    GroupedDetailMetric(value = overview.smallAnonSlabCount.toString(), label = anonSlabsLabel),
-                    GroupedDetailMetric(value = overview.jitCacheCount.toString(), label = jitRegionsLabel),
-                )
-            },
-            groups = groupedRegions.mapValues { (_, rows) ->
-                rows.mapIndexed { index, row ->
-                    GroupedDetailRow(
-                        title = row.title,
-                        summary = row.summary,
-                        key = "${row.title}:$index",
-                    )
-                }
-            },
-            emptyRow = GroupedDetailRow(title = emptyTitle, summary = emptySummary, key = "empty"),
+            metrics = { metrics },
+            groups = groupedRegions,
+            emptyRow = emptyRow,
             emptyKeyPrefix = "empty-regions",
         )
     }

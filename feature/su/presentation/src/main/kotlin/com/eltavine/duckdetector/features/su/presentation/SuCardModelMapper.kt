@@ -47,6 +47,7 @@ class SuCardModelMapper {
             impactItems = buildImpactItems(report),
             methodRows = buildMethodRows(report),
             scanRows = buildScanRows(report),
+            copy = SuCardCopyMapper().map(report),
         )
     }
 

@@ -23,4 +23,39 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">탐지 방법</string>
     <string name="bootloader_section_scan_summary">검사 요약</string>
     <string name="bootloader_widevine_consistency_review">Widevine 일관성을 검토해야 합니다</string>
+    <string name="bootloader_copy_title">부트로더</string>
+    <string name="bootloader_copy_verdict_loading">부팅 상태 및 Verified Boot 증거를 검사하는 중입니다</string>
+    <string name="bootloader_copy_summary_failed">증거를 수집하기 전에 부트로더 검사가 실패했습니다.</string>
+    <string name="bootloader_copy_summary_danger">잠금 해제 상태, Attestation 모순, 인증서 신뢰 손상 또는 Verified Boot 실패는 기기의 신뢰도가 낮아졌음을 나타냅니다.</string>
+    <string name="bootloader_copy_summary_warning">부팅 체인에 명백한 손상은 없지만 커스텀 root, 소프트웨어 기반 증거, Widevine DRM 또는 여러 출처 간 일관성 신호는 추가 검토가 필요합니다.</string>
+    <string name="bootloader_copy_summary_properties_only">부팅 속성은 보수적으로 보이지만 Attestation RootOfTrust를 사용할 수 없어 소프트웨어에서 읽을 수 있는 신호로 대체 평가했습니다.</string>
+    <string name="bootloader_copy_summary_unavailable">Attestation RootOfTrust와 읽을 수 있는 부팅 속성 모두 bootloader를 신뢰성 있게 판정할 만큼 충분한 데이터를 제공하지 않았습니다.</string>
+    <string name="bootloader_copy_summary_clean">사용 가능한 부팅 증거에서 잠금 해제 또는 무결성 모순이 관찰되지 않았습니다. 개별 검사는 비교 범위를 보여 줍니다.</string>
+    <string name="bootloader_copy_fact_state">상태</string>
+    <string name="bootloader_copy_fact_tier">보안 등급</string>
+    <string name="bootloader_copy_fact_trust">신뢰</string>
+    <string name="bootloader_copy_value_pending">대기 중</string>
+    <string name="bootloader_copy_value_error">오류</string>
+    <string name="bootloader_copy_state_verified">검증됨</string>
+    <string name="bootloader_copy_state_failed">실패</string>
+    <string name="bootloader_copy_state_unknown">알 수 없음</string>
+    <string name="bootloader_copy_proof_properties">속성</string>
+    <string name="bootloader_copy_proof_unavailable">해당 없음</string>
+    <string name="bootloader_copy_tier_software">소프트웨어</string>
+    <string name="bootloader_copy_tier_none">없음</string>
+    <string name="bootloader_copy_tier_unknown">알 수 없음</string>
+    <string name="bootloader_copy_trust_factory">제조사</string>
+    <string name="bootloader_copy_trust_unknown">알 수 없음</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="one">%1$s개의 중요 부팅 무결성 신호</item>
+        <item quantity="other">%1$s개의 중요 부팅 무결성 신호</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="one">%1$s개의 DRM 일관성 신호를 검토해야 합니다</item>
+        <item quantity="other">%1$s개의 DRM 일관성 신호를 검토해야 합니다</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="one">%1$s개의 부팅 상태 신호를 검토해야 합니다</item>
+        <item quantity="other">%1$s개의 부팅 상태 신호를 검토해야 합니다</item>
+    </plurals>
 </resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_explanation_one_two">每一轮中，载荷 B 每次被拒绝的写入都比载荷 A 多产生一次 AVC 查找。若某个钩子在将 B 交给原生处理程序之前先检查 SETCURRENT，就会产生这种结果。每 CPU 计数器是共享的，无法显示是哪个代码发起的查询，因此这是辅助证据，不能用于识别工具或证明 Root。</string>
+    <string name="selinux_copy_explanation_two_two">每一轮中，两种载荷每次被拒绝的写入都会产生两次 AVC 查找，比原生处理程序多一次。每 CPU 计数器是共享的，无法显示是哪个代码发起的查询，因此这是辅助证据，不能用于识别工具或证明 Root。</string>
+    <string name="selinux_copy_explanation_one_one">两种载荷每次被拒绝的写入都会产生一次 AVC 查找，与原生处理程序相同。若某个钩子仅在其自身解析失败后才检查 SETCURRENT，其开销也相同，因此这并不是干净的结果。</string>
+    <string name="selinux_copy_explanation_unclassified">至少有一个批次超出了 1 次和 2 次查找的区间，绑定 CPU 上的其他活动也可能造成这种情况。不会报告任何查找模式。</string>
+    <string name="selinux_copy_explanation_timing_only">已对配对写入计时，但未收集每 CPU 的 AVC 计数器。未启用 CONFIG_SECURITY_SELINUX_AVC_STATS 编译的内核没有 cache_stats 节点。</string>
+    <string name="selinux_copy_explanation_permission_limited">载体无法打开 attr/current，或 SETCURRENT 被拒绝，因此载荷从未进入被测的处理程序路径。</string>
+    <string name="selinux_copy_explanation_unsupported">载体身份或 SELinux 模式不满足本实验的要求。</string>
+    <string name="selinux_copy_explanation_inconclusive">写入结果、身份变化或子进程结果与实验预期不符，因此未对任何计数进行解读。</string>
+    <string name="selinux_copy_explanation_unavailable">实验未能产生可用的观测结果。</string>
+    <string name="selinux_copy_explanation_not_collected">该载体未捕获任何 AVC 查找实验。</string>
+    <string name="selinux_copy_avc_collection_failed">采集失败：%1$s。这并不代表未检测到。</string>
+    <string name="selinux_copy_row_retained">在 app_zygote preload 期间采集；这是留存的测量结果，并非实时检查。</string>
+    <string name="selinux_copy_row_step">步骤=%1$s；errno=%2$s；子进程=%3$s，退出码=%4$s，信号=%5$s，errno=%6$s。</string>
+    <string name="selinux_copy_row_unexpected_write">意外的写入：载荷 %1$s。</string>
+    <string name="selinux_copy_row_identity_changed">载体身份已变化。</string>
+    <string name="selinux_copy_row_cpu">CPU %1$s 是 cache_stats 的第 %2$s 行（共 %3$s 行）；可能的 CPU=%4$s。</string>
+    <string name="selinux_copy_row_rounds">轮数=%1$s；每批写入次数=%2$s；A 批次数=%3$s；B 批次数=%4$s。</string>
+    <string name="selinux_copy_row_rate_a">A 速率=%1$s。</string>
+    <string name="selinux_copy_row_rate_b">B 速率=%1$s。</string>
+    <string name="selinux_copy_row_timing">基于 %1$s 对样本的计时：A 中位数=%2$s，B 中位数=%3$s，配对 A−B=%4$s。</string>
+    <string name="selinux_copy_row_timing_note">单独的 App Zygote 时序行解读经过验证的 512 对样本；AVC 查询分布仍仅使用子进程计数。</string>
+</resources>

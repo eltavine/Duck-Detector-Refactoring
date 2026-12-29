@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
@@ -28,6 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -38,12 +40,17 @@ import com.eltavine.duckdetector.core.designsystem.theme.FluentCoolMicaState
 import com.eltavine.duckdetector.core.designsystem.theme.LocalFluentCoolMicaState
 import com.eltavine.duckdetector.core.ui.AppBuildInfo
 import com.eltavine.duckdetector.core.ui.LocalAppBuildInfo
+import com.eltavine.duckdetector.core.ui.copy.AndroidCopyResolver
+import com.eltavine.duckdetector.core.ui.copy.LocalCopyResolver
+import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import com.eltavine.duckdetector.sdk.DuckDetector
 import com.eltavine.duckdetector.integrity.FailStopPreference
+import com.eltavine.duckdetector.ui.DetectorFeatures
 import com.eltavine.duckdetector.ui.DuckDetectorApp
 import com.eltavine.duckdetector.ui.StartupBootstrapLoadingScreen
 import com.eltavine.duckdetector.ui.appearance.UiAppearance
 import com.eltavine.duckdetector.ui.appearance.UiAppearanceStore
+import com.eltavine.duckdetector.ui.language.AppLanguageRuntime
 import com.eltavine.duckdetector.ui.shell.AppDestination
 import io.github.xiaotong6666.uihelper.chrome.ProvideFluentCoolNavigationMica
 import io.github.xiaotong6666.uihelper.mode.LocalMiuixVisualStyle
@@ -58,6 +65,10 @@ class MainActivity : ComponentActivity() {
 
     private var procMountSampler: WebView? = null
     private val coolFluentNavigation = mutableStateOf(false)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageRuntime.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,6 +100,9 @@ class MainActivity : ComponentActivity() {
                 appearanceStore.appearance.collect { value = it }
             }
             val scope = rememberCoroutineScope()
+            var appLanguage by remember {
+                mutableStateOf(AppLanguageRuntime.current(this@MainActivity))
+            }
             val resolvedAppearance = appearance
             val visualStyle = if (
                 resolvedAppearance?.mode == UiMode.Miuix && resolvedAppearance.miuixStyle == DuckMiuixStyle.Os4
@@ -102,6 +116,9 @@ class MainActivity : ComponentActivity() {
                         scope.launch { appearanceStore.setFluentCoolMica(enabled) }
                     },
                 ),
+                LocalCopyResolver provides remember {
+                    AndroidCopyResolver(this@MainActivity, DetectorFeatures.copyCatalog)
+                },
             ) {
                 if (resolvedAppearance == null) {
                     StartupBootstrapLoadingScreen()
@@ -117,6 +134,13 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onUiModeChange = { selected ->
                                     scope.launch { appearanceStore.setMode(selected) }
+                                },
+                                appLanguage = appLanguage,
+                                onAppLanguageChange = { selected ->
+                                    if (selected != appLanguage) {
+                                        appLanguage = selected
+                                        AppLanguageRuntime.select(this@MainActivity, selected)
+                                    }
                                 },
                             )
                         }

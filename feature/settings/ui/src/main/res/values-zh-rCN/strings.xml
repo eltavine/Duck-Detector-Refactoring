@@ -105,4 +105,15 @@ limitations under the License.
     <string name="author_summary_victor">CI</string>
     <string name="author_summary_wuying">验证了针对“KSU throne hunt”行为的检测方案可行性。</string>
     <string name="author_summary_zg089">阿拉伯语翻译</string>
+    <string name="author_contribution_ui">UI</string>
+    <string name="author_contribution_cpp">C++</string>
+    <string name="author_contribution_asm">ASM</string>
+    <string name="author_contribution_kotlin">Kotlin</string>
+    <string name="author_contribution_security">安全</string>
+    <string name="settings_style_glasmio">Glasmio</string>
+    <string name="settings_style_fluent">Fluent</string>
+    <string name="settings_section_language">语言</string>
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_description">选择 Duck Detector 使用的语言。</string>
+    <string name="settings_language_system">跟随系统</string>
 </resources>

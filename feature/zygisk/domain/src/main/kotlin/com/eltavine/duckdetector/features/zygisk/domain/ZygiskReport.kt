@@ -56,6 +56,7 @@ data class ZygiskSignal(
     val detail: String,
     val direct: Boolean,
     val detailMonospace: Boolean = false,
+    val copySemantic: ZygiskSignalSemantic = ZygiskSignalSemantic.Raw,
 )
 
 /** The methods a Zygisk scan reports, in report order; [label] is the key each method is listed under. */
@@ -78,6 +79,7 @@ data class ZygiskMethodResult(
     val summary: String,
     val outcome: ZygiskMethodOutcome,
     val detail: String,
+    val copySemantic: ZygiskMethodSemantic = ZygiskMethodSemantic.Raw,
 ) {
     val label: String
         get() = method.label
@@ -102,6 +104,7 @@ data class ZygiskReport(
     val simdStack: ZygiskSimdStackObservation = ZygiskSimdStackObservation(),
     val provider: ZygiskProviderObservation = ZygiskProviderObservation(),
     val startupIo: ZygiskStartupIo? = null,
+    val referenceKinds: List<ZygiskReferenceKind> = emptyList(),
 ) {
     val strongHitCount: Int
         get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount + if (fdTrapDetected) 1 else 0

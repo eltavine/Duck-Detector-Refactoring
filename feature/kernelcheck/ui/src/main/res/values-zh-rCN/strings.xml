@@ -15,10 +15,189 @@ limitations under the License.
 -->
 
 <resources>
+    <string name="kernelcheck_copy_title">内核检查</string>
+    <string name="kernelcheck_copy_subtitle_loading">uname + /proc/version + 启动命令行 + CVE 启发式</string>
+    <string name="kernelcheck_copy_subtitle_failed">本地内核探测失败</string>
+    <string name="kernelcheck_copy_native_proc">原生 /proc</string>
+    <string name="kernelcheck_copy_fallback_file_reads">备用文件读取</string>
+    <string name="kernelcheck_copy_state_clean">正常</string>
+    <string name="kernelcheck_copy_state_normal">正常</string>
+    <string name="kernelcheck_copy_state_partial">部分</string>
+    <string name="kernelcheck_copy_state_limited">有限</string>
+    <string name="kernelcheck_copy_state_na">不适用</string>
+    <string name="kernelcheck_copy_state_pending">等待中</string>
+    <string name="kernelcheck_copy_state_error">错误</string>
+    <string name="kernelcheck_copy_state_failed">失败</string>
+    <string name="kernelcheck_copy_state_unavailable">不可用</string>
+    <string name="kernelcheck_copy_state_loaded">已加载</string>
+    <string name="kernelcheck_copy_state_ok">正常</string>
+    <string name="kernelcheck_copy_state_exposed">已暴露</string>
+    <string name="kernelcheck_copy_state_protected">已保护</string>
+    <string name="kernelcheck_copy_state_unpatched">未修补</string>
+    <string name="kernelcheck_copy_state_partially_patched">部分修补</string>
+    <string name="kernelcheck_copy_state_patched">已修补</string>
+    <string name="kernelcheck_copy_state_inconclusive">无法确定</string>
+    <string name="kernelcheck_copy_state_captured">已采集</string>
+    <string name="kernelcheck_copy_state_divergent">不一致</string>
+    <string name="kernelcheck_copy_state_single_source">单一来源</string>
+    <string name="kernelcheck_copy_header_identity">身份</string>
+    <string name="kernelcheck_copy_header_boot">启动</string>
+    <string name="kernelcheck_copy_header_behavior">行为</string>
+    <string name="kernelcheck_copy_header_native">原生</string>
+    <string name="kernelcheck_copy_verdict_loading">正在扫描内核标识</string>
+    <string name="kernelcheck_copy_verdict_failed">内核检查扫描失败</string>
+    <string name="kernelcheck_copy_verdict_review">内核行为需要复核</string>
+    <string name="kernelcheck_copy_verdict_info_cve">CVE 补丁状态仅供参考</string>
+    <string name="kernelcheck_copy_verdict_inconclusive">CVE 补丁状态无法确定</string>
+    <string name="kernelcheck_copy_verdict_reduced">内核扫描的原生覆盖不足</string>
+    <string name="kernelcheck_copy_verdict_clean">未发现可疑内核标记</string>
+    <string name="kernelcheck_copy_summary_loading">内核命名、启动参数、指针暴露和 Unicode 路径绕过启发式检测正在收集本地证据。</string>
+    <string name="kernelcheck_copy_summary_failed">内核检查在收集证据之前失败。</string>
+    <string name="kernelcheck_copy_summary_cpu_mismatch">某个逻辑 CPU 的缓存 ARM64 标识与固定到同一 CPU 时观测到的 MIDR_EL1 不一致，这是运行时 CPU 标识被改写的高置信度迹象。</string>
+    <string name="kernelcheck_copy_summary_identity_mismatch">通过 uname 读取的内核标识与 /proc 导出的值，或与本应用运行时启动时捕获的值不一致，这表明存在活动的内核版本伪装。</string>
+    <string name="kernelcheck_copy_summary_hard">内核标识文本或启动时原生检查发现了常见于修改版或社区构建内核的标记。</string>
+    <string name="kernelcheck_copy_summary_review">内核行为启发式检测发现了值得复核的信号，但其强度弱于直接的命名或启动参数异常。</string>
+    <string name="kernelcheck_copy_summary_info_cve">Unicode 路径绕过探测表明 CVE-2024-43093 可能未完全修复，但这只是参考信息，并非内核被入侵的信号。</string>
+    <string name="kernelcheck_copy_summary_inconclusive">Unicode 路径绕过探测无法确定此设备上的 CVE-2024-43093 是否已完全修复。</string>
+    <string name="kernelcheck_copy_summary_reduced">回退标识读取未发现明确的内核命名标记，但此构建上无法使用仅原生的 /proc 检查。</string>
+    <string name="kernelcheck_copy_summary_clean">内核标识、启动参数及行为启发式检查均处于预期范围内。</string>
+    <string name="kernelcheck_copy_identity_no_data">未能读取 %1$s 的数据。</string>
+    <string name="kernelcheck_copy_identity_source_label">%1$s（跨来源）</string>
+    <string name="kernelcheck_copy_label_kernel_release">内核发行版本</string>
+    <string name="kernelcheck_copy_label_kernel_build_version">内核构建版本</string>
+    <string name="kernelcheck_copy_label_kernel_naming">内核命名</string>
+    <string name="kernelcheck_copy_label_boot_parameters">启动参数</string>
+    <string name="kernelcheck_copy_label_anomalies">异常</string>
+    <string name="kernelcheck_copy_anomalies_none_native">未发现明确的内核命名或启动时异常。</string>
+    <string name="kernelcheck_copy_anomalies_none_fallback">回退标识读取未发现明确的内核命名异常，但原生启动/命令行检查不可用。</string>
+    <string name="kernelcheck_copy_label_emoji_markers">Emoji 标记</string>
+    <string name="kernelcheck_copy_label_chinese_glyphs">中文字符</string>
+    <string name="kernelcheck_copy_label_other_language_scripts">其他语言文字</string>
+    <string name="kernelcheck_copy_label_telegram_reference">Telegram 引用</string>
+    <string name="kernelcheck_copy_label_mentions">\@ 提及</string>
+    <string name="kernelcheck_copy_label_custom_identifiers">自定义标识符</string>
+    <string name="kernelcheck_copy_label_kernel_major_version">内核主版本</string>
+    <string name="kernelcheck_copy_label_boot_cmdline">启动命令行</string>
+    <string name="kernelcheck_copy_label_kernel_identity_sources">内核身份来源</string>
+    <string name="kernelcheck_copy_label_arm64_cpu_identity">ARM64 CPU 身份</string>
+    <string name="kernelcheck_copy_label_kernel_pointers">内核指针</string>
+    <string name="kernelcheck_copy_label_cve_patch_state">CVE 补丁状态</string>
+    <string name="kernelcheck_copy_label_keyword_families_checked">已检查关键词族</string>
+    <string name="kernelcheck_copy_label_cmdline_rules_checked">已检查 cmdline 规则</string>
+    <string name="kernelcheck_copy_label_hard_findings">强证据发现</string>
+    <string name="kernelcheck_copy_label_info_findings">信息类发现</string>
+    <string name="kernelcheck_copy_label_identity_sources">身份来源</string>
+    <string name="kernelcheck_copy_label_native_library">原生库</string>
+    <string name="kernelcheck_copy_identity_mismatch_value_one">%1$s 不一致</string>
+    <string name="kernelcheck_copy_identity_mismatch_value_two">%1$s 与 %2$s 不一致</string>
+    <string name="kernelcheck_copy_detail_emoji">内核标识包含 emoji 码点。</string>
+    <string name="kernelcheck_copy_detail_chinese">内核标识包含中日韩字符。</string>
+    <string name="kernelcheck_copy_detail_non_latin_no_scripts">内核标识包含非拉丁文字字符。样本：%1$s。</string>
+    <string name="kernelcheck_copy_detail_non_latin_with_scripts">内核标识包含非拉丁文字字符：%1$s。样本：%2$s。</string>
+    <string name="kernelcheck_copy_detail_telegram">内核标识引用了 TG/Telegram 风格的用户名或频道。</string>
+    <string name="kernelcheck_copy_detail_at_mention">内核标识包含维护者风格的 @ 提及。</string>
+    <string name="kernelcheck_copy_detail_custom_kernel">内核标识匹配了已知的社区内核标识符。</string>
+    <string name="kernelcheck_copy_detail_non_release_version">内核发行主版本 %1$s 不匹配任何已发布的 Linux 内核主版本。</string>
+    <string name="kernelcheck_copy_detail_kptr_disabled">kptr_restrict 似乎已禁用。</string>
+    <string name="kernelcheck_copy_detail_identity_mismatch_one">%1$s\n%2$s\n%3$s</string>
+    <string name="kernelcheck_copy_detail_identity_mismatch_two">%1$s\n%2$s\n%3$s\n\n%4$s\n%5$s\n%6$s</string>
+    <string name="kernelcheck_copy_divergence_live_syscall_reads_disagree">两次实时 uname 读取结果不一致，说明改写仅作用于某个进程或 UID，而不是整个内核。</string>
+    <string name="kernelcheck_copy_divergence_procfs_reads_disagree">同一内核标识的两个 /proc 导出值不一致，说明至少其中一个被改写。</string>
+    <string name="kernelcheck_copy_divergence_syscall_vs_procfs">uname 系统调用与 /proc 不一致。内核侧的 uname 伪装钩子只劫持该系统调用，而保留同一标识的 /proc 导出值不变。</string>
+    <string name="kernelcheck_copy_divergence_zygote_vs_syscall">本应用运行时在 Zygote 启动时捕获的值与实时 uname 结果不同，说明内核标识在启动后发生了变化。</string>
+    <string name="kernelcheck_copy_divergence_zygote_vs_procfs">本应用运行时在 Zygote 启动时捕获的值与 /proc 不同，说明内核标识在启动后发生了变化。</string>
+    <string name="kernelcheck_copy_divergence_other_sources_disagree">内核标识来源之间不一致，而未修改的设备会在所有来源中报告相同的字符串。</string>
+    <string name="kernelcheck_copy_detail_cve_unpatched">ZWC 与 %1$s（U+%2$s）仍可绕过路径过滤器。</string>
+    <string name="kernelcheck_copy_detail_cve_partial">ZWC 已被拦截，但 %1$s（U+%2$s）仍可绕过路径过滤器。</string>
+    <string name="kernelcheck_copy_detail_cve_inconclusive_mixed">ZWC 绕过了过滤器，但其他被测可忽略码点未能绕过。该结果不符合稳定的一致修复或未修复模式。</string>
+    <string name="kernelcheck_copy_detail_cve_zwc_stable">ZWC 绕过探测无法产生稳定结果。</string>
+    <string name="kernelcheck_copy_detail_cve_other_stable">一个或多个可忽略码点探测无法产生稳定结果。</string>
+    <string name="kernelcheck_copy_detail_cve_insufficient">绕过探测未产生足够的稳定证据来确定补丁状态。</string>
+    <string name="kernelcheck_copy_probe_base_listable">基础的 Android/data 路径可以直接列出，因此无法通过此探测推断绕过状态。</string>
+    <string name="kernelcheck_copy_probe_bypassed">%1$s 成功绕过了路径过滤器。</string>
+    <string name="kernelcheck_copy_probe_blocked">%1$s 被路径过滤器拦截。</string>
+    <string name="kernelcheck_copy_probe_not_executed">无法可靠执行 %1$s 探测。</string>
+    <string name="kernelcheck_copy_detail_cve_default_unpatched">Unicode 可忽略码点仍可绕过路径过滤器。</string>
+    <string name="kernelcheck_copy_detail_cve_default_partial">ZWC 已被拦截，但仍有至少一个其他可忽略码点能够绕过路径过滤器。</string>
+    <string name="kernelcheck_copy_detail_cve_default_patched">被测绕过字符已被拦截。</string>
+    <string name="kernelcheck_copy_detail_cve_default_inconclusive">探测无法确定稳定的补丁状态。</string>
+    <string name="kernelcheck_copy_detail_kptr_hidden">原生探针执行期间，内核地址始终处于隐藏状态。</string>
+    <string name="kernelcheck_copy_detail_kptr_unverified">原生 /proc 检测不可用，因此无法验证内核指针是否暴露。</string>
+    <string name="kernelcheck_copy_method_emoji_scan">表情符号扫描</string>
+    <string name="kernelcheck_copy_method_chinese_scan">中文字符扫描</string>
+    <string name="kernelcheck_copy_method_script_scan">文字脚本扫描</string>
+    <string name="kernelcheck_copy_method_telegram_scan">Telegram 扫描</string>
+    <string name="kernelcheck_copy_method_mention_scan">\@ 提及扫描</string>
+    <string name="kernelcheck_copy_method_custom_kernel">自定义内核</string>
+    <string name="kernelcheck_copy_method_kernel_version_check">内核版本检查</string>
+    <string name="kernelcheck_copy_method_identity_consistency">身份一致性</string>
+    <string name="kernelcheck_copy_method_arm64_cpu_identity">ARM64 CPU 身份</string>
+    <string name="kernelcheck_copy_method_cmdline_check">启动命令行检查</string>
+    <string name="kernelcheck_copy_method_cve_patch_check">CVE 补丁检查</string>
+    <string name="kernelcheck_copy_method_kptr_restrict">kptr_restrict</string>
+    <string name="kernelcheck_copy_method_native_library">原生库</string>
+    <string name="kernelcheck_copy_method_unsupported_abi">不支持的 ABI</string>
+    <string name="kernelcheck_copy_method_affinity_unavailable">CPU 亲和性不可用</string>
+    <string name="kernelcheck_copy_method_cpuid_unavailable">CPUID 模拟不可用</string>
+    <string name="kernelcheck_copy_cpu_partial">部分（%1$s/%2$s 个 CPU）</string>
+    <string name="kernelcheck_copy_detail_arm64_unsupported_abi">固定到指定 CPU 的 MIDR_EL1 比较仅在 ARM64 上可用。</string>
+    <string name="kernelcheck_copy_detail_arm64_affinity_unavailable">无法读取当前线程的 CPU 亲和性，因此无法安全地进行同 CPU 比较。</string>
+    <string name="kernelcheck_copy_detail_arm64_cpuid_unavailable">内核未声明 HWCAP_CPUID，因此 EL0 无法模拟读取 MIDR_EL1，也就没有寄存器值可与缓存标识进行比较。</string>
+    <string name="kernelcheck_copy_cpu_raw_tail">%1$s\n%2$s</string>
+    <string name="kernelcheck_copy_cpu_observation_affinity_failed">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，CPU 亲和性绑定失败</string>
+    <string name="kernelcheck_copy_cpu_observation_cached_midr_unavailable">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，未取得缓存的 MIDR</string>
+    <string name="kernelcheck_copy_cpu_observation_mrs_not_confirmed">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，MRS 读取未在该 CPU 上得到确认（另有 %5$s 次在其他 CPU 上执行）</string>
+    <string name="kernelcheck_copy_cpu_observation_mrs_unstable">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，同一 CPU 上的多次读取之间 MIDR_EL1 发生变化</string>
+    <string name="kernelcheck_copy_cpu_observation_mrs_unavailable">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，MRS 读取的 MIDR_EL1 不可用</string>
+    <string name="kernelcheck_copy_cpu_observation_consistent">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，一致</string>
+    <string name="kernelcheck_copy_cpu_observation_mismatch">CPU %1$s：缓存 MIDR=%2$s（%3$s），MRS MIDR=%4$s，不一致</string>
+    <string name="kernelcheck_copy_detail_arm64_no_comparable_cpu">没有任何逻辑 CPU 同时提供了缓存 MIDR 和在该 CPU 上确认的模拟 MIDR_EL1 读取值。</string>
+    <string name="kernelcheck_copy_detail_no_identity_pair">没有任何内核身份字段同时具备两个可读取的数据来源，因此无法进行交叉验证。</string>
+    <string name="kernelcheck_copy_impact_gathering">正在收集本地内核证据。</string>
+    <string name="kernelcheck_copy_impact_failed">内核检查扫描失败。</string>
+    <string name="kernelcheck_copy_impact_identity_rewritten">不同内核信息来源报告的身份不一致，这表明设备向应用报告的内核版本可能经过了改写，而不只是版本比较特殊。</string>
+    <string name="kernelcheck_copy_impact_cpu_mismatch">在同一 CPU 上，缓存的处理器标识与 MIDR_EL1 不一致，说明内核缓存的处理器身份可能被独立修改，与 ARM64 寄存器模拟路径不同步。</string>
+    <string name="kernelcheck_copy_impact_modified_kernels">修改版或社区构建的内核可能改变设备的信任状态、启动状态和设备完整性行为。</string>
+    <string name="kernelcheck_copy_impact_heuristics_not_compromise">这些启发式信号不能证明设备遭到恶意入侵，但表明内核与保守的原厂预期存在差异。</string>
+    <string name="kernelcheck_copy_impact_play_integrity">在此类内核上，Play Integrity、银行应用或对 DRM 敏感的应用可能出现不同表现。</string>
+    <string name="kernelcheck_copy_impact_behavior_signal_weight">行为层面的信号弱于直接命中的名称或启动参数特征，应结合设备实际情况解读。</string>
+    <string name="kernelcheck_copy_impact_cve_or_pointer">CVE 补丁不完整或内核指针暴露，可能反映第三方系统的安全加固不足，而非设备正遭受入侵。</string>
+    <string name="kernelcheck_copy_impact_cve_fix_missing">CVE-2024-43093 探针表明路径过滤修复可能缺失或不完整，但这仅供参考，不能据此判定存在 Root 或系统篡改。</string>
+    <string name="kernelcheck_copy_impact_signal_not_card_warning">此信号有助于评估安全加固状态，但不应仅凭它就将整个内核检测卡提升为警告。</string>
+    <string name="kernelcheck_copy_impact_cve_inconclusive">CVE-2024-43093 探针的结果不确定，因此本卡片无法确认路径过滤修复已存在。</string>
+    <string name="kernelcheck_copy_impact_cve_inconclusive_explanation">不确定结果的证据强度低于警告；当 Android/data 目录的直接列举行为不允许进行明确的绕过实验时，就可能出现这种情况。</string>
+    <string name="kernelcheck_copy_impact_fallback_no_native">备用身份读取未发现明确的内核名称特征，但仅限原生层的 /proc 检查不可用。</string>
+    <string name="kernelcheck_copy_impact_support_only_reduced">此结果仅表示检测支持情况，覆盖范围有所缩减，不应将其视为强有力的内核正常结论。</string>
+    <string name="kernelcheck_copy_impact_no_suspicious_signals">未发现可疑的内核名称、启动参数或行为信号。</string>
+    <string name="kernelcheck_copy_impact_heuristic_not_stock_proof">这仍属于启发式证据，不能证明设备完全处于原厂状态。</string>
     <string name="kernelcheck_section_identity">内核标识</string>
     <string name="kernelcheck_section_anomalies">异常</string>
     <string name="kernelcheck_section_behavior">内核行为</string>
     <string name="kernelcheck_section_impact">影响</string>
     <string name="kernelcheck_section_detection_methods">检测方法</string>
     <string name="kernelcheck_section_scan_summary">扫描摘要</string>
+    <plurals name="kernelcheck_copy_subtitle_ready">
+        <item quantity="other">%1$s 个关键词类别 · %2$s 条 cmdline 规则 · %3$s</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_verdict_hard">
+        <item quantity="other">发现 %1$s 个可疑内核信号</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_identity_consistent">
+        <item quantity="other">一致（%1$s）</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_reads_agree">
+        <item quantity="other">%1$s 个读数一致</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_cpu_agree">
+        <item quantity="other">%1$s 个 CPU 一致</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_arm64_mismatch_value">
+        <item quantity="other">发现 %1$s 个核心不一致</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_cmdline_hits_value">
+        <item quantity="other">%1$s 处命中</item>
+    </plurals>
+    <plurals name="kernelcheck_copy_detail_cve_patched">
+        <item quantity="other">ZWC 与测试的 %1$s 个可忽略码点均被拦截。</item>
+    </plurals>
 </resources>

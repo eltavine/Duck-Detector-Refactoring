@@ -23,6 +23,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -41,14 +42,18 @@ class ZygiskFdTrapManager(
             return ZygiskFdTrapDetectionResult.fromResultCode(
                 resultCode = ZygiskFdTrapNativeBridge.RESULT_NATIVE_UNAVAILABLE,
                 detail = "FD trap native bridge could not be loaded in the app process.",
+                detailKind = ZygiskFdTrapDetailKind.NATIVE_BRIDGE_UNAVAILABLE,
             )
         }
 
         val trapFd = nativeBridge.setupTrapFd(context.cacheDir.absolutePath)
         if (trapFd < 0) {
+            val setupDetail = nativeBridge.getTrapDetailsSnapshot()
             return ZygiskFdTrapDetectionResult.fromResultCode(
                 resultCode = trapFd,
-                detail = nativeBridge.getTrapDetails(),
+                detail = setupDetail.text,
+                detailKind = setupDetail.kind,
+                detailParameter = setupDetail.parameter,
             )
         }
 
@@ -58,6 +63,7 @@ class ZygiskFdTrapManager(
             } ?: ZygiskFdTrapDetectionResult.fromResultCode(
                 resultCode = ZygiskFdTrapNativeBridge.RESULT_TIMEOUT,
                 detail = "Detector service timed out before the child-process verification returned.",
+                detailKind = ZygiskFdTrapDetailKind.SERVICE_TIMEOUT,
             )
         } finally {
             nativeBridge.cleanupTrapFd(trapFd)
@@ -79,6 +85,7 @@ class ZygiskFdTrapManager(
             resultCode = ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
             detail = "The system stopped the FD trap detector service before it connected, " +
                 "on both attempts.",
+            detailKind = ZygiskFdTrapDetailKind.SERVICE_STOPPED_BEFORE_CONNECT,
         )
     }
 
@@ -119,6 +126,7 @@ class ZygiskFdTrapManager(
                         ZygiskFdTrapDetectionResult.fromResultCode(
                             resultCode = ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
                             detail = "Detector service returned a null binder.",
+                            detailKind = ZygiskFdTrapDetailKind.SERVICE_NULL_BINDER,
                         ),
                     )
                     return
@@ -131,6 +139,7 @@ class ZygiskFdTrapManager(
                             ZygiskFdTrapDetectionResult.fromResultCode(
                                 resultCode = ZygiskFdTrapNativeBridge.RESULT_NATIVE_UNAVAILABLE,
                                 detail = "Detector service started but native FD trap helpers were unavailable there.",
+                                detailKind = ZygiskFdTrapDetailKind.SERVICE_NATIVE_UNAVAILABLE,
                             ),
                         )
                         return
@@ -142,19 +151,27 @@ class ZygiskFdTrapManager(
                     } finally {
                         runCatching { pfd.close() }
                     }
-                    val details = proxy.getDetectionDetails()
+                    val details = proxy.getDetectionDetail()
                     finish(
                         ZygiskFdTrapDetectionResult.fromResultCode(
                             resultCode = resultCode,
-                            detail = details,
+                            detail = details.text,
+                            detailKind = details.kind,
+                            detailParameter = details.parameter,
                         ),
                     )
                 } catch (throwable: Throwable) {
+                    val message = throwable.message
                     finish(
                         ZygiskFdTrapDetectionResult.fromResultCode(
                             resultCode = ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
-                            detail = throwable.message ?: "FD trap Binder call failed.",
+                            detail = message ?: "FD trap Binder call failed.",
                             error = throwable.stackTraceToString(),
+                            detailKind = if (message == null) {
+                                ZygiskFdTrapDetailKind.BINDER_CALL_FAILED
+                            } else {
+                                ZygiskFdTrapDetailKind.RAW
+                            },
                         ),
                     )
                 }
@@ -165,6 +182,7 @@ class ZygiskFdTrapManager(
                     ZygiskFdTrapDetectionResult.fromResultCode(
                         resultCode = ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
                         detail = "Detector service returned a null binder.",
+                        detailKind = ZygiskFdTrapDetailKind.SERVICE_NULL_BINDER,
                     ),
                 )
             }
@@ -175,6 +193,7 @@ class ZygiskFdTrapManager(
                         ZygiskFdTrapDetectionResult.fromResultCode(
                             resultCode = ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
                             detail = "The FD trap detector service binding died before it answered.",
+                            detailKind = ZygiskFdTrapDetailKind.SERVICE_BINDING_DIED,
                         )
                     } else {
                         null
@@ -212,6 +231,7 @@ class ZygiskFdTrapManager(
                 ZygiskFdTrapDetectionResult.fromResultCode(
                     resultCode = ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED,
                     detail = "The dedicated FD trap detector process could not be bound.",
+                    detailKind = ZygiskFdTrapDetailKind.SERVICE_BIND_FAILED,
                 ),
             )
             return@suspendCancellableCoroutine

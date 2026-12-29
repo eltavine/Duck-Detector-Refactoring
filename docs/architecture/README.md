@@ -15,12 +15,13 @@ inside one feature unit:     data -> domain
                              ui -> detector + presentation + domain
 inside one capability unit:  data -> domain
 
-:core:report, :core:scan -> :core:evidence
+:core:report -> :core:evidence
+:core:scan -> :core:copy + :core:evidence + :core:report
 :core:detector -> :core:evidence + :core:report
-:core:ui -> :core:designsystem + :core:evidence + :core:report + :core:scan
+:core:ui -> :core:copy + :core:designsystem + :core:detector + :core:evidence + :core:report + :core:scan
 ```
 
-Arrows point from a module to the modules it may depend on. Feature units never depend on other feature units, capability units never depend on other capability units, nothing depends on `:app`, pure JVM modules depend neither on Android modules nor on Android artifacts, and only UI modules may use Compose. [`module-boundaries.json`](../../.github/policies/module-boundaries.json) states each layer's rule once as a template and lists only the core modules and `:app` individually. Settings include every module by discovering its directory, so a new unit needs no central entry.
+Arrows point from a module to the modules it may depend on. Feature units never depend on other feature units, capability units never depend on other capability units, nothing depends on `:app`, pure JVM modules depend neither on Android modules nor on Android artifacts, and only UI modules may use Compose. A feature's domain, data, detector, presentation and ui layers may use the value descriptors in `:core:copy` to carry user-visible copy without depending on presentation or Android resources. Domain and data producers keep those descriptors typed alongside canonical findings; resolving them to localized text remains the job of presentation/ui with the app-wide resolver. [`module-boundaries.json`](../../.github/policies/module-boundaries.json) states each layer's rule once as a template and lists only the core modules and `:app` individually. Settings include every module by discovering its directory, so a new unit needs no central entry.
 
 | Module | Responsibility | Forbidden knowledge |
 |---|---|---|
@@ -115,6 +116,7 @@ The Android conventions opt the modules that compose detectors, the detector and
 | `check-reflection-boundaries.py` with `reflection-allowlist.json` | Kotlin and Java code uses reflection only in reviewed files, each naming its reason: member lookups, reflective class loading, proxies and hidden API access only where a probe needs a hidden platform API, and runtime class names only where that identity is itself the evidence. Report wording never comes from a class name | `test-reflection-boundaries.py` |
 | `check-source-file-length.py` | No source file reaches 400 lines | `test-source-file-length.py` |
 | `check-text-protocols.py` with `text-protocols.json` | Presentation, ui, core, SDK, app and native code decide from typed values, never by comparing, searching or stripping text another layer or unit wrote; reviewed files that read text by nature state a reason | `test-text-protocols.py`; `scripts/test_new_detector.py` runs it on a scaffolded detector |
+| `check-copy-placeholders.py` | Resources bound to production typed-copy catalogs use string conversions (`%s`) because the resolver passes `String` arguments; checks every locale and skips `formatted="false"` resources | `test-copy-placeholders.py` |
 | `check-evidence-records.py` | Every detector and capability keeps an `EVIDENCE.md` whose signal entries fill every AGENTS.md §12 field, cite a primary source or declare `Discovery only:`, and are not drafts | `test-evidence-records.py`; `scripts/test_new_detector.py` checks the scaffold writes a draft CI rejects |
 | `./gradlew buildHealth` (`DuckDetectorDependencyAnalysisPlugin`) | Every module declares exactly the modules and libraries its code uses: nothing unused, nothing reached only transitively, and `api` only for types in its public API. The plugin records its two reviewed exceptions | Upstream Dependency Analysis Gradle Plugin |
 | `:sdk:aar:verifySdkAar` | The SDK AAR fuses every project module it needs and reaches no UI library, directly or through an external dependency | Runs on the Fused Library report |
@@ -142,6 +144,10 @@ rescan request -> publish loading state -> wait for the previous scan of the sam
 `ScanSessionRunner` serializes the scans of one detector and suppresses stale results. `ScanCoordinator` observes every published `DetectorSummary` and owns dashboard-wide progress, session identity and timing through a `ScanClock` port.
 
 The app supplies the [card integrity audit](card-integrity.md) to standard sessions. Each session exports observations from the same snapshot as its card. Headless SDK results and detector severity remain independent of this app-level diagnostic.
+
+## User-facing copy
+
+Translated detector copy is described, not resolved, in pure-JVM modules. `:core:copy` defines semantic `CopyKey`s, `UiText` descriptors (`Literal`, `Message`, `Plural`), the optional `HasHeadlineCopy` capability, `DetectorHeadlineCopy` and the `CopyResolver` callback. A feature's presentation layer emits those descriptors; its ui layer binds each key to its own Android `string` or `plurals` resource with `CopyEntry` and exposes an `AndroidCopyCatalog`. Localized card models implement `HasHeadlineCopy` beside the canonical `DetectorHeadline`; summary projection safely reads its `typedCopy`, and `DetectorSummary.typedCopy` carries detector-owned descriptors to dashboard findings and notifications, which resolve them only through the app-wide resolver and keep canonical English for export. `:core:report` stays independent of the copy contract, and detector copy types are not part of the stable SDK ABI. `DetectorFeatures` in `:app` merges every feature catalog, and the app provides the single `AndroidCopyResolver` through `LocalCopyResolver`. Feature ui code calls `resolve()` and never reads another feature's resources or assembles sentences from translated fragments. Raw evidence is a literal and is never a lookup key. Shared components render their incoming strings verbatim; the legacy `localizeDetectorCopy` dictionary and detector-copy scopes have been removed. The [localization guide](../guides/localization.md) describes the descriptor forms, binding rules and testing approach.
 
 ## Native units
 
@@ -172,3 +178,4 @@ Native code is split into units. Each unit lives in the module that owns it, as 
 8. Keep `:app` a composition root. It may wire adapters and platform entry points but must not acquire detection rules or per-detector branching. Manifest entries a probe needs belong in the manifest of the module that owns the probe.
 9. Split any file that approaches 400 lines along semantic ownership; there is no baseline to hide in. When splitting native timing code, keep each measured path, the timer reads and the calls between them, in one translation unit.
 10. Record every deliberate boundary exception in [follow-ups](./follow-ups.md), together with the reason it is still needed.
+11. For new user-facing text, define semantic `CopyKey`s and return `UiText` descriptors from presentation, then bind those keys to the feature ui module's own `string` or `plurals` resources. Do not pass display English between layers or derive wording from class names; see [Localizing detector copy](../guides/localization.md).

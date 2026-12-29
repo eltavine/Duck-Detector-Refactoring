@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">캐시 진단이 꺼져 있습니다</string>
     <string name="location_cache_declined_detail">로컬 합성 검사는 계속 사용할 수 있습니다. 나중에 설정에서 캐시된 메타데이터를 활성화할 수 있습니다.</string>
     <string name="location_cache_setting_summary">캐시된 모의 위치 표시와 경과 시간 구간을 선택적으로 사용합니다. 포그라운드의 대략적인 위치 권한만 사용하며 좌표나 새 위치 측정값은 가져오지 않습니다.</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">위치 위험</string>
+    <string name="locationrisk_copy_subtitle">위치 API 계약 및 선택적 캐시 모의 메타데이터</string>
+    <string name="locationrisk_copy_verdict_loading">검사 중</string>
+    <string name="locationrisk_copy_verdict_failed">검사 실패</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">로컬 계약 불일치가 관찰되지 않았습니다</string>
+    <string name="locationrisk_copy_summary_warning">경고는 로컬 Location API 계약 불일치, 캐시된 모의 위치 표시 또는 참조 패키지를 강조합니다. 캐시된 표시는 과거 기록이나 정상적인 테스트일 수 있으며 패키지 신원은 검증되지 않았습니다. 설치만으로 실행 중임을 입증하지 않으며 실제 위치를 인증하는 검사는 없습니다.</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">로컬 Location API 계약</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">캐시된 mock 표시</string>
+    <string name="locationrisk_copy_label_fact_reference_package">참조 패키지</string>
+    <string name="locationrisk_copy_label_fact_cache_access">캐시 접근</string>
+    <string name="locationrisk_copy_detail_contracts">네 가지 계약은 하나의 프레임워크 표면을 공유하므로 독립적인 신뢰 출처가 아닙니다.</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">과거에 캐시된 위치 정보만을 대상으로 합니다. false라고 해서 위치가 진짜임을 인증하지는 않습니다.</string>
+    <string name="locationrisk_copy_detail_reference_package">패키지 이름이 정확히 일치합니다. 신원은 검증되지 않았으며 설치만으로 실행 중임을 입증하지 않습니다.</string>
+    <string name="locationrisk_copy_detail_cache_access">사용자 동의 및 포그라운드 권한이 필요하며 캐시를 최대 세 번 읽습니다. 센서 요청은 하지 않습니다.</string>
+    <string name="locationrisk_copy_state_observed">관찰됨</string>
+    <string name="locationrisk_copy_state_not_observed">관찰되지 않음</string>
+    <string name="locationrisk_copy_state_unavailable">사용할 수 없음</string>
+    <string name="locationrisk_copy_state_permission_limited">권한 제한</string>
+    <string name="locationrisk_copy_state_unsupported">지원되지 않음</string>
+    <string name="locationrisk_copy_state_inconclusive">결론 불가</string>
+    <string name="locationrisk_copy_section_contracts">앱 소유 Location API 계약</string>
+    <string name="locationrisk_copy_section_cache">선택적 캐시 위치 컨텍스트</string>
+    <string name="locationrisk_copy_section_package">참조 프로젝트 패키지</string>
+    <string name="locationrisk_copy_section_scope">검사 범위 및 개인정보 보호</string>
+    <string name="locationrisk_copy_label_contract_values">Setter / getter 왕복 테스트</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">선택적 필드 플래그</string>
+    <string name="locationrisk_copy_label_contract_reset">초기화 의미</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">synthetic mock 플래그 왕복 테스트</string>
+    <string name="locationrisk_copy_detail_synthetic">최대 두 개의 합성 객체를 사용하며 실제 위치 정보는 가져오지 않습니다. 필드: %1$s.</string>
+    <string name="locationrisk_copy_detail_setmock">공개 setMock API에는 API 31이 필요하며 이전 버전은 지원되지 않습니다.</string>
+    <string name="locationrisk_copy_label_cache_collection">캐시 수집</string>
+    <string name="locationrisk_copy_label_virtual_location_package">VirtualLocation 패키지</string>
+    <string name="locationrisk_copy_label_package_visibility">패키지 표시 여부</string>
+    <string name="locationrisk_copy_label_observation_boundary">관찰 범위</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">정상적인 사용 환경</string>
+    <string name="locationrisk_copy_label_data_budget">데이터 처리 범위</string>
+    <string name="locationrisk_copy_detail_observation_boundary">시스템 서비스만을 이용한 스푸핑, 선택적 후킹, 제외된 앱 또는 일관되게 위조된 메타데이터는 로컬 검사를 통과할 수 있습니다. GNSS, Wi-Fi, 셀룰러, IP 또는 이동 경로와 교차 검증하지 않으며 모듈을 특정하지 않습니다.</string>
+    <!-- locationrisk-copy:end -->
 </resources>

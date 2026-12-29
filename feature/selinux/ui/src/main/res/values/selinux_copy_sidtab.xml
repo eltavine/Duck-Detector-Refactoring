@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_sidtab_explanation_discrepancy">Two bounded rounds accepted contexts without SID-table growth, then observed growth after rejected attr/current writes. This is supporting evidence of a query/registration discrepancy; global activity and hidden policy reloads cannot be excluded. It does not identify KernelSU or prove root.</string>
+    <string name="selinux_copy_sidtab_explanation_not_observed">Both rounds observed context-query growth followed by no additional attr/current growth. No discrepancy was observed; synchronized hiding implementations can produce this result.</string>
+    <string name="selinux_copy_sidtab_explanation_inconclusive">The experiment did not establish a repeatable paired pattern with quiet controls. No integrity conclusion was drawn.</string>
+    <string name="selinux_copy_sidtab_explanation_permission_limited">The experiment was limited by permission denial.</string>
+    <string name="selinux_copy_sidtab_explanation_unsupported">The carrier identity or stock MLS candidates did not meet this experiment\'s requirements.</string>
+    <string name="selinux_copy_sidtab_explanation_unavailable">The experiment could not produce a usable observation.</string>
+    <string name="selinux_copy_sidtab_explanation_not_collected">No SID-table experiment was captured by this carrier.</string>
+    <string name="selinux_copy_row_captured">Captured during app_zygote preload</string>
+    <string name="selinux_copy_row_collection_point">Collection point: app_zygote preload</string>
+    <string name="selinux_copy_row_attempted_uptime">%1$s at boot uptime %2$s ms; this is a retained measurement, not a live counter check.</string>
+    <string name="selinux_copy_row_attempted">%1$s; this is a retained measurement, not a live counter check.</string>
+    <string name="selinux_copy_row_not_attempted">%1$s; no measurement was retained.</string>
+    <string name="selinux_copy_row_details">Phase=%1$s; errno=%2$s; child=%3$s; signal=%4$s. Carrier=%5$s; uid=%6$s; pid=%7$s; kernel=%8$s.</string>
+    <string name="selinux_copy_row_round">Round %1$s: entries %2$s → %3$s → %4$s → %5$s → %6$s → %7$s</string>
+    <string name="selinux_copy_row_controls">Controls: positive errno=%1$s, malformed errno=%2$s, malformed attr/current errno=%3$s</string>
+    <string name="selinux_copy_row_transaction">%1$s: context errno=%2$s, attr/current errno=%3$s, repeat errno=%4$s</string>
+</resources>

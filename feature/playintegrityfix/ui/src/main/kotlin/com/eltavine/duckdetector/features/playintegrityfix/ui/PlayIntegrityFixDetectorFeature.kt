@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.playintegrityfix.detector.PlayIntegrityFixDetector
 import com.eltavine.duckdetector.features.playintegrityfix.ui.card.PlayIntegrityFixDetectorCard
+import com.eltavine.duckdetector.features.playintegrityfix.ui.copy.PlayIntegrityFixCopyCatalog
 
 /** The Play Integrity Fix card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(PlayIntegrityFixDetector) { model -> PlayIntegrityFixDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = PlayIntegrityFixDetector,
+    copyCatalog = PlayIntegrityFixCopyCatalog,
+) { model -> PlayIntegrityFixDetectorCard(model = model) }

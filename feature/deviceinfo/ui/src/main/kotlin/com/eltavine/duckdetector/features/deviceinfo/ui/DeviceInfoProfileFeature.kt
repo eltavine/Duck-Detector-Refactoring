@@ -27,13 +27,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eltavine.duckdetector.core.report.DeviceReport
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileFeature
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
+import com.eltavine.duckdetector.core.ui.copy.AndroidCopyCatalog
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoScanner
+import com.eltavine.duckdetector.features.deviceinfo.presentation.DeviceInfoCardCopyMapper
 import com.eltavine.duckdetector.features.deviceinfo.presentation.toDeviceReport
 import com.eltavine.duckdetector.features.deviceinfo.ui.card.DeviceInfoCard
+import com.eltavine.duckdetector.features.deviceinfo.ui.copy.DeviceInfoCopyCatalog
 
 class DeviceInfoProfileFeature(
     private val createScanner: (Context) -> DeviceInfoScanner,
 ) : DeviceProfileFeature {
+    override val copyCatalog: AndroidCopyCatalog = DeviceInfoCopyCatalog
+
     @Composable
     override fun rememberSession(): DeviceProfileSession {
         val context = LocalContext.current
@@ -52,6 +57,7 @@ private class DeviceInfoProfileSession(
     @Composable
     override fun Card() {
         val state by viewModel.uiState.collectAsStateWithLifecycle()
-        DeviceInfoCard(model = state.cardModel)
+        val copy = remember(state.report) { DeviceInfoCardCopyMapper().map(state.report) }
+        DeviceInfoCard(model = state.cardModel, copy = copy)
     }
 }

@@ -40,53 +40,59 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.components.DetectorCardFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorFact
-import com.eltavine.duckdetector.core.ui.components.DetectorFactPair
 import com.eltavine.duckdetector.core.ui.components.DetectorFactPairsRow
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionGroup
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.deviceinfo.domain.DeviceInfoSectionKind
+import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoCardCopy
 import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoCardModel
-import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoHeaderFactModel
-import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoRowModel
-import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoSectionModel
+import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoHeaderFactCopy
+import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoRowCopy
+import com.eltavine.duckdetector.features.deviceinfo.presentation.model.DeviceInfoSectionCopy
 
 @Composable
 internal fun DeviceInfoCard(
     model: DeviceInfoCardModel,
+    copy: DeviceInfoCardCopy,
     modifier: Modifier = Modifier,
 ) {
-    DetectorCardFrame(
-        title = model.title,
-        subtitle = model.subtitle,
-        status = model.status,
-        verdict = model.verdict,
-        summary = model.summary,
-        leadingIcon = Icons.Rounded.PhoneAndroid,
-        modifier = modifier,
-        headerFacts = {
-            DeviceInfoHeader(model.headerFacts)
-        },
-    ) {
-        DetectorSectionGroup {
-            model.sections.forEachIndexed { index, section ->
-                item {
-                    DeviceInfoSection(
-                        model = section,
-                        showDivider = index < model.sections.lastIndex,
-                    )
-                }
+    val title = copy.title.resolve()
+    val subtitle = copy.subtitle.resolve()
+    val verdict = copy.verdict.resolve()
+    val summary = copy.summary.resolve()
+DetectorCardFrame(
+    title = title,
+    subtitle = subtitle,
+    status = model.status,
+    verdict = verdict,
+    summary = summary,
+    leadingIcon = Icons.Rounded.PhoneAndroid,
+    modifier = modifier,
+    headerFacts = {
+        DeviceInfoHeader(copy.headerFacts)
+    },
+) {
+    DetectorSectionGroup {
+        copy.sections.forEachIndexed { index, section ->
+            item {
+                DeviceInfoSection(
+                    copy = section,
+                    showDivider = index < copy.sections.lastIndex,
+                )
             }
         }
     }
 }
+}
 
 @Composable
 private fun DeviceInfoHeader(
-    facts: List<DeviceInfoHeaderFactModel>,
+    facts: List<DeviceInfoHeaderFactCopy>,
 ) {
     val brand = facts.getOrNull(0) ?: return
     val model = facts.getOrNull(1) ?: return
@@ -94,40 +100,27 @@ private fun DeviceInfoHeader(
     val sdk = facts.getOrNull(3) ?: return
 
     DetectorFactPairsRow(
-        topStart = DetectorFact(label = brand.label, value = brand.value),
-        bottomStart = DetectorFact(label = model.label, value = model.value),
-        topEnd = DetectorFact(label = android.label, value = android.value),
-        bottomEnd = DetectorFact(label = sdk.label, value = sdk.value),
-    )
-}
-
-@Composable
-private fun DeviceInfoFactCard(
-    primary: DeviceInfoHeaderFactModel,
-    secondary: DeviceInfoHeaderFactModel,
-    modifier: Modifier = Modifier,
-) {
-    DetectorFactPair(
-        primary = DetectorFact(label = primary.label, value = primary.value),
-        secondary = DetectorFact(label = secondary.label, value = secondary.value),
-        modifier = modifier,
+        topStart = DetectorFact(label = brand.label.resolve(), value = brand.value.resolve()),
+        bottomStart = DetectorFact(label = model.label.resolve(), value = model.value.resolve()),
+        topEnd = DetectorFact(label = android.label.resolve(), value = android.value.resolve()),
+        bottomEnd = DetectorFact(label = sdk.label.resolve(), value = sdk.value.resolve()),
     )
 }
 
 @Composable
 private fun DeviceInfoSection(
-    model: DeviceInfoSectionModel,
+    copy: DeviceInfoSectionCopy,
     showDivider: Boolean,
 ) {
     DetectorSectionFrame(
-        title = model.title,
-        icon = sectionIcon(model.kind),
+        title = copy.title.resolve(),
+        icon = sectionIcon(copy.kind),
         showDivider = showDivider,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            model.rows.forEachIndexed { index, row ->
+            copy.rows.forEachIndexed { index, row ->
                 DeviceInfoRow(row)
-                if (index < model.rows.lastIndex) {
+                if (index < copy.rows.lastIndex) {
                     DetectorHairline()
                 }
             }
@@ -137,7 +130,7 @@ private fun DeviceInfoSection(
 
 @Composable
 private fun DeviceInfoRow(
-    row: DeviceInfoRowModel,
+    row: DeviceInfoRowCopy,
 ) {
     Row(
         modifier = Modifier
@@ -147,13 +140,13 @@ private fun DeviceInfoRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         WrapSafeText(
-            text = row.label,
+            text = row.label.resolve(),
             modifier = Modifier.weight(0.34f),
             style = DuckTypography.Callout,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         WrapSafeText(
-            text = row.value,
+            text = row.value.resolve(),
             modifier = Modifier.weight(0.66f),
             style = DuckTypography.CalloutEmphasized.copy(
                 fontFamily = if (row.detailMonospace) FontFamily.Monospace else DuckTypography.Callout.fontFamily,

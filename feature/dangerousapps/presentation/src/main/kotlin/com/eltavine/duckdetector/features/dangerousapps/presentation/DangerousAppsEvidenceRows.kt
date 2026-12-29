@@ -51,11 +51,7 @@ internal fun dangerousAppsMethodRows(report: DangerousAppsReport): List<Dangerou
         return listOf(DangerousAppsDetailRowModel("Package and behavior probes",
             if (report.stage == DangerousAppsStage.LOADING) "Pending" else "Unavailable", report.toDetectorStatus()))
     }
-    return report.probesRan
-        .filter {
-            it != DangerousDetectionMethodKind.THANOX_IPC &&
-                it != DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION
-        }
+    return report.packageHitMethods()
         .map { method ->
             val hits = report.findings.count { finding -> finding.methods.any { it.kind == method } }
             val hidden = report.hiddenFromPackageManager.any { finding -> finding.methods.any { it.kind == method && it.hmaEligible } }
@@ -81,14 +77,27 @@ internal fun dangerousAppsMethodRows(report: DangerousAppsReport): List<Dangerou
     }
 }
 
-private fun packageInstallerMethodRow(report: DangerousAppsReport): DangerousAppsDetailRowModel? {
-    val probe = report.packageInstallerProbe
-    if (probe.state == PackageInstallerProbeState.NOT_COLLECTED) return null
+// The export and the localized card both give IPC and session coverage their own rows.
+internal fun DangerousAppsReport.packageHitMethods() = probesRan.filter {
+    it != DangerousDetectionMethodKind.THANOX_IPC && it != DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION
+}
+
+internal fun DangerousAppsReport.packageInstallerMethodStatus(): DetectorStatus {
     val method = DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION
-    val hits = report.findings.count { finding -> finding.methods.any { it.kind == method } }
-    val hidden = report.hiddenFromPackageManager.any { finding ->
+    val hidden = hiddenFromPackageManager.any { finding ->
         finding.methods.any { it.kind == method && it.hmaEligible }
     }
+    return when {
+        hidden -> DetectorStatus.danger()
+        findings.any { finding -> finding.methods.any { it.kind == method } } -> DetectorStatus.warning()
+        packageInstallerProbe.state == PackageInstallerProbeState.UNAVAILABLE -> DetectorStatus.info(InfoKind.ERROR)
+        else -> DetectorStatus.info(InfoKind.SUPPORT)
+    }
+}
+
+private fun packageInstallerMethodRow(report: DangerousAppsReport): DangerousAppsDetailRowModel? {
+    val probe = report.packageInstallerProbe
+    val method = DangerousDetectionMethodKind.PACKAGE_INSTALLER_SESSION
     val value = when (probe.state) {
         PackageInstallerProbeState.AVAILABLE ->
             "Controls consistent · ${probe.evaluatedTargets}/${probe.totalTargets} checked"
@@ -112,13 +121,7 @@ private fun packageInstallerMethodRow(report: DangerousAppsReport): DangerousApp
             "Requires Android 14 (API 34) or newer; no target was evaluated."
         PackageInstallerProbeState.NOT_COLLECTED -> ""
     }
-    val status = when {
-        hidden -> DetectorStatus.danger()
-        hits > 0 -> DetectorStatus.warning()
-        probe.state == PackageInstallerProbeState.UNAVAILABLE -> DetectorStatus.info(InfoKind.ERROR)
-        else -> DetectorStatus.info(InfoKind.SUPPORT)
-    }
-    return DangerousAppsDetailRowModel(method.label, value, status, detail)
+    return DangerousAppsDetailRowModel(method.label, value, report.packageInstallerMethodStatus(), detail)
 }
 
 internal fun dangerousAppsRuntimeFact(report: DangerousAppsReport): DangerousAppsHeaderFactModel {

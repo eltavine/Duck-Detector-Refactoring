@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.sui.domain.SuiSignal
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalGroup
 import com.eltavine.duckdetector.features.sui.domain.SuiSignalState
 import com.eltavine.duckdetector.features.sui.domain.SuiStage
+import com.eltavine.duckdetector.features.sui.presentation.copy.canonicalSectionTitle
 import com.eltavine.duckdetector.features.sui.presentation.model.SuiHeaderFact
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -50,7 +51,7 @@ class SuiCardModelMapperTest {
         assertEquals(listOf("label"), model.sections.single { it.group == SuiSignalGroup.BINDER }.rows.map { it.label })
         assertEquals(model.verdict, export.verdict)
         assertEquals(model.status.severity, export.severity)
-        val rows = export.blocks.filterIsInstance<ReportBlock.Rows>().single { it.title == SuiSignalGroup.BINDER.title }.rows
+        val rows = export.blocks.filterIsInstance<ReportBlock.Rows>().single { it.title == canonicalSectionTitle(SuiSignalGroup.BINDER) }.rows
         assertEquals(listOf("detail"), rows.map { it.detail })
     }
     @Test fun `diagnostic failure is visible without changing verdict`() {
@@ -71,7 +72,7 @@ class SuiCardModelMapperTest {
         val count = model.sections.single { it.group == SuiSignalGroup.COVERAGE }.rows.single { it.label == "Signals" }
         val export = model.toDetectorReport()
         val exportRow = export.blocks.filterIsInstance<ReportBlock.Rows>()
-            .single { it.title == SuiSignalGroup.TIMING.title }.rows.single()
+            .single { it.title == canonicalSectionTitle(SuiSignalGroup.TIMING) }.rows.single()
 
         assertEquals(DetectorStatus.info(InfoKind.SUPPORT), row.status)
         assertEquals("Experimental kernel timing", row.value)
@@ -106,7 +107,7 @@ class SuiCardModelMapperTest {
         val signals = SuiSignalGroup.entries.reversed().map { SuiSignal("same label", "evidence", group = it) }
         val model = mapper.map(SuiReport(SuiStage.READY, signals, true))
         assertEquals(SuiSignalGroup.entries, model.sections.map { it.group })
-        assertEquals(SuiSignalGroup.entries.map { it.title }, model.toDetectorReport().blocks
+        assertEquals(SuiSignalGroup.entries.map(::canonicalSectionTitle), model.toDetectorReport().blocks
             .filterIsInstance<ReportBlock.Rows>().map { it.title })
         assertEquals(4, model.headerFacts.size)
         assertEquals(4, model.toDetectorReport().quickFacts.size)

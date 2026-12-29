@@ -17,6 +17,7 @@
 
 #include "nativeroot/probes/sulist_atime_probe.h"
 #include "nativeroot/probes/legacy_timing_thresholds.h"
+#include "nativeroot/common/native_copy.h"
 #include <array>
 #include <cerrno>
 #include <cstdio>
@@ -167,9 +168,17 @@ ProbeResult run_sulist_atime_observation() {
     for (int i = 0; i < kGroups; ++i) {
         const auto observed = sample(true);
         if (observed.error) {
-            result.findings.push_back({"SYSCALL", "Procfs child atime observation", "Unavailable",
-                "Triggered child group, procfs stat, or cleanup failed: errno=" +
-                std::to_string(observed.error), Severity::kInfo});
+            result.findings.push_back(Finding{
+                    .group = "SYSCALL",
+                    .label = "Procfs child atime observation",
+                    .value = "Unavailable",
+                    .detail = "Triggered child group, procfs stat, or cleanup failed: errno=" +
+                              std::to_string(observed.error),
+                    .severity = Severity::kInfo,
+                    .label_copy = copy::SulistLabel(),
+                    .value_copy = copy::CommonValueUnavailable(),
+                    .detail_copy = copy::SulistDetailTriggerFailed(observed.error),
+            });
             return result;
         }
         trigger_before += observed.before;
@@ -178,9 +187,17 @@ ProbeResult run_sulist_atime_observation() {
     for (int i = 0; i < kGroups; ++i) {
         const auto observed = sample(false);
         if (observed.error) {
-            result.findings.push_back({"SYSCALL", "Procfs child atime observation", "Unavailable",
-                "Control child group, procfs stat, or cleanup failed: errno=" +
-                std::to_string(observed.error), Severity::kInfo});
+            result.findings.push_back(Finding{
+                    .group = "SYSCALL",
+                    .label = "Procfs child atime observation",
+                    .value = "Unavailable",
+                    .detail = "Control child group, procfs stat, or cleanup failed: errno=" +
+                              std::to_string(observed.error),
+                    .severity = Severity::kInfo,
+                    .label_copy = copy::SulistLabel(),
+                    .value_copy = copy::CommonValueUnavailable(),
+                    .detail_copy = copy::SulistDetailControlFailed(observed.error),
+            });
             return result;
         }
         control_before += observed.before;
@@ -188,11 +205,25 @@ ProbeResult run_sulist_atime_observation() {
     }
     const int difference = trigger_before - control_before;
     const bool elevated = legacy_timing::sulist(trigger_before, control_before) == legacy_timing::Threshold::kMet;
-    result.findings.push_back({"SYSCALL", "Procfs child atime observation", elevated ? "Elevated difference" : "Below threshold",
-        "Earlier than reference: trigger=" + std::to_string(trigger_before) + "/25, control=" + std::to_string(control_before) +
-        "/25; difference=" + std::to_string(difference) + "; legacy cutoff >= " + std::to_string(legacy_timing::kSulistDifference) + ": " + (elevated ? "met" : "not met") +
-        ". Groups (trigger/control): [" + trigger_groups + "]/[" + control_groups + "]; PR_SET_DUMPABLE=1 applied only to child; inode lifetime and atime policy can explain either result. " +
-        (elevated ? "NativeTest FindSulist positive" : "NativeTest FindSulist below threshold") + "; not proof of a particular root family.", elevated ? Severity::kDanger : Severity::kInfo});
+    const copy::CopyText conclusion_copy = elevated ? copy::SulistConclusionPositive()
+                                                    : copy::SulistConclusionBelow();
+    const copy::CopyText detail_copy = copy::SulistDetail(
+            trigger_before, control_before, difference, legacy_timing::kSulistDifference,
+            elevated ? copy::CopyArg(copy::CommonValueMet()) : copy::CopyArg(copy::CommonValueNotMet()),
+            trigger_groups, control_groups, conclusion_copy);
+    result.findings.push_back(Finding{
+            .group = "SYSCALL",
+            .label = "Procfs child atime observation",
+            .value = elevated ? "Elevated difference" : "Below threshold",
+            .detail = "Earlier than reference: trigger=" + std::to_string(trigger_before) + "/25, control=" + std::to_string(control_before) +
+                      "/25; difference=" + std::to_string(difference) + "; legacy cutoff >= " + std::to_string(legacy_timing::kSulistDifference) + ": " + (elevated ? "met" : "not met") +
+                      ". Groups (trigger/control): [" + trigger_groups + "]/[" + control_groups + "]; PR_SET_DUMPABLE=1 applied only to child; inode lifetime and atime policy can explain either result. " +
+                      (elevated ? "NativeTest FindSulist positive" : "NativeTest FindSulist below threshold") + "; not proof of a particular root family.",
+            .severity = elevated ? Severity::kDanger : Severity::kInfo,
+            .label_copy = copy::SulistLabel(),
+            .value_copy = elevated ? copy::SulistValueElevated() : copy::SulistValueBelow(),
+            .detail_copy = detail_copy,
+    });
     return result;
 }
 } // namespace duckdetector::nativeroot

@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.lsposed.detector.LSPosedDetector
 import com.eltavine.duckdetector.features.lsposed.ui.card.LSPosedDetectorCard
+import com.eltavine.duckdetector.features.lsposed.ui.copy.LSPosedCopyCatalog
 
 /** The LSPosed card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(LSPosedDetector) { model -> LSPosedDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = LSPosedDetector,
+    copyCatalog = LSPosedCopyCatalog,
+) { model -> LSPosedDetectorCard(model = model) }

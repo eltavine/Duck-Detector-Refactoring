@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selinux_copy_loading_gathering">Gathering local status evidence.</string>
+    <string name="selinux_copy_failed_fallback">Scan failed.</string>
+    <string name="selinux_copy_enforcing_mac_active">Mandatory access control is active.</string>
+    <string name="selinux_copy_enforcing_violations_blocked">Policy violations should be blocked and logged.</string>
+    <string name="selinux_copy_enforcing_paradox_positive">Permission-denied probes acted as positive evidence for enforcing mode.</string>
+    <string name="selinux_copy_audit_tampered">Audit logs appear rewritten, so SELinux denials may look normal even when privileged contexts are present.</string>
+    <string name="selinux_copy_audit_exposed">Readable SELinux AVC denial lines leaked through the audit surface. This is audit-surface exposure, not direct proof of a root daemon.</string>
+    <string name="selinux_copy_audit_residue">Readable auditpatch residue suggests audit denials could be relabeled or masked.</string>
+    <string name="selinux_copy_audit_inconclusive">Audit rewrite checks were partially unavailable from this app context.</string>
+    <string name="selinux_copy_policy_drift">Policy drift may allow some restrictions to be bypassed.</string>
+    <string name="selinux_copy_policy_weakened">Policy looks heavily weakened, so enforcement may be ineffective.</string>
+    <string name="selinux_copy_permissive_logged">Violations are logged but not blocked.</string>
+    <string name="selinux_copy_permissive_apps_fail">Security-sensitive apps and integrity checks may fail.</string>
+    <string name="selinux_copy_disabled_mac">Mandatory access control is completely disabled.</string>
+    <string name="selinux_copy_disabled_cdd">Android compatibility requires SELinux in global enforcing mode (CDD 9.7), so this build or boot configuration departs from a compatible one.</string>
+    <string name="selinux_copy_unknown_inconclusive">Local probes were inconclusive.</string>
+    <string name="selinux_copy_socket_root">Controlled Netlink socket relabels recognized root-framework policy labels: %1$s.</string>
+    <string name="selinux_copy_socket_privileged">Controlled Netlink socket relabels recognized privileged SELinux contexts. This supports modified policy, not active root privilege; it shares context-existence evidence with other oracles.</string>
+    <string name="selinux_copy_socket_clean">Socket context probe: %1$s. This does not exclude hidden policy.</string>
+    <string name="selinux_copy_context_ksu_present">The app_zygote carrier validated both KSU-specific contexts in live policy.</string>
+    <string name="selinux_copy_context_clean">The app_zygote carrier rejected both KSU-specific contexts.</string>
+    <string name="selinux_copy_context_unstable">The context validity oracle repeated inconsistently, so its KSU verdict was not trusted.</string>
+    <string name="selinux_copy_context_untrusted_oracle">The context validity oracle failed its self-test, so its KSU verdict was not trusted.</string>
+    <string name="selinux_copy_context_split">The context validity oracle split across the two KSU-specific contexts.</string>
+    <string name="selinux_copy_context_unavailable">The context validity oracle stayed unavailable.</string>
+    <string name="selinux_copy_seqno_split">The zygotePreload app_zygote carrier observed a policyload/access seqno split.</string>
+    <string name="selinux_copy_seqno_coherent">The zygotePreload app_zygote carrier reported a coherent policyload/access seqno contract.</string>
+    <string name="selinux_copy_seqno_unavailable">The zygotePreload app_zygote seqno oracle stayed unavailable.</string>
+    <string name="selinux_copy_attr_current_recognized">Controlled attr/current writes repeatedly recognized contexts for %1$s. This supports a policy observation; it does not identify a root tool.</string>
+    <string name="selinux_copy_attr_current_not_recognized">Controlled app_zygote attr/current writes did not recognize the tested privileged contexts. A hidden backup policy can produce the same EINVAL results.</string>
+    <string name="selinux_copy_attr_current_coverage">Controlled app_zygote attr/current writes: %1$s. This is a coverage gap, not a clean result.</string>
+    <string name="selinux_copy_attr_timing_anomaly">Repeatable attr/current timing asymmetry is strong device-side evidence of extra context processing before access denial. This device-dependent side channel alone does not identify a root tool.</string>
+    <string name="selinux_copy_xxksu_fd_reuse">App Zygote observed an xxksu SELinuxFS same-FD early return for a targeted context, while valid and invalid stock transaction controls consumed their FDs. This is a strong implementation-specific state anomaly, not universal proof of root.</string>
+    <string name="selinux_copy_access_tail">App Zygote observed a SELinuxFS /access parser/scanner mismatch: ignored :ksu: and :ksu_file: tails returned EINVAL while equal-length benign tails kept the same access decision. This is implementation-specific evidence, not proof of root.</string>
+    <string name="selinux_copy_context_nul">App Zygote observed a SELinuxFS /context parser/scanner mismatch: hidden-type tokens after the first NUL returned EINVAL while the same valid context with equal-length benign tails succeeded. This shares the /access Hide scanner mechanism and must not count as independent root evidence.</string>
+    <string name="selinux_copy_app_zygote_timing">The App Zygote invalid-context A−B paired median was positive. Stock kernels also take different paths for A and B, and CPU/load can change the sign. This is a strong timing anomaly, not proof of KernelSU or root. The AVC counts share the same measurement carrier.</string>
+    <string name="selinux_copy_avc_extra_lookup">Rejected app_zygote attr/current writes repeatedly cost an extra AVC lookup. The per-CPU counter is shared and does not show which code queried it; this is supporting evidence, not tool identification or root proof.</string>
+    <string name="selinux_copy_trusted_rule_allowed">A trusted DirtySepolicy-style access rule was allowed: %1$s.</string>
+    <string name="selinux_copy_sidtab_discrepancy">The app_zygote SID-table experiment twice saw accepted context queries leave the live SID-table count unchanged and rejected attr/current writes increase it. This is supporting evidence, not tool identification or root proof.</string>
+    <string name="selinux_copy_tiocsti_boundary">The ordinary app process reached TIOCSTI on a pty without SELinux returning EACCES while SELinux was not permissive. AOSP policy neverallows TIOCSTI on devpts; this supports modified policy or an unexpected kernel path, not root-tool identification.</string>
+    <string name="selinux_copy_isolated_boundary">The isolated app process could access the app data directory while SELinux was enforcing. AOSP policy does not grant isolated_app this access; this is a policy observation, not proof of a specific root tool.</string>
+</resources>

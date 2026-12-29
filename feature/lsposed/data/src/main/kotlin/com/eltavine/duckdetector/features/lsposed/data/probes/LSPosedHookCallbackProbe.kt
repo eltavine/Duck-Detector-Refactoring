@@ -21,6 +21,9 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 data class LSPosedHookCallbackProbeResult(
     val signals: List<LSPosedSignal>,
@@ -52,6 +55,9 @@ class LSPosedHookCallbackProbe {
             severity = LSPosedSignalSeverity.DANGER,
             detail = handlerClassName,
             detailMonospace = true,
+        ).localized(
+            LSPosedCopyKey.SL_HOOK_CALLBACK,
+            value = lsposedText(LSPosedCopyKey.SV_INJECTED),
         )
 
         return LSPosedHookCallbackProbeResult(

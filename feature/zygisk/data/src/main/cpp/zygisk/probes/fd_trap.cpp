@@ -25,6 +25,7 @@
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 namespace duckdetector::zygisk {
@@ -35,10 +36,14 @@ namespace duckdetector::zygisk {
 
         std::mutex g_details_mutex;
         std::string g_last_details = "FD trap has not run yet.";
+        int g_last_detail_kind = kFdTrapDetailNotRun;
+        std::string g_last_detail_parameter;
 
-        void set_details(const std::string &detail) {
+        void set_details(const std::string &detail, int kind, std::string parameter = std::string()) {
             std::lock_guard<std::mutex> guard(g_details_mutex);
             g_last_details = detail;
+            g_last_detail_kind = kind;
+            g_last_detail_parameter = std::move(parameter);
         }
 
     }  // namespace
@@ -54,7 +59,8 @@ namespace duckdetector::zygisk {
             scratch.push_back('\0');
             fd = mkstemp(scratch.data());
             if (fd < 0) {
-                set_details("Trap setup failed: " + std::string(std::strerror(errno)));
+                const std::string error_text = std::strerror(errno);
+                set_details("Trap setup failed: " + error_text, kFdTrapDetailSetupFailed, error_text);
                 return kFdTrapNativeUnavailable;
             }
             fcntl(fd, F_SETFD, FD_CLOEXEC);
@@ -63,13 +69,15 @@ namespace duckdetector::zygisk {
 
         const auto wrote = write(fd, kTrapSignature, sizeof(kTrapSignature) - 1);
         if (wrote != static_cast<ssize_t>(sizeof(kTrapSignature) - 1)) {
-            set_details("Trap setup failed while writing the signature payload.");
+            set_details("Trap setup failed while writing the signature payload.",
+                        kFdTrapDetailSetupWriteFailed);
             close(fd);
             return kFdTrapNativeUnavailable;
         }
         fsync(fd);
         lseek(fd, 0, SEEK_SET);
-        set_details("Trap descriptor prepared with a deleted-path signature payload.");
+        set_details("Trap descriptor prepared with a deleted-path signature payload.",
+                    kFdTrapDetailSetupPrepared);
         return fd;
     }
 
@@ -78,11 +86,13 @@ namespace duckdetector::zygisk {
         if (fstat(fd, &status) != 0) {
             if (errno == EBADF) {
                 set_details(
-                        "fstat returned EBADF. The trap descriptor was already closed in the specialized child process.");
+                        "fstat returned EBADF. The trap descriptor was already closed in the specialized child process.",
+                        kFdTrapDetailVerifyEbadf);
                 return kFdTrapEbadf;
             }
-            set_details(
-                    "fstat failed for the trap descriptor: " + std::string(std::strerror(errno)));
+            const std::string error_text = std::strerror(errno);
+            set_details("fstat failed for the trap descriptor: " + error_text,
+                        kFdTrapDetailVerifyFstatFailed, error_text);
             return kFdTrapProcfsAnomaly;
         }
 
@@ -93,7 +103,8 @@ namespace duckdetector::zygisk {
         if (read_bytes != static_cast<ssize_t>(sizeof(kTrapSignature) - 1) ||
             actual != kTrapSignature) {
             set_details(
-                    "Trap descriptor content drifted after specialization. Expected signature did not survive intact.");
+                    "Trap descriptor content drifted after specialization. Expected signature did not survive intact.",
+                    kFdTrapDetailVerifyDrift);
             return kFdTrapCorruption;
         }
 
@@ -103,20 +114,33 @@ namespace duckdetector::zygisk {
         const auto link_length = readlink(proc_path, target.data(), target.size() - 1);
         if (link_length <= 0) {
             set_details(
-                    "Trap descriptor remained readable, but /proc/self/fd no longer exposed a stable target for it.");
+                    "Trap descriptor remained readable, but /proc/self/fd no longer exposed a stable target for it.",
+                    kFdTrapDetailVerifyUnstableTarget);
             return kFdTrapProcfsAnomaly;
         }
 
         target[static_cast<size_t>(link_length)] = '\0';
+        const std::string target_text(target.data());
         set_details(
                 "Trap descriptor survived specialization and still resolves through /proc/self/fd to " +
-                std::string(target.data()) + ".");
+                target_text + ".",
+                kFdTrapDetailVerifySurvived, target_text);
         return kFdTrapClean;
     }
 
     std::string get_trap_details() {
         std::lock_guard<std::mutex> guard(g_details_mutex);
         return g_last_details;
+    }
+
+    int get_trap_detail_kind() {
+        std::lock_guard<std::mutex> guard(g_details_mutex);
+        return g_last_detail_kind;
+    }
+
+    std::string get_trap_detail_parameter() {
+        std::lock_guard<std::mutex> guard(g_details_mutex);
+        return g_last_detail_parameter;
     }
 
     void cleanup_trap_fd(const int fd) {

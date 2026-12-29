@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.playintegrityfix.data.native
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
 import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
+import com.eltavine.duckdetector.features.playintegrityfix.domain.PlayIntegrityFixTraceLabel
 
 class PlayIntegrityFixNativeBridge(
     private val collector: NativeSnapshotCollector = NativeSnapshotCollector.Default,
@@ -45,6 +46,7 @@ class PlayIntegrityFixNativeBridge(
         var available = false
         val properties = linkedMapOf<String, String>()
         val traces = mutableListOf<PlayIntegrityFixNativeTrace>()
+        val traceKinds = mutableMapOf<Int, PlayIntegrityFixTraceLabel>()
 
         raw.lineSequence()
             .map { it.trim() }
@@ -72,14 +74,37 @@ class PlayIntegrityFixNativeBridge(
                             )
                         }
                     }
+
+                    // Additive typed companion of the TRACE at the given ordinal. Older native
+                    // payloads omit it, and unknown tokens stay untyped so the raw label is shown.
+                    "TRACE_KIND" -> {
+                        val parts = value.split('\t', limit = 2)
+                        val index = parts.getOrNull(0)?.toIntOrNull()
+                        val kind = parts.getOrNull(1)?.let(::traceLabelKind)
+                        if (index != null && index >= 0 && kind != null) {
+                            traceKinds[index] = kind
+                        }
+                    }
                 }
             }
 
         return PlayIntegrityFixNativeSnapshot(
             available = available,
             nativeProperties = properties,
-            runtimeTraces = traces,
+            runtimeTraces = traces.mapIndexed { index, trace ->
+                traceKinds[index]?.let { kind -> trace.copy(labelKind = kind) } ?: trace
+            },
         )
+    }
+
+    /** Wire tokens are a closed protocol shared with the native codec; anything else is raw. */
+    private fun traceLabelKind(wire: String): PlayIntegrityFixTraceLabel? {
+        return when (wire) {
+            "KEYSTORE_ASSOCIATED_PIF" -> PlayIntegrityFixTraceLabel.KEYSTORE_ASSOCIATED_PIF
+            "PIXEL_PROPS_RUNTIME" -> PlayIntegrityFixTraceLabel.PIXEL_PROPS_RUNTIME
+            "PIF_RUNTIME" -> PlayIntegrityFixTraceLabel.PIF_RUNTIME
+            else -> null
+        }
     }
 
     private fun String.decodeValue(): String = NativePayloadCodec.decodeValue(this)

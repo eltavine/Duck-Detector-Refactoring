@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuWrapperLeakProbe
 import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObservation
 import android.content.Context
@@ -43,13 +44,18 @@ import com.eltavine.duckdetector.features.nativeroot.data.probes.lookupPackageId
 import com.eltavine.duckdetector.features.nativeroot.data.probes.observePagePair
 import com.eltavine.duckdetector.features.nativeroot.data.probes.readSelfCredentials
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -101,7 +107,11 @@ class NativeRootRepository(
             observePagePair(appContext, snapshot),
             diagnosticSocketCheck(snapshot.selfContext, Build.VERSION.SDK_INT),
             rootProcessResult.identity ?: NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY,
-                "Unavailable", NativeRootMethodOutcome.SUPPORT, "No package context or process enumeration."),
+                "Unavailable", NativeRootMethodOutcome.SUPPORT, "No package context or process enumeration.",
+                copy = NativeRootMethodCopy(
+                    summary = DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
+                    detail = DomainCopyText.Message(NativeRootCopyId.PRIVILEGED_IDENTITY_ENV_UNAVAILABLE),
+                )),
         )
         val cgroupResult = cgroupProcessLeakProbe.run()
         val mountNamespaceResult = mountNamespaceDriftProbe.run()
@@ -122,7 +132,7 @@ class NativeRootRepository(
         }
         val throneHuntRoundResult = throneHuntRound.run(scanStartedAt)
         val throneHuntResult = throneHuntProbe.run(throneHuntRoundResult)
-        val findings =
+        val findings = (
             nativeFindings + listOf(ptyBinder) +
                     shellTmpResult.findings +
                     rootProcessResult.findings +
@@ -131,6 +141,7 @@ class NativeRootRepository(
                     managerFingerprintResult.findings +
                     tempRootArtifactResult.findings +
                     throneHuntResult.findings
+                ).map { it.withTypedSemantics() }
 
         val warnings = checks.filter { it.outcome == NativeRootMethodOutcome.WARNING }.map { check ->
             NativeRootFinding(
@@ -141,6 +152,13 @@ class NativeRootRepository(
                     else -> NativeRootGroup.PROCESS
                 },
                 severity = NativeRootFindingSeverity.WARNING,
+                copy = check.copy?.let {
+                    NativeRootFindingCopy(
+                        label = it.label ?: check.method.displayLabel(),
+                        value = it.summary,
+                        detail = it.detail,
+                    )
+                },
             )
         }
         val allFindings = findings + warnings
@@ -182,12 +200,17 @@ class NativeRootRepository(
                 findings = allFindings,
                 shellTmpDetail = shellTmpResult.detail,
                 rootProcessDetail = rootProcessResult.detail,
+                shellTmpDetailCopy = shellTmpResult.detailCopy,
+                rootProcessDetailCopy = rootProcessResult.detailCopy,
                 cgroupResult = cgroupResult,
                 mountNamespaceResult = mountNamespaceResult,
                 managerFingerprintResult = managerFingerprintResult,
                 tempRootArtifactResult = tempRootArtifactResult,
                 throneHuntResult = throneHuntResult,
-            ) + checks,
+            ) + checks.map { check ->
+                val current = check.copy ?: return@map check
+                check.copy(copy = current.copy(label = check.method.displayLabel()))
+            },
             kernelPatchSideChannel = snapshot.kernelPatchSideChannel,
             kernelPatchSuperkey = snapshot.kernelPatchSuperkey,
             kernelPatchSuperkeyAvailable = snapshot.kernelPatchSuperkeyAvailable,
@@ -242,12 +265,14 @@ class NativeRootRepository(
     ): NativeRootFinding {
         return NativeRootFinding(
             id = "${group.lowercase()}_$index",
+            kind = nativeFindingKind(label),
             label = label,
             value = value,
             detail = detail,
             group = groupFromRaw(group),
             severity = severityFromRaw(severity),
             detailMonospace = true,
+            copy = copy,
         )
     }
 
@@ -275,4 +300,40 @@ class NativeRootRepository(
             else -> NativeRootFindingSeverity.INFO
         }
     }
+}
+
+/** Native wire protocol -> stable typed finding kind (producer boundary only). */
+private fun nativeFindingKind(label: String): NativeRootFindingKind = when (label) {
+    "KSU supercall" -> NativeRootFindingKind.KSU_SUPERCALL
+    "KSU safe mode" -> NativeRootFindingKind.KSU_SAFE_MODE
+    "KernelPatch superkey read" -> NativeRootFindingKind.KERNELPATCH_SUPERKEY_READ
+    "System Call Filtered" -> NativeRootFindingKind.SYSTEM_CALL_FILTERED
+    "Supercall key-length timing ratio" -> NativeRootFindingKind.SUPERCALL_TIMING_RATIO
+    "statx/fstatat latency unavailable" -> NativeRootFindingKind.STATX_UNAVAILABLE
+    "statx/fstatat timing observation" -> NativeRootFindingKind.STATX_OBSERVATION
+    "Procfs child atime observation" -> NativeRootFindingKind.PROCFS_ATIME
+    "SUSFS side-channel" -> NativeRootFindingKind.SUSFS_SIDE_CHANNEL
+    "setresuid privilege change" -> NativeRootFindingKind.SETRESUID
+    "KernelSU prctl" -> NativeRootFindingKind.KERNELSU_PRCTL
+    "App PTY Binder transfer" -> NativeRootFindingKind.APP_PTY
+    "AF_NETLINK MAC Leak" -> NativeRootFindingKind.NETLINK_MAC_LEAK
+    "AF_NETLINK Neighbor Leak" -> NativeRootFindingKind.NETLINK_NEIGHBOR_LEAK
+    "RTM_GETLINK send accepted" -> NativeRootFindingKind.RTM_ACCEPTED
+    "RTM_GETLINK send coverage limited" -> NativeRootFindingKind.RTM_COVERAGE_LIMITED
+    "NativeTest APatch mincore" -> NativeRootFindingKind.APATCH_MINCORE
+    "NativeTest APatch timing" -> NativeRootFindingKind.APATCH_TIMING
+    "Cgroup UID mismatch" -> NativeRootFindingKind.CGROUP_UID_MISMATCH
+    "Selective cgroup visibility" -> NativeRootFindingKind.CGROUP_VISIBILITY
+    "Isolated mount anchor drift" -> NativeRootFindingKind.MOUNT_ANCHOR_DRIFT
+    "Isolated mount namespace drift" -> NativeRootFindingKind.MOUNT_NAMESPACE_DRIFT
+    "KernelSU manager manifest" -> NativeRootFindingKind.KSU_MANAGER_MANIFEST
+    "Root manager process" -> NativeRootFindingKind.ROOT_MANAGER_PROCESS
+    "Unexpected root process" -> NativeRootFindingKind.UNEXPECTED_ROOT_PROCESS
+    "Shell tmp ownership" -> NativeRootFindingKind.SHELL_TMP_OWNER
+    "Shell tmp mode" -> NativeRootFindingKind.SHELL_TMP_MODE
+    "Shell tmp inode" -> NativeRootFindingKind.SHELL_TMP_INODE
+    "Temp root artifact" -> NativeRootFindingKind.TEMP_ROOT_ARTIFACT
+    "Temp root CVE exploit artifact" -> NativeRootFindingKind.TEMP_ROOT_CVE_ARTIFACT
+    "LSPosed root-context process" -> NativeRootFindingKind.LSPOSED_ROOT_CONTEXT
+    else -> NativeRootFindingKind.RAW
 }

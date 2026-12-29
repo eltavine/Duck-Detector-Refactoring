@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
+<resources>
+    <string name="heapresidue_copy_title">Zygote ヒープ残留</string>
+    <string name="heapresidue_copy_subtitle">実験的な ART スナップショット · 信頼度低</string>
+    <string name="heapresidue_copy_verdict_scanning">スキャン中</string>
+    <string name="heapresidue_copy_verdict_probe_unavailable">プローブ利用不可</string>
+    <string name="heapresidue_copy_verdict_not_evaluated">未評価</string>
+    <string name="heapresidue_copy_verdict_unsupported">非対応</string>
+    <string name="heapresidue_copy_verdict_inconclusive">判定不能</string>
+    <string name="heapresidue_copy_verdict_no_target_trace">対象トレースは観測されませんでした</string>
+    <string name="heapresidue_copy_verdict_target_traces_observed">対象引数のトレースを検出</string>
+    <string name="heapresidue_copy_summary_loading">新しい分離プロセスのヒープを取得しています。</string>
+    <string name="heapresidue_copy_summary_failed">分離プロセスのヒーププローブは評価完了前に失敗しました。</string>
+    <string name="heapresidue_copy_summary_not_evaluated">スナップショットの評価はまだ完了していません。過去のカバレッジは不明です。</string>
+    <string name="heapresidue_copy_summary_unsupported">このリリースは監査済みの Android 12～17 の基準より古く、サポート対象外です。</string>
+    <string name="heapresidue_copy_summary_unavailable">分離プロセスのヒーププローブを利用できなかったため、痕跡がないとは判断できません。</string>
+    <string name="heapresidue_copy_summary_inconclusive">スナップショットから有効な起動引数の証拠を確認できませんでした。カバレッジは不明です。</string>
+    <string name="heapresidue_copy_summary_not_observed">このスナップショットでは対象 trace は確認されませんでした。GC、USAP、native fork パス、その他の Zygote インスタンスによって trace が隠れる場合があり、起動履歴も不完全です。</string>
+    <string name="heapresidue_copy_value_pending">保留中</string>
+    <string name="heapresidue_copy_value_unavailable">利用不可</string>
+    <string name="heapresidue_copy_value_unsupported">非対応</string>
+    <string name="heapresidue_copy_value_inconclusive">判定不能</string>
+    <string name="heapresidue_copy_value_not_evaluated">未評価</string>
+    <string name="heapresidue_copy_value_unknown">不明</string>
+    <string name="heapresidue_copy_value_saved_locally">ローカルに保存済み</string>
+    <string name="heapresidue_copy_value_size_limit_exceeded">サイズ上限を超過</string>
+    <string name="heapresidue_copy_value_retention_failed">保持に失敗</string>
+    <string name="heapresidue_copy_label_traces">トレース</string>
+    <string name="heapresidue_copy_label_arguments">引数</string>
+    <string name="heapresidue_copy_label_snapshot">スナップショット</string>
+    <string name="heapresidue_copy_label_coverage">カバレッジ</string>
+    <string name="heapresidue_copy_section_signals">シグナル</string>
+    <string name="heapresidue_copy_section_impact">影響</string>
+    <string name="heapresidue_copy_section_methods">検出方法</string>
+    <string name="heapresidue_copy_section_scan">スキャンの概要</string>
+</resources>

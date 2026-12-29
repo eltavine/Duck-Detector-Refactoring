@@ -17,17 +17,23 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedVbmetaRead
 import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.features.tee.data.verification.crl.CrlStatusResult
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 
 enum class IsolatedVbmetaState { NOT_RUN, UNAVAILABLE, MATCH, MISMATCH }
 
 data class IsolatedVbmetaObservation(
     val state: IsolatedVbmetaState = IsolatedVbmetaState.NOT_RUN,
     val detail: String = "Not run.",
+    /** Typed form of [detail]; null when the detail quotes a raw helper diagnostic. */
+    val detailCopy: TeeText? = DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_NOT_RUN),
 ) {
     companion object {
         // CTS KeyAttestationTest.checkRootOfTrust / checkVerifiedBootHash:
@@ -65,28 +71,40 @@ data class IsolatedVbmetaObservation(
             val attested = valid(trustedHash)?.takeUnless { it.all { c -> c == '0' } }
             if (isolated.uid == null || right == null) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.UNAVAILABLE,
-                    if (isolated.uid == null) isolated.detail else "Isolated digest absent or invalid.")
+                    if (isolated.uid == null) isolated.detail else "Isolated digest absent or invalid.",
+                    if (isolated.uid == null) null else DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_DIGEST_INVALID))
             }
             if (attested != null && right != attested) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.MISMATCH,
-                    "Isolated VBMeta digest differs from the trusted attested boot hash.")
+                    "Isolated VBMeta digest differs from the trusted attested boot hash.",
+                    DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MISMATCH))
             }
             if (left == null) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.UNAVAILABLE,
                     if (attested != null) "Isolated digest matched attestation; main process digest unavailable."
-                    else "Main process digest unavailable; no trusted comparison.")
+                    else "Main process digest unavailable; no trusted comparison.",
+                    DomainCopyText.Message(
+                        if (attested != null) TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE_TRUSTED
+                        else TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE,
+                    ))
             }
             if (left != right) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.MISMATCH,
-                    "Main and isolated process reported different valid VBMeta digests.")
+                    "Main and isolated process reported different valid VBMeta digests.",
+                    DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH))
             }
             if (right.all { it == '0' }) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.UNAVAILABLE,
-                    "Both process digests are all zero; authenticity not established.")
+                    "Both process digests are all zero; authenticity not established.",
+                    DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_ALL_ZERO))
             }
             return IsolatedVbmetaObservation(IsolatedVbmetaState.MATCH,
                 if (attested != null) "Both process digests matched the trusted attested boot hash."
-                else "Main and isolated process digests matched.")
+                else "Main and isolated process digests matched.",
+                DomainCopyText.Message(
+                    if (attested != null) TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MATCH
+                    else TeeValueCopyKey.VAL_ISOLATED_MATCH,
+                ))
         }
     }
 }

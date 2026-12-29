@@ -55,4 +55,9 @@ public data class SystemPropertySignal(
     val severity: SystemPropertySeverity,
     val source: SystemPropertySource,
     val detail: String? = null,
+    /**
+     * Typed meaning of the canonical text fields. Defaults to [SystemPropertySignalSemantics.Literal]
+     * so signals from older or external producers remain opaque verbatim text for consumers.
+     */
+    val semantics: SystemPropertySignalSemantics = SystemPropertySignalSemantics.Literal,
 )

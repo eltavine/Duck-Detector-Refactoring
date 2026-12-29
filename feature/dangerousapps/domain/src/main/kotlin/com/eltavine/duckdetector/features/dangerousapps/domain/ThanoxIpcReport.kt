@@ -14,6 +14,7 @@ data class ThanoxIpcReport(
     val state: ThanoxIpcState,
     val observedDescriptor: String? = null,
     val detail: String? = null,
+    val detailKind: ThanoxIpcDetailKind? = null,
 ) {
     val complete: Boolean
         get() = state == ThanoxIpcState.NOT_OBSERVED || state == ThanoxIpcState.MATCHED

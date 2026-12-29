@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">ビルド情報のシグナル</string>
-    <string name="customrom_section_runtime_signals">実行時のシグナル</string>
-    <string name="customrom_section_framework_traces">Framework の痕跡</string>
-    <string name="customrom_section_impact">影響</string>
-    <string name="customrom_section_detection_methods">検出方法</string>
-    <string name="customrom_section_scan_summary">スキャンの概要</string>
+    <string name="customrom_copy_title">カスタム ROM</string>
+    <string name="customrom_copy_subtitle_ready_full">プロパティ %1$s 件 · 変更プロパティ %2$s 件 · パッケージ %3$s 件 · 名前付きサービス %4$s 件</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">プロパティ %1$s 件 · 変更プロパティは利用不可 · パッケージ %2$s 件 · 名前付きサービス %3$s 件</string>
+    <string name="customrom_copy_verdict_loading">カスタムファームウェアの兆候を確認しています</string>
+    <string name="customrom_copy_verdict_reduced">カスタム ROM のスキャン範囲が限定されています</string>
+    <string name="customrom_copy_summary_loading">システムプロパティ、プロパティ領域の整合性、実行中のパッケージ／サービス、フレームワークの痕跡、リソースマップを確認し、端末内のファームウェア証拠を収集しています。</string>
+    <string name="customrom_copy_summary_failed">証拠を収集する前にカスタム ROM のスキャンが失敗しました。</string>
+    <string name="customrom_copy_summary_detected">ビルドプロパティ、プロパティ領域の整合性、ブートローダーの状態、実行中のパッケージ／サービス、フレームワークやネイティブシンボルの痕跡、リソースマップの異常は、カスタムファームウェア、resetprop による変更、またはロック解除されたブートチェーンを示す場合があります。</string>
+    <string name="customrom_copy_summary_native_unavailable">このビルドではネイティブ側の検査を利用できなかったため、Java 側のプローブのみを使用しました。</string>
+    <string name="customrom_copy_summary_reduced_coverage">利用可能なプローブでは異常はありませんでしたが、このビルドではパッケージの可視性、プロパティ領域、またはネイティブシンボルのカバレッジが不完全でした。</string>
+    <string name="customrom_copy_summary_clean">ローカルプローブでは、一般的なカスタム ROM のブランド情報、プロパティ領域、サービス、パッケージ、フレームワーク／ネイティブシンボルの痕跡、リソースマップの異常は確認されませんでした。</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">ビルド</string>
+    <string name="customrom_copy_label_runtime">ランタイム</string>
+    <string name="customrom_copy_label_native">ネイティブ</string>
+    <string name="customrom_copy_value_pending">保留中</string>
+    <string name="customrom_copy_value_none">なし</string>
+    <string name="customrom_copy_value_unavailable">利用不可</string>
+    <string name="customrom_copy_value_loaded">読み込み済み</string>
+    <string name="customrom_copy_text_impact_gathering">ローカルファームウェアのブランド情報とフレームワークの証拠を収集中です。</string>
+    <string name="customrom_copy_text_impact_aftermarket">カスタムファームウェアでは、ビルドプロパティ、プロパティストレージ、ブートローダーの状態、特権サービス、既定のセキュリティ設定が正当に変更される場合があります。</string>
+    <string name="customrom_copy_text_impact_attestation">カスタム ROM や改変された boot chain では、Attestation、Play Integrity、一部の銀行アプリや DRM 対応アプリの動作が異なる場合があります。</string>
+    <string name="customrom_copy_text_impact_not_proof">このシグナルだけでは、悪意ある侵害や Root への現在のアクセスを証明できません。</string>
+    <string name="customrom_copy_text_impact_native_unavailable">このビルドではネイティブ検査範囲を利用できないため、クリーンなネイティブトレース結果はありません。</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">利用可能なプローブではカスタム ROM の痕跡は見つかりませんでしたが、パッケージの可視性、サービス、プロパティ領域、ネイティブシンボルの検査範囲が不完全でした。</string>
+    <string name="customrom_copy_text_impact_no_common_traces">一般的なカスタムファームウェアのブランド情報、プロパティ領域、フレームワークの痕跡は見つかりませんでした。</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">巧妙に作られた ROM は明らかな痕跡を取り除けるため、痕跡がないことは純正ファームウェアの証明にはなりません。</string>
+    <string name="customrom_copy_label_system_properties">システムプロパティ</string>
+    <string name="customrom_copy_label_build_fields">ビルド項目</string>
+    <string name="customrom_copy_label_modification">変更</string>
+    <string name="customrom_copy_label_packages">パッケージ</string>
+    <string name="customrom_copy_label_services">サービス</string>
+    <string name="customrom_copy_label_reflection">リフレクション</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">このビルドでは、ネイティブフレームワークのトレース範囲を確認できませんでした。</string>
+    <string name="customrom_copy_label_properties_checked">確認済みプロパティ</string>
+    <string name="customrom_copy_label_build_fields_checked">確認済みビルド項目</string>
+    <string name="customrom_copy_label_modification_props_checked">確認済み変更プロパティ</string>
+    <string name="customrom_copy_label_prop_area_contexts">プロパティ領域のコンテキスト</string>
+    <string name="customrom_copy_label_prop_area_anomalies">プロパティ領域の異常</string>
+    <string name="customrom_copy_label_prop_item_anomalies">プロパティ項目の異常</string>
+    <string name="customrom_copy_label_packages_checked">確認済みパッケージ</string>
+    <string name="customrom_copy_label_package_visibility">パッケージの可視性</string>
+    <string name="customrom_copy_label_named_services_checked">確認済み名前付きサービス</string>
+    <string name="customrom_copy_label_services_listed">列挙されたサービス</string>
+    <string name="customrom_copy_label_native_library">ネイティブライブラリ</string>
+    <string name="customrom_copy_value_full">完全</string>
+    <string name="customrom_copy_value_unknown">不明</string>
+    <string name="customrom_copy_label_method_property_scan">プロパティ検査</string>
+    <string name="customrom_copy_label_method_build_field_scan">ビルドフィールド検査</string>
+    <string name="customrom_copy_label_method_modification_scan">変更検査</string>
+    <string name="customrom_copy_label_method_package_scan">パッケージ検査</string>
+    <string name="customrom_copy_label_method_service_scan">サービス検査</string>
+    <string name="customrom_copy_label_method_reflection_scan">reflection 検査</string>
+    <string name="customrom_copy_label_method_maps_injection">maps インジェクション</string>
+    <string name="customrom_copy_label_method_native_files">ネイティブファイル検査</string>
+    <string name="customrom_copy_label_method_native_policy">ネイティブポリシー検査</string>
+    <string name="customrom_copy_label_method_native_symbols">ネイティブシンボル検査</string>
+    <string name="customrom_copy_section_build_signals">ビルド情報のシグナル</string>
+    <string name="customrom_copy_section_runtime_signals">実行時のシグナル</string>
+    <string name="customrom_copy_section_framework_traces">Framework の痕跡</string>
+    <string name="customrom_copy_section_impact">影響</string>
+    <string name="customrom_copy_section_methods">検出方法</string>
+    <string name="customrom_copy_section_scan_summary">スキャンの概要</string>
 </resources>

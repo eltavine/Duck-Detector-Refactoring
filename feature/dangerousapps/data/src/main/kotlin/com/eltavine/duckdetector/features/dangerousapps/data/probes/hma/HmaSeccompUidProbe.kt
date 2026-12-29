@@ -19,8 +19,16 @@ package com.eltavine.duckdetector.features.dangerousapps.data.probes.hma
 
 import android.os.Process
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaBehaviorCheck
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCallerOutsideRangeDetail
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckKind
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaCheckState
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaNativeSeccompUnavailableDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompChildEndedDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompInstallRefusedDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompInstallReturnedDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompPhaseDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompQueryIncompleteDetail
+import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompQueryOutcome
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompUidEvidence
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompUidObservation
 import com.eltavine.duckdetector.features.dangerousapps.domain.HmaSeccompUidPolicy
@@ -45,19 +53,23 @@ internal class HmaSeccompUidProbe(
         val self = Process.myUid()
         val base = self / HmaPlatformCalls.PER_USER_RANGE * HmaPlatformCalls.PER_USER_RANGE
         if (self - base !in 10000..19999) {
+            val explanation = HmaCallerOutsideRangeDetail
             return HmaBehaviorCheck(
                 HmaCheckKind.SECCOMP_UID_FILTER,
                 HmaCheckState.UNSUPPORTED,
-                "Caller is outside the ordinary application UID range.",
+                explanation.english(),
+                explanation = explanation,
             )
         }
         val snapshot = bridge.probe(base + 10000, base + 19999)
         coroutineContext.ensureActive()
         if (snapshot.failure.isNotEmpty()) {
+            val explanation = HmaNativeSeccompUnavailableDetail(snapshot.failure)
             return HmaBehaviorCheck(
                 HmaCheckKind.SECCOMP_UID_FILTER,
                 HmaCheckState.UNAVAILABLE,
-                "Native seccomp listener probe unavailable: ${snapshot.failure}",
+                explanation.english(),
+                explanation = explanation,
             )
         }
         return HmaSeccompUidPolicy.evaluate(snapshot.toObservation())
@@ -77,27 +89,15 @@ internal fun UidSeccompSnapshot.toObservation(): HmaSeccompUidObservation {
         notified < queried -> HmaSeccompUidEvidence.SUPPRESSED_QUERIES
         else -> HmaSeccompUidEvidence.NONE
     }
-    val detail = when (evidence) {
-        HmaSeccompUidEvidence.FOREIGN_LISTENER ->
-            "seccomp(SECCOMP_SET_MODE_FILTER, NEW_LISTENER) returned EBUSY (errno $installError)."
-        HmaSeccompUidEvidence.TRAPPED_INSTALL ->
-            "the probe child was terminated by a seccomp trap before reporting a listener " +
-                "result (signal $installError)."
+    val phaseDetail: HmaSeccompPhaseDetail? = when (evidence) {
         HmaSeccompUidEvidence.UNSUPPORTED ->
-            "the listener install returned errno $installError (${errnoName(installError)})."
+            HmaSeccompInstallReturnedDetail(installError, errnoName(installError))
         HmaSeccompUidEvidence.RESTRICTED ->
-            "the listener install was refused with errno $installError (${errnoName(installError)})."
-        HmaSeccompUidEvidence.FAILED ->
-            "the native child ended without a listener result (errno/signal $installError)."
-        HmaSeccompUidEvidence.TRAPPED_QUERY ->
-            "SIGSYS identified getpriority(PRIO_USER) on the query ABI (signal $queryError); " +
-                "$notified notification(s) arrived before it."
-        HmaSeccompUidEvidence.INCOMPLETE ->
-            "query outcome=${queryOutcomeLabel(queryOutcome)}, error=$queryError, notifications=$notified, coordinator error=$installError."
-        HmaSeccompUidEvidence.SUPPRESSED_QUERIES ->
-            "${queried - notified} of $queried queries produced no notification."
-        HmaSeccompUidEvidence.NONE ->
-            "$notified of $queried queries produced a notification."
+            HmaSeccompInstallRefusedDetail(installError, errnoName(installError))
+        HmaSeccompUidEvidence.FAILED -> HmaSeccompChildEndedDetail(installError)
+        HmaSeccompUidEvidence.INCOMPLETE -> HmaSeccompQueryIncompleteDetail(
+            outcome(queryOutcome), queryError, notified, installError)
+        else -> null
     }
     return HmaSeccompUidObservation(
         evidence = evidence,
@@ -108,7 +108,8 @@ internal fun UidSeccompSnapshot.toObservation(): HmaSeccompUidObservation {
         firstSuppressed = firstSuppressed,
         lastSuppressed = lastSuppressed,
         selfNotified = selfNotified,
-        detail = detail,
+        detail = phaseDetail?.english().orEmpty(),
+        phaseDetail = phaseDetail,
     )
 }
 
@@ -122,12 +123,12 @@ private fun errnoName(value: Int): String = when (value) {
     else -> "errno"
 }
 
-private fun queryOutcomeLabel(value: Int): String = when (value) {
-    HmaSeccompUidBridge.QUERY_COMPLETE -> "completed"
-    HmaSeccompUidBridge.QUERY_TRAPPED -> "trapped"
-    HmaSeccompUidBridge.QUERY_SIGNALED -> "signaled"
-    HmaSeccompUidBridge.QUERY_TIMEOUT -> "timeout"
-    HmaSeccompUidBridge.QUERY_FAILURE -> "failure"
-    HmaSeccompUidBridge.QUERY_NOT_RUN -> "not run"
-    else -> "unknown"
+private fun outcome(value: Int): HmaSeccompQueryOutcome = when (value) {
+    HmaSeccompUidBridge.QUERY_COMPLETE -> HmaSeccompQueryOutcome.COMPLETED
+    HmaSeccompUidBridge.QUERY_TRAPPED -> HmaSeccompQueryOutcome.TRAPPED
+    HmaSeccompUidBridge.QUERY_SIGNALED -> HmaSeccompQueryOutcome.SIGNALED
+    HmaSeccompUidBridge.QUERY_TIMEOUT -> HmaSeccompQueryOutcome.TIMEOUT
+    HmaSeccompUidBridge.QUERY_FAILURE -> HmaSeccompQueryOutcome.FAILURE
+    HmaSeccompUidBridge.QUERY_NOT_RUN -> HmaSeccompQueryOutcome.NOT_RUN
+    else -> HmaSeccompQueryOutcome.UNKNOWN
 }

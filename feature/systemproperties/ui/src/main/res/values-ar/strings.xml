@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">الأمان ووقت التشغيل</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">التأثير</string>
     <string name="systemproperties_section_detection_methods">طرق الكشف</string>
     <string name="systemproperties_section_scan_summary">ملخص الفحص</string>
+    <string name="systemproperties_copy_section_security_runtime">الأمان ووقت التشغيل</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">ملف تعريف البناء</string>
+    <string name="systemproperties_copy_section_source_consistency">اتساق المصادر</string>
+    <string name="systemproperties_copy_section_cross_check_rules">قواعد التحقق المتقاطع</string>
+    <string name="systemproperties_copy_section_device_info">معلومات الجهاز</string>
+    <string name="systemproperties_copy_section_impact">التأثير</string>
+    <string name="systemproperties_copy_section_detection_methods">طرق الكشف</string>
+    <string name="systemproperties_copy_section_scan_summary">ملخص الفحص</string>
+    <string name="systemproperties_copy_title">خصائص النظام</string>
+    <string name="systemproperties_copy_impact_loading">جارٍ جمع أدلة الخصائص والإقلاع والفحوص الأصلية المتقاطعة.</string>
+    <string name="systemproperties_copy_impact_cross_check">تعني تناقضات الفحص المتقاطع أن طبقات النظام المختلفة تختلف حول حالة الإقلاع أو البناء نفسها، وهذا أقوى من قيمة واحدة مريبة.</string>
+    <string name="systemproperties_copy_impact_raw_hole">تعني بقايا الفجوات الخام في /dev/__properties__ أن تخطيط تخزين الخصائص لم يعد يطابق نمط التخصيص الطبيعي الذي يضيف البيانات فقط.</string>
+    <string name="systemproperties_copy_impact_api_mismatch">أعادت واجهات خصائص مختلفة قيمًا مختلفة. وقد يشير ذلك إلى تزوير عبر Hook أو مشكلات ترجمة أو اختلاف بين إطار العمل والطبقة الأصلية.</string>
+    <string name="systemproperties_copy_impact_clear">تطابقت الخصائص الرئيسية المرصودة مع توقعات بيئة الإنتاج المتحفظة عبر مسارات قراءة متعددة.</string>
+    <string name="systemproperties_copy_impact_caveat">تظل خصائص النظام قيمًا قابلة للقراءة برمجيًا، لذا ينبغي دمج النتائج المتسقة مع إشارات النواة وSU وTEE والحزم.</string>
+    <string name="systemproperties_copy_method_detail_reflection">قراءات reflection لـ android.os.SystemProperties.</string>
+    <string name="systemproperties_copy_method_detail_getprop">يُحلل تفريغ getprop واحدًا مرة واحدة ثم يعاد استخدامه في الفحوص المتقاطعة.</string>
+    <string name="systemproperties_copy_method_detail_jvm">قراءات احتياطية عبر System.getProperty.</string>
+    <string name="systemproperties_copy_method_detail_native_libc">فحوص متقاطعة لخصائص libc الأصلية باستخدام system property API القائم على callback.</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">قيم androidboot.* من /proc/cmdline و/proc/bootconfig.</string>
+    <string name="systemproperties_copy_method_detail_build">فحوص Build.TYPE وBuild.TAGS وBuild.FINGERPRINT.</string>
+    <string name="systemproperties_copy_method_detail_source">مقارنة المصادر عبر قراءات reflection وgetprop وJVM وlibc الأصلية.</string>
 </resources>

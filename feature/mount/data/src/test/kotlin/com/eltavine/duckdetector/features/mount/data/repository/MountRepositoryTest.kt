@@ -27,7 +27,10 @@ import com.eltavine.duckdetector.features.mount.data.native.MountNativeBridge
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeFinding
 import com.eltavine.duckdetector.features.mount.data.native.MountNativeSnapshot
 import com.eltavine.duckdetector.features.mount.domain.MountAnonymousDeviceState
+import com.eltavine.duckdetector.features.mount.domain.MountFindingDetailKind
+import com.eltavine.duckdetector.features.mount.domain.MountFindingKind
 import com.eltavine.duckdetector.features.mount.domain.MountFindingSeverity
+import com.eltavine.duckdetector.features.mount.domain.MountFindingValueKind
 import com.eltavine.duckdetector.features.mount.domain.MountMethodOutcome
 import com.eltavine.duckdetector.features.mount.domain.toDetectorStatus
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -302,6 +305,45 @@ class MountRepositoryTest {
         assertTrue(report.procMountViewDivergent)
         assertTrue(report.procMountViewTokenHit)
         assertEquals(MountRootToken.ADB, report.procMountViewRootToken)
+    }
+
+    @Test
+    fun `native findings keep typed semantics through repository scan`() = runBlocking {
+        val snapshot = cleanSnapshot().copy(
+            findings = listOf(
+                MountNativeFinding(
+                    group = "FILESYSTEM",
+                    severity = "WARNING",
+                    label = "System partition runs tmpfs",
+                    value = "/system",
+                    detail = "/system resolved to tmpfs, which is unusual for stock partitions.",
+                    kind = "SYSTEM_TMPFS",
+                ),
+                MountNativeFinding(
+                    group = "RUNTIME",
+                    severity = "INFO",
+                    label = "Mount source",
+                    value = "tmpfs",
+                    detail = "Source=/dev/block/raw. A source pathname does not establish dm-verity state.",
+                    kind = "MOUNT_SOURCE",
+                ),
+            ),
+        )
+        val report = MountRepository(
+            nativeBridge = FakeMountNativeBridge(snapshot),
+            preloadResultProvider = { EarlyMountPreloadResult.empty() },
+        ).scan()
+
+        val typed = report.findings.single { it.id == "native_0" }
+        assertEquals(MountFindingKind.SYSTEM_TMPFS, typed.kind)
+        assertTrue(typed.valueKind == null)
+        assertEquals(MountFindingDetailKind.SYSTEM_TMPFS, typed.detailKind)
+        assertEquals(listOf("/system"), typed.copyArgs)
+        val raw = report.findings.single { it.id == "native_1" }
+        assertEquals(MountFindingKind.MOUNT_SOURCE, raw.kind)
+        assertTrue(raw.valueKind == null && raw.detailKind == null)
+        assertEquals("tmpfs", raw.value)
+        assertTrue(raw.detail!!.startsWith("Source=/dev/block/raw."))
     }
 
     private fun cleanSnapshot(): MountNativeSnapshot {

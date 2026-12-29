@@ -27,6 +27,7 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbProbeState
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbPropertySnapshot
 import com.eltavine.duckdetector.features.adbruntime.domain.AdbRuntimeSample
+import com.eltavine.duckdetector.features.adbruntime.domain.AdbUsbDetailNote
 import com.eltavine.duckdetector.features.adbruntime.domain.UsbRuntimeSnapshot
 
 internal class AdbStateProbe(
@@ -95,13 +96,16 @@ internal class AdbStateProbe(
         val intent = runCatching {
             context.registerReceiver(null, IntentFilter(ACTION_USB_STATE))
         }.getOrElse { failure ->
+            val message = failure.message
             return UsbRuntimeSnapshot(
                 state = AdbProbeState.UNAVAILABLE,
-                detail = failure.message ?: "USB-state broadcast unavailable.",
+                detail = message ?: "USB-state broadcast unavailable.",
+                detailNote = if (message == null) AdbUsbDetailNote.BROADCAST_UNAVAILABLE else null,
             )
         } ?: return UsbRuntimeSnapshot(
             state = AdbProbeState.UNAVAILABLE,
             detail = "No sticky USB-state broadcast was returned.",
+            detailNote = AdbUsbDetailNote.NO_STICKY_BROADCAST,
         )
 
         val functions = USB_FUNCTIONS

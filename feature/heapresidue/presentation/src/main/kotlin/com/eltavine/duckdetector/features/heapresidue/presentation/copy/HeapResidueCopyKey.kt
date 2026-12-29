@@ -1,0 +1,102 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.features.heapresidue.presentation.copy
+
+import com.eltavine.duckdetector.core.copy.CopyKey
+
+/** Every fixed, user-visible string owned by the Zygote heap residue card. */
+enum class HeapResidueCopyKey : CopyKey {
+    TITLE,
+    SUBTITLE,
+    VERDICT_SCANNING,
+    VERDICT_PROBE_UNAVAILABLE,
+    VERDICT_NOT_EVALUATED,
+    VERDICT_UNSUPPORTED,
+    VERDICT_INCONCLUSIVE,
+    VERDICT_NO_TARGET_TRACE,
+    VERDICT_TARGET_TRACES_OBSERVED,
+    SUMMARY_LOADING,
+    SUMMARY_FAILED,
+    FAILURE_CAPTURE_TIMEOUT,
+    SUMMARY_NOT_EVALUATED,
+    SUMMARY_UNSUPPORTED,
+    SUMMARY_UNAVAILABLE,
+    SUMMARY_INCONCLUSIVE,
+    SUMMARY_OBSERVED,
+    SUMMARY_NOT_OBSERVED,
+    VALUE_PENDING,
+    VALUE_UNAVAILABLE,
+    VALUE_UNSUPPORTED,
+    VALUE_INCONCLUSIVE,
+    VALUE_NOT_EVALUATED,
+    VALUE_UNKNOWN,
+    VALUE_SNAPSHOT_COLLECTED,
+    VALUE_ARGUMENT_TRACE,
+    VALUE_LOW_CONFIDENCE,
+    VALUE_HISTORICAL_COVERAGE_UNKNOWN,
+    VALUE_AUDITED_BASELINE,
+    VALUE_NEWER_THAN_AUDITED,
+    VALUE_PRERELEASE_BUILD,
+    VALUE_SAVED_LOCALLY,
+    VALUE_SIZE_LIMIT_EXCEEDED,
+    VALUE_RETENTION_FAILED,
+    VALUE_STAGE_BINDING,
+    VALUE_STAGE_HIDDEN_API,
+    VALUE_STAGE_DUMP,
+    VALUE_STAGE_TIMEOUT,
+    VALUE_STAGE_MALFORMED_HPROF,
+    VALUE_STAGE_STREAM,
+    LABEL_TRACES,
+    LABEL_ARGUMENTS,
+    LABEL_SNAPSHOT,
+    LABEL_COVERAGE,
+    ROW_ANDROID_RELEASE,
+    ROW_DUMP_BYTES_PARSED,
+    ROW_STARTUP_ARGUMENT_STRINGS,
+    ROW_AGE_AT_DUMP_ENTRY,
+    ROW_DUMP_CALL_DURATION,
+    ROW_GC_COUNT_BEFORE_DUMP,
+    ROW_LOCAL_DEBUG_RETENTION,
+    ROW_UNAVAILABLE_STAGE,
+    ROW_PROBE_DETAIL,
+    ROW_INTERPRETATION,
+    ROW_ISOLATED_ART_HEAP_CAPTURE,
+    ROW_STARTUP_ARGUMENT_MATCHING,
+    DETAIL_COVERAGE,
+    DETAIL_RELEASE_AUDITED,
+    DETAIL_RELEASE_NEWER,
+    DETAIL_RELEASE_PRERELEASE,
+    DETAIL_SIGNAL_ARGUMENT_TRACE,
+    DETAIL_STARTUP_ARGUMENT_STRINGS,
+    DETAIL_AGE_AT_DUMP_ENTRY,
+    DETAIL_GC_COUNT_BEFORE_DUMP,
+    DETAIL_LOCAL_DEBUG_RETENTION,
+    DETAIL_INTERPRETATION,
+    DETAIL_ISOLATED_ART_HEAP_CAPTURE,
+    DETAIL_STARTUP_ARGUMENT_MATCHING,
+    SECTION_SIGNALS,
+    SECTION_IMPACT,
+    SECTION_METHODS,
+    SECTION_SCAN,
+    PLURAL_TRACES_COUNT,
+    PLURAL_ARGUMENTS_COUNT,
+    PLURAL_BYTES_COUNT,
+    PLURAL_MILLIS_COUNT,
+    PLURAL_GC_RUNS_COUNT,
+    PLURAL_TARGET_TRACES_COUNT,
+}

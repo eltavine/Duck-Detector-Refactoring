@@ -76,9 +76,9 @@ import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.copyPlainTextToClipboard
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactGroupModel
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactIcon
 import com.eltavine.duckdetector.features.tee.presentation.model.TeeFactRowModel
@@ -102,14 +102,18 @@ internal fun TeeFactPairCard(
     )
 }
 
+@Composable
 private fun TeeHeaderFactModel.asDetectorFact() =
-    DetectorFact(label = label, value = value, status = status)
+    DetectorFact(label = visibleLabel().resolve(), value = visibleValue().resolve(), status = status)
 
 @Composable
 internal fun TeeHighlightPill(
     signal: TeeHighlightSignalModel,
 ) {
     val appearance = rememberStatusAppearance(signal.status)
+    val label = signal.visibleLabel().resolve()
+    val value = signal.visibleValue().resolve()
+    val text = "$label: $value"
     if (LocalUiMode.current == UiMode.Fluent) {
         val bgColor = if (signal.status.severity == DetectionSeverity.INFO && signal.status.infoKind != InfoKind.ERROR) {
             DuckTheme.palette.groupedInset
@@ -131,10 +135,9 @@ internal fun TeeHighlightPill(
                 modifier = Modifier.size(15.dp),
             )
             WrapSafeText(
-                text = "${localizeDetectorCopy(signal.label)}: ${signal.value}",
+                text = text,
                 style = DuckTypography.Caption,
                 color = MaterialTheme.colorScheme.onSurface,
-                localize = false,
             )
         }
         return
@@ -177,10 +180,9 @@ internal fun TeeHighlightPill(
             modifier = Modifier.size(15.dp),
         )
         WrapSafeText(
-            text = "${localizeDetectorCopy(signal.label)}: ${signal.value}",
+            text = text,
             style = DuckTypography.Caption,
             color = contentColor,
-            localize = false,
         )
     }
 }
@@ -193,7 +195,7 @@ internal fun TeeFactGroup(
 ) {
     // Both skins use the same section state and default-to-collapsed behavior.
     DetectorSectionFrame(
-        title = group.title,
+        title = group.visibleTitle().resolve(),
         icon = Icons.Rounded.Policy,
         stateKey = stateKey,
         showDivider = showDivider,
@@ -211,6 +213,8 @@ private fun TeeFactRow(
     row: TeeFactRowModel,
 ) {
     val context = LocalContext.current
+    val label = row.visibleLabel().resolve()
+    val value = row.visibleValue().resolve()
     val clipboardLabel = stringResource(R.string.tee_diagnostic_clipboard_label)
     val copiedToast = stringResource(CoreUiR.string.tee_diagnostic_copied_toast)
     val copyText = row.hiddenCopyText
@@ -229,8 +233,8 @@ private fun TeeFactRow(
         Modifier
     }
     DetectorDetailRowBlock(
-        label = row.label,
-        value = row.value,
+        label = label,
+        value = value,
         status = row.status,
         statusIcon = iconFor(row.icon),
         valueModifier = valueModifier,

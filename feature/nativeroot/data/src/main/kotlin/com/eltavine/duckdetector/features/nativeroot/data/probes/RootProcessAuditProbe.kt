@@ -17,13 +17,20 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingKind
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootGroup
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
+import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
+import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import java.io.File
 import java.io.IOException
 
@@ -34,6 +41,7 @@ data class RootProcessAuditProbeResult(
     val findings: List<NativeRootFinding>,
     val detail: String,
     val identity: NativeRootMethodResult? = null,
+    val detailCopy: UiText? = null,
 ) {
     val hitCount: Int
         get() = findings.size
@@ -51,7 +59,11 @@ internal data class RootProcessSample(
 class RootProcessAuditProbe {
     private val packageAudit = BoundedBinderCall<NativeRootMethodResult>({ reason ->
         NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY, "Unavailable",
-            NativeRootMethodOutcome.SUPPORT, reason)
+            NativeRootMethodOutcome.SUPPORT, reason,
+            NativeRootMethodCopy(
+                summary = DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
+                detail = DomainCopyText.Literal(reason),
+            ))
     })
 
     fun run(): RootProcessAuditProbeResult = collect(null)
@@ -66,6 +78,9 @@ class RootProcessAuditProbe {
                     deniedCount = 0,
                     findings = emptyList(),
                     detail = "Could not enumerate $PROC_ROOT.",
+                    detailCopy = DomainCopyText.Message(
+                        NativeRootCopyId.ROOT_PROCESS_ENV_ENUM_FAILED, DomainCopyArg.Literal(PROC_ROOT),
+                    ),
                 )
 
         val samples = mutableListOf<RootProcessSample>()
@@ -111,12 +126,18 @@ class RootProcessAuditProbe {
             toFinding(sample)
         }
 
+        val checked = samples.count { (it.statmPages ?: 0L) > 0L }
         return RootProcessAuditProbeResult(
             available = true,
-            checkedCount = samples.count { (it.statmPages ?: 0L) > 0L },
+            checkedCount = checked,
             deniedCount = deniedCount,
             findings = findings,
-            detail = "Checked ${samples.count { (it.statmPages ?: 0L) > 0L }} process status/statm pair(s); denied=$deniedCount.",
+            detail = "Checked $checked process status/statm pair(s); denied=$deniedCount.",
+            detailCopy = DomainCopyText.Message(
+                NativeRootCopyId.ROOT_PROCESS_ENV_CHECKED,
+                DomainCopyArg.Literal(checked.toString()),
+                DomainCopyArg.Literal(deniedCount.toString()),
+            ),
         )
     }
 
@@ -147,6 +168,7 @@ class RootProcessAuditProbe {
         return NativeRootFinding(
             id = "root_process_${sample.pid}",
             label = if (suspicious) "Root manager process" else "Unexpected root process",
+            kind = if (suspicious) NativeRootFindingKind.ROOT_MANAGER_PROCESS else NativeRootFindingKind.UNEXPECTED_ROOT_PROCESS,
             value = normalizedName.ifBlank { sample.pid.toString() },
             detail = buildString {
                 append("PID ")

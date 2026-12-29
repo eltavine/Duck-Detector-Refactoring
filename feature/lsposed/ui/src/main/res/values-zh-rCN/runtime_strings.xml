@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lsposed_copy_rt_native_maps_lsposed">LSPosed 运行时映射</string>
+    <string name="lsposed_copy_rt_native_maps_org_lsposed">LSPosed 包映射</string>
+    <string name="lsposed_copy_rt_native_maps_libxposed">libXposed 运行时映射</string>
+    <string name="lsposed_copy_rt_native_maps_xposedbridge">XposedBridge 运行时映射</string>
+    <string name="lsposed_copy_rt_native_maps_xposed_api">Xposed API 运行时映射</string>
+    <string name="lsposed_copy_rt_native_maps_lsplant">LSPlant 运行时映射</string>
+    <string name="lsposed_copy_rt_native_maps_lspd_dex">LSPosed dex 映射</string>
+    <string name="lsposed_copy_rt_native_maps_lspd_so">LSPosed 原生映射</string>
+    <string name="lsposed_copy_rt_native_maps_liblspd">LSPosed 桥接映射</string>
+    <string name="lsposed_copy_rt_native_maps_edxposed">EdXposed 运行时映射</string>
+    <string name="lsposed_copy_rt_native_maps_libedxp">EdXposed 原生映射</string>
+    <string name="lsposed_copy_rt_native_maps_lspatch">LSPatch 运行时映射</string>
+    <string name="lsposed_copy_rt_native_heap_residual">堆残留</string>
+    <string name="lsposed_copy_rt_native_art_above_baseline">高于基线的 ART ClassLoader 数量</string>
+
+    <string name="lsposed_copy_rt_heap_status_captured">已捕获</string>
+    <string name="lsposed_copy_rt_heap_status_not_captured">未捕获</string>
+    <string name="lsposed_copy_rt_heap_status_incomplete">不完整 / 不可用</string>
+    <string name="lsposed_copy_rt_heap_label_runtime_scan">运行时扫描</string>
+    <string name="lsposed_copy_rt_heap_label_early_capture">NativeActivity 启动捕获</string>
+    <string name="lsposed_copy_rt_heap_label_phase">%1$s（%2$s）</string>
+    <string name="lsposed_copy_rt_heap_sample">%1$s：%2$s；区域=%3$s；命中=%4$s 个区域；已记录证据=%5$s%6$s</string>
+    <string name="lsposed_copy_rt_heap_sample_with_evidence">%1$s：%2$s；区域=%3$s；命中=%4$s 个区域；已记录证据=%5$s%6$s\n证据：\n%7$s</string>
+    <string name="lsposed_copy_rt_heap_coverage">；常驻读取=%1$s/%2$s 字节；已映射=%3$s 字节；常驻覆盖率=%4$s；预算耗尽=%5$s；旧窗口回退可能读取非常驻页</string>
+    <string name="lsposed_copy_rt_heap_coverage_complete">完整</string>
+    <string name="lsposed_copy_rt_heap_coverage_limited">受限</string>
+
+    <string name="lsposed_copy_rt_classloader_chain_summary">深度=%1$s · 父加载器=%2$s</string>
+    <string name="lsposed_copy_rt_classloader_parent_present">存在</string>
+    <string name="lsposed_copy_rt_classloader_parent_root">根加载器</string>
+    <string name="lsposed_copy_rt_bridge_field_detail">字段：%1$s\n值：%2$s</string>
+    <string name="lsposed_copy_rt_env_name_detail">名称匹配：\n%1$s</string>
+    <string name="lsposed_copy_rt_env_value_detail">值匹配：\n%1$s</string>
+    <string name="lsposed_copy_rt_env_mixed_detail">环境变量匹配：\n%1$s</string>
+    <string name="lsposed_copy_rt_package_metadata_detail">包：%1$s\n元数据：%2$s</string>
+    <string name="lsposed_copy_rt_runtime_artifacts_failure">无法从当前应用上下文读取运行时工件输入。</string>
+    <string name="lsposed_copy_rt_logcat_failure">无法从当前应用上下文读取最近的日志缓冲区。</string>
+    <string name="lsposed_copy_rt_timing_detail">NativeTest 原始 activity Binder：%1$s/20 个完整轮次；每批 100 次 transact；action=2；本次扫描新增轮次=%2$s；%3$s%4$s%5$s</string>
+    <string name="lsposed_copy_rt_timing_reused">复用生命周期内已完成的采样；</string>
+    <string name="lsposed_copy_rt_timing_pending">待完成</string>
+    <string name="lsposed_copy_rt_timing_target">%1$s=%2$s (>%3$s)</string>
+    <string name="lsposed_copy_rt_timing_targets">%1$s、%2$s、%3$s</string>
+    <string name="lsposed_copy_rt_rule_allowed">允许</string>
+    <string name="lsposed_copy_rt_rule_denied">拒绝</string>
+    <string name="lsposed_copy_rt_rule_unknown">未知</string>
+    <string name="lsposed_copy_rt_yes">是</string>
+    <string name="lsposed_copy_rt_no">否</string>
+    <string name="lsposed_copy_rt_passed">通过</string>
+    <string name="lsposed_copy_rt_failed">失败</string>
+    <string name="lsposed_copy_rt_stable">稳定</string>
+    <string name="lsposed_copy_rt_unstable">不稳定</string>
+    <string name="lsposed_copy_rt_dirty_detail">通过现有 app_zygote SELinux 载体执行 DirtySepolicy 风格的访问查询。LSPosed 专属规则为 untrusted_app -\u003e lsposed_file:file read。\n载体=%1$s | 载体状态=%2$s | 载体匹配=%3$s | 对照检查=%4$s | 可重复性=%5$s | 查询=%6$s\n访问控制=%7$s | 负向对照被拒绝=%8$s | system_server execmem=%9$s | Magisk binder=%10$s | KernelSU 文件读取=%11$s | LSPosed 文件读取=%12$s%13$s</string>
+    <string name="lsposed_copy_rt_zygote_no_rules">当前应用没有已授予且映射到受审查的 zygote 附加 GID 集合的权限。</string>
+    <string name="lsposed_copy_rt_zygote_unreadable">无法读取 /proc/self/status 的 Groups:，因此无法审查当前进程的 GID 集合。</string>
+    <string name="lsposed_copy_rt_zygote_clean_summary">已授予权限与 /proc/self/status 的 Groups 对照：%1$s。当前组：%2$s</string>
+    <string name="lsposed_copy_rt_zygote_mismatch_summary">检测到已授予权限与 GID 不匹配：\n%1$s\n当前组：%2$s</string>
+    <string name="lsposed_copy_rt_zygote_detail_combined">%1$s\n\n%2$s</string>
+    <string name="lsposed_copy_rt_zygote_readproc_unknown">隔离进程的 readproc：%1$s</string>
+    <string name="lsposed_copy_rt_zygote_readproc_present">隔离进程存在 readproc（GID 3009）。组：%1$s</string>
+    <string name="lsposed_copy_rt_zygote_readproc_missing">普通隔离辅助进程缺少 readproc（GID 3009）。组：%1$s。已审查的 AOSP 系统 zygote 路径会保留该组。这一组差异不能证明存在 ptrace，也不能识别注入框架。</string>
+    <string name="lsposed_copy_rt_zygote_group_unavailable">隔离组检查不可用</string>
+    <string name="lsposed_copy_rt_zygote_group_not_isolated">组快照并非来自隔离进程</string>
+    <string name="lsposed_copy_rt_zygote_group_parent_mismatch">应用与隔离辅助进程的 zygote 父进程不同</string>
+    <string name="lsposed_copy_rt_zygote_group_groups_unreadable">无法读取隔离进程的附加组</string>
+    <string name="lsposed_copy_rt_startup_detail">%1$s%2$s%3$s%4$s</string>
+    <string name="lsposed_copy_rt_startup_unsupported">仅针对 Android 15、ARM64、内核 6.6 与默认 Application 情境进行审查。</string>
+    <string name="lsposed_copy_rt_startup_counters">%1$s 对普通 − 隔离计数：\n%2$s</string>
+    <string name="lsposed_copy_rt_startup_median">配对 Δsyscw 中位数 %1$s\n</string>
+    <string name="lsposed_copy_rt_startup_incomplete">数据不完整或无效，不给出排序评分。</string>
+    <string name="lsposed_copy_rt_startup_no_reference">没有匹配的已禁用 LSPosed 校准数据，不给出排序评分。</string>
+    <string name="lsposed_copy_rt_startup_closing_note">每个普通计数必须超过所有投影及 Q3 + 1.5 × IQR。投影复用本次扫描的隔离计数。评分描述排序分离程度；读取计数仅用于诊断。</string>
+    <string name="lsposed_copy_rt_startup_score">%1$s · 测得 %2$s 项角色差异\n投影普通 syscw · Q1 %3$s，中位数 %4$s，Q3 %5$s，上界 %6$s\n投影最大值 %7$s · 超过 %8$s 需要复核\n更高 %9$s/%10$s，并列 %11$s，排序评分 %12$s\n%13$s</string>
+    <string name="lsposed_copy_rt_startup_unsupported_summary">不支持</string>
+    <string name="lsposed_copy_rt_startup_unavailable_summary">不可用</string>
+    <string name="lsposed_copy_rt_startup_no_match_reference_summary">无匹配参考</string>
+    <string name="lsposed_copy_rt_startup_inconclusive_summary">无法判定</string>
+    <string name="lsposed_copy_rt_startup_no_match_summary">无匹配</string>
+    <string name="lsposed_copy_rt_startup_review_summary">重复写入差距</string>
+    <string name="lsposed_copy_rt_startup_signal_detail">在隔离/普通进程对中观察到冷启动写入差距：%1$s</string>
+    <string name="lsposed_copy_rt_startup_signal_value">Δsyscw %1$s</string>
+    <string name="lsposed_copy_rt_carrier_ok">正常</string>
+    <string name="lsposed_copy_rt_carrier_untrusted">不受信任</string>
+    <string name="lsposed_copy_rt_track_trusted">可信</string>
+    <string name="lsposed_copy_rt_track_untrusted">不可信</string>
+    <string name="lsposed_copy_rt_track_unavailable">不可用</string>
+    <string name="lsposed_copy_rt_dirty_track">%1$s 专用通道=%2$s 载体=%3$s 对照检查=%4$s 稳定=%5$s%6$s</string>
+    <string name="lsposed_copy_rt_dirty_notes">%1$s\n%2$s</string>
+    <string name="lsposed_copy_rt_dirty_failure">\n%1$s</string>
+    <string name="lsposed_copy_rt_dirty_notes_block">\n%1$s</string>
+    <string name="lsposed_copy_rt_dirty_append">%1$s%2$s</string>
+</resources>

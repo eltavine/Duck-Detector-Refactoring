@@ -87,10 +87,13 @@ namespace duckdetector::playintegrityfix {
             RuntimeTrace trace;
             if (keystore_associated) {
                 trace.label = "Keystore-associated PIF trace";
+                trace.label_kind = TraceLabelKind::kKeystoreAssociatedPif;
             } else if (contains_any(lowered, {"pixelprops"})) {
                 trace.label = "Pixel props runtime trace";
+                trace.label_kind = TraceLabelKind::kPixelPropsRuntime;
             } else {
                 trace.label = "PIF runtime trace";
+                trace.label_kind = TraceLabelKind::kPifRuntime;
             }
             trace.detail = trimmed;
             trace.severity = (keystore_associated || deleted_loader)

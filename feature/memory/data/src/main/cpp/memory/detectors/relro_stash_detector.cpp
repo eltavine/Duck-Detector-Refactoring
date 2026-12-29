@@ -18,6 +18,7 @@
 #include "memory/detectors/relro_stash_detector.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <link.h>
 #include <unistd.h>
@@ -209,6 +210,12 @@ namespace duckdetector::memory {
                    path.rfind("/dev/", 0) != 0;
         }
 
+        std::string hex_no_prefix(const std::uint64_t value) {
+            std::ostringstream output;
+            output << std::hex << value;
+            return output.str();
+        }
+
     }  // namespace
 
     std::vector<Finding> analyze_relro_vma_stashes(
@@ -295,6 +302,12 @@ namespace duckdetector::memory {
                             .detail = detail.str(),
                             .severity = FindingSeverity::kHigh,
                             .backing_path = object.name,
+                            .label_copy = copy::RelroRemappedStashedBacking(),
+                            .detail_copy = copy::RelroDetailRemappedStashedBacking(
+                                    object.name,
+                                    hex_no_prefix(overlap_start), hex_no_prefix(overlap_end),
+                                    hex_no_prefix(stash.start), hex_no_prefix(stash.end),
+                                    hex_no_prefix(stash.offset)),
                     });
                     break;
                 }

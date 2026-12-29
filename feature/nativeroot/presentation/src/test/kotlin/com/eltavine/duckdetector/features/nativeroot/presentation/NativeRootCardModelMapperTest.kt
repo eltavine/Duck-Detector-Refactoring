@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.presentation
 
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
@@ -190,6 +191,7 @@ class NativeRootCardModelMapperTest {
         assertTrue(methodRow.hiddenCopyText.contains("watchDescriptor=12"))
         assertTrue(methodRow.hiddenCopyText.contains("--- detail ---"))
         assertTrue(methodRow.hiddenCopyText.contains("round detail"))
+        assertEquals(UiText.Literal(methodRow.hiddenCopyText), methodRow.copy?.hiddenCopyText)
     }
 
     @Test

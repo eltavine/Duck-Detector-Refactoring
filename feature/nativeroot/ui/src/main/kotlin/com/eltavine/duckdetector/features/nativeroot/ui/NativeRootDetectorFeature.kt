@@ -21,6 +21,11 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.nativeroot.detector.NativeRootDetector
 import com.eltavine.duckdetector.features.nativeroot.ui.card.NativeRootDetectorCard
+import com.eltavine.duckdetector.features.nativeroot.ui.copy.NativeRootCopyCatalog
 
 /** The Native Root card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(NativeRootDetector, consentCards = listOf(srcuTimingConsentCard)) { model -> NativeRootDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = NativeRootDetector,
+    copyCatalog = NativeRootCopyCatalog,
+    consentCards = listOf(srcuTimingConsentCard),
+) { model -> NativeRootDetectorCard(model = model) }

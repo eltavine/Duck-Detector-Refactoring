@@ -210,7 +210,8 @@ For a future implementation, absent fields, malformed encodings, unknown schemas
 
 - Observable signal: whether Tencent's SOTER service is reachable and can prepare keys and sessions, and whether its package is visible.
 - Producing subsystem: the vendor SOTER Treble service and PackageManager.
-- Mechanism: a likely SOTER device with a Simplified Chinese locale, no visible service package and no biometrics is an unusual environment.
+- Mechanism: a likely SOTER device with Simplified Chinese as the primary system locale, no visible service package and no biometrics is an unusual environment.
+- Android 13 and later use [LocaleManager.getSystemLocales](https://developer.android.com/reference/android/app/LocaleManager#getSystemLocales()) for the foreground user. App-specific languages [precede the system list](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r1/services/core/java/com/android/server/wm/LocaleOverlayHelper.java#45) in app resources. Earlier releases use the application configuration, outside the activity language override. A missing locale leaves this condition unconfirmed.
 - References: Discovery only: the SOTER behaviour follows Tencent's client library; package visibility follows frameworks/base PackageManager.java and the TEE module's own queries declaration.
 - Applicability: devices in SoterSupportCatalog.
 - Visibility limits: the query is declared in this module's manifest; BiometricManager needs USE_BIOMETRIC from the host.

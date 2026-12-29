@@ -23,11 +23,14 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
+import com.eltavine.duckdetector.features.zygisk.domain.ZygiskFdTrapDetailKind
 
 class ZygiskFdTrapDetectorService : Service() {
 
     private val nativeBridge = ZygiskFdTrapNativeBridge()
     private var lastDetectionDetails: String = "No FD trap detection performed."
+    private var lastDetailKind: ZygiskFdTrapDetailKind = ZygiskFdTrapDetailKind.NOT_RUN
+    private var lastDetailParameter: String = ""
 
     private val binder = object : Binder() {
         override fun onTransact(
@@ -59,6 +62,8 @@ class ZygiskFdTrapDetectorService : Service() {
                     data.enforceInterface(DESCRIPTOR)
                     reply?.writeNoException()
                     reply?.writeString(lastDetectionDetails)
+                    reply?.writeString(lastDetailKind.name)
+                    reply?.writeString(lastDetailParameter)
                     true
                 }
 
@@ -81,15 +86,27 @@ class ZygiskFdTrapDetectorService : Service() {
     ): Int {
         if (pfd == null) {
             lastDetectionDetails = "Detector service received a null ParcelFileDescriptor."
+            lastDetailKind = ZygiskFdTrapDetailKind.SERVICE_NULL_DESCRIPTOR
+            lastDetailParameter = ""
             return ZygiskFdTrapNativeBridge.RESULT_BIND_FAILED
         }
 
         return try {
             val result = nativeBridge.verifyTrapFd(pfd.fd)
-            lastDetectionDetails = nativeBridge.getTrapDetails()
+            val snapshot = nativeBridge.getTrapDetailsSnapshot()
+            lastDetectionDetails = snapshot.text
+            lastDetailKind = snapshot.kind
+            lastDetailParameter = snapshot.parameter
             result
         } catch (throwable: Throwable) {
-            lastDetectionDetails = throwable.message ?: "FD trap service verification failed."
+            val message = throwable.message
+            lastDetectionDetails = message ?: "FD trap service verification failed."
+            lastDetailKind = if (message == null) {
+                ZygiskFdTrapDetailKind.SERVICE_VERIFICATION_FAILED
+            } else {
+                ZygiskFdTrapDetailKind.RAW
+            }
+            lastDetailParameter = ""
             ZygiskFdTrapNativeBridge.RESULT_NATIVE_UNAVAILABLE
         } finally {
             runCatching { pfd.close() }

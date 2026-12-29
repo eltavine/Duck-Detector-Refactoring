@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.playintegrityfix.presentation.model
 
+import com.eltavine.duckdetector.core.copy.DetectorHeadlineCopy
+import com.eltavine.duckdetector.core.copy.HasHeadlineCopy
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.report.DetectorHeadline
 
@@ -33,7 +35,10 @@ data class PlayIntegrityFixCardModel(
     val impactItems: List<PlayIntegrityFixImpactItemModel>,
     val methodRows: List<PlayIntegrityFixDetailRowModel>,
     val scanRows: List<PlayIntegrityFixDetailRowModel>,
-) : DetectorHeadline
+    val copy: PlayIntegrityFixCardCopy,
+) : DetectorHeadline, HasHeadlineCopy {
+    override val typedCopy: DetectorHeadlineCopy get() = copy
+}
 
 /** The facts in the card's header, in the order the export lists them. */
 enum class PlayIntegrityFixHeaderFact(val label: String) {

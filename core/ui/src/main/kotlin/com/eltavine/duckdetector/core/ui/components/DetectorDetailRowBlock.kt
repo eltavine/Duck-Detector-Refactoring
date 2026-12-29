@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
-import com.eltavine.duckdetector.core.ui.presentation.localizeDetectorCopy
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveDetailValueRow
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
@@ -52,8 +51,8 @@ public fun DetectorDetailRowBlock(
     if (useFluentEvidenceBlock) {
         Column(modifier = modifier.fillMaxWidth()) {
             AdaptiveDetailValueRow(
-                label = localizeDetectorCopy(label),
-                value = localizeDetectorCopy(value),
+                label = label,
+                value = value,
                 icon = statusIcon ?: appearance.icon,
                 iconTint = appearance.iconTint,
                 valueModifier = valueModifier,
@@ -72,8 +71,8 @@ public fun DetectorDetailRowBlock(
         return
     }
     AdaptiveDetailValueRow(
-        label = localizeDetectorCopy(label),
-        value = localizeDetectorCopy(value),
+        label = label,
+        value = value,
         icon = statusIcon ?: appearance.icon,
         iconTint = appearance.iconTint,
         modifier = modifier,

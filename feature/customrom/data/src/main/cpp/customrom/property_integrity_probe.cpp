@@ -133,8 +133,20 @@ namespace customrom {
             if (metadata) {
                 add_area_anomaly(snapshot, context, *metadata);
             } else if (!area.holes->empty()) {
-                add_area_anomaly(snapshot, context,
-                        systemproperties::describe_prop_area_holes(context, *area.holes));
+                std::vector<PropertyIntegrityFinding::HoleRange> ranges;
+                for (const auto &hole : *area.holes) {
+                    if (ranges.size() >= 3) {
+                        break;
+                    }
+                    ranges.push_back({hole.offset, hole.length});
+                }
+                add_area_anomaly(
+                        snapshot,
+                        context,
+                        systemproperties::describe_prop_area_holes(context, *area.holes),
+                        static_cast<int>(area.holes->size()),
+                        std::move(ranges)
+                );
             }
         }
 

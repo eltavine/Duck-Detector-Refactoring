@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.su.detector.SuDetector
 import com.eltavine.duckdetector.features.su.ui.card.SuDetectorCard
+import com.eltavine.duckdetector.features.su.ui.copy.SuCopyCatalog
 
 /** The SU card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(SuDetector) { model -> SuDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = SuDetector,
+    copyCatalog = SuCopyCatalog,
+) { model -> SuDetectorCard(model = model) }

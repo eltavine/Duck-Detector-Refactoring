@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.systemproperties.detector.SystemPropertiesDetector
 import com.eltavine.duckdetector.features.systemproperties.ui.card.SystemPropertiesDetectorCard
+import com.eltavine.duckdetector.features.systemproperties.ui.copy.SystemPropertiesCopyCatalog
 
 /** The System Properties card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(SystemPropertiesDetector) { model -> SystemPropertiesDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = SystemPropertiesDetector,
+    copyCatalog = SystemPropertiesCopyCatalog,
+) { model -> SystemPropertiesDetectorCard(model = model) }

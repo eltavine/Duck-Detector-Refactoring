@@ -30,6 +30,9 @@ data class LSPosedDiscoveredClassLoader(
     val kind: LSPosedClassLoaderKind,
     val className: String,
     val chainSummary: String,
+    /** Structured provenance for typed UI copy; [chainSummary] remains the canonical export text. */
+    val chainDepth: Int? = null,
+    val parentPresent: Boolean? = null,
 )
 
 data class LSPosedClassLoaderCensus(

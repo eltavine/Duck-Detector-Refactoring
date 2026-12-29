@@ -1,0 +1,57 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="deviceinfo_copy_title">デバイス情報</string>
+    <string name="deviceinfo_copy_verdict_ready">デバイス情報を収集しました</string>
+    <string name="deviceinfo_copy_placeholder_pending">保留中</string>
+    <string name="deviceinfo_copy_placeholder_error">エラー</string>
+    <string name="deviceinfo_copy_placeholder_unavailable">利用不可</string>
+    <string name="deviceinfo_copy_loading_label">読み込み中</string>
+    <string name="deviceinfo_copy_error_reason_label">理由</string>
+    <string name="deviceinfo_copy_section_identity">識別情報</string>
+    <string name="deviceinfo_copy_section_build">ビルド</string>
+    <string name="deviceinfo_copy_section_runtime">ランタイム</string>
+    <string name="deviceinfo_copy_label_brand">ブランド</string>
+    <string name="deviceinfo_copy_label_manufacturer">メーカー</string>
+    <string name="deviceinfo_copy_label_model">モデル</string>
+    <string name="deviceinfo_copy_label_device">デバイス</string>
+    <string name="deviceinfo_copy_label_product">製品</string>
+    <string name="deviceinfo_copy_label_board">ボード</string>
+    <string name="deviceinfo_copy_label_hardware">ハードウェア</string>
+    <string name="deviceinfo_copy_label_bootloader">ブートローダー</string>
+    <string name="deviceinfo_copy_label_fingerprint">フィンガープリント</string>
+    <string name="deviceinfo_copy_label_build_id">ビルド ID</string>
+    <string name="deviceinfo_copy_label_incremental">増分バージョン</string>
+    <string name="deviceinfo_copy_label_build_type">ビルドタイプ</string>
+    <string name="deviceinfo_copy_label_tags">タグ</string>
+    <string name="deviceinfo_copy_label_build_user">ビルドユーザー</string>
+    <string name="deviceinfo_copy_label_build_host">ビルドホスト</string>
+    <string name="deviceinfo_copy_label_release">リリース</string>
+    <string name="deviceinfo_copy_label_codename">コードネーム</string>
+    <string name="deviceinfo_copy_label_security_patch">セキュリティパッチ</string>
+    <string name="deviceinfo_copy_label_preview_sdk">プレビュー SDK</string>
+    <string name="deviceinfo_copy_label_primary_abi">プライマリ ABI</string>
+    <string name="deviceinfo_copy_label_abi_list">ABI リスト</string>
+    <string name="deviceinfo_copy_label_32_bit_abis">32 ビット ABI</string>
+    <string name="deviceinfo_copy_label_64_bit_abis">64 ビット ABI</string>
+    <string name="deviceinfo_copy_label_kernel">カーネル</string>
+    <string name="deviceinfo_copy_label_locale">ロケール</string>
+    <string name="deviceinfo_copy_label_time_zone">タイムゾーン</string>
+    <string name="deviceinfo_copy_label_resolution">解像度</string>
+    <string name="deviceinfo_copy_label_density">密度</string>
+    <string name="deviceinfo_copy_label_refresh_rate">リフレッシュレート</string>
+</resources>

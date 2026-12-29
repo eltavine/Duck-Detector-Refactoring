@@ -23,4 +23,39 @@ limitations under the License.
     <string name="bootloader_section_detection_methods">Phương pháp phát hiện</string>
     <string name="bootloader_section_scan_summary">Tóm tắt quét</string>
     <string name="bootloader_widevine_consistency_review">Cần xem xét tính nhất quán của Widevine</string>
+    <string name="bootloader_copy_title">Trình khởi động</string>
+    <string name="bootloader_copy_verdict_loading">Đang kiểm tra trạng thái khởi động và bằng chứng Verified Boot</string>
+    <string name="bootloader_copy_summary_failed">Quét bootloader thất bại trước khi thu thập được bằng chứng.</string>
+    <string name="bootloader_copy_summary_danger">Trạng thái mở khóa, mâu thuẫn Attestation, lỗi tin cậy chứng chỉ hoặc Verified Boot thất bại cho thấy mức độ tin cậy của thiết bị đã giảm.</string>
+    <string name="bootloader_copy_summary_warning">Chuỗi khởi động chưa có dấu hiệu hỏng rõ ràng, nhưng vẫn cần xem xét các tín hiệu custom root, bằng chứng chỉ dựa trên phần mềm, Widevine DRM hoặc tính nhất quán giữa nhiều nguồn.</string>
+    <string name="bootloader_copy_summary_properties_only">Các thuộc tính khởi động có vẻ thận trọng, nhưng do không có Attestation RootOfTrust nên kết quả phải dựa vào các tín hiệu có thể đọc bằng phần mềm.</string>
+    <string name="bootloader_copy_summary_unavailable">Cả Attestation RootOfTrust lẫn các thuộc tính khởi động có thể đọc đều không cung cấp đủ dữ liệu để kết luận đáng tin cậy về bootloader.</string>
+    <string name="bootloader_copy_summary_clean">Không phát hiện trạng thái mở khóa hoặc mâu thuẫn về tính toàn vẹn trong bằng chứng khởi động hiện có. Các phép kiểm tra riêng cho biết phạm vi đối chiếu.</string>
+    <string name="bootloader_copy_fact_state">Trạng thái</string>
+    <string name="bootloader_copy_fact_tier">Cấp độ</string>
+    <string name="bootloader_copy_fact_trust">Độ tin cậy</string>
+    <string name="bootloader_copy_value_pending">Đang chờ</string>
+    <string name="bootloader_copy_value_error">Lỗi</string>
+    <string name="bootloader_copy_state_verified">đã xác minh</string>
+    <string name="bootloader_copy_state_failed">Thất bại</string>
+    <string name="bootloader_copy_state_unknown">Không xác định</string>
+    <string name="bootloader_copy_proof_properties">Thuộc tính</string>
+    <string name="bootloader_copy_proof_unavailable">Không áp dụng</string>
+    <string name="bootloader_copy_tier_software">Phần mềm</string>
+    <string name="bootloader_copy_tier_none">Không có</string>
+    <string name="bootloader_copy_tier_unknown">Không rõ</string>
+    <string name="bootloader_copy_trust_factory">Nhà sản xuất</string>
+    <string name="bootloader_copy_trust_unknown">Không rõ</string>
+    <plurals name="bootloader_copy_verdict_critical">
+        <item quantity="one">%1$s tín hiệu tính toàn vẹn khởi động nghiêm trọng</item>
+        <item quantity="other">%1$s tín hiệu tính toàn vẹn khởi động nghiêm trọng</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_drm_review">
+        <item quantity="one">Cần xem xét %1$s tín hiệu nhất quán DRM</item>
+        <item quantity="other">Cần xem xét %1$s tín hiệu nhất quán DRM</item>
+    </plurals>
+    <plurals name="bootloader_copy_verdict_boot_review">
+        <item quantity="one">Cần xem xét %1$s tín hiệu trạng thái khởi động</item>
+        <item quantity="other">Cần xem xét %1$s tín hiệu trạng thái khởi động</item>
+    </plurals>
 </resources>

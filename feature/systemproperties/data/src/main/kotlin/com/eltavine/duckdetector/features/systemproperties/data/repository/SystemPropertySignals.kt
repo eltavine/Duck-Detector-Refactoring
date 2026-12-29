@@ -26,11 +26,22 @@ import com.eltavine.duckdetector.capability.systemproperties.domain.SystemProper
 import com.eltavine.duckdetector.capability.systemproperties.domain.SystemPropertySource
 import com.eltavine.duckdetector.features.systemproperties.data.rules.SystemPropertiesCatalog
 import com.eltavine.duckdetector.features.systemproperties.data.rules.SystemPropertyRule
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesAdbRootState
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesBuildConstantId
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesInfoLabel
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesRuleId
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalEvidence
+import com.eltavine.duckdetector.features.systemproperties.domain.SystemPropertiesSignalSemantics
 
 internal fun SystemPropertiesRepository.buildRuleSignal(
     rule: SystemPropertyRule,
     read: MultiSourcePropertyRead,
-): SystemPropertySignal {
+): SystemPropertySignal = buildRuleEvidence(rule, read).signal
+
+internal fun SystemPropertiesRepository.buildRuleEvidence(
+    rule: SystemPropertyRule,
+    read: MultiSourcePropertyRead,
+): SystemPropertiesSignalEvidence {
     val severity = when {
         matchesDanger(rule, read.preferredValue) -> SystemPropertySeverity.DANGER
         matchesWarning(rule, read.preferredValue) -> SystemPropertySeverity.WARNING
@@ -42,7 +53,8 @@ internal fun SystemPropertiesRepository.buildRuleSignal(
         else -> SystemPropertySeverity.NEUTRAL
     }
 
-    return SystemPropertySignal(
+    val crossCheckCount = read.sourceValues.count { it.value.isNotBlank() }
+    val signal = SystemPropertySignal(
         property = rule.property,
         description = rule.description,
         value = read.preferredValue,
@@ -57,19 +69,33 @@ internal fun SystemPropertiesRepository.buildRuleSignal(
                 append(". Expected safe value: ")
                 append(safe)
             }
-            if (read.sourceValues.count { it.value.isNotBlank() } > 1) {
+            if (crossCheckCount > 1) {
                 append(". Cross-checked across ")
-                append(read.sourceValues.count { it.value.isNotBlank() })
+                append(crossCheckCount)
                 append(" sources.")
             }
         },
     )
+    val semantics = SystemPropertiesRuleId.byProperty(rule.property)?.let { ruleId ->
+        SystemPropertiesSignalSemantics.Rule(
+            ruleId = ruleId,
+            source = read.preferredSource,
+            expectedSafeValue = rule.expectedSafeValue,
+            crossCheckSourceCount = crossCheckCount,
+        )
+    } ?: SystemPropertiesSignalSemantics.Literal
+    return SystemPropertiesSignalEvidence(signal, semantics)
 }
 
 internal fun SystemPropertiesRepository.buildAdbRootSignal(
     cache: MutableMap<String, MultiSourcePropertyRead>,
     nativeSnapshot: SystemPropertiesNativeSnapshot,
-): SystemPropertySignal? {
+): SystemPropertySignal? = buildAdbRootEvidence(cache, nativeSnapshot)?.signal
+
+internal fun SystemPropertiesRepository.buildAdbRootEvidence(
+    cache: MutableMap<String, MultiSourcePropertyRead>,
+    nativeSnapshot: SystemPropertiesNativeSnapshot,
+): SystemPropertiesSignalEvidence? {
     val adbRoot = readUtils.readProperty(
         property = SERVICE_ADB_ROOT,
         category = SystemPropertyCategory.SECURITY_CORE,
@@ -85,26 +111,27 @@ internal fun SystemPropertiesRepository.buildAdbRootSignal(
         cache = cache,
         nativeSnapshot = nativeSnapshot,
     ).preferredValue
-    val severity = when {
-        adbRoot.preferredValue == "1" && debuggable == "1" -> SystemPropertySeverity.DANGER
-        adbRoot.preferredValue == "1" -> SystemPropertySeverity.WARNING
-        adbRoot.preferredValue == "0" -> SystemPropertySeverity.SAFE
-        else -> SystemPropertySeverity.NEUTRAL
+    val state = SystemPropertiesAdbRootState.from(adbRoot.preferredValue, debuggable)
+    val severity = when (state) {
+        SystemPropertiesAdbRootState.BOTH_ENABLED -> SystemPropertySeverity.DANGER
+        SystemPropertiesAdbRootState.ROOT_ONLY -> SystemPropertySeverity.WARNING
+        SystemPropertiesAdbRootState.DISABLED -> SystemPropertySeverity.SAFE
+        SystemPropertiesAdbRootState.UNUSUAL -> SystemPropertySeverity.NEUTRAL
     }
-    val detail = when {
-        adbRoot.preferredValue == "1" && debuggable == "1" ->
+    val detail = when (state) {
+        SystemPropertiesAdbRootState.BOTH_ENABLED ->
             "adbd can remain root because service.adb.root=1 and ro.debuggable=1."
 
-        adbRoot.preferredValue == "1" ->
+        SystemPropertiesAdbRootState.ROOT_ONLY ->
             "service.adb.root is set, but ro.debuggable=$debuggable means adbd may not actually stay root."
 
-        adbRoot.preferredValue == "0" ->
+        SystemPropertiesAdbRootState.DISABLED ->
             "ADB root property is disabled."
 
-        else ->
+        SystemPropertiesAdbRootState.UNUSUAL ->
             "ADB root property is present but does not match the usual production values."
     }
-    return SystemPropertySignal(
+    val signal = SystemPropertySignal(
         property = SERVICE_ADB_ROOT,
         description = "ADB root request",
         value = adbRoot.preferredValue,
@@ -113,13 +140,22 @@ internal fun SystemPropertiesRepository.buildAdbRootSignal(
         source = adbRoot.preferredSource,
         detail = detail,
     )
+    return SystemPropertiesSignalEvidence(
+        signal = signal,
+        semantics = SystemPropertiesSignalSemantics.AdbRoot(adbRoot.preferredValue, debuggable, state),
+    )
 }
 
 internal fun SystemPropertiesRepository.buildInfoSignal(
     property: String,
     read: MultiSourcePropertyRead,
-): SystemPropertySignal {
-    return SystemPropertySignal(
+): SystemPropertySignal = buildInfoEvidence(property, read).signal
+
+internal fun SystemPropertiesRepository.buildInfoEvidence(
+    property: String,
+    read: MultiSourcePropertyRead,
+): SystemPropertiesSignalEvidence {
+    val signal = SystemPropertySignal(
         property = property,
         description = friendlyInfoLabel(property),
         value = read.preferredValue,
@@ -128,10 +164,17 @@ internal fun SystemPropertiesRepository.buildInfoSignal(
         source = read.preferredSource,
         detail = "Collected via ${sourceLabel(read.preferredSource)}.",
     )
+    return SystemPropertiesSignalEvidence(
+        signal,
+        SystemPropertiesSignalSemantics.Info(property, SystemPropertiesInfoLabel.byProperty(property)),
+    )
 }
 
-internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<SystemPropertySignal> {
-    val signals = mutableListOf<SystemPropertySignal>()
+internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<SystemPropertySignal> =
+    buildBuildConstantEvidence().map { it.signal }
+
+internal fun SystemPropertiesRepository.buildBuildConstantEvidence(): List<SystemPropertiesSignalEvidence> {
+    val signals = mutableListOf<SystemPropertiesSignalEvidence>()
 
     Build.TYPE.takeIf { it.isNotBlank() }?.let { type ->
         val severity = when (type.lowercase()) {
@@ -139,7 +182,7 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
             "user" -> SystemPropertySeverity.SAFE
             else -> SystemPropertySeverity.NEUTRAL
         }
-        signals += SystemPropertySignal(
+        val signal = SystemPropertySignal(
             property = "Build.TYPE",
             description = "Build type constant",
             value = type,
@@ -147,6 +190,13 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
             severity = severity,
             source = SystemPropertySource.BUILD,
             detail = "Collected from android.os.Build.TYPE.",
+        )
+        signals += SystemPropertiesSignalEvidence(
+            signal,
+            SystemPropertiesSignalSemantics.BuildConstant(
+                SystemPropertiesBuildConstantId.BUILD_TYPE,
+                matchedPattern = null,
+            ),
         )
     }
 
@@ -161,7 +211,7 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
             tags.contains("release-keys", ignoreCase = true) -> SystemPropertySeverity.SAFE
             else -> SystemPropertySeverity.NEUTRAL
         }
-        signals += SystemPropertySignal(
+        val signal = SystemPropertySignal(
             property = "Build.TAGS",
             description = "Build signature tags",
             value = tags,
@@ -170,6 +220,13 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
             source = SystemPropertySource.BUILD,
             detail = "Collected from android.os.Build.TAGS.",
         )
+        signals += SystemPropertiesSignalEvidence(
+            signal,
+            SystemPropertiesSignalSemantics.BuildConstant(
+                SystemPropertiesBuildConstantId.BUILD_TAGS,
+                matchedPattern = null,
+            ),
+        )
     }
 
     Build.FINGERPRINT.takeIf { it.isNotBlank() }?.let { fingerprint ->
@@ -177,7 +234,7 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
             SystemPropertiesCatalog.suspiciousFingerprintPatterns.firstOrNull { pattern ->
                 fingerprint.contains(pattern, ignoreCase = true)
             }
-        signals += SystemPropertySignal(
+        val signal = SystemPropertySignal(
             property = "Build.FINGERPRINT",
             description = "Framework fingerprint constant",
             value = fingerprint,
@@ -191,6 +248,13 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
             detail = matchedPattern?.let { "Suspicious fingerprint pattern matched '$it'." }
                 ?: "Collected from android.os.Build.FINGERPRINT.",
         )
+        signals += SystemPropertiesSignalEvidence(
+            signal,
+            SystemPropertiesSignalSemantics.BuildConstant(
+                SystemPropertiesBuildConstantId.BUILD_FINGERPRINT,
+                matchedPattern = matchedPattern,
+            ),
+        )
     }
 
     return signals
@@ -198,9 +262,13 @@ internal fun SystemPropertiesRepository.buildBuildConstantSignals(): List<System
 
 internal fun SystemPropertiesRepository.buildPropAreaSignals(
     nativeSnapshot: SystemPropertiesNativeSnapshot,
-): List<SystemPropertySignal> {
+): List<SystemPropertySignal> = buildPropAreaEvidence(nativeSnapshot).map { it.signal }
+
+internal fun SystemPropertiesRepository.buildPropAreaEvidence(
+    nativeSnapshot: SystemPropertiesNativeSnapshot,
+): List<SystemPropertiesSignalEvidence> {
     return nativeSnapshot.propAreaFindings.filterNot { it.allocationOverlap }.map { finding ->
-        SystemPropertySignal(
+        val signal = SystemPropertySignal(
             property = if (finding.holeCount > 0) "prop_area hole: ${finding.context}" else "prop_area metadata: ${finding.context}",
             description = if (finding.holeCount > 0) "Raw property area layout residue" else "Property area metadata observation",
             value = if (finding.holeCount > 0) "${finding.holeCount} hole(s)" else "Metadata differs",
@@ -214,6 +282,14 @@ internal fun SystemPropertiesRepository.buildPropAreaSignals(
                 append(finding.detail.ifBlank { "Found hole in prop area: ${finding.context}" })
                 append(". Native /dev/__properties__ layout scan.")
             },
+        )
+        SystemPropertiesSignalEvidence(
+            signal,
+            SystemPropertiesSignalSemantics.PropArea(
+                context = finding.context,
+                holeCount = finding.holeCount,
+                rawFindingDetail = finding.detail.takeIf { it.isNotBlank() },
+            ),
         )
     }
 }

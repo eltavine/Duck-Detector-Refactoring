@@ -1,19 +1,4 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="systemproperties_section_security_runtime">安全與執行時</string>
     <string name="systemproperties_section_verified_boot">Verified Boot</string>
@@ -24,4 +9,27 @@ limitations under the License.
     <string name="systemproperties_section_impact">影響</string>
     <string name="systemproperties_section_detection_methods">偵測方法</string>
     <string name="systemproperties_section_scan_summary">掃描摘要</string>
+    <string name="systemproperties_copy_section_security_runtime">安全與執行時</string>
+    <string name="systemproperties_copy_section_verified_boot">Verified Boot</string>
+    <string name="systemproperties_copy_section_build_profile">建置設定</string>
+    <string name="systemproperties_copy_section_source_consistency">來源一致性</string>
+    <string name="systemproperties_copy_section_cross_check_rules">交叉檢查規則</string>
+    <string name="systemproperties_copy_section_device_info">裝置資訊</string>
+    <string name="systemproperties_copy_section_impact">影響</string>
+    <string name="systemproperties_copy_section_detection_methods">偵測方法</string>
+    <string name="systemproperties_copy_section_scan_summary">掃描摘要</string>
+    <string name="systemproperties_copy_title">系統屬性</string>
+    <string name="systemproperties_copy_impact_loading">正在收集屬性、開機狀態和原生層交叉驗證證據。</string>
+    <string name="systemproperties_copy_impact_cross_check">交叉驗證矛盾表示不同系統層對同一開機或建置狀態給出不同結果，其證據強度高於單一可疑值。</string>
+    <string name="systemproperties_copy_impact_raw_hole">/dev/__properties__ 中的原始空洞殘留表示屬性儲存配置不再符合正常的僅附加配置模式。</string>
+    <string name="systemproperties_copy_impact_api_mismatch">不同屬性 API 傳回了不同的值。這可能表示存在基於 Hook 的偽裝、轉換問題或框架與原生層之間的差異。</string>
+    <string name="systemproperties_copy_impact_clear">多個讀取路徑觀察到的關鍵屬性皆符合保守的正式環境預期。</string>
+    <string name="systemproperties_copy_impact_caveat">系統屬性仍然是軟體可讀取的值，因此即使結果一致，也應結合核心、SU、TEE 和套件層級的訊號進行判斷。</string>
+    <string name="systemproperties_copy_method_detail_reflection">透過反射呼叫 android.os.SystemProperties 讀取屬性。</string>
+    <string name="systemproperties_copy_method_detail_getprop">僅解析一次 getprop 完整輸出，並重複用於交叉驗證。</string>
+    <string name="systemproperties_copy_method_detail_jvm">透過 System.getProperty 取得備用屬性讀取結果。</string>
+    <string name="systemproperties_copy_method_detail_native_libc">透過基於回呼的系統屬性 API，使用原生 libc 交叉驗證屬性值。</string>
+    <string name="systemproperties_copy_method_detail_raw_boot">從 /proc/cmdline 和 /proc/bootconfig 讀取 androidboot.* 參數。</string>
+    <string name="systemproperties_copy_method_detail_build">檢查 Build.TYPE、Build.TAGS 和 Build.FINGERPRINT。</string>
+    <string name="systemproperties_copy_method_detail_source">交叉比對反射、getprop、JVM 和原生 libc 的讀取結果。</string>
 </resources>

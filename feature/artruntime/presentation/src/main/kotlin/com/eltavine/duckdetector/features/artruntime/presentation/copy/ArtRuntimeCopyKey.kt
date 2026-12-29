@@ -1,0 +1,117 @@
+/*
+ * Copyright 2026 Duck Apps Contributor
+ * If you have any questions, suggestions, or other inquiries, please email Eltavine <me@eltavine.com>.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.eltavine.duckdetector.features.artruntime.presentation.copy
+
+import com.eltavine.duckdetector.core.copy.CopyKey
+
+enum class ArtRuntimeCopyKey : CopyKey {
+    TITLE,
+    SUBTITLE_LOADING,
+    SUBTITLE_FAILED,
+    SUBTITLE_READY,
+    VERDICT_LOADING,
+    VERDICT_FAILED,
+    VERDICT_DANGER,
+    VERDICT_REVIEW,
+    VERDICT_NOT_EVALUATED,
+    VERDICT_CLEAN,
+    SUMMARY_LOADING,
+    SUMMARY_FAILED_PROBE,
+    SUMMARY_FAILED_FALLBACK,
+    SUMMARY_DANGER,
+    SUMMARY_WARNING,
+    SUMMARY_UNAVAILABLE_FALLBACK,
+    SUMMARY_UNAVAILABLE_RUNTIME_FILES,
+    SUMMARY_CLEAN,
+    FACT_METHODS,
+    FACT_DEBUGGER,
+    FACT_TRACER,
+    FACT_THREADS,
+    VALUE_PENDING,
+    VALUE_ERROR,
+    VALUE_NOT_AVAILABLE,
+    VALUE_CLEAN,
+    VALUE_HOOKED,
+    VALUE_METHOD_RATIO,
+    VALUE_ATTACHED,
+    VALUE_WAITING,
+    VALUE_OFF,
+    VALUE_PARTIAL,
+    VALUE_UNAVAILABLE,
+    VALUE_REVIEW,
+    VALUE_PARTIAL_STATUS,
+    VALUE_DEBUGGABLE,
+    VALUE_RELEASE,
+    VALUE_AGENT_HIT,
+    VALUE_GLIB_PAIR,
+    VALUE_UNREADABLE_TASKS,
+    VALUE_THREADS_WITH_UNREADABLE,
+    VALUE_NATIVE_FLAGGED,
+    VALUE_CLEAN_COUNT,
+    VALUE_COUNT,
+    VALUE_SECCOMP_BPF,
+    VALUE_SECCOMP_STRICT,
+    VALUE_SECCOMP_OFF,
+    VALUE_AUDITED_PARTIAL,
+    METRIC_JAVA_METHODS,
+    METRIC_SECCOMP,
+    METRIC_ART_DAEMONS,
+    SECTION_TELEMETRY,
+    SECTION_SIGNALS,
+    SECTION_METHODS,
+    SECTION_SCAN,
+    SIGNAL_LOADING_LABEL,
+    SIGNAL_READY_LABEL,
+    NO_UNEXPECTED_SIGNALS_DETAIL,
+    SIGNAL_METHOD_NATIVE_VALUE,
+    SIGNAL_METHOD_NATIVE_DETAIL,
+    SIGNAL_TRACER_LABEL,
+    SIGNAL_TRACER_VALUE,
+    SIGNAL_TRACER_DETAIL,
+    SIGNAL_JDWP_LABEL,
+    SIGNAL_JDWP_CONNECTED,
+    SIGNAL_JDWP_DETAIL,
+    SIGNAL_SECCOMP_LABEL,
+    SIGNAL_SECCOMP_VALUE,
+    SIGNAL_SECCOMP_DETAIL,
+    SIGNAL_AGENT_LABEL,
+    SIGNAL_AGENT_VALUE,
+    SIGNAL_AGENT_DETAIL,
+    SIGNAL_GLIB_LABEL,
+    SIGNAL_GLIB_VALUE,
+    SIGNAL_GLIB_DETAIL,
+    PROBE_METHOD_MODIFIERS,
+    PROBE_DEBUGGER_TRACER,
+    PROBE_TASK_THREADS,
+    METHOD_DETAIL_MODIFIERS,
+    METHOD_DETAIL_DEBUGGER,
+    METHOD_DETAIL_THREADS,
+    ROW_SCAN_DEBUGGABLE_LABEL,
+    ROW_SCAN_METHODS_LABEL,
+    THREAD_GROUP_ART_DAEMONS,
+    THREAD_GROUP_INSTRUMENTATION,
+    THREAD_GROUP_APP_NATIVE,
+    INSPECTOR_ACTION,
+    INSPECTOR_TITLE,
+    INSPECTOR_SUMMARY,
+    INSPECTOR_CLOSE,
+    INSPECTOR_OVERVIEW,
+    INSPECTOR_TOTAL_THREADS,
+    INSPECTOR_EMPTY_TITLE,
+    INSPECTOR_EMPTY_SUMMARY,
+}

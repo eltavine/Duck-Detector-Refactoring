@@ -21,6 +21,10 @@ import com.eltavine.duckdetector.core.ui.detector.CardDetectorFeature
 import com.eltavine.duckdetector.core.ui.detector.DetectorFeature
 import com.eltavine.duckdetector.features.zygisk.detector.ZygiskDetector
 import com.eltavine.duckdetector.features.zygisk.ui.card.ZygiskDetectorCard
+import com.eltavine.duckdetector.features.zygisk.ui.copy.ZygiskCopyCatalog
 
 /** The Zygisk card on the dashboard. */
-val detectorFeature: DetectorFeature = CardDetectorFeature(ZygiskDetector) { model -> ZygiskDetectorCard(model = model) }
+val detectorFeature: DetectorFeature = CardDetectorFeature(
+    detector = ZygiskDetector,
+    copyCatalog = ZygiskCopyCatalog,
+) { model -> ZygiskDetectorCard(model = model) }

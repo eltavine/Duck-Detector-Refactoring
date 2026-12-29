@@ -18,8 +18,11 @@
 package com.eltavine.duckdetector.features.kernelcheck.data.utils
 
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFinding
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSemantics
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingKind
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckFindingSeverity
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckDivergenceExplanation
+import com.eltavine.duckdetector.features.kernelcheck.domain.KernelCheckIdentityDivergence
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelIdentityField
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelIdentityRead
 import com.eltavine.duckdetector.features.kernelcheck.domain.KernelIdentitySurface
@@ -113,6 +116,13 @@ class KernelIdentityConsistencyUtils {
         if (divergedFields.isEmpty()) {
             return null
         }
+        val divergences = divergedFields.map { (field, fieldReads) ->
+            KernelCheckIdentityDivergence(
+                field = field,
+                rawReadLines = fieldReads.map { fieldRead -> "${fieldRead.label} = ${fieldRead.value}" },
+                explanation = classifyDivergence(fieldReads),
+            )
+        }
 
         return KernelCheckFinding(
             kind = KernelCheckFindingKind.KERNEL_IDENTITY_MISMATCH,
@@ -134,6 +144,7 @@ class KernelIdentityConsistencyUtils {
                 }
             },
             severity = KernelCheckFindingSeverity.HARD,
+            semantics = KernelCheckFindingSemantics(identityDivergences = divergences),
         )
     }
 
@@ -156,32 +167,54 @@ class KernelIdentityConsistencyUtils {
 
     private fun explainDivergence(
         fieldReads: List<KernelIdentityRead>,
-    ): String {
+    ): String = when (classifyDivergence(fieldReads)) {
+        KernelCheckDivergenceExplanation.LIVE_SYSCALL_READS_DISAGREE ->
+            "Two live uname reads disagree, so the rewrite is scoped to a process or UID instead of applying kernel-wide."
+
+        KernelCheckDivergenceExplanation.PROCFS_READS_DISAGREE ->
+            "Two /proc exports of the same kernel identity disagree, so at least one of them is rewritten."
+
+        KernelCheckDivergenceExplanation.SYSCALL_VS_PROCFS ->
+            "The uname syscall disagrees with /proc. Kernel-side uname spoofing hooks that syscall and leaves the /proc exports of the same identity alone."
+
+        KernelCheckDivergenceExplanation.ZYGOTE_VS_SYSCALL ->
+            "The value this app's runtime captured while Zygote started differs from the live uname result, so the kernel identity changed after boot."
+
+        KernelCheckDivergenceExplanation.ZYGOTE_VS_PROCFS ->
+            "The value this app's runtime captured while Zygote started differs from /proc, so the kernel identity changed after boot."
+
+        KernelCheckDivergenceExplanation.OTHER_SOURCES_DISAGREE ->
+            "Kernel identity sources disagree, while an unmodified device reports the same string through every surface."
+    }
+
+    private fun classifyDivergence(
+        fieldReads: List<KernelIdentityRead>,
+    ): KernelCheckDivergenceExplanation {
         val syscallValues = distinctValues(fieldReads, KernelIdentitySurface.LIVE_SYSCALL)
         val procfsValues = distinctValues(fieldReads, KernelIdentitySurface.PROCFS)
         val zygoteValues = distinctValues(fieldReads, KernelIdentitySurface.ZYGOTE_SNAPSHOT)
 
         return when {
             syscallValues.size > 1 ->
-                "Two live uname reads disagree, so the rewrite is scoped to a process or UID instead of applying kernel-wide."
+                KernelCheckDivergenceExplanation.LIVE_SYSCALL_READS_DISAGREE
 
             procfsValues.size > 1 ->
-                "Two /proc exports of the same kernel identity disagree, so at least one of them is rewritten."
+                KernelCheckDivergenceExplanation.PROCFS_READS_DISAGREE
 
             syscallValues.size == 1 && procfsValues.size == 1 &&
                     syscallValues.first() != procfsValues.first() ->
-                "The uname syscall disagrees with /proc. Kernel-side uname spoofing hooks that syscall and leaves the /proc exports of the same identity alone."
+                KernelCheckDivergenceExplanation.SYSCALL_VS_PROCFS
 
             zygoteValues.size == 1 && syscallValues.size == 1 &&
                     zygoteValues.first() != syscallValues.first() ->
-                "The value this app's runtime captured while Zygote started differs from the live uname result, so the kernel identity changed after boot."
+                KernelCheckDivergenceExplanation.ZYGOTE_VS_SYSCALL
 
             zygoteValues.size == 1 && procfsValues.size == 1 &&
                     zygoteValues.first() != procfsValues.first() ->
-                "The value this app's runtime captured while Zygote started differs from /proc, so the kernel identity changed after boot."
+                KernelCheckDivergenceExplanation.ZYGOTE_VS_PROCFS
 
             else ->
-                "Kernel identity sources disagree, while an unmodified device reports the same string through every surface."
+                KernelCheckDivergenceExplanation.OTHER_SOURCES_DISAGREE
         }
     }
 

@@ -10,4 +10,43 @@
     <string name="location_cache_declined_headline">快取診斷已關閉</string>
     <string name="location_cache_declined_detail">本機合成檢查仍可使用。之後可在設定中啟用快取中繼資料。</string>
     <string name="location_cache_setting_summary">選用的快取模擬位置標記及資料時間區間；僅使用前景約略位置權限。不讀取座標，也不主動定位。</string>
+    <!-- locationrisk-copy:start -->
+    <string name="locationrisk_copy_title">位置風險</string>
+    <string name="locationrisk_copy_subtitle">位置 API 合約及選用的快取模擬位置中繼資料</string>
+    <string name="locationrisk_copy_verdict_loading">正在掃描</string>
+    <string name="locationrisk_copy_verdict_failed">掃描失敗</string>
+    <string name="locationrisk_copy_verdict_no_mismatch">未發現本機契約不相符</string>
+    <string name="locationrisk_copy_summary_warning">警告會指出本機位置 API 契約不符、快取的模擬位置標記或參考套件。快取標記可能是歷史資料或合法測試；套件身分尚未驗證，安裝也不能證明其正在活動。沒有任何檢查能驗證真實位置。</string>
+    <string name="locationrisk_copy_label_fact_local_contracts">本機 Location API 契約</string>
+    <string name="locationrisk_copy_label_fact_cached_mock_marks">快取的 mock 標記</string>
+    <string name="locationrisk_copy_label_fact_reference_package">參考套件</string>
+    <string name="locationrisk_copy_label_fact_cache_access">快取存取</string>
+    <string name="locationrisk_copy_detail_contracts">四項契約共用同一個框架介面，因此並非彼此獨立的可信來源。</string>
+    <string name="locationrisk_copy_detail_cached_mock_marks">僅涉及歷史快取位置；false 並不能驗證位置真實性。</string>
+    <string name="locationrisk_copy_detail_reference_package">套件名稱完全相符；身分尚未驗證，安裝也不能證明其正在活動。</string>
+    <string name="locationrisk_copy_detail_cache_access">需要使用者主動啟用並授予前景權限，最多讀取三次快取；不會要求感測器資料。</string>
+    <string name="locationrisk_copy_state_observed">已觀察到</string>
+    <string name="locationrisk_copy_state_not_observed">未觀察到</string>
+    <string name="locationrisk_copy_state_unavailable">無法使用</string>
+    <string name="locationrisk_copy_state_permission_limited">權限受限</string>
+    <string name="locationrisk_copy_state_unsupported">不支援</string>
+    <string name="locationrisk_copy_state_inconclusive">無法判定</string>
+    <string name="locationrisk_copy_section_contracts">應用程式自有 Location API 契約</string>
+    <string name="locationrisk_copy_section_cache">可選的快取位置上下文</string>
+    <string name="locationrisk_copy_section_package">參考專案套件</string>
+    <string name="locationrisk_copy_section_scope">涵蓋範圍與隱私</string>
+    <string name="locationrisk_copy_label_contract_values">Setter / getter 往返測試</string>
+    <string name="locationrisk_copy_label_contract_optional_fields">選用欄位旗標</string>
+    <string name="locationrisk_copy_label_contract_reset">重設語意</string>
+    <string name="locationrisk_copy_label_contract_mock_flag">Synthetic mock 標記往返測試</string>
+    <string name="locationrisk_copy_detail_synthetic">最多使用兩個合成物件，不會取得真實定位。欄位：%1$s。</string>
+    <string name="locationrisk_copy_detail_setmock">公開 setMock 介面需要 API 31；較舊版本不受支援。</string>
+    <string name="locationrisk_copy_label_cache_collection">快取收集</string>
+    <string name="locationrisk_copy_label_virtual_location_package">VirtualLocation 套件</string>
+    <string name="locationrisk_copy_label_package_visibility">套件可見性</string>
+    <string name="locationrisk_copy_label_observation_boundary">觀察邊界</string>
+    <string name="locationrisk_copy_label_legitimate_contexts">正常使用情境</string>
+    <string name="locationrisk_copy_label_data_budget">資料處理範圍</string>
+    <string name="locationrisk_copy_detail_observation_boundary">僅透過系統服務進行的偽裝、選擇性 Hook、遭排除的應用程式或一致的偽造中繼資料都可能通過本機檢查。不會與 GNSS、Wi-Fi、行動網路、IP 或移動軌跡交叉驗證，也不會歸因至特定模組。</string>
+    <!-- locationrisk-copy:end -->
 </resources>

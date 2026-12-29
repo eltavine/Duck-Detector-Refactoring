@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.core.evidence.FailureName
 import com.eltavine.duckdetector.features.rootmanagers.domain.ObservationSource
 import com.eltavine.duckdetector.features.rootmanagers.domain.ObservedApp
 import com.eltavine.duckdetector.features.rootmanagers.domain.ProfileScanState
+import com.eltavine.duckdetector.features.rootmanagers.domain.RootManagersIssue
 
 /**
  * `PackageManager.APP_DETAILS_ACTIVITY_CLASS_NAME` is `@hide`. `LauncherAppsService` injects a
@@ -44,12 +45,12 @@ internal sealed interface LauncherEnumerationResult {
 
     data class Enumerated(
         val profiles: List<ProfileObservation>,
-        val issues: List<String>,
+        val issues: List<RootManagersIssue>,
     ) : LauncherEnumerationResult
 
-    data class Unavailable(val reason: String) : LauncherEnumerationResult
+    data class Unavailable(val reason: RootManagersIssue) : LauncherEnumerationResult
 
-    data class Undecidable(val reason: String) : LauncherEnumerationResult
+    data class Undecidable(val reason: RootManagersIssue) : LauncherEnumerationResult
 }
 
 /**
@@ -68,37 +69,43 @@ internal class LauncherProfileEnumerator(
 
     fun enumerate(): LauncherEnumerationResult {
         val launcherApps = context.getSystemService(LauncherApps::class.java)
-            ?: return LauncherEnumerationResult.Unavailable("This device exposes no LauncherApps service.")
+            ?: return LauncherEnumerationResult.Unavailable(RootManagersIssue.LauncherServiceUnavailable)
 
         val profiles = try {
             launcherApps.profiles
         } catch (denied: SecurityException) {
             return LauncherEnumerationResult.Unavailable(
-                "The platform denied the profile list: ${FailureName.messageOrName(denied)}",
+                RootManagersIssue.ProfileListDenied(FailureName.messageOrName(denied)),
             )
         }
         if (profiles.isEmpty()) {
-            return LauncherEnumerationResult.Undecidable("The platform returned no accessible profiles.")
+            return LauncherEnumerationResult.Undecidable(RootManagersIssue.NoAccessibleProfiles)
         }
 
-        val issues = mutableListOf<String>()
+        val issues = mutableListOf<RootManagersIssue>()
         val observations = profiles.map { user -> observe(launcherApps, user, issues) }
         if (observations.none { observation -> observation.state == ProfileScanState.SEARCHED }) {
-            return LauncherEnumerationResult.Unavailable("No accessible profile returned a launcher activity.")
+            return LauncherEnumerationResult.Unavailable(
+                RootManagersIssue.NoAccessibleProfileWithLauncherActivity,
+            )
         }
         return LauncherEnumerationResult.Enumerated(observations, issues)
     }
 
-    private fun observe(launcherApps: LauncherApps, user: UserHandle, issues: MutableList<String>): ProfileObservation {
+    private fun observe(
+        launcherApps: LauncherApps,
+        user: UserHandle,
+        issues: MutableList<RootManagersIssue>,
+    ): ProfileObservation {
         val profileUserId = user.profileId()
         val activities = try {
             launcherApps.getActivityList(null, user)
         } catch (denied: SecurityException) {
-            issues += "Profile $profileUserId was denied: ${FailureName.messageOrName(denied)}"
+            issues += RootManagersIssue.ProfileDenied(profileUserId, FailureName.messageOrName(denied))
             return ProfileObservation(profileUserId, ProfileScanState.DENIED, 0, emptyList())
         }
         if (activities.isEmpty()) {
-            issues += "Profile $profileUserId returned no launcher activity, so it was not observed."
+            issues += RootManagersIssue.ProfileWithoutLauncherActivity(profileUserId)
             return ProfileObservation(profileUserId, ProfileScanState.EMPTY, 0, emptyList())
         }
         return ProfileObservation(

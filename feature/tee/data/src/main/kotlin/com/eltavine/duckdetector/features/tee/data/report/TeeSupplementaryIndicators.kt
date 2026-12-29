@@ -27,6 +27,9 @@ import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvision
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceTopic
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeRowCopyKey
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 
 internal fun collectSupplementaryIndicators(artifacts: TeeScanArtifacts): List<TeeEvidenceItem> {
     return buildList {
@@ -39,7 +42,18 @@ internal fun collectSupplementaryIndicators(artifacts: TeeScanArtifacts): List<T
 
 private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifacts: TeeScanArtifacts) {
     if (artifacts.isolatedVbmeta.state == IsolatedVbmetaState.MISMATCH && !artifacts.bootConsistency.hasHardAnomaly) {
-        add(fact("Boot consistency", artifacts.isolatedVbmeta.detail, TeeSignalLevel.WARN))
+        add(
+            fact(
+                "Boot consistency",
+                artifacts.isolatedVbmeta.detail,
+                TeeSignalLevel.WARN,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_BOOT_CONSISTENCY,
+                    artifacts.isolatedVbmeta.detailCopy
+                        ?: rawBody(artifacts.isolatedVbmeta.detail),
+                ),
+            )
+        )
     }
     if (artifacts.soter.abnormalEnvironment) {
         add(
@@ -48,6 +62,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 artifacts.soter.summary,
                 TeeSignalLevel.WARN,
                 topic = TeeEvidenceTopic.SOTER,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_SOTER_ENVIRONMENT,
+                    artifacts.soter.summaryCopy ?: rawBody(artifacts.soter.summary),
+                ),
             )
         )
     }
@@ -62,6 +80,13 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 ) { it.detail },
                 artifacts.soter.anomalies.maxOf { it.level },
                 topic = TeeEvidenceTopic.SOTER,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_SOTER_REPLY_INTEGRITY,
+                    copyMessage(
+                        TeeIndicatorCopyKey.IND_SOTER_REPLY_INTEGRITY_BODY,
+                        rawArg(artifacts.soter.anomalies.joinToString(separator = "; ") { it.detail }),
+                    ),
+                ),
             )
         )
     }
@@ -72,6 +97,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 "Timing side-channel",
                 timingSideChannelSkipSignature.summary,
                 timingSideChannelSkipSignature.level,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_TIMING_SIDE_CHANNEL,
+                    timingSideChannelSkipSummaryCopy(timingSideChannelSkipSignature),
+                ),
             )
         )
     } else if (
@@ -84,6 +113,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 "Timing side-channel",
                 timingSideChannelSummary(artifacts),
                 TeeSignalLevel.WARN,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_TIMING_SIDE_CHANNEL,
+                    timingSideChannelSummaryCopy(artifacts),
+                ),
             )
         )
     }
@@ -95,6 +128,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 generateModeAnomalyValue(artifacts),
                 generateModeLevel,
                 hiddenCopyText = artifacts.generateModeParcelFingerprint.diagnosticCopyText,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_TEE_SIMULATOR_GENERATE_MODE,
+                    generateModeAnomalyCopy(artifacts),
+                ),
             )
         )
     }
@@ -117,6 +154,24 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 },
                 TeeSignalLevel.FAIL,
                 hiddenCopyText = artifacts.vintfKeyMintVersion.diagnosticCopyText,
+                copy = evidenceCopy(
+                    if (runtimeIdentityMismatch) {
+                        TeeRowCopyKey.ROW_KEYMINT_RUNTIME_IDENTITY
+                    } else {
+                        TeeRowCopyKey.ROW_KEYMINT_VINTF
+                    },
+                    joinWith(
+                        TeeValueCopyKey.VAL_LIST_SPACE_PAIR,
+                        copyMessage(
+                            if (runtimeIdentityMismatch) {
+                                TeeIndicatorCopyKey.IND_VINTF_SINGLE_RUNTIME_PREFIX
+                            } else {
+                                TeeIndicatorCopyKey.IND_VINTF_DIVERGED_PREFIX
+                            },
+                        ),
+                        vintfKeyMintVersionValueCopy(artifacts),
+                    ),
+                ),
             )
         )
     }
@@ -130,6 +185,7 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 "Cert post-processing",
                 postProcessingValue(artifacts),
                 TeeSignalLevel.FAIL,
+                copy = evidenceCopy(TeeRowCopyKey.ROW_CERT_POST_PROCESSING, postProcessingValueCopy(artifacts)),
             )
         )
     }
@@ -142,6 +198,10 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 "RKP manufacturer",
                 rkpProvisionedManufacturerValue(artifacts),
                 TeeSignalLevel.FAIL,
+                copy = evidenceCopy(
+                    TeeRowCopyKey.ROW_RKP_MANUFACTURER,
+                    rkpManufacturerDetailCopy(artifacts.rkpProvisionedManufacturer),
+                ),
             )
         )
     }
@@ -162,6 +222,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                     hiddenCopyText = artifacts.grantDomainFullChainSplit.diagnosticCopyText
                         .takeIf { it.isNotBlank() },
                     grant = isolatedDomainGrantEvidence(artifacts),
+                    copy = prefixCopy(
+                        TeeRowCopyKey.ROW_GRANT_ISOLATED_DOMAIN,
+                        TeeIndicatorCopyKey.IND_GRANT_ISOLATED_CHAIN_PREFIX,
+                        grantDomainFullChainSplitValue(artifacts),
+                    ),
                 )
             )
         }
@@ -176,6 +241,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                     hiddenCopyText = artifacts.grantDomainFullChainSplit.diagnosticCopyText
                         .takeIf { it.isNotBlank() },
                     grant = isolatedDomainGrantEvidence(artifacts, sentenceNamesKeyVisibility = true),
+                    copy = prefixCopy(
+                        TeeRowCopyKey.ROW_GRANT_ISOLATED_DOMAIN,
+                        TeeIndicatorCopyKey.IND_GRANT_ISOLATED_KEY_PREFIX,
+                        grantDomainFullChainSplitValue(artifacts),
+                    ),
                 )
             )
         }
@@ -190,6 +260,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                     hiddenCopyText = artifacts.grantDomainFullChainSplit.diagnosticCopyText
                         .takeIf { it.isNotBlank() },
                     grant = isolatedDomainGrantEvidence(artifacts),
+                    copy = prefixCopy(
+                        TeeRowCopyKey.ROW_GRANT_ISOLATED_DOMAIN,
+                        TeeIndicatorCopyKey.IND_GRANT_ISOLATED_CRASH_PREFIX,
+                        grantDomainFullChainSplitValue(artifacts),
+                    ),
                 )
             )
         }
@@ -210,6 +285,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 hiddenCopyText = artifacts.syntheticGrantGranteeBlindReadback.diagnosticCopyText
                     .takeIf { it.isNotBlank() },
                 grant = callerBindingGrantEvidence(artifacts),
+                copy = prefixCopy(
+                    TeeRowCopyKey.ROW_GRANT_CALLER_BINDING,
+                    TeeIndicatorCopyKey.IND_GRANT_CALLER_BINDING_PREFIX,
+                    syntheticGrantGranteeBlindReadbackValue(artifacts),
+                ),
             )
         )
     }
@@ -225,6 +305,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                 TeeSignalLevel.FAIL,
                 hiddenCopyText = artifacts.syntheticGrantGetKeyEntryAccessVectorBlindness.diagnosticCopyText
                     .takeIf { it.isNotBlank() },
+                copy = prefixCopy(
+                    TeeRowCopyKey.ROW_GRANT_ACCESS_VECTOR,
+                    TeeIndicatorCopyKey.IND_GRANT_ACCESS_VECTOR_PREFIX,
+                    syntheticGrantGetKeyEntryAccessVectorBlindnessValue(artifacts),
+                ),
             )
         )
     }
@@ -241,6 +326,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                     hiddenCopyText = artifacts.grantSelfDomainFullChainSplit.diagnosticCopyText
                         .takeIf { it.isNotBlank() },
                     grant = selfDomainGrantEvidence(artifacts),
+                    copy = prefixCopy(
+                        TeeRowCopyKey.ROW_GRANT_SELF_DOMAIN,
+                        TeeIndicatorCopyKey.IND_GRANT_SELF_CHAIN_PREFIX,
+                        grantSelfDomainFullChainSplitValue(artifacts),
+                    ),
                 )
             )
         }
@@ -255,6 +345,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                     hiddenCopyText = artifacts.grantSelfDomainFullChainSplit.diagnosticCopyText
                         .takeIf { it.isNotBlank() },
                     grant = selfDomainGrantEvidence(artifacts, sentenceNamesKeyVisibility = true),
+                    copy = prefixCopy(
+                        TeeRowCopyKey.ROW_GRANT_SELF_DOMAIN,
+                        TeeIndicatorCopyKey.IND_GRANT_SELF_KEY_PREFIX,
+                        grantSelfDomainFullChainSplitValue(artifacts),
+                    ),
                 )
             )
         }
@@ -269,6 +364,11 @@ private fun MutableList<TeeEvidenceItem>.addEnvironmentAndGrantIndicators(artifa
                     hiddenCopyText = artifacts.grantSelfDomainFullChainSplit.diagnosticCopyText
                         .takeIf { it.isNotBlank() },
                     grant = selfDomainGrantEvidence(artifacts),
+                    copy = prefixCopy(
+                        TeeRowCopyKey.ROW_GRANT_SELF_DOMAIN,
+                        TeeIndicatorCopyKey.IND_GRANT_SELF_ATTESTATION_PREFIX,
+                        grantSelfDomainFullChainSplitValue(artifacts),
+                    ),
                 )
             )
         }

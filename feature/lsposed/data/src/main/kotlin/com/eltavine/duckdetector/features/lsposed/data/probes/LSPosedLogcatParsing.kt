@@ -20,7 +20,13 @@ package com.eltavine.duckdetector.features.lsposed.data.probes
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedText
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedPlural
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 internal fun parseOverview(
     output: String,
@@ -44,6 +50,7 @@ internal fun parseOverview(
                     signals += dangerSignal(
                         id = signalId,
                         label = "Logcat tag",
+                        labelCopy = lsposedText(LSPosedCopyKey.SL_LOGCAT_TAG),
                         value = currentTag,
                         detail = line.trimToPreview(),
                     )
@@ -59,6 +66,7 @@ internal fun parseOverview(
                     signals += dangerSignal(
                         id = signalId,
                         label = "Logcat tag prefix",
+                        labelCopy = lsposedText(LSPosedCopyKey.SL_LOGCAT_TAG_PREFIX),
                         value = currentTag,
                         detail = line.trimToPreview(),
                     )
@@ -83,7 +91,7 @@ internal fun parseOverview(
                     severity = if (strong) LSPosedSignalSeverity.DANGER else LSPosedSignalSeverity.WARNING,
                     detail = line.trimToPreview(),
                     detailMonospace = true,
-                )
+                ).localized(LSPosedCopyKey.SL_LOGCAT_PATTERN)
             }
         }
 
@@ -102,7 +110,9 @@ internal fun parseOverview(
                 signals += dangerSignal(
                     id = signalId,
                     label = "Logcat direct hit",
+                    labelCopy = lsposedText(LSPosedCopyKey.SL_LOGCAT_DIRECT),
                     value = "Direct",
+                    valueCopy = lsposedText(LSPosedCopyKey.SV_DIRECT),
                     detail = line.trimToPreview(),
                 )
             }
@@ -132,11 +142,18 @@ internal fun parseTagOutput(
         dangerSignal(
             id = signalId,
             label = "Logcat tag filter",
+            labelCopy = lsposedText(LSPosedCopyKey.SL_LOGCAT_TAG_FILTER),
             value = "${lines.size} line(s)",
+            valueCopy = lsposedPlural(LSPosedCopyKey.SV_LINE_COUNT, lines.size),
             detail = buildString {
                 appendLine("Tag: $tag")
                 lines.take(6).forEach { line -> appendLine(line.trimToPreview()) }
             }.trim(),
+            detailCopy = lsposedText(
+                LSPosedCopyKey.SD_LOGCAT_TAG_FILTER,
+                lsposedLiteral(tag),
+                lsposedLiteral(lines.take(6).joinToString("\n") { it.trimToPreview() }),
+            ),
         ),
     )
 }
@@ -159,6 +176,7 @@ internal fun parseProcessOutput(
         dangerSignal(
             id = signalId,
             label = "Logcat process",
+            labelCopy = lsposedText(LSPosedCopyKey.SL_LOGCAT_PROCESS),
             value = "org.lsposed.daemon",
             detail = line.trimToPreview(),
         ),
@@ -243,8 +261,11 @@ private fun String.matchesPattern(
 private fun dangerSignal(
     id: String,
     label: String,
+        labelCopy: LSPosedText,
     value: String,
     detail: String,
+        valueCopy: LSPosedText = lsposedLiteral(value),
+        detailCopy: LSPosedText = lsposedLiteral(detail),
 ): LSPosedSignal {
     return LSPosedSignal(
         id = id,
@@ -255,7 +276,7 @@ private fun dangerSignal(
         severity = LSPosedSignalSeverity.DANGER,
         detail = detail,
         detailMonospace = true,
-    )
+    ).localized(label = labelCopy, value = valueCopy, detail = detailCopy)
 }
 
 internal const val TAG_COMMAND_PREFIX = "tag:"

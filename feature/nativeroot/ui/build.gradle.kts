@@ -25,10 +25,12 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:copy"))
     implementation(project(":core:detector"))
     implementation(project(":core:evidence"))
     api(project(":core:ui"))
     implementation(project(":feature:nativeroot:detector"))
+    implementation(project(":feature:nativeroot:domain"))
     implementation(project(":feature:nativeroot:presentation"))
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.material3)

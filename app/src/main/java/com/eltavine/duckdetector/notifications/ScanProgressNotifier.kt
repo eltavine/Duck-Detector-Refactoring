@@ -32,9 +32,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.eltavine.duckdetector.MainActivity
 import com.eltavine.duckdetector.R
+import com.eltavine.duckdetector.core.copy.CopyResolver
 
 class ScanProgressNotifier(
     private val context: Context,
+    private val copyResolver: CopyResolver,
     private val formatter: ScanProgressNotificationFormatter = ScanProgressNotificationFormatter(),
 ) {
 
@@ -47,7 +49,7 @@ class ScanProgressNotifier(
             return
         }
         createChannelIfNeeded()
-        val formatted = formatter.format(snapshot) { ready, total ->
+        val formatted = formatter.format(snapshot, copyResolver) { ready, total ->
             context.getString(R.string.notification_scanning_title, ready, total)
         }
         if (snapshot.scanning) {

@@ -1,24 +1,67 @@
-<!--
-Copyright 2026 Duck Apps Contributor
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Duck Apps Contributor -->
 <resources>
-    <string name="customrom_section_build_signals">Tín hiệu bản dựng</string>
-    <string name="customrom_section_runtime_signals">Tín hiệu lúc chạy</string>
-    <string name="customrom_section_framework_traces">Dấu vết Framework</string>
-    <string name="customrom_section_impact">Tác động</string>
-    <string name="customrom_section_detection_methods">Phương pháp phát hiện</string>
-    <string name="customrom_section_scan_summary">Tóm tắt quét</string>
+    <string name="customrom_copy_title">ROM tùy chỉnh</string>
+    <string name="customrom_copy_subtitle_ready_full">%1$s thuộc tính · %2$s thuộc tính sửa đổi · %3$s gói · %4$s dịch vụ có tên</string>
+    <string name="customrom_copy_subtitle_ready_no_mod">%1$s thuộc tính · thuộc tính sửa đổi không khả dụng · %2$s gói · %3$s dịch vụ có tên</string>
+    <string name="customrom_copy_verdict_loading">Đang quét các dấu hiệu firmware tùy chỉnh</string>
+    <string name="customrom_copy_verdict_reduced">Phạm vi quét Custom ROM bị hạn chế</string>
+    <string name="customrom_copy_summary_loading">Đang thu thập bằng chứng firmware cục bộ từ system properties, tính toàn vẹn prop area, package/service đang chạy, dấu vết framework và resource map.</string>
+    <string name="customrom_copy_summary_failed">Quét Custom ROM thất bại trước khi thu thập được bằng chứng.</string>
+    <string name="customrom_copy_summary_detected">Bất thường ở build properties, tính toàn vẹn prop area, trạng thái bootloader, package/service đang chạy, dấu vết framework hoặc native symbol, hay resource map có thể cho thấy firmware tùy chỉnh, thay đổi kiểu resetprop hoặc chuỗi khởi động đã mở khóa.</string>
+    <string name="customrom_copy_summary_native_unavailable">Bản dựng này không có khả năng kiểm tra native, vì vậy chỉ sử dụng các phép dò phía Java.</string>
+    <string name="customrom_copy_summary_reduced_coverage">Các phép dò hiện có không phát hiện bất thường, nhưng phạm vi hiển thị gói, vùng thuộc tính hoặc ký hiệu native trên bản dựng này chưa đầy đủ.</string>
+    <string name="customrom_copy_summary_clean">Các phép dò cục bộ không phát hiện dấu hiệu thương hiệu Custom ROM phổ biến hoặc bất thường ở prop area, service, package, dấu vết framework/native symbol hay resource map.</string>
+    <string name="customrom_copy_label_roms">ROM</string>
+    <string name="customrom_copy_label_build">Bản dựng</string>
+    <string name="customrom_copy_label_runtime">Thời gian chạy</string>
+    <string name="customrom_copy_label_native">Native</string>
+    <string name="customrom_copy_value_pending">Đang chờ</string>
+    <string name="customrom_copy_value_none">Không có</string>
+    <string name="customrom_copy_value_unavailable">Không khả dụng</string>
+    <string name="customrom_copy_value_loaded">Đã tải</string>
+    <string name="customrom_copy_text_impact_gathering">Đang thu thập bằng chứng về thương hiệu firmware cục bộ và framework.</string>
+    <string name="customrom_copy_text_impact_aftermarket">Firmware bên thứ ba có thể thay đổi hợp lệ build property, vùng lưu thuộc tính, trạng thái bootloader, dịch vụ đặc quyền và mặc định bảo mật.</string>
+    <string name="customrom_copy_text_impact_attestation">Hành vi Attestation, Play Integrity và một số ứng dụng ngân hàng hoặc ứng dụng nhạy cảm với DRM có thể khác trên custom ROM hay boot chain đã sửa đổi.</string>
+    <string name="customrom_copy_text_impact_not_proof">Chỉ riêng tín hiệu này không chứng minh có xâm nhập độc hại hoặc quyền truy cập Root đang hoạt động.</string>
+    <string name="customrom_copy_text_impact_native_unavailable">Bản dựng này không hỗ trợ phạm vi kiểm tra native nên không có kết quả dấu vết native sạch.</string>
+    <string name="customrom_copy_text_impact_reduced_coverage">Các phép kiểm tra hiện có không phát hiện dấu hiệu custom ROM, nhưng phạm vi kiểm tra khả năng hiển thị gói, dịch vụ, vùng thuộc tính hoặc symbol native chưa đầy đủ.</string>
+    <string name="customrom_copy_text_impact_no_common_traces">Không tìm thấy dấu vết phổ biến của firmware bên thứ ba, vùng thuộc tính hoặc framework.</string>
+    <string name="customrom_copy_text_impact_absence_not_proof">Một ROM được tùy biến kỹ có thể xóa các dấu hiệu rõ ràng, vì vậy không có dấu vết không chứng minh firmware là bản gốc.</string>
+    <string name="customrom_copy_label_system_properties">Thuộc tính hệ thống</string>
+    <string name="customrom_copy_label_build_fields">Trường bản dựng</string>
+    <string name="customrom_copy_label_modification">Sửa đổi</string>
+    <string name="customrom_copy_label_packages">Gói</string>
+    <string name="customrom_copy_label_services">Dịch vụ</string>
+    <string name="customrom_copy_label_reflection">Phản chiếu</string>
+    <string name="customrom_copy_detail_native_framework_unavailable">Không thể thu thập dấu vết framework native trên bản dựng này.</string>
+    <string name="customrom_copy_label_properties_checked">Thuộc tính đã kiểm tra</string>
+    <string name="customrom_copy_label_build_fields_checked">Trường bản dựng đã kiểm tra</string>
+    <string name="customrom_copy_label_modification_props_checked">Thuộc tính sửa đổi đã kiểm tra</string>
+    <string name="customrom_copy_label_prop_area_contexts">Ngữ cảnh vùng thuộc tính</string>
+    <string name="customrom_copy_label_prop_area_anomalies">Bất thường vùng thuộc tính</string>
+    <string name="customrom_copy_label_prop_item_anomalies">Bất thường mục thuộc tính</string>
+    <string name="customrom_copy_label_packages_checked">Gói đã kiểm tra</string>
+    <string name="customrom_copy_label_package_visibility">Khả năng hiển thị gói</string>
+    <string name="customrom_copy_label_named_services_checked">Dịch vụ có tên đã kiểm tra</string>
+    <string name="customrom_copy_label_services_listed">Dịch vụ được liệt kê</string>
+    <string name="customrom_copy_label_native_library">Thư viện native</string>
+    <string name="customrom_copy_value_full">Đầy đủ</string>
+    <string name="customrom_copy_value_unknown">Không rõ</string>
+    <string name="customrom_copy_label_method_property_scan">Quét thuộc tính</string>
+    <string name="customrom_copy_label_method_build_field_scan">Quét trường build</string>
+    <string name="customrom_copy_label_method_modification_scan">Quét sửa đổi</string>
+    <string name="customrom_copy_label_method_package_scan">Quét gói</string>
+    <string name="customrom_copy_label_method_service_scan">Quét dịch vụ</string>
+    <string name="customrom_copy_label_method_reflection_scan">Quét reflection</string>
+    <string name="customrom_copy_label_method_maps_injection">Inject maps</string>
+    <string name="customrom_copy_label_method_native_files">Kiểm tra tệp native</string>
+    <string name="customrom_copy_label_method_native_policy">Kiểm tra chính sách native</string>
+    <string name="customrom_copy_label_method_native_symbols">Kiểm tra symbol native</string>
+    <string name="customrom_copy_section_build_signals">Tín hiệu bản dựng</string>
+    <string name="customrom_copy_section_runtime_signals">Tín hiệu lúc chạy</string>
+    <string name="customrom_copy_section_framework_traces">Dấu vết Framework</string>
+    <string name="customrom_copy_section_impact">Tác động</string>
+    <string name="customrom_copy_section_methods">Phương pháp phát hiện</string>
+    <string name="customrom_copy_section_scan_summary">Tóm tắt quét</string>
 </resources>

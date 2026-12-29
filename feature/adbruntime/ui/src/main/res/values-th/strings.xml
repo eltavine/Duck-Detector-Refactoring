@@ -1,0 +1,72 @@
+<!--
+Copyright 2026 Duck Apps Contributor
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<resources>
+    <string name="adbruntime_copy_section_inconsistencies">ความไม่สอดคล้อง</string>
+    <string name="adbruntime_copy_section_impact">ผลกระทบ</string>
+    <string name="adbruntime_copy_section_detection_methods">วิธีการตรวจจับ</string>
+    <string name="adbruntime_copy_section_scan_summary">สรุปการสแกน</string>
+    <string name="adbruntime_copy_title">รันไทม์ ADB</string>
+    <string name="adbruntime_copy_subtitle">ตรวจสอบสถานะ debugging ข้ามระบบย่อย Android ที่เป็นอิสระต่อกัน</string>
+    <string name="adbruntime_copy_verdict_scanning">กำลังสแกน</string>
+    <string name="adbruntime_copy_verdict_scan_failed">สแกนล้มเหลว</string>
+    <string name="adbruntime_copy_verdict_adb_enabled">เปิดใช้ ADB แล้ว</string>
+    <string name="adbruntime_copy_verdict_not_evaluated">ยังไม่ได้ประเมิน</string>
+    <string name="adbruntime_copy_verdict_consistent">สถานะ ADB สอดคล้องกัน</string>
+    <string name="adbruntime_copy_summary_loading">กำลังเชื่อมโยงการตั้งค่า debugging ของ Android, สถานะ USB, property และการค้นหา Wireless ADB</string>
+    <string name="adbruntime_copy_summary_failed">การสแกนล้มเหลวก่อนรวบรวมหลักฐาน</string>
+    <string name="adbruntime_copy_summary_findings">แหล่งข้อมูลสถานะ ADB ที่เป็นอิสระไม่ตรงกัน แถวด้านล่างแสดงข้อขัดแย้งที่เกิดขึ้นต่อเนื่อง</string>
+    <string name="adbruntime_copy_summary_active">เปิดใช้ ADB หรือพบกิจกรรมขณะทำงาน แต่ยังไม่ยืนยันความขัดแย้งขณะทำงานที่ชัดเจนและต่อเนื่อง</string>
+    <string name="adbruntime_copy_summary_unprobed">ไม่พบแหล่งข้อมูลสถานะ ADB ที่ process ของแอปนี้สังเกตได้</string>
+    <string name="adbruntime_copy_summary_clean">ไม่พบข้อขัดแย้งที่ต่อเนื่องระหว่างแหล่งข้อมูลสถานะ ADB ที่มีอยู่</string>
+    <string name="adbruntime_copy_fact_usb">USB</string>
+    <string name="adbruntime_copy_fact_network">เครือข่าย</string>
+    <string name="adbruntime_copy_value_pending">รอดำเนินการ</string>
+    <string name="adbruntime_copy_value_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="adbruntime_copy_value_failed">ล้มเหลว</string>
+    <string name="adbruntime_copy_value_active">ทำงานอยู่</string>
+    <string name="adbruntime_copy_value_not_observed">ไม่พบ</string>
+    <string name="adbruntime_copy_value_enabled">เปิดใช้งาน</string>
+    <string name="adbruntime_copy_value_disabled">ปิดใช้งาน</string>
+    <string name="adbruntime_copy_value_absent">ไม่มี</string>
+    <string name="adbruntime_copy_value_present">มีอยู่</string>
+    <string name="adbruntime_copy_value_not_observable">ไม่สามารถสังเกตได้</string>
+    <string name="adbruntime_copy_value_permission_required">ต้องใช้สิทธิ์</string>
+    <string name="adbruntime_copy_value_not_probed">ยังไม่ได้ตรวจสอบ</string>
+    <string name="adbruntime_copy_value_persistent_contradiction">ข้อขัดแย้งที่ต่อเนื่อง</string>
+    <string name="adbruntime_copy_value_no_contradiction_established">ไม่พบข้อขัดแย้งที่ยืนยันได้</string>
+    <string name="adbruntime_copy_value_not_established">ยังไม่ยืนยัน</string>
+    <string name="adbruntime_copy_value_present_init_stopped">มีอยู่ แต่ init รายงานว่าหยุดแล้ว</string>
+    <string name="adbruntime_copy_value_present_label_denied">มีอยู่ (ปฏิเสธการอ่าน label)</string>
+    <string name="adbruntime_copy_value_local_adb_service">บริการ ADB ในเครื่อง</string>
+    <string name="adbruntime_copy_value_local_wireless_tls">บริการ TLS ของ Wireless ADB ในเครื่อง</string>
+    <string name="adbruntime_copy_value_local_legacy_tcp">บริการ ADB TCP แบบเก่าในเครื่อง</string>
+    <string name="adbruntime_copy_value_contradiction">ข้อขัดแย้ง</string>
+    <string name="adbruntime_copy_label_tls_connect">การเชื่อมต่อแบบปลอดภัยของการดีบักไร้สาย</string>
+    <string name="adbruntime_copy_label_response_auth_token">โทเค็น ADB AUTH</string>
+    <string name="adbruntime_copy_label_response_connect">แบนเนอร์ ADB CNXN</string>
+    <string name="adbruntime_copy_label_response_start_tls">คำขอ ADB STLS</string>
+    <string name="adbruntime_copy_label_finding_protocol">โปรโตคอล ADB เทียบกับ init</string>
+    <string name="adbruntime_copy_label_finding_init_socket">ซ็อกเก็ต ADB init เทียบกับ init</string>
+    <string name="adbruntime_copy_label_finding_jdwp">ซ็อกเก็ต ADB JDWP เทียบกับ init</string>
+    <string name="adbruntime_copy_row_scan">สแกน</string>
+    <string name="adbruntime_copy_row_usb_runtime">รันไทม์ USB</string>
+    <string name="adbruntime_copy_row_adb_protocol_vs_init">โปรโตคอล ADB เทียบกับ init</string>
+    <string name="adbruntime_copy_detail_impact_incomplete">ยังไม่มีข้อสรุป runtime ที่เสร็จสมบูรณ์</string>
+    <string name="adbruntime_copy_detail_impact_findings">ข้อมูล runtime ของ ADB ขัดแย้งกับวงจรชีวิตของ init แต่ไม่ได้ระบุว่าเป็นเครื่องมือ Root หรือกลไกซ่อนตัวใด</string>
+    <string name="adbruntime_copy_detail_impact_active">พบการตั้งค่า debugging หรือกิจกรรม runtime โดยสามารถเปิด ADB บนอุปกรณ์ทั่วไปได้ จึงไม่ได้ยืนยันว่ามีสิทธิ์ Root</string>
+    <string name="adbruntime_copy_detail_impact_caution">ประเมินเฉพาะแหล่งข้อมูลที่ใช้ได้ ข้อจำกัดด้านสิทธิ์ การค้นหาที่ล้มเหลว และการเปลี่ยนวงจรชีวิตทำให้การไม่พบสัญญาณมีข้อจำกัด</string>
+</resources>

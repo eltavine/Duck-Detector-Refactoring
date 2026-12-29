@@ -29,30 +29,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.ui.components.ContextLine
 import com.eltavine.duckdetector.core.ui.components.DetectorHairline
 import com.eltavine.duckdetector.core.ui.components.DetectorSectionFrame
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import com.eltavine.duckdetector.core.ui.components.WrapSafeText
+import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.components.highestSectionSeverity
 import com.eltavine.duckdetector.core.ui.model.ContextItemModel
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
-import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedClassLoaderMetricKind
 import com.eltavine.duckdetector.features.lsposed.presentation.model.LSPosedClassLoaderOverviewModel
-import com.eltavine.duckdetector.features.lsposed.ui.R
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveBodyStyle
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveHeadlineStyle
 
 @Composable
 internal fun LSPosedClassLoaderSection(
     overview: LSPosedClassLoaderOverviewModel,
+    title: String,
     showDivider: Boolean,
 ) {
+    val copy = overview.copy ?: return
     DetectorSectionFrame(
         stateKey = "lsposed.classloader_census",
-        title = stringResource(R.string.lsposed_section_classloader_census),
+        title = title,
         icon = Icons.Rounded.Layers,
         severity = highestSectionSeverity(overview.metrics.map { it.status }),
         showDivider = showDivider,
@@ -79,13 +79,13 @@ internal fun LSPosedClassLoaderSection(
                             modifier = Modifier.size(16.dp),
                         )
                         WrapSafeText(
-                            text = metricLabel(metric.kind),
+                            text = copy.metrics[index].label.resolve(),
                             modifier = Modifier.weight(1f),
                             style = adaptiveBodyStyle(MaterialTheme.typography.bodyMedium),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         WrapSafeText(
-                            text = metric.value,
+                            text = copy.metrics[index].value.resolve(),
                             style = adaptiveHeadlineStyle(MaterialTheme.typography.titleMedium),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -96,18 +96,11 @@ internal fun LSPosedClassLoaderSection(
             if (overview.showScopeVerificationHint) {
                 ContextLine(
                     item = ContextItemModel(
-                        label = stringResource(R.string.lsposed_scope_hint_label),
-                        value = stringResource(R.string.lsposed_scope_hint_body),
+                        label = copy.scopeHintLabel.resolve(),
+                        value = copy.scopeHintBody.resolve(),
                     ),
                 )
             }
         }
     }
-}
-
-@Composable
-private fun metricLabel(kind: LSPosedClassLoaderMetricKind): String = when (kind) {
-    LSPosedClassLoaderMetricKind.ART_CLASSLINKER -> stringResource(R.string.lsposed_metric_art_classlinker)
-    LSPosedClassLoaderMetricKind.JVM_REACHABLE -> stringResource(R.string.lsposed_metric_jvm_reachable)
-    LSPosedClassLoaderMetricKind.CENSUS_GAP -> stringResource(R.string.lsposed_metric_census_gap)
 }
