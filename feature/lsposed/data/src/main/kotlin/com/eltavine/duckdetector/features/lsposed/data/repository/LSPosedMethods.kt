@@ -27,7 +27,6 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerObservation
-import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerState
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
@@ -311,18 +310,7 @@ internal fun LSPosedRepository.buildMethods(
             detail = "JNI-backed maps and heap probes for LSPosed-specific runtime evidence.",
             detailCopy = lsposedText(LSPosedCopyKey.MD_NATIVE_LIBRARY),
         ),
-        LSPosedMethodResult(
-            method = LSPosedMethod.PACKAGE_MANAGER_PROBE,
-            summary = packageManagerSummary(packageManagerObservation),
-            outcome = when {
-                packageManagerObservation.anomalous -> LSPosedMethodOutcome.WARNING
-                packageManagerObservation.state == LSPosedPackageManagerState.CLEAN_REJECTED ->
-                    LSPosedMethodOutcome.CLEAN
-
-                else -> LSPosedMethodOutcome.SUPPORT
-            },
-            detail = packageManagerDetail(packageManagerObservation),
-        ),
+        packageManagerMethod(packageManagerObservation),
         LSPosedMethod.SIGNAL_SUMMARY.result(
             summary = when {
                 signals.any { it.severity == LSPosedSignalSeverity.DANGER } ->

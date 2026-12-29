@@ -22,6 +22,9 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerSt
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerState
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,7 +49,12 @@ class LSPosedPackageManagerMethodTest {
         assertTrue(signal.detail.contains("does not identify LSPosed"))
         assertTrue(signal.detail.contains("status=-1"))
         assertTrue(signal.detail.contains("callback=received"))
-        assertEquals("Pending user action (-1)", packageManagerSummary(observation))
+        val method = packageManagerMethod(observation)
+        assertEquals("Pending user action (-1)", method.summary)
+        assertEquals(lsposedText(LSPosedCopyKey.SL_PACKAGE_MANAGER), signal.copy?.label)
+        assertEquals(lsposedText(LSPosedCopyKey.MS_PM_PENDING), signal.copy?.value)
+        assertEquals(lsposedText(LSPosedCopyKey.ML_PACKAGE_MANAGER), method.copy?.label)
+        assertEquals(signal.copy?.value, method.copy?.summary)
     }
 
     @Test
@@ -59,8 +67,11 @@ class LSPosedPackageManagerMethodTest {
         assertTrue(packageManagerSignal(observation).isEmpty())
         assertFalse(observation.anomalous)
         assertFalse(observation.hasCompleteCoverage)
-        assertEquals("Unavailable", packageManagerSummary(observation))
-        val detail = packageManagerDetail(observation)
+        assertEquals("Unavailable", packageManagerMethod(observation).summary)
+        val method = packageManagerMethod(observation)
+        val detail = method.detail
+        val evidence = "state=UNAVAILABLE stage=CREATE_SESSION exception=User restriction prevents installing"
+        assertEquals(lsposedText(LSPosedCopyKey.MD_PACKAGE_MANAGER, lsposedLiteral(evidence)), method.copy?.detail)
         assertTrue(detail.contains("stage=CREATE_SESSION"))
         assertTrue(detail.contains("exception=User restriction prevents installing"))
     }
@@ -75,9 +86,9 @@ class LSPosedPackageManagerMethodTest {
         )
         assertTrue(packageManagerSignal(clean).isEmpty())
         assertTrue(clean.hasCompleteCoverage)
-        assertEquals("Expected rejection (4)", packageManagerSummary(clean))
-        assertTrue(packageManagerDetail(clean).contains("legacy_status=-103"))
-        assertTrue(packageManagerDetail(clean).contains("not LSPosed identification"))
+        assertEquals("Expected rejection (4)", packageManagerMethod(clean).summary)
+        assertTrue(packageManagerMethod(clean).detail.contains("legacy_status=-103"))
+        assertTrue(packageManagerMethod(clean).detail.contains("not LSPosed identification"))
         listOf(
             LSPosedPackageManagerObservation(state = LSPosedPackageManagerState.OTHER_STATUS, status = 0),
             LSPosedPackageManagerObservation(state = LSPosedPackageManagerState.TIMED_OUT, timedOut = true),

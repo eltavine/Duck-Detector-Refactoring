@@ -25,6 +25,7 @@ limitations under the License.
     <string name="lsposed_copy_verdict_policy_signals">异常的 SELinux 策略信号</string>
     <string name="lsposed_copy_verdict_zygote_review">需复核 Zygote 权限</string>
     <string name="lsposed_copy_verdict_startup_review">需复核冷启动 I/O</string>
+    <string name="lsposed_copy_verdict_package_manager">发现软件包管理器校验绕过迹象</string>
     <string name="lsposed_copy_verdict_reduced">LSPosed 扫描的覆盖范围有限</string>
     <string name="lsposed_copy_verdict_clean">未观察到 LSPosed/Xposed 运行时信号</string>
     <string name="lsposed_copy_summary_loading">正在采集本地证据：类加载、ClassLoader 链、XposedBridge 字段、回调、软件包元数据、堆栈跟踪、Binder 桥接、Zygote 权限 GID 审计、运行时报文、Logcat 泄漏以及 LSPosed 专用原生痕迹。</string>
@@ -32,6 +33,7 @@ limitations under the License.
     <string name="lsposed_copy_summary_danger">Binder 桥接响应、已加载的 Xposed 类、XposedBridge 字段、回调处理器、运行时报文、Logcat 泄漏、Zygote 权限 GID 不匹配、异常 SELinux 策略规则、堆栈跟踪特征或原生 LSPosed 映射表明存在高风险框架。除早期证据得到独立印证外，堆内存匹配仍仅为 WARNING。</string>
     <string name="lsposed_copy_summary_zygote">普通隔离辅助进程缺少 readproc（GID 3009）。请查看 Zygote 权限详情及其他发现。该组差异不能证明存在 LSPosed 注入或 ptrace。</string>
     <string name="lsposed_copy_summary_startup">三次普通启动写入计数均超出依据实时隔离启动与关闭 LSPosed 的对照样本估计的范围。该统计比较本身不能识别 LSPosed。</string>
+    <string name="lsposed_copy_summary_package_manager">PackageInstaller 要求用户确认一个刻意构造的无效安装包。这提示 system_server 的软件包校验流程可能异常，无法据此识别 LSPosed 或特定 Hook。</string>
     <string name="lsposed_copy_summary_warning">早期堆内存字节、软件包与模块元数据、Logcat 痕迹、SELinux 策略变更以及运行时异常均需复核。运行时堆内存仅供诊断，绝不会提升 LSPosed 判定。WARNING 不能证明当前进程已被 Hook。</string>
     <string name="lsposed_copy_summary_reduced">可用探针未发现 LSPosed/Xposed 信号，但至少有一条运行时、软件包、Logcat 或原生证据路径不可用。</string>
     <string name="lsposed_copy_summary_clean">未发现 Xposed 类加载、ClassLoader、回调、Binder 桥接、运行时报文、Logcat、堆栈、原生映射或早期堆内存检测信号。运行时堆内存结果仍仅供诊断。</string>
@@ -58,6 +60,7 @@ limitations under the License.
     <string name="lsposed_copy_impact_danger_2">本卡片仅观察有限的运行时切片。当环境主动隐藏自身时，请结合内存、Native Root、挂载和系统属性结果一并判断。</string>
     <string name="lsposed_copy_impact_warning_zygote">隔离辅助进程的附加组与已复核的 AOSP 路径不同。请复核 Zygote 或进程配置变更；仅缺少 readproc 不能证明 Hook 框架处于活动状态。</string>
     <string name="lsposed_copy_impact_warning_startup">请复核普通与隔离启动的计数器、预测写入次数和排名分数。该比较覆盖所有线程，无法识别某一次具体的 IPC 交换。</string>
+    <string name="lsposed_copy_impact_warning_package_manager">PackageInstaller 对无效安装包请求了用户确认。请复核 system_server 的校验流程。仅凭这一现象无法识别 LSPosed 或特定 Hook。</string>
     <string name="lsposed_copy_impact_warning_generic">管理器软件包、Xposed 模块元数据或异常 SELinux 策略偏移表明存在框架或 root 策略残留，但不能证明当前进程此刻已被 Hook。</string>
     <string name="lsposed_copy_impact_warning_common">强化环境可能避免在当前应用中暴露直接的堆栈或类证据，因此仅有黄色结果时仍应与其他检测器卡片交叉印证。</string>
     <string name="lsposed_copy_impact_reduced_1">可用探针未发现 LSPosed/Xposed 信号，但一条或多条运行时证据路径不可用。</string>
@@ -136,6 +139,7 @@ limitations under the License.
     <string name="lsposed_copy_ml_native_heap">原生堆</string>
     <string name="lsposed_copy_ml_native_library">原生库</string>
     <string name="lsposed_copy_ml_art_classloaders">ART ClassLoader</string>
+    <string name="lsposed_copy_ml_package_manager">软件包管理器校验</string>
     <string name="lsposed_copy_ml_signal_summary">信号摘要</string>
     <string name="lsposed_copy_md_class_load">通过引导与面向应用的 ClassLoader 解析已知的 Xposed、libXposed 和 LSPosed 运行时类。</string>
     <string name="lsposed_copy_md_class_loader_chain">遍历面向应用的 ClassLoader 父链，标记形似 LSPosed/Xposed 注入的加载器名称或链深度。</string>
@@ -151,8 +155,14 @@ limitations under the License.
     <string name="lsposed_copy_md_native_maps">扫描 /proc/self/maps，查找 LSPosed、XposedBridge、libXposed、LSPlant、EdXposed 和 LSPatch 的运行时映射。</string>
     <string name="lsposed_copy_md_native_heap">仅早期堆会生成检测信号；运行时堆（%1$s）仅供诊断，不影响严重程度。%2$s：%3$s</string>
     <string name="lsposed_copy_md_art_classloaders">比较 ART ClassLinker 条目与 JVM 父链。二者的数量差仅为启发式线索，并非已确认的隐藏加载器数量。</string>
+    <string name="lsposed_copy_md_package_manager">向 PackageInstaller 提交仅含清单的无签名安装包。预期结果为 STATUS_FAILURE_INVALID (4)。若请求用户确认 (-1)，则提示 system_server 的校验流程可能异常，无法据此识别 LSPosed。%1$s</string>
     <string name="lsposed_copy_md_native_library">由 JNI 支持的映射与堆探针，用于获取 LSPosed 专用的运行时证据。</string>
     <string name="lsposed_copy_md_signal_summary">运行时类、堆栈、Binder 响应和原生映射不同于间接的软件包与冷启动观测。</string>
+    <string name="lsposed_copy_ms_pm_rejected">按预期拒绝 (4)</string>
+    <string name="lsposed_copy_ms_pm_pending">等待用户确认 (-1)</string>
+    <string name="lsposed_copy_ms_pm_status">状态码 %1$s</string>
+    <string name="lsposed_copy_ms_pm_inconclusive">无法判定</string>
+    <string name="lsposed_copy_ms_pm_timed_out">超时</string>
     <string name="lsposed_copy_ms_early_runtime">早期 %1$s / 运行时 %2$s</string>
     <string name="lsposed_copy_ms_no_early_hits">无早期命中</string>
     <string name="lsposed_copy_ms_early_limited">早期覆盖有限</string>
@@ -160,6 +170,8 @@ limitations under the License.
     <string name="lsposed_copy_ms_art_gap">%1$s（数量差 %2$s）</string>
     <string name="lsposed_copy_ms_art_observed">观察到 %1$s 个</string>
     <string name="lsposed_copy_sl_class_anomaly">类加载异常</string>
+    <string name="lsposed_copy_sl_package_manager">软件包管理器校验绕过迹象</string>
+    <string name="lsposed_copy_sd_package_manager">PackageInstaller 要求用户确认一个刻意构造的无效安装包。这是 system_server 的通用校验异常迹象，无法据此识别 LSPosed 或特定 Hook。%1$s</string>
     <string name="lsposed_copy_sl_legacy_xposed_api">旧版 Xposed API</string>
     <string name="lsposed_copy_sl_libxposed_api">libXposed API</string>
     <string name="lsposed_copy_sl_lsposed_runtime">LSPosed 服务类</string>

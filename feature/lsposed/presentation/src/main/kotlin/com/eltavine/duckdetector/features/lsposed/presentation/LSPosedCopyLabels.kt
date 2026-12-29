@@ -50,6 +50,7 @@ internal fun LSPosedMethod.copyLabel(): UiText = lsposedText(
         LSPosedMethod.NATIVE_HEAP -> ML_NATIVE_HEAP
         LSPosedMethod.NATIVE_LIBRARY -> ML_NATIVE_LIBRARY
         LSPosedMethod.ART_CLASSLOADERS -> ML_ART_CLASSLOADERS
+        LSPosedMethod.PACKAGE_MANAGER_PROBE -> ML_PACKAGE_MANAGER
         LSPosedMethod.SIGNAL_SUMMARY -> ML_SIGNAL_SUMMARY
     },
 )

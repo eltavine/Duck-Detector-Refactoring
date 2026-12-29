@@ -17,70 +17,78 @@
 
 package com.eltavine.duckdetector.features.lsposed.data.repository
 
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerObservation
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerState
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.domain.copy.localized
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedLiteral
+import com.eltavine.duckdetector.features.lsposed.domain.copy.lsposedText
 
 internal fun packageManagerSignal(
     observation: LSPosedPackageManagerObservation,
 ): List<LSPosedSignal> {
     if (!observation.anomalous) return emptyList()
-    val value = when (observation.state) {
-        LSPosedPackageManagerState.ANOMALOUS_PENDING_USER_ACTION -> "Pending user action (-1)"
-        else -> observation.state.name
+    val evidence = observation.diagnostics()
+    val signal = LSPosedSignal(
+        id = "package_manager_validation_bypass",
+        probe = LSPosedProbe.PACKAGE_MANAGER,
+        label = "Package Manager validation bypass",
+        value = "Pending user action (-1)",
+        group = LSPosedSignalGroup.RUNTIME,
+        severity = LSPosedSignalSeverity.WARNING,
+        detail = "An intentionally invalid package reached PackageInstaller's user-action path instead of failing validation. " +
+            "This is a generic system_server package manager validation anomaly; it does not identify LSPosed or a specific hook. $evidence",
+    ).localized(
+        labelKey = LSPosedCopyKey.SL_PACKAGE_MANAGER,
+        value = lsposedText(LSPosedCopyKey.MS_PM_PENDING),
+        detail = lsposedText(LSPosedCopyKey.SD_PACKAGE_MANAGER, lsposedLiteral(evidence)),
+    )
+    return listOf(signal)
+}
+
+internal fun packageManagerMethod(observation: LSPosedPackageManagerObservation): LSPosedMethodResult {
+    val (summary, summaryCopy) = when (observation.state) {
+        LSPosedPackageManagerState.CLEAN_REJECTED ->
+            "Expected rejection (4)" to lsposedText(LSPosedCopyKey.MS_PM_REJECTED)
+        LSPosedPackageManagerState.ANOMALOUS_PENDING_USER_ACTION ->
+            "Pending user action (-1)" to lsposedText(LSPosedCopyKey.MS_PM_PENDING)
+        LSPosedPackageManagerState.OTHER_STATUS -> observation.status?.let { status ->
+            "Status $status" to lsposedText(LSPosedCopyKey.MS_PM_STATUS, lsposedLiteral(status.toString()))
+        } ?: ("Inconclusive" to lsposedText(LSPosedCopyKey.MS_PM_INCONCLUSIVE))
+        LSPosedPackageManagerState.TIMED_OUT -> "Timed out" to lsposedText(LSPosedCopyKey.MS_PM_TIMED_OUT)
+        LSPosedPackageManagerState.UNAVAILABLE -> "Unavailable" to lsposedText(LSPosedCopyKey.VALUE_UNAVAILABLE)
+        LSPosedPackageManagerState.UNSUPPORTED -> "Unsupported" to lsposedText(LSPosedCopyKey.SM_UNSUPPORTED)
     }
-    val detail = buildString {
-        append("An intentionally invalid package reached PackageInstaller's user-action path instead of failing validation. ")
-        append("This is a generic system_server package manager validation anomaly; it does not identify LSPosed or a specific hook.")
-        append(" state=").append(observation.state.name)
-        observation.stage?.let { append(" stage=").append(it.name) }
-        observation.status?.let { append(" status=").append(it) }
-        observation.legacyStatus?.let { append(" legacy_status=").append(it) }
-        if (observation.callbackReceived) append(" callback=received")
-        if (observation.timedOut) append(" callback=timeout")
-        observation.statusMessage?.takeIf { it.isNotBlank() }?.let { append(" message=").append(it) }
-        observation.exceptionMessage?.takeIf { it.isNotBlank() }?.let { append(" exception=").append(it) }
-        observation.detail?.takeIf { it.isNotBlank() }?.let { append(" detail=").append(it) }
-    }
-    return listOf(
-        LSPosedSignal(
-            id = "package_manager_validation_bypass",
-            probe = LSPosedProbe.PACKAGE_MANAGER,
-            label = "Package Manager validation bypass",
-            value = value,
-            group = LSPosedSignalGroup.RUNTIME,
-            severity = LSPosedSignalSeverity.WARNING,
-            detail = detail,
-        ),
+    val evidence = observation.diagnostics()
+    return LSPosedMethod.PACKAGE_MANAGER_PROBE.result(
+        summary = summary,
+        summaryCopy = summaryCopy,
+        outcome = when {
+            observation.anomalous -> LSPosedMethodOutcome.WARNING
+            observation.state == LSPosedPackageManagerState.CLEAN_REJECTED -> LSPosedMethodOutcome.CLEAN
+            else -> LSPosedMethodOutcome.SUPPORT
+        },
+        detail = "Commits an unsigned manifest-only archive through PackageInstaller; stock rejects it with STATUS_FAILURE_INVALID(4). " +
+            "A pending user action (-1) is a generic system_server package manager validation anomaly, not LSPosed identification. $evidence",
+        detailCopy = lsposedText(LSPosedCopyKey.MD_PACKAGE_MANAGER, lsposedLiteral(evidence)),
     )
 }
 
-internal fun packageManagerSummary(observation: LSPosedPackageManagerObservation): String =
-    when (observation.state) {
-        LSPosedPackageManagerState.CLEAN_REJECTED -> "Expected rejection (4)"
-        LSPosedPackageManagerState.ANOMALOUS_PENDING_USER_ACTION -> "Pending user action (-1)"
-        LSPosedPackageManagerState.OTHER_STATUS ->
-            observation.status?.let { "Status $it" } ?: "Inconclusive"
-
-        LSPosedPackageManagerState.TIMED_OUT -> "Timed out"
-        LSPosedPackageManagerState.UNAVAILABLE -> "Unavailable"
-        LSPosedPackageManagerState.UNSUPPORTED -> "Unsupported"
-    }
-
-internal fun packageManagerDetail(observation: LSPosedPackageManagerObservation): String =
-    buildString {
-        append("Commits an unsigned manifest-only archive through PackageInstaller; stock rejects it with STATUS_FAILURE_INVALID(4). ")
-        append("A pending user action (-1) is a generic system_server package manager validation anomaly, not LSPosed identification. ")
-        append("state=").append(observation.state.name)
-        observation.stage?.let { append(" stage=").append(it.name) }
-        observation.status?.let { append(" status=").append(it) }
-        observation.legacyStatus?.let { append(" legacy_status=").append(it) }
-        if (observation.callbackReceived) append(" callback=received")
-        if (observation.timedOut) append(" callback=timeout")
-        observation.statusMessage?.takeIf { it.isNotBlank() }?.let { append(" message=").append(it) }
-        observation.exceptionMessage?.takeIf { it.isNotBlank() }?.let { append(" exception=").append(it) }
-        observation.detail?.takeIf { it.isNotBlank() }?.let { append(" detail=").append(it) }
-    }
+private fun LSPosedPackageManagerObservation.diagnostics(): String = buildString {
+    append("state=").append(state.name)
+    stage?.let { append(" stage=").append(it.name) }
+    status?.let { append(" status=").append(it) }
+    legacyStatus?.let { append(" legacy_status=").append(it) }
+    if (callbackReceived) append(" callback=received")
+    if (timedOut) append(" callback=timeout")
+    statusMessage?.takeIf { it.isNotBlank() }?.let { append(" message=").append(it) }
+    exceptionMessage?.takeIf { it.isNotBlank() }?.let { append(" exception=").append(it) }
+    detail?.takeIf { it.isNotBlank() }?.let { append(" detail=").append(it) }
+}

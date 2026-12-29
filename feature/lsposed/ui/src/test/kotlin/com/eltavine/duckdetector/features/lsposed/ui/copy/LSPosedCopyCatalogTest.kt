@@ -54,7 +54,7 @@ class LSPosedCopyCatalogTest {
         val domainKeys: List<LSPosedCopyId> = LSPosedCopyKey.entries + LSPosedRuntimeCopyKey.entries
         val catalogKeys = LSPosedCopyCatalog.keys.map { (it as LSPosedUiCopyKey).key }
 
-        assertEquals(269, LSPosedCopyKey.entries.size)
+        assertEquals(281, LSPosedCopyKey.entries.size)
         assertEquals(88, LSPosedRuntimeCopyKey.entries.size)
         assertEquals(domainKeys.size, domainKeys.toSet().size)
         assertEquals(domainKeys.toSet(), catalogKeys.toSet())
@@ -81,7 +81,7 @@ class LSPosedCopyCatalogTest {
                 assertTrue("$key string resource", (entry as CopyEntry.Text).resourceId != 0)
             }
         }
-        assertEquals(248, LSPosedCopyKey.entries.count { it !in expectedPluralKeys })
+        assertEquals(260, LSPosedCopyKey.entries.count { it !in expectedPluralKeys })
         assertEquals(21, expectedPluralKeys.size)
     }
 

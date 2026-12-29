@@ -243,7 +243,8 @@ private fun LSPosedSignalGroup.fallbackIcon(): LSPosedRowIcon? = when (this) {
 private fun LSPosedMethod.rowIcon(): LSPosedRowIcon? = when (this) {
     LSPosedMethod.XPOSED_BRIDGE_FIELDS,
     LSPosedMethod.BINDER_BRIDGE -> LSPosedRowIcon.BRIDGE
-    LSPosedMethod.PACKAGE_CATALOG -> LSPosedRowIcon.PACKAGE
+    LSPosedMethod.PACKAGE_CATALOG,
+    LSPosedMethod.PACKAGE_MANAGER_PROBE -> LSPosedRowIcon.PACKAGE
     LSPosedMethod.NATIVE_HEAP,
     LSPosedMethod.ART_CLASSLOADERS -> LSPosedRowIcon.MEMORY
     LSPosedMethod.DIRTY_SEPOLICY -> LSPosedRowIcon.POLICY

@@ -32,6 +32,8 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalGroup
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignalSeverity
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapSample
+import com.eltavine.duckdetector.features.lsposed.domain.copy.LSPosedCopyKey
+import com.eltavine.duckdetector.features.lsposed.presentation.copy.lsposedText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -99,6 +101,16 @@ class LSPosedPackageManagerPresentationTest {
         assertEquals(DetectorStatus.warning(), model.status)
         assertEquals("Package Manager validation bypass observed", model.verdict)
         assertTrue(model.summary.contains("does not identify LSPosed"))
+        val copy = requireNotNull(model.copy)
+        assertEquals(lsposedText(LSPosedCopyKey.VERDICT_PACKAGE_MANAGER), copy.verdict)
+        assertEquals(lsposedText(LSPosedCopyKey.SUMMARY_PACKAGE_MANAGER), copy.summary)
+        assertEquals(
+            listOf(
+                lsposedText(LSPosedCopyKey.IMPACT_WARNING_PACKAGE_MANAGER),
+                lsposedText(LSPosedCopyKey.IMPACT_WARNING_COMMON),
+            ),
+            copy.impactItems,
+        )
         assertTrue(model.impactItems.any {
             it.status == DetectorStatus.warning() && it.text.contains("PackageInstaller")
         })
@@ -117,6 +129,14 @@ class LSPosedPackageManagerPresentationTest {
     fun `mixed package manager and residue warnings keep both guidance items`() {
         val model = mapper.map(
             report(anomaly, listOf(pmSignal), managerPackageCount = 1),
+        )
+        assertEquals(
+            listOf(
+                lsposedText(LSPosedCopyKey.IMPACT_WARNING_PACKAGE_MANAGER),
+                lsposedText(LSPosedCopyKey.IMPACT_WARNING_GENERIC),
+                lsposedText(LSPosedCopyKey.IMPACT_WARNING_COMMON),
+            ),
+            model.copy?.impactItems,
         )
         assertTrue(model.impactItems.any {
             it.status == DetectorStatus.warning() && it.text.contains("PackageInstaller")

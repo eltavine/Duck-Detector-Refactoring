@@ -44,6 +44,7 @@ class LSPosedCardModelMapper {
         val packageRows = buildRowsForGroup(report, LSPosedSignalGroup.PACKAGES, "Packages")
         val policyRows = buildRowsForGroup(report, LSPosedSignalGroup.POLICY, "SELinux policy")
         val nativeRows = buildRowsForGroup(report, LSPosedSignalGroup.NATIVE, "Native traces")
+        val (impactItems, impactCopy) = buildImpactItems(report).unzip()
         val methodRows = buildMethodRows(report)
         val scanRows = buildScanRows(report)
         val classLoaderOverview = buildClassLoaderOverview(report)
@@ -59,7 +60,7 @@ class LSPosedCardModelMapper {
             packageRows = packageRows,
             policyRows = policyRows,
             nativeRows = nativeRows,
-            impactItems = buildImpactItems(report),
+            impactItems = impactItems,
             methodRows = methodRows,
             scanRows = scanRows,
             classLoaderOverview = classLoaderOverview,
@@ -75,7 +76,7 @@ class LSPosedCardModelMapper {
                 packageRows = packageRows.map { it.toCopy() },
                 policyRows = policyRows.map { it.toCopy() },
                 nativeRows = nativeRows.map { it.toCopy() },
-                impactItems = buildImpactCopy(report),
+                impactItems = impactCopy,
                 methodRows = methodRows.map { it.toCopy() },
                 scanRows = scanRows.map { it.toCopy() },
                 classLoader = classLoaderOverview.toCopy(),
