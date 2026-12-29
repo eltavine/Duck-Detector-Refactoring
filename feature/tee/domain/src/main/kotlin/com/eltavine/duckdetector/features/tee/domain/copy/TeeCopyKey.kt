@@ -16,6 +16,10 @@
 
 package com.eltavine.duckdetector.features.tee.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
+import com.eltavine.duckdetector.core.copy.CopyKey
+
 /**
  * Root marker for every localized TEE copy key.
  *
@@ -23,21 +27,20 @@ package com.eltavine.duckdetector.features.tee.domain.copy
  * Android string resource; [resourceName] is the stable link between the pure-JVM key and the
  * feature/ui resource catalog, so the catalog and its tests can verify 1:1 coverage.
  *
- * This contract intentionally has no `core:copy` / Android dependency: feature data and domain
- * producers build descriptors using only this module. Presentation wraps each key in
- * `TeeUiCopyKey` (a `core.copy.CopyKey`) when handing descriptors to the UI resolver.
+ * This feature-owned contract extends [CopyKey] and has no Android dependency. Presentation
+ * wraps each key in `TeeUiCopyKey` when handing descriptors to the UI resolver.
  *
  * New surfaces (leaf diagnostic sections, dialogs, check rows) add a new enum implementing this
  * interface and a matching entry in `TeeCopyCatalog`. A key must never be looked up by an
  * English string or reused for a different meaning; if two producers need different wording,
  * they get two keys.
  */
-interface TeeCopyKey {
+interface TeeCopyKey : CopyKey {
     val resourceName: String
         get() = "tee_copy_${(this as Enum<*>).name.lowercase()}"
 }
 
 /**
- * A key whose resource is a `<plurals>` item. The counted number travels as `TeeTextArg.Count`.
+ * A key whose resource is a `<plurals>` item. The counted number travels as `DomainCopyArg.Count`.
  */
 interface TeePluralCopyKey : TeeCopyKey

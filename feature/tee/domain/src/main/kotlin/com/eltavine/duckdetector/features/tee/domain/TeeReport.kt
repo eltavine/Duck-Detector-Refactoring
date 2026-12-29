@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.domain
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
@@ -75,10 +77,10 @@ data class TeeReport(
             sections = emptyList(),
             certificates = emptyList(),
             copy = TeeReportCopy(
-                headline = TeeText.Message(TeeReportCopyKey.HEADLINE_LOADING),
-                summary = TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING),
-                trustSummary = TeeText.Message(TeeTrustCopyKey.PENDING),
-                collapsedSummary = TeeText.Message(TeeCollapsedCopyKey.LOADING),
+                headline = DomainCopyText.Message(TeeReportCopyKey.HEADLINE_LOADING),
+                summary = DomainCopyText.Message(TeeReportCopyKey.SUMMARY_LOADING),
+                trustSummary = DomainCopyText.Message(TeeTrustCopyKey.PENDING),
+                collapsedSummary = DomainCopyText.Message(TeeCollapsedCopyKey.LOADING),
             ),
         )
 
@@ -103,8 +105,8 @@ data class TeeReport(
                             body = message,
                             level = TeeSignalLevel.FAIL,
                             copy = TeeEvidenceItemCopy(
-                                title = TeeText.Message(TeeCardCopyKey.FAILED_COLLECTION_TITLE),
-                                body = TeeText.Literal(message),
+                                title = DomainCopyText.Message(TeeCardCopyKey.FAILED_COLLECTION_TITLE),
+                                body = DomainCopyText.Literal(message),
                             ),
                         ),
                     ),
@@ -113,11 +115,11 @@ data class TeeReport(
             certificates = emptyList(),
             failureMessage = message,
             copy = TeeReportCopy(
-                headline = TeeText.Message(TeeReportCopyKey.HEADLINE_FAILED),
-                summary = TeeText.Literal(message),
-                trustSummary = TeeText.Message(TeeTrustCopyKey.UNAVAILABLE),
-                collapsedSummary = TeeText.Message(TeeCollapsedCopyKey.FAILED),
-                failureMessage = TeeText.Literal(message),
+                headline = DomainCopyText.Message(TeeReportCopyKey.HEADLINE_FAILED),
+                summary = DomainCopyText.Literal(message),
+                trustSummary = DomainCopyText.Message(TeeTrustCopyKey.UNAVAILABLE),
+                collapsedSummary = DomainCopyText.Message(TeeCollapsedCopyKey.FAILED),
+                failureMessage = DomainCopyText.Literal(message),
             ),
         )
     }

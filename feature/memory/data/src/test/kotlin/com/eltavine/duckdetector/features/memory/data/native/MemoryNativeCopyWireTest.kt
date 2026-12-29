@@ -16,6 +16,8 @@
 
 package com.eltavine.duckdetector.features.memory.data.native
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.memory.domain.MemoryNativeCopyId
 import com.eltavine.duckdetector.features.memory.domain.TextArg
 import com.eltavine.duckdetector.features.memory.domain.UiText
@@ -28,7 +30,7 @@ class MemoryNativeCopyWireTest {
 
     @Test
     fun `wire parses code, literal arguments and nested evidence`() {
-        val label = parse(msg("legacy_map_cache_app")) as UiText.Message
+        val label = parse(msg("legacy_map_cache_app")) as DomainCopyText.Message
         assertEquals(MemoryNativeCopyId.LEGACY_MAP_CACHE_APP, label.key)
         assertTrue(label.args.isEmpty())
 
@@ -37,12 +39,12 @@ class MemoryNativeCopyWireTest {
                 "legacy_map_detail_cache_view_differs",
                 msg("legacy_map_cache_zygote"),
             ),
-        ) as UiText.Message
+        ) as DomainCopyText.Message
         assertEquals(MemoryNativeCopyId.LEGACY_MAP_DETAIL_CACHE_VIEW_DIFFERS, detail.key)
-        val nested = detail.args.single() as TextArg.Nested
+        val nested = detail.args.single() as DomainCopyArg.Nested
         assertEquals(
             MemoryNativeCopyId.LEGACY_MAP_CACHE_ZYGOTE,
-            (nested.text as UiText.Message).key,
+            (nested.text as DomainCopyText.Message).key,
         )
     }
 
@@ -52,8 +54,8 @@ class MemoryNativeCopyWireTest {
         for (hex in listOf(hex(evidence), hex(evidence).uppercase())) {
             val message = parse(
                 msg("legacy_map_detail_exec_inode_differs", "L:$hex"),
-            ) as UiText.Message
-            assertEquals(TextArg.Literal(evidence), message.args.single())
+            ) as DomainCopyText.Message
+            assertEquals(DomainCopyArg.Literal(evidence), message.args.single())
         }
     }
 
@@ -80,7 +82,7 @@ class MemoryNativeCopyWireTest {
         assertNull(parse("M:legacy_map_cache_app:257"))
         var nested = msg("legacy_map_cache_app")
         repeat(16) { nested = msg("legacy_map_detail_cache_view_differs", nested) }
-        assertTrue(parse(nested) is UiText.Message)
+        assertTrue(parse(nested) is DomainCopyText.Message)
         assertNull(parse(msg("legacy_map_detail_cache_view_differs", nested)))
     }
 

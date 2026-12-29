@@ -17,25 +17,17 @@
 
 package com.eltavine.duckdetector.features.memory.domain
 
+import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 /** Domain identifiers accepted by typed feature copy: runtime copy plus native probe copy. */
-sealed interface MemoryTextKey
+sealed interface MemoryTextKey : CopyKey
 
-/** Feature-internal text descriptors used by data producers; presentation binds them to CopyKey. */
-sealed interface UiText {
-    data class Literal(val value: String) : UiText
-    class Message(val key: MemoryTextKey, val args: List<TextArg>) : UiText {
-        constructor(key: MemoryTextKey, vararg args: TextArg) : this(key, args.toList())
-    }
-    class Plural(val key: MemoryTextKey, val count: Long, val args: List<TextArg>) : UiText {
-        constructor(key: MemoryTextKey, count: Long, vararg args: TextArg) : this(key, count, args.toList())
-    }
-}
+/** Memory-owned descriptors; the shared shape lives in core:copy, the key stays feature-owned. */
+typealias UiText = DomainCopyText<MemoryTextKey>
 
-sealed interface TextArg {
-    data class Literal(val value: String) : TextArg
-    data class Count(val value: Long) : TextArg
-    data class Nested(val text: UiText) : TextArg
-}
+typealias TextArg = DomainCopyArg<MemoryTextKey>
 
 data class MemoryFindingCopy(val label: UiText, val detail: UiText? = null)
 data class MemoryMethodCopy(val label: UiText? = null, val summary: UiText, val detail: UiText)

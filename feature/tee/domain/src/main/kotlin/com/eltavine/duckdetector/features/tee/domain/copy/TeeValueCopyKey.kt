@@ -16,11 +16,15 @@
 
 package com.eltavine.duckdetector.features.tee.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 /**
  * Typed value templates for trust-path rows, attestation rows, and the summary signals.
  *
  * Values that originate as raw diagnostics (certificate details, issuer names, errors) travel as
- * [TeeTextArg.Literal] or [TeeText.Literal], never through an English lookup.
+ * [DomainCopyArg.Literal] or [DomainCopyText.Literal], never through an English lookup.
  */
 enum class TeeValueCopyKey : TeeCopyKey {
     VAL_LIST_PAIR,

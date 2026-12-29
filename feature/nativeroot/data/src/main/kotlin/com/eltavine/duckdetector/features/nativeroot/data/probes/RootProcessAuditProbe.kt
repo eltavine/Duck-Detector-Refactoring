@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.platform.BoundedBinderCall
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
@@ -59,8 +61,8 @@ class RootProcessAuditProbe {
         NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY, "Unavailable",
             NativeRootMethodOutcome.SUPPORT, reason,
             NativeRootMethodCopy(
-                summary = UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
-                detail = UiText.Literal(reason),
+                summary = DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
+                detail = DomainCopyText.Literal(reason),
             ))
     })
 
@@ -76,8 +78,8 @@ class RootProcessAuditProbe {
                     deniedCount = 0,
                     findings = emptyList(),
                     detail = "Could not enumerate $PROC_ROOT.",
-                    detailCopy = UiText.Message(
-                        NativeRootCopyId.ROOT_PROCESS_ENV_ENUM_FAILED, TextArg.Literal(PROC_ROOT),
+                    detailCopy = DomainCopyText.Message(
+                        NativeRootCopyId.ROOT_PROCESS_ENV_ENUM_FAILED, DomainCopyArg.Literal(PROC_ROOT),
                     ),
                 )
 
@@ -131,10 +133,10 @@ class RootProcessAuditProbe {
             deniedCount = deniedCount,
             findings = findings,
             detail = "Checked $checked process status/statm pair(s); denied=$deniedCount.",
-            detailCopy = UiText.Message(
+            detailCopy = DomainCopyText.Message(
                 NativeRootCopyId.ROOT_PROCESS_ENV_CHECKED,
-                TextArg.Literal(checked.toString()),
-                TextArg.Literal(deniedCount.toString()),
+                DomainCopyArg.Literal(checked.toString()),
+                DomainCopyArg.Literal(deniedCount.toString()),
             ),
         )
     }

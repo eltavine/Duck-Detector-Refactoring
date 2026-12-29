@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import android.app.Application
 import android.content.Context
 import android.os.Process
@@ -102,7 +104,7 @@ open class UidIdentityProbe(
                 },
                 detailMonospace = true,
                 labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_HOST_PACKAGE_SHARES_UID),
-                valueCopy = VirtualizationCopyText.Literal(hostPackages.joinToString(separator = ", ")),
+                valueCopy = DomainCopyText.Literal(hostPackages.joinToString(separator = ", ")),
             )
         }
 
@@ -121,7 +123,7 @@ open class UidIdentityProbe(
                 },
                 detailMonospace = true,
                 labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_UID_MISSING_SELF),
-                valueCopy = VirtualizationCopyText.Literal(packageName),
+                valueCopy = DomainCopyText.Literal(packageName),
             )
         }
 
@@ -156,7 +158,7 @@ open class UidIdentityProbe(
                 detail = "Expected process name to start with $packageName",
                 detailMonospace = true,
                 labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_UNEXPECTED_PROCESS),
-                valueCopy = VirtualizationCopyText.Literal(processName),
+                valueCopy = DomainCopyText.Literal(processName),
                 detailCopy = message(
                     VirtualizationCopyId.SIGNAL_PROCESS_IDENTITY_DETAIL,
                     rawArg(packageName),

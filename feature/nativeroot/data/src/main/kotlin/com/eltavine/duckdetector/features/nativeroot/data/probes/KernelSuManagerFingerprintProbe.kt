@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -86,7 +88,7 @@ class KernelSuManagerFingerprintProbe(
                 traitHitCount = 0,
                 findings = emptyList(),
                 detail = "Context unavailable.",
-                detailCopy = UiText.Message(NativeRootCopyId.MANAGER_ENV_CONTEXT_UNAVAILABLE),
+                detailCopy = DomainCopyText.Message(NativeRootCopyId.MANAGER_ENV_CONTEXT_UNAVAILABLE),
             )
 
         val inventoryResult = (packageInventoryReader
@@ -110,7 +112,7 @@ class KernelSuManagerFingerprintProbe(
                     InstalledPackageVisibility.FULL ->
                         "Known KernelSU manager packages were not visible."
                 },
-                detailCopy = UiText.Message(
+                detailCopy = DomainCopyText.Message(
                     when (visibility) {
                         InstalledPackageVisibility.RESTRICTED -> NativeRootCopyId.MANAGER_ENV_RESTRICTED
                         InstalledPackageVisibility.UNKNOWN -> NativeRootCopyId.MANAGER_ENV_UNKNOWN
@@ -161,10 +163,10 @@ class KernelSuManagerFingerprintProbe(
         }
         val detail = technicalDetail +
             "\nThis is only a weak corroboration signal. Package visibility, repackaging, or a renamed manager can all hide or alter it."
-        val detailCopy = UiText.Message(
+        val detailCopy = DomainCopyText.Message(
             NativeRootCopyId.APPEND_LINE,
-            TextArg.Literal(technicalDetail),
-            TextArg.Nested(UiText.Message(NativeRootCopyId.MANAGER_ENV_CAVEAT)),
+            DomainCopyArg.Literal(technicalDetail),
+            DomainCopyArg.Nested(DomainCopyText.Message(NativeRootCopyId.MANAGER_ENV_CAVEAT)),
         )
 
         return KernelSuManagerFingerprintProbeResult(
@@ -183,11 +185,11 @@ class KernelSuManagerFingerprintProbe(
                     severity = NativeRootFindingSeverity.WARNING,
                     detailMonospace = true,
                     copy = NativeRootFindingCopy(
-                        label = UiText.Message(NativeRootCopyId.FINDING_KSU_MANAGER_MANIFEST),
+                        label = DomainCopyText.Message(NativeRootCopyId.FINDING_KSU_MANAGER_MANIFEST),
                         value = if (traitHitCount > 0) {
-                            UiText.Message(NativeRootCopyId.M_TRAITS_VALUE, TextArg.Literal(traitHitCount.toString()))
+                            DomainCopyText.Message(NativeRootCopyId.M_TRAITS_VALUE, DomainCopyArg.Literal(traitHitCount.toString()))
                         } else {
-                            UiText.Message(NativeRootCopyId.VALUE_PRESENT)
+                            DomainCopyText.Message(NativeRootCopyId.VALUE_PRESENT)
                         },
                         detail = detailCopy,
                     ),

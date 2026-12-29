@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxTiocstiBoundarySnapshot
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxTiocstiBoundaryState
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxMode
@@ -54,19 +58,21 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
         reason = reason,
     )
 
-    private fun SelinuxText.keys(): List<SelinuxCopyKey> = when (this) {
-        is SelinuxText.Message -> listOf(key) + args.flatMap { it.keys() }
-        is SelinuxText.Plural -> listOf(key) + args.flatMap { it.keys() }
-        is SelinuxText.Literal -> emptyList()
+    private fun DomainCopyText<*>.keys(): List<SelinuxCopyKey> = when (this) {
+        is DomainCopyText.Message<*> -> listOf(key as SelinuxCopyKey) + args.flatMap { it.keys() }
+        is DomainCopyText.Plural<*> -> listOf(key as SelinuxCopyKey) + args.flatMap { it.keys() }
+        is DomainCopyText.Literal -> emptyList()
+        is DomainCopyText.Join -> emptyList()
     }
 
-    private fun SelinuxTextArg.keys(): List<SelinuxCopyKey> = when (this) {
-        is SelinuxTextArg.Nested -> text.keys()
-        is SelinuxTextArg.Literal, is SelinuxTextArg.Count -> emptyList()
+    private fun DomainCopyArg<*>.keys(): List<SelinuxCopyKey> = when (this) {
+        is DomainCopyArg.Nested -> text.keys()
+        is DomainCopyArg.Literal, is DomainCopyArg.Count -> emptyList()
+        is DomainCopyArg.Extra<*> -> emptyList()
     }
 
-    private fun SelinuxText.message(key: SelinuxCopyKey): SelinuxText.Message {
-        val message = this as SelinuxText.Message
+    private fun DomainCopyText<SelinuxCopyKey>.message(key: SelinuxCopyKey): DomainCopyText.Message<SelinuxCopyKey> {
+        val message = this as DomainCopyText.Message<SelinuxCopyKey>
         assertEquals(key, message.key)
         return message
     }
@@ -78,7 +84,7 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
         assertTrue(denied.details.orEmpty().contains("does not prove an unmodified policy"))
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_DENIED_EACCES,
-            (denied.statusCopy as SelinuxText.Message).key,
+            (denied.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         val deniedDetails = denied.detailCopy.orEmpty().map { it.keys().first() }
         assertEquals(listOf(K.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE, K.DETAIL_TIOCSTI_DENIED_EACCES), deniedDetails)
@@ -88,27 +94,27 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
                 "ENFORCING", "10123", "u:r:untrusted_app_34:s0:c512,c768", "0",
                 "0", "3", "0", "0", "0", "-1", "13",
             ),
-            evidence.args.map { (it as SelinuxTextArg.Literal).value },
+            evidence.args.map { (it as DomainCopyArg.Literal).value },
         )
 
         val notDenied = SelinuxTiocstiBoundaryProbe.interpret(snapshot(errno = 1), SelinuxMode.ENFORCING)
         assertTrue(notDenied.details.orEmpty().contains("not root-tool identification"))
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_NOT_DENIED,
-            (notDenied.statusCopy as SelinuxText.Message).key,
+            (notDenied.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE, K.DETAIL_TIOCSTI_NOT_DENIED_STRONG),
             notDenied.detailCopy.orEmpty().map { it.keys().first() },
         )
         val strongNote = notDenied.detailCopy.orEmpty()[1].message(K.DETAIL_TIOCSTI_NOT_DENIED_STRONG)
-        assertEquals(listOf("ENFORCING"), strongNote.args.map { (it as SelinuxTextArg.Literal).value })
+        assertEquals(listOf("ENFORCING"), strongNote.args.map { (it as DomainCopyArg.Literal).value })
 
         val allowed = SelinuxTiocstiBoundaryProbe.interpret(snapshot(ret = 0), SelinuxMode.ENFORCING)
         assertEquals("TIOCSTI succeeded", allowed.status)
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_TIOCSTI_SUCCEEDED,
-            (allowed.statusCopy as SelinuxText.Message).key,
+            (allowed.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE, K.DETAIL_TIOCSTI_NOT_DENIED_STRONG),
@@ -134,7 +140,7 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
             permissive.detailCopy.orEmpty().map { it.keys().first() },
         )
         val permissiveNote = permissive.detailCopy.orEmpty()[1].message(K.DETAIL_TIOCSTI_NOT_DENIED_MODE)
-        assertEquals(listOf("PERMISSIVE"), permissiveNote.args.map { (it as SelinuxTextArg.Literal).value })
+        assertEquals(listOf("PERMISSIVE"), permissiveNote.args.map { (it as DomainCopyArg.Literal).value })
 
         val disabled = SelinuxTiocstiBoundaryProbe.interpret(snapshot(ret = 0), SelinuxMode.DISABLED)
         assertNull(disabled.isSecure)
@@ -147,7 +153,7 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
             requireNotNull(disabled.statusCopy).keys(),
         )
         val disabledNote = disabled.detailCopy.orEmpty()[1].message(K.DETAIL_TIOCSTI_NOT_DENIED_MODE)
-        assertEquals(listOf("DISABLED"), disabledNote.args.map { (it as SelinuxTextArg.Literal).value })
+        assertEquals(listOf("DISABLED"), disabledNote.args.map { (it as DomainCopyArg.Literal).value })
     }
 
     @Test
@@ -156,21 +162,21 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
             snapshot(state = SelinuxTiocstiBoundaryState.TRACED, reason = "TracerPid is nonzero"),
             SelinuxMode.ENFORCING,
         )
-        assertEquals(SelinuxCommonCopyKey.VALUE_INCONCLUSIVE, (traced.statusCopy as SelinuxText.Message).key)
+        assertEquals(SelinuxCommonCopyKey.VALUE_INCONCLUSIVE, (traced.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key)
         assertTrue(traced.details.orEmpty().contains("reason=TracerPid is nonzero"))
         assertEquals(
             listOf(K.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE, K.DETAIL_BOUNDARY_REASON),
             traced.detailCopy.orEmpty().map { it.keys().first() },
         )
         val reason = traced.detailCopy.orEmpty()[1].message(K.DETAIL_BOUNDARY_REASON)
-        assertEquals(listOf("TracerPid is nonzero"), reason.args.map { (it as SelinuxTextArg.Literal).value })
+        assertEquals(listOf("TracerPid is nonzero"), reason.args.map { (it as DomainCopyArg.Literal).value })
 
         val domain = SelinuxTiocstiBoundaryProbe.interpret(
             snapshot(ret = 0, context = "u:r:platform_app:s0"),
             SelinuxMode.ENFORCING,
         )
         assertTrue(domain.details.orEmpty().contains("untrusted_app"))
-        assertEquals(SelinuxCommonCopyKey.VALUE_INCONCLUSIVE, (domain.statusCopy as SelinuxText.Message).key)
+        assertEquals(SelinuxCommonCopyKey.VALUE_INCONCLUSIVE, (domain.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key)
         assertEquals(
             listOf(K.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE, K.DETAIL_TIOCSTI_CONTEXT_NOT_ORDINARY),
             domain.detailCopy.orEmpty().map { it.keys().first() },
@@ -183,19 +189,19 @@ class SelinuxTiocstiBoundaryTypedCopyTest {
             snapshot(state = SelinuxTiocstiBoundaryState.UNAVAILABLE, reason = "open /dev/ptmx failed"),
             SelinuxMode.ENFORCING,
         )
-        assertEquals(SelinuxCommonCopyKey.VALUE_UNAVAILABLE, (unavailable.statusCopy as SelinuxText.Message).key)
+        assertEquals(SelinuxCommonCopyKey.VALUE_UNAVAILABLE, (unavailable.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key)
         assertEquals(
             listOf(K.DETAIL_TIOCSTI_BOUNDARY_EVIDENCE, K.DETAIL_BOUNDARY_REASON),
             unavailable.detailCopy.orEmpty().map { it.keys().first() },
         )
         val reason = unavailable.detailCopy.orEmpty()[1].message(K.DETAIL_BOUNDARY_REASON)
-        assertEquals(listOf("open /dev/ptmx failed"), reason.args.map { (it as SelinuxTextArg.Literal).value })
+        assertEquals(listOf("open /dev/ptmx failed"), reason.args.map { (it as DomainCopyArg.Literal).value })
 
         val missing = SelinuxTiocstiBoundaryProbe.interpret(null, SelinuxMode.ENFORCING)
         assertNull(missing.isSecure)
         assertEquals("Unavailable", missing.status)
         assertEquals("No TIOCSTI boundary observation.", missing.details)
-        assertEquals(SelinuxCommonCopyKey.VALUE_UNAVAILABLE, (missing.statusCopy as SelinuxText.Message).key)
+        assertEquals(SelinuxCommonCopyKey.VALUE_UNAVAILABLE, (missing.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key)
         assertEquals(
             listOf(K.DETAIL_TIOCSTI_NO_OBSERVATION),
             missing.detailCopy.orEmpty().map { it.keys().first() },

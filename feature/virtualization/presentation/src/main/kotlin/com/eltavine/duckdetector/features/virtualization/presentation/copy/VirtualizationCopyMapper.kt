@@ -5,6 +5,10 @@
 
 package com.eltavine.duckdetector.features.virtualization.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyArg
@@ -18,19 +22,19 @@ object VirtualizationCopyMapper {
         return VirtualizationCopyKey.valueOf(id.name)
     }
 
-    fun toUiText(text: VirtualizationCopyText): UiText {
+    fun toUiText(text: DomainCopyText<*>): UiText {
         return when (text) {
-            is VirtualizationCopyText.Literal -> UiText.Literal(text.value)
-            is VirtualizationCopyText.Message -> UiText.Message(
-                key = key(text.id),
+            is DomainCopyText.Literal -> UiText.Literal(text.value)
+            is DomainCopyText.Message -> UiText.Message(
+                key = key(text.key as? VirtualizationCopyId ?: error("Non-Virtualization copy key")),
                 args = text.args.map(::toTextArg),
             )
-            is VirtualizationCopyText.Plural -> UiText.Plural(
-                key = key(text.id),
+            is DomainCopyText.Plural -> UiText.Plural(
+                key = key(text.key as? VirtualizationCopyId ?: error("Non-Virtualization copy key")),
                 count = text.count,
                 args = text.args.map(::toTextArg),
             )
-            is VirtualizationCopyText.Join -> join(
+            is DomainCopyText.Join -> join(
                 text.parts.map(::toUiText),
                 text.separator,
             )
@@ -47,18 +51,19 @@ object VirtualizationCopyMapper {
     }
 
     fun message(id: VirtualizationCopyId, vararg args: VirtualizationCopyArg): UiText {
-        return toUiText(VirtualizationCopyText.Message(id, args.toList()))
+        return toUiText(DomainCopyText.Message(id, args.toList()))
     }
 
     fun plural(id: VirtualizationCopyId, count: Int, vararg args: VirtualizationCopyArg): UiText {
-        return toUiText(VirtualizationCopyText.Plural(id, count.toLong(), args.toList()))
+        return toUiText(DomainCopyText.Plural(id, count.toLong(), args.toList()))
     }
 
-    private fun toTextArg(arg: VirtualizationCopyArg): TextArg {
+    private fun toTextArg(arg: DomainCopyArg<*>): TextArg {
         return when (arg) {
-            is VirtualizationCopyArg.Raw -> TextArg.Literal(arg.value)
-            is VirtualizationCopyArg.Count -> TextArg.Count(arg.value)
-            is VirtualizationCopyArg.Text -> TextArg.Nested(toUiText(arg.value))
+            is DomainCopyArg.Literal -> TextArg.Literal(arg.value)
+            is DomainCopyArg.Count -> TextArg.Count(arg.value)
+            is DomainCopyArg.Nested -> TextArg.Nested(toUiText(arg.text))
+            else -> error("Unsupported Virtualization copy argument")
         }
     }
 

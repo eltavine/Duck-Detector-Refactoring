@@ -7,6 +7,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.domain.TeeVerdict
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCheckValueCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCryptoCheckCopyKey
@@ -22,29 +28,29 @@ class TeeProducerCopyCoverageTest {
 
     @Test
     fun `check fragments keep raw diagnostics as literal arguments`() {
-        val raw: TeeTextArg = TeeTextArg.Literal("Binder: DEAD_OBJECT")
+        val raw: TeeTextArg = DomainCopyArg.Literal("Binder: DEAD_OBJECT")
         assertEquals(
-            TeeText.Message(TeeCheckValueCopyKey.CHK_DID_NOT_COMPLETE, listOf(raw)),
+            DomainCopyText.Message<TeeCopyKey>(TeeCheckValueCopyKey.CHK_DID_NOT_COMPLETE, listOf(raw)),
             checkValue(TeeCheckValueCopyKey.CHK_DID_NOT_COMPLETE, raw),
         )
         assertEquals(
-            TeeText.Message(TeeCheckValueCopyKey.CHK_GRANT_FAILED, listOf(raw)),
+            DomainCopyText.Message<TeeCopyKey>(TeeCheckValueCopyKey.CHK_GRANT_FAILED, listOf(raw)),
             checkValue(TeeCheckValueCopyKey.CHK_GRANT_FAILED, raw),
         )
         assertEquals(
-            TeeText.Message(TeeCheckValueCopyKey.CHK_CLEAN),
+            DomainCopyText.Message<TeeCopyKey>(TeeCheckValueCopyKey.CHK_CLEAN),
             checkValue(TeeCheckValueCopyKey.CHK_CLEAN),
         )
         assertEquals(
-            TeeText.Message(TeeCheckValueCopyKey.CHK_SC_THRESHOLD, listOf(TeeTextArg.Literal("1.25"))),
-            checkValue(TeeCheckValueCopyKey.CHK_SC_THRESHOLD, TeeTextArg.Literal("1.25")),
+            DomainCopyText.Message<TeeCopyKey>(TeeCheckValueCopyKey.CHK_SC_THRESHOLD, listOf(DomainCopyArg.Literal("1.25"))),
+            checkValue(TeeCheckValueCopyKey.CHK_SC_THRESHOLD, DomainCopyArg.Literal("1.25")),
         )
     }
 
     @Test
     fun `every crypto check display name has its own typed message`() {
         val reached = TeeCryptoCheckCopyKey.entries.map { key ->
-            val text = cryptoCheckName(key) as TeeText.Message
+            val text = cryptoCheckName(key) as DomainCopyText.Message<TeeCopyKey>
             assertEquals(key, text.key)
             assertTrue(text.args.isEmpty())
             text.key
@@ -60,7 +66,7 @@ class TeeProducerCopyCoverageTest {
         items.forEach { item ->
             assertNotNull("${item.title} / ${item.body} lost its typed copy", item.copy)
         }
-        assertTrue(report.sections.all { it.titleCopy is TeeText.Message })
+        assertTrue(report.sections.all { it.titleCopy is DomainCopyText.Message<TeeCopyKey> })
         assertTrue(report.signals.isNotEmpty())
         report.signals.forEach { signal ->
             assertNotNull("${signal.label} / ${signal.value} lost its typed copy", signal.copy)
@@ -71,8 +77,8 @@ class TeeProducerCopyCoverageTest {
         val summary = summaryCopyFor(
             TeeVerdict.CONSISTENT, baseArtifacts(), emptyList(), emptyList(), items,
             nativeProbesAvailable = true,
-        ) as TeeText.Message
+        ) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeReportCopyKey.SUMMARY_CONSISTENT_WITH_INDICATOR, summary.key)
-        assertEquals(1, summary.args.filterIsInstance<TeeTextArg.Nested>().size)
+        assertEquals(1, summary.args.filterIsInstance<DomainCopyArg.Nested>().size)
     }
 }

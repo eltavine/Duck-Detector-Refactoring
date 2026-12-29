@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxNativeAuditBridge
 import com.eltavine.duckdetector.features.selinux.data.native.SelinuxNativeAuditSnapshot
 import com.eltavine.duckdetector.features.selinux.domain.copy.SelinuxCopyKey
@@ -31,9 +35,10 @@ import org.junit.Test
 class SelinuxAuditRuntimeCopyTest {
 
     private fun SelinuxText?.key(): SelinuxCopyKey = when (val text = this) {
-        is SelinuxText.Message -> text.key
-        is SelinuxText.Plural -> text.key
-        is SelinuxText.Literal -> error("expected keyed text, got literal: ${text.value}")
+        is DomainCopyText.Message<SelinuxCopyKey> -> text.key
+        is DomainCopyText.Plural<SelinuxCopyKey> -> text.key
+        is DomainCopyText.Literal -> error("expected keyed text, got literal: ${text.value}")
+        is DomainCopyText.Join -> error("SELinux audit copy does not produce joined descriptors")
         null -> error("expected keyed text, got null")
     }
 
@@ -112,9 +117,9 @@ class SelinuxAuditRuntimeCopyTest {
         assertTrue(hit.strongSignal)
         assertEquals(SelinuxRowsCopyKey.AUDIT_EVIDENCE_TCONTEXT_MISMATCH, hit.labelCopy.key())
         assertEquals(
-            SelinuxText.Message(
+            DomainCopyText.Message<SelinuxCopyKey>(
                 SelinuxRowsCopyKey.AUDIT_EVIDENCE_EXPECTED_TCONTEXT,
-                listOf(SelinuxTextArg.Literal("u:object_r:system_file:s0")),
+                listOf(DomainCopyArg.Literal("u:object_r:system_file:s0")),
             ),
             hit.valueCopy,
         )
@@ -163,9 +168,9 @@ class SelinuxAuditRuntimeCopyTest {
             result.failureReason,
         )
         assertEquals(
-            SelinuxText.Message(
+            DomainCopyText.Message<SelinuxCopyKey>(
                 SelinuxRowsCopyKey.AUDIT_FAILURE_DIRECT_PROBE_STILL_WORKED,
-                listOf(SelinuxTextArg.Nested(SelinuxText.Message(SelinuxRowsCopyKey.AUDIT_LOGCAT_TIMEOUT))),
+                listOf(DomainCopyArg.Nested(DomainCopyText.Message<SelinuxCopyKey>(SelinuxRowsCopyKey.AUDIT_LOGCAT_TIMEOUT))),
             ),
             result.failureReasonCopy,
         )
@@ -183,9 +188,9 @@ class SelinuxAuditRuntimeCopyTest {
             result.failureReason,
         )
         assertEquals(
-            SelinuxText.Message(
+            DomainCopyText.Message<SelinuxCopyKey>(
                 SelinuxRowsCopyKey.AUDIT_FAILURE_DIRECT_PROBE_STILL_WORKED,
-                listOf(SelinuxTextArg.Literal("symbol lookup failed")),
+                listOf(DomainCopyArg.Literal("symbol lookup failed")),
             ),
             result.failureReasonCopy,
         )

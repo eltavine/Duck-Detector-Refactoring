@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.tee.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -90,9 +94,9 @@ class TeeRepository(
                 TeeSoterState(
                     coverageLimited = true,
                     summary = "Soter probe unavailable: ${PlatformFailureName.of(it)}",
-                    summaryCopy = TeeText.Message(
+                    summaryCopy = DomainCopyText.Message(
                         TeeIndicatorCopyKey.IND_SOTER_PROBE_UNAVAILABLE_BODY,
-                        listOf(TeeTextArg.Literal(PlatformFailureName.of(it))),
+                        listOf(DomainCopyArg.Literal(PlatformFailureName.of(it))),
                     ),
                 )
             }

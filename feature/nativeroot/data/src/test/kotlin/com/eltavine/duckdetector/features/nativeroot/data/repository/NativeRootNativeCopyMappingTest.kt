@@ -13,9 +13,12 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeSnapshot
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopyId
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootTextKey
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import org.junit.Assert.assertEquals
@@ -36,11 +39,11 @@ class NativeRootNativeCopyMappingTest {
 
     @Test
     fun `typed detail copies are nested into method templates while raw details stay intact`() {
-        val sideChannel = UiText.Message(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, literal("13"))
-        val superkey = UiText.Message(NativeRootNativeCopyId.PRCTL_LABEL)
-        val devpts = UiText.Message(NativeRootNativeCopyId.PRCTL_DETAIL_VERSION, literal("v1"))
-        val boundary = UiText.Message(NativeRootNativeCopyId.PRCTL_DETAIL_ALTERNATIVE, literal("2"), literal("v1"))
-        val susfs = UiText.Message(NativeRootNativeCopyId.SUSFS_DETAIL_ATTEMPT, literal("1"), literal("2"))
+        val sideChannel = DomainCopyText.Message<NativeRootTextKey>(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, literal("13"))
+        val superkey = DomainCopyText.Message<NativeRootTextKey>(NativeRootNativeCopyId.PRCTL_LABEL)
+        val devpts = DomainCopyText.Message<NativeRootTextKey>(NativeRootNativeCopyId.PRCTL_DETAIL_VERSION, literal("v1"))
+        val boundary = DomainCopyText.Message<NativeRootTextKey>(NativeRootNativeCopyId.PRCTL_DETAIL_ALTERNATIVE, literal("2"), literal("v1"))
+        val susfs = DomainCopyText.Message<NativeRootTextKey>(NativeRootNativeCopyId.SUSFS_DETAIL_ATTEMPT, literal("1"), literal("2"))
         val snapshot = NativeRootNativeSnapshot(
             available = true,
             kernelPatchSideChannelDetail = "raw side channel",
@@ -67,7 +70,7 @@ class NativeRootNativeCopyMappingTest {
         assertTrue(superkeyRow.detail.contains("Test Result: raw superkey"))
 
         val devptsRow = methodRow(snapshot, "devpts permission check")
-        val devptsDetail = devptsRow.copy!!.detail as UiText.Message
+        val devptsDetail = devptsRow.copy!!.detail as DomainCopyText.Message<NativeRootTextKey>
         assertEquals(NativeRootCopyId.M_DEVPTS_DETAIL, devptsDetail.key)
         assertSame(devpts, devptsDetail.nested(1))
         assertTrue(devptsRow.detail.contains("raw devpts"))
@@ -77,7 +80,7 @@ class NativeRootNativeCopyMappingTest {
         assertTrue(boundaryRow.detail.contains("raw boundary"))
 
         val susfsRow = methodRow(snapshot, "susfsSideChannel")
-        val susfsResult = (susfsRow.copy!!.detail as UiText.Message).nested(0) as UiText.Message
+        val susfsResult = (susfsRow.copy!!.detail as DomainCopyText.Message<NativeRootTextKey>).nested(0) as DomainCopyText.Message<NativeRootTextKey>
         assertEquals(NativeRootCopyId.M_SUSFS_DETAIL_RESULT, susfsResult.key)
         assertSame(susfs, susfsResult.nested(0))
         assertTrue(susfsRow.detail.contains("Test Result: raw susfs"))
@@ -102,26 +105,27 @@ class NativeRootNativeCopyMappingTest {
         assertNestedLiteral(methodRow(snapshot, "devpts permission check").copy!!.detail, NativeRootCopyId.M_DEVPTS_DETAIL, "legacy devpts", 1)
         assertNestedLiteral(methodRow(snapshot, "permission boundary check").copy!!.detail, NativeRootCopyId.M_PERMISSION_BOUNDARY_DETAIL, "legacy boundary", 0)
 
-        val susfs = methodRow(snapshot, "susfsSideChannel").copy!!.detail as UiText.Message
+        val susfs = methodRow(snapshot, "susfsSideChannel").copy!!.detail as DomainCopyText.Message<NativeRootTextKey>
         assertEquals(NativeRootCopyId.M_SUSFS_DETAIL, susfs.key)
-        val result = susfs.nested(0) as UiText.Message
+        val result = susfs.nested(0) as DomainCopyText.Message<NativeRootTextKey>
         assertEquals(NativeRootCopyId.M_SUSFS_DETAIL_RESULT, result.key)
-        assertEquals(UiText.Literal("legacy susfs"), result.nested(0))
+        assertEquals(DomainCopyText.Literal("legacy susfs"), result.nested(0))
     }
 
     private fun assertNested(text: UiText, key: NativeRootCopyId, expected: UiText) {
-        val message = text as UiText.Message
+        val message = text as DomainCopyText.Message<NativeRootTextKey>
         assertEquals(key, message.key)
         assertSame(expected, message.nested(0))
     }
 
     private fun assertNestedLiteral(text: UiText, key: NativeRootCopyId, raw: String, index: Int) {
-        val message = text as UiText.Message
+        val message = text as DomainCopyText.Message<NativeRootTextKey>
         assertEquals(key, message.key)
-        assertEquals(UiText.Literal(raw), message.nested(index))
+        assertEquals(DomainCopyText.Literal(raw), message.nested(index))
     }
 
-    private fun UiText.Message.nested(index: Int): UiText = (args[index] as TextArg.Nested).text
+    private fun DomainCopyText.Message<NativeRootTextKey>.nested(index: Int): UiText =
+        (args[index] as DomainCopyArg.Nested).text as UiText
 
-    private fun literal(value: String): TextArg = TextArg.Literal(value)
+    private fun literal(value: String): TextArg = DomainCopyArg.Literal(value)
 }

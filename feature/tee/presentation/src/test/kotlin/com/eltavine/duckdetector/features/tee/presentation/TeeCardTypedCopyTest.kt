@@ -17,6 +17,12 @@
 
 package com.eltavine.duckdetector.features.tee.presentation
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeCertificateItem
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
@@ -292,11 +298,11 @@ class TeeCardTypedCopyTest {
                 value = "raw signal value",
                 level = TeeSignalLevel.FAIL,
                 copy = TeeSignalCopy(
-                    label = TeeText.Message(TeeCardCopyKey.HEADER_TRUST),
-                    value = TeeText.Plural(
+                    label = DomainCopyText.Message<TeeCopyKey>(TeeCardCopyKey.HEADER_TRUST),
+                    value = DomainCopyText.Plural<TeeCopyKey>(
                         TeeAnomalyCountCopyKey.TAMPERED,
                         2,
-                        listOf(TeeTextArg.Count(2)),
+                        listOf(DomainCopyArg.Count(2)),
                     ),
                 ),
             ),
@@ -312,12 +318,12 @@ class TeeCardTypedCopyTest {
                         level = TeeSignalLevel.FAIL,
                         hiddenCopyText = "hidden-pem-payload",
                         copy = TeeEvidenceItemCopy(
-                            title = TeeText.Message(TeeCardCopyKey.FAILED_COLLECTION_TITLE),
-                            body = TeeText.Message(
+                            title = DomainCopyText.Message<TeeCopyKey>(TeeCardCopyKey.FAILED_COLLECTION_TITLE),
+                            body = DomainCopyText.Message<TeeCopyKey>(
                                 TeeReportCopyKey.SUMMARY_TAMPERED_FALLBACK,
                                 listOf(
-                                    TeeTextArg.Nested(TeeText.Literal("raw-hash")),
-                                    TeeTextArg.Literal("raw-tail"),
+                                    DomainCopyArg.Nested(DomainCopyText.Literal("raw-hash")),
+                                    DomainCopyArg.Literal("raw-tail"),
                                 ),
                             ),
                         ),
@@ -330,29 +336,29 @@ class TeeCardTypedCopyTest {
         networkState = TeeNetworkState(
             mode = TeeNetworkMode.ACTIVE,
             summary = "raw network summary",
-            summaryCopy = TeeText.Message(
+            summaryCopy = DomainCopyText.Message<TeeCopyKey>(
                 TeeNetworkCopyKey.REFRESHED,
-                listOf(TeeTextArg.Nested(TeeText.Literal("digest-raw"))),
+                listOf(DomainCopyArg.Nested(DomainCopyText.Literal("digest-raw"))),
             ),
         ),
         copy = TeeReportCopy(
-            headline = TeeText.Message(TeeReportCopyKey.HEADLINE_TAMPERED),
-            summary = TeeText.Plural(
+            headline = DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.HEADLINE_TAMPERED),
+            summary = DomainCopyText.Plural<TeeCopyKey>(
                 TeeAnomalyCountCopyKey.TAMPERED,
                 2,
-                listOf(TeeTextArg.Count(2)),
+                listOf(DomainCopyArg.Count(2)),
             ),
-            trustSummary = TeeText.Message(
+            trustSummary = DomainCopyText.Message<TeeCopyKey>(
                 TeeTrustSummaryCopyKey.TEMPLATE,
                 listOf(
-                    TeeTextArg.Nested(TeeText.Message(TeeHeaderValueCopyKey.TRUST_ROOT_GOOGLE)),
-                    TeeTextArg.Literal(""),
+                    DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeHeaderValueCopyKey.TRUST_ROOT_GOOGLE)),
+                    DomainCopyArg.Literal(""),
                 ),
             ),
-            collapsedSummary = TeeText.Plural(
+            collapsedSummary = DomainCopyText.Plural<TeeCopyKey>(
                 TeeAnomalyCountCopyKey.TAMPERED,
                 2,
-                listOf(TeeTextArg.Count(2)),
+                listOf(DomainCopyArg.Count(2)),
             ),
         ),
     )

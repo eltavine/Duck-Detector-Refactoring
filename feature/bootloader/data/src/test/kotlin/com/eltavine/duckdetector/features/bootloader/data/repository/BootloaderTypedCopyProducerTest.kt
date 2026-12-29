@@ -42,11 +42,11 @@ class BootloaderTypedCopyProducerTest {
 
         val lock = findings.single { it.id == "lock_state" }
         assertEquals("Derived from RootOfTrust.deviceLocked in attestation.", lock.detail)
-        assertEquals(BootloaderCopyId.DETAIL_LOCK_ROOT, lock.detailSpec?.id)
+        assertEquals(BootloaderCopyId.DETAIL_LOCK_ROOT, lock.detailSpec?.key)
 
         val trustFinding = findings.single { it.id == "trust_root" }
         assertEquals("Chain length: 3. Root classification: Google.\nRoot fingerprint: cafe", trustFinding.detail)
-        assertEquals(BootloaderCopyId.DETAIL_JOIN_LINE, trustFinding.detailSpec?.id)
+        assertEquals(BootloaderCopyId.DETAIL_JOIN_LINE, trustFinding.detailSpec?.key)
     }
 
     @Test
@@ -83,11 +83,11 @@ class BootloaderTypedCopyProducerTest {
 
         val tier = findings.single { it.id == "attestation_tier" }
         assertEquals("Certificate chain length: 3. Challenge matched generated nonce.", tier.detail)
-        assertEquals(BootloaderCopyId.DETAIL_JOIN_SPACE, tier.detailSpec?.id)
+        assertEquals(BootloaderCopyId.DETAIL_JOIN_SPACE, tier.detailSpec?.key)
 
         val chain = findings.single { it.id == "attestation_chain" }
         assertEquals("Chain signatures valid: true. Google attestation root matched.", chain.detail)
-        assertEquals(BootloaderCopyId.DETAIL_JOIN_SPACE, chain.detailSpec?.id)
+        assertEquals(BootloaderCopyId.DETAIL_JOIN_SPACE, chain.detailSpec?.key)
     }
 
     @Test
@@ -106,12 +106,12 @@ class BootloaderTypedCopyProducerTest {
         ).single()
 
         assertEquals("Enforcing", finding.value)
-        assertEquals(BootloaderCopyId.VALUE_PARTITION_ENFORCING, finding.valueSpec?.id)
+        assertEquals(BootloaderCopyId.VALUE_PARTITION_ENFORCING, finding.valueSpec?.key)
         assertEquals(
             "Source: Reflection\nPartition values typically map as 1=enforcing, 2=logging, 0=disabled.\nObserved value: 1",
             finding.detail,
         )
-        assertEquals(BootloaderCopyId.DETAIL_JOIN_LINE, finding.detailSpec?.id)
+        assertEquals(BootloaderCopyId.DETAIL_JOIN_LINE, finding.detailSpec?.key)
     }
 
     @Test
@@ -133,7 +133,7 @@ class BootloaderTypedCopyProducerTest {
         assertEquals(digest, finding.value)
         assertNull(finding.valueSpec)
         assertTrue(finding.detail.orEmpty().contains("Observed value: $digest"))
-        assertEquals(BootloaderCopyId.DETAIL_JOIN_LINE, finding.detailSpec?.id)
+        assertEquals(BootloaderCopyId.DETAIL_JOIN_LINE, finding.detailSpec?.key)
     }
 
     @Test
@@ -141,7 +141,7 @@ class BootloaderTypedCopyProducerTest {
         val unavailable = BootConsistencyResult(detail = "Boot consistency check unavailable.")
         assertEquals(
             BootloaderCopyId.DETAIL_BOOT_CONSISTENCY_UNAVAILABLE,
-            bootConsistencyDetailCopy(unavailable, snapshot(null)).id,
+            bootConsistencyDetailCopy(unavailable, snapshot(null)).key,
         )
 
         val state = BootConsistencyResult(
@@ -149,10 +149,10 @@ class BootloaderTypedCopyProducerTest {
             runtimeComparisonPerformed = true,
             runtimeVbmetaDigest = "aabb",
         )
-        assertEquals(BootloaderCopyId.DETAIL_BOOT_CONSISTENCY_MATCHED, bootConsistencyDetailCopy(state, snapshot(root)).id)
+        assertEquals(BootloaderCopyId.DETAIL_BOOT_CONSISTENCY_MATCHED, bootConsistencyDetailCopy(state, snapshot(root)).key)
         assertEquals(
             BootloaderCopyId.DETAIL_BOOT_CONSISTENCY_UNAVAILABLE,
-            bootConsistencyDetailCopy(state, snapshot(null)).id,
+            bootConsistencyDetailCopy(state, snapshot(null)).key,
         )
     }
 

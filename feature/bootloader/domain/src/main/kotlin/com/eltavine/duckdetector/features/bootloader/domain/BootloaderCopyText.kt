@@ -18,6 +18,9 @@
 package com.eltavine.duckdetector.features.bootloader.domain
 
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
+import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 
 /**
  * Typed description of a fixed Bootloader runtime sentence.
@@ -26,27 +29,12 @@ import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
  * [BootloaderFinding.value] and [BootloaderMethodResult.detail] for export. It additionally
  * attaches a typed copy descriptor when the sentence is assembled from Bootloader-owned fixed
  * wording. Presentation renders the descriptor through localized resources; raw evidence values
- * travel as [BootloaderCopyArg.Raw] and are never translated.
+ * travel as [DomainCopyArg.Literal] and are never translated.
  */
-data class BootloaderCopyText(
-    val id: BootloaderCopyId,
-    val args: List<BootloaderCopyArg> = emptyList(),
-)
+typealias BootloaderCopyText = DomainCopyText.Message<BootloaderCopyId>
 
-/** One argument of a localized Bootloader sentence. */
-sealed interface BootloaderCopyArg {
-    /** Raw evidence, a technical identifier, or an opaque producer error. */
-    data class Raw(val value: String) : BootloaderCopyArg
-
-    /** A numeric count rendered as text. */
-    data class Count(val value: Int) : BootloaderCopyArg
-
-    /** A nested fixed sentence. */
-    data class Text(val value: BootloaderCopyText) : BootloaderCopyArg
-
-    /** A trust-root classification rendered with the existing trust-root copy keys. */
-    data class TrustRoot(val value: TeeTrustRoot) : BootloaderCopyArg
-}
+/** One argument of a localized Bootloader sentence; trust roots ride as typed [DomainCopyArg.Extra]. */
+typealias BootloaderCopyArg = DomainCopyArg<BootloaderCopyId>
 
 /**
  * Stable identity of every fixed Bootloader runtime sentence that is not already covered by
@@ -55,7 +43,7 @@ sealed interface BootloaderCopyArg {
  * Names match the presentation copy key where one already exists; the presentation mapper keeps
  * the translation explicit instead of reflecting on enum names.
  */
-enum class BootloaderCopyId {
+enum class BootloaderCopyId : CopyKey {
     STATE_UNKNOWN,
 
     DETAIL_LOCK_ROOT,
@@ -204,16 +192,19 @@ enum class BootloaderCopyId {
 
 /** Builds a fixed copy descriptor bound to [id]. */
 fun bootloaderCopy(id: BootloaderCopyId, vararg args: BootloaderCopyArg): BootloaderCopyText =
-    BootloaderCopyText(id = id, args = args.toList())
+    DomainCopyText.Message(key = id, args = args.toList())
 
 /** Builds a raw literal argument for evidence values and technical identifiers. */
-fun rawCopyArg(value: String): BootloaderCopyArg = BootloaderCopyArg.Raw(value)
+fun rawCopyArg(value: String): BootloaderCopyArg = DomainCopyArg.Literal(value)
 
 /** Builds a count argument. */
-fun countCopyArg(value: Int): BootloaderCopyArg = BootloaderCopyArg.Count(value)
+fun countCopyArg(value: Int): BootloaderCopyArg = DomainCopyArg.Count(value.toLong())
 
 /** Builds a nested copy argument. */
-fun textCopyArg(value: BootloaderCopyText): BootloaderCopyArg = BootloaderCopyArg.Text(value)
+fun textCopyArg(value: BootloaderCopyText): BootloaderCopyArg = DomainCopyArg.Nested(value)
+
+/** Builds a typed trust-root argument rendered through the existing trust-root copy keys. */
+fun trustRootCopyArg(value: TeeTrustRoot): BootloaderCopyArg = DomainCopyArg.Extra(value)
 
 /**
  * Joins non-null sentence fragments with the localized line template.

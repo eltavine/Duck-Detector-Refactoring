@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyVirtualizationPreloadResult
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessProfile
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
@@ -125,7 +127,7 @@ internal fun buildConsistencySignals(
                 detailMonospace = true,
                 labelCopy = message(VirtualizationCopyId.CONSISTENCY_LABEL_ARTIFACT_DRIFT),
                 valueCopy = message(VirtualizationCopyId.VALUE_REVIEW),
-                detailCopy = VirtualizationCopyText.Join(
+                detailCopy = DomainCopyText.Join(
                     mainCopy + helperCopy,
                     VirtualizationCopySeparator.BLOCK,
                 ),

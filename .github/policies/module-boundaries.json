@@ -20,6 +20,7 @@
           "ui": false,
           "may_depend_on": [],
           "may_use": [
+            ":core:copy",
             ":core:evidence",
             ":capability:*:domain"
           ]

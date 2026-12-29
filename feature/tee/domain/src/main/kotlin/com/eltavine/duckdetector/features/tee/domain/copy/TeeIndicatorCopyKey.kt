@@ -16,11 +16,13 @@
 
 package com.eltavine.duckdetector.features.tee.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 /**
  * Fixed diagnostic prose for policy, supplementary, keystore, and StrongBox indicators.
  *
  * These are authored conclusions, not raw probe output: technical details (fingerprints, `kind=`
- * fields, stack text, decoder errors) remain [TeeTextArg.Literal] arguments or whole Literal bodies.
+ * fields, stack text, decoder errors) remain [DomainCopyArg.Literal] arguments or whole Literal bodies.
  */
 enum class TeeIndicatorCopyKey : TeeCopyKey {
     IND_CERT_PATH_DETAIL,

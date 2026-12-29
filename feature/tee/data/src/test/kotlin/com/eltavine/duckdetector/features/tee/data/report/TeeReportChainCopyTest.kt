@@ -16,6 +16,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
 import com.eltavine.duckdetector.features.tee.data.verification.certificate.SystemAttestationChainResult
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
@@ -29,7 +35,7 @@ class TeeReportChainCopyTest {
 
     @Test
     fun `chain diagnostic keeps typed detail and raw fingerprint and counts`() {
-        val detail = TeeText.Message(TeeIndicatorCopyKey.IND_CHAIN_VERIFIED)
+        val detail = DomainCopyText.Message<TeeCopyKey>(TeeIndicatorCopyKey.IND_CHAIN_VERIFIED)
         val diagnostic = certificatePathDiagnosticCopy(
             result = result.copy(
                 trust = CertificateTrustResult(rootFingerprint = "AA:BB", chainLength = 3),
@@ -37,17 +43,17 @@ class TeeReportChainCopyTest {
             ),
             revoked = false,
             crl = null,
-        ) as TeeText.Message
+        ) as DomainCopyText.Message<TeeCopyKey>
 
         assertEquals(TeeValueCopyKey.VAL_CERT_DIAGNOSTIC, diagnostic.key)
         assertEquals(
             listOf(
-                TeeTextArg.Nested(detail),
-                TeeTextArg.Nested(TeeText.Literal("AA:BB")),
-                TeeTextArg.Nested(TeeText.Literal("CC:DD")),
-                TeeTextArg.Nested(TeeText.Message(TeeValueCopyKey.VAL_CERT_ISSUER_UNCONFIRMED)),
-                TeeTextArg.Count(3),
-                TeeTextArg.Nested(TeeText.Message(TeeValueCopyKey.VAL_UNAVAILABLE)),
+                DomainCopyArg.Nested(detail),
+                DomainCopyArg.Nested(DomainCopyText.Literal("AA:BB")),
+                DomainCopyArg.Nested(DomainCopyText.Literal("CC:DD")),
+                DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_CERT_ISSUER_UNCONFIRMED)),
+                DomainCopyArg.Count(3),
+                DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_UNAVAILABLE)),
             ),
             diagnostic.args,
         )
@@ -55,9 +61,9 @@ class TeeReportChainCopyTest {
 
     @Test
     fun `revocation replaces the chain detail while raw legacy detail stays fallback`() {
-        val revoked = certificatePathDiagnosticCopy(result, revoked = true, crl = null) as TeeText.Message
+        val revoked = certificatePathDiagnosticCopy(result, revoked = true, crl = null) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(
-            TeeTextArg.Nested(TeeText.Message(TeeIndicatorCopyKey.IND_CERT_REVOKED_DETAIL)),
+            DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeIndicatorCopyKey.IND_CERT_REVOKED_DETAIL)),
             revoked.args.first(),
         )
 
@@ -65,8 +71,8 @@ class TeeReportChainCopyTest {
             result.copy(detail = "Raw chain diagnostic.", detailCopy = null),
             revoked = false,
             crl = null,
-        ) as TeeText.Message
-        assertEquals(TeeTextArg.Nested(TeeText.Literal("Raw chain diagnostic.")), fallback.args.first())
+        ) as DomainCopyText.Message<TeeCopyKey>
+        assertEquals(DomainCopyArg.Nested(DomainCopyText.Literal("Raw chain diagnostic.")), fallback.args.first())
     }
 
     private val result = SystemAttestationChainResult(

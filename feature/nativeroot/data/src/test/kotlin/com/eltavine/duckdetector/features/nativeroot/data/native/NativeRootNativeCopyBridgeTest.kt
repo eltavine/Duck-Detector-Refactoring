@@ -13,6 +13,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.native
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
@@ -43,9 +45,9 @@ class NativeRootNativeCopyBridgeTest {
         assertEquals("v0", typed.value)
         assertEquals("raw prctl detail", typed.detail)
         val copy = typed.copy!!
-        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (copy.label as UiText.Message).key)
-        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_VERSION, (copy.value as UiText.Message).key)
-        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, (copy.detail as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (copy.label as DomainCopyText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_VERSION, (copy.value as DomainCopyText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, (copy.detail as DomainCopyText.Message).key)
 
         val legacy = snapshot.findings[1]
         assertNull(legacy.copy)
@@ -65,7 +67,7 @@ class NativeRootNativeCopyBridgeTest {
         )
 
         val finding = snapshot.findings.single()
-        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (finding.copy!!.label as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (finding.copy!!.label as DomainCopyText.Message).key)
         assertNull(finding.copy!!.value)
         assertNull(finding.copy!!.detail)
         assertEquals("raw value", finding.value)
@@ -92,9 +94,9 @@ class NativeRootNativeCopyBridgeTest {
 
         val second = snapshot.findings[1]
         val copy = second.copy!!
-        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (copy.label as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (copy.label as DomainCopyText.Message).key)
         assertNull(copy.value)
-        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, (copy.detail as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, (copy.detail as DomainCopyText.Message).key)
         assertEquals("v2", second.value)
     }
 
@@ -136,17 +138,17 @@ class NativeRootNativeCopyBridgeTest {
         )
 
         assertEquals("raw side channel", snapshot.kernelPatchSideChannelDetail)
-        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, (snapshot.kernelPatchSideChannelDetailCopy as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, (snapshot.kernelPatchSideChannelDetailCopy as DomainCopyText.Message).key)
         assertEquals("raw superkey", snapshot.kernelPatchSuperkeyDetail)
-        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (snapshot.kernelPatchSuperkeyDetailCopy as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, (snapshot.kernelPatchSuperkeyDetailCopy as DomainCopyText.Message).key)
         assertEquals("raw devpts", snapshot.devptsAbnormalPermissionDetail)
-        assertEquals(NativeRootNativeCopyId.PRCTL_DETAIL_VERSION, (snapshot.devptsAbnormalPermissionDetailCopy as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_DETAIL_VERSION, (snapshot.devptsAbnormalPermissionDetailCopy as DomainCopyText.Message).key)
         assertEquals("raw boundary", snapshot.permissionBoundaryDetail)
-        assertEquals(NativeRootNativeCopyId.PRCTL_DETAIL_ALTERNATIVE, (snapshot.permissionBoundaryDetailCopy as UiText.Message).key)
+        assertEquals(NativeRootNativeCopyId.PRCTL_DETAIL_ALTERNATIVE, (snapshot.permissionBoundaryDetailCopy as DomainCopyText.Message).key)
         assertEquals("raw susfs", snapshot.susfsProbeDetail)
-        val susfs = snapshot.susfsProbeDetailCopy as UiText.Message
+        val susfs = snapshot.susfsProbeDetailCopy as DomainCopyText.Message
         assertEquals(NativeRootNativeCopyId.SUSFS_DETAIL_ATTEMPT, susfs.key)
-        assertEquals(listOf<TextArg>(TextArg.Literal("1"), TextArg.Literal("2")), susfs.args)
+        assertEquals(listOf<TextArg>(DomainCopyArg.Literal("1"), DomainCopyArg.Literal("2")), susfs.args)
     }
 
     @Test
@@ -217,9 +219,9 @@ class NativeRootNativeCopyBridgeTest {
         )
 
         assertEquals("raw watch detail", watch.detail)
-        val watchCopy = watch.detailCopy as UiText.Message
+        val watchCopy = watch.detailCopy as DomainCopyText.Message
         assertEquals(NativeRootNativeCopyId.THRONE_HUNT_DETAIL_WATCHING, watchCopy.key)
-        assertEquals(TextArg.Literal("/data/app/com.example"), watchCopy.args.single())
+        assertEquals(DomainCopyArg.Literal("/data/app/com.example"), watchCopy.args.single())
 
         val events = throneBridge.parseEvents(
             listOf(
@@ -233,9 +235,9 @@ class NativeRootNativeCopyBridgeTest {
         )
 
         assertEquals("raw event detail", events.detail)
-        val eventCopy = events.detailCopy as UiText.Message
+        val eventCopy = events.detailCopy as DomainCopyText.Message
         assertEquals(NativeRootNativeCopyId.THRONE_HUNT_DETAIL_COUNTS, eventCopy.key)
-        assertEquals(listOf<TextArg>(TextArg.Literal("3"), TextArg.Literal("1"), TextArg.Literal("42")), eventCopy.args)
+        assertEquals(listOf<TextArg>(DomainCopyArg.Literal("3"), DomainCopyArg.Literal("1"), DomainCopyArg.Literal("42")), eventCopy.args)
     }
 
     @Test

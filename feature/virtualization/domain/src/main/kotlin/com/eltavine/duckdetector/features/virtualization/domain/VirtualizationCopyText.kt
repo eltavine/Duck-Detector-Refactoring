@@ -5,33 +5,19 @@
 
 package com.eltavine.duckdetector.features.virtualization.domain
 
-/** Pure-JVM description of a user-visible string; rendered only by the UI copy resolver. */
-sealed interface VirtualizationCopyText {
-    data class Literal(val value: String) : VirtualizationCopyText
-    data class Message(
-        val id: VirtualizationCopyId,
-        val args: List<VirtualizationCopyArg> = emptyList(),
-    ) : VirtualizationCopyText
-    data class Plural(
-        val id: VirtualizationCopyId,
-        val count: Long,
-        val args: List<VirtualizationCopyArg> = emptyList(),
-    ) : VirtualizationCopyText
-    data class Join(
-        val parts: List<VirtualizationCopyText>,
-        val separator: VirtualizationCopySeparator = VirtualizationCopySeparator.LINE,
-    ) : VirtualizationCopyText
-}
+import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopySeparator
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 
-sealed interface VirtualizationCopyArg {
-    data class Raw(val value: String) : VirtualizationCopyArg
-    data class Count(val value: Long) : VirtualizationCopyArg
-    data class Text(val value: VirtualizationCopyText) : VirtualizationCopyArg
-}
+/** Virtualization-owned descriptors; the shapes and separation semantics live in core:copy. */
+typealias VirtualizationCopyText = DomainCopyText<VirtualizationCopyId>
 
-enum class VirtualizationCopySeparator { INLINE, LINE, BLOCK, COMMA }
+typealias VirtualizationCopyArg = DomainCopyArg<VirtualizationCopyId>
 
-enum class VirtualizationCopyId {
+typealias VirtualizationCopySeparator = DomainCopySeparator
+
+enum class VirtualizationCopyId : CopyKey {
     TITLE,
     SUBTITLE_LOADING, SUBTITLE_FAILED, SUBTITLE_READY,
     SUBTITLE_SUFFIX_DEX, SUBTITLE_SUFFIX_UID, SUBTITLE_SUFFIX_TRAPS, SUBTITLE_SUFFIX_HOST_APPS,
@@ -125,11 +111,11 @@ enum class VirtualizationCopyId {
 }
 
 fun message(id: VirtualizationCopyId, vararg args: VirtualizationCopyArg) =
-    VirtualizationCopyText.Message(id, args.toList())
+    DomainCopyText.Message(id, args.toList())
 
 fun plural(id: VirtualizationCopyId, count: Int, vararg args: VirtualizationCopyArg) =
-    VirtualizationCopyText.Plural(id, count.toLong(), args.toList())
+    DomainCopyText.Plural(id, count.toLong(), args.toList())
 
-fun rawArg(value: String): VirtualizationCopyArg = VirtualizationCopyArg.Raw(value)
-fun countArg(value: Int): VirtualizationCopyArg = VirtualizationCopyArg.Count(value.toLong())
-fun textArg(value: VirtualizationCopyText): VirtualizationCopyArg = VirtualizationCopyArg.Text(value)
+fun rawArg(value: String): VirtualizationCopyArg = DomainCopyArg.Literal(value)
+fun countArg(value: Int): VirtualizationCopyArg = DomainCopyArg.Count(value.toLong())
+fun textArg(value: VirtualizationCopyText): VirtualizationCopyArg = DomainCopyArg.Nested(value)

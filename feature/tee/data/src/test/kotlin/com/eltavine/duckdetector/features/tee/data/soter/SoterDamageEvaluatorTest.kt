@@ -17,6 +17,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.soter
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.domain.TeeSignalLevel
 import com.eltavine.duckdetector.features.tee.domain.TeeSoterAnomaly
 import com.eltavine.duckdetector.features.tee.domain.TeeSoterAnomalyKind
@@ -170,35 +176,35 @@ class SoterDamageEvaluatorTest {
     @Test
     fun `typed summary keeps raw errors and anomalies literal`() {
         val error = evaluator.evaluate(true, true, false, "boom")
-        val hint = error.summaryCopy as TeeText.Message
+        val hint = error.summaryCopy as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_SOTER_HINT_PREFIX, hint.key)
-        assertEquals(listOf(TeeTextArg.Literal("boom")), hint.args)
+        assertEquals(listOf(DomainCopyArg.Literal("boom")), hint.args)
 
         val rawSoterError = evaluator.evaluate(true, true, false, "soter resultCode=7")
-        assertEquals(TeeText.Literal("soter resultCode=7"), rawSoterError.summaryCopy)
+        assertEquals(DomainCopyText.Literal("soter resultCode=7"), rawSoterError.summaryCopy)
 
         val availableAnomaly = evaluator.evaluate(
             true, true, true, null, anomalies = listOf(relayAnomaly),
         )
-        val review = availableAnomaly.summaryCopy as TeeText.Message
+        val review = availableAnomaly.summaryCopy as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_SOTER_REVIEW_AVAILABLE_BODY, review.key)
-        assertEquals(listOf(TeeTextArg.Literal("relay cpu_id in ASK")), review.args)
+        assertEquals(listOf(DomainCopyArg.Literal("relay cpu_id in ASK")), review.args)
 
         val damagedAnomaly = evaluator.evaluate(
             true, true, false, null, anomalies = listOf(relayAnomaly),
         )
-        val joined = damagedAnomaly.summaryCopy as TeeText.Message
+        val joined = damagedAnomaly.summaryCopy as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, joined.key)
         assertEquals(
-            TeeText.Message(TeeIndicatorCopyKey.IND_SOTER_SIGN_FAILED_BODY),
-            (joined.args.first() as TeeTextArg.Nested).text,
+            DomainCopyText.Message<TeeCopyKey>(TeeIndicatorCopyKey.IND_SOTER_SIGN_FAILED_BODY),
+            (joined.args.first() as DomainCopyArg.Nested).text,
         )
         assertEquals(
-            TeeText.Message(
+            DomainCopyText.Message<TeeCopyKey>(
                 TeeIndicatorCopyKey.IND_SOTER_REVIEW_SUFFIX,
-                listOf(TeeTextArg.Literal("relay cpu_id in ASK")),
+                listOf(DomainCopyArg.Literal("relay cpu_id in ASK")),
             ),
-            (joined.args.last() as TeeTextArg.Nested).text,
+            (joined.args.last() as DomainCopyArg.Nested).text,
         )
     }
 
@@ -207,23 +213,23 @@ class SoterDamageEvaluatorTest {
         val trailing = evaluator.evaluate(
             true, true, true, "cleanup error", cleanupUnavailable = true,
         )
-        val outer = trailing.summaryCopy as TeeText.Message
+        val outer = trailing.summaryCopy as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_SOTER_WITH_ERROR_SUFFIX, outer.key)
-        assertEquals(TeeTextArg.Literal("cleanup error"), outer.args.last())
+        assertEquals(DomainCopyArg.Literal("cleanup error"), outer.args.last())
         assertEquals(
-            TeeText.Message(TeeIndicatorCopyKey.IND_SOTER_CLEANUP_UNAVAILABLE_BODY),
-            (outer.args.first() as TeeTextArg.Nested).text,
+            DomainCopyText.Message<TeeCopyKey>(TeeIndicatorCopyKey.IND_SOTER_CLEANUP_UNAVAILABLE_BODY),
+            (outer.args.first() as DomainCopyArg.Nested).text,
         )
 
         val withError = evaluator.evaluate(
             true, true, false, "Soter signing resultCode=7", anomalies = listOf(relayAnomaly),
         )
-        val review = withError.summaryCopy as TeeText.Message
+        val review = withError.summaryCopy as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_SOTER_ERROR_REVIEW_SUFFIX, review.key)
         assertEquals(
             listOf(
-                TeeTextArg.Literal("Soter signing resultCode=7"),
-                TeeTextArg.Literal("relay cpu_id in ASK"),
+                DomainCopyArg.Literal("Soter signing resultCode=7"),
+                DomainCopyArg.Literal("relay cpu_id in ASK"),
             ),
             review.args,
         )
@@ -231,13 +237,13 @@ class SoterDamageEvaluatorTest {
         val hintReview = evaluator.evaluate(
             true, true, false, "plain error.", anomalies = listOf(relayAnomaly),
         )
-        val hint = hintReview.summaryCopy as TeeText.Message
+        val hint = hintReview.summaryCopy as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_SOTER_HINT_REVIEW_SUFFIX, hint.key)
-        assertEquals(TeeTextArg.Literal("plain error"), hint.args.first())
+        assertEquals(DomainCopyArg.Literal("plain error"), hint.args.first())
     }
 
     private fun assertMessage(state: com.eltavine.duckdetector.features.tee.domain.TeeSoterState, key: TeeIndicatorCopyKey) {
-        assertEquals(TeeText.Message(key), state.summaryCopy)
+        assertEquals(DomainCopyText.Message<TeeCopyKey>(key), state.summaryCopy)
     }
 
     private val relayAnomaly = TeeSoterAnomaly(

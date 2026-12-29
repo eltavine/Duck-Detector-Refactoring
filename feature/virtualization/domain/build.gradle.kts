@@ -20,6 +20,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:copy"))
     api(project(":capability:packageinventory:domain"))
     api(project(":core:evidence"))
 }

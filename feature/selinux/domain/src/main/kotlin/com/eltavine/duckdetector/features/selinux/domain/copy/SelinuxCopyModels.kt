@@ -17,35 +17,20 @@
 
 package com.eltavine.duckdetector.features.selinux.domain.copy
 
+import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 /**
  * Base type of feature-owned copy keys. Keeping this marker in the domain lets probes describe
- * typed user-visible text without depending on `core:copy` or on the presentation layer.
+ * typed user-visible text without depending on the presentation layer.
  */
-interface SelinuxCopyKey
+interface SelinuxCopyKey : CopyKey
 
 /**
  * Feature-owned, pure-JVM text descriptor. It carries structure only (literal, key, plural count,
  * nested argument); localization happens when presentation maps it to `core.copy.UiText`.
  */
-sealed interface SelinuxText {
-    data class Literal(val value: String) : SelinuxText
+typealias SelinuxText = DomainCopyText<SelinuxCopyKey>
 
-    data class Message(
-        val key: SelinuxCopyKey,
-        val args: List<SelinuxTextArg> = emptyList(),
-    ) : SelinuxText
-
-    data class Plural(
-        val key: SelinuxCopyKey,
-        val count: Long,
-        val args: List<SelinuxTextArg> = emptyList(),
-    ) : SelinuxText
-}
-
-sealed interface SelinuxTextArg {
-    data class Literal(val value: String) : SelinuxTextArg
-
-    data class Count(val value: Long) : SelinuxTextArg
-
-    data class Nested(val text: SelinuxText) : SelinuxTextArg
-}
+typealias SelinuxTextArg = DomainCopyArg<SelinuxCopyKey>

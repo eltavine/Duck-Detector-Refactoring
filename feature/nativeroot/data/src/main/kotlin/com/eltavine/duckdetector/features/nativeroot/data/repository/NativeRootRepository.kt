@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.data.probes.KernelSuWrapperLeakProbe
 import com.eltavine.duckdetector.features.nativeroot.data.probes.PtyBinderObservation
 import android.content.Context
@@ -108,8 +109,8 @@ class NativeRootRepository(
             rootProcessResult.identity ?: NativeRootMethodResult(NativeRootMethod.PRIVILEGED_IDENTITY,
                 "Unavailable", NativeRootMethodOutcome.SUPPORT, "No package context or process enumeration.",
                 copy = NativeRootMethodCopy(
-                    summary = UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
-                    detail = UiText.Message(NativeRootCopyId.PRIVILEGED_IDENTITY_ENV_UNAVAILABLE),
+                    summary = DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE),
+                    detail = DomainCopyText.Message(NativeRootCopyId.PRIVILEGED_IDENTITY_ENV_UNAVAILABLE),
                 )),
         )
         val cgroupResult = cgroupProcessLeakProbe.run()

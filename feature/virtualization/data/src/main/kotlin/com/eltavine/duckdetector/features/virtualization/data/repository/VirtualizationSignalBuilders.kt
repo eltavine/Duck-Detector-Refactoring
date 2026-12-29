@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyVirtualizationPreloadResult
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyVirtualizationPreloadSignal
 import com.eltavine.duckdetector.capability.helperprocess.data.SacrificialSyscallPackResult
@@ -84,7 +86,7 @@ internal fun VirtualizationRepository.buildHostAppSignals(result: Virtualization
         val methodCopy = finding.methods.map { method ->
             val label: VirtualizationCopyText = when (method.kind) {
                 VirtualizationHostDetectionMethodKind.PACKAGE_MANAGER ->
-                    VirtualizationCopyText.Literal(method.kind.label)
+                    DomainCopyText.Literal(method.kind.label)
                 VirtualizationHostDetectionMethodKind.FUSE_STAT ->
                     message(VirtualizationCopyId.HOST_METHOD_FUSE_STAT)
                 VirtualizationHostDetectionMethodKind.NATIVE_DATA_STAT ->
@@ -111,7 +113,7 @@ internal fun VirtualizationRepository.buildHostAppSignals(result: Virtualization
             },
             detailMonospace = true,
             valueCopy = message(VirtualizationCopyId.VALUE_CORROBORATION),
-            detailCopy = VirtualizationCopyText.Join(methodCopy, VirtualizationCopySeparator.LINE),
+            detailCopy = DomainCopyText.Join(methodCopy, VirtualizationCopySeparator.LINE),
         )
     }
 }
@@ -210,8 +212,8 @@ internal fun VirtualizationRepository.buildImpacts(
             copy = if (firstDetail.isNotBlank()) {
                 message(
                     VirtualizationCopyId.IMPACT_SIGNAL_DETAIL,
-                    textArg(signal.labelCopy ?: VirtualizationCopyText.Literal(signal.label)),
-                    textArg(signal.detailCopy ?: VirtualizationCopyText.Literal(firstDetail)),
+                    textArg(signal.labelCopy ?: DomainCopyText.Literal(signal.label)),
+                    textArg(signal.detailCopy ?: DomainCopyText.Literal(firstDetail)),
                 )
             } else {
                 signal.labelCopy

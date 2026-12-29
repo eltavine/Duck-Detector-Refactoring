@@ -13,6 +13,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.presentation
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.TextArg as CopyArg
 import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
@@ -40,12 +42,12 @@ import org.junit.Test
 
 class NativeRootNativeCopyPresentationTest {
 
-    private val label = UiText.Message(NativeRootNativeCopyId.PRCTL_LABEL)
-    private val value = UiText.Message(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, TextArg.Literal("13"))
-    private val detail = UiText.Message(
+    private val label = DomainCopyText.Message(NativeRootNativeCopyId.PRCTL_LABEL)
+    private val value = DomainCopyText.Message(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, DomainCopyArg.Literal("13"))
+    private val detail = DomainCopyText.Message(
         NativeRootNativeCopyId.PRCTL_DETAIL_ALTERNATIVE,
-        TextArg.Literal("2"),
-        TextArg.Nested(UiText.Message(NativeRootNativeCopyId.PRCTL_DETAIL_VERSION, TextArg.Literal("v1"))),
+        DomainCopyArg.Literal("2"),
+        DomainCopyArg.Nested(DomainCopyText.Message(NativeRootNativeCopyId.PRCTL_DETAIL_VERSION, DomainCopyArg.Literal("v1"))),
     )
 
     @Test
@@ -126,8 +128,8 @@ class NativeRootNativeCopyPresentationTest {
             outcome = NativeRootMethodOutcome.CLEAN,
             detail = "raw superkey detail",
             copy = NativeRootMethodCopy(
-                summary = UiText.Message(NativeRootCopyId.VALUE_CLEAN),
-                detail = UiText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, TextArg.Nested(label)),
+                summary = DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN),
+                detail = DomainCopyText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, DomainCopyArg.Nested(label)),
             ),
         )
         val row = NativeRootDetailRowModel(

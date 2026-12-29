@@ -1,5 +1,9 @@
 package com.eltavine.duckdetector.features.tee.data.verification.certificate
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.CertificateAuthorityIssueKind
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustAnalyzer
@@ -42,7 +46,7 @@ internal class SystemAttestationChainVerifier(
             val detailCopy = snapshot.errorMessage?.let {
                 chainSpace(
                     empty,
-                    chainMessage(TeeIndicatorCopyKey.IND_CHAIN_COLLECTION_ERROR_SUFFIX, TeeTextArg.Literal(it)),
+                    chainMessage(TeeIndicatorCopyKey.IND_CHAIN_COLLECTION_ERROR_SUFFIX, DomainCopyArg.Literal(it)),
                 )
             } ?: empty
             return SystemAttestationChainResult(
@@ -123,7 +127,7 @@ internal class SystemAttestationChainVerifier(
                 else -> {
                     val verified = chainMessage(
                         TeeIndicatorCopyKey.IND_CHAIN_VERIFIED,
-                        TeeTextArg.Literal(profile?.kind.toString()),
+                        DomainCopyArg.Literal(profile?.kind.toString()),
                     )
                     if (compatibleIssues.isNotEmpty()) {
                         chainSpace(verified, chainMessage(TeeIndicatorCopyKey.IND_CHAIN_HISTORICAL_SUFFIX))
@@ -156,16 +160,16 @@ internal class SystemAttestationChainVerifier(
                 issuerKind = issuerKind, issuerSpkiSha256 = issuerHash,
                 detailCopy = chainMessage(
                     TeeIndicatorCopyKey.IND_CHAIN_VALIDATION_UNAVAILABLE,
-                    TeeTextArg.Literal(PlatformFailureName.of(failure)),
+                    DomainCopyArg.Literal(PlatformFailureName.of(failure)),
                 ))
         }
     }
 }
 
 private fun chainMessage(key: TeeCopyKey, vararg args: TeeTextArg): TeeText =
-    TeeText.Message(key, args.toList())
+    DomainCopyText.Message(key, args.toList())
 
-private fun chainSpace(left: TeeText, right: TeeText): TeeText = TeeText.Message(
+private fun chainSpace(left: TeeText, right: TeeText): TeeText = DomainCopyText.Message(
     TeeValueCopyKey.VAL_LIST_SPACE_PAIR,
-    listOf(TeeTextArg.Nested(left), TeeTextArg.Nested(right)),
+    listOf(DomainCopyArg.Nested(left), DomainCopyArg.Nested(right)),
 )

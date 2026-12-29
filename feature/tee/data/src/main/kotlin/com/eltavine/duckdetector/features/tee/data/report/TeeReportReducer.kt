@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
 import com.eltavine.duckdetector.features.tee.domain.TeeScanStage
@@ -138,7 +140,7 @@ class TeeReportReducer(
                     nativeProbesAvailable = nativeProbesAvailable,
                     keystoreCoverageLimited = keystoreCoverageLimited,
                 ),
-                summary = summaryCopy ?: TeeText.Literal(summary),
+                summary = summaryCopy ?: DomainCopyText.Literal(summary),
                 trustSummary = trustSummaryCopyFor(artifacts),
                 collapsedSummary = collapsedSummaryCopyFor(
                     verdict = verdict,

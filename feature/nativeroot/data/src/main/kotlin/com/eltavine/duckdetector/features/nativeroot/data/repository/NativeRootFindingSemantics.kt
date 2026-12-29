@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCopy
@@ -49,15 +50,15 @@ internal fun NativeRootFinding.withTypedSemantics(): NativeRootFinding {
     val labelKey = kind.toCopyId()
     val typedValue = when (kind) {
         NativeRootFindingKind.APP_PTY -> when (legacyPtyOutcome) {
-            NativeRootLegacyPtyOutcome.DETECTED -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
-            else -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+            NativeRootLegacyPtyOutcome.DETECTED -> DomainCopyText.Message(NativeRootCopyId.VALUE_DETECTED)
+            else -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
         }
         else -> null
     }
     val existing = copy
     val typedCopy = when {
         existing != null -> existing.copy(value = existing.value ?: typedValue)
-        labelKey != null -> NativeRootFindingCopy(label = UiText.Message(labelKey), value = typedValue)
+        labelKey != null -> NativeRootFindingCopy(label = DomainCopyText.Message(labelKey), value = typedValue)
         else -> null
     }
     return copy(

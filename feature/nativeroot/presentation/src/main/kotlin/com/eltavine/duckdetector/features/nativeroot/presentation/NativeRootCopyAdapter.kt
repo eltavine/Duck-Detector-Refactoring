@@ -18,14 +18,13 @@
 package com.eltavine.duckdetector.features.nativeroot.presentation
 
 import com.eltavine.duckdetector.core.copy.CopyKey
-
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.TextArg as CopyArg
 import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootTextKey
-import com.eltavine.duckdetector.features.nativeroot.domain.TextArg as DomainArg
-import com.eltavine.duckdetector.features.nativeroot.domain.UiText as DomainUiText
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 
@@ -34,14 +33,22 @@ internal fun NativeRootTextKey.toCopyKey(): CopyKey = when (this) {
     is NativeRootNativeCopyId -> NativeRootNativeCopyKey.valueOf(name)
 }
 
-internal fun DomainUiText.toCopyText(): CopyUiText = when (this) {
-    is DomainUiText.Literal -> CopyUiText.Literal(value)
-    is DomainUiText.Message -> CopyUiText.Message(key.toCopyKey(), args.map { it.toCopyArg() })
-    is DomainUiText.Plural -> CopyUiText.Plural(key.toCopyKey(), count, args.map { it.toCopyArg() })
+internal fun DomainCopyText<*>.toCopyText(): CopyUiText = when (this) {
+    is DomainCopyText.Literal -> CopyUiText.Literal(value)
+    is DomainCopyText.Message -> {
+        val typedKey = key as? NativeRootTextKey ?: error("NativeRoot copy uses a foreign key: $key")
+        CopyUiText.Message(typedKey.toCopyKey(), args.map { it.toCopyArg() })
+    }
+    is DomainCopyText.Plural -> {
+        val typedKey = key as? NativeRootTextKey ?: error("NativeRoot copy uses a foreign key: $key")
+        CopyUiText.Plural(typedKey.toCopyKey(), count, args.map { it.toCopyArg() })
+    }
+    is DomainCopyText.Join -> error("NativeRoot copy does not describe joined text")
 }
 
-internal fun DomainArg.toCopyArg(): CopyArg = when (this) {
-    is DomainArg.Literal -> CopyArg.Literal(value)
-    is DomainArg.Count -> CopyArg.Count(value)
-    is DomainArg.Nested -> CopyArg.Nested(text.toCopyText())
+internal fun DomainCopyArg<*>.toCopyArg(): CopyArg = when (this) {
+    is DomainCopyArg.Literal -> CopyArg.Literal(value)
+    is DomainCopyArg.Count -> CopyArg.Count(value)
+    is DomainCopyArg.Nested -> CopyArg.Nested(text.toCopyText())
+    is DomainCopyArg.Extra<*> -> error("NativeRoot copy does not carry presentation extras")
 }

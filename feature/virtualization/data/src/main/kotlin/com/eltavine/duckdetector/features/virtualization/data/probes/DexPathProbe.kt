@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import android.content.Context
 import com.eltavine.duckdetector.capability.helperprocess.data.DexPathCollector
 import com.eltavine.duckdetector.capability.helperprocess.data.DexPathObservation
@@ -96,7 +98,7 @@ open class DexPathProbe(
                     detailMonospace = true,
                     labelCopy = message(VirtualizationCopyId.SIGNAL_LABEL_HOST_DEX_PATH),
                     valueCopy = if (hostTarget != null) {
-                        VirtualizationCopyText.Literal(displayValue)
+                        DomainCopyText.Literal(displayValue)
                     } else {
                         message(VirtualizationCopyId.SIGNAL_VALUE_HOST_TOKEN)
                     },
@@ -126,7 +128,7 @@ open class DexPathProbe(
                     valueCopy = if (entryName.isBlank()) {
                         message(VirtualizationCopyId.SIGNAL_VALUE_THIRD_PARTY_ENTRY)
                     } else {
-                        VirtualizationCopyText.Literal(entryName)
+                        DomainCopyText.Literal(entryName)
                     },
                 )
             } else {
@@ -167,7 +169,7 @@ open class DexPathProbe(
         val mismatchCopy = if (mismatchCopyParts.size == 1) {
             mismatchCopyParts.single()
         } else {
-            VirtualizationCopyText.Join(mismatchCopyParts, VirtualizationCopySeparator.BLOCK)
+            DomainCopyText.Join(mismatchCopyParts, VirtualizationCopySeparator.BLOCK)
         }
         val normalizedSourceDir = observation.sourceDir
         val ownSourceMissing =

@@ -15,7 +15,7 @@ detector copy, see the [localization migration playbook](localization-migration.
 
 | Where | What it owns |
 |---|---|
-| `:core:copy` (pure JVM) | `CopyKey`, `UiText`, `TextArg` and the `CopyResolver` callback. No Android, no resources, no locale. |
+| `:core:copy` (pure JVM) | `CopyKey`, `UiText`, `TextArg` and the `CopyResolver` callback, plus feature-ownable `DomainCopyText` / `DomainCopyArg` descriptors. No Android, no resources, no locale. |
 | `:core:ui` (`copy` package) | `CopyEntry`, `AndroidCopyCatalog`, `AndroidCopyResolver`, `LocalCopyResolver` and `UiText.resolve()`. Android resources and number formatting live here. |
 | `feature/<name>/presentation` (pure JVM) | The feature's `CopyKey` enum and card/summary fields typed as `UiText`. |
 | `feature/<name>/ui` (Android) | The catalog binding every key to an `R.string` or `R.plurals` resource in its own module, and the Compose code that calls `resolve()`. |

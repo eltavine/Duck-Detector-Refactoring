@@ -16,9 +16,11 @@
 
 package com.eltavine.duckdetector.features.tee.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 /**
  * Typed value templates for TEE check rows, native process-side summaries, and short statuses.
- * Raw metrics, identifiers, failure details, and reasons travel as [TeeTextArg.Literal] arguments.
+ * Raw metrics, identifiers, failure details, and reasons travel as [DomainCopyArg.Literal] arguments.
  */
 enum class TeeCheckValueCopyKey : TeeCopyKey {
     CHK_DID_NOT_COMPLETE,

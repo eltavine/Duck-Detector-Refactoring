@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.selinux.presentation.typed
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
@@ -152,11 +154,11 @@ class SelinuxBoundaryTypedCopyTest {
             assertEquals(verdict.label, result.status)
         }
 
-        val detail = SelinuxText.Message(SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_DENIED_EACCES)
+        val detail = DomainCopyText.Message<SelinuxCopyKey>(SelinuxDiagnosticCopyKey.DETAIL_TIOCSTI_DENIED_EACCES)
         val producer = tiocsti(SelinuxTiocstiBoundaryVerdict.ALLOWED, false).copy(
             status = "canonical export status",
             details = "canonical export details",
-            statusCopy = SelinuxText.Message(SelinuxCommonCopyKey.BOUNDARY_VERDICT_NOT_DENIED),
+            statusCopy = DomainCopyText.Message<SelinuxCopyKey>(SelinuxCommonCopyKey.BOUNDARY_VERDICT_NOT_DENIED),
             detailCopy = listOf(detail),
         )
         assertEquals(

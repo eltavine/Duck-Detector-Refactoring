@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
@@ -35,16 +39,25 @@ data class SelinuxUiCopyKey(val key: SelinuxCopyKey) : CopyKey {
 }
 
 /** Converts one pure SELinux descriptor into the resolver's [UiText] representation. */
-fun SelinuxText.toUiText(): UiText = when (this) {
-    is SelinuxText.Literal -> UiText.Literal(value)
-    is SelinuxText.Message -> UiText.Message(SelinuxUiCopyKey(key), args.map { it.toUiArg() })
-    is SelinuxText.Plural -> UiText.Plural(SelinuxUiCopyKey(key), count, args.map { it.toUiArg() })
+fun DomainCopyText<*>.toUiText(): UiText = when (this) {
+    is DomainCopyText.Literal -> UiText.Literal(value)
+    is DomainCopyText.Message -> UiText.Message(
+        SelinuxUiCopyKey(key as? SelinuxCopyKey ?: error("Non-SELinux copy key")),
+        args.map { it.toUiArg() },
+    )
+    is DomainCopyText.Plural -> UiText.Plural(
+        SelinuxUiCopyKey(key as? SelinuxCopyKey ?: error("Non-SELinux copy key")),
+        count,
+        args.map { it.toUiArg() },
+    )
+    is DomainCopyText.Join -> error("SELinux copy does not produce joined descriptors")
 }
 
-private fun SelinuxTextArg.toUiArg(): TextArg = when (this) {
-    is SelinuxTextArg.Literal -> TextArg.Literal(value)
-    is SelinuxTextArg.Count -> TextArg.Count(value)
-    is SelinuxTextArg.Nested -> TextArg.Nested(text.toUiText())
+private fun DomainCopyArg<*>.toUiArg(): TextArg = when (this) {
+    is DomainCopyArg.Literal -> TextArg.Literal(value)
+    is DomainCopyArg.Count -> TextArg.Count(value)
+    is DomainCopyArg.Nested -> TextArg.Nested(text.toUiText())
+    is DomainCopyArg.Extra<*> -> error("Unsupported SELinux copy argument")
 }
 
 internal fun selUiMessage(key: SelinuxCopyKey, vararg args: TextArg): UiText =

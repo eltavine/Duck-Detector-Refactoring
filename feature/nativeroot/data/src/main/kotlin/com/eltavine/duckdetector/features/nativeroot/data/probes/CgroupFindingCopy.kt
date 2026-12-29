@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLeakNativeEntry
 import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLeakNativePath
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
@@ -24,13 +26,13 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingCop
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
-private fun message(key: NativeRootCopyId, vararg args: TextArg) = UiText.Message(key, *args)
-private fun text(value: Any?) = TextArg.Literal(value.toString())
+private fun message(key: NativeRootCopyId, vararg args: TextArg) = DomainCopyText.Message(key, *args)
+private fun text(value: Any?) = DomainCopyArg.Literal(value.toString())
 
 /** Typed counterpart of livenessDetail; the technical evidence list stays literal. */
 internal fun CgroupProcessLiveness.livenessCopy(): UiText =
     if (confirmed) {
-        message(NativeRootCopyId.CGROUP_LIVENESS_CONFIRMED, TextArg.Literal(evidence.joinToString()))
+        message(NativeRootCopyId.CGROUP_LIVENESS_CONFIRMED, DomainCopyArg.Literal(evidence.joinToString()))
     } else {
         message(NativeRootCopyId.CGROUP_LIVENESS_UNCONFIRMED)
     }
@@ -48,14 +50,14 @@ internal fun CgroupProcessRule.labelCopy(): UiText = when (token) {
     "apatch" -> processContext("APatch")
     "unconfined" -> processContext("Unconfined")
     "permissive" -> processContext("Permissive")
-    else -> UiText.Literal(label)
+    else -> DomainCopyText.Literal(label)
 }
 
 private fun residue(name: String) =
-    message(NativeRootCopyId.CGROUP_LABEL_RESIDUE_PROCESS, TextArg.Literal(name))
+    message(NativeRootCopyId.CGROUP_LABEL_RESIDUE_PROCESS, DomainCopyArg.Literal(name))
 
 private fun processContext(name: String) =
-    message(NativeRootCopyId.CGROUP_LABEL_PROCESS_CONTEXT, TextArg.Literal(name))
+    message(NativeRootCopyId.CGROUP_LABEL_PROCESS_CONTEXT, DomainCopyArg.Literal(name))
 
 internal fun cgroupUidMismatchCopy(
     entry: CgroupProcessLeakNativeEntry,
@@ -64,13 +66,13 @@ internal fun cgroupUidMismatchCopy(
     label = message(NativeRootCopyId.FINDING_CGROUP_UID_MISMATCH),
     detail = message(
         NativeRootCopyId.CGROUP_UID_MISMATCH_DETAIL,
-        TextArg.Literal(entry.uidPath),
+        DomainCopyArg.Literal(entry.uidPath),
         text(entry.pid),
         text(entry.cgroupUid),
         text(entry.pid),
         text(entry.procUid ?: -1),
-        TextArg.Nested(liveness.livenessCopy()),
-        TextArg.Literal(entry.describe()),
+        DomainCopyArg.Nested(liveness.livenessCopy()),
+        DomainCopyArg.Literal(entry.describe()),
     ),
 )
 
@@ -82,9 +84,9 @@ internal fun cgroupTokenCopy(
     label = rule.labelCopy(),
     detail = message(
         NativeRootCopyId.CGROUP_TOKEN_DETAIL,
-        TextArg.Literal(entry.uidPath),
-        TextArg.Nested(liveness.livenessCopy()),
-        TextArg.Literal(entry.describe()),
+        DomainCopyArg.Literal(entry.uidPath),
+        DomainCopyArg.Nested(liveness.livenessCopy()),
+        DomainCopyArg.Literal(entry.describe()),
     ),
 )
 
@@ -102,10 +104,10 @@ internal fun cgroupContextCopy(
     detail = message(
         NativeRootCopyId.CGROUP_CONTEXT_DETAIL,
         text(entry.pid),
-        TextArg.Literal(entry.uidPath),
-        TextArg.Literal(entry.procContext.ifBlank { "<empty>" }),
-        TextArg.Nested(liveness.livenessCopy()),
-        TextArg.Literal(entry.describe()),
+        DomainCopyArg.Literal(entry.uidPath),
+        DomainCopyArg.Literal(entry.procContext.ifBlank { "<empty>" }),
+        DomainCopyArg.Nested(liveness.livenessCopy()),
+        DomainCopyArg.Literal(entry.describe()),
     ),
 )
 
@@ -122,12 +124,12 @@ internal fun cgroupVisibilityCopy(
             NativeRootCopyId.CGROUP_VISIBILITY_DETAIL_UNCONFIRMED
         },
         text(entry.pid),
-        TextArg.Literal(entry.uidPath),
+        DomainCopyArg.Literal(entry.uidPath),
         pathState?.takeIf { it.accessible }?.let {
-            TextArg.Nested(message(NativeRootCopyId.CGROUP_VISIBILITY_PID_COUNT, text(it.pidCount)))
-        } ?: TextArg.Literal(""),
-        TextArg.Nested(liveness.livenessCopy()),
-        TextArg.Literal(entry.describe()),
+            DomainCopyArg.Nested(message(NativeRootCopyId.CGROUP_VISIBILITY_PID_COUNT, text(it.pidCount)))
+        } ?: DomainCopyArg.Literal(""),
+        DomainCopyArg.Nested(liveness.livenessCopy()),
+        DomainCopyArg.Literal(entry.describe()),
     ),
 )
 

@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedEnforceState
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedProbeSnapshot
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxIsolatedProbeState
@@ -57,19 +61,21 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         reason = reason,
     )
 
-    private fun SelinuxText.keys(): List<SelinuxCopyKey> = when (this) {
-        is SelinuxText.Message -> listOf(key) + args.flatMap { it.keys() }
-        is SelinuxText.Plural -> listOf(key) + args.flatMap { it.keys() }
-        is SelinuxText.Literal -> emptyList()
+    private fun DomainCopyText<*>.keys(): List<SelinuxCopyKey> = when (this) {
+        is DomainCopyText.Message<*> -> listOf(key as SelinuxCopyKey) + args.flatMap { it.keys() }
+        is DomainCopyText.Plural<*> -> listOf(key as SelinuxCopyKey) + args.flatMap { it.keys() }
+        is DomainCopyText.Literal -> emptyList()
+        is DomainCopyText.Join -> emptyList()
     }
 
-    private fun SelinuxTextArg.keys(): List<SelinuxCopyKey> = when (this) {
-        is SelinuxTextArg.Nested -> text.keys()
-        is SelinuxTextArg.Literal, is SelinuxTextArg.Count -> emptyList()
+    private fun DomainCopyArg<*>.keys(): List<SelinuxCopyKey> = when (this) {
+        is DomainCopyArg.Nested -> text.keys()
+        is DomainCopyArg.Literal, is DomainCopyArg.Count -> emptyList()
+        is DomainCopyArg.Extra<*> -> emptyList()
     }
 
-    private fun SelinuxText.message(key: SelinuxCopyKey): SelinuxText.Message {
-        val message = this as SelinuxText.Message
+    private fun DomainCopyText<SelinuxCopyKey>.message(key: SelinuxCopyKey): DomainCopyText.Message<SelinuxCopyKey> {
+        val message = this as DomainCopyText.Message<SelinuxCopyKey>
         assertEquals(key, message.key)
         return message
     }
@@ -83,7 +89,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertTrue(denied.details.orEmpty().contains("EACCES is the expected stock denial"))
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_DENIED_EACCES,
-            (denied.statusCopy as SelinuxText.Message).key,
+            (denied.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_DENIED_EACCES),
@@ -95,7 +101,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
                 "ENFORCING", "1099123", "u:r:isolated_app:s0:c512,c768", "0",
                 "/data/user/10/com.eltavine.duckdetector", "-1", "13", "NOT_READ", "n/a",
             ),
-            evidence.args.map { (it as SelinuxTextArg.Literal).value },
+            evidence.args.map { (it as DomainCopyArg.Literal).value },
         )
 
         val allowed = SelinuxIsolatedBoundaryProbe.interpret(
@@ -111,15 +117,15 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertTrue(allowed.details.orEmpty().contains("not identification of a root tool"))
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_ENFORCING,
-            (allowed.statusCopy as SelinuxText.Message).key,
+            (allowed.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_ALLOWED_ENFORCING),
             detailKeys(allowed),
         )
         val allowedEvidence = allowed.detailCopy.orEmpty().first().message(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE)
-        assertEquals("NONZERO", (allowedEvidence.args[7] as SelinuxTextArg.Literal).value)
-        assertEquals("1", (allowedEvidence.args[8] as SelinuxTextArg.Literal).value)
+        assertEquals("NONZERO", (allowedEvidence.args[7] as DomainCopyArg.Literal).value)
+        assertEquals("1", (allowedEvidence.args[8] as DomainCopyArg.Literal).value)
     }
 
     @Test
@@ -136,7 +142,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(permissive.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_PERMISSIVE,
-            (permissive.statusCopy as SelinuxText.Message).key,
+            (permissive.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_ALLOWED_PERMISSIVE),
@@ -150,7 +156,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertTrue(unreadable.details.orEmpty().contains("Access succeeded while SELinux was enforcing"))
         assertEquals(
             SelinuxCommonCopyKey.BOUNDARY_VERDICT_ALLOWED_ENFORCING,
-            (unreadable.statusCopy as SelinuxText.Message).key,
+            (unreadable.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_ALLOWED_ENFORCING),
@@ -164,7 +170,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(unresolved.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_INCONCLUSIVE,
-            (unresolved.statusCopy as SelinuxText.Message).key,
+            (unresolved.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_ENFORCE_UNRESOLVED),
@@ -178,7 +184,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(enoent.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_INCONCLUSIVE,
-            (enoent.statusCopy as SelinuxText.Message).key,
+            (enoent.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_PATH_UNRESOLVED),
@@ -189,7 +195,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(other.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_INCONCLUSIVE,
-            (other.statusCopy as SelinuxText.Message).key,
+            (other.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE), detailKeys(other))
     }
@@ -209,7 +215,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(uid.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_UNSUPPORTED,
-            (uid.statusCopy as SelinuxText.Message).key,
+            (uid.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_UID_RANGE),
@@ -229,7 +235,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(domain.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_INCONCLUSIVE,
-            (domain.statusCopy as SelinuxText.Message).key,
+            (domain.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_ISOLATED_CONTEXT_MISMATCH),
@@ -246,14 +252,14 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(traced.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_INCONCLUSIVE,
-            (traced.statusCopy as SelinuxText.Message).key,
+            (traced.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_BOUNDARY_REASON),
             detailKeys(traced),
         )
         val reason = traced.detailCopy.orEmpty()[1].message(K.DETAIL_BOUNDARY_REASON)
-        assertEquals(listOf("TracerPid is nonzero"), reason.args.map { (it as SelinuxTextArg.Literal).value })
+        assertEquals(listOf("TracerPid is nonzero"), reason.args.map { (it as DomainCopyArg.Literal).value })
 
         val unsupported = SelinuxIsolatedBoundaryProbe.interpret(
             snapshot(state = SelinuxIsolatedProbeState.UNSUPPORTED, reason = "isolated probe unsupported"),
@@ -261,7 +267,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         )
         assertEquals(
             SelinuxCommonCopyKey.VALUE_UNSUPPORTED,
-            (unsupported.statusCopy as SelinuxText.Message).key,
+            (unsupported.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_BOUNDARY_REASON),
@@ -275,7 +281,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertNull(unavailable.isSecure)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_UNAVAILABLE,
-            (unavailable.statusCopy as SelinuxText.Message).key,
+            (unavailable.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(
             listOf(K.DETAIL_ISOLATED_BOUNDARY_EVIDENCE, K.DETAIL_BOUNDARY_REASON),
@@ -288,7 +294,7 @@ class SelinuxIsolatedBoundaryTypedCopyTest {
         assertEquals("No isolated app-data boundary observation.", missing.details)
         assertEquals(
             SelinuxCommonCopyKey.VALUE_UNAVAILABLE,
-            (missing.statusCopy as SelinuxText.Message).key,
+            (missing.statusCopy as DomainCopyText.Message<SelinuxCopyKey>).key,
         )
         assertEquals(listOf(K.DETAIL_ISOLATED_NO_OBSERVATION), detailKeys(missing))
     }

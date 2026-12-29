@@ -17,25 +17,17 @@
 
 package com.eltavine.duckdetector.features.nativeroot.domain
 
+import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 /** Domain identifiers accepted by typed feature copy: runtime copy plus native probe copy. */
-sealed interface NativeRootTextKey
+sealed interface NativeRootTextKey : CopyKey
 
-/** Feature-internal text descriptors used by data producers; presentation binds them to CopyKey. */
-sealed interface UiText {
-    data class Literal(val value: String) : UiText
-    class Message(val key: NativeRootTextKey, val args: List<TextArg>) : UiText {
-        constructor(key: NativeRootTextKey, vararg args: TextArg) : this(key, args.toList())
-    }
-    class Plural(val key: NativeRootTextKey, val count: Long, val args: List<TextArg>) : UiText {
-        constructor(key: NativeRootTextKey, count: Long, vararg args: TextArg) : this(key, count, args.toList())
-    }
-}
+/** NativeRoot-owned descriptors; the shared shape lives in core:copy, keys stay feature-owned. */
+typealias UiText = DomainCopyText<NativeRootTextKey>
 
-sealed interface TextArg {
-    data class Literal(val value: String) : TextArg
-    data class Count(val value: Long) : TextArg
-    data class Nested(val text: UiText) : TextArg
-}
+typealias TextArg = DomainCopyArg<NativeRootTextKey>
 
 /** Producer-supplied stable finding kind; presentation maps only this enum, never finding text. */
 enum class NativeRootFindingKind {

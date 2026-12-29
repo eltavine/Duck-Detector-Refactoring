@@ -16,6 +16,10 @@
 
 package com.eltavine.duckdetector.features.tee.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
@@ -40,17 +44,26 @@ data class TeeUiCopyKey(val key: TeeCopyKey) : CopyKey {
 }
 
 /** Converts one pure TEE descriptor into the resolver's [UiText] representation. */
-fun TeeText.toUiText(): UiText = when (this) {
-    is TeeText.Literal -> UiText.Literal(value)
-    is TeeText.Message -> UiText.Message(TeeUiCopyKey(key), args.map { it.toUiArg() })
-    is TeeText.Plural -> UiText.Plural(TeeUiCopyKey(key), count, args.map { it.toUiArg() })
+fun DomainCopyText<*>.toUiText(): UiText = when (this) {
+    is DomainCopyText.Literal -> UiText.Literal(value)
+    is DomainCopyText.Message -> UiText.Message(
+        TeeUiCopyKey(key as? TeeCopyKey ?: error("Non-TEE copy key")),
+        args.map { it.toUiArg() },
+    )
+    is DomainCopyText.Plural -> UiText.Plural(
+        TeeUiCopyKey(key as? TeeCopyKey ?: error("Non-TEE copy key")),
+        count,
+        args.map { it.toUiArg() },
+    )
+    is DomainCopyText.Join -> error("TEE copy does not produce joined descriptors")
 }
 
 /** Convenience for presentation-owned messages that have no domain descriptor. */
 internal fun teeMessage(key: TeeCopyKey): UiText = UiText.Message(TeeUiCopyKey(key))
 
-private fun TeeTextArg.toUiArg(): TextArg = when (this) {
-    is TeeTextArg.Literal -> TextArg.Literal(value)
-    is TeeTextArg.Count -> TextArg.Count(value)
-    is TeeTextArg.Nested -> TextArg.Nested(text.toUiText())
+private fun DomainCopyArg<*>.toUiArg(): TextArg = when (this) {
+    is DomainCopyArg.Literal -> TextArg.Literal(value)
+    is DomainCopyArg.Count -> TextArg.Count(value)
+    is DomainCopyArg.Nested -> TextArg.Nested(text.toUiText())
+    is DomainCopyArg.Extra<*> -> error("Unsupported TEE copy argument")
 }

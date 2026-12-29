@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.presentation.typed
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.selinux.domain.AppZygoteCarrierSupportState
@@ -70,10 +74,11 @@ class SelinuxTypedCopyTest {
         return wrapped.key
     }
 
-    private fun SelinuxText.copyKey(): SelinuxCopyKey = when (this) {
-        is SelinuxText.Message -> key
-        is SelinuxText.Plural -> key
-        is SelinuxText.Literal -> error("expected keyed text")
+    private fun DomainCopyText<SelinuxCopyKey>.copyKey(): SelinuxCopyKey = when (this) {
+        is DomainCopyText.Message<SelinuxCopyKey> -> key
+        is DomainCopyText.Plural<SelinuxCopyKey> -> key
+        is DomainCopyText.Literal -> error("expected keyed text")
+        is DomainCopyText.Join -> error("SELinux presentation copy does not produce joined descriptors")
     }
 
     @Test
@@ -164,14 +169,14 @@ class SelinuxTypedCopyTest {
         assertEquals(UiText.Literal("raw status text"), raw.typedStatus())
         assertEquals(listOf(UiText.Literal("raw detail paragraph")), raw.typedDetails())
         val typedStatus = selMsg(SelinuxCommonCopyKey.VALUE_SCANNING)
-        val typedDetail = SelinuxText.Plural(
+        val typedDetail = DomainCopyText.Plural<SelinuxCopyKey>(
             SelinuxRowsCopyKey.AUDIT_HIT_COUNT,
             count = 3,
-            args = listOf(SelinuxTextArg.Count(3)),
+            args = listOf(DomainCopyArg.Count(3)),
         )
         val typed = raw.copy(
             status = "canonical export status",
-            statusCopy = SelinuxText.Message(SelinuxCommonCopyKey.VALUE_SCANNING, emptyList()),
+            statusCopy = DomainCopyText.Message<SelinuxCopyKey>(SelinuxCommonCopyKey.VALUE_SCANNING, emptyList()),
             detailCopy = listOf(typedDetail),
         )
         assertEquals("canonical export status", typed.status)

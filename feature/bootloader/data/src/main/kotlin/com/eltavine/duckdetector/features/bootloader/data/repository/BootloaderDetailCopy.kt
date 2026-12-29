@@ -28,6 +28,7 @@ import com.eltavine.duckdetector.features.bootloader.domain.bootloaderCopy
 import com.eltavine.duckdetector.features.bootloader.domain.joinBootloaderCopyLines
 import com.eltavine.duckdetector.features.bootloader.domain.rawCopyArg
 import com.eltavine.duckdetector.features.bootloader.domain.joinBootloaderCopySpaces
+import com.eltavine.duckdetector.features.bootloader.domain.trustRootCopyArg
 
 private val ISSUER_MISMATCH = Regex(
     "Certificate (\\d+) issuer does not match certificate (\\d+) subject\\.",
@@ -84,7 +85,7 @@ internal fun trustRootDetailCopy(trust: CertificateTrustResult): BootloaderCopyT
             bootloaderCopy(
                 BootloaderCopyId.DETAIL_TRUST_CHAIN,
                 rawCopyArg(trust.chainLength.toString()),
-                BootloaderCopyArg.TrustRoot(trust.trustRoot),
+                trustRootCopyArg(trust.trustRoot),
             ),
         )
         trust.rootFingerprint?.let { fingerprint ->

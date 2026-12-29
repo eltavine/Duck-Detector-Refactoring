@@ -1,5 +1,7 @@
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLeakNativeEntry
 import com.eltavine.duckdetector.features.nativeroot.data.native.CgroupProcessLeakNativePath
 import com.eltavine.duckdetector.features.nativeroot.data.native.NativeRootNativeSnapshot
@@ -30,7 +32,7 @@ class NativeRootRuntimeCopyMappingTest {
             evaluateCredentials(status, 10041, longArrayOf(0, 10041, 10041)),
             evaluateCredentials(
                 "", 10041, thread, "Permission denied",
-                UiText.Message(NativeRootCopyId.SELF_UIDS_STATUS_PERMISSION_DENIED),
+                DomainCopyText.Message(NativeRootCopyId.SELF_UIDS_STATUS_PERMISSION_DENIED),
             ),
         )
         results[1].assertIds(NativeRootCopyId.SELF_UIDS_SUMMARY_MISMATCH)
@@ -238,14 +240,15 @@ class NativeRootRuntimeCopyMappingTest {
         )
     }
 
-    private fun UiText.ids(): List<NativeRootCopyId> = when (this) {
-        is UiText.Literal -> emptyList()
-        is UiText.Message -> listOfNotNull(key as? NativeRootCopyId) + args.flatMap { it.ids() }
-        is UiText.Plural -> listOfNotNull(key as? NativeRootCopyId) + args.flatMap { it.ids() }
+    private fun DomainCopyText<*>.ids(): List<NativeRootCopyId> = when (this) {
+        is DomainCopyText.Literal -> emptyList()
+        is DomainCopyText.Message -> listOfNotNull(key as? NativeRootCopyId) + args.flatMap { it.ids() }
+        is DomainCopyText.Plural -> listOfNotNull(key as? NativeRootCopyId) + args.flatMap { it.ids() }
+        is DomainCopyText.Join -> emptyList()
     }
 
-    private fun TextArg.ids(): List<NativeRootCopyId> = when (this) {
-        is TextArg.Nested -> text.ids()
+    private fun DomainCopyArg<*>.ids(): List<NativeRootCopyId> = when (this) {
+        is DomainCopyArg.Nested -> text.ids()
         else -> emptyList()
     }
 

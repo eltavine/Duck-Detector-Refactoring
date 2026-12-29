@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
@@ -25,9 +27,9 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodCopy
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
 
-private fun message(key: NativeRootCopyId, vararg args: TextArg) = UiText.Message(key, *args)
-private fun plural(key: NativeRootCopyId, count: Long): UiText = UiText.Plural(key, count, listOf(TextArg.Count(count)))
-private fun literal(value: String) = UiText.Literal(value)
+private fun message(key: NativeRootCopyId, vararg args: TextArg) = DomainCopyText.Message(key, *args)
+private fun plural(key: NativeRootCopyId, count: Long): UiText = DomainCopyText.Plural(key, count, listOf(DomainCopyArg.Count(count)))
+private fun literal(value: String) = DomainCopyText.Literal(value)
 
 /** Display label for every method row, including placeholder rows before evidence arrives. */
 fun NativeRootMethod.displayLabel(): UiText = message(
@@ -78,8 +80,8 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             copyDetail = if (m.detail.isNotBlank()) {
                 message(
                     NativeRootCopyId.M_MOUNT_DRIFT_DETAIL_RAW,
-                    TextArg.Nested(prose),
-                    TextArg.Nested(m.detailCopy ?: literal(m.detail)),
+                    DomainCopyArg.Nested(prose),
+                    DomainCopyArg.Nested(m.detailCopy ?: literal(m.detail)),
                 )
             } else prose
         }
@@ -87,7 +89,7 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             val m = c.managerFingerprintResult
             copySummary = when {
                 m.packagePresent && m.traitHitCount > 0 ->
-                    message(NativeRootCopyId.M_TRAITS_VALUE, TextArg.Literal(m.traitHitCount.toString()))
+                    message(NativeRootCopyId.M_TRAITS_VALUE, DomainCopyArg.Literal(m.traitHitCount.toString()))
                 m.packagePresent -> message(NativeRootCopyId.VALUE_PRESENT)
                 m.visibilityRestricted -> message(NativeRootCopyId.VALUE_SCOPED)
                 else -> message(NativeRootCopyId.VALUE_UNAVAILABLE)
@@ -96,8 +98,8 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             copyDetail = if (m.detail.isNotBlank()) {
                 message(
                     NativeRootCopyId.M_MANAGER_FP_DETAIL_RAW,
-                    TextArg.Nested(prose),
-                    TextArg.Nested(m.detailCopy ?: literal(m.detail)),
+                    DomainCopyArg.Nested(prose),
+                    DomainCopyArg.Nested(m.detailCopy ?: literal(m.detail)),
                 )
             } else prose
         }
@@ -119,8 +121,8 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             }
             copyDetail = message(
                 NativeRootCopyId.M_THRONE_HUNT_DETAIL_RAW,
-                TextArg.Nested(message(NativeRootCopyId.M_THRONE_HUNT_DETAIL)),
-                TextArg.Literal(raw),
+                DomainCopyArg.Nested(message(NativeRootCopyId.M_THRONE_HUNT_DETAIL)),
+                DomainCopyArg.Literal(raw),
             )
         }
         NativeRootMethod.RUNTIME_ARTIFACTS -> {
@@ -131,26 +133,26 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
                 else -> message(NativeRootCopyId.VALUE_UNAVAILABLE)
             }
             fun section(key: NativeRootCopyId, value: String, copy: UiText?) =
-                if (value.isBlank()) literal("") else message(key, TextArg.Nested(copy ?: literal(value)))
+                if (value.isBlank()) literal("") else message(key, DomainCopyArg.Nested(copy ?: literal(value)))
             copyDetail = message(
                 NativeRootCopyId.M_RUNTIME_DETAIL,
-                TextArg.Nested(
+                DomainCopyArg.Nested(
                     section(NativeRootCopyId.M_SECTION_SHELL_TMP, c.shellTmpDetail, c.shellTmpDetailCopy),
                 ),
-                TextArg.Nested(
+                DomainCopyArg.Nested(
                     section(NativeRootCopyId.M_SECTION_PROCESS_AUDIT, c.rootProcessDetail, c.rootProcessDetailCopy),
                 ),
-                TextArg.Nested(
+                DomainCopyArg.Nested(
                     section(NativeRootCopyId.M_SECTION_CGROUP_AUDIT, c.cgroupResult.detail, c.cgroupResult.detailCopy),
                 ),
-                TextArg.Nested(
+                DomainCopyArg.Nested(
                     section(
                         NativeRootCopyId.M_SECTION_MOUNT_DRIFT,
                         c.mountNamespaceResult.detail,
                         c.mountNamespaceResult.detailCopy,
                     ),
                 ),
-                TextArg.Nested(
+                DomainCopyArg.Nested(
                     section(
                         NativeRootCopyId.M_SECTION_MANAGER_FP,
                         c.managerFingerprintResult.detail,
@@ -164,15 +166,15 @@ internal fun NativeRootMethodResult.withArtifactCopy(evidence: NativeRootMethodE
             copySummary = if (m.hitCount > 0) plural(NativeRootCopyId.PLURAL_HIT_COUNT, m.hitCount.toLong())
             else message(if (m.available) NativeRootCopyId.VALUE_CLEAN else NativeRootCopyId.VALUE_UNAVAILABLE)
             copyDetail = if (m.detail.isBlank()) {
-                message(NativeRootCopyId.M_CGROUP_DETAIL, TextArg.Literal(""))
+                message(NativeRootCopyId.M_CGROUP_DETAIL, DomainCopyArg.Literal(""))
             } else {
                 message(
                     NativeRootCopyId.M_CGROUP_DETAIL,
-                    TextArg.Nested(
+                    DomainCopyArg.Nested(
                         message(
                             NativeRootCopyId.APPEND_LINE,
-                            TextArg.Literal(" "),
-                            TextArg.Nested(m.detailCopy ?: literal(m.detail)),
+                            DomainCopyArg.Literal(" "),
+                            DomainCopyArg.Nested(m.detailCopy ?: literal(m.detail)),
                         ),
                     ),
                 )

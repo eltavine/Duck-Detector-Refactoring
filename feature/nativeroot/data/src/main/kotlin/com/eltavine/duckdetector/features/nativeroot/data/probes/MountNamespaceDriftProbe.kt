@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import android.content.Context
 import android.system.ErrnoException
 import android.system.Os
@@ -144,7 +146,7 @@ class MountNamespaceDriftProbe(
                 mountAnchorDriftCount = 0,
                 findings = emptyList(),
                 detail = "Could not read the current process mount namespace or anchor mounts.",
-                detailCopy = UiText.Message(NativeRootCopyId.MOUNT_ENV_UNREADABLE),
+                detailCopy = DomainCopyText.Message(NativeRootCopyId.MOUNT_ENV_UNREADABLE),
             )
         }
 
@@ -163,9 +165,9 @@ class MountNamespaceDriftProbe(
                     "The isolated helper process did not return mount namespace data."
                 },
                 detailCopy = if (isolatedSnapshot.errorDetail.isBlank()) {
-                    UiText.Message(NativeRootCopyId.MOUNT_ENV_NO_DATA)
+                    DomainCopyText.Message(NativeRootCopyId.MOUNT_ENV_NO_DATA)
                 } else {
-                    UiText.Literal(isolatedSnapshot.errorDetail)
+                    DomainCopyText.Literal(isolatedSnapshot.errorDetail)
                 },
             )
         }
@@ -231,26 +233,26 @@ class MountNamespaceDriftProbe(
         val isolatedNamespace = isolatedSnapshot.mountNamespaceInode.ifBlank { "<missing>" }
         val driftDetail = driftLines.joinToString(separator = "\n")
         val detailCopy = when {
-            driftLines.isNotEmpty() -> UiText.Message(
+            driftLines.isNotEmpty() -> DomainCopyText.Message(
                 NativeRootCopyId.MOUNT_ENV_DETAIL_DRIFT,
-                TextArg.Literal(mainNamespace),
-                TextArg.Literal(isolatedNamespace),
-                TextArg.Literal(driftDetail),
+                DomainCopyArg.Literal(mainNamespace),
+                DomainCopyArg.Literal(isolatedNamespace),
+                DomainCopyArg.Literal(driftDetail),
             )
-            namespaceDrift && comparableAnchorCount == 0 -> UiText.Message(
+            namespaceDrift && comparableAnchorCount == 0 -> DomainCopyText.Message(
                 NativeRootCopyId.MOUNT_ENV_DETAIL_ONLY_INODE,
-                TextArg.Literal(mainNamespace),
-                TextArg.Literal(isolatedNamespace),
+                DomainCopyArg.Literal(mainNamespace),
+                DomainCopyArg.Literal(isolatedNamespace),
             )
-            comparableAnchorCount > 0 -> UiText.Message(
+            comparableAnchorCount > 0 -> DomainCopyText.Message(
                 NativeRootCopyId.MOUNT_ENV_DETAIL_MATCHED,
-                TextArg.Literal(mainNamespace),
-                TextArg.Literal(isolatedNamespace),
+                DomainCopyArg.Literal(mainNamespace),
+                DomainCopyArg.Literal(isolatedNamespace),
             )
-            else -> UiText.Message(
+            else -> DomainCopyText.Message(
                 NativeRootCopyId.MOUNT_ENV_DETAIL_COMPARED,
-                TextArg.Literal(mainNamespace),
-                TextArg.Literal(isolatedNamespace),
+                DomainCopyArg.Literal(mainNamespace),
+                DomainCopyArg.Literal(isolatedNamespace),
             )
         }
         return MountNamespaceDriftProbeResult(

@@ -16,6 +16,10 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTier
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
@@ -29,30 +33,30 @@ import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
 
 internal fun copyMessage(key: TeeCopyKey, vararg args: TeeTextArg): TeeText =
-    TeeText.Message(key, args.toList())
+    DomainCopyText.Message(key, args.toList())
 
-internal fun rowMessage(key: TeeCopyKey): TeeText = TeeText.Message(key)
+internal fun rowMessage(key: TeeCopyKey): TeeText = DomainCopyText.Message(key)
 
-internal fun nested(text: TeeText): TeeTextArg = TeeTextArg.Nested(text)
+internal fun nested(text: TeeText): TeeTextArg = DomainCopyArg.Nested(text)
 
-internal fun rawArg(value: String): TeeTextArg = TeeTextArg.Literal(value)
+internal fun rawArg(value: String): TeeTextArg = DomainCopyArg.Literal(value)
 
-internal fun countArg(value: Int): TeeTextArg = TeeTextArg.Count(value.toLong())
+internal fun countArg(value: Int): TeeTextArg = DomainCopyArg.Count(value.toLong())
 
 internal fun countedMessage(key: TeeCopyKey, count: Int, vararg args: TeeTextArg): TeeText =
-    TeeText.Message(
+    DomainCopyText.Message(
         key,
-        listOf<TeeTextArg>(TeeTextArg.Count(count.toLong())) + args,
+        listOf<TeeTextArg>(DomainCopyArg.Count(count.toLong())) + args,
     )
 
 internal fun countedPlural(
     key: TeePluralCopyKey,
     count: Int,
     vararg extraArgs: TeeTextArg,
-): TeeText = TeeText.Plural(
+): TeeText = DomainCopyText.Plural(
     key,
     count.toLong(),
-    listOf<TeeTextArg>(TeeTextArg.Count(count.toLong())) + extraArgs,
+    listOf<TeeTextArg>(DomainCopyArg.Count(count.toLong())) + extraArgs,
 )
 
 /**
@@ -67,7 +71,7 @@ internal fun joinWith(key: TeeCopyKey, vararg parts: TeeText?): TeeText {
     val present = parts.filterNotNull()
     return present.reduceOrNull { accumulator, next ->
         copyMessage(key, nested(accumulator), nested(next))
-    } ?: TeeText.Literal("")
+    } ?: DomainCopyText.Literal("")
 }
 
 internal fun joinCopy(parts: List<TeeText?>): TeeText = joinCopy(*parts.toTypedArray())
@@ -106,7 +110,7 @@ internal fun trustRootText(trustRoot: TeeTrustRoot): TeeText = rowMessage(
     },
 )
 
-internal fun rawBody(text: String): TeeText = TeeText.Literal(text)
+internal fun rawBody(text: String): TeeText = DomainCopyText.Literal(text)
 
 /** Uses typed skip copy only when the scan deliberately skipped deep probes; failures stay raw. */
 internal fun skipDetailCopy(

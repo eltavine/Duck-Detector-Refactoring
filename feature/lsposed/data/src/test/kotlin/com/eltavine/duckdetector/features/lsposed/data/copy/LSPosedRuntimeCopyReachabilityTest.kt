@@ -5,6 +5,10 @@
 
 package com.eltavine.duckdetector.features.lsposed.data.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.selinuxpolicy.data.SelinuxContextValiditySnapshot
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedDirtyPolicyProbe
 import com.eltavine.duckdetector.features.lsposed.data.probes.LSPosedRuntimeArtifactProbe
@@ -40,7 +44,7 @@ class LSPosedRuntimeCopyReachabilityTest {
         val signal = requireNotNull(match.signal())
         val copy = requireNotNull(signal.copy)
         val value = copy.value.runtimeMessage(LSPosedRuntimeCopyKey.RT_STARTUP_SIGNAL_VALUE)
-        assertTrue((value.args.single() as LSPosedTextArg.Nested).text is LSPosedText.Literal)
+        assertTrue((value.args.single() as DomainCopyArg.Nested).text is DomainCopyText.Literal)
         copy.label.baseMessage(LSPosedCopyKey.ML_STARTUP_IO)
         val detail = copy.detail?.runtimeMessage(LSPosedRuntimeCopyKey.RT_STARTUP_DETAIL)
         requireNotNull(detail)
@@ -162,7 +166,7 @@ class LSPosedRuntimeCopyReachabilityTest {
         known.forEach { (raw, expected) ->
             nativeTraceLabelCopy(raw).runtimeMessage(expected)
         }
-        assertEquals(LSPosedText.Literal("future native label"), nativeTraceLabelCopy("future native label"))
+        assertEquals(DomainCopyText.Literal("future native label"), nativeTraceLabelCopy("future native label"))
     }
 
     private fun compare(vararg deltas: Long) = LSPosedStartupIo(
@@ -170,30 +174,40 @@ class LSPosedRuntimeCopyReachabilityTest {
         reference = reference,
     )
 
-    private fun LSPosedText.runtimeMessage(expected: LSPosedRuntimeCopyKey): LSPosedText.Message {
-        val message = this as? LSPosedText.Message ?: error("Expected typed message, got $this")
+    private fun DomainCopyText<*>.runtimeMessage(
+        expected: LSPosedRuntimeCopyKey,
+    ): DomainCopyText.Message<LSPosedCopyId> {
+        val message = this as? DomainCopyText.Message<LSPosedCopyId>
+            ?: error("Expected typed message, got $this")
         assertEquals(expected, message.key)
         assertTrue(message.key is LSPosedRuntimeCopyKey)
         return message
     }
 
-    private fun LSPosedText.baseMessage(expected: LSPosedCopyKey): LSPosedText.Message {
-        val message = this as? LSPosedText.Message ?: error("Expected typed message, got $this")
+    private fun DomainCopyText<*>.baseMessage(
+        expected: LSPosedCopyKey,
+    ): DomainCopyText.Message<LSPosedCopyId> {
+        val message = this as? DomainCopyText.Message<LSPosedCopyId>
+            ?: error("Expected typed message, got $this")
         assertEquals(expected, message.key)
         return message
     }
 
-    private fun LSPosedText.key(): LSPosedCopyId =
-        (this as? LSPosedText.Message)?.key ?: error("Expected typed message, got $this")
+    private fun DomainCopyText<*>.key(): LSPosedCopyId =
+        (this as? DomainCopyText.Message<LSPosedCopyId>)?.key
+            ?: error("Expected typed message, got $this")
 
-    private fun LSPosedText.allIds(): List<LSPosedCopyId> = when (this) {
-        is LSPosedText.Literal -> emptyList()
-        is LSPosedText.Message -> listOf(key) + args.flatMap { it.ids() }
-        is LSPosedText.Plural -> error("Runtime diagnostics are string-only")
+    private fun DomainCopyText<*>.allIds(): List<LSPosedCopyId> = when (this) {
+        is DomainCopyText.Literal -> emptyList()
+        is DomainCopyText.Message<*> -> listOf(key as? LSPosedCopyId ?: error("Non-LSPosed key: $key")) +
+            args.flatMap { it.ids() }
+        is DomainCopyText.Plural -> error("Runtime diagnostics are string-only")
+        is DomainCopyText.Join -> error("Runtime diagnostics are string-only")
     }
 
-    private fun LSPosedTextArg.ids(): List<LSPosedCopyId> = when (this) {
-        is LSPosedTextArg.Literal, is LSPosedTextArg.Count -> emptyList()
-        is LSPosedTextArg.Nested -> text.allIds()
+    private fun DomainCopyArg<*>.ids(): List<LSPosedCopyId> = when (this) {
+        is DomainCopyArg.Literal, is DomainCopyArg.Count -> emptyList()
+        is DomainCopyArg.Nested -> text.allIds()
+        is DomainCopyArg.Extra<*> -> emptyList()
     }
 }

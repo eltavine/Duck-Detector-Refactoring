@@ -100,7 +100,7 @@ class TeeFoundationCopyGuardTest {
     @Test
     fun typedCopyContractStaysInPureJvmDomainAndPresentationLayers() {
         val domainBuild = File(root, "feature/tee/domain/build.gradle.kts").readText()
-        assertFalse(domainBuild.contains(":core:copy"))
+        assertTrue(domainBuild.contains("api(project(\":core:copy\"))"))
         val presentationBuild = File(root, "feature/tee/presentation/build.gradle.kts").readText()
         assertTrue(presentationBuild.contains("api(project(\":core:copy\"))"))
         val contractDir = File(
@@ -114,7 +114,6 @@ class TeeFoundationCopyGuardTest {
             val imports = Regex("""(?m)^\s*import\s+\S+""").findAll(text).map { it.value }.toList()
             assertFalse("${file.name} must stay pure JVM", imports.any { it.contains("android.") })
             assertFalse("${file.name} must not use Compose", imports.any { it.contains("androidx.compose") })
-            assertFalse("${file.name} must not use core:copy", imports.any { it.contains("core.copy") })
         }
     }
 }

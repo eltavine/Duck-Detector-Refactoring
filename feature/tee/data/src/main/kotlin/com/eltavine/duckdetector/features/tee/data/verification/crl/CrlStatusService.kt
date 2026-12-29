@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.crl
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import android.content.Context
 import android.net.ConnectivityManager
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
@@ -57,7 +59,7 @@ class CrlStatusService(
             networkState = TeeNetworkState(
                 mode = TeeNetworkMode.INACTIVE,
                 summary = "No certificate chain available for revocation checks.",
-                summaryCopy = TeeText.Message(TeeNetworkCopyKey.NO_CHAIN),
+                summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.NO_CHAIN),
             ),
         )
         if (chains.all { it.isEmpty() }) return chains.map { emptyResult }
@@ -90,7 +92,7 @@ class CrlStatusService(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.CONSENT_REQUIRED,
                     summary = "Built-in revocation snapshot is active; online refresh is awaiting startup consent.",
-                    summaryCopy = TeeText.Message(TeeNetworkCopyKey.CONSENT_REQUIRED),
+                    summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.CONSENT_REQUIRED),
                     cacheEntries = embeddedEntries.size,
                     usedCache = true,
                 ),
@@ -103,7 +105,7 @@ class CrlStatusService(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.SKIPPED,
                     summary = "Built-in revocation snapshot is active; online refresh is disabled in Settings.",
-                    summaryCopy = TeeText.Message(TeeNetworkCopyKey.DISABLED),
+                    summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.DISABLED),
                     cacheEntries = embeddedEntries.size,
                     usedCache = true,
                 ),
@@ -126,7 +128,7 @@ class CrlStatusService(
                 networkState = TeeNetworkState(
                     mode = TeeNetworkMode.ACTIVE,
                     summary = "Online revocation data refreshed successfully.",
-                    summaryCopy = TeeText.Message(TeeNetworkCopyKey.REFRESHED),
+                    summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.REFRESHED),
                     detail = joinDetails(
                         preflightDetail?.let { "$it Direct HTTPS fetch still succeeded." },
                         "${downloadResult.entries.size} revocation entries loaded.",
@@ -141,7 +143,7 @@ class CrlStatusService(
                     networkState = TeeNetworkState(
                         mode = TeeNetworkMode.ERROR,
                         summary = "Online CRL refresh failed; built-in revocation snapshot was used.",
-                        summaryCopy = TeeText.Message(TeeNetworkCopyKey.REFRESH_FAILED_FALLBACK),
+                        summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.REFRESH_FAILED_FALLBACK),
                         detail = joinDetails(
                             failure.summary,
                             failure.detail,
@@ -250,7 +252,7 @@ class CrlStatusService(
                     revokedCount = revoked.size,
                 ),
                 summaryCopy = buildRevocationSummaryCopy(
-                    baseSummary = networkState.summaryCopy ?: TeeText.Literal(networkState.summary),
+                    baseSummary = networkState.summaryCopy ?: DomainCopyText.Literal(networkState.summary),
                     revokedCount = revoked.size,
                 ),
             ),

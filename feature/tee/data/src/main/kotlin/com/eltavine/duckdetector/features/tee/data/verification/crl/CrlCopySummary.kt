@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.tee.data.verification.crl
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeNetworkCopyKey
@@ -37,46 +41,46 @@ internal fun classifyFailure(throwable: Throwable): CrlFailure {
         is SocketTimeoutException -> CrlFailure(
             summary = "CRL refresh timed out.",
             detail = "Google's revocation feed did not respond within ${NETWORK_TIMEOUT_MS / 1000}s.",
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.FAILURE_TIMEOUT),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.FAILURE_TIMEOUT),
         )
 
         is UnknownHostException -> CrlFailure(
             summary = "CRL host lookup failed.",
             detail = throwable.message ?: "The revocation host could not be resolved.",
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.FAILURE_HOST),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.FAILURE_HOST),
         )
 
         is HttpStatusException -> CrlFailure(
             summary = "CRL server returned HTTP ${throwable.statusCode}.",
             detail = throwable.responseSnippet ?: throwable.statusMessage,
-            summaryCopy = TeeText.Message(
+            summaryCopy = DomainCopyText.Message(
                 TeeNetworkCopyKey.FAILURE_HTTP,
-                listOf(TeeTextArg.Count(throwable.statusCode.toLong())),
+                listOf(DomainCopyArg.Count(throwable.statusCode.toLong())),
             ),
         )
 
         is JSONException -> CrlFailure(
             summary = "CRL response could not be parsed.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.FAILURE_PARSE),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.FAILURE_PARSE),
         )
 
         is SSLException -> CrlFailure(
             summary = "CRL TLS handshake failed.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.FAILURE_TLS),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.FAILURE_TLS),
         )
 
         is IOException -> CrlFailure(
             summary = "CRL connection failed.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.FAILURE_CONNECTION),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.FAILURE_CONNECTION),
         )
 
         else -> CrlFailure(
             summary = "CRL refresh failed.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.FAILURE_OTHER),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.FAILURE_OTHER),
         )
     }
 }
@@ -86,19 +90,19 @@ internal fun classifyEmbeddedFailure(throwable: Throwable): CrlFailure {
         is JSONException -> CrlFailure(
             summary = "Built-in CRL snapshot could not be parsed.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.EMBEDDED_PARSE_FAILED),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.EMBEDDED_PARSE_FAILED),
         )
 
         is IOException -> CrlFailure(
             summary = "Built-in CRL snapshot could not be loaded.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.EMBEDDED_LOAD_FAILED),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.EMBEDDED_LOAD_FAILED),
         )
 
         else -> CrlFailure(
             summary = "Built-in CRL snapshot failed.",
             detail = throwable.message,
-            summaryCopy = TeeText.Message(TeeNetworkCopyKey.EMBEDDED_FAILED),
+            summaryCopy = DomainCopyText.Message(TeeNetworkCopyKey.EMBEDDED_FAILED),
         )
     }
 }
@@ -108,17 +112,17 @@ internal fun buildRevocationSummaryCopy(
     revokedCount: Int,
 ): TeeText {
     val verdict = if (revokedCount == 0) {
-        TeeText.Message(TeeNetworkCopyKey.REVOCATION_NOT_IN_FEED)
+        DomainCopyText.Message(TeeNetworkCopyKey.REVOCATION_NOT_IN_FEED)
     } else {
-        TeeText.Plural(
+        DomainCopyText.Plural(
             TeeNetworkPluralCopyKey.REVOCATION_REVOKED,
             revokedCount.toLong(),
-            listOf(TeeTextArg.Count(revokedCount.toLong())),
+            listOf(DomainCopyArg.Count(revokedCount.toLong())),
         )
     }
-    return TeeText.Message(
+    return DomainCopyText.Message(
         TeeNetworkCopyKey.SUMMARY_WITH_VERDICT,
-        listOf(TeeTextArg.Nested(baseSummary), TeeTextArg.Nested(verdict)),
+        listOf(DomainCopyArg.Nested(baseSummary), DomainCopyArg.Nested(verdict)),
     )
 }
 

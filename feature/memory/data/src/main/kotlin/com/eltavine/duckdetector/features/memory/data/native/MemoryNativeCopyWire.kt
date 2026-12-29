@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.memory.data.native
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.memory.domain.MemoryNativeCopyId
 import com.eltavine.duckdetector.features.memory.domain.TextArg
 import com.eltavine.duckdetector.features.memory.domain.UiText
@@ -58,13 +60,13 @@ internal object MemoryNativeCopyWire {
             repeat(count) {
                 if (!consume(":")) return null
                 if (consume(LITERAL_PREFIX)) {
-                    args += TextArg.Literal(decodeUtf8Hex(readUntil(':')) ?: return null)
+                    args += DomainCopyArg.Literal(decodeUtf8Hex(readUntil(':')) ?: return null)
                 } else {
-                    args += TextArg.Nested(readText(depth + 1) ?: return null)
+                    args += DomainCopyArg.Nested(readText(depth + 1) ?: return null)
                 }
             }
             val id = MemoryNativeCopyId.fromCode(code) ?: return null
-            return UiText.Message(id, args)
+            return DomainCopyText.Message(id, args)
         }
 
         private fun peek(prefix: String): Boolean = wire.startsWith(prefix, startIndex = index)

@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.lsposed.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.CopyKey
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
@@ -38,16 +42,25 @@ data class LSPosedUiCopyKey(val key: LSPosedCopyId) : CopyKey {
     override fun toString(): String = "LSPosedUiCopyKey(${key.name})"
 }
 
-fun LSPosedText.toUiText(): UiText = when (this) {
-    is LSPosedText.Literal -> UiText.Literal(value)
-    is LSPosedText.Message -> UiText.Message(LSPosedUiCopyKey(key), args.map { it.toUiArg() })
-    is LSPosedText.Plural -> UiText.Plural(LSPosedUiCopyKey(key), count, args.map { it.toUiArg() })
+fun DomainCopyText<*>.toUiText(): UiText = when (this) {
+    is DomainCopyText.Literal -> UiText.Literal(value)
+    is DomainCopyText.Message -> UiText.Message(
+        LSPosedUiCopyKey(key as? LSPosedCopyId ?: error("Non-LSPosed copy key")),
+        args.map { it.toUiArg() },
+    )
+    is DomainCopyText.Plural -> UiText.Plural(
+        LSPosedUiCopyKey(key as? LSPosedCopyId ?: error("Non-LSPosed copy key")),
+        count,
+        args.map { it.toUiArg() },
+    )
+    is DomainCopyText.Join -> error("LSPosed copy does not produce joined descriptors")
 }
 
-private fun LSPosedTextArg.toUiArg(): TextArg = when (this) {
-    is LSPosedTextArg.Literal -> TextArg.Literal(value)
-    is LSPosedTextArg.Count -> TextArg.Count(value)
-    is LSPosedTextArg.Nested -> TextArg.Nested(text.toUiText())
+private fun DomainCopyArg<*>.toUiArg(): TextArg = when (this) {
+    is DomainCopyArg.Literal -> TextArg.Literal(value)
+    is DomainCopyArg.Count -> TextArg.Count(value)
+    is DomainCopyArg.Nested -> TextArg.Nested(text.toUiText())
+    is DomainCopyArg.Extra<*> -> error("Unsupported LSPosed copy argument")
 }
 
 fun lsposedLiteral(value: String): UiText = UiText.Literal(value)

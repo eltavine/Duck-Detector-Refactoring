@@ -7,6 +7,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.ManufacturerComparison
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerAnomalyKind
 import com.eltavine.duckdetector.features.tee.data.verification.rkp.RkpProvisionedManufacturerResult
@@ -23,10 +29,10 @@ class TeeReportPostCopyTest {
     @Test
     fun `every timing-skip signature reaches typed summary and row copies`() {
         val summaryKeys = TimingSideChannelSkipSignature.entries.map { skip ->
-            ((timingSideChannelSkipSummaryCopy(skip)) as TeeText.Message).key
+            ((timingSideChannelSkipSummaryCopy(skip)) as DomainCopyText.Message<TeeCopyKey>).key
         }.toSet()
         val rowKeys = TimingSideChannelSkipSignature.entries.map { skip ->
-            ((timingSideChannelSkipRowCopy(skip)) as TeeText.Message).key
+            ((timingSideChannelSkipRowCopy(skip)) as DomainCopyText.Message<TeeCopyKey>).key
         }.toSet()
         assertEquals(
             setOf(
@@ -61,7 +67,7 @@ class TeeReportPostCopyTest {
             ),
             unavailableSources = listOf("Build.MANUFACTURER_FOR_ATTESTATION", "ATTESTATION_ID_MANUFACTURER"),
         )
-        val text = rkpManufacturerDetailCopy(result) as TeeText.Message
+        val text = rkpManufacturerDetailCopy(result) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, text.key)
         val keys = flatten(text).map { it.key }
         assertTrue(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MISMATCHED_BODY in keys)
@@ -72,10 +78,10 @@ class TeeReportPostCopyTest {
         }
         assertEquals(
             listOf(
-                TeeTextArg.Literal("RKP map[3]"),
-                TeeTextArg.Literal("Google"),
-                TeeTextArg.Literal("ro.product.manufacturer"),
-                TeeTextArg.Literal("Acme"),
+                DomainCopyArg.Literal("RKP map[3]"),
+                DomainCopyArg.Literal("Google"),
+                DomainCopyArg.Literal("ro.product.manufacturer"),
+                DomainCopyArg.Literal("Acme"),
             ),
             mismatch.args,
         )
@@ -84,7 +90,7 @@ class TeeReportPostCopyTest {
         }
         assertEquals(
             listOf(
-                TeeTextArg.Literal("Build.MANUFACTURER_FOR_ATTESTATION, ATTESTATION_ID_MANUFACTURER")
+                DomainCopyArg.Literal("Build.MANUFACTURER_FOR_ATTESTATION, ATTESTATION_ID_MANUFACTURER")
             ),
             notEvaluated.args,
         )
@@ -106,14 +112,14 @@ class TeeReportPostCopyTest {
                 )
             ),
         )
-        val text = rkpManufacturerDetailCopy(result) as TeeText.Message
+        val text = rkpManufacturerDetailCopy(result) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MATCHED_BODY, text.key)
         assertEquals(
             listOf(
-                TeeTextArg.Literal("RKP map[3]"),
-                TeeTextArg.Literal("Google"),
-                TeeTextArg.Literal("Build.MANUFACTURER"),
-                TeeTextArg.Literal("Google"),
+                DomainCopyArg.Literal("RKP map[3]"),
+                DomainCopyArg.Literal("Google"),
+                DomainCopyArg.Literal("Build.MANUFACTURER"),
+                DomainCopyArg.Literal("Google"),
             ),
             text.args,
         )
@@ -127,18 +133,18 @@ class TeeReportPostCopyTest {
             detail = "canonical",
             unavailableSources = listOf("ro.product.manufacturer"),
         )
-        val text = rkpManufacturerDetailCopy(result) as TeeText.Message
+        val text = rkpManufacturerDetailCopy(result) as DomainCopyText.Message<TeeCopyKey>
         val keys = flatten(text).map { it.key }
         assertTrue(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_NO_PAIR_BODY in keys)
         assertTrue(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_NOT_EVALUATED_BODY in keys)
         assertTrue(TeeIndicatorCopyKey.IND_RKP_MANUFACTURER_MISMATCH_NOTE_BODY !in keys)
     }
 
-    private fun flatten(text: TeeText): List<TeeText.Message> = buildList {
-        if (text is TeeText.Message) {
+    private fun flatten(text: TeeText): List<DomainCopyText.Message<TeeCopyKey>> = buildList {
+        if (text is DomainCopyText.Message<TeeCopyKey>) {
             add(text)
             text.args.forEach { arg ->
-                if (arg is TeeTextArg.Nested) addAll(flatten(arg.text))
+                if (arg is DomainCopyArg.Nested) addAll(flatten(arg.text as TeeText))
             }
         }
     }

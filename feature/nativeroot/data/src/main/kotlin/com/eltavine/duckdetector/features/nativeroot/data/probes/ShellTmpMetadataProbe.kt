@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import android.system.ErrnoException
 import android.system.Os
 import com.eltavine.duckdetector.core.platform.PlatformFailureName
@@ -64,10 +66,10 @@ class ShellTmpMetadataProbe {
                 checkedCount = CHECK_COUNT,
                 findings = emptyList(),
                 detail = "Could not stat $SHELL_TMP_PATH: errno=${error.errno}.",
-                detailCopy = UiText.Message(
+                detailCopy = DomainCopyText.Message(
                     NativeRootCopyId.SHELL_TMP_ENV_ERRNO,
-                    TextArg.Literal(SHELL_TMP_PATH),
-                    TextArg.Literal(error.errno.toString()),
+                    DomainCopyArg.Literal(SHELL_TMP_PATH),
+                    DomainCopyArg.Literal(error.errno.toString()),
                 ),
             )
         } catch (error: Throwable) {
@@ -76,10 +78,10 @@ class ShellTmpMetadataProbe {
                 checkedCount = CHECK_COUNT,
                 findings = emptyList(),
                 detail = "Could not stat $SHELL_TMP_PATH: ${PlatformFailureName.of(error)}.",
-                detailCopy = UiText.Message(
+                detailCopy = DomainCopyText.Message(
                     NativeRootCopyId.SHELL_TMP_ENV_FAILURE,
-                    TextArg.Literal(SHELL_TMP_PATH),
-                    TextArg.Literal(PlatformFailureName.of(error)),
+                    DomainCopyArg.Literal(SHELL_TMP_PATH),
+                    DomainCopyArg.Literal(PlatformFailureName.of(error)),
                 ),
             )
         }
@@ -96,7 +98,7 @@ class ShellTmpMetadataProbe {
                 checkedCount = CHECK_COUNT,
                 findings = emptyList(),
                 detail = "No shell tmp metadata sample was available.",
-                detailCopy = UiText.Message(NativeRootCopyId.SHELL_TMP_ENV_NO_SAMPLE),
+                detailCopy = DomainCopyText.Message(NativeRootCopyId.SHELL_TMP_ENV_NO_SAMPLE),
             )
         }
 
@@ -113,14 +115,14 @@ class ShellTmpMetadataProbe {
                         severity = NativeRootFindingSeverity.DANGER,
                         detailMonospace = true,
                         copy = NativeRootFindingCopy(
-                            label = UiText.Message(NativeRootCopyId.FINDING_SHELL_TMP_OWNER),
-                            detail = UiText.Message(
+                            label = DomainCopyText.Message(NativeRootCopyId.FINDING_SHELL_TMP_OWNER),
+                            detail = DomainCopyText.Message(
                                 NativeRootCopyId.SHELL_TMP_OWNER_DETAIL,
-                                TextArg.Literal(EXPECTED_SHELL_ID.toString()),
-                                TextArg.Literal(EXPECTED_SHELL_ID.toString()),
-                                TextArg.Literal(SHELL_TMP_PATH),
-                                TextArg.Literal(sample.uid.toString()),
-                                TextArg.Literal(sample.gid.toString()),
+                                DomainCopyArg.Literal(EXPECTED_SHELL_ID.toString()),
+                                DomainCopyArg.Literal(EXPECTED_SHELL_ID.toString()),
+                                DomainCopyArg.Literal(SHELL_TMP_PATH),
+                                DomainCopyArg.Literal(sample.uid.toString()),
+                                DomainCopyArg.Literal(sample.gid.toString()),
                             ),
                         ),
                     ),
@@ -140,12 +142,12 @@ class ShellTmpMetadataProbe {
                         severity = NativeRootFindingSeverity.DANGER,
                         detailMonospace = true,
                         copy = NativeRootFindingCopy(
-                            label = UiText.Message(NativeRootCopyId.FINDING_SHELL_TMP_MODE),
-                            detail = UiText.Message(
+                            label = DomainCopyText.Message(NativeRootCopyId.FINDING_SHELL_TMP_MODE),
+                            detail = DomainCopyText.Message(
                                 NativeRootCopyId.SHELL_TMP_MODE_DETAIL,
-                                TextArg.Literal(EXPECTED_MODE.toOctalMode()),
-                                TextArg.Literal(SHELL_TMP_PATH),
-                                TextArg.Literal(mode.toOctalMode()),
+                                DomainCopyArg.Literal(EXPECTED_MODE.toOctalMode()),
+                                DomainCopyArg.Literal(SHELL_TMP_PATH),
+                                DomainCopyArg.Literal(mode.toOctalMode()),
                             ),
                         ),
                     ),
@@ -164,12 +166,12 @@ class ShellTmpMetadataProbe {
                         severity = NativeRootFindingSeverity.WARNING,
                         detailMonospace = true,
                         copy = NativeRootFindingCopy(
-                            label = UiText.Message(NativeRootCopyId.FINDING_SHELL_TMP_INODE),
-                            detail = UiText.Message(
+                            label = DomainCopyText.Message(NativeRootCopyId.FINDING_SHELL_TMP_INODE),
+                            detail = DomainCopyText.Message(
                                 NativeRootCopyId.SHELL_TMP_INODE_DETAIL,
-                                TextArg.Literal(SHELL_TMP_PATH),
-                                TextArg.Literal(sample.inode.toString()),
-                                TextArg.Literal(HIGH_INODE_THRESHOLD.toString()),
+                                DomainCopyArg.Literal(SHELL_TMP_PATH),
+                                DomainCopyArg.Literal(sample.inode.toString()),
+                                DomainCopyArg.Literal(HIGH_INODE_THRESHOLD.toString()),
                             ),
                         ),
                     ),
@@ -185,7 +187,7 @@ class ShellTmpMetadataProbe {
             checkedCount = CHECK_COUNT,
             findings = findings,
             detail = detail,
-            detailCopy = UiText.Literal(detail),
+            detailCopy = DomainCopyText.Literal(detail),
         )
     }
 

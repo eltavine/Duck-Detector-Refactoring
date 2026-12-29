@@ -5,6 +5,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId
@@ -76,11 +78,11 @@ class VirtualizationCopyMapperTest {
             VirtualizationCopySeparator.COMMA to VirtualizationCopyKey.JOIN_COMMA,
         )
         for ((separator, key) in separators) {
-            val text = VirtualizationCopyText.Join(
+            val text = DomainCopyText.Join<VirtualizationCopyId>(
                 parts = listOf(
-                    VirtualizationCopyText.Literal("alpha"),
-                    VirtualizationCopyText.Message(VirtualizationCopyId.VALUE_LOADED),
-                    VirtualizationCopyText.Literal("omega"),
+                    DomainCopyText.Literal("alpha"),
+                    DomainCopyText.Message(VirtualizationCopyId.VALUE_LOADED),
+                    DomainCopyText.Literal("omega"),
                 ),
                 separator = separator,
             )
@@ -106,9 +108,9 @@ class VirtualizationCopyMapperTest {
 
     @Test
     fun `join handles empty and single part lists without inventing separators`() {
-        val empty = VirtualizationCopyText.Join(emptyList(), VirtualizationCopySeparator.COMMA)
-        val single = VirtualizationCopyText.Join(
-            listOf(VirtualizationCopyText.Message(VirtualizationCopyId.TITLE)),
+        val empty = DomainCopyText.Join<VirtualizationCopyId>(emptyList(), VirtualizationCopySeparator.COMMA)
+        val single = DomainCopyText.Join<VirtualizationCopyId>(
+            listOf(DomainCopyText.Message(VirtualizationCopyId.TITLE)),
             VirtualizationCopySeparator.BLOCK,
         )
 
@@ -118,7 +120,7 @@ class VirtualizationCopyMapperTest {
 
     @Test
     fun `resolve helpers prefer typed copy over canonical literals and keep fallback raw`() {
-        val descriptor = VirtualizationCopyText.Message(VirtualizationCopyId.SUMMARY_FAILED_FALLBACK)
+        val descriptor = DomainCopyText.Message(VirtualizationCopyId.SUMMARY_FAILED_FALLBACK)
 
         val preferred = VirtualizationCopyMapper.resolve(descriptor, "canonical fallback")
         preferred.assertMessage(VirtualizationCopyKey.SUMMARY_FAILED_FALLBACK)

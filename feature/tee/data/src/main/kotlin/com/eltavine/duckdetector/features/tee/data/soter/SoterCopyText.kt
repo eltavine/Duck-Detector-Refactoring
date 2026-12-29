@@ -16,6 +16,10 @@
 
 package com.eltavine.duckdetector.features.tee.data.soter
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.domain.TeeSoterAnomaly
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeIndicatorCopyKey
@@ -72,7 +76,7 @@ internal fun soterSummaryCopy(
             soterMessage(TeeIndicatorCopyKey.IND_SOTER_SERVICE_UNREACHABLE_BODY)
         SoterOutcomeKind.ERROR_MESSAGE -> when {
             errorMessage == null -> soterMessage(TeeIndicatorCopyKey.IND_SOTER_SIGN_FAILED_BODY)
-            errorContainsSoter -> TeeText.Literal(errorMessage)
+            errorContainsSoter -> DomainCopyText.Literal(errorMessage)
             else -> soterMessage(TeeIndicatorCopyKey.IND_SOTER_HINT_PREFIX, raw(errorMessage))
         }
         SoterOutcomeKind.SIGN_FAILED -> soterMessage(TeeIndicatorCopyKey.IND_SOTER_SIGN_FAILED_BODY)
@@ -112,11 +116,11 @@ internal fun soterSummaryCopy(
 }
 
 private fun soterMessage(key: TeeCopyKey, vararg args: TeeTextArg): TeeText =
-    TeeText.Message(key, args.toList())
+    DomainCopyText.Message(key, args.toList())
 
-private fun raw(value: String): TeeTextArg = TeeTextArg.Literal(value)
+private fun raw(value: String): TeeTextArg = DomainCopyArg.Literal(value)
 
-private fun nested(text: TeeText): TeeTextArg = TeeTextArg.Nested(text)
+private fun nested(text: TeeText): TeeTextArg = DomainCopyArg.Nested(text)
 
 private fun soterSpace(left: TeeText, right: TeeText): TeeText = soterMessage(
     TeeValueCopyKey.VAL_LIST_SPACE_PAIR,

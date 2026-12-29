@@ -17,25 +17,38 @@
 
 package com.eltavine.duckdetector.features.bootloader.presentation
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
+import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
-import com.eltavine.duckdetector.features.bootloader.domain.BootloaderCopyArg
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderCopyId
 import com.eltavine.duckdetector.features.bootloader.domain.BootloaderCopyText
 import com.eltavine.duckdetector.features.bootloader.presentation.copy.BootloaderCopyKey
 
 /** Renders typed Bootloader runtime sentence descriptors into localized copy. */
 internal fun renderBootloaderCopy(copy: BootloaderCopyText): UiText =
-    UiText.Message(
-        key = copyKey(copy.id),
-        args = copy.args.map(::renderArg),
-    )
+    renderBootloaderText(copy)
 
-private fun renderArg(arg: BootloaderCopyArg): TextArg = when (arg) {
-    is BootloaderCopyArg.Raw -> TextArg.Literal(arg.value)
-    is BootloaderCopyArg.Count -> TextArg.Count(arg.value.toLong())
-    is BootloaderCopyArg.Text -> TextArg.Nested(renderBootloaderCopy(arg.value))
-    is BootloaderCopyArg.TrustRoot -> TextArg.Nested(trustRowValue(arg.value))
+private fun renderBootloaderText(text: DomainCopyText<*>): UiText = when (text) {
+    is DomainCopyText.Literal -> UiText.Literal(text.value)
+    is DomainCopyText.Message -> UiText.Message(
+        key = copyKey(text.key as? BootloaderCopyId ?: error("Non-Bootloader copy key")),
+        args = text.args.map(::renderArg),
+    )
+    is DomainCopyText.Plural -> error("Bootloader copy does not produce plural descriptors")
+    is DomainCopyText.Join -> error("Bootloader copy does not produce joined descriptors")
+}
+
+private fun renderArg(arg: DomainCopyArg<*>): TextArg = when (arg) {
+    is DomainCopyArg.Literal -> TextArg.Literal(arg.value)
+    is DomainCopyArg.Count -> TextArg.Count(arg.value)
+    is DomainCopyArg.Nested -> TextArg.Nested(renderBootloaderText(arg.text))
+    is DomainCopyArg.Extra<*> -> {
+        val trustRoot = arg.value as? TeeTrustRoot ?: error("Unsupported Bootloader extra argument")
+        TextArg.Nested(trustRowValue(trustRoot))
+    }
 }
 
 private fun copyKey(id: BootloaderCopyId): BootloaderCopyKey = when (id) {

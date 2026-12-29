@@ -13,6 +13,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.native
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
@@ -27,14 +29,14 @@ class NativeRootNativeCopyWireTest {
     fun `wire parses code and literal arguments`() {
         val text = parse(msg("prctl_value_errno", lit("13")))
 
-        val message = text as UiText.Message
+        val message = text as DomainCopyText.Message
         assertEquals(NativeRootNativeCopyId.PRCTL_VALUE_ERRNO, message.key)
-        assertEquals(listOf<TextArg>(TextArg.Literal("13")), message.args)
+        assertEquals(listOf<TextArg>(DomainCopyArg.Literal("13")), message.args)
     }
 
     @Test
     fun `wire parses messages without arguments and nested messages`() {
-        val label = parse(msg("prctl_label")) as UiText.Message
+        val label = parse(msg("prctl_label")) as DomainCopyText.Message
         assertEquals(NativeRootNativeCopyId.PRCTL_LABEL, label.key)
         assertTrue(label.args.isEmpty())
 
@@ -44,22 +46,22 @@ class NativeRootNativeCopyWireTest {
                 msg("prctl_value_errno", lit("13")),
                 lit("v1"),
             ),
-        ) as UiText.Message
+        ) as DomainCopyText.Message
         assertEquals(NativeRootNativeCopyId.PRCTL_DETAIL_ALTERNATIVE, nested.key)
-        val first = nested.args[0] as TextArg.Nested
+        val first = nested.args[0] as DomainCopyArg.Nested
         assertEquals(
             NativeRootNativeCopyId.PRCTL_VALUE_ERRNO,
-            (first.text as UiText.Message).key,
+            (first.text as DomainCopyText.Message).key,
         )
-        assertEquals(TextArg.Literal("v1"), nested.args[1])
+        assertEquals(DomainCopyArg.Literal("v1"), nested.args[1])
     }
 
     @Test
     fun `literal arguments keep arbitrary UTF-8 evidence byte for byte`() {
         val evidence = "路径 /dev/pts/0\n权限被拒绝 🚫 errno=13"
         for (hex in listOf(hex(evidence), hex(evidence).uppercase())) {
-            val message = parse(msg("prctl_detail_version", "L:$hex")) as UiText.Message
-            assertEquals(TextArg.Literal(evidence), message.args.single())
+            val message = parse(msg("prctl_detail_version", "L:$hex")) as DomainCopyText.Message
+            assertEquals(DomainCopyArg.Literal(evidence), message.args.single())
         }
     }
 
@@ -122,7 +124,7 @@ class NativeRootNativeCopyWireTest {
     @Test
     fun `nesting at the depth limit parses and one level deeper is rejected`() {
         val atLimit = nested(16)
-        assertTrue(parse(atLimit) is UiText.Message)
+        assertTrue(parse(atLimit) is DomainCopyText.Message)
         assertNull(parse(nested(17)))
     }
 

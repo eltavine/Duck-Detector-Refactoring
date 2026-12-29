@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -22,11 +24,11 @@ internal fun readSelfCredentials(thread: LongArray?): NativeRootMethodResult {
         File("/proc/self/status").readText()
     } catch (failure: IOException) {
         val reason = PlatformFailureName.of(failure)
-        return evaluateCredentials("", Process.myUid(), thread, reason, UiText.Literal(reason))
+        return evaluateCredentials("", Process.myUid(), thread, reason, DomainCopyText.Literal(reason))
     } catch (_: SecurityException) {
         return evaluateCredentials(
             "", Process.myUid(), thread, "Permission denied",
-            UiText.Message(NativeRootCopyId.SELF_UIDS_STATUS_PERMISSION_DENIED),
+            DomainCopyText.Message(NativeRootCopyId.SELF_UIDS_STATUS_PERMISSION_DENIED),
         )
     }
     return evaluateCredentials(status, Process.myUid(), thread)
@@ -48,7 +50,7 @@ internal fun evaluateCredentials(
     caller: Int,
     thread: LongArray?,
     statusFailure: String = "Missing, duplicate or malformed Uid field",
-    statusFailureCopy: UiText = UiText.Message(NativeRootCopyId.SELF_UIDS_STATUS_MALFORMED),
+    statusFailureCopy: UiText = DomainCopyText.Message(NativeRootCopyId.SELF_UIDS_STATUS_MALFORMED),
 ): NativeRootMethodResult {
     val leader = leaderUids(status)
     val current = thread?.takeIf { it.size == 4 && it[0] == 0L }?.drop(1)
@@ -64,7 +66,7 @@ internal fun evaluateCredentials(
         incomplete -> "Incomplete credentials"
         else -> "Consistent"
     }
-    val summaryCopy = UiText.Message(
+    val summaryCopy = DomainCopyText.Message(
         when {
             zero -> NativeRootCopyId.SELF_UIDS_SUMMARY_ZERO
             mismatch -> NativeRootCopyId.SELF_UIDS_SUMMARY_MISMATCH
@@ -85,10 +87,10 @@ internal fun evaluateCredentials(
     }
     val leaderDetailCopy = leader?.joinToString("/")?.let(UiText::Literal) ?: statusFailureCopy
     val threadDetailCopy = current?.joinToString("/")?.let(UiText::Literal) ?: when {
-        thread == null -> UiText.Message(NativeRootCopyId.SELF_UIDS_THREAD_UNAVAILABLE)
+        thread == null -> DomainCopyText.Message(NativeRootCopyId.SELF_UIDS_THREAD_UNAVAILABLE)
         thread.size == 4 && thread[0] > 0 ->
-            UiText.Message(NativeRootCopyId.SELF_UIDS_THREAD_ERRNO, TextArg.Literal(thread[0].toString()))
-        else -> UiText.Message(NativeRootCopyId.SELF_UIDS_THREAD_INVALID)
+            DomainCopyText.Message(NativeRootCopyId.SELF_UIDS_THREAD_ERRNO, DomainCopyArg.Literal(thread[0].toString()))
+        else -> DomainCopyText.Message(NativeRootCopyId.SELF_UIDS_THREAD_INVALID)
     }
     return NativeRootMethodResult(
         NativeRootMethod.SELF_UIDS, summary, outcome,
@@ -97,11 +99,11 @@ internal fun evaluateCredentials(
             "Namespace-relative, non-atomic observations cannot establish how credentials were acquired.",
         copy = NativeRootMethodCopy(
             summary = summaryCopy,
-            detail = UiText.Message(
+            detail = DomainCopyText.Message(
                 NativeRootCopyId.SELF_UIDS_DETAIL,
-                TextArg.Nested(leaderDetailCopy),
-                TextArg.Literal(caller.toString()),
-                TextArg.Nested(threadDetailCopy),
+                DomainCopyArg.Nested(leaderDetailCopy),
+                DomainCopyArg.Literal(caller.toString()),
+                DomainCopyArg.Nested(threadDetailCopy),
             ),
         ),
     )
@@ -159,7 +161,7 @@ internal fun auditPrivilegedNames(
         limited -> "Partial"
         else -> "No visible overlap"
     }
-    val summaryCopy = UiText.Message(
+    val summaryCopy = DomainCopyText.Message(
         when {
             conflicts.isNotEmpty() -> NativeRootCopyId.PRIV_SUMMARY_NAME_OVERLAP
             candidates.isEmpty() -> NativeRootCopyId.PRIV_SUMMARY_NO_CANDIDATES
@@ -183,14 +185,14 @@ internal fun auditPrivilegedNames(
             "An overlap does not prove ownership, privileged permissions or impersonation.",
         copy = NativeRootMethodCopy(
             summary = summaryCopy,
-            detail = UiText.Message(
+            detail = DomainCopyText.Message(
                 NativeRootCopyId.PRIV_DETAIL,
-                TextArg.Literal(candidates.size.toString()),
-                TextArg.Literal(minOf(24, candidates.size).toString()),
-                TextArg.Literal(unresolved.toString()),
-                TextArg.Literal(denied.toString()),
-                TextArg.Literal(incomplete.toString()),
-                TextArg.Literal(conflictText),
+                DomainCopyArg.Literal(candidates.size.toString()),
+                DomainCopyArg.Literal(minOf(24, candidates.size).toString()),
+                DomainCopyArg.Literal(unresolved.toString()),
+                DomainCopyArg.Literal(denied.toString()),
+                DomainCopyArg.Literal(incomplete.toString()),
+                DomainCopyArg.Literal(conflictText),
             ),
         ),
     )

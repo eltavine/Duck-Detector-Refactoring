@@ -9,6 +9,10 @@
 
 package com.eltavine.duckdetector.features.lsposed.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +22,7 @@ class LSPosedCopyTextTest {
     @Test
     fun `literal keeps runtime text verbatim without creating a copy key`() {
         val raw = "/data/adb/lspd/service.dex: {\"pid\":42}\n"
-        assertEquals(LSPosedText.Literal(raw), lsposedLiteral(raw))
+        assertEquals(DomainCopyText.Literal(raw), lsposedLiteral(raw))
     }
 
     @Test
@@ -27,13 +31,13 @@ class LSPosedCopyTextTest {
             LSPosedCopyKey.SD_CLASSLOADER_TOKEN,
             lsposedLiteral("LSPosedClassLoader@1a2b"),
             lsposedText(LSPosedCopyKey.VALUE_CLEAN),
-        ) as LSPosedText.Message
+        ) as DomainCopyText.Message
 
         assertEquals(LSPosedCopyKey.SD_CLASSLOADER_TOKEN, text.key)
         assertEquals(
             listOf(
-                LSPosedTextArg.Nested(LSPosedText.Literal("LSPosedClassLoader@1a2b")),
-                LSPosedTextArg.Nested(LSPosedText.Message(LSPosedCopyKey.VALUE_CLEAN)),
+                DomainCopyArg.Nested(DomainCopyText.Literal("LSPosedClassLoader@1a2b")),
+                DomainCopyArg.Nested(DomainCopyText.Message(LSPosedCopyKey.VALUE_CLEAN)),
             ),
             text.args,
         )
@@ -45,13 +49,13 @@ class LSPosedCopyTextTest {
             LSPosedCopyKey.HEAP_ASSESSMENT_DETAIL,
             7,
             lsposedLiteral("reason"),
-        ) as LSPosedText.Message
+        ) as DomainCopyText.Message
 
         assertEquals(LSPosedCopyKey.HEAP_ASSESSMENT_DETAIL, text.key)
         assertEquals(
             listOf(
-                LSPosedTextArg.Count(7L),
-                LSPosedTextArg.Nested(LSPosedText.Literal("reason")),
+                DomainCopyArg.Count(7L),
+                DomainCopyArg.Nested(DomainCopyText.Literal("reason")),
             ),
             text.args,
         )
@@ -59,12 +63,12 @@ class LSPosedCopyTextTest {
 
     @Test
     fun `plural stores both typed count and count argument`() {
-        val text = lsposedPlural(LSPosedCopyKey.MS_HIT, 3, lsposedLiteral("extra")) as LSPosedText.Plural
+        val text = lsposedPlural(LSPosedCopyKey.MS_HIT, 3, lsposedLiteral("extra")) as DomainCopyText.Plural
 
         assertEquals(LSPosedCopyKey.MS_HIT, text.key)
         assertEquals(3L, text.count)
         assertEquals(
-            listOf(LSPosedTextArg.Count(3L), LSPosedTextArg.Nested(LSPosedText.Literal("extra"))),
+            listOf(DomainCopyArg.Count(3L), DomainCopyArg.Nested(DomainCopyText.Literal("extra"))),
             text.args,
         )
     }

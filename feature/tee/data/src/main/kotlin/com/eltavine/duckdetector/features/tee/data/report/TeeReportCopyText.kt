@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
@@ -39,7 +43,7 @@ internal fun headlineCopyFor(
     supplementaryIndicators: List<TeeEvidenceItem>,
     nativeProbesAvailable: Boolean,
     keystoreCoverageLimited: Boolean = false,
-): TeeText = TeeText.Message(
+): TeeText = DomainCopyText.Message(
     when (verdict) {
         TeeVerdict.CONSISTENT -> when {
             supplementaryIndicators.isNotEmpty() -> TeeReportCopyKey.HEADLINE_CONSISTENT_REVIEW
@@ -74,41 +78,41 @@ internal fun summaryCopyFor(
         val source = supplementaryIndicators.highestPriority()
         if (source != null) {
             source.copy?.body?.let { body ->
-                TeeText.Message(
+                DomainCopyText.Message(
                     TeeReportCopyKey.SUMMARY_CONSISTENT_WITH_INDICATOR,
-                    listOf(TeeTextArg.Nested(body)),
+                    listOf(DomainCopyArg.Nested(body)),
                 )
             }
         } else when {
-            keystoreCoverageLimited -> TeeText.Message(
+            keystoreCoverageLimited -> DomainCopyText.Message(
                 TeeReportCopyKey.SUMMARY_CONSISTENT_COVERAGE_LIMITED,
             )
 
-            nativeProbesAvailable -> TeeText.Message(
+            nativeProbesAvailable -> DomainCopyText.Message(
                 TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_AVAILABLE,
             )
 
-            else -> TeeText.Message(TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_UNAVAILABLE)
+            else -> DomainCopyText.Message(TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_UNAVAILABLE)
         }
     }
 
     TeeVerdict.TAMPERED -> {
         val source = policyHardIndicators.firstOrNull()
-        if (source == null) TeeText.Message(TeeReportCopyKey.SUMMARY_TAMPERED_FALLBACK)
+        if (source == null) DomainCopyText.Message(TeeReportCopyKey.SUMMARY_TAMPERED_FALLBACK)
         else source.copy?.body
     }
 
     TeeVerdict.SUSPICIOUS -> {
         val source = policySoftIndicators.firstOrNull()
-        if (source == null) TeeText.Message(TeeReportCopyKey.SUMMARY_SUSPICIOUS_FALLBACK)
+        if (source == null) DomainCopyText.Message(TeeReportCopyKey.SUMMARY_SUSPICIOUS_FALLBACK)
         else source.copy?.body
     }
 
     TeeVerdict.BROKEN -> artifacts.snapshot.errorMessage?.let(TeeText::Literal)
-        ?: TeeText.Message(TeeReportCopyKey.SUMMARY_BROKEN_FALLBACK)
+        ?: DomainCopyText.Message(TeeReportCopyKey.SUMMARY_BROKEN_FALLBACK)
 
-    TeeVerdict.INCONCLUSIVE -> TeeText.Message(TeeReportCopyKey.SUMMARY_INCONCLUSIVE)
-    TeeVerdict.LOADING -> TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING)
+    TeeVerdict.INCONCLUSIVE -> DomainCopyText.Message(TeeReportCopyKey.SUMMARY_INCONCLUSIVE)
+    TeeVerdict.LOADING -> DomainCopyText.Message(TeeReportCopyKey.SUMMARY_LOADING)
 }
 
 internal fun collapsedSummaryCopyFor(
@@ -119,7 +123,7 @@ internal fun collapsedSummaryCopyFor(
     nativeProbesAvailable: Boolean,
     keystoreCoverageLimited: Boolean = false,
 ): TeeText = when (verdict) {
-    TeeVerdict.CONSISTENT -> TeeText.Message(
+    TeeVerdict.CONSISTENT -> DomainCopyText.Message(
         when {
             supplementaryIndicators.isNotEmpty() -> TeeCollapsedCopyKey.CONSISTENT_LOCAL_REVIEW
             !nativeProbesAvailable -> TeeCollapsedCopyKey.CONSISTENT_NATIVE_UNAVAILABLE
@@ -128,21 +132,21 @@ internal fun collapsedSummaryCopyFor(
         }
     )
 
-    TeeVerdict.TAMPERED -> TeeText.Plural(
+    TeeVerdict.TAMPERED -> DomainCopyText.Plural(
         TeeAnomalyCountCopyKey.TAMPERED,
         policyHardIndicators.size.toLong(),
-        listOf(TeeTextArg.Count(policyHardIndicators.size.toLong())),
+        listOf(DomainCopyArg.Count(policyHardIndicators.size.toLong())),
     )
 
-    TeeVerdict.SUSPICIOUS -> TeeText.Plural(
+    TeeVerdict.SUSPICIOUS -> DomainCopyText.Plural(
         TeeAnomalyCountCopyKey.SUSPICIOUS,
         policySoftIndicators.size.toLong(),
-        listOf(TeeTextArg.Count(policySoftIndicators.size.toLong())),
+        listOf(DomainCopyArg.Count(policySoftIndicators.size.toLong())),
     )
 
-    TeeVerdict.BROKEN -> TeeText.Message(TeeCollapsedCopyKey.BROKEN)
-    TeeVerdict.INCONCLUSIVE -> TeeText.Message(TeeCollapsedCopyKey.INCONCLUSIVE)
-    TeeVerdict.LOADING -> TeeText.Message(TeeCollapsedCopyKey.LOADING)
+    TeeVerdict.BROKEN -> DomainCopyText.Message(TeeCollapsedCopyKey.BROKEN)
+    TeeVerdict.INCONCLUSIVE -> DomainCopyText.Message(TeeCollapsedCopyKey.INCONCLUSIVE)
+    TeeVerdict.LOADING -> DomainCopyText.Message(TeeCollapsedCopyKey.LOADING)
 }
 
 internal fun trustSummaryCopyFor(artifacts: TeeScanArtifacts): TeeText {
@@ -190,13 +194,13 @@ internal fun trustSummaryCopyFor(artifacts: TeeScanArtifacts): TeeText {
         artifacts.rkp.consistencyIssue != null -> TeeTrustSummaryCopyKey.PROVISIONING_REVIEW
         else -> null
     }
-    return TeeText.Message(
+    return DomainCopyText.Message(
         TeeTrustSummaryCopyKey.TEMPLATE,
         listOf(
-            TeeTextArg.Nested(TeeText.Message(rootKey)),
-            TeeTextArg.Nested(TeeText.Message(chainKey)),
-            strongBoxKey?.let { TeeTextArg.Nested(TeeText.Message(it)) } ?: TeeTextArg.Literal(""),
-            rkpKey?.let { TeeTextArg.Nested(TeeText.Message(it)) } ?: TeeTextArg.Literal(""),
+            DomainCopyArg.Nested(DomainCopyText.Message(rootKey)),
+            DomainCopyArg.Nested(DomainCopyText.Message(chainKey)),
+            strongBoxKey?.let { DomainCopyArg.Nested(DomainCopyText.Message(it)) } ?: DomainCopyArg.Literal(""),
+            rkpKey?.let { DomainCopyArg.Nested(DomainCopyText.Message(it)) } ?: DomainCopyArg.Literal(""),
         ),
     )
 }

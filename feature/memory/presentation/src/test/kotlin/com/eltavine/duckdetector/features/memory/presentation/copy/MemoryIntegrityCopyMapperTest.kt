@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.memory.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -265,8 +266,8 @@ class MemoryIntegrityCopyMapperTest {
             detailMonospace = true,
             integrityKind = MemoryIntegrityKind.ELF_TEXT_CRC,
             copy = MemoryFindingCopy(
-                label = DomainUiText.Message(MemoryNativeCopyId.PROCFS_TIMING_ELEVATED, emptyList()),
-                detail = DomainUiText.Message(
+                label = DomainCopyText.Message(MemoryNativeCopyId.PROCFS_TIMING_ELEVATED, emptyList()),
+                detail = DomainCopyText.Message(
                     MemoryNativeCopyId.PROCFS_TIMING_DETAIL_UNSUPPORTED,
                     emptyList(),
                 ),

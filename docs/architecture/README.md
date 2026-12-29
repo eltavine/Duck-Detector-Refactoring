@@ -21,7 +21,7 @@ inside one capability unit:  data -> domain
 :core:ui -> :core:designsystem + :core:evidence + :core:report + :core:scan
 ```
 
-Arrows point from a module to the modules it may depend on. Feature units never depend on other feature units, capability units never depend on other capability units, nothing depends on `:app`, pure JVM modules depend neither on Android modules nor on Android artifacts, and only UI modules may use Compose. [`module-boundaries.json`](../../.github/policies/module-boundaries.json) states each layer's rule once as a template and lists only the core modules and `:app` individually. Settings include every module by discovering its directory, so a new unit needs no central entry.
+Arrows point from a module to the modules it may depend on. Feature units never depend on other feature units, capability units never depend on other capability units, nothing depends on `:app`, pure JVM modules depend neither on Android modules nor on Android artifacts, and only UI modules may use Compose. A feature's pure-JVM domain may use the value descriptors in `:core:copy` to describe user-visible copy without depending on presentation or Android resources. [`module-boundaries.json`](../../.github/policies/module-boundaries.json) states each layer's rule once as a template and lists only the core modules and `:app` individually. Settings include every module by discovering its directory, so a new unit needs no central entry.
 
 | Module | Responsibility | Forbidden knowledge |
 |---|---|---|

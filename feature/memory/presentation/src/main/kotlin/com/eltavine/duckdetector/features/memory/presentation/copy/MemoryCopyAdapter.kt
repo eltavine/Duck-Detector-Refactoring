@@ -16,26 +16,33 @@
 
 package com.eltavine.duckdetector.features.memory.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
 import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.TextArg as CopyArg
 import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.features.memory.domain.MemoryNativeCopyId
 import com.eltavine.duckdetector.features.memory.domain.MemoryTextKey
-import com.eltavine.duckdetector.features.memory.domain.TextArg as DomainArg
-import com.eltavine.duckdetector.features.memory.domain.UiText as DomainUiText
-
 internal fun MemoryTextKey.toCopyKey(): CopyKey = when (this) {
     is MemoryNativeCopyId -> MemoryNativeCopyKey.valueOf(name)
 }
 
-internal fun DomainUiText.toCopyText(): CopyUiText = when (this) {
-    is DomainUiText.Literal -> CopyUiText.Literal(value)
-    is DomainUiText.Message -> CopyUiText.Message(key.toCopyKey(), args.map { it.toCopyArg() })
-    is DomainUiText.Plural -> CopyUiText.Plural(key.toCopyKey(), count, args.map { it.toCopyArg() })
+internal fun DomainCopyText<*>.toCopyText(): CopyUiText = when (this) {
+    is DomainCopyText.Literal -> CopyUiText.Literal(value)
+    is DomainCopyText.Message -> {
+        val typedKey = key as? MemoryTextKey ?: error("Memory copy uses a foreign key: $key")
+        CopyUiText.Message(typedKey.toCopyKey(), args.map { it.toCopyArg() })
+    }
+    is DomainCopyText.Plural -> {
+        val typedKey = key as? MemoryTextKey ?: error("Memory copy uses a foreign key: $key")
+        CopyUiText.Plural(typedKey.toCopyKey(), count, args.map { it.toCopyArg() })
+    }
+    is DomainCopyText.Join -> error("Memory copy does not describe joined text")
 }
 
-internal fun DomainArg.toCopyArg(): CopyArg = when (this) {
-    is DomainArg.Literal -> CopyArg.Literal(value)
-    is DomainArg.Count -> CopyArg.Count(value)
-    is DomainArg.Nested -> CopyArg.Nested(text.toCopyText())
+internal fun DomainCopyArg<*>.toCopyArg(): CopyArg = when (this) {
+    is DomainCopyArg.Literal -> CopyArg.Literal(value)
+    is DomainCopyArg.Count -> CopyArg.Count(value)
+    is DomainCopyArg.Nested -> CopyArg.Nested(text.toCopyText())
+    is DomainCopyArg.Extra<*> -> error("Memory copy does not carry presentation extras")
 }

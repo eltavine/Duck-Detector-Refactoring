@@ -1,5 +1,11 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedVbmetaRead
 import com.eltavine.duckdetector.core.native.NativeCollectionOutcome
@@ -23,11 +29,11 @@ class TeeRuntimeNativeRkpCopyTest {
 
     private val reducer = TeeReportReducer()
 
-    private fun messages(text: TeeText): List<TeeText.Message> = buildList {
+    private fun messages(text: TeeText): List<DomainCopyText.Message<TeeCopyKey>> = buildList {
         fun visit(node: TeeText) {
-            if (node !is TeeText.Message) return
+            if (node !is DomainCopyText.Message<TeeCopyKey>) return
             add(node)
-            node.args.forEach { arg -> if (arg is TeeTextArg.Nested) visit(arg.text) }
+            node.args.forEach { arg -> if (arg is DomainCopyArg.Nested) visit(arg.text as TeeText) }
         }
         visit(text)
     }
@@ -41,18 +47,20 @@ class TeeRuntimeNativeRkpCopyTest {
     private fun literalValues(text: TeeText): List<String> = buildList {
         fun visit(node: TeeText) {
             val args = when (node) {
-                is TeeText.Literal -> {
+                is DomainCopyText.Literal -> {
                     add(node.value)
                     emptyList()
                 }
-                is TeeText.Message -> node.args
-                is TeeText.Plural -> node.args
+                is DomainCopyText.Message<TeeCopyKey> -> node.args
+                is DomainCopyText.Plural<TeeCopyKey> -> node.args
+                is DomainCopyText.Join -> emptyList()
             }
             args.forEach { arg ->
                 when (arg) {
-                    is TeeTextArg.Literal -> add(arg.value)
-                    is TeeTextArg.Nested -> visit(arg.text)
-                    is TeeTextArg.Count -> Unit
+                    is DomainCopyArg.Literal -> add(arg.value)
+                    is DomainCopyArg.Nested -> visit(arg.text as TeeText)
+                    is DomainCopyArg.Count -> Unit
+                    is DomainCopyArg.Extra<*> -> Unit
                 }
             }
         }
@@ -82,7 +90,7 @@ class TeeRuntimeNativeRkpCopyTest {
             valueKeys(metadata),
         )
         assertEquals(
-            listOf(TeeTextArg.Literal("{1: \"APPROVED\"}")),
+            listOf(DomainCopyArg.Literal("{1: \"APPROVED\"}")),
             messages(metadata).single { it.key == TeeValueCopyKey.VAL_RKP_META_METADATA }.args,
         )
         val missing = rkpBuildMetadataCopy(TeeRkpState(serverSigned = true))
@@ -98,7 +106,7 @@ class TeeRuntimeNativeRkpCopyTest {
             TeeRkpState(
                 serverSigned = true,
                 provisioningInfoIssue = "Invalid CBOR.",
-                provisioningInfoIssueCopy = TeeText.Message(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR),
+                provisioningInfoIssueCopy = DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR),
             ),
         )
         assertEquals(
@@ -121,7 +129,7 @@ class TeeRuntimeNativeRkpCopyTest {
     fun `native status details and timing stats use typed keys while payload text stays raw`() {
         val base = baseArtifacts(native = NativeTeeSnapshot(trickyStoreDetails = "clean"))
         val clean = nativeValueCopy(base)
-        assertEquals(TeeText.Message(TeeCheckValueCopyKey.CHK_NATIVE_CLEAN), clean)
+        assertEquals(DomainCopyText.Message<TeeCopyKey>(TeeCheckValueCopyKey.CHK_NATIVE_CLEAN), clean)
 
         val missingLibrary = base.copy(
             native = NativeTeeSnapshot(
@@ -129,9 +137,9 @@ class TeeRuntimeNativeRkpCopyTest {
             ),
         )
         assertEquals(
-            TeeText.Message(
+            DomainCopyText.Message<TeeCopyKey>(
                 TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN_DETAIL,
-                listOf(TeeTextArg.Literal("so missing")),
+                listOf(DomainCopyArg.Literal("so missing")),
             ),
             nativeValueCopy(missingLibrary),
         )
@@ -141,11 +149,11 @@ class TeeRuntimeNativeRkpCopyTest {
             ),
         )
         assertEquals(
-            TeeText.Message(TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN),
+            DomainCopyText.Message<TeeCopyKey>(TeeCheckValueCopyKey.CHK_NATIVE_PROBES_DID_NOT_RUN),
             nativeValueCopy(blankDetail),
         )
         val payload = base.copy(native = NativeTeeSnapshot(trickyStoreDetails = "unexpected payload"))
-        assertEquals(TeeText.Literal("unexpected payload"), nativeValueCopy(payload))
+        assertEquals(DomainCopyText.Literal("unexpected payload"), nativeValueCopy(payload))
 
         val timed = base.copy(
             native = NativeTeeSnapshot(
@@ -174,21 +182,21 @@ class TeeRuntimeNativeRkpCopyTest {
         val suspicious = messages(copy).single {
             it.key == TeeCheckValueCopyKey.CHK_NATIVE_TIMING_SUSPICIOUS_RUNS
         }
-        assertEquals(listOf(TeeTextArg.Literal("2"), TeeTextArg.Literal("4")), suspicious.args)
+        assertEquals(listOf(DomainCopyArg.Literal("2"), DomainCopyArg.Literal("4")), suspicious.args)
         assertEquals(
-            listOf(TeeTextArg.Literal(formatNanoseconds(12000L))),
+            listOf(DomainCopyArg.Literal(formatNanoseconds(12000L))),
             messages(copy).single { it.key == TeeCheckValueCopyKey.CHK_NATIVE_TIMING_MEDIAN_GAP }.args,
         )
         assertEquals(
-            listOf(TeeTextArg.Literal(formatNanoseconds(2000L))),
+            listOf(DomainCopyArg.Literal(formatNanoseconds(2000L))),
             messages(copy).single { it.key == TeeCheckValueCopyKey.CHK_NATIVE_TIMING_GAP_MAD }.args,
         )
         assertEquals(
-            listOf(TeeTextArg.Literal(formatNanoseconds(800L))),
+            listOf(DomainCopyArg.Literal(formatNanoseconds(800L))),
             messages(copy).single { it.key == TeeCheckValueCopyKey.CHK_NATIVE_TIMING_NOISE_FLOOR }.args,
         )
         assertEquals(
-            listOf(TeeTextArg.Literal(formatRatioPercent(250))),
+            listOf(DomainCopyArg.Literal(formatRatioPercent(250))),
             messages(copy).single { it.key == TeeCheckValueCopyKey.CHK_NATIVE_TIMING_MEDIAN_RATIO }.args,
         )
     }
@@ -221,7 +229,7 @@ class TeeRuntimeNativeRkpCopyTest {
                     serverSigned = true,
                     buildMetadata = "{1: \"APPROVED\"}",
                     provisioningInfoIssue = "raw issue",
-                    provisioningInfoIssueCopy = TeeText.Message(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR),
+                    provisioningInfoIssueCopy = DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR),
                 ),
             ),
         )
@@ -246,17 +254,17 @@ class TeeRuntimeNativeRkpCopyTest {
         assertEquals(TeeVerdict.CONSISTENT, isolatedReport.verdict)
         val isolatedRow = isolatedReport.sections.flatMap { it.items }
             .single { it.title == "Boot consistency" }
-        val bootBody = isolatedRow.copy!!.body as TeeText.Message
+        val bootBody = isolatedRow.copy!!.body as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_BOOT_WITH_ISOLATED, bootBody.key)
         assertEquals(
             TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH,
-            ((bootBody.args[1] as TeeTextArg.Nested).text as TeeText.Message).key,
+            ((bootBody.args[1] as DomainCopyArg.Nested).text as DomainCopyText.Message<TeeCopyKey>).key,
         )
-        val summary = isolatedReport.copy!!.summary as TeeText.Message
+        val summary = isolatedReport.copy!!.summary as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeReportCopyKey.SUMMARY_CONSISTENT_WITH_INDICATOR, summary.key)
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH),
-            (summary.args.single() as TeeTextArg.Nested).text,
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH),
+            (summary.args.single() as DomainCopyArg.Nested).text,
         )
 
         val native = reducer.reduce(
@@ -273,7 +281,7 @@ class TeeRuntimeNativeRkpCopyTest {
         )
         assertEquals(
             TeeRowCopyKey.ROW_NATIVE,
-            (nativeRow.copy!!.title as TeeText.Message).key,
+            (nativeRow.copy!!.title as DomainCopyText.Message<TeeCopyKey>).key,
         )
     }
 }

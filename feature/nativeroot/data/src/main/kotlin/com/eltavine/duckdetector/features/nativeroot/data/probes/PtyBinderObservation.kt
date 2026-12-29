@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import android.content.Context
 import android.os.Build
 import android.os.DeadObjectException
@@ -46,7 +48,7 @@ object PtyBinderObservation {
     private const val SHELL_COMMAND = 0x5f434d44
     private const val MAX_OUTPUT = 16 * 1024
     private val worker = BoundedBinderCall<NativeRootFinding>({ reason ->
-        unavailable(reason, UiText.Literal(reason))
+        unavailable(reason, DomainCopyText.Literal(reason))
     })
     // NativeTest's sFoundPermissionLoophole is sticky. A worker may complete
     // after its caller's deadline; retain the actual positive separately.
@@ -57,24 +59,24 @@ object PtyBinderObservation {
         if (context == null || Build.VERSION.SDK_INT !in 33..37 || !DuckDetectorNativeLibrary.isLoaded) {
             return unavailable(
                 "App context, supported Android or native library unavailable",
-                UiText.Message(NativeRootCopyId.PTY_DETAIL_APP_UNAVAILABLE),
+                DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_APP_UNAVAILABLE),
             )
         }
         val observation = worker.run { expired ->
             val binder = HiddenServiceManager.getService("package").getOrNull()
                 ?: return@run unavailable(
-                    "Package service unavailable", UiText.Message(NativeRootCopyId.PTY_DETAIL_NO_SERVICE),
+                    "Package service unavailable", DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_NO_SERVICE),
                 )
             val control = regularControl(context, binder, expired)
                 ?: return@run unavailable(
                     "Ordinary FD control did not return the caller's package path",
-                    UiText.Message(NativeRootCopyId.PTY_DETAIL_CONTROL_PATH),
+                    DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_CONTROL_PATH),
                 )
             if (expired()) return@run unavailable(
-                "Deadline exceeded before PTY transfer", UiText.Message(NativeRootCopyId.PTY_DETAIL_DEADLINE_TRANSFER),
+                "Deadline exceeded before PTY transfer", DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_DEADLINE_TRANSFER),
             )
             val fds = nativeOpenPty() ?: return@run unavailable(
-                "Fresh app-labelled PTY not available", UiText.Message(NativeRootCopyId.PTY_DETAIL_NO_PTY),
+                "Fresh app-labelled PTY not available", DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_NO_PTY),
             )
             ParcelFileDescriptor.adoptFd(fds[0]).use { master ->
                 ParcelFileDescriptor.adoptFd(fds[1]).use { slave ->
@@ -84,36 +86,36 @@ object PtyBinderObservation {
                             readReplyException = false, onTransactionStarted = { transactionStarted = true })
                         if (handled == null) return@run unavailable(
                             "PTY deadline exceeded before transaction",
-                            UiText.Message(NativeRootCopyId.PTY_DETAIL_DEADLINE_BEFORE_TX),
+                            DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_DEADLINE_BEFORE_TX),
                         )
                         if (!handled) {
                             return@run rememberPositive(
                                 "NativeTest PTY Binder transaction returned without DeadObjectException, even though transact was unhandled.",
-                                UiText.Message(NativeRootCopyId.PTY_DETAIL_UNHANDLED),
+                                DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_UNHANDLED),
                             )
                         }
                     } catch (_: DeadObjectException) {
                         if (!transactionStarted) return@run unavailable(
-                            "PTY parcel preparation failed", UiText.Message(NativeRootCopyId.PTY_DETAIL_PREP_FAILED),
+                            "PTY parcel preparation failed", DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_PREP_FAILED),
                         )
                         val repeated = if (expired()) null else regularControl(context, binder, expired)
                         return@run classify(control, null, repeated, true)
                     } catch (_: Exception) {
                         if (!transactionStarted) return@run unavailable(
-                            "PTY parcel preparation failed", UiText.Message(NativeRootCopyId.PTY_DETAIL_PREP_FAILED),
+                            "PTY parcel preparation failed", DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_PREP_FAILED),
                         )
                         // NativeTest treats every non-DeadObjectException outcome as a
                         // positive; keep this branch distinct from the expected denial.
                         return@run rememberPositive(
                             "NativeTest PTY Binder returned an exception other than DeadObjectException.",
-                            UiText.Message(NativeRootCopyId.PTY_DETAIL_OTHER_EXCEPTION),
+                            DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_OTHER_EXCEPTION),
                         )
                     }
                     // The original predicate is decided by the transaction.
                     // Publish before optional output processing, even on a deadline.
                     val positive = rememberPositive(
                         "NativeTest PTY Binder transaction returned without DeadObjectException.",
-                        UiText.Message(NativeRootCopyId.PTY_DETAIL_NO_DEAD_OBJECT),
+                        DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_NO_DEAD_OBJECT),
                     )
                     val bytes = ByteArray(MAX_OUTPUT)
                     var used = 0
@@ -147,13 +149,13 @@ object PtyBinderObservation {
         if (current.severity == NativeRootFindingSeverity.DANGER ||
             historical?.severity != NativeRootFindingSeverity.DANGER) return current
         val retainedCopy = NativeRootFindingCopy(
-            label = historical.copy?.label ?: UiText.Message(NativeRootCopyId.FINDING_APP_PTY),
+            label = historical.copy?.label ?: DomainCopyText.Message(NativeRootCopyId.FINDING_APP_PTY),
             value = historical.copy?.value,
-            detail = UiText.Message(
+            detail = DomainCopyText.Message(
                 NativeRootCopyId.PTY_DETAIL_RETAINED,
-                TextArg.Nested(historical.copy?.detail ?: UiText.Literal(historical.detail)),
-                TextArg.Nested(
-                    current.copy?.value ?: UiText.Message(
+                DomainCopyArg.Nested(historical.copy?.detail ?: DomainCopyText.Literal(historical.detail)),
+                DomainCopyArg.Nested(
+                    current.copy?.value ?: DomainCopyText.Message(
                         when (current.value) {
                             "Detected" -> NativeRootCopyId.VALUE_DETECTED
                             "Rejected" -> NativeRootCopyId.PTY_VALUE_REJECTED
@@ -161,7 +163,7 @@ object PtyBinderObservation {
                         },
                     ),
                 ),
-                TextArg.Nested(current.copy?.detail ?: UiText.Literal(current.detail)),
+                DomainCopyArg.Nested(current.copy?.detail ?: DomainCopyText.Literal(current.detail)),
             ),
         )
         return historical.copy(detail = historical.detail +
@@ -224,7 +226,7 @@ object PtyBinderObservation {
     internal fun classify(control: String, candidate: String?, repeated: String?, rejected: Boolean): NativeRootFinding {
         val expected = packageLines(control)
         if (expected.isEmpty()) return unavailable(
-            "Invalid regular FD control", UiText.Message(NativeRootCopyId.PTY_DETAIL_INVALID_CONTROL),
+            "Invalid regular FD control", DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_INVALID_CONTROL),
         )
         if (candidate != null) {
             val matched = packageLines(candidate) == expected
@@ -233,17 +235,17 @@ object PtyBinderObservation {
                 if (matched) "Package service returned the same package paths through the app PTY; NativeTest permission-loophole predicate matched."
                 else "PTY Binder transaction returned without DeadObjectException; NativeTest treats this as a permission-loophole positive, even though the package output was not verified.",
                 NativeRootFindingSeverity.DANGER,
-                if (matched) UiText.Message(NativeRootCopyId.PTY_DETAIL_PATHS_MATCH)
-                else UiText.Message(NativeRootCopyId.PTY_DETAIL_UNVERIFIED_OUTPUT),
+                if (matched) DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_PATHS_MATCH)
+                else DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_UNVERIFIED_OUTPUT),
             )
         }
         if (rejected && repeated != null && packageLines(repeated) == expected) return result(
             "Rejected", "PTY transfer failed while regular FD controls succeeded before and after. This does not identify a specific SELinux denial.", NativeRootFindingSeverity.INFO,
-            UiText.Message(NativeRootCopyId.PTY_DETAIL_REJECTED),
+            DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_REJECTED),
         )
         return unavailable(
             "PTY transfer response or repeated control was inconclusive",
-            UiText.Message(NativeRootCopyId.PTY_DETAIL_INCONCLUSIVE),
+            DomainCopyText.Message(NativeRootCopyId.PTY_DETAIL_INCONCLUSIVE),
         )
     }
 
@@ -258,8 +260,8 @@ object PtyBinderObservation {
         id = "legacy_pty_binder", kind = NativeRootFindingKind.APP_PTY, label = "App PTY Binder transfer", value = value, detail = detail,
         group = NativeRootGroup.SYSCALL, severity = severity,
         copy = NativeRootFindingCopy(
-            label = UiText.Message(NativeRootCopyId.FINDING_APP_PTY),
-            value = UiText.Message(when (value) {
+            label = DomainCopyText.Message(NativeRootCopyId.FINDING_APP_PTY),
+            value = DomainCopyText.Message(when (value) {
                 "Detected" -> NativeRootCopyId.VALUE_DETECTED
                 "Rejected" -> NativeRootCopyId.PTY_VALUE_REJECTED
                 else -> NativeRootCopyId.VALUE_UNAVAILABLE

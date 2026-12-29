@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.domain
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceItemCopy
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeEvidenceSectionCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
@@ -83,5 +85,5 @@ data class TeeEvidenceSection(
     val items: List<TeeEvidenceItem>,
 ) {
     val title: String get() = kind.title
-    val titleCopy: TeeText get() = TeeText.Message(kind.copyKey)
+    val titleCopy: TeeText get() = DomainCopyText.Message(kind.copyKey)
 }

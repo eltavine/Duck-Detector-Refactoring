@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.earlypreload.data.EarlyVirtualizationPreloadResult
 import com.eltavine.duckdetector.capability.helperprocess.data.HelperProcessSnapshot
 import com.eltavine.duckdetector.capability.helperprocess.data.SacrificialSyscallPackResult
@@ -84,7 +86,7 @@ internal fun buildMethods(
             } else {
                 methodSummaryCopy(propertySignals)
             },
-            detailCopy = VirtualizationCopyText.Join(
+            detailCopy = DomainCopyText.Join(
                 listOf(
                     message(VirtualizationCopyId.METHOD_PROPERTIES_DETAIL),
                     serviceResult.failure?.let { failure ->
@@ -309,7 +311,7 @@ internal fun buildMethods(
             detailCopy = if (hostAppResult.issues.isEmpty()) {
                 message(VirtualizationCopyId.METHOD_HOST_APPS_DETAIL_FALLBACK)
             } else if (hostAppResult.issuesCopy.isNotEmpty()) {
-                VirtualizationCopyText.Join(hostAppResult.issuesCopy, VirtualizationCopySeparator.LINE)
+                DomainCopyText.Join(hostAppResult.issuesCopy, VirtualizationCopySeparator.LINE)
             } else {
                 null
             },

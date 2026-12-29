@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import com.eltavine.duckdetector.features.nativeroot.data.native.SusfsProbeOutcome
@@ -53,11 +55,11 @@ private fun NativeRootMethodEvidence.ksuSupercallMethod(): NativeRootMethodResul
     }
     val copySummary = when {
         snapshot.ksuSupercallProbeHit && snapshot.kernelSuVersion > 0L ->
-            UiText.Message(NativeRootCopyId.M_SUPERCALL_VERSION, TextArg.Literal(snapshot.kernelSuVersion.toString()))
-        snapshot.ksuSupercallProbeHit -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
-        snapshot.ksuSupercallBlocked -> UiText.Message(NativeRootCopyId.VALUE_BLOCKED)
-        snapshot.ksuSupercallAttempted -> UiText.Message(NativeRootCopyId.VALUE_CLEAN)
-        else -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+            DomainCopyText.Message(NativeRootCopyId.M_SUPERCALL_VERSION, DomainCopyArg.Literal(snapshot.kernelSuVersion.toString()))
+        snapshot.ksuSupercallProbeHit -> DomainCopyText.Message(NativeRootCopyId.VALUE_DETECTED)
+        snapshot.ksuSupercallBlocked -> DomainCopyText.Message(NativeRootCopyId.VALUE_BLOCKED)
+        snapshot.ksuSupercallAttempted -> DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN)
+        else -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
     }
     val intro = "Uses a sacrificial child process to request a temporary [ksu_driver] fd through the KernelSU reboot-magic install path, then calls GET_INFO and CHECK_SAFEMODE without manager/root privileges."
     val detail = buildString {
@@ -77,7 +79,7 @@ private fun NativeRootMethodEvidence.ksuSupercallMethod(): NativeRootMethodResul
         }
     }
     val copyDetail = when {
-        snapshot.ksuSupercallBlocked -> UiText.Message(NativeRootCopyId.M_SUPERCALL_DETAIL_BLOCKED)
+        snapshot.ksuSupercallBlocked -> DomainCopyText.Message(NativeRootCopyId.M_SUPERCALL_DETAIL_BLOCKED)
         snapshot.ksuSupercallProbeHit -> {
             val flags = buildString {
                 append(if (snapshot.ksuSupercallLkm) "LKM" else "non-LKM")
@@ -85,18 +87,18 @@ private fun NativeRootMethodEvidence.ksuSupercallMethod(): NativeRootMethodResul
                 if (snapshot.ksuSupercallPrBuild) append(", PR build")
                 if (snapshot.ksuSupercallManager) append(", manager context")
             }
-            val safeMode = UiText.Message(
+            val safeMode = DomainCopyText.Message(
                 if (snapshot.ksuSupercallSafeMode) NativeRootCopyId.M_SAFE_MODE_ENABLED
                 else NativeRootCopyId.M_SAFE_MODE_DISABLED,
             )
-            UiText.Message(
+            DomainCopyText.Message(
                 NativeRootCopyId.M_SUPERCALL_DETAIL_HIT,
-                TextArg.Literal(flags),
-                TextArg.Nested(safeMode),
+                DomainCopyArg.Literal(flags),
+                DomainCopyArg.Nested(safeMode),
             )
         }
-        snapshot.ksuSupercallAttempted -> UiText.Message(NativeRootCopyId.M_SUPERCALL_DETAIL_CLEAN)
-        else -> UiText.Message(NativeRootCopyId.M_SUPERCALL_DETAIL_UNAVAILABLE)
+        snapshot.ksuSupercallAttempted -> DomainCopyText.Message(NativeRootCopyId.M_SUPERCALL_DETAIL_CLEAN)
+        else -> DomainCopyText.Message(NativeRootCopyId.M_SUPERCALL_DETAIL_UNAVAILABLE)
     }
     val outcome = when {
         snapshot.ksuSupercallProbeHit -> NativeRootMethodOutcome.DETECTED
@@ -117,9 +119,9 @@ private fun NativeRootMethodEvidence.nrSupercallMethod(): NativeRootMethodResult
         else -> "Ratio below threshold"
     }
     val copySummary = when {
-        !snapshot.kernelPatchSideChannelAvailable -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
-        snapshot.kernelPatchSideChannel -> UiText.Message(NativeRootCopyId.M_RATIO_ELEVATED)
-        else -> UiText.Message(NativeRootCopyId.M_RATIO_BELOW)
+        !snapshot.kernelPatchSideChannelAvailable -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+        snapshot.kernelPatchSideChannel -> DomainCopyText.Message(NativeRootCopyId.M_RATIO_ELEVATED)
+        else -> DomainCopyText.Message(NativeRootCopyId.M_RATIO_BELOW)
     }
     val detail = buildString {
         append("Times arm64 syscall 45 with a 128-byte key and an empty key, and reports the full/empty ratio. ")
@@ -128,7 +130,7 @@ private fun NativeRootMethodEvidence.nrSupercallMethod(): NativeRootMethodResult
         append("An elevated ratio is supporting timing evidence only and does not identify APatch or KernelPatch. A lower ratio cannot exclude the older leak or KernelPatch itself. The separate superkey probe retains its own applicability limits.\n")
         append("Test Result: ${snapshot.kernelPatchSideChannelDetail}")
     }
-    val copyDetail = UiText.Message(
+    val copyDetail = DomainCopyText.Message(
         NativeRootCopyId.M_NR_SUPERCALL_DETAIL,
         snapshot.kernelPatchSideChannelDetailCopy.orRawLiteral(snapshot.kernelPatchSideChannelDetail),
     )
@@ -146,9 +148,9 @@ private fun NativeRootMethodEvidence.kernelPatchSuperkeyMethod(): NativeRootMeth
         else -> "Clean"
     }
     val copySummary = when {
-        snapshot.kernelPatchSuperkey -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
-        !snapshot.kernelPatchSuperkeyAvailable -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
-        else -> UiText.Message(NativeRootCopyId.VALUE_CLEAN)
+        snapshot.kernelPatchSuperkey -> DomainCopyText.Message(NativeRootCopyId.VALUE_DETECTED)
+        !snapshot.kernelPatchSuperkeyAvailable -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+        else -> DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN)
     }
     val detail = buildString {
         append("Passes __NR_supercall an untouched anonymous page together with a length the kernel rejects before it derives a user pointer, ")
@@ -168,7 +170,7 @@ private fun NativeRootMethodEvidence.kernelPatchSuperkeyMethod(): NativeRootMeth
         method = NativeRootMethod.KERNELPATCH_SUPERKEY, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, snapshot.kernelPatchSuperkeyDetailCopy.orRawLiteral(snapshot.kernelPatchSuperkeyDetail)),
+            detail = DomainCopyText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, snapshot.kernelPatchSuperkeyDetailCopy.orRawLiteral(snapshot.kernelPatchSuperkeyDetail)),
         ),
     )
 }
@@ -185,11 +187,11 @@ private fun NativeRootMethodEvidence.devptsPermissionMethod(): NativeRootMethodR
         else -> "Clean"
     }
     val copySummary = when {
-        snapshot.devptsAbnormalPermission || ptyDetected -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
-        ptyUnavailable -> UiText.Message(NativeRootCopyId.M_PARTIAL_COVERAGE)
-        snapshot.devptsAbnormalPermissionCheckedCount == 0 -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
-        !snapshot.devptsAbnormalPermissionAvailable -> UiText.Message(NativeRootCopyId.VALUE_LIMITED)
-        else -> UiText.Message(NativeRootCopyId.VALUE_CLEAN)
+        snapshot.devptsAbnormalPermission || ptyDetected -> DomainCopyText.Message(NativeRootCopyId.VALUE_DETECTED)
+        ptyUnavailable -> DomainCopyText.Message(NativeRootCopyId.M_PARTIAL_COVERAGE)
+        snapshot.devptsAbnormalPermissionCheckedCount == 0 -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+        !snapshot.devptsAbnormalPermissionAvailable -> DomainCopyText.Message(NativeRootCopyId.VALUE_LIMITED)
+        else -> DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN)
     }
     val detail = buildString {
         append("Checks /dev/pts owner uid and SELinux labels from existing PTYs plus a freshly created PTY.")
@@ -208,18 +210,18 @@ private fun NativeRootMethodEvidence.devptsPermissionMethod(): NativeRootMethodR
     }
     val note = when {
         !snapshot.devptsAbnormalPermission && snapshot.devptsAbnormalPermissionCheckedCount == 0 ->
-            UiText.Message(NativeRootCopyId.M_DEVPTS_NOTE_NO_SAMPLE)
+            DomainCopyText.Message(NativeRootCopyId.M_DEVPTS_NOTE_NO_SAMPLE)
         !snapshot.devptsAbnormalPermission && !snapshot.devptsAbnormalPermissionAvailable ->
-            UiText.Message(NativeRootCopyId.M_DEVPTS_NOTE_PARTIAL)
-        else -> UiText.Literal("")
+            DomainCopyText.Message(NativeRootCopyId.M_DEVPTS_NOTE_PARTIAL)
+        else -> DomainCopyText.Literal("")
     }
     val binder = legacyPty?.let {
-        UiText.Message(
+        DomainCopyText.Message(
             NativeRootCopyId.M_DEVPTS_BINDER_LINE,
-            TextArg.Literal(it.value),
-            TextArg.Literal(it.detail),
+            DomainCopyArg.Literal(it.value),
+            DomainCopyArg.Literal(it.detail),
         )
-    } ?: UiText.Literal("")
+    } ?: DomainCopyText.Literal("")
     val outcome = when {
         snapshot.devptsAbnormalPermission || ptyDetected -> NativeRootMethodOutcome.DETECTED
         ptyUnavailable || snapshot.devptsAbnormalPermissionCheckedCount == 0 ||
@@ -230,11 +232,11 @@ private fun NativeRootMethodEvidence.devptsPermissionMethod(): NativeRootMethodR
         method = NativeRootMethod.DEVPTS_PERMISSION_CHECK, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(
+            detail = DomainCopyText.Message(
                 NativeRootCopyId.M_DEVPTS_DETAIL,
-                TextArg.Nested(note),
+                DomainCopyArg.Nested(note),
                 snapshot.devptsAbnormalPermissionDetailCopy.orRawLiteral(snapshot.devptsAbnormalPermissionDetail),
-                TextArg.Nested(binder),
+                DomainCopyArg.Nested(binder),
             ),
         ),
     )
@@ -250,10 +252,10 @@ private fun NativeRootMethodEvidence.permissionBoundaryMethod(): NativeRootMetho
         else -> "Clean"
     }
     val copySummary = when {
-        snapshot.permissionBoundaryDetected || accepted -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
-        limited -> UiText.Message(NativeRootCopyId.M_PARTIAL_COVERAGE)
-        !snapshot.permissionBoundaryAvailable -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
-        else -> UiText.Message(NativeRootCopyId.VALUE_CLEAN)
+        snapshot.permissionBoundaryDetected || accepted -> DomainCopyText.Message(NativeRootCopyId.VALUE_DETECTED)
+        limited -> DomainCopyText.Message(NativeRootCopyId.M_PARTIAL_COVERAGE)
+        !snapshot.permissionBoundaryAvailable -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+        else -> DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN)
     }
     val detail = buildString {
         append("Checks SELinux's netlink boundaries for RTM_GETLINK and RTM_GETNEIGH.")
@@ -271,7 +273,7 @@ private fun NativeRootMethodEvidence.permissionBoundaryMethod(): NativeRootMetho
         method = NativeRootMethod.PERMISSION_BOUNDARY_CHECK, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(NativeRootCopyId.M_PERMISSION_BOUNDARY_DETAIL, snapshot.permissionBoundaryDetailCopy.orRawLiteral(snapshot.permissionBoundaryDetail)),
+            detail = DomainCopyText.Message(NativeRootCopyId.M_PERMISSION_BOUNDARY_DETAIL, snapshot.permissionBoundaryDetailCopy.orRawLiteral(snapshot.permissionBoundaryDetail)),
         ),
     )
 }
@@ -285,10 +287,10 @@ private fun NativeRootMethodEvidence.prctlMethod(): NativeRootMethodResult {
     }
     val copySummary = when {
         snapshot.prctlProbeHit && snapshot.kernelSuVersion > 0L ->
-            UiText.Message(NativeRootCopyId.M_SUPERCALL_VERSION, TextArg.Literal(snapshot.kernelSuVersion.toString()))
-        snapshot.prctlProbeHit -> UiText.Message(NativeRootCopyId.VALUE_DETECTED)
-        snapshot.available -> UiText.Message(NativeRootCopyId.VALUE_CLEAN)
-        else -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+            DomainCopyText.Message(NativeRootCopyId.M_SUPERCALL_VERSION, DomainCopyArg.Literal(snapshot.kernelSuVersion.toString()))
+        snapshot.prctlProbeHit -> DomainCopyText.Message(NativeRootCopyId.VALUE_DETECTED)
+        snapshot.available -> DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN)
+        else -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
     }
     val outcome = when {
         snapshot.prctlProbeHit -> NativeRootMethodOutcome.DETECTED
@@ -298,7 +300,7 @@ private fun NativeRootMethodEvidence.prctlMethod(): NativeRootMethodResult {
     return NativeRootMethodResult(
         method = NativeRootMethod.PRCTL_PROBE, summary = summary, outcome = outcome,
         detail = "KernelSU magic prctl probe using option 0xDEADBEEF.",
-        copy = NativeRootMethodCopy(summary = copySummary, detail = UiText.Message(NativeRootCopyId.M_PRCTL_DETAIL)),
+        copy = NativeRootMethodCopy(summary = copySummary, detail = DomainCopyText.Message(NativeRootCopyId.M_PRCTL_DETAIL)),
     )
 }
 
@@ -310,10 +312,10 @@ private fun NativeRootMethodEvidence.susfsMethod(): NativeRootMethodResult {
         SusfsProbeOutcome.NOT_OBSERVED -> "Unavailable"
     }
     val copySummary = when (snapshot.susfsProbeOutcome) {
-        SusfsProbeOutcome.KILLED -> UiText.Literal("SIGKILL")
-        SusfsProbeOutcome.CHANGED_UID -> UiText.Message(NativeRootCopyId.M_UID_CHANGED)
-        SusfsProbeOutcome.DENIED -> UiText.Message(NativeRootCopyId.VALUE_NORMAL)
-        SusfsProbeOutcome.NOT_OBSERVED -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+        SusfsProbeOutcome.KILLED -> DomainCopyText.Literal("SIGKILL")
+        SusfsProbeOutcome.CHANGED_UID -> DomainCopyText.Message(NativeRootCopyId.M_UID_CHANGED)
+        SusfsProbeOutcome.DENIED -> DomainCopyText.Message(NativeRootCopyId.VALUE_NORMAL)
+        SusfsProbeOutcome.NOT_OBSERVED -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
     }
     val detail = buildString {
         append("Fork child and attempt setresuid to a lower UID. Old SUSFS/KSU hooks can kill the child instead of returning EPERM.")
@@ -323,9 +325,9 @@ private fun NativeRootMethodEvidence.susfsMethod(): NativeRootMethodResult {
         }
     }
     val result = if (snapshot.susfsProbeDetail.isNotBlank()) {
-        UiText.Message(NativeRootCopyId.M_SUSFS_DETAIL_RESULT, snapshot.susfsProbeDetailCopy.orRawLiteral(snapshot.susfsProbeDetail))
+        DomainCopyText.Message(NativeRootCopyId.M_SUSFS_DETAIL_RESULT, snapshot.susfsProbeDetailCopy.orRawLiteral(snapshot.susfsProbeDetail))
     } else {
-        UiText.Literal("")
+        DomainCopyText.Literal("")
     }
     val outcome = when (snapshot.susfsProbeOutcome) {
         SusfsProbeOutcome.KILLED, SusfsProbeOutcome.CHANGED_UID -> NativeRootMethodOutcome.DETECTED
@@ -336,7 +338,7 @@ private fun NativeRootMethodEvidence.susfsMethod(): NativeRootMethodResult {
         method = NativeRootMethod.SUSFS_SIDE_CHANNEL, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(NativeRootCopyId.M_SUSFS_DETAIL, TextArg.Nested(result)),
+            detail = DomainCopyText.Message(NativeRootCopyId.M_SUSFS_DETAIL, DomainCopyArg.Nested(result)),
         ),
     )
 }
@@ -351,11 +353,11 @@ private fun NativeRootMethodEvidence.selfProcessMethod(): NativeRootMethodResult
         else -> "Unavailable"
     }
     val copySummary = when {
-        snapshot.selfSuDomain -> UiText.Message(NativeRootCopyId.M_SU_DOMAIN)
-        residue -> UiText.Message(NativeRootCopyId.M_FD_RESIDUE)
-        snapshot.selfContext.isNotBlank() -> UiText.Message(NativeRootCopyId.VALUE_NORMAL)
-        snapshot.available -> UiText.Message(NativeRootCopyId.VALUE_CLEAN)
-        else -> UiText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
+        snapshot.selfSuDomain -> DomainCopyText.Message(NativeRootCopyId.M_SU_DOMAIN)
+        residue -> DomainCopyText.Message(NativeRootCopyId.M_FD_RESIDUE)
+        snapshot.selfContext.isNotBlank() -> DomainCopyText.Message(NativeRootCopyId.VALUE_NORMAL)
+        snapshot.available -> DomainCopyText.Message(NativeRootCopyId.VALUE_CLEAN)
+        else -> DomainCopyText.Message(NativeRootCopyId.VALUE_UNAVAILABLE)
     }
     val detail = buildString {
         append("Checks whether the current app process already runs in the KernelSU su SELinux domain or holds ambient [ksu_driver]/[ksu_fdwrapper] descriptors before escalation.")
@@ -369,9 +371,9 @@ private fun NativeRootMethodEvidence.selfProcessMethod(): NativeRootMethodResult
         append(snapshot.selfKsuFdwrapperFdCount)
     }
     val contextSuffix = if (snapshot.selfContext.isNotBlank()) {
-        UiText.Message(NativeRootCopyId.M_SELF_IOC_DETAIL_WITH_CONTEXT, TextArg.Literal(snapshot.selfContext))
+        DomainCopyText.Message(NativeRootCopyId.M_SELF_IOC_DETAIL_WITH_CONTEXT, DomainCopyArg.Literal(snapshot.selfContext))
     } else {
-        UiText.Literal("")
+        DomainCopyText.Literal("")
     }
     val outcome = when {
         snapshot.selfSuDomain || residue -> NativeRootMethodOutcome.DETECTED
@@ -382,11 +384,11 @@ private fun NativeRootMethodEvidence.selfProcessMethod(): NativeRootMethodResult
         method = NativeRootMethod.SELF_PROCESS_IOC, summary = summary, outcome = outcome, detail = detail,
         copy = NativeRootMethodCopy(
             summary = copySummary,
-            detail = UiText.Message(
+            detail = DomainCopyText.Message(
                 NativeRootCopyId.M_SELF_IOC_DETAIL,
-                TextArg.Nested(contextSuffix),
-                TextArg.Literal(snapshot.selfKsuDriverFdCount.toString()),
-                TextArg.Literal(snapshot.selfKsuFdwrapperFdCount.toString()),
+                DomainCopyArg.Nested(contextSuffix),
+                DomainCopyArg.Literal(snapshot.selfKsuDriverFdCount.toString()),
+                DomainCopyArg.Literal(snapshot.selfKsuFdwrapperFdCount.toString()),
             ),
         ),
     )

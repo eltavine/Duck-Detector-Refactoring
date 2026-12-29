@@ -5,6 +5,8 @@
 
 package com.eltavine.duckdetector.features.virtualization.presentation.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.packageinventory.domain.InstalledPackageVisibility
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
@@ -13,9 +15,6 @@ import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyArg
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText
-import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText.Message
-import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText.Plural
-import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyText.Literal as CopyLiteral
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopySeparator
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationImpact
 import com.eltavine.duckdetector.features.virtualization.domain.VirtualizationMethodOutcome
@@ -98,26 +97,31 @@ internal fun impact(
     copy: VirtualizationCopyText? = null,
 ): VirtualizationImpact = VirtualizationImpact(text, severity, copy)
 
-internal fun labelText(id: com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId): Message =
-    Message(id)
+internal fun labelText(
+    id: com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId,
+): DomainCopyText.Message<com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId> =
+    DomainCopyText.Message(id)
 
 internal fun copyMessage(
     id: com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId,
     vararg args: VirtualizationCopyArg,
-): Message = Message(id, args.toList())
+): DomainCopyText.Message<com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId> =
+    DomainCopyText.Message(id, args.toList())
 
 internal fun copyPlural(
     id: com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId,
     count: Int,
     vararg args: VirtualizationCopyArg,
-): Plural = Plural(id, count.toLong(), args.toList())
+): DomainCopyText.Plural<com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId> =
+    DomainCopyText.Plural(id, count.toLong(), args.toList())
 
 internal fun copyJoin(
     separator: VirtualizationCopySeparator,
     vararg parts: VirtualizationCopyText,
-): VirtualizationCopyText.Join = VirtualizationCopyText.Join(parts.toList(), separator)
+): DomainCopyText.Join<com.eltavine.duckdetector.features.virtualization.domain.VirtualizationCopyId> =
+    DomainCopyText.Join(parts.toList(), separator)
 
-internal fun copyLiteral(value: String): CopyLiteral = CopyLiteral(value)
+internal fun copyLiteral(value: String): DomainCopyText.Literal = DomainCopyText.Literal(value)
 
 internal fun UiText.asMessage(): UiText.Message {
     assertTrue("Expected Message but was $this", this is UiText.Message)

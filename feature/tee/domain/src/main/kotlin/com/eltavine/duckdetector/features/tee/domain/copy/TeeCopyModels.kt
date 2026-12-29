@@ -17,42 +17,15 @@
 
 package com.eltavine.duckdetector.features.tee.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 /**
- * Pure-JVM description of user-visible copy produced by TEE data/domain code.
- *
- * Mirrors the shape of `core.copy.UiText` without depending on it, because feature data and
- * domain modules may not depend on `core:copy`. Presentation converts every descriptor
- * losslessly to `UiText` and wraps each [TeeCopyKey] in a `CopyKey` before the UI resolves it.
+ * TEE-owned descriptors; the pure-JVM shape lives in [DomainCopyText], keys stay feature-owned.
  */
-sealed interface TeeText {
-    /** Raw content such as a certificate fingerprint, hash, package name or error text. */
-    data class Literal(val value: String) : TeeText
+typealias TeeText = DomainCopyText<TeeCopyKey>
 
-    /** A message bound to [key]; [args] fill `%1$s`, `%2$s`, ... in order. */
-    data class Message(
-        val key: TeeCopyKey,
-        val args: List<TeeTextArg> = emptyList(),
-    ) : TeeText
-
-    /** A pluralized message bound to [key]; include [TeeTextArg.Count] to print the number. */
-    data class Plural(
-        val key: TeeCopyKey,
-        val count: Long,
-        val args: List<TeeTextArg> = emptyList(),
-    ) : TeeText
-}
-
-/** One positional argument of a [TeeText.Message] or [TeeText.Plural]. */
-sealed interface TeeTextArg {
-    /** A raw value shown exactly as collected. */
-    data class Literal(val value: String) : TeeTextArg
-
-    /** A number formatted for the active locale. */
-    data class Count(val value: Long) : TeeTextArg
-
-    /** Another descriptor resolved before the outer message is formatted. */
-    data class Nested(val text: TeeText) : TeeTextArg
-}
+typealias TeeTextArg = DomainCopyArg<TeeCopyKey>
 
 /**
  * Typed visible copy of a report. Every field is optional because producers are being migrated

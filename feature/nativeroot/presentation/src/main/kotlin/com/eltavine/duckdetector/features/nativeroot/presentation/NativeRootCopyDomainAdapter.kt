@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.nativeroot.presentation
 
 import com.eltavine.duckdetector.core.copy.CopyKey
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.copy.TextArg as CopyArg
 import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
@@ -35,13 +37,13 @@ internal fun CopyKey.toDomainId(): NativeRootTextKey = when (this) {
 }
 
 internal fun CopyUiText.toDomainText(): DomainUiText = when (this) {
-    is CopyUiText.Literal -> DomainUiText.Literal(value)
-    is CopyUiText.Message -> DomainUiText.Message(key.toDomainId(), *args.map { it.toDomainArg() }.toTypedArray())
-    is CopyUiText.Plural -> DomainUiText.Plural(key.toDomainId(), count, *args.map { it.toDomainArg() }.toTypedArray())
+    is CopyUiText.Literal -> DomainCopyText.Literal(value)
+    is CopyUiText.Message -> DomainCopyText.Message(key.toDomainId(), *args.map { it.toDomainArg() }.toTypedArray())
+    is CopyUiText.Plural -> DomainCopyText.Plural(key.toDomainId(), count, *args.map { it.toDomainArg() }.toTypedArray())
 }
 
 internal fun CopyArg.toDomainArg(): DomainArg = when (this) {
-    is CopyArg.Literal -> DomainArg.Literal(value)
-    is CopyArg.Count -> DomainArg.Count(value)
-    is CopyArg.Nested -> DomainArg.Nested(text.toDomainText())
+    is CopyArg.Literal -> DomainCopyArg.Literal(value)
+    is CopyArg.Count -> DomainCopyArg.Count(value)
+    is CopyArg.Nested -> DomainCopyArg.Nested(text.toDomainText())
 }

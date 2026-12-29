@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.probes
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.core.platform.PathState
 import com.eltavine.duckdetector.core.platform.PathStat
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
@@ -121,11 +123,11 @@ class TempRootArtifactProbe internal constructor(
                     severity = NativeRootFindingSeverity.DANGER,
                     detailMonospace = true,
                     copy = NativeRootFindingCopy(
-                        label = UiText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_CVE_ARTIFACT),
-                        detail = UiText.Message(
+                        label = DomainCopyText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_CVE_ARTIFACT),
+                        detail = DomainCopyText.Message(
                             NativeRootCopyId.TEMP_ROOT_DETAIL_CVE,
-                            TextArg.Literal(name),
-                            TextArg.Literal(TMP_PATH),
+                            DomainCopyArg.Literal(name),
+                            DomainCopyArg.Literal(TMP_PATH),
                         ),
                     ),
                 )
@@ -140,11 +142,11 @@ class TempRootArtifactProbe internal constructor(
                     severity = NativeRootFindingSeverity.DANGER,
                     detailMonospace = true,
                     copy = NativeRootFindingCopy(
-                        label = UiText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_ARTIFACT),
-                        detail = UiText.Message(
+                        label = DomainCopyText.Message(NativeRootCopyId.FINDING_TEMP_ROOT_ARTIFACT),
+                        detail = DomainCopyText.Message(
                             NativeRootCopyId.TEMP_ROOT_DETAIL_ARTIFACT,
-                            TextArg.Literal(name),
-                            TextArg.Literal(TMP_PATH),
+                            DomainCopyArg.Literal(name),
+                            DomainCopyArg.Literal(TMP_PATH),
                         ),
                     ),
                 )

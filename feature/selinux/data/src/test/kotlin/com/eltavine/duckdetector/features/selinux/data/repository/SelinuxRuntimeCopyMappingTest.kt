@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.selinux.data.probes.SelinuxAuditRuntimeProbeResult
 import com.eltavine.duckdetector.features.selinux.data.text.uiMsg
 import com.eltavine.duckdetector.features.selinux.domain.SelinuxAuditEvidence
@@ -35,10 +39,11 @@ import org.junit.Test
 
 class SelinuxRuntimeCopyMappingTest {
 
-    private fun SelinuxText.key(): SelinuxCopyKey = when (this) {
-        is SelinuxText.Message -> key
-        is SelinuxText.Plural -> key
-        is SelinuxText.Literal -> error("expected keyed text, got literal: $value")
+    private fun DomainCopyText<SelinuxCopyKey>.key(): SelinuxCopyKey = when (this) {
+        is DomainCopyText.Message<SelinuxCopyKey> -> key
+        is DomainCopyText.Plural<SelinuxCopyKey> -> key
+        is DomainCopyText.Literal -> error("expected keyed text, got literal: $value")
+        is DomainCopyText.Join -> error("SELinux copy does not produce joined descriptors")
     }
 
     private fun probe(
@@ -81,19 +86,19 @@ class SelinuxRuntimeCopyMappingTest {
         )
         assertEquals(
             listOf(
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_VERSION_MEETS_MINIMUM,
-                    listOf(SelinuxTextArg.Literal("31"), SelinuxTextArg.Literal("28")),
+                    listOf(DomainCopyArg.Literal("31"), DomainCopyArg.Literal("28")),
                 ),
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_COMPLETE,
-                    listOf(SelinuxTextArg.Literal("6")),
+                    listOf(DomainCopyArg.Literal("6")),
                 ),
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_CONTEXT_TYPE_NORMAL,
-                    listOf(SelinuxTextArg.Literal("untrusted_app")),
+                    listOf(DomainCopyArg.Literal("untrusted_app")),
                 ),
-                SelinuxText.Message(SelinuxRowsCopyKey.POLICY_NOTE_NO_PERMISSIVE_DOMAINS),
+                DomainCopyText.Message<SelinuxCopyKey>(SelinuxRowsCopyKey.POLICY_NOTE_NO_PERMISSIVE_DOMAINS),
             ),
             clean.notes.map(SelinuxPolicyNote::textCopy),
         )
@@ -126,21 +131,21 @@ class SelinuxRuntimeCopyMappingTest {
         )
         assertEquals(
             listOf(
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_VERSION_BELOW_MINIMUM,
-                    listOf(SelinuxTextArg.Literal("27"), SelinuxTextArg.Literal("28")),
+                    listOf(DomainCopyArg.Literal("27"), DomainCopyArg.Literal("28")),
                 ),
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_MISSING,
-                    listOf(SelinuxTextArg.Literal(missing)),
+                    listOf(DomainCopyArg.Literal(missing)),
                 ),
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_DANGEROUS_CONTEXT_TYPES,
-                    listOf(SelinuxTextArg.Literal("su")),
+                    listOf(DomainCopyArg.Literal("su")),
                 ),
-                SelinuxText.Message(
+                DomainCopyText.Message<SelinuxCopyKey>(
                     SelinuxRowsCopyKey.POLICY_NOTE_PERMISSIVE_DOMAINS_FOUND,
-                    listOf(SelinuxTextArg.Literal("su")),
+                    listOf(DomainCopyArg.Literal("su")),
                 ),
             ),
             weak.notes.map(SelinuxPolicyNote::textCopy),
@@ -165,9 +170,9 @@ class SelinuxRuntimeCopyMappingTest {
         )
         assertEquals(
             listOf(
-                SelinuxText.Message(SelinuxRowsCopyKey.POLICY_NOTE_VERSION_UNREADABLE),
-                SelinuxText.Message(SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_UNREADABLE),
-                SelinuxText.Message(SelinuxRowsCopyKey.POLICY_NOTE_NO_PERMISSIVE_DOMAINS),
+                DomainCopyText.Message<SelinuxCopyKey>(SelinuxRowsCopyKey.POLICY_NOTE_VERSION_UNREADABLE),
+                DomainCopyText.Message<SelinuxCopyKey>(SelinuxRowsCopyKey.POLICY_NOTE_CLASSES_UNREADABLE),
+                DomainCopyText.Message<SelinuxCopyKey>(SelinuxRowsCopyKey.POLICY_NOTE_NO_PERMISSIVE_DOMAINS),
             ),
             unreadable.notes.map(SelinuxPolicyNote::textCopy),
         )
@@ -291,7 +296,7 @@ class SelinuxRuntimeCopyMappingTest {
             residueObservable = true,
         ).first()
         assertEquals("Recent auditd event logs timed out.", typedFailure.text)
-        assertEquals(SelinuxText.Message(SelinuxRowsCopyKey.AUDIT_LOGCAT_TIMEOUT), typedFailure.textCopy)
+        assertEquals(DomainCopyText.Message<SelinuxCopyKey>(SelinuxRowsCopyKey.AUDIT_LOGCAT_TIMEOUT), typedFailure.textCopy)
 
         val rawFailure = buildAuditNotes(
             probe(failureReason = "native snapshot failed: status=42"),
@@ -299,7 +304,7 @@ class SelinuxRuntimeCopyMappingTest {
             residueObservable = true,
         ).first()
         assertEquals("native snapshot failed: status=42", rawFailure.text)
-        assertEquals(SelinuxText.Literal("native snapshot failed: status=42"), rawFailure.textCopy)
+        assertEquals(DomainCopyText.Literal("native snapshot failed: status=42"), rawFailure.textCopy)
     }
 
     @Test
@@ -307,11 +312,11 @@ class SelinuxRuntimeCopyMappingTest {
         val keys = mutableSetOf<SelinuxCopyKey>()
         assertEquals(8, AUDITPATCH_RESIDUE_RULES.size)
         AUDITPATCH_RESIDUE_RULES.forEach { rule ->
-            val pathDetail = SelinuxText.Message(
+            val pathDetail = DomainCopyText.Message<SelinuxCopyKey>(
                 SelinuxRowsCopyKey.AUDIT_RESIDUE_PATH_DETAIL_TEMPLATE,
                 listOf(
-                    SelinuxTextArg.Literal(rule.path),
-                    SelinuxTextArg.Nested(SelinuxText.Message(rule.detailKey)),
+                    DomainCopyArg.Literal(rule.path),
+                    DomainCopyArg.Nested(DomainCopyText.Message<SelinuxCopyKey>(rule.detailKey)),
                 ),
             )
             keys += listOf(rule.labelKey, rule.detailKey)
@@ -321,7 +326,7 @@ class SelinuxRuntimeCopyMappingTest {
             assertEquals(rule.detail, default.detail)
             assertEquals(rule.strongSignal, default.strongSignal)
             assertNull(default.valueCopy)
-            assertEquals(SelinuxText.Message(rule.labelKey), default.labelCopy)
+            assertEquals(DomainCopyText.Message<SelinuxCopyKey>(rule.labelKey), default.labelCopy)
             assertEquals(pathDetail, default.detailCopy)
 
             val observed = residueEvidence(rule, contentSummary = "module content summary")
@@ -329,7 +334,7 @@ class SelinuxRuntimeCopyMappingTest {
             assertEquals(rule.path, observed.value)
             assertEquals("module content summary", observed.detail)
             assertEquals(rule.strongSignal, observed.strongSignal)
-            assertEquals(SelinuxText.Message(rule.labelKey), observed.labelCopy)
+            assertEquals(DomainCopyText.Message<SelinuxCopyKey>(rule.labelKey), observed.labelCopy)
             assertNull(observed.detailCopy)
         }
         keys += SelinuxRowsCopyKey.AUDIT_RESIDUE_PATH_DETAIL_TEMPLATE

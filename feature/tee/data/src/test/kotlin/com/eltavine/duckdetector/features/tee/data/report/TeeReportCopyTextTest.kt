@@ -17,6 +17,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.domain.TeeTrustRoot
 import com.eltavine.duckdetector.features.tee.domain.TeeEvidenceItem
 import com.eltavine.duckdetector.features.tee.domain.TeeReport
@@ -46,8 +52,8 @@ class TeeReportCopyTextTest {
         level = level,
         copy = key?.let {
             TeeEvidenceItemCopy(
-                title = TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING),
-                body = TeeText.Message(it),
+                title = DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_LOADING),
+                body = DomainCopyText.Message<TeeCopyKey>(it),
             )
         },
     )
@@ -57,7 +63,7 @@ class TeeReportCopyTextTest {
         val reached = mutableSetOf<TeeReportCopyKey>()
         fun collect(verdict: TeeVerdict, extra: List<TeeEvidenceItem>, native: Boolean, limited: Boolean) {
             val text = headlineCopyFor(verdict, extra, native, limited)
-            reached += (text as TeeText.Message).key as TeeReportCopyKey
+            reached += (text as DomainCopyText.Message<TeeCopyKey>).key as TeeReportCopyKey
         }
         val extra = listOf(item())
         collect(TeeVerdict.CONSISTENT, extra, true, false)
@@ -66,7 +72,7 @@ class TeeReportCopyTextTest {
         collect(TeeVerdict.CONSISTENT, emptyList(), true, false)
         TeeVerdict.entries.filter { it != TeeVerdict.CONSISTENT }
             .forEach { collect(it, emptyList(), true, false) }
-        reached += ((TeeReport.failed("raw").copy?.headline as TeeText.Message).key as TeeReportCopyKey)
+        reached += ((TeeReport.failed("raw").copy?.headline as DomainCopyText.Message<TeeCopyKey>).key as TeeReportCopyKey)
         assertEquals(
             TeeReportCopyKey.entries.filter { it.name.startsWith("HEADLINE_") }.toSet(),
             reached,
@@ -81,9 +87,9 @@ class TeeReportCopyTextTest {
             listOf(item(TeeReportCopyKey.SUMMARY_LOADING)), nativeProbesAvailable = true,
         )
         assertEquals(
-            TeeText.Message(
+            DomainCopyText.Message<TeeCopyKey>(
                 TeeReportCopyKey.SUMMARY_CONSISTENT_WITH_INDICATOR,
-                listOf(TeeTextArg.Nested(TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING))),
+                listOf(DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_LOADING))),
             ),
             quoted,
         )
@@ -94,21 +100,21 @@ class TeeReportCopyTextTest {
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_CONSISTENT_COVERAGE_LIMITED),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_CONSISTENT_COVERAGE_LIMITED),
             summaryCopyFor(
                 TeeVerdict.CONSISTENT, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true, keystoreCoverageLimited = true,
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_AVAILABLE),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_AVAILABLE),
             summaryCopyFor(
                 TeeVerdict.CONSISTENT, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_UNAVAILABLE),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_CONSISTENT_NATIVE_UNAVAILABLE),
             summaryCopyFor(
                 TeeVerdict.CONSISTENT, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = false,
@@ -119,7 +125,7 @@ class TeeReportCopyTextTest {
     @Test
     fun `summary copy follows policy evidence and keeps raw collection error as literal`() {
         val artifacts = baseArtifacts()
-        val body = TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING)
+        val body = DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_LOADING)
         assertEquals(
             body,
             summaryCopyFor(
@@ -134,7 +140,7 @@ class TeeReportCopyTextTest {
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_TAMPERED_FALLBACK),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_TAMPERED_FALLBACK),
             summaryCopyFor(
                 TeeVerdict.TAMPERED, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
@@ -149,7 +155,7 @@ class TeeReportCopyTextTest {
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_SUSPICIOUS_FALLBACK),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_SUSPICIOUS_FALLBACK),
             summaryCopyFor(
                 TeeVerdict.SUSPICIOUS, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
@@ -157,28 +163,28 @@ class TeeReportCopyTextTest {
         )
         val failed = artifacts.copy(snapshot = artifacts.snapshot.copy(errorMessage = "raw error"))
         assertEquals(
-            TeeText.Literal("raw error"),
+            DomainCopyText.Literal("raw error"),
             summaryCopyFor(
                 TeeVerdict.BROKEN, failed, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_BROKEN_FALLBACK),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_BROKEN_FALLBACK),
             summaryCopyFor(
                 TeeVerdict.BROKEN, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_INCONCLUSIVE),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_INCONCLUSIVE),
             summaryCopyFor(
                 TeeVerdict.INCONCLUSIVE, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
             ),
         )
         assertEquals(
-            TeeText.Message(TeeReportCopyKey.SUMMARY_LOADING),
+            DomainCopyText.Message<TeeCopyKey>(TeeReportCopyKey.SUMMARY_LOADING),
             summaryCopyFor(
                 TeeVerdict.LOADING, artifacts, emptyList(), emptyList(), emptyList(),
                 nativeProbesAvailable = true,
@@ -191,28 +197,28 @@ class TeeReportCopyTextTest {
         val reached = mutableSetOf<TeeCollapsedCopyKey>()
         fun collect(verdict: TeeVerdict, extra: List<TeeEvidenceItem> = emptyList(), native: Boolean = true) {
             val text = collapsedSummaryCopyFor(verdict, extra, extra, extra, native)
-            reached += ((text as TeeText.Message).key as TeeCollapsedCopyKey)
+            reached += ((text as DomainCopyText.Message<TeeCopyKey>).key as TeeCollapsedCopyKey)
         }
         collect(TeeVerdict.CONSISTENT, extra = listOf(item()))
         collect(TeeVerdict.CONSISTENT, native = false)
         reached += (collapsedSummaryCopyFor(
             TeeVerdict.CONSISTENT, emptyList(), emptyList(), emptyList(), true,
             keystoreCoverageLimited = true,
-        ) as TeeText.Message).key as TeeCollapsedCopyKey
+        ) as DomainCopyText.Message<TeeCopyKey>).key as TeeCollapsedCopyKey
         collect(TeeVerdict.CONSISTENT)
         listOf(TeeVerdict.BROKEN, TeeVerdict.INCONCLUSIVE, TeeVerdict.LOADING).forEach { collect(it) }
-        reached += ((TeeReport.failed("raw").copy?.collapsedSummary as TeeText.Message).key as TeeCollapsedCopyKey)
+        reached += ((TeeReport.failed("raw").copy?.collapsedSummary as DomainCopyText.Message<TeeCopyKey>).key as TeeCollapsedCopyKey)
         assertEquals(TeeCollapsedCopyKey.entries.toSet(), reached)
 
         val tampered = collapsedSummaryCopyFor(
             TeeVerdict.TAMPERED, listOf(item(), item()), emptyList(), emptyList(), true,
-        ) as TeeText.Plural
+        ) as DomainCopyText.Plural<TeeCopyKey>
         assertEquals(TeeAnomalyCountCopyKey.TAMPERED, tampered.key)
         assertEquals(2L, tampered.count)
-        assertEquals(listOf<TeeTextArg>(TeeTextArg.Count(2L)), tampered.args)
+        assertEquals(listOf<TeeTextArg>(DomainCopyArg.Count(2L)), tampered.args)
         val suspicious = collapsedSummaryCopyFor(
             TeeVerdict.SUSPICIOUS, emptyList(), listOf(item()), emptyList(), true,
-        ) as TeeText.Plural
+        ) as DomainCopyText.Plural<TeeCopyKey>
         assertEquals(TeeAnomalyCountCopyKey.SUSPICIOUS, suspicious.key)
         assertEquals(1L, suspicious.count)
     }
@@ -220,15 +226,15 @@ class TeeReportCopyTextTest {
     @Test
     fun `trust summary nests typed root chain and optional components`() {
         val artifacts = baseArtifacts()
-        val text = trustSummaryCopyFor(artifacts) as TeeText.Message
+        val text = trustSummaryCopyFor(artifacts) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeTrustSummaryCopyKey.TEMPLATE, text.key)
         val args = text.args
-        val root = (args[0] as TeeTextArg.Nested).text
-        val chain = (args[1] as TeeTextArg.Nested).text
-        assertEquals(TeeHeaderValueCopyKey.TRUST_ROOT_GOOGLE, (root as TeeText.Message).key)
-        assertEquals(TeeTrustSummaryCopyKey.CHAIN_VERIFIED, (chain as TeeText.Message).key)
-        assertEquals(TeeTextArg.Literal(""), args[2])
-        assertEquals(TeeTextArg.Literal(""), args[3])
+        val root = (args[0] as DomainCopyArg.Nested).text
+        val chain = (args[1] as DomainCopyArg.Nested).text
+        assertEquals(TeeHeaderValueCopyKey.TRUST_ROOT_GOOGLE, (root as DomainCopyText.Message<TeeCopyKey>).key)
+        assertEquals(TeeTrustSummaryCopyKey.CHAIN_VERIFIED, (chain as DomainCopyText.Message<TeeCopyKey>).key)
+        assertEquals(DomainCopyArg.Literal(""), args[2])
+        assertEquals(DomainCopyArg.Literal(""), args[3])
 
         val reached = mutableSetOf<TeeHeaderValueCopyKey>()
         TeeTrustRoot.entries.forEach { root ->
@@ -237,8 +243,8 @@ class TeeReportCopyTextTest {
                     trust = artifacts.trust.copy(trustRoot = root),
                     chainValidation = artifacts.chainValidation.copy(verified = false, observationOnly = false, unsupportedIssuer = false),
                 ),
-            ) as TeeText.Message
-            val rootArg = (result.args.first() as TeeTextArg.Nested).text as TeeText.Message
+            ) as DomainCopyText.Message<TeeCopyKey>
+            val rootArg = (result.args.first() as DomainCopyArg.Nested).text as DomainCopyText.Message<TeeCopyKey>
             reached += rootArg.key as TeeHeaderValueCopyKey
         }
         assertEquals(

@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutcome
@@ -60,8 +61,8 @@ class NativeRootArtifactMethodCopyTest {
 
         NativeRootMethod.entries.forEach { method ->
             val text = method.displayLabel()
-            assertTrue("$method must map to a typed message, was $text", text is UiText.Message)
-            val message = text as UiText.Message
+            assertTrue("$method must map to a typed message, was $text", text is DomainCopyText.Message)
+            val message = text as DomainCopyText.Message
             assertEquals("$method label key", expected.getValue(method), message.key)
             assertTrue("$method label must not carry arguments", message.args.isEmpty())
         }
@@ -83,7 +84,7 @@ class NativeRootArtifactMethodCopyTest {
                 detail = "detail",
             )
             assertTrue("$method artifact copy must stay absent", result.copy == null)
-            val label = result.method.displayLabel() as UiText.Message
+            val label = result.method.displayLabel() as DomainCopyText.Message
             assertEquals("$method fallback label key", key, label.key)
         }
     }

@@ -17,48 +17,32 @@
 
 package com.eltavine.duckdetector.features.lsposed.domain.copy
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 /**
  * Pure-JVM builders for feature-owned descriptors. Producers describe semantics here; only the
  * UI module knows Android resource ids and only the composition root resolves the active locale.
  */
-sealed interface LSPosedText {
-    data class Literal(val value: String) : LSPosedText
+typealias LSPosedText = DomainCopyText<LSPosedCopyId>
 
-    data class Message(
-        val key: LSPosedCopyId,
-        val args: List<LSPosedTextArg> = emptyList(),
-    ) : LSPosedText
+typealias LSPosedTextArg = DomainCopyArg<LSPosedCopyId>
 
-    data class Plural(
-        val key: LSPosedCopyId,
-        val count: Long,
-        val args: List<LSPosedTextArg> = emptyList(),
-    ) : LSPosedText
-}
-
-sealed interface LSPosedTextArg {
-    data class Literal(val value: String) : LSPosedTextArg
-
-    data class Count(val value: Long) : LSPosedTextArg
-
-    data class Nested(val text: LSPosedText) : LSPosedTextArg
-}
-
-fun lsposedLiteral(value: String): LSPosedText = LSPosedText.Literal(value)
+fun lsposedLiteral(value: String): LSPosedText = DomainCopyText.Literal(value)
 
 fun lsposedText(
     key: LSPosedCopyId,
     vararg args: LSPosedText,
-): LSPosedText = LSPosedText.Message(key, lsposedNested(args))
+): LSPosedText = DomainCopyText.Message(key, lsposedNested(args))
 
 /** A message whose first positional argument is the locale-formatted [count]. */
 fun lsposedCountedText(
     key: LSPosedCopyId,
     count: Int,
     vararg args: LSPosedText,
-): LSPosedText = LSPosedText.Message(
+): LSPosedText = DomainCopyText.Message(
     key,
-    listOf(LSPosedTextArg.Count(count.toLong())) + lsposedNested(args),
+    listOf(DomainCopyArg.Count(count.toLong())) + lsposedNested(args),
 )
 
 /** A plural whose first positional argument is the locale-formatted [count]. */
@@ -66,14 +50,14 @@ fun lsposedPlural(
     key: LSPosedCopyId,
     count: Int,
     vararg args: LSPosedText,
-): LSPosedText = LSPosedText.Plural(
+): LSPosedText = DomainCopyText.Plural(
     key,
     count.toLong(),
-    listOf(LSPosedTextArg.Count(count.toLong())) + lsposedNested(args),
+    listOf(DomainCopyArg.Count(count.toLong())) + lsposedNested(args),
 )
 
 private fun lsposedNested(args: Array<out LSPosedText>): List<LSPosedTextArg> =
-    args.map { LSPosedTextArg.Nested(it) }
+    args.map { DomainCopyArg.Nested(it) }
 
 data class LSPosedSignalCopy(
     val label: LSPosedText,

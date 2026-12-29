@@ -7,6 +7,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.data.verification.keystore.OperationPruningResult
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeSkipDetailCopyKey
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
@@ -89,10 +95,10 @@ class TeeReportSkippedDetailCopyTest {
 
     private fun flatten(texts: List<TeeText>): List<Any> = buildList {
         fun visit(text: TeeText) {
-            if (text !is TeeText.Message) return
+            if (text !is DomainCopyText.Message<TeeCopyKey>) return
             add(text.key)
             text.args.forEach { arg ->
-                if (arg is TeeTextArg.Nested) visit(arg.text)
+                if (arg is DomainCopyArg.Nested) visit(arg.text as TeeText)
             }
         }
         texts.forEach(::visit)

@@ -1,5 +1,11 @@
 package com.eltavine.duckdetector.features.tee.data.verification.rkp
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeTextArg
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeValueCopyKey
@@ -10,11 +16,11 @@ import org.junit.Test
 class RkpProvisioningInfoCopyTest {
     private val parser = RkpProvisioningInfoParser()
 
-    private fun messages(text: TeeText): List<TeeText.Message> = buildList {
+    private fun messages(text: TeeText): List<DomainCopyText.Message<TeeCopyKey>> = buildList {
         fun visit(node: TeeText) {
-            if (node !is TeeText.Message) return
+            if (node !is DomainCopyText.Message<TeeCopyKey>) return
             add(node)
-            node.args.forEach { arg -> if (arg is TeeTextArg.Nested) visit(arg.text) }
+            node.args.forEach { arg -> if (arg is DomainCopyArg.Nested) visit(arg.text as TeeText) }
         }
         visit(text)
     }
@@ -27,15 +33,15 @@ class RkpProvisioningInfoCopyTest {
     @Test
     fun `decoding failures map oversized and malformed extensions to typed keys`() {
         val oversized = parser.parse(ByteArray(65537))
-        assertEquals(TeeText.Message(TeeValueCopyKey.VAL_RKP_PARSE_TOO_LARGE), oversized.issueCopy)
+        assertEquals(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_RKP_PARSE_TOO_LARGE), oversized.issueCopy)
         val malformed = parser.parse(hex("0402a0"))
-        assertEquals(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR, (malformed.issueCopy as? TeeText.Message)?.key)
+        assertEquals(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR, (malformed.issueCopy as? DomainCopyText.Message<TeeCopyKey>)?.key)
         assertEquals("Provisioning info could not be decoded as a DER-wrapped CBOR map.", malformed.issue)
         val notDer = parser.parse(hex("3000"))
-        assertEquals(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR, (notDer.issueCopy as? TeeText.Message)?.key)
+        assertEquals(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR, (notDer.issueCopy as? DomainCopyText.Message<TeeCopyKey>)?.key)
         // A valid DER wrapper around a non-map payload also maps to the structural decode failure.
         val notMap = parser.parse(hex("040101"))
-        assertEquals(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR, (notMap.issueCopy as? TeeText.Message)?.key)
+        assertEquals(TeeValueCopyKey.VAL_RKP_PARSE_NOT_DER_CBOR, (notMap.issueCopy as? DomainCopyText.Message<TeeCopyKey>)?.key)
         assertEquals("Provisioning info could not be decoded as a DER-wrapped CBOR map.", notDer.issue)
     }
 
@@ -65,7 +71,7 @@ class RkpProvisioningInfoCopyTest {
             keys(badCount),
         )
         assertEquals(
-            listOf(TeeTextArg.Literal("3")),
+            listOf(DomainCopyArg.Literal("3")),
             messages(badCount.issueCopy!!).single { it.key == TeeValueCopyKey.VAL_RKP_PARSE_KEY_NOT_TEXT }.args,
         )
         assertNull(badCount.manufacturer)
@@ -80,7 +86,7 @@ class RkpProvisioningInfoCopyTest {
             keys(nested),
         )
         assertEquals(
-            listOf(TeeTextArg.Literal("32")),
+            listOf(DomainCopyArg.Literal("32")),
             messages(nested.issueCopy!!).single().args,
         )
         assertNull(nested.buildMetadata)
@@ -91,7 +97,7 @@ class RkpProvisioningInfoCopyTest {
             keys(long),
         )
         assertEquals(
-            listOf(TeeTextArg.Literal("8192")),
+            listOf(DomainCopyArg.Literal("8192")),
             messages(long.issueCopy!!).single().args,
         )
     }

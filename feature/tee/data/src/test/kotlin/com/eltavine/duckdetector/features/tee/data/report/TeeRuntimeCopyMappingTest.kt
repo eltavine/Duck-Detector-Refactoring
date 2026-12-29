@@ -1,5 +1,11 @@
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.data.AttestedDeviceInfo
 import com.eltavine.duckdetector.capability.attestation.data.BootConsistencyResult
 import com.eltavine.duckdetector.capability.attestation.data.RootOfTrustSnapshot
@@ -12,11 +18,11 @@ import org.junit.Test
 
 class TeeRuntimeCopyMappingTest {
 
-    private fun messages(text: TeeText): List<TeeText.Message> = buildList {
+    private fun messages(text: TeeText): List<DomainCopyText.Message<TeeCopyKey>> = buildList {
         fun visit(node: TeeText) {
-            if (node !is TeeText.Message) return
+            if (node !is DomainCopyText.Message<TeeCopyKey>) return
             add(node)
-            node.args.forEach { arg -> if (arg is TeeTextArg.Nested) visit(arg.text) }
+            node.args.forEach { arg -> if (arg is DomainCopyArg.Nested) visit(arg.text as TeeText) }
         }
         visit(text)
     }
@@ -41,7 +47,7 @@ class TeeRuntimeCopyMappingTest {
         val root = base.snapshot.rootOfTrust!!
         val result = base.bootConsistency
         val matched = bootConsistencyDetailCopy(base)
-        assertEquals(TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_MATCHED), matched)
+        assertEquals(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_MATCHED), matched)
 
         val issues = bootConsistencyDetailCopy(
             withBoot(
@@ -67,27 +73,27 @@ class TeeRuntimeCopyMappingTest {
         )
 
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_FAILED),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_FAILED),
             bootConsistencyDetailCopy(withBoot(root = root.copy(verifiedBootState = "Failed"))),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_UNVERIFIED),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_UNVERIFIED),
             bootConsistencyDetailCopy(withBoot(root = root.copy(verifiedBootState = "Unverified"))),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_VERIFIED_UNLOCKED),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_VERIFIED_UNLOCKED),
             bootConsistencyDetailCopy(withBoot(root = root.copy(deviceLocked = false))),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_PROPS_UNAVAILABLE),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_PROPS_UNAVAILABLE),
             bootConsistencyDetailCopy(
                 withBoot(result = result.copy(runtimePropsAvailable = false)),
             ),
         )
         assertEquals(
-            TeeText.Message(
+            DomainCopyText.Message<TeeCopyKey>(
                 TeeValueCopyKey.VAL_BOOT_REASON_STATE_ONLY,
-                listOf(TeeTextArg.Nested(TeeText.Message(TeeValueCopyKey.VAL_BOOT_STATE_UNKNOWN))),
+                listOf(DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_STATE_UNKNOWN))),
             ),
             bootConsistencyDetailCopy(
                 withBoot(
@@ -97,9 +103,9 @@ class TeeRuntimeCopyMappingTest {
             ),
         )
         assertEquals(
-            TeeText.Message(
+            DomainCopyText.Message<TeeCopyKey>(
                 TeeValueCopyKey.VAL_BOOT_REASON_STATE_ONLY,
-                listOf(TeeTextArg.Nested(TeeText.Literal("CustomState"))),
+                listOf(DomainCopyArg.Nested(DomainCopyText.Literal("CustomState"))),
             ),
             bootConsistencyDetailCopy(
                 withBoot(
@@ -109,7 +115,7 @@ class TeeRuntimeCopyMappingTest {
             ),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_NO_ATTESTED_HASH),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_NO_ATTESTED_HASH),
             bootConsistencyDetailCopy(
                 withBoot(
                     result = result.copy(runtimeComparisonPerformed = false),
@@ -118,15 +124,15 @@ class TeeRuntimeCopyMappingTest {
             ),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_RUNTIME_UNAVAILABLE),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_RUNTIME_UNAVAILABLE),
             bootConsistencyDetailCopy(withBoot(result = result.copy(runtimeVbmetaDigest = null))),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_ROOT_MISSING),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_ROOT_MISSING),
             bootConsistencyDetailCopy(withBoot(root = null)),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_BOOT_REASON_UNAVAILABLE),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_BOOT_REASON_UNAVAILABLE),
             bootConsistencyDetailCopy(
                 withBoot(
                     result = result.copy(detail = "Boot consistency check unavailable."),
@@ -148,11 +154,11 @@ class TeeRuntimeCopyMappingTest {
         )
         val copy = bootConsistencyCopy(artifacts)
 
-        assertEquals(TeeValueCopyKey.VAL_BOOT_WITH_ISOLATED, (copy as TeeText.Message).key)
-        val main = (copy.args[0] as TeeTextArg.Nested).text
-        assertEquals(TeeValueCopyKey.VAL_BOOT_MATCHED_DETAIL, (main as TeeText.Message).key)
-        val isolated = (copy.args[1] as TeeTextArg.Nested).text
-        assertEquals(TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE_TRUSTED, (isolated as TeeText.Message).key)
+        assertEquals(TeeValueCopyKey.VAL_BOOT_WITH_ISOLATED, (copy as DomainCopyText.Message<TeeCopyKey>).key)
+        val main = (copy.args[0] as DomainCopyArg.Nested).text
+        assertEquals(TeeValueCopyKey.VAL_BOOT_MATCHED_DETAIL, (main as DomainCopyText.Message<TeeCopyKey>).key)
+        val isolated = (copy.args[1] as DomainCopyArg.Nested).text
+        assertEquals(TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE_TRUSTED, (isolated as DomainCopyText.Message<TeeCopyKey>).key)
     }
 
     @Test
@@ -160,7 +166,7 @@ class TeeRuntimeCopyMappingTest {
         val hash = "ab".repeat(32)
         val zero = "0".repeat(64)
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_NOT_RUN),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_ISOLATED_NOT_RUN),
             IsolatedVbmetaObservation().detailCopy,
         )
         fun check(
@@ -173,8 +179,8 @@ class TeeRuntimeCopyMappingTest {
             rawDetail: Boolean = false,
         ) {
             val observation = IsolatedVbmetaObservation.compare(main, IsolatedVbmetaRead(uid, value, "helper raw"), trusted)
-            assertEquals(expected, (observation.detailCopy as? TeeText.Message)?.key)
-            assertEquals(!rawDetail, observation.detailCopy is TeeText.Message)
+            assertEquals(expected, (observation.detailCopy as? DomainCopyText.Message<TeeCopyKey>)?.key)
+            assertEquals(!rawDetail, observation.detailCopy is DomainCopyText.Message<TeeCopyKey>)
             assertEquals(detail, observation.detail)
         }
         // Invalid or missing isolated digest stays a typed unavailable state.
@@ -237,11 +243,11 @@ class TeeRuntimeCopyMappingTest {
     fun `device labels follow canonical order and unique suffix stays typed`() {
         val snapshot = baseArtifacts().snapshot
         assertEquals(
-            TeeText.Message(
+            DomainCopyText.Message<TeeCopyKey>(
                 TeeValueCopyKey.VAL_LIST_COMMA_SPACE_PAIR,
                 listOf(
-                    TeeTextArg.Nested(TeeText.Message(TeeValueCopyKey.VAL_DEVICE_LABEL_BRAND)),
-                    TeeTextArg.Nested(TeeText.Message(TeeValueCopyKey.VAL_DEVICE_LABEL_DEVICE)),
+                    DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_DEVICE_LABEL_BRAND)),
+                    DomainCopyArg.Nested(DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_DEVICE_LABEL_DEVICE)),
                 ),
             ),
             deviceInfoCopy(snapshot),
@@ -253,9 +259,9 @@ class TeeRuntimeCopyMappingTest {
             ),
             deviceUniqueAttestation = true,
         )
-        val copy = deviceInfoCopy(full) as TeeText.Message
+        val copy = deviceInfoCopy(full) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_DEVICE_UNIQUE_SUFFIX, copy.key)
-        val joinedKeys = valueKeys((copy.args.single() as TeeTextArg.Nested).text)
+        val joinedKeys = valueKeys((copy.args.single() as DomainCopyArg.Nested).text as TeeText)
         assertEquals(8, joinedKeys.count { it == TeeValueCopyKey.VAL_LIST_COMMA_SPACE_PAIR })
         assertEquals(
             listOf(
@@ -273,11 +279,11 @@ class TeeRuntimeCopyMappingTest {
         )
         val missing = snapshot.copy(deviceInfo = AttestedDeviceInfo(), deviceUniqueAttestation = false)
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_DEVICE_NOT_INCLUDED),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_DEVICE_NOT_INCLUDED),
             deviceInfoCopy(missing),
         )
         assertEquals(
-            TeeText.Message(TeeValueCopyKey.VAL_DEVICE_NO_COMPARABLE_IDS),
+            DomainCopyText.Message<TeeCopyKey>(TeeValueCopyKey.VAL_DEVICE_NO_COMPARABLE_IDS),
             deviceInfoCopy(missing.copy(deviceUniqueAttestation = true)),
         )
     }

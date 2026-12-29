@@ -16,6 +16,8 @@
 
 package com.eltavine.duckdetector.features.memory.data.native
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.memory.domain.MemoryNativeCopyId
 import com.eltavine.duckdetector.features.memory.domain.TextArg
 import com.eltavine.duckdetector.features.memory.domain.UiText
@@ -45,15 +47,15 @@ class MemoryNativeCopyBridgeTest {
         val firstCopy = first.copy!!
         assertEquals(
             MemoryNativeCopyId.LEGACY_MAP_EXEC_MAPPING_DEVICE_DIFFERS,
-            (firstCopy.label as UiText.Message).key,
+            (firstCopy.label as DomainCopyText.Message).key,
         )
-        val detail = firstCopy.detail as UiText.Message
+        val detail = firstCopy.detail as DomainCopyText.Message
         assertEquals(MemoryNativeCopyId.LEGACY_MAP_DETAIL_EXEC_MAPPING_DEVICE_DIFFERS, detail.key)
-        assertEquals(listOf<TextArg>(TextArg.Literal("/dev/block/dm-0")), detail.args)
+        assertEquals(listOf<TextArg>(DomainCopyArg.Literal("/dev/block/dm-0")), detail.args)
 
         val second = snapshot.findings[1]
         assertEquals("ART ODEX coverage limited", second.label)
-        assertEquals(MemoryNativeCopyId.LEGACY_MAP_ODEX_COVERAGE_LIMITED, (second.copy!!.label as UiText.Message).key)
+        assertEquals(MemoryNativeCopyId.LEGACY_MAP_ODEX_COVERAGE_LIMITED, (second.copy!!.label as DomainCopyText.Message).key)
         assertNull(second.copy.detail)
     }
 
@@ -90,10 +92,10 @@ class MemoryNativeCopyBridgeTest {
         )
 
         val first = snapshot.findings[0].copy!!
-        assertEquals(MemoryNativeCopyId.LEGACY_MAP_CACHE_APP, (first.label as UiText.Message).key)
+        assertEquals(MemoryNativeCopyId.LEGACY_MAP_CACHE_APP, (first.label as DomainCopyText.Message).key)
         assertNull(first.detail)
         val second = snapshot.findings[1].copy!!
-        assertEquals(MemoryNativeCopyId.LEGACY_MAP_CACHE_ZYGOTE, (second.label as UiText.Message).key)
+        assertEquals(MemoryNativeCopyId.LEGACY_MAP_CACHE_ZYGOTE, (second.label as DomainCopyText.Message).key)
         assertNull(second.detail)
         assertEquals("raw detail one", snapshot.findings[0].detail)
         assertEquals("raw one", snapshot.findings[0].label)

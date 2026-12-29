@@ -7,6 +7,12 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
 import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssue
 import com.eltavine.duckdetector.capability.attestation.data.CertificateValidityIssueKind
@@ -41,15 +47,15 @@ class TeeReportValidityCopyTest {
 
     @Test
     fun `single validity issue selects key by policy and carries count plus failure literal`() {
-        val enforcedText = certificateValidityIssueCopy(enforced(index = 1, failure = "NotYetValid")) as TeeText.Message
+        val enforcedText = certificateValidityIssueCopy(enforced(index = 1, failure = "NotYetValid")) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_CERT_VALIDITY_ISSUE_BODY, enforcedText.key)
         assertEquals(
-            listOf(TeeTextArg.Count(2L), TeeTextArg.Literal("NotYetValid")),
+            listOf(DomainCopyArg.Count(2L), DomainCopyArg.Literal("NotYetValid")),
             enforcedText.args,
         )
-        val exemptText = certificateValidityIssueCopy(exempt(index = 0)) as TeeText.Message
+        val exemptText = certificateValidityIssueCopy(exempt(index = 0)) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_CERT_EXPIRED_LEGACY_BODY, exemptText.key)
-        assertEquals(listOf(TeeTextArg.Count(1L)), exemptText.args)
+        assertEquals(listOf(DomainCopyArg.Count(1L)), exemptText.args)
     }
 
     @Test
@@ -61,25 +67,25 @@ class TeeReportValidityCopyTest {
     fun `single exempt issue expands certificate slot and still-trusted sentence`() {
         val detail = certificateValidityDetailCopy(
             CertificateTrustResult(validityIssues = listOf(exempt(index = 1)))
-        ) as TeeText.Message
+        ) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_LEGACY_FACTORY_STILL_TRUSTED_BODY, detail.key)
-        val slots = (detail.args.single() as TeeTextArg.Nested).text as TeeText.Message
+        val slots = (detail.args.single() as DomainCopyArg.Nested).text as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_CERT_SLOT, slots.key)
-        assertEquals(listOf(TeeTextArg.Count(2L)), slots.args)
+        assertEquals(listOf(DomainCopyArg.Count(2L)), slots.args)
     }
 
     @Test
     fun `multiple exempt issues join localized certificate slots with comma-space`() {
         val detail = certificateValidityDetailCopy(
             CertificateTrustResult(validityIssues = listOf(exempt(0), exempt(2)))
-        ) as TeeText.Message
+        ) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeIndicatorCopyKey.IND_LEGACY_FACTORY_STILL_TRUSTED_BODY, detail.key)
-        val joined = (detail.args.single() as TeeTextArg.Nested).text as TeeText.Message
+        val joined = (detail.args.single() as DomainCopyArg.Nested).text as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_LIST_COMMA_SPACE_PAIR, joined.key)
-        val slots = joined.args.map { (it as TeeTextArg.Nested).text as TeeText.Message }
+        val slots = joined.args.map { (it as DomainCopyArg.Nested).text as DomainCopyText.Message<TeeCopyKey> }
         assertEquals(listOf(TeeValueCopyKey.VAL_CERT_SLOT, TeeValueCopyKey.VAL_CERT_SLOT), slots.map { it.key })
-        assertEquals(listOf(TeeTextArg.Count(1L)), slots.first().args)
-        assertEquals(listOf(TeeTextArg.Count(3L)), slots.last().args)
+        assertEquals(listOf(DomainCopyArg.Count(1L)), slots.first().args)
+        assertEquals(listOf(DomainCopyArg.Count(3L)), slots.last().args)
     }
 
     @Test
@@ -92,36 +98,36 @@ class TeeReportValidityCopyTest {
                     enforced(3, "CertificateNotYetValidException"),
                 ),
             )
-        ) as TeeText.Message
+        ) as DomainCopyText.Message<TeeCopyKey>
         assertEquals(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, detail.key)
-        val joinedParts = detail.args.map { (it as TeeTextArg.Nested).text as TeeText.Message }
+        val joinedParts = detail.args.map { (it as DomainCopyArg.Nested).text as DomainCopyText.Message<TeeCopyKey> }
         val flattened = flatten(detail)
         val issueKeys = flattened.filter { it.key == TeeIndicatorCopyKey.IND_CERT_VALIDITY_ISSUE_BODY }
         assertEquals(2, issueKeys.size)
         assertEquals(
-            listOf(TeeTextArg.Count(3L), TeeTextArg.Literal("CertificateExpiredException")),
+            listOf(DomainCopyArg.Count(3L), DomainCopyArg.Literal("CertificateExpiredException")),
             issueKeys.first().args,
         )
         assertEquals(
-            listOf(TeeTextArg.Count(4L), TeeTextArg.Literal("CertificateNotYetValidException")),
+            listOf(DomainCopyArg.Count(4L), DomainCopyArg.Literal("CertificateNotYetValidException")),
             issueKeys.last().args,
         )
         val exemptSentence = flattened.single {
             it.key == TeeIndicatorCopyKey.IND_LEGACY_FACTORY_EXPIRED_TRUSTED_BODY
-        }.args.single() as TeeTextArg.Nested
-        val slot = (exemptSentence.text as TeeText.Message)
+        }.args.single() as DomainCopyArg.Nested
+        val slot = (exemptSentence.text as DomainCopyText.Message<TeeCopyKey>)
         assertEquals(TeeValueCopyKey.VAL_CERT_SLOT, slot.key)
-        assertEquals(listOf(TeeTextArg.Count(1L)), slot.args)
+        assertEquals(listOf(DomainCopyArg.Count(1L)), slot.args)
         assertEquals(2, joinedParts.size)
         assertEquals(TeeValueCopyKey.VAL_LIST_SPACE_PAIR, joinedParts.first().key)
         assertEquals(TeeIndicatorCopyKey.IND_LEGACY_FACTORY_EXPIRED_TRUSTED_BODY, joinedParts.last().key)
     }
 
-    private fun flatten(text: TeeText): List<TeeText.Message> = buildList {
-        if (text is TeeText.Message) {
+    private fun flatten(text: TeeText): List<DomainCopyText.Message<TeeCopyKey>> = buildList {
+        if (text is DomainCopyText.Message<TeeCopyKey>) {
             add(text)
             text.args.forEach { arg ->
-                if (arg is TeeTextArg.Nested) addAll(flatten(arg.text))
+                if (arg is DomainCopyArg.Nested) addAll(flatten(arg.text as TeeText))
             }
         }
     }

@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.tee.data.report
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
 import com.eltavine.duckdetector.capability.helperprocess.data.IsolatedVbmetaRead
 import com.eltavine.duckdetector.capability.attestation.data.AttestationSnapshot
 import com.eltavine.duckdetector.capability.attestation.data.CertificateTrustResult
@@ -31,7 +33,7 @@ data class IsolatedVbmetaObservation(
     val state: IsolatedVbmetaState = IsolatedVbmetaState.NOT_RUN,
     val detail: String = "Not run.",
     /** Typed form of [detail]; null when the detail quotes a raw helper diagnostic. */
-    val detailCopy: TeeText? = TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_NOT_RUN),
+    val detailCopy: TeeText? = DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_NOT_RUN),
 ) {
     companion object {
         // CTS KeyAttestationTest.checkRootOfTrust / checkVerifiedBootHash:
@@ -70,18 +72,18 @@ data class IsolatedVbmetaObservation(
             if (isolated.uid == null || right == null) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.UNAVAILABLE,
                     if (isolated.uid == null) isolated.detail else "Isolated digest absent or invalid.",
-                    if (isolated.uid == null) null else TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_DIGEST_INVALID))
+                    if (isolated.uid == null) null else DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_DIGEST_INVALID))
             }
             if (attested != null && right != attested) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.MISMATCH,
                     "Isolated VBMeta digest differs from the trusted attested boot hash.",
-                    TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MISMATCH))
+                    DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MISMATCH))
             }
             if (left == null) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.UNAVAILABLE,
                     if (attested != null) "Isolated digest matched attestation; main process digest unavailable."
                     else "Main process digest unavailable; no trusted comparison.",
-                    TeeText.Message(
+                    DomainCopyText.Message(
                         if (attested != null) TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE_TRUSTED
                         else TeeValueCopyKey.VAL_ISOLATED_MAIN_UNAVAILABLE,
                     ))
@@ -89,17 +91,17 @@ data class IsolatedVbmetaObservation(
             if (left != right) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.MISMATCH,
                     "Main and isolated process reported different valid VBMeta digests.",
-                    TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH))
+                    DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_PROCESS_MISMATCH))
             }
             if (right.all { it == '0' }) {
                 return IsolatedVbmetaObservation(IsolatedVbmetaState.UNAVAILABLE,
                     "Both process digests are all zero; authenticity not established.",
-                    TeeText.Message(TeeValueCopyKey.VAL_ISOLATED_ALL_ZERO))
+                    DomainCopyText.Message(TeeValueCopyKey.VAL_ISOLATED_ALL_ZERO))
             }
             return IsolatedVbmetaObservation(IsolatedVbmetaState.MATCH,
                 if (attested != null) "Both process digests matched the trusted attested boot hash."
                 else "Main and isolated process digests matched.",
-                TeeText.Message(
+                DomainCopyText.Message(
                     if (attested != null) TeeValueCopyKey.VAL_ISOLATED_TRUSTED_MATCH
                     else TeeValueCopyKey.VAL_ISOLATED_MATCH,
                 ))

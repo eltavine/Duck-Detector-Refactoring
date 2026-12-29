@@ -17,6 +17,12 @@
 
 package com.eltavine.duckdetector.features.tee.presentation.copy
 
+import com.eltavine.duckdetector.features.tee.domain.copy.TeeCopyKey
+
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.tee.domain.copy.TeeAnomalyCountCopyKey
@@ -51,18 +57,18 @@ class TeeUiCopyKeyTest {
     @Test
     fun `literal text crosses the boundary unchanged`() {
         val raw = "SHA-256: ab:cd / com.example.package"
-        assertEquals(UiText.Literal(raw), TeeText.Literal(raw).toUiText())
+        assertEquals(UiText.Literal(raw), DomainCopyText.Literal(raw).toUiText())
     }
 
     @Test
     fun `message conversion preserves key argument order and nested descriptors`() {
-        val nested = TeeText.Message(TeeCardCopyKey.NETWORK_LABEL)
-        val descriptor = TeeText.Message(
+        val nested = DomainCopyText.Message<TeeCopyKey>(TeeCardCopyKey.NETWORK_LABEL)
+        val descriptor = DomainCopyText.Message<TeeCopyKey>(
             TeeReportCopyKey.SUMMARY_CONSISTENT_WITH_INDICATOR,
             listOf(
-                TeeTextArg.Nested(nested),
-                TeeTextArg.Literal("raw-id"),
-                TeeTextArg.Count(42),
+                DomainCopyArg.Nested(nested),
+                DomainCopyArg.Literal("raw-id"),
+                DomainCopyArg.Count(42),
             ),
         )
 
@@ -81,10 +87,10 @@ class TeeUiCopyKeyTest {
 
     @Test
     fun `plural conversion preserves count and nested arguments`() {
-        val descriptor = TeeText.Plural(
+        val descriptor = DomainCopyText.Plural<TeeCopyKey>(
             TeeAnomalyCountCopyKey.TAMPERED,
             count = 3,
-            args = listOf(TeeTextArg.Count(3), TeeTextArg.Literal("raw")),
+            args = listOf(DomainCopyArg.Count(3), DomainCopyArg.Literal("raw")),
         )
         assertEquals(
             UiText.Plural(
@@ -111,7 +117,7 @@ class TeeUiCopyKeyTest {
         assertEquals(kinds.map { it.title }, listOf("Trust", "Attestation", "Checks"))
         kinds.forEach { kind ->
             val section = com.eltavine.duckdetector.features.tee.domain.TeeEvidenceSection(kind, emptyList())
-            assertEquals(TeeText.Message(kind.copyKey), section.titleCopy)
+            assertEquals(DomainCopyText.Message<TeeCopyKey>(kind.copyKey), section.titleCopy)
             assertEquals(kind.title, section.title)
         }
     }

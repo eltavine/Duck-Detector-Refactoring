@@ -17,6 +17,10 @@
 
 package com.eltavine.duckdetector.features.selinux.presentation.typed
 
+import com.eltavine.duckdetector.core.copy.DomainCopyText
+
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+
 import com.eltavine.duckdetector.core.copy.TextArg
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
@@ -51,9 +55,9 @@ class SelinuxRuntimeCopyMapperTest {
     }
 
     private fun msg(key: SelinuxCopyKey, vararg args: SelinuxTextArg): SelinuxText =
-        SelinuxText.Message(key, args.toList())
+        DomainCopyText.Message<SelinuxCopyKey>(key, args.toList())
 
-    private fun rawCopy(value: String): SelinuxTextArg = SelinuxTextArg.Literal(value)
+    private fun rawCopy(value: String): SelinuxTextArg = DomainCopyArg.Literal(value)
 
     private fun policy(notes: List<SelinuxPolicyNote>) = SelinuxPolicyAnalysis(
         policyVersion = 27,
@@ -204,7 +208,7 @@ class SelinuxRuntimeCopyMapperTest {
             detailCopy = msg(
                 SelinuxRowsCopyKey.AUDIT_RESIDUE_PATH_DETAIL_TEMPLATE,
                 rawCopy(residuePath),
-                SelinuxTextArg.Nested(msg(SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_MODULE_DIRECTORY)),
+                DomainCopyArg.Nested(msg(SelinuxRowsCopyKey.AUDIT_RESIDUE_DETAIL_MODULE_DIRECTORY)),
             ),
         )
         val rows = buildAuditRowsCopy(analysis(residueHits = listOf(residueHit), runtimeHits = listOf(runtimeHit)))

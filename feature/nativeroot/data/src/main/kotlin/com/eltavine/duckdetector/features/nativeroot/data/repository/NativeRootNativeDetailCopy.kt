@@ -17,6 +17,8 @@
 
 package com.eltavine.duckdetector.features.nativeroot.data.repository
 
+import com.eltavine.duckdetector.core.copy.DomainCopyArg
+import com.eltavine.duckdetector.core.copy.DomainCopyText
 import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
 import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 
@@ -25,4 +27,4 @@ import com.eltavine.duckdetector.features.nativeroot.domain.UiText
  * (older native build, unknown code, or malformed payload). The raw string is never rewritten.
  */
 internal fun UiText?.orRawLiteral(raw: String): TextArg =
-    TextArg.Nested(this ?: UiText.Literal(raw))
+    DomainCopyArg.Nested(this ?: DomainCopyText.Literal(raw))
