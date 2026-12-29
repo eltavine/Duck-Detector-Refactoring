@@ -324,6 +324,39 @@ class ZygiskStartupReadProbeTest {
         assertEquals(6, Regex("timeout").findAll(observation.detail).count())
     }
 
+    @Test
+    fun earlyAxisMapsToWarningAndIsolatedAxisStaysDanger() {
+        val earlyObservation = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation(
+            state = ZygiskStartupReadState.DETECTED,
+            trigger = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY,
+            earlyDeltaSyscr = 8L,
+            earlyDeltaReadRes = 846L,
+            detail = "early diff",
+        )
+        assertEquals(ZygiskMethodOutcome.WARNING, earlyObservation.methodResult().outcome)
+        val earlySignal = requireNotNull(earlyObservation.signalOrNull())
+        assertEquals(
+            com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity.WARNING,
+            earlySignal.severity,
+        )
+        assertFalse(earlySignal.direct)
+
+        val isolatedObservation = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation(
+            state = ZygiskStartupReadState.DETECTED,
+            trigger = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger.ISOLATED_VS_APP_ZYGOTE,
+            deltaSyscr = 1530L,
+            syscrRatio = 37.4,
+            detail = "isolated diff",
+        )
+        assertEquals(ZygiskMethodOutcome.DETECTED, isolatedObservation.methodResult().outcome)
+        val isolatedSignal = requireNotNull(isolatedObservation.signalOrNull())
+        assertEquals(
+            com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity.DANGER,
+            isolatedSignal.severity,
+        )
+        assertTrue(isolatedSignal.direct)
+    }
+
     private fun stubBinder(): IBinder = object : IBinder {
         override fun getInterfaceDescriptor(): String? = null
         override fun pingBinder(): Boolean = true

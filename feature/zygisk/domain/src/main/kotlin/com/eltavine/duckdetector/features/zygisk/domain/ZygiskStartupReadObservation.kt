@@ -69,6 +69,12 @@ data class ZygiskStartupReadObservation(
     val detected: Boolean
         get() = state == ZygiskStartupReadState.DETECTED
 
+    val strongDetected: Boolean
+        get() = detected && trigger == ZygiskStartupReadTrigger.ISOLATED_VS_APP_ZYGOTE
+
+    val warningDetected: Boolean
+        get() = detected && trigger == ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY
+
     val reducedCoverage: Boolean
         get() = state == ZygiskStartupReadState.UNAVAILABLE || state == ZygiskStartupReadState.INCONCLUSIVE
 

@@ -87,6 +87,8 @@ class ZygiskStartupReadObservationTest {
         assertEquals(ZygiskStartupReadState.DETECTED, active.state)
         assertEquals(ZygiskStartupReadTrigger.ISOLATED_VS_APP_ZYGOTE, active.trigger)
         assertTrue(active.detected)
+        assertTrue(active.strongDetected)
+        assertFalse(active.warningDetected)
         assertEquals(1530L, active.deltaSyscr)
 
         val unloadMode = ZygiskStartupReadObservation.evaluate(
@@ -101,6 +103,7 @@ class ZygiskStartupReadObservationTest {
         )
         assertEquals(ZygiskStartupReadState.DETECTED, unloadMode.state)
         assertTrue(unloadMode.detected)
+        assertTrue(unloadMode.strongDetected)
 
         val report = ZygiskReport.loading().copy(
             stage = ZygiskStage.READY,
@@ -111,7 +114,7 @@ class ZygiskStartupReadObservationTest {
     }
 
     @Test
-    fun zygiskNextEarlyPreFactoryReadIpcTriggersDanger() {
+    fun zygiskNextEarlyPreFactoryReadIpcTriggersWarning() {
         val zygiskNext = ZygiskStartupReadObservation.evaluate(
             plain = listOf(
                 StartupReadSample(
@@ -154,6 +157,8 @@ class ZygiskStartupReadObservationTest {
         assertEquals(ZygiskStartupReadState.DETECTED, zygiskNext.state)
         assertEquals(ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY, zygiskNext.trigger)
         assertTrue(zygiskNext.detected)
+        assertFalse(zygiskNext.strongDetected)
+        assertTrue(zygiskNext.warningDetected)
         assertEquals(846L, zygiskNext.earlyDeltaReadRes)
         assertEquals(8L, zygiskNext.earlyDeltaSyscr)
 
@@ -161,8 +166,11 @@ class ZygiskStartupReadObservationTest {
             stage = ZygiskStage.READY,
             startupReadDiff = zygiskNext,
         )
-        assertEquals(1, report.strongHitCount)
-        assertEquals(DetectorStatus.danger(), report.toDetectorStatus())
+        assertEquals(0, report.strongHitCount)
+        assertEquals(1, report.effectiveHeuristicHitCount)
+        assertEquals(DetectorStatus.warning(), report.toDetectorStatus())
+        assertEquals(DetectorStatus.warning(), report.copy(heuristicHitCount = 1).toDetectorStatus())
+        assertEquals(DetectorStatus.danger(), report.copy(nativeStrongHitCount = 1).toDetectorStatus())
     }
 
     @Test

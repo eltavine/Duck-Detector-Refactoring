@@ -24,7 +24,6 @@ import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodOutcome
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskMethodResult
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskReport
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStage
-import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger
 import com.eltavine.duckdetector.features.zygisk.domain.toDetectorStatus
 import com.eltavine.duckdetector.features.zygisk.presentation.copy.ZygiskCardCopyMapper
 import com.eltavine.duckdetector.features.zygisk.presentation.model.ZygiskCardModel
@@ -71,7 +70,7 @@ class ZygiskCardModelMapper {
             ZygiskStage.FAILED -> "Zygisk scan failed"
             ZygiskStage.READY -> when {
                 report.fdTrapDetected -> "Cross-process FD trap is positive"
-                report.startupReadDiff.detected -> "Startup read I/O anomaly detected"
+                report.startupReadDiff.strongDetected -> "Startup read I/O anomaly detected"
                 report.systemPtrace.analysis.detectedCount > 0 -> "System ptrace evidence detected"
                 report.nativeStrongHitCount > 0 -> "${report.nativeStrongHitCount} direct runtime signal(s)"
                 report.effectiveHeuristicHitCount >= 2 -> "${report.effectiveHeuristicHitCount} heuristic families converged"
@@ -95,12 +94,8 @@ class ZygiskCardModelMapper {
             ZygiskStage.READY -> when (report.toDetectorStatus()) {
                 DetectorStatus.danger() -> if (report.systemPtrace.analysis.detectedCount > 0) {
                     "Calibrated crash_dump I/O counts indicate ptrace activity on init or this app's zygote. The process rows show which target matched. This signal does not identify an injection or root framework; other findings retain their own meaning."
-                } else if (report.startupReadDiff.detected && report.nativeStrongHitCount == 0 && !report.fdTrapDetected) {
-                    if (report.startupReadDiff.trigger == ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY) {
-                        "Ordinary helper processes executed reproducible pre-AppComponentFactory read I/O absent from paired plain isolated starts on the same device, consistent with non-isolated Zygisk specialization IPC."
-                    } else {
-                        "Plain isolated services forked from main zygote executed far more cold-start read syscalls than app_zygote isolated controls on the same device, consistent with Zygisk specialization or unload/cleanup I/O."
-                    }
+                } else if (report.startupReadDiff.strongDetected && report.nativeStrongHitCount == 0 && !report.fdTrapDetected) {
+                    "Plain isolated services forked from main zygote executed far more cold-start read syscalls than app_zygote isolated controls on the same device, consistent with Zygisk specialization or unload/cleanup I/O."
                 } else if (report.strongHitCount > 0) {
                     "FD trap or direct runtime probes exposed evidence consistent with TMP_PATH leakage, specialization tampering, namespace bypass, linker redirection, ptrace attachment, or libc-hook side effects."
                 } else {
@@ -109,6 +104,8 @@ class ZygiskCardModelMapper {
 
                 DetectorStatus.warning() -> if (report.startupIo?.hasEvidence == true) {
                     "Three paired cold starts show unusual writes in both roles. The startup pattern needs review and cannot establish injection or provider identity."
+                } else if (report.startupReadDiff.warningDetected) {
+                    "Ordinary helper processes executed reproducible pre-AppComponentFactory read I/O absent from paired plain isolated starts on the same device. Review for non-isolated Zygisk specialization IPC or OEM framework startup differences."
                 } else {
                     "Only heuristic residue surfaced, so this result should be read together with Memory and Mount before treating it as a confirmed Zygisk runtime."
                 }
