@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/src/main/ic_launcher-playstore.png" alt="DuckDetector 标志" width="128">
+  <img src="docs/assets/duckdetector-logo.png" alt="DuckDetector 标志" width="128">
 </p>
 
 <h1 align="center">DuckDetector</h1>
