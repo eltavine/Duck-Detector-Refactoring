@@ -18,6 +18,7 @@
 #include "memory/detectors/fd_detector.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <dirent.h>
 #include <unistd.h>
@@ -25,6 +26,7 @@
 #include <cstring>
 #include <set>
 #include <sstream>
+#include <utility>
 
 namespace duckdetector::memory {
     namespace {
@@ -32,7 +34,9 @@ namespace duckdetector::memory {
         Finding make_fd_finding(
                 const char *label,
                 const FindingSeverity severity,
-                const std::string &detail
+                const std::string &detail,
+                copy::CopyText labelCopy,
+                copy::CopyText detailCopy = {}
         ) {
             return Finding{
                     .section = "FD",
@@ -40,6 +44,8 @@ namespace duckdetector::memory {
                     .label = label,
                     .detail = detail,
                     .severity = severity,
+                    .label_copy = std::move(labelCopy),
+                    .detail_copy = std::move(detailCopy),
             };
         }
 
@@ -84,7 +90,7 @@ namespace duckdetector::memory {
                 if (dedupe.insert(entry.path).second) {
                     signals.findings.push_back(
                             make_fd_finding("Executable ashmem mapping", FindingSeverity::kHigh,
-                                            entry.path)
+                                            entry.path, copy::FdExecutableAshmem())
                     );
                 }
             }
@@ -93,7 +99,7 @@ namespace duckdetector::memory {
                 if (dedupe.insert(entry.path).second) {
                     signals.findings.push_back(
                             make_fd_finding("Executable /dev/zero mapping", FindingSeverity::kHigh,
-                                            entry.path)
+                                            entry.path, copy::FdExecutableDevZero())
                     );
                 }
             }
@@ -104,7 +110,8 @@ namespace duckdetector::memory {
                 if (dedupe.insert(entry.path).second) {
                     signals.findings.push_back(
                             make_fd_finding("Suspicious executable memfd",
-                                            FindingSeverity::kCritical, entry.path)
+                                            FindingSeverity::kCritical, entry.path,
+                                            copy::FdSuspiciousExecutableMemfd())
                     );
                 }
             }
@@ -115,7 +122,7 @@ namespace duckdetector::memory {
                 if (dedupe.insert(entry.path).second) {
                     signals.findings.push_back(
                             make_fd_finding("Deleted executable library", FindingSeverity::kHigh,
-                                            entry.path)
+                                            entry.path, copy::FdDeletedExecutableLibrary())
                     );
                 }
             }
@@ -144,7 +151,8 @@ namespace duckdetector::memory {
                     detail << "fd " << entry->d_name << " -> " << target;
                     signals.findings.push_back(
                             make_fd_finding("Suspicious memfd handle", FindingSeverity::kCritical,
-                                            detail.str())
+                                            detail.str(), copy::FdSuspiciousMemfdHandle(),
+                                            copy::FdDetailHandle(entry->d_name, target))
                     );
                 }
             }
@@ -157,7 +165,8 @@ namespace duckdetector::memory {
                     detail << "fd " << entry->d_name << " -> " << target;
                     signals.findings.push_back(
                             make_fd_finding("Deleted shared object handle", FindingSeverity::kHigh,
-                                            detail.str())
+                                            detail.str(), copy::FdDeletedSharedObjectHandle(),
+                                            copy::FdDetailHandle(entry->d_name, target))
                     );
                 }
             }

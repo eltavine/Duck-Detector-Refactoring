@@ -169,11 +169,12 @@ internal fun buildIntegrityCopy(report: MemoryReport): MemoryIntegrityOverviewCo
     val findingRows = report.findings
         .filter { it.section == MemoryFindingSection.INTEGRITY }
         .map { finding ->
+            val typed = finding.copy
             MemoryRowCopy(
-                label = literalText(finding.label),
+                label = typed?.label?.toCopyText() ?: literalText(finding.label),
                 value = copyText(finding.severity.copyKey()),
                 status = finding.severity.status(),
-                detail = literalText(finding.detail),
+                detail = typed?.detail?.toCopyText() ?: literalText(finding.detail),
                 detailMonospace = finding.detailMonospace,
                 icon = when (finding.integrityKind) {
                     MemoryIntegrityKind.CROSS_SEGMENT_JUMP -> MemoryRowIcon.TRAMPOLINE_JUMP

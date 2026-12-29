@@ -71,4 +71,222 @@
     <string name="memory_native_copy_antidebug_detail_observed_proc_mem_access">Inotify IN_ACCESS events since first scan=%1$s. Events have no accessor identity and do not establish unauthorized tracing.</string>
     <string name="memory_native_copy_antidebug_thread_tracer_pid">Continuous thread TracerPid</string>
     <string name="memory_native_copy_antidebug_detail_thread_tracer_pid">A task reported nonzero TracerPid=%1$s. Recheck live task status before attributing the tracer.</string>
+    <string name="memory_native_copy_debug_link_map_unavailable">Debugger link map unavailable</string>
+    <string name="memory_native_copy_debug_link_map_detail_unavailable">DT_DEBUG or a complete consistent link_map could not be read.</string>
+    <string name="memory_native_copy_debug_link_map_mismatch">Debugger link map mismatch</string>
+    <string name="memory_native_copy_debug_link_map_detail_mismatch">%1$s named DSO dynamic tables absent from debugger link_map; review linker visibility, not proof of injection.</string>
+    <string name="memory_native_copy_external_elf_vm_readv_crc_mismatch">External process_vm_readv CRC mismatch (%1$s)</string>
+    <string name="memory_native_copy_external_elf_segment_crc_mismatch">Executable segment CRC mismatch (%1$s)</string>
+    <string name="memory_native_copy_external_elf_detail_external_crc">%1$s executable PT_LOAD (%2$s bytes @ 0x%3$s) external process_vm_readv CRC %4$s != disk CRC %5$s</string>
+    <string name="memory_native_copy_external_elf_detail_external_crc_inproc_match">%1$s executable PT_LOAD (%2$s bytes @ 0x%3$s) external process_vm_readv CRC %4$s != disk CRC %5$s (in-process read matched disk)</string>
+    <string name="memory_native_copy_external_elf_detail_inproc_crc">%1$s executable PT_LOAD (%2$s bytes @ 0x%3$s) memory CRC %4$s != disk CRC %5$s</string>
+    <string name="memory_native_copy_fd_executable_ashmem">Executable ashmem mapping</string>
+    <string name="memory_native_copy_fd_executable_dev_zero">Executable /dev/zero mapping</string>
+    <string name="memory_native_copy_fd_suspicious_executable_memfd">Suspicious executable memfd</string>
+    <string name="memory_native_copy_fd_deleted_executable_library">Deleted executable library</string>
+    <string name="memory_native_copy_fd_suspicious_memfd_handle">Suspicious memfd handle</string>
+    <string name="memory_native_copy_fd_deleted_shared_object_handle">Deleted shared object handle</string>
+    <string name="memory_native_copy_fd_detail_handle">fd %1$s -&gt; %2$s</string>
+    <string name="memory_native_copy_function_hook_got_plt_escaped">Resolved address escaped expected module</string>
+    <string name="memory_native_copy_function_hook_detail_resolved_escaped">%1$s resolved to %2$s @ 0x%3$s</string>
+    <string name="memory_native_copy_function_hook_branch_like_prologue">Branch-like prologue</string>
+    <string name="memory_native_copy_function_hook_detail_branch_like">%1$s starts with branch-like bytes [%2$s]</string>
+    <string name="memory_native_copy_function_hook_detail_branch_like_with_destination">%1$s starts with branch-like bytes [%2$s] into %3$s</string>
+    <string name="memory_native_copy_function_hook_trampoline_jump_handoff">Trampoline with jump handoff</string>
+    <string name="memory_native_copy_function_hook_trampoline_entry">Trampoline-style entry</string>
+    <string name="memory_native_copy_function_hook_detail_trampoline">%1$s shows a trampoline-style entry [%2$s]</string>
+    <string name="memory_native_copy_hwdebug_child_unavailable">Child hardware debug unavailable</string>
+    <string name="memory_native_copy_hwdebug_nativetest_anomaly">NativeTest hardware breakpoint anomaly</string>
+    <string name="memory_native_copy_hwdebug_unsupported_regsets">Child hardware debug unsupported regsets</string>
+    <string name="memory_native_copy_hwdebug_setregset_unavailable">Child hardware SETREGSET unavailable</string>
+    <string name="memory_native_copy_hwdebug_active_checks_passed">Child hardware breakpoint active checks passed</string>
+    <string name="memory_native_copy_hwdebug_unsupported_abi">Child hardware debug unsupported ABI</string>
+    <string name="memory_native_copy_hwdebug_detail_observation_unavailable">ARM64 child regset observation did not complete; errno=%1$s, child state=%2$s</string>
+    <string name="memory_native_copy_hwdebug_detail_stats">Breakpoints=%1$s; watchpoints=%2$s; enabled=%3$s; configured=%4$s; active SETREGSET attempts=%5$s; break errno=%6$s; watch errno=%7$s; initial GET errno=%8$s/%9$s; post GET errno=%10$s/%11$s; post configured=%12$s; child errno=%13$s. All writes target a disposable traced child only.</string>
+    <string name="memory_native_copy_hwdebug_detail_unsupported_abi">ARM64 hardware debug regsets are not applicable to this ABI.</string>
+    <string name="memory_native_copy_inline_jump_cross_segment_untrusted">Cross-segment jump to untrusted exec memory</string>
+    <string name="memory_native_copy_inline_jump_detail_target">%1$s+0x%2$s (%3$s) -&gt; 0x%4$s in %5$s</string>
+    <string name="memory_native_copy_allocator_unavailable">Soinfo allocator unavailable</string>
+    <string name="memory_native_copy_allocator_findunload_abnormal">NativeTest FindUnload abnormal soinfo address</string>
+    <string name="memory_native_copy_allocator_partial_coverage">Soinfo allocator partial coverage</string>
+    <string name="memory_native_copy_allocator_findunload_unavailable">NativeTest FindUnload unavailable</string>
+    <string name="memory_native_copy_allocator_order_gaps">Soinfo allocator order gaps</string>
+    <string name="memory_native_copy_allocator_order_observed">Soinfo allocator order observed</string>
+    <string name="memory_native_copy_allocator_unsupported_abi">Soinfo allocator unsupported ABI</string>
+    <string name="memory_native_copy_allocator_detail_symbols_identity_unavailable">Exact linker symbol table or mapped ELF identity unavailable.</string>
+    <string name="memory_native_copy_allocator_detail_layout_unavailable">Private list or allocator layout could not be validated against the public loader view.</string>
+    <string name="memory_native_copy_allocator_detail_prefix_mismatch">Private soinfo prefix did not match dl_iterate_phdr.</string>
+    <string name="memory_native_copy_allocator_detail_slot_unvalidated">Object not on a validated allocator slot; layout or mapping changed.</string>
+    <string name="memory_native_copy_allocator_detail_count_mismatch">Allocator object count did not match the validated live list.</string>
+    <string name="memory_native_copy_allocator_detail_abnormal_address">Verified original order mismatch at index=%1$s; expected=%2$s, actual=%3$s. Original NativeTest sFoundInjection bit4 condition.</string>
+    <string name="memory_native_copy_allocator_detail_partial_coverage">Both NativeTest early-library boundaries were not loaded; no early-order conclusion.</string>
+    <string name="memory_native_copy_allocator_detail_findunload_unavailable">Exact first-page identity or early-sentinel coverage not verified; %1$s Duck-specific order gap(s) are diagnostic only.</string>
+    <string name="memory_native_copy_allocator_detail_order">Validated %1$s objects, %2$s pages, list ABI=%3$s, %4$s early allocation-order gap(s). Normal unload/reuse can also cause gaps; diagnostic only.</string>
+    <string name="memory_native_copy_allocator_detail_unsupported_abi">Private layout validated only for 64-bit Android.</string>
+    <string name="memory_native_copy_native_bridge_state_unavailable">NativeBridge state unavailable</string>
+    <string name="memory_native_copy_native_bridge_not_loaded">NativeBridge not loaded</string>
+    <string name="memory_native_copy_native_bridge_error_positive">NativeTest NativeBridgeError positive</string>
+    <string name="memory_native_copy_native_bridge_runtime_state">Android NativeBridge runtime state</string>
+    <string name="memory_native_copy_native_bridge_detail_exports_unverified">Loaded bridge exports could not be resolved and verified.</string>
+    <string name="memory_native_copy_native_bridge_detail_not_loaded">No mapped NativeBridge library; optional observation not applicable.</string>
+    <string name="memory_native_copy_native_bridge_detail_error_positive">NativeTest FindNativeBridge sets its injection bit when NativeBridgeError() is true. AOSP defines this as an earlier NativeBridge error, not proof of injected code.</string>
+    <string name="memory_native_copy_native_bridge_detail_runtime_state">NativeBridgeError=%1$s; Available=%2$s; Initialized=%3$s; source=%4$s. AOSP states these are runtime translation and error flags, not injection or root proof.</string>
+    <string name="memory_native_copy_native_bridge_detail_partial_state">Partial API state: Error=%1$s; Available=%2$s; Initialized=%3$s. No injection verdict.</string>
+    <string name="memory_native_copy_native_bridge_token_true">true</string>
+    <string name="memory_native_copy_native_bridge_token_false">false</string>
+    <string name="memory_native_copy_native_bridge_token_unavailable">unavailable</string>
+    <string name="memory_native_copy_native_bridge_source_app_linker">app linker</string>
+    <string name="memory_native_copy_native_bridge_source_verified_loaded_exports">verified loaded ELF exports</string>
+    <string name="memory_native_copy_zygisk_stack_unavailable">Legacy Zygisk stack unavailable</string>
+    <string name="memory_native_copy_zygisk_argv_marker">Legacy Zygisk argv marker</string>
+    <string name="memory_native_copy_zygisk_argv_marker_absent">Legacy Zygisk argv marker absent</string>
+    <string name="memory_native_copy_zygisk_detail_argv_missing">Initial argv constructor address was not supplied by this loader.</string>
+    <string name="memory_native_copy_zygisk_detail_stack_not_validated">argv[-7] and argv do not both belong to a readable main-stack VMA.</string>
+    <string name="memory_native_copy_zygisk_detail_read_failed">Checked read of argv[-7] failed; not an evaluated negative.</string>
+    <string name="memory_native_copy_zygisk_detail_marker_match">NativeTest FindMemory argv[-7] matches the %1$s</string>
+    <string name="memory_native_copy_zygisk_marker_old_try">old try marker.</string>
+    <string name="memory_native_copy_zygisk_marker_old_debug_ramdisk">old /debug_ramdisk marker.</string>
+    <string name="memory_native_copy_zygisk_detail_marker_absent">Read argv[-7] from the validated initial main stack. Neither NativeTest legacy marker matched.</string>
+    <string name="memory_native_copy_vm_options_unavailable">VM options unavailable</string>
+    <string name="memory_native_copy_vm_options_nativebridge_delta_positive">NativeTest NativeBridge VM pointer delta positive</string>
+    <string name="memory_native_copy_vm_options_observation">VM options observation</string>
+    <string name="memory_native_copy_vm_options_unsupported_abi">VM options unsupported ABI</string>
+    <string name="memory_native_copy_reason_safe_memory_reader_unavailable">Safe memory reader unavailable.</string>
+    <string name="memory_native_copy_vm_options_detail_getter_slot_unverified">Exact mapped AndroidRuntime getter/data slot could not be verified.</string>
+    <string name="memory_native_copy_vm_options_detail_runtime_unreadable">AndroidRuntime object unreadable after getter verification.</string>
+    <string name="memory_native_copy_vm_options_detail_layout_controls_failed">Private AndroidRuntime/Vector layout failed controls; item size=%1$s; count=%2$s; runtime vptr mapped=%3$s; vector vptr mapped=%4$s.</string>
+    <string name="memory_native_copy_vm_options_detail_vector_unreadable">Option vector could not be read.</string>
+    <string name="memory_native_copy_vm_options_detail_cpu_abi_not_unique">CPU ABI option is not unique.</string>
+    <string name="memory_native_copy_vm_options_detail_no_cpu_slot">No candidate CPU ABI slot.</string>
+    <string name="memory_native_copy_vm_options_detail_tail_exceeds_bounds">Legacy tail candidate exceeds vector bounds.</string>
+    <string name="memory_native_copy_vm_options_detail_tail_not_on_stack">Startup string is stale and legacy tail addresses are not both on the main stack.</string>
+    <string name="memory_native_copy_vm_options_detail_no_preceding_option">No preceding option for CPU ABI slot.</string>
+    <string name="memory_native_copy_vm_options_detail_vector_changed">Option vector changed during sampling.</string>
+    <string name="memory_native_copy_vm_options_detail_delta_verified">Validated AndroidRuntime option vector; adjacent startup pointers differ by 0x70. CPU ABI string independently identified. This is the original NativeTest positive predicate, not proof of injection.</string>
+    <string name="memory_native_copy_vm_options_detail_delta_inferred">Validated AndroidRuntime option vector; adjacent startup pointers differ by 0x70. CPU ABI slot inferred from the legacy tail; contents were not verified. This is the original NativeTest positive predicate, not proof of injection.</string>
+    <string name="memory_native_copy_vm_options_detail_observation">%1$s; preceding NativeBridge prefix=%2$s; option vector count=%3$s; legacy pointer delta match=%4$s. AOSP allows native translation and compiler stack layout is not an integrity contract.</string>
+    <string name="memory_native_copy_vm_options_prefix_cpu_abi_validated">Validated CPU ABI option</string>
+    <string name="memory_native_copy_vm_options_prefix_legacy_tail_inferred">Inferred legacy tail only (startup contents not verified)</string>
+    <string name="memory_native_copy_vm_options_detail_unsupported_abi">Private layout observation requires 64-bit Android.</string>
+    <string name="memory_native_copy_token_present">present</string>
+    <string name="memory_native_copy_token_not_observed">not observed</string>
+    <string name="memory_native_copy_token_yes">yes</string>
+    <string name="memory_native_copy_token_no">no</string>
+    <string name="memory_native_copy_linker_deleted_mapped_library">Deleted mapped library</string>
+    <string name="memory_native_copy_linker_maps_only_module">Maps-only module</string>
+    <string name="memory_native_copy_linker_detail_maps_only">Mapped candidate not reported by dl_iterate_phdr: %1$s</string>
+    <string name="memory_native_copy_linker_hidden_loader_entry">Hidden loader entry</string>
+    <string name="memory_native_copy_linker_detail_hidden_entry">dl_iterate_phdr reports suspicious library missing from maps: %1$s</string>
+    <string name="memory_native_copy_maps_anomaly_writable_executable">Writable executable region</string>
+    <string name="memory_native_copy_maps_anomaly_detail_writable_executable">Writable+executable mapping 0x%1$s-0x%2$s %3$s</string>
+    <string name="memory_native_copy_maps_anomaly_anonymous_executable">Anonymous executable code</string>
+    <string name="memory_native_copy_maps_anomaly_detail_anonymous_executable">Executable anonymous mapping 0x%1$s-0x%2$s %3$s</string>
+    <string name="memory_native_copy_maps_region_anonymous">[anonymous]</string>
+    <string name="memory_native_copy_maps_anomaly_swapped_executable">Swapped executable pages</string>
+    <string name="memory_native_copy_maps_anomaly_detail_swapped_executable">%1$s has %2$s kB swapped executable pages</string>
+    <string name="memory_native_copy_maps_anomaly_shared_dirty_system">Shared-dirty system code</string>
+    <string name="memory_native_copy_maps_anomaly_detail_shared_dirty_system">%1$s has %2$s kB shared-dirty executable pages</string>
+    <string name="memory_native_copy_maps_gap_scan_unavailable">Maps gap scan unavailable</string>
+    <string name="memory_native_copy_maps_gap_scan_incomplete">Maps gap scan incomplete</string>
+    <string name="memory_native_copy_maps_gap_scan_observed">Maps gap scan observed</string>
+    <string name="memory_native_copy_maps_gap_mapping_absent">Mapping absent from proc maps</string>
+    <string name="memory_native_copy_maps_gap_detail_scratch_allocation_failed">Scratch allocation failed</string>
+    <string name="memory_native_copy_maps_gap_detail_child_failed">Child state=%1$s; signal=%2$s; errno=%3$s; report bytes=%4$s</string>
+    <string name="memory_native_copy_maps_gap_detail_scan">Inherited address space [0x%1$s, 0x%2$s); page=%3$s; NOREPLACE calibration=%4$s; mincore calibration=%5$s; gaps=%6$s; probe calls=%7$s; NOREPLACE calls=%8$s; mincore discovery pages=%9$s; mincore edge-only gaps=%10$s; mmap/mincore limited=%11$s/%12$s; confirmed=%13$s; rejected=%14$s; limited=%15$s; errno=%16$s; cleanup errno=%17$s; elapsed us=%18$s. Below 64 KiB, above the last visible mapping and MADV_DONTFORK regions are not scanned.</string>
+    <string name="memory_native_copy_maps_gap_detail_candidate">Inherited mapping 0x%1$s-0x%2$s absent from three maps snapshots; discovered by=%3$s; full-range mincore rechecked; NOREPLACE recheck=%4$s; process_vm_readv(self)=%5$s/%6$s bytes; range bytes=%7$s; read errno=%8$s; ELF header=%9$s; entry strings=%10$s. VMA visibility mismatch; execution permission and library identity are unverified.</string>
+    <string name="memory_native_copy_procfs_timing_unavailable">Procfs read timing unavailable</string>
+    <string name="memory_native_copy_procfs_timing_elevated">Procfs read timing elevated</string>
+    <string name="memory_native_copy_procfs_timing_observed">Procfs read timing observed</string>
+    <string name="memory_native_copy_procfs_timing_unsupported">Procfs read timing unsupported</string>
+    <string name="memory_native_copy_procfs_timing_detail_unavailable">%1$s; errno=%2$s</string>
+    <string name="memory_native_copy_procfs_timing_detail_unsupported">The empirical timing profile covers arm64.</string>
+    <string name="memory_native_copy_procfs_timing_detail_worker_failed">Procfs timing worker failed before returning a result.</string>
+    <string name="memory_native_copy_procfs_timing_detail_measurement">Paired zero-length maps/status read: median=%1$s ns/read, p10=%2$s, p90=%3$s; empirical threshold=%4$s ns/read; %5$s AB/BA pairs, %6$s reads/batch, CPU=%7$s, UID=%8$s, sampling=%9$s ms. %10$s the empirical cutoff; timing alone does not identify a hiding module.</string>
+    <string name="memory_native_copy_procfs_timing_above">Above</string>
+    <string name="memory_native_copy_procfs_timing_below">Below</string>
+    <string name="memory_native_copy_procfs_stage_read_worker_cpu_affinity">Read worker CPU affinity</string>
+    <string name="memory_native_copy_procfs_stage_no_allowed_cpu">No allowed CPU</string>
+    <string name="memory_native_copy_procfs_stage_pin_sampling_worker">Pin sampling worker</string>
+    <string name="memory_native_copy_procfs_stage_verify_worker_cpu_affinity">Verify worker CPU affinity</string>
+    <string name="memory_native_copy_procfs_stage_worker_cpu_affinity_changed">Worker CPU affinity changed</string>
+    <string name="memory_native_copy_procfs_stage_open_self_maps">Open self maps</string>
+    <string name="memory_native_copy_procfs_stage_open_self_status_control">Open self status control</string>
+    <string name="memory_native_copy_procfs_stage_read_sampling_clock">Read sampling clock</string>
+    <string name="memory_native_copy_procfs_stage_sampling_time_budget_exceeded">Sampling time budget exceeded</string>
+    <string name="memory_native_copy_procfs_stage_read_sampling_cpu">Read sampling CPU</string>
+    <string name="memory_native_copy_procfs_stage_zero_length_read_or_clock_failed">Zero-length read or clock failed</string>
+    <string name="memory_native_copy_procfs_stage_sampling_cpu_changed">Sampling CPU changed</string>
+    <string name="memory_native_copy_procfs_stage_verify_final_worker_cpu_affinity">Verify final worker CPU affinity</string>
+    <string name="memory_native_copy_relro_remapped_stashed_backing">Remapped RELRO with stashed backing VMA</string>
+    <string name="memory_native_copy_relro_detail_remapped_stashed_backing">%1$s PT_GNU_RELRO at 0x%2$s-0x%3$s is backed by an unnamed anonymous mapping while its displaced file VMA remains stashed at 0x%4$s-0x%5$s (file offset 0x%6$s)</string>
+    <string name="memory_native_copy_self_text_own_unavailable">Own executable text unavailable</string>
+    <string name="memory_native_copy_self_text_system_unavailable">System executable text unavailable</string>
+    <string name="memory_native_copy_self_text_own_differs">Own executable text differs</string>
+    <string name="memory_native_copy_self_text_system_differs">System executable text differs</string>
+    <string name="memory_native_copy_self_text_own_matched">Own executable text matched</string>
+    <string name="memory_native_copy_self_text_system_matched">System executable text matched</string>
+    <string name="memory_native_copy_self_text_detail_system_unavailable_prefix">%1$s: %2$s</string>
+    <string name="memory_native_copy_self_text_detail_system_differs">%1$s: executable ELF bytes differ from the same mapped backing file; review possible instrumentation or modification.</string>
+    <string name="memory_native_copy_self_text_detail_own_differs">Own ELF executable bytes differ from the same mapped backing file. NativeTest FindModification positive.</string>
+    <string name="memory_native_copy_self_text_detail_matched">%1$s: compared %2$s executable bytes against stable mapped backing files.</string>
+    <string name="memory_native_copy_self_text_detail_with_full_elf_differs">%1$s Full executable ELF comparison also differs.</string>
+    <string name="memory_native_copy_self_text_own_elf">Own ELF</string>
+    <string name="memory_native_copy_self_text_reason_segments_unidentified">Executable ELF segments could not be identified.</string>
+    <string name="memory_native_copy_self_text_reason_mapping_not_file_backed">Executable mapping is not a readable file-backed non-writable segment.</string>
+    <string name="memory_native_copy_self_text_reason_system_path_mismatch">System ELF mapping path does not match the loaded image.</string>
+    <string name="memory_native_copy_self_text_reason_backing_path_unavailable">Backing path is unavailable or no longer names the mapped file.</string>
+    <string name="memory_native_copy_self_text_reason_exceeds_budget">Executable text exceeds comparison budget.</string>
+    <string name="memory_native_copy_self_text_reason_outside_backing_file">Executable text is outside its backing file.</string>
+    <string name="memory_native_copy_self_text_reason_bytes_incomplete">Executable bytes could not be read completely.</string>
+    <string name="memory_native_copy_self_text_reason_backing_changed">Backing file changed during executable comparison.</string>
+    <string name="memory_native_copy_self_text_reason_mapping_changed">Mapping changed during executable comparison.</string>
+    <string name="memory_native_copy_self_text_reason_file_or_mapping_changed">File or mapping changed during executable comparison.</string>
+    <string name="memory_native_copy_signal_anonymous_handler">Anonymous signal handler</string>
+    <string name="memory_native_copy_signal_suspicious_handler_path">Suspicious signal handler path</string>
+    <string name="memory_native_copy_signal_detail_handler">%1$s handler @ 0x%2$s in %3$s</string>
+    <string name="memory_native_copy_system_copy_modified_page">Modified page on system code mapping</string>
+    <string name="memory_native_copy_system_copy_copied_matches_file">Privately copied system code matches its file</string>
+    <string name="memory_native_copy_system_copy_anonymous_unverified">Anonymous executable pages on system mapping</string>
+    <string name="memory_native_copy_system_copy_detail_differs">%1$s: %2$s of %3$s privately copied executable page(s) differ from the file, first at file offset 0x%4$s (memory %5$s, file %6$s)</string>
+    <string name="memory_native_copy_system_copy_detail_matches">%1$s: %2$s privately copied executable page(s) match the file byte for byte</string>
+    <string name="memory_native_copy_system_copy_detail_unverified">%1$s reports %2$s kB anonymous executable pages that could not be compared with the file: %3$s</string>
+    <string name="memory_native_copy_system_copy_detail_unverified_with_matches">%1$s reports %2$s kB anonymous executable pages that could not be compared with the file: %3$s (%4$s of %5$s copied pages matched)</string>
+    <string name="memory_native_copy_system_copy_reason_page_size_unknown">the page size is unknown</string>
+    <string name="memory_native_copy_system_copy_reason_pagemap_unavailable">/proc/self/pagemap could not be read</string>
+    <string name="memory_native_copy_system_copy_reason_pipe_unavailable">no pipe was available to read the pages through</string>
+    <string name="memory_native_copy_system_copy_reason_not_readable">the mapping is not readable</string>
+    <string name="memory_native_copy_system_copy_reason_file_deleted">the mapped file was deleted</string>
+    <string name="memory_native_copy_system_copy_reason_file_unopenable">the file could not be opened (%1$s)</string>
+    <string name="memory_native_copy_system_copy_reason_file_replaced">the path now names a different file than the one mapped</string>
+    <string name="memory_native_copy_system_copy_reason_no_resident_copy">no copied page was resident when pagemap was read</string>
+    <string name="memory_native_copy_system_copy_reason_memory_unreadable">a copied page could not be read</string>
+    <string name="memory_native_copy_system_copy_reason_file_unreadable">the file could not be read at a copied page\'s offset</string>
+    <string name="memory_native_copy_system_copy_reason_budget_exhausted">it has more copied pages than one scan compares</string>
+    <string name="memory_native_copy_system_copy_reason_not_finished">the comparison did not finish</string>
+    <string name="memory_native_copy_vdso_unexpected_mapping_count">Unexpected [vdso] mapping count</string>
+    <string name="memory_native_copy_vdso_detail_unexpected_count">Expected 1 [vdso] mapping but saw %1$s (AT_SYSINFO_EHDR=0x%2$s)</string>
+    <string name="memory_native_copy_vdso_writable_mapping">Writable [vdso] mapping</string>
+    <string name="memory_native_copy_vdso_detail_writable">[vdso] is writable at 0x%1$s-0x%2$s</string>
+    <string name="memory_native_copy_vdso_base_mismatch">vDSO base mismatch</string>
+    <string name="memory_native_copy_vdso_detail_base_mismatch">AT_SYSINFO_EHDR=0x%1$s but [vdso] starts at 0x%2$s</string>
+    <string name="memory_native_copy_jni_tables_observations">JNI table observations</string>
+    <string name="memory_native_copy_jni_tables_detail_caveat">JVMTI and CheckJNI can change dispatch. Paths or writable pages alone do not establish interception.</string>
+    <string name="memory_native_copy_jni_origin_art_path">ART path</string>
+    <string name="memory_native_copy_jni_origin_platform">platform</string>
+    <string name="memory_native_copy_jni_origin_vendor">vendor</string>
+    <string name="memory_native_copy_jni_origin_app_path">app path</string>
+    <string name="memory_native_copy_jni_origin_anonymous">anonymous</string>
+    <string name="memory_native_copy_jni_origin_other">other</string>
+    <string name="memory_native_copy_jni_table_writable">writable</string>
+    <string name="memory_native_copy_jni_table_not_writable">not writable</string>
+    <string name="memory_native_copy_jni_table_header">%1$s: %2$s, %3$s</string>
+    <string name="memory_native_copy_jni_table_state_table_unavailable">%1$s: table unavailable.</string>
+    <string name="memory_native_copy_jni_table_state_unreadable_or_split">%1$s: unreadable or split table mapping.</string>
+    <string name="memory_native_copy_jni_table_state_changed_or_unreadable">%1$s: table changed or unreadable.</string>
+    <string name="memory_native_copy_jni_table_entry">, #%1$s=%2$s%3$s</string>
+    <string name="memory_native_copy_jni_table_entry_non_executable">(non-executable)</string>
+    <string name="memory_native_copy_jni_table_resolved">, resolved %1$s/%2$s</string>
+    <string name="memory_native_copy_jni_table_count">, %1$s=%2$s</string>
+    <string name="memory_native_copy_jni_table_period">.</string>
+    <string name="memory_native_copy_jni_tables_detail_join">%1$s%2$s%3$s%4$s%5$s%6$s%7$s%8$s%9$s%10$s%11$s%12$s%13$s%14$s%15$s%16$s%17$s%18$s%19$s%20$s%21$s%22$s%23$s%24$s%25$s%26$s%27$s%28$s%29$s%30$s%31$s</string>
 </resources>

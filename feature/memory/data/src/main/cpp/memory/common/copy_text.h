@@ -20,6 +20,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -39,6 +40,8 @@ namespace duckdetector::memory::copy {
         CopyArg(const std::string &value) : literal_(value) {}
 
         CopyArg(std::string &&value) : literal_(std::move(value)) {}
+
+        CopyArg(std::string_view value) : literal_(value) {}
 
         template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
         CopyArg(T value) : literal_(std::to_string(value)) {}

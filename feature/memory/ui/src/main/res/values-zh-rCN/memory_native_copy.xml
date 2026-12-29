@@ -71,4 +71,222 @@
     <string name="memory_native_copy_antidebug_detail_observed_proc_mem_access">自首次扫描以来收到 inotify IN_ACCESS 事件=%1$s 次。事件不包含访问者身份，无法据此确定存在未授权跟踪。</string>
     <string name="memory_native_copy_antidebug_thread_tracer_pid">持续监控发现线程 TracerPid</string>
     <string name="memory_native_copy_antidebug_detail_thread_tracer_pid">某任务报告了非零的 TracerPid=%1$s。在归因于跟踪器之前，请重新检查实时任务状态。</string>
+    <string name="memory_native_copy_debug_link_map_unavailable">调试器链接映射不可用</string>
+    <string name="memory_native_copy_debug_link_map_detail_unavailable">无法读取 DT_DEBUG 或完整且一致的 link_map。</string>
+    <string name="memory_native_copy_debug_link_map_mismatch">调试器链接映射不匹配</string>
+    <string name="memory_native_copy_debug_link_map_detail_mismatch">%1$s 个具名 DSO 的动态表未出现在调试器 link_map 中；应检查链接器可见性，不能据此证明存在注入。</string>
+    <string name="memory_native_copy_external_elf_vm_readv_crc_mismatch">外部 process_vm_readv CRC 不匹配（%1$s）</string>
+    <string name="memory_native_copy_external_elf_segment_crc_mismatch">可执行段 CRC 不匹配（%1$s）</string>
+    <string name="memory_native_copy_external_elf_detail_external_crc">%1$s 的可执行 PT_LOAD（%2$s 字节，位于 0x%3$s）经外部 process_vm_readv 得到的 CRC %4$s != 磁盘 CRC %5$s</string>
+    <string name="memory_native_copy_external_elf_detail_external_crc_inproc_match">%1$s 的可执行 PT_LOAD（%2$s 字节，位于 0x%3$s）经外部 process_vm_readv 得到的 CRC %4$s != 磁盘 CRC %5$s（进程内读取结果与磁盘一致）</string>
+    <string name="memory_native_copy_external_elf_detail_inproc_crc">%1$s 的可执行 PT_LOAD（%2$s 字节，位于 0x%3$s）内存 CRC %4$s != 磁盘 CRC %5$s</string>
+    <string name="memory_native_copy_fd_executable_ashmem">可执行 ashmem 映射</string>
+    <string name="memory_native_copy_fd_executable_dev_zero">可执行 /dev/zero 映射</string>
+    <string name="memory_native_copy_fd_suspicious_executable_memfd">可疑的可执行 memfd</string>
+    <string name="memory_native_copy_fd_deleted_executable_library">已删除的可执行库</string>
+    <string name="memory_native_copy_fd_suspicious_memfd_handle">可疑的 memfd 句柄</string>
+    <string name="memory_native_copy_fd_deleted_shared_object_handle">已删除的共享对象句柄</string>
+    <string name="memory_native_copy_fd_detail_handle">fd %1$s -&gt; %2$s</string>
+    <string name="memory_native_copy_function_hook_got_plt_escaped">解析后的地址越出了预期模块</string>
+    <string name="memory_native_copy_function_hook_detail_resolved_escaped">%1$s 解析到 %2$s（位于 0x%3$s）</string>
+    <string name="memory_native_copy_function_hook_branch_like_prologue">类似分支指令的函数序言</string>
+    <string name="memory_native_copy_function_hook_detail_branch_like">%1$s 以类似分支指令的字节 [%2$s] 开头</string>
+    <string name="memory_native_copy_function_hook_detail_branch_like_with_destination">%1$s 以类似分支指令的字节 [%2$s] 开头，跳转到 %3$s</string>
+    <string name="memory_native_copy_function_hook_trampoline_jump_handoff">带跳转交接的跳板代码</string>
+    <string name="memory_native_copy_function_hook_trampoline_entry">跳板式入口</string>
+    <string name="memory_native_copy_function_hook_detail_trampoline">%1$s 显示出跳板式入口 [%2$s]</string>
+    <string name="memory_native_copy_hwdebug_child_unavailable">子进程硬件调试不可用</string>
+    <string name="memory_native_copy_hwdebug_nativetest_anomaly">NativeTest 硬件断点异常</string>
+    <string name="memory_native_copy_hwdebug_unsupported_regsets">子进程硬件调试不支持所需寄存器集</string>
+    <string name="memory_native_copy_hwdebug_setregset_unavailable">子进程硬件 SETREGSET 不可用</string>
+    <string name="memory_native_copy_hwdebug_active_checks_passed">子进程硬件断点主动检查已通过</string>
+    <string name="memory_native_copy_hwdebug_unsupported_abi">子进程硬件调试不支持当前 ABI</string>
+    <string name="memory_native_copy_hwdebug_detail_observation_unavailable">ARM64 子进程寄存器集观察未能完成；errno=%1$s，子进程状态=%2$s</string>
+    <string name="memory_native_copy_hwdebug_detail_stats">断点=%1$s；观察点=%2$s；已启用=%3$s；已配置=%4$s；主动 SETREGSET 尝试次数=%5$s；断点 errno=%6$s；观察点 errno=%7$s；初始 GET errno=%8$s/%9$s；后续 GET errno=%10$s/%11$s；后续已配置=%12$s；子进程 errno=%13$s。所有写入仅针对一次性的受跟踪子进程。</string>
+    <string name="memory_native_copy_hwdebug_detail_unsupported_abi">ARM64 硬件调试寄存器集不适用于此 ABI。</string>
+    <string name="memory_native_copy_inline_jump_cross_segment_untrusted">跨段跳转到不可信的可执行内存</string>
+    <string name="memory_native_copy_inline_jump_detail_target">%1$s+0x%2$s（%3$s）-&gt; 0x%4$s，位于 %5$s</string>
+    <string name="memory_native_copy_allocator_unavailable">soinfo 分配器不可用</string>
+    <string name="memory_native_copy_allocator_findunload_abnormal">NativeTest FindUnload 检测到异常 soinfo 地址</string>
+    <string name="memory_native_copy_allocator_partial_coverage">soinfo 分配器覆盖不完整</string>
+    <string name="memory_native_copy_allocator_findunload_unavailable">NativeTest FindUnload 不可用</string>
+    <string name="memory_native_copy_allocator_order_gaps">soinfo 分配器顺序存在缺口</string>
+    <string name="memory_native_copy_allocator_order_observed">已观察 soinfo 分配器顺序</string>
+    <string name="memory_native_copy_allocator_unsupported_abi">soinfo 分配器不支持当前 ABI</string>
+    <string name="memory_native_copy_allocator_detail_symbols_identity_unavailable">无法获取准确的链接器符号表或已映射 ELF 的身份信息。</string>
+    <string name="memory_native_copy_allocator_detail_layout_unavailable">无法依据公开加载器视图验证私有链表或分配器布局。</string>
+    <string name="memory_native_copy_allocator_detail_prefix_mismatch">私有 soinfo 前缀与 dl_iterate_phdr 的结果不一致。</string>
+    <string name="memory_native_copy_allocator_detail_slot_unvalidated">对象不在已验证的分配器槽位上；布局或映射已变化。</string>
+    <string name="memory_native_copy_allocator_detail_count_mismatch">分配器对象数量与已验证的实时链表不一致。</string>
+    <string name="memory_native_copy_allocator_detail_abnormal_address">已验证的原始顺序在索引 %1$s 处不匹配；期望=%2$s，实际=%3$s。这是原始 NativeTest 的 sFoundInjection bit4 条件。</string>
+    <string name="memory_native_copy_allocator_detail_partial_coverage">两个 NativeTest 早期库边界均未加载，因此无法得出早期顺序结论。</string>
+    <string name="memory_native_copy_allocator_detail_findunload_unavailable">未能验证首页身份或早期哨兵的覆盖情况；%1$s 个 Duck 特有的顺序缺口仅用于诊断。</string>
+    <string name="memory_native_copy_allocator_detail_order">已验证 %1$s 个对象、%2$s 个页，链表 ABI=%3$s，早期分配顺序缺口=%4$s 个。正常卸载或复用也可能造成缺口，因此仅供参考诊断。</string>
+    <string name="memory_native_copy_allocator_detail_unsupported_abi">仅针对 64 位 Android 验证过私有布局。</string>
+    <string name="memory_native_copy_native_bridge_state_unavailable">NativeBridge 状态不可用</string>
+    <string name="memory_native_copy_native_bridge_not_loaded">NativeBridge 未加载</string>
+    <string name="memory_native_copy_native_bridge_error_positive">NativeTest NativeBridgeError 呈阳性</string>
+    <string name="memory_native_copy_native_bridge_runtime_state">Android NativeBridge 运行时状态</string>
+    <string name="memory_native_copy_native_bridge_detail_exports_unverified">无法解析并验证已加载桥接库的导出符号。</string>
+    <string name="memory_native_copy_native_bridge_detail_not_loaded">未映射 NativeBridge 库；可选观察不适用。</string>
+    <string name="memory_native_copy_native_bridge_detail_error_positive">当 NativeBridgeError() 为 true 时，NativeTest FindNativeBridge 会设置其注入标志位。AOSP 将其定义为先前发生的 NativeBridge 错误，不能证明存在注入代码。</string>
+    <string name="memory_native_copy_native_bridge_detail_runtime_state">NativeBridgeError=%1$s；Available=%2$s；Initialized=%3$s；来源=%4$s。AOSP 指出这些是运行时翻译和错误标志，不能证明存在注入或 root。</string>
+    <string name="memory_native_copy_native_bridge_detail_partial_state">API 状态不完整：Error=%1$s；Available=%2$s；Initialized=%3$s。无法据此判定是否存在注入。</string>
+    <string name="memory_native_copy_native_bridge_token_true">是</string>
+    <string name="memory_native_copy_native_bridge_token_false">否</string>
+    <string name="memory_native_copy_native_bridge_token_unavailable">不可用</string>
+    <string name="memory_native_copy_native_bridge_source_app_linker">应用链接器</string>
+    <string name="memory_native_copy_native_bridge_source_verified_loaded_exports">已验证的已加载 ELF 导出符号</string>
+    <string name="memory_native_copy_zygisk_stack_unavailable">旧版 Zygisk 栈不可用</string>
+    <string name="memory_native_copy_zygisk_argv_marker">发现旧版 Zygisk argv 标记</string>
+    <string name="memory_native_copy_zygisk_argv_marker_absent">未发现旧版 Zygisk argv 标记</string>
+    <string name="memory_native_copy_zygisk_detail_argv_missing">此加载器未提供初始 argv 构造函数的地址。</string>
+    <string name="memory_native_copy_zygisk_detail_stack_not_validated">argv[-7] 与 argv 并非都位于可读的主线程栈 VMA 中。</string>
+    <string name="memory_native_copy_zygisk_detail_read_failed">对 argv[-7] 的受检读取失败；不能视为已评估的阴性结果。</string>
+    <string name="memory_native_copy_zygisk_detail_marker_match">NativeTest FindMemory 的 argv[-7] 与 %1$s 匹配</string>
+    <string name="memory_native_copy_zygisk_marker_old_try">旧版 try 标记。</string>
+    <string name="memory_native_copy_zygisk_marker_old_debug_ramdisk">旧版 /debug_ramdisk 标记。</string>
+    <string name="memory_native_copy_zygisk_detail_marker_absent">已从经过验证的初始主线程栈读取 argv[-7]，两个 NativeTest 旧版标记均不匹配。</string>
+    <string name="memory_native_copy_vm_options_unavailable">VM 选项不可用</string>
+    <string name="memory_native_copy_vm_options_nativebridge_delta_positive">NativeTest NativeBridge VM 指针差值呈阳性</string>
+    <string name="memory_native_copy_vm_options_observation">VM 选项观察结果</string>
+    <string name="memory_native_copy_vm_options_unsupported_abi">VM 选项不支持当前 ABI</string>
+    <string name="memory_native_copy_reason_safe_memory_reader_unavailable">安全内存读取器不可用。</string>
+    <string name="memory_native_copy_vm_options_detail_getter_slot_unverified">无法验证精确映射的 AndroidRuntime getter 与数据槽位。</string>
+    <string name="memory_native_copy_vm_options_detail_runtime_unreadable">通过 getter 验证后，AndroidRuntime 对象仍不可读。</string>
+    <string name="memory_native_copy_vm_options_detail_layout_controls_failed">私有 AndroidRuntime 与 Vector 布局未通过对照检查；元素大小=%1$s；数量=%2$s；runtime vptr 已映射=%3$s；vector vptr 已映射=%4$s。</string>
+    <string name="memory_native_copy_vm_options_detail_vector_unreadable">无法读取选项向量。</string>
+    <string name="memory_native_copy_vm_options_detail_cpu_abi_not_unique">CPU ABI 选项不唯一。</string>
+    <string name="memory_native_copy_vm_options_detail_no_cpu_slot">没有候选的 CPU ABI 槽位。</string>
+    <string name="memory_native_copy_vm_options_detail_tail_exceeds_bounds">旧版尾部候选超出了向量边界。</string>
+    <string name="memory_native_copy_vm_options_detail_tail_not_on_stack">启动字符串已失效，并且两个旧版尾部地址并非都位于主线程栈。</string>
+    <string name="memory_native_copy_vm_options_detail_no_preceding_option">CPU ABI 槽位之前没有选项。</string>
+    <string name="memory_native_copy_vm_options_detail_vector_changed">采样期间选项向量发生了变化。</string>
+    <string name="memory_native_copy_vm_options_detail_delta_verified">已验证 AndroidRuntime 选项向量；相邻启动指针相差 0x70。CPU ABI 字符串经过独立确认。这是原始 NativeTest 的阳性判定条件，不能证明存在注入。</string>
+    <string name="memory_native_copy_vm_options_detail_delta_inferred">已验证 AndroidRuntime 选项向量；相邻启动指针相差 0x70。CPU ABI 槽位由旧版尾部推断，未验证其内容。这是原始 NativeTest 的阳性判定条件，不能证明存在注入。</string>
+    <string name="memory_native_copy_vm_options_detail_observation">%1$s；前置 NativeBridge 前缀=%2$s；选项向量数量=%3$s；旧版指针差值匹配=%4$s。AOSP 允许原生翻译，编译器栈布局并不构成完整性约定。</string>
+    <string name="memory_native_copy_vm_options_prefix_cpu_abi_validated">已验证 CPU ABI 选项</string>
+    <string name="memory_native_copy_vm_options_prefix_legacy_tail_inferred">仅推断旧版尾部（未验证启动内容）</string>
+    <string name="memory_native_copy_vm_options_detail_unsupported_abi">私有布局观察仅支持 64 位 Android。</string>
+    <string name="memory_native_copy_token_present">存在</string>
+    <string name="memory_native_copy_token_not_observed">未观察到</string>
+    <string name="memory_native_copy_token_yes">是</string>
+    <string name="memory_native_copy_token_no">否</string>
+    <string name="memory_native_copy_linker_deleted_mapped_library">已删除的已映射库</string>
+    <string name="memory_native_copy_linker_maps_only_module">仅出现在 maps 中的模块</string>
+    <string name="memory_native_copy_linker_detail_maps_only">已映射的候选模块未由 dl_iterate_phdr 报告：%1$s</string>
+    <string name="memory_native_copy_linker_hidden_loader_entry">隐藏的加载器条目</string>
+    <string name="memory_native_copy_linker_detail_hidden_entry">dl_iterate_phdr 报告的可疑库未出现在 maps 中：%1$s</string>
+    <string name="memory_native_copy_maps_anomaly_writable_executable">可写可执行区域</string>
+    <string name="memory_native_copy_maps_anomaly_detail_writable_executable">可写且可执行的映射 0x%1$s-0x%2$s %3$s</string>
+    <string name="memory_native_copy_maps_anomaly_anonymous_executable">匿名可执行代码</string>
+    <string name="memory_native_copy_maps_anomaly_detail_anonymous_executable">可执行匿名映射 0x%1$s-0x%2$s %3$s</string>
+    <string name="memory_native_copy_maps_region_anonymous">[匿名]</string>
+    <string name="memory_native_copy_maps_anomaly_swapped_executable">已换出的可执行页</string>
+    <string name="memory_native_copy_maps_anomaly_detail_swapped_executable">%1$s 有 %2$s kB 已换出的可执行页</string>
+    <string name="memory_native_copy_maps_anomaly_shared_dirty_system">共享脏页系统代码</string>
+    <string name="memory_native_copy_maps_anomaly_detail_shared_dirty_system">%1$s 有 %2$s kB 共享脏页可执行页</string>
+    <string name="memory_native_copy_maps_gap_scan_unavailable">映射间隙扫描不可用</string>
+    <string name="memory_native_copy_maps_gap_scan_incomplete">映射间隙扫描不完整</string>
+    <string name="memory_native_copy_maps_gap_scan_observed">观察到映射间隙扫描</string>
+    <string name="memory_native_copy_maps_gap_mapping_absent">映射未出现在 proc maps 中</string>
+    <string name="memory_native_copy_maps_gap_detail_scratch_allocation_failed">临时缓冲区分配失败</string>
+    <string name="memory_native_copy_maps_gap_detail_child_failed">子进程状态=%1$s；信号=%2$s；errno=%3$s；报告字节数=%4$s</string>
+    <string name="memory_native_copy_maps_gap_detail_scan">继承的地址空间 [0x%1$s, 0x%2$s)；页大小=%3$s；NOREPLACE 校准=%4$s；mincore 校准=%5$s；间隙=%6$s；探测调用=%7$s；NOREPLACE 调用=%8$s；mincore 发现页=%9$s；mincore 边缘缺口=%10$s；mmap/mincore 受限=%11$s/%12$s；已确认=%13$s；已拒绝=%14$s；受限=%15$s；errno=%16$s；清理 errno=%17$s；耗时微秒=%18$s。不会扫描低于 64 KiB、最后一个可见映射以上以及 MADV_DONTFORK 的区域。</string>
+    <string name="memory_native_copy_maps_gap_detail_candidate">在三次 maps 快照中均缺失的继承映射 0x%1$s-0x%2$s；发现来源=%3$s；已对完整范围重新执行 mincore 检查；NOREPLACE 复核=%4$s；process_vm_readv(self)=%5$s/%6$s 字节；范围字节数=%7$s；读取 errno=%8$s；ELF 头=%9$s；入口字符串=%10$s。VMA 可见性不一致；执行权限与库身份尚未验证。</string>
+    <string name="memory_native_copy_procfs_timing_unavailable">procfs 读取计时不可用</string>
+    <string name="memory_native_copy_procfs_timing_elevated">procfs 读取耗时偏高</string>
+    <string name="memory_native_copy_procfs_timing_observed">已获得 procfs 读取耗时观察</string>
+    <string name="memory_native_copy_procfs_timing_unsupported">procfs 读取计时不受支持</string>
+    <string name="memory_native_copy_procfs_timing_detail_unavailable">%1$s；错误码 errno=%2$s</string>
+    <string name="memory_native_copy_procfs_timing_detail_unsupported">经验计时模型仅适用于 arm64。</string>
+    <string name="memory_native_copy_procfs_timing_detail_worker_failed">procfs 计时工作线程在返回结果前失败。</string>
+    <string name="memory_native_copy_procfs_timing_detail_measurement">成对零长度 maps/status 读取：中位数=%1$s ns/次，p10=%2$s，p90=%3$s；经验阈值=%4$s ns/次；%5$s 组 AB/BA 配对，每批 %6$s 次读取，CPU=%7$s，UID=%8$s，采样耗时=%9$s ms。%10$s经验截断值；仅凭计时无法识别隐藏模块。</string>
+    <string name="memory_native_copy_procfs_timing_above">高于</string>
+    <string name="memory_native_copy_procfs_timing_below">低于</string>
+    <string name="memory_native_copy_procfs_stage_read_worker_cpu_affinity">读取工作线程 CPU 亲和性</string>
+    <string name="memory_native_copy_procfs_stage_no_allowed_cpu">没有可用的 CPU</string>
+    <string name="memory_native_copy_procfs_stage_pin_sampling_worker">绑定采样工作线程</string>
+    <string name="memory_native_copy_procfs_stage_verify_worker_cpu_affinity">验证工作线程 CPU 亲和性</string>
+    <string name="memory_native_copy_procfs_stage_worker_cpu_affinity_changed">工作线程 CPU 亲和性已变化</string>
+    <string name="memory_native_copy_procfs_stage_open_self_maps">打开自身 maps</string>
+    <string name="memory_native_copy_procfs_stage_open_self_status_control">打开自身 status 对照文件</string>
+    <string name="memory_native_copy_procfs_stage_read_sampling_clock">读取采样时钟</string>
+    <string name="memory_native_copy_procfs_stage_sampling_time_budget_exceeded">超出采样时间预算</string>
+    <string name="memory_native_copy_procfs_stage_read_sampling_cpu">读取采样 CPU</string>
+    <string name="memory_native_copy_procfs_stage_zero_length_read_or_clock_failed">零长度读取或时钟获取失败</string>
+    <string name="memory_native_copy_procfs_stage_sampling_cpu_changed">采样 CPU 已变化</string>
+    <string name="memory_native_copy_procfs_stage_verify_final_worker_cpu_affinity">验证最终的工作线程 CPU 亲和性</string>
+    <string name="memory_native_copy_relro_remapped_stashed_backing">重新映射并暂存后备 VMA 的 RELRO</string>
+    <string name="memory_native_copy_relro_detail_remapped_stashed_backing">%1$s 的 PT_GNU_RELRO 位于 0x%2$s-0x%3$s，当前由未命名匿名映射提供后备，而其被替换的文件 VMA 仍暂存于 0x%4$s-0x%5$s（文件偏移 0x%6$s）</string>
+    <string name="memory_native_copy_self_text_own_unavailable">自身可执行文本不可用</string>
+    <string name="memory_native_copy_self_text_system_unavailable">系统可执行文本不可用</string>
+    <string name="memory_native_copy_self_text_own_differs">自身可执行文本存在差异</string>
+    <string name="memory_native_copy_self_text_system_differs">系统可执行文本存在差异</string>
+    <string name="memory_native_copy_self_text_own_matched">自身可执行文本匹配</string>
+    <string name="memory_native_copy_self_text_system_matched">系统可执行文本匹配</string>
+    <string name="memory_native_copy_self_text_detail_system_unavailable_prefix">%1$s：%2$s</string>
+    <string name="memory_native_copy_self_text_detail_system_differs">%1$s：可执行 ELF 字节与同一已映射后备文件存在差异；请检查可能的插桩或篡改。</string>
+    <string name="memory_native_copy_self_text_detail_own_differs">自身 ELF 可执行字节与同一已映射后备文件存在差异。NativeTest FindModification 呈阳性。</string>
+    <string name="memory_native_copy_self_text_detail_matched">%1$s：已对照稳定的已映射后备文件比较 %2$s 个可执行字节。</string>
+    <string name="memory_native_copy_self_text_detail_with_full_elf_differs">%1$s 完整可执行 ELF 比对同样存在差异。</string>
+    <string name="memory_native_copy_self_text_own_elf">自身 ELF</string>
+    <string name="memory_native_copy_self_text_reason_segments_unidentified">无法识别可执行 ELF 段。</string>
+    <string name="memory_native_copy_self_text_reason_mapping_not_file_backed">可执行映射不是可读、由文件提供后备且不可写的段。</string>
+    <string name="memory_native_copy_self_text_reason_system_path_mismatch">系统 ELF 映射路径与已加载映像不匹配。</string>
+    <string name="memory_native_copy_self_text_reason_backing_path_unavailable">后备路径不可用，或已不再指向该映射文件。</string>
+    <string name="memory_native_copy_self_text_reason_exceeds_budget">可执行文本超出比较预算。</string>
+    <string name="memory_native_copy_self_text_reason_outside_backing_file">可执行文本超出了其后备文件范围。</string>
+    <string name="memory_native_copy_self_text_reason_bytes_incomplete">无法完整读取可执行字节。</string>
+    <string name="memory_native_copy_self_text_reason_backing_changed">可执行比较期间后备文件发生了变化。</string>
+    <string name="memory_native_copy_self_text_reason_mapping_changed">可执行比较期间映射发生了变化。</string>
+    <string name="memory_native_copy_self_text_reason_file_or_mapping_changed">可执行比较期间文件或映射发生了变化。</string>
+    <string name="memory_native_copy_signal_anonymous_handler">匿名信号处理函数</string>
+    <string name="memory_native_copy_signal_suspicious_handler_path">可疑的信号处理函数路径</string>
+    <string name="memory_native_copy_signal_detail_handler">%1$s 处理函数位于 0x%2$s，所属区域 %3$s</string>
+    <string name="memory_native_copy_system_copy_modified_page">系统代码映射中存在已修改页</string>
+    <string name="memory_native_copy_system_copy_copied_matches_file">系统代码的私有副本与文件一致</string>
+    <string name="memory_native_copy_system_copy_anonymous_unverified">系统映射上存在匿名可执行页</string>
+    <string name="memory_native_copy_system_copy_detail_differs">%1$s：%2$s 个私有复制可执行页与文件不同（共 %3$s 个），首个差异位于文件偏移 0x%4$s（内存 %5$s，文件 %6$s）</string>
+    <string name="memory_native_copy_system_copy_detail_matches">%1$s：%2$s 个私有复制可执行页与文件逐字节一致</string>
+    <string name="memory_native_copy_system_copy_detail_unverified">%1$s 报告了 %2$s kB 无法与文件比较的匿名可执行页：%3$s</string>
+    <string name="memory_native_copy_system_copy_detail_unverified_with_matches">%1$s 报告了 %2$s kB 无法与文件比较的匿名可执行页：%3$s（%4$s 个复制页匹配，共 %5$s 个）</string>
+    <string name="memory_native_copy_system_copy_reason_page_size_unknown">页大小未知</string>
+    <string name="memory_native_copy_system_copy_reason_pagemap_unavailable">无法读取 /proc/self/pagemap</string>
+    <string name="memory_native_copy_system_copy_reason_pipe_unavailable">没有可用于读取这些页的管道</string>
+    <string name="memory_native_copy_system_copy_reason_not_readable">该映射不可读</string>
+    <string name="memory_native_copy_system_copy_reason_file_deleted">被映射的文件已被删除</string>
+    <string name="memory_native_copy_system_copy_reason_file_unopenable">无法打开该文件（%1$s）</string>
+    <string name="memory_native_copy_system_copy_reason_file_replaced">该路径现在指向的文件与已映射文件不同</string>
+    <string name="memory_native_copy_system_copy_reason_no_resident_copy">读取 pagemap 时没有任何复制页驻留内存</string>
+    <string name="memory_native_copy_system_copy_reason_memory_unreadable">无法读取某个复制页</string>
+    <string name="memory_native_copy_system_copy_reason_file_unreadable">无法在复制页对应的偏移处读取文件</string>
+    <string name="memory_native_copy_system_copy_reason_budget_exhausted">其复制页数量超过单次扫描可比较的数量</string>
+    <string name="memory_native_copy_system_copy_reason_not_finished">比较未能完成</string>
+    <string name="memory_native_copy_vdso_unexpected_mapping_count">[vdso] 映射数量异常</string>
+    <string name="memory_native_copy_vdso_detail_unexpected_count">预期有 1 个 [vdso] 映射，实际看到 %1$s 个（AT_SYSINFO_EHDR=0x%2$s）</string>
+    <string name="memory_native_copy_vdso_writable_mapping">可写的 [vdso] 映射</string>
+    <string name="memory_native_copy_vdso_detail_writable">[vdso] 在 0x%1$s-0x%2$s 处可写</string>
+    <string name="memory_native_copy_vdso_base_mismatch">vDSO 基址不匹配</string>
+    <string name="memory_native_copy_vdso_detail_base_mismatch">AT_SYSINFO_EHDR=0x%1$s，但 [vdso] 起始于 0x%2$s</string>
+    <string name="memory_native_copy_jni_tables_observations">JNI 表观察结果</string>
+    <string name="memory_native_copy_jni_tables_detail_caveat">JVMTI 和 CheckJNI 可以改变分派行为。仅凭路径或可写页无法确定存在拦截。</string>
+    <string name="memory_native_copy_jni_origin_art_path">ART 路径</string>
+    <string name="memory_native_copy_jni_origin_platform">平台</string>
+    <string name="memory_native_copy_jni_origin_vendor">供应商</string>
+    <string name="memory_native_copy_jni_origin_app_path">应用路径</string>
+    <string name="memory_native_copy_jni_origin_anonymous">匿名</string>
+    <string name="memory_native_copy_jni_origin_other">其他</string>
+    <string name="memory_native_copy_jni_table_writable">可写</string>
+    <string name="memory_native_copy_jni_table_not_writable">不可写</string>
+    <string name="memory_native_copy_jni_table_header">%1$s：%2$s，%3$s</string>
+    <string name="memory_native_copy_jni_table_state_table_unavailable">%1$s：表不可用。</string>
+    <string name="memory_native_copy_jni_table_state_unreadable_or_split">%1$s：表映射不可读或被拆分。</string>
+    <string name="memory_native_copy_jni_table_state_changed_or_unreadable">%1$s：表已变化或不可读。</string>
+    <string name="memory_native_copy_jni_table_entry">，编号 %1$s=%2$s%3$s</string>
+    <string name="memory_native_copy_jni_table_entry_non_executable">（不可执行）</string>
+    <string name="memory_native_copy_jni_table_resolved">，已解析 %1$s/%2$s</string>
+    <string name="memory_native_copy_jni_table_count">，%1$s=%2$s</string>
+    <string name="memory_native_copy_jni_table_period">。</string>
+    <string name="memory_native_copy_jni_tables_detail_join">%1$s%2$s%3$s%4$s%5$s%6$s%7$s%8$s%9$s%10$s%11$s%12$s%13$s%14$s%15$s%16$s%17$s%18$s%19$s%20$s%21$s%22$s%23$s%24$s%25$s%26$s%27$s%28$s%29$s%30$s%31$s</string>
 </resources>

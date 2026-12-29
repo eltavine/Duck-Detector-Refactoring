@@ -18,17 +18,21 @@
 package com.eltavine.duckdetector.features.memory.presentation.copy
 
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionEntry
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryExecRegionTitleKind
 import com.eltavine.duckdetector.features.memory.domain.MemoryFinding
+import com.eltavine.duckdetector.features.memory.domain.MemoryFindingCopy
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSection
 import com.eltavine.duckdetector.features.memory.domain.MemoryFindingSeverity
 import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityAudit
 import com.eltavine.duckdetector.features.memory.domain.MemoryIntegrityKind
+import com.eltavine.duckdetector.features.memory.domain.MemoryNativeCopyId
 import com.eltavine.duckdetector.features.memory.domain.MemoryReport
+import com.eltavine.duckdetector.features.memory.domain.UiText as DomainUiText
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCopyFixtures.NOT_AVAILABLE
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCopyFixtures.count
 import com.eltavine.duckdetector.features.memory.presentation.copy.MemoryCopyFixtures.countText
@@ -247,6 +251,48 @@ class MemoryIntegrityCopyMapperTest {
             listOf(msg(MemoryCopyKey.VALUE_CRITICAL), msg(MemoryCopyKey.VALUE_HIGH), msg(MemoryCopyKey.VALUE_REVIEW)),
             rows.map { it.value },
         )
+    }
+
+    @Test
+    fun `integrity finding rows prefer typed copy and fall back per field`() {
+        val finding = MemoryFinding(
+            id = "typed-integrity",
+            section = MemoryFindingSection.INTEGRITY,
+            category = "ELF_TEXT_CRC",
+            label = "canonical label",
+            detail = "canonical detail",
+            severity = MemoryFindingSeverity.HIGH,
+            detailMonospace = true,
+            integrityKind = MemoryIntegrityKind.ELF_TEXT_CRC,
+            copy = MemoryFindingCopy(
+                label = DomainUiText.Message(MemoryNativeCopyId.PROCFS_TIMING_ELEVATED, emptyList()),
+                detail = DomainUiText.Message(
+                    MemoryNativeCopyId.PROCFS_TIMING_DETAIL_UNSUPPORTED,
+                    emptyList(),
+                ),
+            ),
+        )
+        val row = buildIntegrityCopy(ready(findings = listOf(finding))).findingRows.single()
+
+        assertEquals(
+            CopyUiText.Message(MemoryNativeCopyKey.PROCFS_TIMING_ELEVATED, emptyList()),
+            row.label,
+        )
+        assertEquals(
+            CopyUiText.Message(MemoryNativeCopyKey.PROCFS_TIMING_DETAIL_UNSUPPORTED, emptyList()),
+            row.detail,
+        )
+        assertTrue(row.detailMonospace)
+        assertEquals(MemoryRowIcon.CODE_INTEGRITY, row.icon)
+
+        val typed = checkNotNull(finding.copy)
+        val labelOnly = finding.copy(copy = MemoryFindingCopy(label = typed.label))
+        val fallbackRow = buildIntegrityCopy(ready(findings = listOf(labelOnly))).findingRows.single()
+        assertEquals(
+            CopyUiText.Message(MemoryNativeCopyKey.PROCFS_TIMING_ELEVATED, emptyList()),
+            fallbackRow.label,
+        )
+        assertEquals(CopyUiText.Literal("canonical detail"), fallbackRow.detail)
     }
 
     @Test

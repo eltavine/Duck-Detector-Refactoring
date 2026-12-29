@@ -35,7 +35,7 @@ class MemoryNativeCopyResourcesTest {
         }
         val expected = MemoryNativeCopyKey.entries.associate { it.name to resourceName(it) }
 
-        assertEquals(54, MemoryNativeCopyKey.entries.size)
+        assertEquals(272, MemoryNativeCopyKey.entries.size)
         assertEquals(expected, bindings)
         assertEquals(MemoryNativeCopyKey.entries.toSet(), MemoryNativeCopyCatalog.keys)
         MemoryNativeCopyKey.entries.forEach { key ->
@@ -58,7 +58,12 @@ class MemoryNativeCopyResourcesTest {
             assertTrue("$name Chinese must not be blank", zh.isNotBlank())
             val positions = assertPlaceholders("values/$name", en)
             assertEquals("values-zh-rCN/$name placeholder positions", positions, assertPlaceholders("values-zh-rCN/$name", zh))
-            assertTrue("$name Chinese should contain CJK text or an English technical literal", zh.any { it in '\u4e00'..'\u9fff' } || zh.lowercase() == en.lowercase())
+            val zhWithoutPlaceholders = FORMAT.replace(zh, "")
+            val hasUntranslatedLatinText = zhWithoutPlaceholders.any { it in 'a'..'z' || it in 'A'..'Z' }
+            assertTrue(
+                "$name Chinese should contain CJK text, be an identical technical literal, or contain only layout punctuation",
+                zh.any { it in '\u4e00'..'\u9fff' } || zh.lowercase() == en.lowercase() || !hasUntranslatedLatinText,
+            )
         }
     }
 

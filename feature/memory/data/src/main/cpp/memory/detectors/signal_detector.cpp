@@ -19,11 +19,13 @@
 
 #include "common/installed_package_path.h"
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <signal.h>
 
 #include <array>
 #include <sstream>
+#include <utility>
 
 namespace duckdetector::memory {
     namespace {
@@ -31,7 +33,9 @@ namespace duckdetector::memory {
         Finding make_signal_finding(
                 const char *label,
                 const FindingSeverity severity,
-                const std::string &detail
+                const std::string &detail,
+                copy::CopyText labelCopy,
+                copy::CopyText detailCopy
         ) {
             return Finding{
                     .section = "SIGNAL",
@@ -39,7 +43,15 @@ namespace duckdetector::memory {
                     .label = label,
                     .detail = detail,
                     .severity = severity,
+                    .label_copy = std::move(labelCopy),
+                    .detail_copy = std::move(detailCopy),
             };
+        }
+
+        std::string hex_value(const std::uintptr_t value) {
+            std::ostringstream out;
+            out << std::hex << value;
+            return out.str();
         }
 
         std::string signal_name(const int signum) {
@@ -93,7 +105,9 @@ namespace duckdetector::memory {
                 signals.anonymous_handler = true;
                 signals.findings.push_back(
                         make_signal_finding("Anonymous signal handler", FindingSeverity::kHigh,
-                                            detail.str())
+                                            detail.str(), copy::SignalAnonymousHandler(),
+                                            copy::SignalDetailHandler(
+                                                    signal_name(signum), hex_value(handler), path))
                 );
                 continue;
             }
@@ -104,7 +118,10 @@ namespace duckdetector::memory {
                         signals.frida_named_handler || lowered.find("frida") != std::string::npos;
                 signals.findings.push_back(
                         make_signal_finding("Suspicious signal handler path",
-                                            FindingSeverity::kHigh, detail.str())
+                                            FindingSeverity::kHigh, detail.str(),
+                                            copy::SignalSuspiciousHandlerPath(),
+                                            copy::SignalDetailHandler(
+                                                    signal_name(signum), hex_value(handler), path))
                 );
             }
         }

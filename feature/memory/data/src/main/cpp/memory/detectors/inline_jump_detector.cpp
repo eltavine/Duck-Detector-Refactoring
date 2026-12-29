@@ -19,6 +19,7 @@
 
 #include "common/pipe_memory_reader.h"
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <elf.h>
 #include <errno.h>
@@ -276,6 +277,12 @@ namespace duckdetector::memory {
             return false;
         }
 
+        std::string hex_no_prefix(const std::uintptr_t value) {
+            std::ostringstream output;
+            output << std::hex << value;
+            return output.str();
+        }
+
     }  // namespace
 #endif
 
@@ -366,6 +373,10 @@ namespace duckdetector::memory {
                                         .label = "Cross-segment jump to untrusted exec memory",
                                         .detail = detail.str(),
                                         .severity = FindingSeverity::kHigh,
+                                        .label_copy = copy::InlineJumpCrossSegmentUntrusted(),
+                                        .detail_copy = copy::InlineJumpDetailTarget(
+                                                source_name, hex_no_prefix(pc - entry.start), pattern,
+                                                hex_no_prefix(target), hit->tag),
                                 });
                                 if (static_cast<size_t>(jump_hits) >= kMaxJumpFindings) break;
                             }

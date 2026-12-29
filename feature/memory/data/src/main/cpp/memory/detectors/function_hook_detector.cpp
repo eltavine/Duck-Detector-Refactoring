@@ -18,6 +18,7 @@
 #include "memory/detectors/function_hook_detector.h"
 
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 
 #include <dlfcn.h>
 
@@ -77,6 +78,12 @@ namespace duckdetector::memory {
                 std::snprintf(chunk, sizeof(chunk), "%02X", bytes[index]);
                 output << chunk;
             }
+            return output.str();
+        }
+
+        std::string hex_no_prefix(const std::uintptr_t value) {
+            std::ostringstream output;
+            output << std::hex << value;
             return output.str();
         }
 
@@ -232,7 +239,9 @@ namespace duckdetector::memory {
                 const char *category,
                 const char *label,
                 const FindingSeverity severity,
-                const std::string &detail
+                const std::string &detail,
+                const copy::CopyText &label_copy,
+                const copy::CopyText &detail_copy
         ) {
             return Finding{
                     .section = "HOOK",
@@ -240,6 +249,8 @@ namespace duckdetector::memory {
                     .label = label,
                     .detail = detail,
                     .severity = severity,
+                    .label_copy = label_copy,
+                    .detail_copy = detail_copy,
             };
         }
 
@@ -293,7 +304,10 @@ namespace duckdetector::memory {
                        << std::hex << address;
                 signals.findings.push_back(
                         make_finding("GOT_PLT", "Resolved address escaped expected module",
-                                     FindingSeverity::kHigh, detail.str())
+                                     FindingSeverity::kHigh, detail.str(),
+                                     copy::FunctionHookGotPltEscaped(),
+                                     copy::FunctionHookDetailResolvedEscaped(
+                                             target.name, resolved_path, hex_no_prefix(address)))
                 );
             }
 
@@ -310,15 +324,22 @@ namespace duckdetector::memory {
                 signals.inline_hook = true;
                 signals.prologue_modified = true;
                 modified_functions.insert(target.name);
+                const std::string branch_bytes = hex_prefix(bytes, 12);
                 std::ostringstream detail;
-                detail << target.name << " starts with branch-like bytes [" << hex_prefix(bytes, 12)
+                detail << target.name << " starts with branch-like bytes [" << branch_bytes
                        << "]";
+                copy::CopyText detail_copy =
+                        copy::FunctionHookDetailBranchLike(target.name, branch_bytes);
                 if (destination.has_value()) {
-                    detail << " into " << describe_destination(maps, *destination);
+                    const std::string landing = describe_destination(maps, *destination);
+                    detail << " into " << landing;
+                    detail_copy = copy::FunctionHookDetailBranchLikeWithDestination(
+                            target.name, branch_bytes, landing);
                 }
                 signals.findings.push_back(
                         make_finding("INLINE_HOOK", "Branch-like prologue", FindingSeverity::kHigh,
-                                     detail.str())
+                                     detail.str(), copy::FunctionHookBranchLikePrologue(),
+                                     detail_copy)
                 );
             }
 
@@ -327,16 +348,20 @@ namespace duckdetector::memory {
                 signals.trampoline = true;
                 signals.suspicious_jump = signals.suspicious_jump || suspicious_jump;
                 modified_functions.insert(target.name);
+                const std::string entry_bytes = hex_prefix(bytes, 12);
                 std::ostringstream detail;
                 detail << target.name << " shows a trampoline-style entry ["
-                       << hex_prefix(bytes, 12) << "]";
+                       << entry_bytes << "]";
                 signals.findings.push_back(
                         make_finding(
                                 "TRAMPOLINE",
                                 suspicious_jump ? "Trampoline with jump handoff"
                                                 : "Trampoline-style entry",
                                 suspicious_jump ? FindingSeverity::kHigh : FindingSeverity::kMedium,
-                                detail.str()
+                                detail.str(),
+                                suspicious_jump ? copy::FunctionHookTrampolineJumpHandoff()
+                                                : copy::FunctionHookTrampolineEntry(),
+                                copy::FunctionHookDetailTrampoline(target.name, entry_bytes)
                         )
                 );
             }

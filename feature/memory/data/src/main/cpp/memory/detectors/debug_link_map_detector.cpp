@@ -16,6 +16,7 @@
  */
 
 #include "memory/detectors/debug_link_map_detector.h"
+#include "memory/common/native_copy.h"
 #include "memory/common/page_access.h"
 #include <link.h>
 #include <algorithm>
@@ -106,8 +107,11 @@ int collect(dl_phdr_info* info, size_t, void* raw) {
     return 0;
 }
 
-std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity, FindingCoverage coverage = FindingCoverage::kUnspecified) {
-    return {{"LINKER", "DEBUG_LINK_MAP", label, std::move(detail), severity, false, {}, coverage}};
+std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity,
+                          copy::CopyText labelCopy, copy::CopyText detailCopy,
+                          FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {{"LINKER", "DEBUG_LINK_MAP", label, std::move(detail), severity, false, {}, coverage,
+             std::move(labelCopy), std::move(detailCopy)}};
 }
 } // namespace
 
@@ -115,12 +119,17 @@ std::vector<Finding> inspect_debug_link_map() {
     Scan scan;
     if (!scan.reader.available() || dl_iterate_phdr(collect, &scan) != 0 || scan.invalid ||
         !scan.debug_available || scan.expected.empty()) {
-        return note("Debugger link map unavailable", "DT_DEBUG or a complete consistent link_map could not be read.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        return note("Debugger link map unavailable",
+                    "DT_DEBUG or a complete consistent link_map could not be read.",
+                    FindingSeverity::kLow, copy::DebugLinkMapUnavailable(),
+                    copy::DebugLinkMapDetailUnavailable(), FindingCoverage::kIncomplete);
     }
     size_t missing = 0;
     for (auto dynamic : scan.expected) if (!scan.debugger.contains(dynamic)) ++missing;
     if (missing) return note("Debugger link map mismatch",
-        std::to_string(missing) + " named DSO dynamic tables absent from debugger link_map; review linker visibility, not proof of injection.", FindingSeverity::kMedium);
+        std::to_string(missing) + " named DSO dynamic tables absent from debugger link_map; review linker visibility, not proof of injection.",
+        FindingSeverity::kMedium, copy::DebugLinkMapMismatch(),
+        copy::DebugLinkMapDetailMismatch(std::to_string(missing)));
     return {};
 }
 } // namespace duckdetector::memory

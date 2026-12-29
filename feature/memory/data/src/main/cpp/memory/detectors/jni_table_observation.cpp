@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "memory/detectors/jni_table_observation.h"
+#include "memory/common/native_copy.h"
 #include "memory/common/page_access.h"
 
 #include <array>
 #include <cstddef>
+#include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace duckdetector::memory {
 namespace {
@@ -37,6 +41,19 @@ const MapEntry *locate(const std::vector<MapEntry> &maps, uintptr_t address, siz
 enum Origin : size_t { Art, Platform, Vendor, App, Anonymous, Other, Count };
 constexpr std::array<const char *, Count> labels{"ART path", "platform", "vendor", "app path", "anonymous", "other"};
 
+copy::CopyText originCopy(Origin value) {
+    switch (value) {
+        case Art: return copy::JniOriginArtPath();
+        case Platform: return copy::JniOriginPlatform();
+        case Vendor: return copy::JniOriginVendor();
+        case App: return copy::JniOriginAppPath();
+        case Anonymous: return copy::JniOriginAnonymous();
+        case Other: return copy::JniOriginOther();
+        case Count: break;
+    }
+    return copy::JniOriginOther();
+}
+
 Origin origin(const MapEntry &m) {
     const std::string_view p(m.path);
     if (p.empty() || p.starts_with("[anon:")) return Anonymous;
@@ -55,6 +72,11 @@ struct Audit {
     bool partial = false;
     bool review = false;
     std::string detail;
+    std::vector<copy::CopyArg> detail_args;
+
+    void addDetail(copy::CopyText fragment) {
+        detail_args.push_back(copy::CopyArg(std::move(fragment)));
+    }
 
     template<class T>
     bool copy(uintptr_t address, T &value) {
@@ -70,6 +92,7 @@ struct Audit {
         if (!object || !copy(object, table) || !table) {
             partial = true;
             detail += ": table unavailable. ";
+            addDetail(copy::JniTableStateTableUnavailable(name));
             return;
         }
         std::array<uintptr_t, Last + 1> entries{}, repeated{};
@@ -77,6 +100,7 @@ struct Audit {
         if (!page || !copy(table, entries)) {
             partial = true;
             detail += ": unreadable or split table mapping. ";
+            addDetail(copy::JniTableStateUnreadableOrSplit(name));
             return;
         }
         // ART can swap tables for CheckJNI or JVMTI. Discard unstable attribution,
@@ -85,12 +109,17 @@ struct Audit {
         if (!copy(table, repeated) || entries != repeated || !copy(object, after) || after != table) {
             partial = true;
             detail += ": table changed or unreadable. ";
+            addDetail(copy::JniTableStateChangedOrUnreadable(name));
             return;
         }
 
+        const Origin tableOrigin = origin(*page);
         detail += ": ";
-        detail += labels[origin(*page)];
+        detail += labels[tableOrigin];
         detail += page->writable ? " (writable)" : " (not writable)";
+        const copy::CopyText writableCopy =
+            page->writable ? copy::JniTableWritable() : copy::JniTableNotWritable();
+        addDetail(copy::JniTableHeader(name, originCopy(tableOrigin), writableCopy));
         size_t resolved = 0;
         std::array<size_t, Count> counts{};
         const MapEntry *owner = nullptr;
@@ -111,24 +140,50 @@ struct Audit {
             if ((source != Art || !owner->executable) && shown++ < 6) {
                 detail += ", #" + std::to_string(i) + "=" + labels[source];
                 if (!owner->executable) detail += " (non-executable)";
+                addDetail(copy::JniTableEntry(
+                    i, originCopy(source),
+                    !owner->executable ? copy::CopyArg(copy::JniTableEntryNonExecutable())
+                                       : copy::CopyArg("")));
             }
         }
         detail += ", resolved " + std::to_string(resolved) + "/" + std::to_string(Last - First + 1);
+        addDetail(copy::JniTableResolved(resolved, Last - First + 1));
         for (size_t i = 0; i < Count; ++i) {
-            if (counts[i]) detail += std::string(", ") + labels[i] + "=" + std::to_string(counts[i]);
+            if (counts[i]) {
+                detail += std::string(", ") + labels[i] + "=" + std::to_string(counts[i]);
+                addDetail(copy::JniTableCount(originCopy(static_cast<Origin>(i)), counts[i]));
+            }
         }
         detail += ". ";
+        addDetail(copy::JniTablePeriod());
     }
 };
 }  // namespace
 
 Finding observe_jni_tables(JNIEnv *env, JavaVM *vm, const std::vector<MapEntry> &maps) {
-    Audit audit{maps, {}, false, false, {}};
+    Audit audit{maps, {}, false, false, {}, {}};
+    audit.detail_args.reserve(31);
     audit.inspect<kVmFirst, kVmLast>("JavaVM", reinterpret_cast<uintptr_t>(vm));
     audit.inspect<kEnvFirst, kEnvLast>("JNIEnv", reinterpret_cast<uintptr_t>(env));
     audit.detail += "JVMTI and CheckJNI can change dispatch. Paths or writable pages alone do not establish interception.";
-    return {"LINKER", "JNI_TABLES", "JNI table observations", audit.detail,
-            audit.review ? FindingSeverity::kMedium : FindingSeverity::kLow, false, {},
-            audit.partial ? FindingCoverage::kIncomplete : FindingCoverage::kUnspecified};
+    audit.addDetail(copy::JniTablesDetailCaveat());
+    while (audit.detail_args.size() < 31) audit.detail_args.push_back(copy::CopyArg(""));
+    auto detail_copy = copy::JniTablesDetailJoin(
+        audit.detail_args[0], audit.detail_args[1], audit.detail_args[2], audit.detail_args[3],
+        audit.detail_args[4], audit.detail_args[5], audit.detail_args[6], audit.detail_args[7],
+        audit.detail_args[8], audit.detail_args[9], audit.detail_args[10], audit.detail_args[11],
+        audit.detail_args[12], audit.detail_args[13], audit.detail_args[14], audit.detail_args[15],
+        audit.detail_args[16], audit.detail_args[17], audit.detail_args[18], audit.detail_args[19],
+        audit.detail_args[20], audit.detail_args[21], audit.detail_args[22], audit.detail_args[23],
+        audit.detail_args[24], audit.detail_args[25], audit.detail_args[26], audit.detail_args[27],
+        audit.detail_args[28], audit.detail_args[29], audit.detail_args[30]);
+    return {.section = "LINKER",
+            .category = "JNI_TABLES",
+            .label = "JNI table observations",
+            .detail = std::move(audit.detail),
+            .severity = audit.review ? FindingSeverity::kMedium : FindingSeverity::kLow,
+            .coverage = audit.partial ? FindingCoverage::kIncomplete : FindingCoverage::kUnspecified,
+            .label_copy = copy::JniTablesObservations(),
+            .detail_copy = std::move(detail_copy)};
 }
 }  // namespace duckdetector::memory

@@ -17,6 +17,7 @@
 
 #include "memory/detectors/legacy_vm_options_observation.h"
 #include "memory/common/page_access.h"
+#include "memory/common/native_copy.h"
 #include <array>
 #include <cstring>
 #include <elf.h>
@@ -30,8 +31,11 @@
 
 namespace duckdetector::memory {
 namespace {
-std::vector<Finding> note(const char* label, std::string detail, FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
-    return {{"LINKER", "VM_OPTIONS", label, std::move(detail), severity, false, {}, coverage}};
+std::vector<Finding> note(const char* label, std::string detail, copy::CopyText labelCopy, copy::CopyText detailCopy,
+                          FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
+    return {Finding{.section = "LINKER", .category = "VM_OPTIONS", .label = label,
+                    .detail = std::move(detail), .severity = severity, .coverage = coverage,
+                    .label_copy = std::move(labelCopy), .detail_copy = std::move(detailCopy)}};
 }
 #if defined(__LP64__)
 // AndroidRuntime begins with its vptr and Vector<JavaVMOption>. The inspected
@@ -191,13 +195,16 @@ bool prefix(PipeMemoryReader& reader, const std::vector<MapEntry>& maps, uintptr
 std::vector<Finding> inspect_legacy_vm_options(const std::vector<MapEntry>& maps) {
 #if defined(__LP64__)
     PipeMemoryReader reader;
-    if (!reader.available()) return note("VM options unavailable", "Safe memory reader unavailable.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+    if (!reader.available()) return note("VM options unavailable", "Safe memory reader unavailable.",
+        copy::VmOptionsUnavailable(), copy::ReasonSafeMemoryReaderUnavailable(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     const auto address = data_address(runtime_address(maps, reader));
-    if (!address) return note("VM options unavailable", "Exact mapped AndroidRuntime getter/data slot could not be verified.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+    if (!address) return note("VM options unavailable", "Exact mapped AndroidRuntime getter/data slot could not be verified.",
+        copy::VmOptionsUnavailable(), copy::VmOptionsDetailGetterSlotUnverified(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     RuntimePrefix runtime{};
     if (!containing(maps, address, sizeof(runtime)) ||
         !reader.read(address, sizeof(runtime), reinterpret_cast<uint8_t*>(&runtime))) {
-        return note("VM options unavailable", "AndroidRuntime object unreadable after getter verification.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        return note("VM options unavailable", "AndroidRuntime object unreadable after getter verification.",
+            copy::VmOptionsUnavailable(), copy::VmOptionsDetailRuntimeUnreadable(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     if (runtime.item_size != sizeof(Option) || !runtime.count || runtime.count > kMaxOptions ||
         !containing(maps, runtime.vptr, sizeof(uintptr_t)) ||
@@ -206,11 +213,17 @@ std::vector<Finding> inspect_legacy_vm_options(const std::vector<MapEntry>& maps
         return note("VM options unavailable", "Private AndroidRuntime/Vector layout failed controls; item size=" +
             std::to_string(runtime.item_size) + "; count=" + std::to_string(runtime.count) +
             "; runtime vptr mapped=" + (containing(maps, runtime.vptr, sizeof(uintptr_t)) ? "yes" : "no") +
-            "; vector vptr mapped=" + (containing(maps, runtime.vector_vptr, sizeof(uintptr_t)) ? "yes" : "no") + ".", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+            "; vector vptr mapped=" + (containing(maps, runtime.vector_vptr, sizeof(uintptr_t)) ? "yes" : "no") + ".",
+            copy::VmOptionsUnavailable(),
+            copy::VmOptionsDetailLayoutControlsFailed(std::to_string(runtime.item_size), std::to_string(runtime.count),
+                containing(maps, runtime.vptr, sizeof(uintptr_t)) ? copy::TokenYes() : copy::TokenNo(),
+                containing(maps, runtime.vector_vptr, sizeof(uintptr_t)) ? copy::TokenYes() : copy::TokenNo()),
+            FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     std::array<Option, kMaxOptions> options{};
     if (!reader.read(data_address(runtime.storage), runtime.count * sizeof(Option), reinterpret_cast<uint8_t*>(options.data()))) {
-        return note("VM options unavailable", "Option vector could not be read.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        return note("VM options unavailable", "Option vector could not be read.",
+            copy::VmOptionsUnavailable(), copy::VmOptionsDetailVectorUnreadable(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     size_t cpu = runtime.count;
     for (size_t i = 0; i < runtime.count; ++i) {
@@ -218,7 +231,8 @@ std::vector<Finding> inspect_legacy_vm_options(const std::vector<MapEntry>& maps
         // These particular strings were startVm stack buffers. Never read or
         // log arbitrary option contents: only fixed prefixes in the stack VMA.
         if (m && m->path == "[stack]" && prefix(reader, maps, options[i].string, "--cpu-abilist=")) {
-            if (cpu != runtime.count) return note("VM options unavailable", "CPU ABI option is not unique.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+            if (cpu != runtime.count) return note("VM options unavailable", "CPU ABI option is not unique.",
+                copy::VmOptionsUnavailable(), copy::VmOptionsDetailCpuAbiNotUnique(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
             cpu = i;
         }
     }
@@ -233,28 +247,33 @@ std::vector<Finding> inspect_legacy_vm_options(const std::vector<MapEntry>& maps
             return map && map->path == "[stack]";
         };
         if (!on_stack(options[cpu].string)) {
-            if (!cpu) return note("VM options unavailable", "No candidate CPU ABI slot.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+            if (!cpu) return note("VM options unavailable", "No candidate CPU ABI slot.",
+                copy::VmOptionsUnavailable(), copy::VmOptionsDetailNoCpuSlot(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
             --cpu;
         }
         for (const char* property : {"persist.debug.dalvik.vm.core_platform_api_policy", "dalvik.vm.zygote.max-boot-retry"}) {
             char value[PROP_VALUE_MAX]{};
             if (__system_property_get(property, value) > 0) {
-                if (!cpu) return note("VM options unavailable", "Legacy tail candidate exceeds vector bounds.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+                if (!cpu) return note("VM options unavailable", "Legacy tail candidate exceeds vector bounds.",
+                    copy::VmOptionsUnavailable(), copy::VmOptionsDetailTailExceedsBounds(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
                 --cpu;
             }
         }
         if (!cpu || !on_stack(options[cpu].string) || !on_stack(options[cpu - 1].string)) {
-            return note("VM options unavailable", "Startup string is stale and legacy tail addresses are not both on the main stack.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+            return note("VM options unavailable", "Startup string is stale and legacy tail addresses are not both on the main stack.",
+                copy::VmOptionsUnavailable(), copy::VmOptionsDetailTailNotOnStack(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
         }
     }
-    if (!cpu) return note("VM options unavailable", "No preceding option for CPU ABI slot.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+    if (!cpu) return note("VM options unavailable", "No preceding option for CPU ABI slot.",
+        copy::VmOptionsUnavailable(), copy::VmOptionsDetailNoPrecedingOption(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     RuntimePrefix second{};
     std::array<Option, 2> tail{};
     if (!reader.read(address, sizeof(second), reinterpret_cast<uint8_t*>(&second)) ||
         second.storage != runtime.storage || second.count != runtime.count || second.item_size != runtime.item_size ||
         !reader.read(data_address(runtime.storage) + (cpu - 1) * sizeof(Option), sizeof(tail), reinterpret_cast<uint8_t*>(tail.data())) ||
         tail[0].string != options[cpu - 1].string || tail[1].string != options[cpu].string) {
-        return note("VM options unavailable", "Option vector changed during sampling.", FindingSeverity::kLow, FindingCoverage::kIncomplete);
+        return note("VM options unavailable", "Option vector changed during sampling.",
+            copy::VmOptionsUnavailable(), copy::VmOptionsDetailVectorChanged(), FindingSeverity::kLow, FindingCoverage::kIncomplete);
     }
     const auto previous = options[cpu - 1].string, abi = options[cpu].string;
     const auto* a = containing(maps, previous, 1);
@@ -268,14 +287,23 @@ std::vector<Finding> inspect_legacy_vm_options(const std::vector<MapEntry>& maps
         return note("NativeTest NativeBridge VM pointer delta positive",
             std::string("Validated AndroidRuntime option vector; adjacent startup pointers differ by 0x70. ") +
             (content_verified ? "CPU ABI string independently identified." : "CPU ABI slot inferred from the legacy tail; contents were not verified.") +
-            " This is the original NativeTest positive predicate, not proof of injection.", FindingSeverity::kHigh);
+            " This is the original NativeTest positive predicate, not proof of injection.",
+            copy::VmOptionsNativebridgeDeltaPositive(),
+            content_verified ? copy::VmOptionsDetailDeltaVerified() : copy::VmOptionsDetailDeltaInferred(),
+            FindingSeverity::kHigh);
     }
     return note("VM options observation", std::string(content_verified ? "Validated CPU ABI option; preceding NativeBridge prefix=" : "Inferred legacy tail only (startup contents not verified); preceding NativeBridge prefix=") +
         (bridge ? "present" : "not observed") + "; option vector count=" + std::to_string(runtime.count) + "; legacy pointer delta match=" + (delta ? "yes" : "no") +
-        ". AOSP allows native translation and compiler stack layout is not an integrity contract.");
+        ". AOSP allows native translation and compiler stack layout is not an integrity contract.",
+        copy::VmOptionsObservation(),
+        copy::VmOptionsDetailObservation(
+            content_verified ? copy::VmOptionsPrefixCpuAbiValidated() : copy::VmOptionsPrefixLegacyTailInferred(),
+            bridge ? copy::TokenPresent() : copy::TokenNotObserved(), std::to_string(runtime.count),
+            delta ? copy::TokenYes() : copy::TokenNo()));
 #else
     (void)maps;
-    return note("VM options unsupported ABI", "Private layout observation requires 64-bit Android.", FindingSeverity::kLow, FindingCoverage::kNotApplicable);
+    return note("VM options unsupported ABI", "Private layout observation requires 64-bit Android.",
+        copy::VmOptionsUnsupportedAbi(), copy::VmOptionsDetailUnsupportedAbi(), FindingSeverity::kLow, FindingCoverage::kNotApplicable);
 #endif
 }
 } // namespace duckdetector::memory

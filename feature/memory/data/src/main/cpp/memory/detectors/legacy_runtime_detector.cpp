@@ -1,4 +1,5 @@
 #include "memory/detectors/legacy_runtime_detector.h"
+#include "memory/common/native_copy.h"
 #include "memory/common/maps_reader.h"
 #include "memory/common/page_access.h"
 #include <algorithm>
@@ -19,10 +20,15 @@
 
 namespace duckdetector::memory {
 namespace {
-Finding note(const char *label, std::string detail, FindingSeverity severity = FindingSeverity::kLow, FindingCoverage coverage = FindingCoverage::kUnspecified) {
-    return Finding{.section = "LINKER", .category = "NATIVE_BRIDGE",
+Finding note(const char *label, std::string detail, FindingSeverity severity = FindingSeverity::kLow,
+             FindingCoverage coverage = FindingCoverage::kUnspecified,
+             copy::CopyText label_copy = {}, copy::CopyText detail_copy = {}) {
+    Finding result{.section = "LINKER", .category = "NATIVE_BRIDGE",
                    .label = label, .detail = std::move(detail),
                    .severity = severity, .coverage = coverage};
+    result.label_copy = std::move(label_copy);
+    result.detail_copy = std::move(detail_copy);
+    return result;
 }
 using BridgeFlag = bool (*)();
 
@@ -180,6 +186,7 @@ std::vector<Finding> native_bridge_state(const std::vector<MapEntry>& maps) {
     BridgeFlags flags{};
     for (size_t i = 0; i < flags.size(); ++i) flags[i] = symbol(kBridgeNames[i], kLegacyNames[i]);
     const char* source = "app linker";
+    copy::CopyText source_copy = copy::NativeBridgeSourceAppLinker();
 #if defined(__LP64__)
     if (std::any_of(flags.begin(), flags.end(), [](auto f) { return !f; })) {
         const auto mapped = mapped_bridge_flags(maps);
@@ -190,7 +197,10 @@ std::vector<Finding> native_bridge_state(const std::vector<MapEntry>& maps) {
                 used_mapped = true;
             }
         }
-        if (used_mapped) source = "verified loaded ELF exports";
+        if (used_mapped) {
+            source = "verified loaded ELF exports";
+            source_copy = copy::NativeBridgeSourceVerifiedLoadedExports();
+        }
     }
 #endif
     const auto error = flags[0], available = flags[1], initialized = flags[2];
@@ -198,10 +208,13 @@ std::vector<Finding> native_bridge_state(const std::vector<MapEntry>& maps) {
         const bool mapped = std::any_of(maps.begin(), maps.end(), [](const MapEntry& entry) {
             return entry.path.ends_with("/libnativebridge.so");
         });
-        result.push_back(note(mapped || maps.empty() ? "NativeBridge state unavailable" : "NativeBridge not loaded",
-            mapped || maps.empty() ? "Loaded bridge exports could not be resolved and verified." :
+        const bool unavailable = mapped || maps.empty();
+        result.push_back(note(unavailable ? "NativeBridge state unavailable" : "NativeBridge not loaded",
+            unavailable ? "Loaded bridge exports could not be resolved and verified." :
             "No mapped NativeBridge library; optional observation not applicable.",
-            FindingSeverity::kLow, mapped || maps.empty() ? FindingCoverage::kIncomplete : FindingCoverage::kNotApplicable));
+            FindingSeverity::kLow, unavailable ? FindingCoverage::kIncomplete : FindingCoverage::kNotApplicable,
+            unavailable ? copy::NativeBridgeStateUnavailable() : copy::NativeBridgeNotLoaded(),
+            unavailable ? copy::NativeBridgeDetailExportsUnverified() : copy::NativeBridgeDetailNotLoaded()));
         if (handle) dlclose(handle);
         return result;
     }
@@ -210,24 +223,42 @@ std::vector<Finding> native_bridge_state(const std::vector<MapEntry>& maps) {
         result.push_back(note("NativeTest NativeBridgeError positive",
             "NativeTest FindNativeBridge sets its injection bit when NativeBridgeError() is true. "
             "AOSP defines this as an earlier NativeBridge error, not proof of injected code.",
-            FindingSeverity::kHigh));
+            FindingSeverity::kHigh, FindingCoverage::kUnspecified,
+            copy::NativeBridgeErrorPositive(), copy::NativeBridgeDetailErrorPositive()));
     }
     if (error != nullptr && available != nullptr && initialized != nullptr) {
         const bool hasError = nativeBridgeError;
         const bool isAvailable = available();
         const bool isInitialized = initialized();
+        const auto flag_token = [](bool value) {
+            return value ? copy::NativeBridgeTokenTrue() : copy::NativeBridgeTokenFalse();
+        };
         result.push_back(note("Android NativeBridge runtime state",
                     std::string("NativeBridgeError=") + (hasError ? "true" : "false") +
                     "; Available=" + (isAvailable ? "true" : "false") +
                     "; Initialized=" + (isInitialized ? "true" : "false") +
                     "; source=" + source + ". AOSP states these are runtime translation and error flags, "
-                    "not injection or root proof."));
+                    "not injection or root proof.", FindingSeverity::kLow, FindingCoverage::kUnspecified,
+                    copy::NativeBridgeRuntimeState(),
+                    copy::NativeBridgeDetailRuntimeState(flag_token(hasError), flag_token(isAvailable),
+                                                         flag_token(isInitialized), source_copy)));
     } else {
+        const bool availableValue = available && available();
+        const bool initializedValue = initialized && initialized();
         const std::string errorState = error ? (nativeBridgeError ? "true" : "false") : "unavailable";
-        const std::string availableState = available ? (available() ? "true" : "false") : "unavailable";
-        const std::string initializedState = initialized ? (initialized() ? "true" : "false") : "unavailable";
+        const std::string availableState = available ? (availableValue ? "true" : "false") : "unavailable";
+        const std::string initializedState = initialized ? (initializedValue ? "true" : "false") : "unavailable";
+        const auto partial_token = [](bool present, bool value) {
+            if (!present) return copy::NativeBridgeTokenUnavailable();
+            return value ? copy::NativeBridgeTokenTrue() : copy::NativeBridgeTokenFalse();
+        };
         result.push_back(note("NativeBridge state unavailable", "Partial API state: Error=" + errorState +
-            "; Available=" + availableState + "; Initialized=" + initializedState + ". No injection verdict.", FindingSeverity::kLow, FindingCoverage::kIncomplete));
+            "; Available=" + availableState + "; Initialized=" + initializedState + ". No injection verdict.",
+            FindingSeverity::kLow, FindingCoverage::kIncomplete, copy::NativeBridgeStateUnavailable(),
+            copy::NativeBridgeDetailPartialState(
+                partial_token(error != nullptr, nativeBridgeError),
+                partial_token(available != nullptr, availableValue),
+                partial_token(initialized != nullptr, initializedValue))));
     }
     if (handle) dlclose(handle);
     return result;

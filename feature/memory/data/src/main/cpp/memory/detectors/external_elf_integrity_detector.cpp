@@ -19,6 +19,7 @@
 
 #include "common/pipe_memory_reader.h"
 #include "memory/common/maps_reader.h"
+#include "memory/common/native_copy.h"
 #include "memory/detectors/external_process_crc.h"
 
 #include <dlfcn.h>
@@ -149,6 +150,12 @@ namespace duckdetector::memory {
             char buf[16];
             std::snprintf(buf, sizeof(buf), "0x%08X", crc);
             return std::string(buf);
+        }
+
+        std::string hex_value(const std::uintptr_t value) {
+            std::ostringstream out;
+            out << std::hex << value;
+            return out.str();
         }
 
     }  // namespace
@@ -308,6 +315,14 @@ namespace duckdetector::memory {
                         .label = "External process_vm_readv CRC mismatch (" + t.label + ")",
                         .detail = detail.str(),
                         .severity = FindingSeverity::kCritical,
+                        .label_copy = copy::ExternalElfVmReadvCrcMismatch(t.label),
+                        .detail_copy = !inproc_diff && t.inproc_ok
+                                ? copy::ExternalElfDetailExternalCrcInprocMatch(
+                                          t.path, t.length, hex_value(t.mem_start),
+                                          hex_crc(ext.crcs[i]), hex_crc(t.disk_crc))
+                                : copy::ExternalElfDetailExternalCrc(
+                                          t.path, t.length, hex_value(t.mem_start),
+                                          hex_crc(ext.crcs[i]), hex_crc(t.disk_crc)),
                 });
             } else if (inproc_diff) {
                 signals->elf_text_modified = true;
@@ -321,6 +336,10 @@ namespace duckdetector::memory {
                         .label = "Executable segment CRC mismatch (" + t.label + ")",
                         .detail = detail.str(),
                         .severity = FindingSeverity::kHigh,
+                        .label_copy = copy::ExternalElfSegmentCrcMismatch(t.label),
+                        .detail_copy = copy::ExternalElfDetailInprocCrc(
+                                t.path, t.length, hex_value(t.mem_start),
+                                hex_crc(t.inproc_crc), hex_crc(t.disk_crc)),
                 });
             }
         }
