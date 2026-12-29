@@ -40,9 +40,9 @@ class VirtualizationCopyCatalogTest {
         }
         assertEquals(textIds.size, textIds.toSet().size)
         assertEquals(pluralIds.size, pluralIds.toSet().size)
-        assertEquals(221, textIds.size)
+        assertEquals(254, textIds.size)
         assertEquals(12, pluralIds.size)
-        assertEquals(233, textIds.size + pluralIds.size)
+        assertEquals(266, textIds.size + pluralIds.size)
     }
 
     @Test
@@ -266,6 +266,20 @@ class VirtualizationCopyCatalogTest {
             VirtualizationCopyKey.JOIN_COMMA to 2,
             VirtualizationCopyKey.METHOD_HELPER_PROFILE_MISMATCH to 2,
             VirtualizationCopyKey.METHOD_HELPER_BINDER_CALL_FAILED_WITH_DETAIL to 1,
+            VirtualizationCopyKey.HONEYPOT_TIMING_ATTEMPT_UNAVAILABLE to 1,
+            VirtualizationCopyKey.HONEYPOT_TIMING_ATTEMPT to 4,
+            VirtualizationCopyKey.HONEYPOT_PARITY_ATTEMPT to 7,
+            VirtualizationCopyKey.HONEYPOT_ASM_COUNTER_ATTEMPT_UNAVAILABLE to 1,
+            VirtualizationCopyKey.HONEYPOT_ASM_COUNTER_ATTEMPT to 5,
+            VirtualizationCopyKey.HONEYPOT_ASM_RAW_ATTEMPT to 3,
+            VirtualizationCopyKey.HONEYPOT_SYSCALL_ITEM_SUMMARY to 3,
+            VirtualizationCopyKey.HONEYPOT_SYSCALL_ATTEMPT_RESULT to 7,
+            VirtualizationCopyKey.HONEYPOT_SYSCALL_ATTEMPT_TIMING to 6,
+            VirtualizationCopyKey.HONEYPOT_SYSCALL_ATTEMPT_UNSTABLE to 1,
+            VirtualizationCopyKey.NAMESPACE_PID_DETAIL_PAIRED to 4,
+            VirtualizationCopyKey.NAMESPACE_PID_DETAIL_UNPAIRED to 4,
+            VirtualizationCopyKey.NAMESPACE_MOUNT_DETAIL_PAIRED to 3,
+            VirtualizationCopyKey.NAMESPACE_MOUNT_DETAIL_UNPAIRED to 3,
         ) + PLURAL_KEYS.associateWith { 1 }
     }
 }

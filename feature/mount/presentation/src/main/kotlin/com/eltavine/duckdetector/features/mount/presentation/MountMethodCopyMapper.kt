@@ -12,7 +12,10 @@ internal class MountMethodCopyMapper(
     private val findingCopy: MountFindingCopyMapper = MountFindingCopyMapper(),
 ) {
     fun detail(result: MountMethodResult): UiText? {
-        if (result.detailKind == MountMethodDetailKind.RAW) return result.detail?.let(UiText::Literal)
+        if (result.detailKind == MountMethodDetailKind.RAW) {
+            return result.copyDetail?.let(MountCopyPartRenderer::render)
+                ?: result.detail?.let(UiText::Literal)
+        }
         if (result.detail.isNullOrBlank()) return null
         val args = result.copyArgs
         val fixed = when (result.detailKind) {

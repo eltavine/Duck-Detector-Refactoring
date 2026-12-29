@@ -325,6 +325,13 @@ internal fun buildMethods(
                 .joinToString(separator = "\n\n"),
             labelCopy = message(VirtualizationCopyId.METHOD_NATIVE_HONEYPOTS),
             summaryCopy = honeypotSummaryCopy(nativeTrapResults),
+            detailCopy = joinedCopy(
+                listOf(
+                    trapDetailCopy(VirtualizationHoneypotKind.TIMING, nativeTimingTrap),
+                    trapDetailCopy(VirtualizationHoneypotKind.SYSCALL_PARITY, nativeSyscallParityTrap),
+                ),
+                VirtualizationCopySeparator.BLOCK,
+            ),
         ),
         VirtualizationMethodResult(
             label = "ASM honeypots",
@@ -335,6 +342,13 @@ internal fun buildMethods(
                 .joinToString(separator = "\n\n"),
             labelCopy = message(VirtualizationCopyId.METHOD_ASM_HONEYPOTS),
             summaryCopy = honeypotSummaryCopy(asmTrapResults),
+            detailCopy = joinedCopy(
+                listOf(
+                    trapDetailCopy(VirtualizationHoneypotKind.ASM_COUNTER, asmCounterTrap),
+                    trapDetailCopy(VirtualizationHoneypotKind.ASM_RAW_SYSCALL, asmRawSyscallTrap),
+                ),
+                VirtualizationCopySeparator.BLOCK,
+            ),
         ),
         VirtualizationMethodResult(
             label = "Sacrificial syscall pack",
@@ -364,6 +378,11 @@ internal fun buildMethods(
             }.trim(),
             labelCopy = message(VirtualizationCopyId.METHOD_SYSCALL_PACK),
             summaryCopy = syscallPackSummaryCopy(syscallPackResult),
+            detailCopy = joinedCopy(
+                listOf<VirtualizationCopyText?>(sacrificialPackDetailCopy(syscallPackResult)) +
+                    syscallPackResult.items.map(::sacrificialItemDetailCopy),
+                VirtualizationCopySeparator.BLOCK,
+            ),
         ),
     )
 }

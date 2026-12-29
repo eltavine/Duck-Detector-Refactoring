@@ -98,6 +98,8 @@ data class MountMethodResult(
     val copyArgs: List<String> = emptyList(),
     val namespaceAssessment: MountZygoteNextNamespaceAssessment? = null,
     val namespaceReasons: List<MountNamespaceCoverageReason> = emptyList(),
+    /** Structured localized detail for a method row; [detail] remains canonical English. */
+    val copyDetail: MountCopyPart? = null,
 )
 
 /** The root manager a cross-process mount view names, as its signature spells it. */

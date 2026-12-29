@@ -101,6 +101,8 @@ data class MemoryMethodResult(
     val detail: String,
     val summaryCopy: MemoryMethodSummary? = null,
     val detailCopy: MemoryMethodDetail? = null,
+    /** Producer-supplied typed detail, such as native JNI-table observations; [detail] stays canonical. */
+    val detailText: UiText? = null,
 ) {
     val label: String
         get() = method.label

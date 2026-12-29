@@ -125,6 +125,9 @@ internal fun buildMethods(
             } else {
                 MountMethodDetailKind.RAW
             },
+            copyDetail = snapshot.anonymousDeviceDetailCopy?.takeIf {
+                snapshot.anonymousDeviceDetail.isNotBlank() && !snapshot.anonymousDeviceDetailOmitted
+            },
         ),
         MountMethodResult(
             label = "Path probes",

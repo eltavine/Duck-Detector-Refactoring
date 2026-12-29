@@ -130,24 +130,28 @@ internal fun VirtualizationRepository.buildHoneypotSignals(
         "virt_trap_native_timing",
         nativeTimingTrap,
         VirtualizationCopyId.SIGNAL_LABEL_NATIVE_TIMING_TRAP,
+        VirtualizationHoneypotKind.TIMING,
     )
     addTrapSignal(
         "Native syscall parity trap",
         "virt_trap_native_syscall_parity",
         nativeSyscallParityTrap,
         VirtualizationCopyId.SIGNAL_LABEL_NATIVE_SYSCALL_PARITY_TRAP,
+        VirtualizationHoneypotKind.SYSCALL_PARITY,
     )
     addTrapSignal(
         "ASM counter trap",
         "virt_trap_asm_counter",
         asmCounterTrap,
         VirtualizationCopyId.SIGNAL_LABEL_ASM_COUNTER_TRAP,
+        VirtualizationHoneypotKind.ASM_COUNTER,
     )
     addTrapSignal(
         "ASM raw syscall trap",
         "virt_trap_asm_syscall",
         asmRawSyscallTrap,
         VirtualizationCopyId.SIGNAL_LABEL_ASM_RAW_SYSCALL_TRAP,
+        VirtualizationHoneypotKind.ASM_RAW_SYSCALL,
     )
     syscallPackResult.suspiciousItems.forEach { item ->
         add(
@@ -170,6 +174,7 @@ internal fun VirtualizationRepository.buildHoneypotSignals(
                     countArg(item.suspiciousAttempts),
                     countArg(item.completedAttempts),
                 ),
+                detailCopy = sacrificialItemSignalDetailCopy(item),
             ),
         )
     }
@@ -227,6 +232,7 @@ private fun MutableList<VirtualizationSignal>.addTrapSignal(
     id: String,
     result: VirtualizationTrapResult,
     labelKey: VirtualizationCopyId,
+    kind: VirtualizationHoneypotKind,
 ) {
     if (!result.suspicious) return
     add(
@@ -244,6 +250,7 @@ private fun MutableList<VirtualizationSignal>.addTrapSignal(
                 countArg(result.suspiciousAttempts),
                 countArg(result.completedAttempts),
             ),
+            detailCopy = trapDetailCopy(kind, result),
         ),
     )
 }

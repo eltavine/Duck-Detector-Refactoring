@@ -293,6 +293,7 @@ internal fun buildMemoryMethods(snapshot: MemoryNativeSnapshot): List<MemoryMeth
             detail = jni?.detail ?: "JNI function tables were not sampled.",
             summaryCopy = jniSummary,
             detailCopy = if (jni == null) MemoryMethodDetail.JNI_TABLES_UNAVAILABLE else null,
+            detailText = jni?.copy?.detail,
         ),
     )
 }

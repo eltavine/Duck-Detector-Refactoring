@@ -257,6 +257,9 @@ class MountRuntimeCopyMapperTest {
             methods.detail(method(MountMethodKind.ANONYMOUS_DEVICE, MountMethodDetailKind.ANONYMOUS_FALLBACK)))
         assertEquals(UiText.Literal("raw producer prose"),
             methods.detail(method(MountMethodKind.SHELL_TMP, MountMethodDetailKind.RAW)))
+        val anonymousParts = method(MountMethodKind.ANONYMOUS_DEVICE, MountMethodDetailKind.RAW)
+            .copy(copyDetail = MountCopyPart.Fixed(MountCopyPartKind.ANON_LIMITS))
+        assertEquals(UiText.Message(Key.PART_ANON_LIMITS), methods.detail(anonymousParts))
         val shortZygote = method(MountMethodKind.ZYGOTE_NEXT, MountMethodDetailKind.ZYGOTE_READY)
             .copy(copyArgs = listOf("only-one"))
         assertEquals(UiText.Literal("raw producer prose"), methods.detail(shortZygote))

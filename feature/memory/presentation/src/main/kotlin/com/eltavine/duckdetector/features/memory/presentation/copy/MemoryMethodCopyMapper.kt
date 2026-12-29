@@ -40,7 +40,8 @@ internal object MemoryMethodCopyMapper {
                 label = copyText(method.method.copyKey()),
                 value = method.summaryCopy?.toUiText() ?: literalText(method.summary),
                 status = method.outcome.status(),
-                detail = method.detailCopy?.let { copyText(it.copyKey()) }
+                detail = method.detailText?.toCopyText()
+                    ?: method.detailCopy?.let { copyText(it.copyKey()) }
                     ?: literalText(method.detail),
                 icon = method.method.rowIcon(),
             )
