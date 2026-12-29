@@ -141,15 +141,28 @@ def resources(entries: list[tuple[str, str, str]], locale: str, index: int) -> s
 
 
 def cpp_header(entries: list[tuple[str, str, str]]) -> str:
-    lines = [LICENSE.rstrip("\n"), SLASH_NOTICE, "", "#ifndef DUCKDETECTOR_MEMORY_COMMON_NATIVE_COPY_H", "#define DUCKDETECTOR_MEMORY_COMMON_NATIVE_COPY_H", "", '#include "copy_text.h"', "", "namespace duckdetector::memory::copy {", ""]
+    lines = [
+        LICENSE.rstrip("\n"), SLASH_NOTICE, "",
+        "#ifndef DUCKDETECTOR_MEMORY_COMMON_NATIVE_COPY_H",
+        "#define DUCKDETECTOR_MEMORY_COMMON_NATIVE_COPY_H", "",
+        '#include "copy_text.h"', "#include <string_view>", "",
+        "namespace duckdetector::memory::copy {", "",
+        "    namespace detail {", "",
+        "        // One out-of-line implementation per arity keeps generated call sites small.",
+        "        template <typename... Args>",
+        "        __attribute__((noinline)) CopyText make_copy(std::string_view code, const Args &... args) {",
+        "            return CopyText(std::string(code), {args...});",
+        "        }", "",
+        "    }  // namespace detail", "",
+    ]
     for code, english, _ in entries:
         arity = len(PLACEHOLDER.findall(english))
         params = ", ".join(f"CopyArg arg{number}" for number in range(1, arity + 1))
         values = ", ".join(f"arg{number}" for number in range(1, arity + 1))
         if arity == 0:
-            lines.append(f'    inline CopyText {function_name(code)}() {{ return CopyText("{code}"); }}')
+            lines.append(f'    inline CopyText {function_name(code)}() {{ return detail::make_copy("{code}"); }}')
         else:
-            lines.append(f'    inline CopyText {function_name(code)}({params}) {{ return CopyText("{code}", {{{values}}}); }}')
+            lines.append(f'    inline CopyText {function_name(code)}({params}) {{ return detail::make_copy("{code}", {values}); }}')
     lines += ["", "}  // namespace duckdetector::memory::copy", "", "#endif  // DUCKDETECTOR_MEMORY_COMMON_NATIVE_COPY_H", ""]
     return "\n".join(lines)
 

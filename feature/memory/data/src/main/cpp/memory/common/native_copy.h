@@ -20,281 +20,292 @@
 #define DUCKDETECTOR_MEMORY_COMMON_NATIVE_COPY_H
 
 #include "copy_text.h"
+#include <string_view>
 
 namespace duckdetector::memory::copy {
 
-    inline CopyText LegacyMapOdexCoverageLimited() { return CopyText("legacy_map_odex_coverage_limited"); }
-    inline CopyText LegacyMapDetailOdexNoInstallDir() { return CopyText("legacy_map_detail_odex_no_install_dir"); }
-    inline CopyText LegacyMapDetailOdexScanUnverified(CopyArg arg1) { return CopyText("legacy_map_detail_odex_scan_unverified", {arg1}); }
-    inline CopyText LegacyMapDetailOdexBudgetExceeded() { return CopyText("legacy_map_detail_odex_budget_exceeded"); }
-    inline CopyText LegacyMapOdexInlineOption() { return CopyText("legacy_map_odex_inline_option"); }
-    inline CopyText LegacyMapDetailOdexInlineOption(CopyArg arg1) { return CopyText("legacy_map_detail_odex_inline_option", {arg1}); }
-    inline CopyText LegacyMapExecSystemBackingUnavailable() { return CopyText("legacy_map_exec_system_backing_unavailable"); }
-    inline CopyText LegacyMapExecOtherBackingUnavailable() { return CopyText("legacy_map_exec_other_backing_unavailable"); }
-    inline CopyText LegacyMapDetailExecBackingUnavailable(CopyArg arg1) { return CopyText("legacy_map_detail_exec_backing_unavailable", {arg1}); }
-    inline CopyText LegacyMapExecMappingDeviceDiffers() { return CopyText("legacy_map_exec_mapping_device_differs"); }
-    inline CopyText LegacyMapDetailExecMappingDeviceDiffers(CopyArg arg1) { return CopyText("legacy_map_detail_exec_mapping_device_differs", {arg1}); }
-    inline CopyText LegacyMapExecSystemInodeDiffers() { return CopyText("legacy_map_exec_system_inode_differs"); }
-    inline CopyText LegacyMapExecOtherInodeDiffers() { return CopyText("legacy_map_exec_other_inode_differs"); }
-    inline CopyText LegacyMapDetailExecInodeDiffers(CopyArg arg1) { return CopyText("legacy_map_detail_exec_inode_differs", {arg1}); }
-    inline CopyText LegacyMapFrameworkBackingUnavailable() { return CopyText("legacy_map_framework_backing_unavailable"); }
-    inline CopyText LegacyMapDetailFrameworkBackingUnavailable(CopyArg arg1) { return CopyText("legacy_map_detail_framework_backing_unavailable", {arg1}); }
-    inline CopyText LegacyMapFrameworkDeviceDiffers() { return CopyText("legacy_map_framework_device_differs"); }
-    inline CopyText LegacyMapDetailFrameworkDeviceDiffers(CopyArg arg1) { return CopyText("legacy_map_detail_framework_device_differs", {arg1}); }
-    inline CopyText LegacyMapFrameworkInodeDiffers() { return CopyText("legacy_map_framework_inode_differs"); }
-    inline CopyText LegacyMapDetailFrameworkInodeDiffers(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("legacy_map_detail_framework_inode_differs", {arg1, arg2, arg3}); }
-    inline CopyText LegacyMapMultipleAndroid10ZygoteJit() { return CopyText("legacy_map_multiple_android10_zygote_jit"); }
-    inline CopyText LegacyMapDetailMultipleAndroid10ZygoteJit(CopyArg arg1) { return CopyText("legacy_map_detail_multiple_android10_zygote_jit", {arg1}); }
-    inline CopyText LegacyMapMultipleArtAppJitInodes() { return CopyText("legacy_map_multiple_art_app_jit_inodes"); }
-    inline CopyText LegacyMapMultipleArtZygoteJitInodes() { return CopyText("legacy_map_multiple_art_zygote_jit_inodes"); }
-    inline CopyText LegacyMapCacheApp() { return CopyText("legacy_map_cache_app"); }
-    inline CopyText LegacyMapCacheZygote() { return CopyText("legacy_map_cache_zygote"); }
-    inline CopyText LegacyMapDetailMultipleCacheInodes(CopyArg arg1) { return CopyText("legacy_map_detail_multiple_cache_inodes", {arg1}); }
-    inline CopyText LegacyMapArtAppJitViewDiffers() { return CopyText("legacy_map_art_app_jit_view_differs"); }
-    inline CopyText LegacyMapArtZygoteJitViewDiffers() { return CopyText("legacy_map_art_zygote_jit_view_differs"); }
-    inline CopyText LegacyMapDetailCacheViewDiffers(CopyArg arg1) { return CopyText("legacy_map_detail_cache_view_differs", {arg1}); }
-    inline CopyText AntidebugMonitorUnavailable() { return CopyText("antidebug_monitor_unavailable"); }
-    inline CopyText AntidebugDetailMonitorUnavailable() { return CopyText("antidebug_detail_monitor_unavailable"); }
-    inline CopyText AntidebugMonitor() { return CopyText("antidebug_monitor"); }
-    inline CopyText AntidebugDetailMonitor(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12) { return CopyText("antidebug_detail_monitor", {arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12}); }
-    inline CopyText AntidebugMonitorCoverageIncomplete() { return CopyText("antidebug_monitor_coverage_incomplete"); }
-    inline CopyText AntidebugDetailMonitorCoverageIncomplete(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return CopyText("antidebug_detail_monitor_coverage_incomplete", {arg1, arg2, arg3, arg4}); }
-    inline CopyText AntidebugMonitorSamplesIncomplete() { return CopyText("antidebug_monitor_samples_incomplete"); }
-    inline CopyText AntidebugDetailMonitorSamplesIncomplete() { return CopyText("antidebug_detail_monitor_samples_incomplete"); }
-    inline CopyText AntidebugSelfTextModified() { return CopyText("antidebug_self_text_modified"); }
-    inline CopyText AntidebugDetailSelfTextModified() { return CopyText("antidebug_detail_self_text_modified"); }
-    inline CopyText AntidebugSelfTextUnavailable() { return CopyText("antidebug_self_text_unavailable"); }
-    inline CopyText AntidebugDetailSelfTextUnavailable() { return CopyText("antidebug_detail_self_text_unavailable"); }
-    inline CopyText AntidebugBuildChecksumDiffers() { return CopyText("antidebug_build_checksum_differs"); }
-    inline CopyText AntidebugDetailBuildChecksumDiffers() { return CopyText("antidebug_detail_build_checksum_differs"); }
-    inline CopyText AntidebugBuildChecksumUnavailable() { return CopyText("antidebug_build_checksum_unavailable"); }
-    inline CopyText AntidebugDetailBuildChecksumUnavailable() { return CopyText("antidebug_detail_build_checksum_unavailable"); }
-    inline CopyText AntidebugHardwareBreakpointAnomaly() { return CopyText("antidebug_hardware_breakpoint_anomaly"); }
-    inline CopyText AntidebugDetailHardwareBreakpointAnomaly() { return CopyText("antidebug_detail_hardware_breakpoint_anomaly"); }
-    inline CopyText AntidebugHardwareBreakpointUnavailable() { return CopyText("antidebug_hardware_breakpoint_unavailable"); }
-    inline CopyText AntidebugDetailHardwareBreakpointUnavailable() { return CopyText("antidebug_detail_hardware_breakpoint_unavailable"); }
-    inline CopyText AntidebugObservedProcMemAccess() { return CopyText("antidebug_observed_proc_mem_access"); }
-    inline CopyText AntidebugDetailObservedProcMemAccess(CopyArg arg1) { return CopyText("antidebug_detail_observed_proc_mem_access", {arg1}); }
-    inline CopyText AntidebugThreadTracerPid() { return CopyText("antidebug_thread_tracer_pid"); }
-    inline CopyText AntidebugDetailThreadTracerPid(CopyArg arg1) { return CopyText("antidebug_detail_thread_tracer_pid", {arg1}); }
-    inline CopyText DebugLinkMapUnavailable() { return CopyText("debug_link_map_unavailable"); }
-    inline CopyText DebugLinkMapDetailUnavailable() { return CopyText("debug_link_map_detail_unavailable"); }
-    inline CopyText DebugLinkMapMismatch() { return CopyText("debug_link_map_mismatch"); }
-    inline CopyText DebugLinkMapDetailMismatch(CopyArg arg1) { return CopyText("debug_link_map_detail_mismatch", {arg1}); }
-    inline CopyText ExternalElfVmReadvCrcMismatch(CopyArg arg1) { return CopyText("external_elf_vm_readv_crc_mismatch", {arg1}); }
-    inline CopyText ExternalElfSegmentCrcMismatch(CopyArg arg1) { return CopyText("external_elf_segment_crc_mismatch", {arg1}); }
-    inline CopyText ExternalElfDetailExternalCrc(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return CopyText("external_elf_detail_external_crc", {arg1, arg2, arg3, arg4, arg5}); }
-    inline CopyText ExternalElfDetailExternalCrcInprocMatch(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return CopyText("external_elf_detail_external_crc_inproc_match", {arg1, arg2, arg3, arg4, arg5}); }
-    inline CopyText ExternalElfDetailInprocCrc(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return CopyText("external_elf_detail_inproc_crc", {arg1, arg2, arg3, arg4, arg5}); }
-    inline CopyText FdExecutableAshmem() { return CopyText("fd_executable_ashmem"); }
-    inline CopyText FdExecutableDevZero() { return CopyText("fd_executable_dev_zero"); }
-    inline CopyText FdSuspiciousExecutableMemfd() { return CopyText("fd_suspicious_executable_memfd"); }
-    inline CopyText FdDeletedExecutableLibrary() { return CopyText("fd_deleted_executable_library"); }
-    inline CopyText FdSuspiciousMemfdHandle() { return CopyText("fd_suspicious_memfd_handle"); }
-    inline CopyText FdDeletedSharedObjectHandle() { return CopyText("fd_deleted_shared_object_handle"); }
-    inline CopyText FdDetailHandle(CopyArg arg1, CopyArg arg2) { return CopyText("fd_detail_handle", {arg1, arg2}); }
-    inline CopyText FunctionHookGotPltEscaped() { return CopyText("function_hook_got_plt_escaped"); }
-    inline CopyText FunctionHookDetailResolvedEscaped(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("function_hook_detail_resolved_escaped", {arg1, arg2, arg3}); }
-    inline CopyText FunctionHookBranchLikePrologue() { return CopyText("function_hook_branch_like_prologue"); }
-    inline CopyText FunctionHookDetailBranchLike(CopyArg arg1, CopyArg arg2) { return CopyText("function_hook_detail_branch_like", {arg1, arg2}); }
-    inline CopyText FunctionHookDetailBranchLikeWithDestination(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("function_hook_detail_branch_like_with_destination", {arg1, arg2, arg3}); }
-    inline CopyText FunctionHookTrampolineJumpHandoff() { return CopyText("function_hook_trampoline_jump_handoff"); }
-    inline CopyText FunctionHookTrampolineEntry() { return CopyText("function_hook_trampoline_entry"); }
-    inline CopyText FunctionHookDetailTrampoline(CopyArg arg1, CopyArg arg2) { return CopyText("function_hook_detail_trampoline", {arg1, arg2}); }
-    inline CopyText HwdebugChildUnavailable() { return CopyText("hwdebug_child_unavailable"); }
-    inline CopyText HwdebugNativetestAnomaly() { return CopyText("hwdebug_nativetest_anomaly"); }
-    inline CopyText HwdebugUnsupportedRegsets() { return CopyText("hwdebug_unsupported_regsets"); }
-    inline CopyText HwdebugSetregsetUnavailable() { return CopyText("hwdebug_setregset_unavailable"); }
-    inline CopyText HwdebugActiveChecksPassed() { return CopyText("hwdebug_active_checks_passed"); }
-    inline CopyText HwdebugUnsupportedAbi() { return CopyText("hwdebug_unsupported_abi"); }
-    inline CopyText HwdebugDetailObservationUnavailable(CopyArg arg1, CopyArg arg2) { return CopyText("hwdebug_detail_observation_unavailable", {arg1, arg2}); }
-    inline CopyText HwdebugDetailStats(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12, CopyArg arg13) { return CopyText("hwdebug_detail_stats", {arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13}); }
-    inline CopyText HwdebugDetailUnsupportedAbi() { return CopyText("hwdebug_detail_unsupported_abi"); }
-    inline CopyText InlineJumpCrossSegmentUntrusted() { return CopyText("inline_jump_cross_segment_untrusted"); }
-    inline CopyText InlineJumpDetailTarget(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return CopyText("inline_jump_detail_target", {arg1, arg2, arg3, arg4, arg5}); }
-    inline CopyText AllocatorUnavailable() { return CopyText("allocator_unavailable"); }
-    inline CopyText AllocatorFindunloadAbnormal() { return CopyText("allocator_findunload_abnormal"); }
-    inline CopyText AllocatorPartialCoverage() { return CopyText("allocator_partial_coverage"); }
-    inline CopyText AllocatorFindunloadUnavailable() { return CopyText("allocator_findunload_unavailable"); }
-    inline CopyText AllocatorOrderGaps() { return CopyText("allocator_order_gaps"); }
-    inline CopyText AllocatorOrderObserved() { return CopyText("allocator_order_observed"); }
-    inline CopyText AllocatorUnsupportedAbi() { return CopyText("allocator_unsupported_abi"); }
-    inline CopyText AllocatorDetailSymbolsIdentityUnavailable() { return CopyText("allocator_detail_symbols_identity_unavailable"); }
-    inline CopyText AllocatorDetailLayoutUnavailable() { return CopyText("allocator_detail_layout_unavailable"); }
-    inline CopyText AllocatorDetailPrefixMismatch() { return CopyText("allocator_detail_prefix_mismatch"); }
-    inline CopyText AllocatorDetailSlotUnvalidated() { return CopyText("allocator_detail_slot_unvalidated"); }
-    inline CopyText AllocatorDetailCountMismatch() { return CopyText("allocator_detail_count_mismatch"); }
-    inline CopyText AllocatorDetailAbnormalAddress(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("allocator_detail_abnormal_address", {arg1, arg2, arg3}); }
-    inline CopyText AllocatorDetailPartialCoverage() { return CopyText("allocator_detail_partial_coverage"); }
-    inline CopyText AllocatorDetailFindunloadUnavailable(CopyArg arg1) { return CopyText("allocator_detail_findunload_unavailable", {arg1}); }
-    inline CopyText AllocatorDetailOrder(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return CopyText("allocator_detail_order", {arg1, arg2, arg3, arg4}); }
-    inline CopyText AllocatorDetailUnsupportedAbi() { return CopyText("allocator_detail_unsupported_abi"); }
-    inline CopyText NativeBridgeStateUnavailable() { return CopyText("native_bridge_state_unavailable"); }
-    inline CopyText NativeBridgeNotLoaded() { return CopyText("native_bridge_not_loaded"); }
-    inline CopyText NativeBridgeErrorPositive() { return CopyText("native_bridge_error_positive"); }
-    inline CopyText NativeBridgeRuntimeState() { return CopyText("native_bridge_runtime_state"); }
-    inline CopyText NativeBridgeDetailExportsUnverified() { return CopyText("native_bridge_detail_exports_unverified"); }
-    inline CopyText NativeBridgeDetailNotLoaded() { return CopyText("native_bridge_detail_not_loaded"); }
-    inline CopyText NativeBridgeDetailErrorPositive() { return CopyText("native_bridge_detail_error_positive"); }
-    inline CopyText NativeBridgeDetailRuntimeState(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return CopyText("native_bridge_detail_runtime_state", {arg1, arg2, arg3, arg4}); }
-    inline CopyText NativeBridgeDetailPartialState(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("native_bridge_detail_partial_state", {arg1, arg2, arg3}); }
-    inline CopyText NativeBridgeTokenTrue() { return CopyText("native_bridge_token_true"); }
-    inline CopyText NativeBridgeTokenFalse() { return CopyText("native_bridge_token_false"); }
-    inline CopyText NativeBridgeTokenUnavailable() { return CopyText("native_bridge_token_unavailable"); }
-    inline CopyText NativeBridgeSourceAppLinker() { return CopyText("native_bridge_source_app_linker"); }
-    inline CopyText NativeBridgeSourceVerifiedLoadedExports() { return CopyText("native_bridge_source_verified_loaded_exports"); }
-    inline CopyText ZygiskStackUnavailable() { return CopyText("zygisk_stack_unavailable"); }
-    inline CopyText ZygiskArgvMarker() { return CopyText("zygisk_argv_marker"); }
-    inline CopyText ZygiskArgvMarkerAbsent() { return CopyText("zygisk_argv_marker_absent"); }
-    inline CopyText ZygiskDetailArgvMissing() { return CopyText("zygisk_detail_argv_missing"); }
-    inline CopyText ZygiskDetailStackNotValidated() { return CopyText("zygisk_detail_stack_not_validated"); }
-    inline CopyText ZygiskDetailReadFailed() { return CopyText("zygisk_detail_read_failed"); }
-    inline CopyText ZygiskDetailMarkerMatch(CopyArg arg1) { return CopyText("zygisk_detail_marker_match", {arg1}); }
-    inline CopyText ZygiskMarkerOldTry() { return CopyText("zygisk_marker_old_try"); }
-    inline CopyText ZygiskMarkerOldDebugRamdisk() { return CopyText("zygisk_marker_old_debug_ramdisk"); }
-    inline CopyText ZygiskDetailMarkerAbsent() { return CopyText("zygisk_detail_marker_absent"); }
-    inline CopyText VmOptionsUnavailable() { return CopyText("vm_options_unavailable"); }
-    inline CopyText VmOptionsNativebridgeDeltaPositive() { return CopyText("vm_options_nativebridge_delta_positive"); }
-    inline CopyText VmOptionsObservation() { return CopyText("vm_options_observation"); }
-    inline CopyText VmOptionsUnsupportedAbi() { return CopyText("vm_options_unsupported_abi"); }
-    inline CopyText ReasonSafeMemoryReaderUnavailable() { return CopyText("reason_safe_memory_reader_unavailable"); }
-    inline CopyText VmOptionsDetailGetterSlotUnverified() { return CopyText("vm_options_detail_getter_slot_unverified"); }
-    inline CopyText VmOptionsDetailRuntimeUnreadable() { return CopyText("vm_options_detail_runtime_unreadable"); }
-    inline CopyText VmOptionsDetailLayoutControlsFailed(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return CopyText("vm_options_detail_layout_controls_failed", {arg1, arg2, arg3, arg4}); }
-    inline CopyText VmOptionsDetailVectorUnreadable() { return CopyText("vm_options_detail_vector_unreadable"); }
-    inline CopyText VmOptionsDetailCpuAbiNotUnique() { return CopyText("vm_options_detail_cpu_abi_not_unique"); }
-    inline CopyText VmOptionsDetailNoCpuSlot() { return CopyText("vm_options_detail_no_cpu_slot"); }
-    inline CopyText VmOptionsDetailTailExceedsBounds() { return CopyText("vm_options_detail_tail_exceeds_bounds"); }
-    inline CopyText VmOptionsDetailTailNotOnStack() { return CopyText("vm_options_detail_tail_not_on_stack"); }
-    inline CopyText VmOptionsDetailNoPrecedingOption() { return CopyText("vm_options_detail_no_preceding_option"); }
-    inline CopyText VmOptionsDetailVectorChanged() { return CopyText("vm_options_detail_vector_changed"); }
-    inline CopyText VmOptionsDetailDeltaVerified() { return CopyText("vm_options_detail_delta_verified"); }
-    inline CopyText VmOptionsDetailDeltaInferred() { return CopyText("vm_options_detail_delta_inferred"); }
-    inline CopyText VmOptionsDetailObservation(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return CopyText("vm_options_detail_observation", {arg1, arg2, arg3, arg4}); }
-    inline CopyText VmOptionsPrefixCpuAbiValidated() { return CopyText("vm_options_prefix_cpu_abi_validated"); }
-    inline CopyText VmOptionsPrefixLegacyTailInferred() { return CopyText("vm_options_prefix_legacy_tail_inferred"); }
-    inline CopyText VmOptionsDetailUnsupportedAbi() { return CopyText("vm_options_detail_unsupported_abi"); }
-    inline CopyText TokenPresent() { return CopyText("token_present"); }
-    inline CopyText TokenNotObserved() { return CopyText("token_not_observed"); }
-    inline CopyText TokenYes() { return CopyText("token_yes"); }
-    inline CopyText TokenNo() { return CopyText("token_no"); }
-    inline CopyText LinkerDeletedMappedLibrary() { return CopyText("linker_deleted_mapped_library"); }
-    inline CopyText LinkerMapsOnlyModule() { return CopyText("linker_maps_only_module"); }
-    inline CopyText LinkerDetailMapsOnly(CopyArg arg1) { return CopyText("linker_detail_maps_only", {arg1}); }
-    inline CopyText LinkerHiddenLoaderEntry() { return CopyText("linker_hidden_loader_entry"); }
-    inline CopyText LinkerDetailHiddenEntry(CopyArg arg1) { return CopyText("linker_detail_hidden_entry", {arg1}); }
-    inline CopyText MapsAnomalyWritableExecutable() { return CopyText("maps_anomaly_writable_executable"); }
-    inline CopyText MapsAnomalyDetailWritableExecutable(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("maps_anomaly_detail_writable_executable", {arg1, arg2, arg3}); }
-    inline CopyText MapsAnomalyAnonymousExecutable() { return CopyText("maps_anomaly_anonymous_executable"); }
-    inline CopyText MapsAnomalyDetailAnonymousExecutable(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("maps_anomaly_detail_anonymous_executable", {arg1, arg2, arg3}); }
-    inline CopyText MapsRegionAnonymous() { return CopyText("maps_region_anonymous"); }
-    inline CopyText MapsAnomalySwappedExecutable() { return CopyText("maps_anomaly_swapped_executable"); }
-    inline CopyText MapsAnomalyDetailSwappedExecutable(CopyArg arg1, CopyArg arg2) { return CopyText("maps_anomaly_detail_swapped_executable", {arg1, arg2}); }
-    inline CopyText MapsAnomalySharedDirtySystem() { return CopyText("maps_anomaly_shared_dirty_system"); }
-    inline CopyText MapsAnomalyDetailSharedDirtySystem(CopyArg arg1, CopyArg arg2) { return CopyText("maps_anomaly_detail_shared_dirty_system", {arg1, arg2}); }
-    inline CopyText MapsGapScanUnavailable() { return CopyText("maps_gap_scan_unavailable"); }
-    inline CopyText MapsGapScanIncomplete() { return CopyText("maps_gap_scan_incomplete"); }
-    inline CopyText MapsGapScanObserved() { return CopyText("maps_gap_scan_observed"); }
-    inline CopyText MapsGapMappingAbsent() { return CopyText("maps_gap_mapping_absent"); }
-    inline CopyText MapsGapDetailScratchAllocationFailed() { return CopyText("maps_gap_detail_scratch_allocation_failed"); }
-    inline CopyText MapsGapDetailChildFailed(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return CopyText("maps_gap_detail_child_failed", {arg1, arg2, arg3, arg4}); }
-    inline CopyText MapsGapDetailScan(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12, CopyArg arg13, CopyArg arg14, CopyArg arg15, CopyArg arg16, CopyArg arg17, CopyArg arg18) { return CopyText("maps_gap_detail_scan", {arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18}); }
-    inline CopyText MapsGapDetailCandidate(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10) { return CopyText("maps_gap_detail_candidate", {arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10}); }
-    inline CopyText ProcfsTimingUnavailable() { return CopyText("procfs_timing_unavailable"); }
-    inline CopyText ProcfsTimingElevated() { return CopyText("procfs_timing_elevated"); }
-    inline CopyText ProcfsTimingObserved() { return CopyText("procfs_timing_observed"); }
-    inline CopyText ProcfsTimingUnsupported() { return CopyText("procfs_timing_unsupported"); }
-    inline CopyText ProcfsTimingDetailUnavailable(CopyArg arg1, CopyArg arg2) { return CopyText("procfs_timing_detail_unavailable", {arg1, arg2}); }
-    inline CopyText ProcfsTimingDetailUnsupported() { return CopyText("procfs_timing_detail_unsupported"); }
-    inline CopyText ProcfsTimingDetailWorkerFailed() { return CopyText("procfs_timing_detail_worker_failed"); }
-    inline CopyText ProcfsTimingDetailMeasurement(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10) { return CopyText("procfs_timing_detail_measurement", {arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10}); }
-    inline CopyText ProcfsTimingAbove() { return CopyText("procfs_timing_above"); }
-    inline CopyText ProcfsTimingBelow() { return CopyText("procfs_timing_below"); }
-    inline CopyText ProcfsStageReadWorkerCpuAffinity() { return CopyText("procfs_stage_read_worker_cpu_affinity"); }
-    inline CopyText ProcfsStageNoAllowedCpu() { return CopyText("procfs_stage_no_allowed_cpu"); }
-    inline CopyText ProcfsStagePinSamplingWorker() { return CopyText("procfs_stage_pin_sampling_worker"); }
-    inline CopyText ProcfsStageVerifyWorkerCpuAffinity() { return CopyText("procfs_stage_verify_worker_cpu_affinity"); }
-    inline CopyText ProcfsStageWorkerCpuAffinityChanged() { return CopyText("procfs_stage_worker_cpu_affinity_changed"); }
-    inline CopyText ProcfsStageOpenSelfMaps() { return CopyText("procfs_stage_open_self_maps"); }
-    inline CopyText ProcfsStageOpenSelfStatusControl() { return CopyText("procfs_stage_open_self_status_control"); }
-    inline CopyText ProcfsStageReadSamplingClock() { return CopyText("procfs_stage_read_sampling_clock"); }
-    inline CopyText ProcfsStageSamplingTimeBudgetExceeded() { return CopyText("procfs_stage_sampling_time_budget_exceeded"); }
-    inline CopyText ProcfsStageReadSamplingCpu() { return CopyText("procfs_stage_read_sampling_cpu"); }
-    inline CopyText ProcfsStageZeroLengthReadOrClockFailed() { return CopyText("procfs_stage_zero_length_read_or_clock_failed"); }
-    inline CopyText ProcfsStageSamplingCpuChanged() { return CopyText("procfs_stage_sampling_cpu_changed"); }
-    inline CopyText ProcfsStageVerifyFinalWorkerCpuAffinity() { return CopyText("procfs_stage_verify_final_worker_cpu_affinity"); }
-    inline CopyText RelroRemappedStashedBacking() { return CopyText("relro_remapped_stashed_backing"); }
-    inline CopyText RelroDetailRemappedStashedBacking(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6) { return CopyText("relro_detail_remapped_stashed_backing", {arg1, arg2, arg3, arg4, arg5, arg6}); }
-    inline CopyText SelfTextOwnUnavailable() { return CopyText("self_text_own_unavailable"); }
-    inline CopyText SelfTextSystemUnavailable() { return CopyText("self_text_system_unavailable"); }
-    inline CopyText SelfTextOwnDiffers() { return CopyText("self_text_own_differs"); }
-    inline CopyText SelfTextSystemDiffers() { return CopyText("self_text_system_differs"); }
-    inline CopyText SelfTextOwnMatched() { return CopyText("self_text_own_matched"); }
-    inline CopyText SelfTextSystemMatched() { return CopyText("self_text_system_matched"); }
-    inline CopyText SelfTextDetailSystemUnavailablePrefix(CopyArg arg1, CopyArg arg2) { return CopyText("self_text_detail_system_unavailable_prefix", {arg1, arg2}); }
-    inline CopyText SelfTextDetailSystemDiffers(CopyArg arg1) { return CopyText("self_text_detail_system_differs", {arg1}); }
-    inline CopyText SelfTextDetailOwnDiffers() { return CopyText("self_text_detail_own_differs"); }
-    inline CopyText SelfTextDetailMatched(CopyArg arg1, CopyArg arg2) { return CopyText("self_text_detail_matched", {arg1, arg2}); }
-    inline CopyText SelfTextDetailWithFullElfDiffers(CopyArg arg1) { return CopyText("self_text_detail_with_full_elf_differs", {arg1}); }
-    inline CopyText SelfTextOwnElf() { return CopyText("self_text_own_elf"); }
-    inline CopyText SelfTextReasonSegmentsUnidentified() { return CopyText("self_text_reason_segments_unidentified"); }
-    inline CopyText SelfTextReasonMappingNotFileBacked() { return CopyText("self_text_reason_mapping_not_file_backed"); }
-    inline CopyText SelfTextReasonSystemPathMismatch() { return CopyText("self_text_reason_system_path_mismatch"); }
-    inline CopyText SelfTextReasonBackingPathUnavailable() { return CopyText("self_text_reason_backing_path_unavailable"); }
-    inline CopyText SelfTextReasonExceedsBudget() { return CopyText("self_text_reason_exceeds_budget"); }
-    inline CopyText SelfTextReasonOutsideBackingFile() { return CopyText("self_text_reason_outside_backing_file"); }
-    inline CopyText SelfTextReasonBytesIncomplete() { return CopyText("self_text_reason_bytes_incomplete"); }
-    inline CopyText SelfTextReasonBackingChanged() { return CopyText("self_text_reason_backing_changed"); }
-    inline CopyText SelfTextReasonMappingChanged() { return CopyText("self_text_reason_mapping_changed"); }
-    inline CopyText SelfTextReasonFileOrMappingChanged() { return CopyText("self_text_reason_file_or_mapping_changed"); }
-    inline CopyText SignalAnonymousHandler() { return CopyText("signal_anonymous_handler"); }
-    inline CopyText SignalSuspiciousHandlerPath() { return CopyText("signal_suspicious_handler_path"); }
-    inline CopyText SignalDetailHandler(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("signal_detail_handler", {arg1, arg2, arg3}); }
-    inline CopyText SystemCopyModifiedPage() { return CopyText("system_copy_modified_page"); }
-    inline CopyText SystemCopyCopiedMatchesFile() { return CopyText("system_copy_copied_matches_file"); }
-    inline CopyText SystemCopyAnonymousUnverified() { return CopyText("system_copy_anonymous_unverified"); }
-    inline CopyText SystemCopyDetailDiffers(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6) { return CopyText("system_copy_detail_differs", {arg1, arg2, arg3, arg4, arg5, arg6}); }
-    inline CopyText SystemCopyDetailMatches(CopyArg arg1, CopyArg arg2) { return CopyText("system_copy_detail_matches", {arg1, arg2}); }
-    inline CopyText SystemCopyDetailUnverified(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("system_copy_detail_unverified", {arg1, arg2, arg3}); }
-    inline CopyText SystemCopyDetailUnverifiedWithMatches(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return CopyText("system_copy_detail_unverified_with_matches", {arg1, arg2, arg3, arg4, arg5}); }
-    inline CopyText SystemCopyReasonPageSizeUnknown() { return CopyText("system_copy_reason_page_size_unknown"); }
-    inline CopyText SystemCopyReasonPagemapUnavailable() { return CopyText("system_copy_reason_pagemap_unavailable"); }
-    inline CopyText SystemCopyReasonPipeUnavailable() { return CopyText("system_copy_reason_pipe_unavailable"); }
-    inline CopyText SystemCopyReasonNotReadable() { return CopyText("system_copy_reason_not_readable"); }
-    inline CopyText SystemCopyReasonFileDeleted() { return CopyText("system_copy_reason_file_deleted"); }
-    inline CopyText SystemCopyReasonFileUnopenable(CopyArg arg1) { return CopyText("system_copy_reason_file_unopenable", {arg1}); }
-    inline CopyText SystemCopyReasonFileReplaced() { return CopyText("system_copy_reason_file_replaced"); }
-    inline CopyText SystemCopyReasonNoResidentCopy() { return CopyText("system_copy_reason_no_resident_copy"); }
-    inline CopyText SystemCopyReasonMemoryUnreadable() { return CopyText("system_copy_reason_memory_unreadable"); }
-    inline CopyText SystemCopyReasonFileUnreadable() { return CopyText("system_copy_reason_file_unreadable"); }
-    inline CopyText SystemCopyReasonBudgetExhausted() { return CopyText("system_copy_reason_budget_exhausted"); }
-    inline CopyText SystemCopyReasonNotFinished() { return CopyText("system_copy_reason_not_finished"); }
-    inline CopyText VdsoUnexpectedMappingCount() { return CopyText("vdso_unexpected_mapping_count"); }
-    inline CopyText VdsoDetailUnexpectedCount(CopyArg arg1, CopyArg arg2) { return CopyText("vdso_detail_unexpected_count", {arg1, arg2}); }
-    inline CopyText VdsoWritableMapping() { return CopyText("vdso_writable_mapping"); }
-    inline CopyText VdsoDetailWritable(CopyArg arg1, CopyArg arg2) { return CopyText("vdso_detail_writable", {arg1, arg2}); }
-    inline CopyText VdsoBaseMismatch() { return CopyText("vdso_base_mismatch"); }
-    inline CopyText VdsoDetailBaseMismatch(CopyArg arg1, CopyArg arg2) { return CopyText("vdso_detail_base_mismatch", {arg1, arg2}); }
-    inline CopyText JniTablesObservations() { return CopyText("jni_tables_observations"); }
-    inline CopyText JniTablesDetailCaveat() { return CopyText("jni_tables_detail_caveat"); }
-    inline CopyText JniOriginArtPath() { return CopyText("jni_origin_art_path"); }
-    inline CopyText JniOriginPlatform() { return CopyText("jni_origin_platform"); }
-    inline CopyText JniOriginVendor() { return CopyText("jni_origin_vendor"); }
-    inline CopyText JniOriginAppPath() { return CopyText("jni_origin_app_path"); }
-    inline CopyText JniOriginAnonymous() { return CopyText("jni_origin_anonymous"); }
-    inline CopyText JniOriginOther() { return CopyText("jni_origin_other"); }
-    inline CopyText JniTableWritable() { return CopyText("jni_table_writable"); }
-    inline CopyText JniTableNotWritable() { return CopyText("jni_table_not_writable"); }
-    inline CopyText JniTableHeader(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("jni_table_header", {arg1, arg2, arg3}); }
-    inline CopyText JniTableStateTableUnavailable(CopyArg arg1) { return CopyText("jni_table_state_table_unavailable", {arg1}); }
-    inline CopyText JniTableStateUnreadableOrSplit(CopyArg arg1) { return CopyText("jni_table_state_unreadable_or_split", {arg1}); }
-    inline CopyText JniTableStateChangedOrUnreadable(CopyArg arg1) { return CopyText("jni_table_state_changed_or_unreadable", {arg1}); }
-    inline CopyText JniTableEntry(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return CopyText("jni_table_entry", {arg1, arg2, arg3}); }
-    inline CopyText JniTableEntryNonExecutable() { return CopyText("jni_table_entry_non_executable"); }
-    inline CopyText JniTableResolved(CopyArg arg1, CopyArg arg2) { return CopyText("jni_table_resolved", {arg1, arg2}); }
-    inline CopyText JniTableCount(CopyArg arg1, CopyArg arg2) { return CopyText("jni_table_count", {arg1, arg2}); }
-    inline CopyText JniTablePeriod() { return CopyText("jni_table_period"); }
-    inline CopyText JniTablesDetailJoin(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12, CopyArg arg13, CopyArg arg14, CopyArg arg15, CopyArg arg16, CopyArg arg17, CopyArg arg18, CopyArg arg19, CopyArg arg20, CopyArg arg21, CopyArg arg22, CopyArg arg23, CopyArg arg24, CopyArg arg25, CopyArg arg26, CopyArg arg27, CopyArg arg28, CopyArg arg29, CopyArg arg30, CopyArg arg31) { return CopyText("jni_tables_detail_join", {arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, arg30, arg31}); }
+    namespace detail {
+
+        // One out-of-line implementation per arity keeps generated call sites small.
+        template <typename... Args>
+        __attribute__((noinline)) CopyText make_copy(std::string_view code, const Args &... args) {
+            return CopyText(std::string(code), {args...});
+        }
+
+    }  // namespace detail
+
+    inline CopyText LegacyMapOdexCoverageLimited() { return detail::make_copy("legacy_map_odex_coverage_limited"); }
+    inline CopyText LegacyMapDetailOdexNoInstallDir() { return detail::make_copy("legacy_map_detail_odex_no_install_dir"); }
+    inline CopyText LegacyMapDetailOdexScanUnverified(CopyArg arg1) { return detail::make_copy("legacy_map_detail_odex_scan_unverified", arg1); }
+    inline CopyText LegacyMapDetailOdexBudgetExceeded() { return detail::make_copy("legacy_map_detail_odex_budget_exceeded"); }
+    inline CopyText LegacyMapOdexInlineOption() { return detail::make_copy("legacy_map_odex_inline_option"); }
+    inline CopyText LegacyMapDetailOdexInlineOption(CopyArg arg1) { return detail::make_copy("legacy_map_detail_odex_inline_option", arg1); }
+    inline CopyText LegacyMapExecSystemBackingUnavailable() { return detail::make_copy("legacy_map_exec_system_backing_unavailable"); }
+    inline CopyText LegacyMapExecOtherBackingUnavailable() { return detail::make_copy("legacy_map_exec_other_backing_unavailable"); }
+    inline CopyText LegacyMapDetailExecBackingUnavailable(CopyArg arg1) { return detail::make_copy("legacy_map_detail_exec_backing_unavailable", arg1); }
+    inline CopyText LegacyMapExecMappingDeviceDiffers() { return detail::make_copy("legacy_map_exec_mapping_device_differs"); }
+    inline CopyText LegacyMapDetailExecMappingDeviceDiffers(CopyArg arg1) { return detail::make_copy("legacy_map_detail_exec_mapping_device_differs", arg1); }
+    inline CopyText LegacyMapExecSystemInodeDiffers() { return detail::make_copy("legacy_map_exec_system_inode_differs"); }
+    inline CopyText LegacyMapExecOtherInodeDiffers() { return detail::make_copy("legacy_map_exec_other_inode_differs"); }
+    inline CopyText LegacyMapDetailExecInodeDiffers(CopyArg arg1) { return detail::make_copy("legacy_map_detail_exec_inode_differs", arg1); }
+    inline CopyText LegacyMapFrameworkBackingUnavailable() { return detail::make_copy("legacy_map_framework_backing_unavailable"); }
+    inline CopyText LegacyMapDetailFrameworkBackingUnavailable(CopyArg arg1) { return detail::make_copy("legacy_map_detail_framework_backing_unavailable", arg1); }
+    inline CopyText LegacyMapFrameworkDeviceDiffers() { return detail::make_copy("legacy_map_framework_device_differs"); }
+    inline CopyText LegacyMapDetailFrameworkDeviceDiffers(CopyArg arg1) { return detail::make_copy("legacy_map_detail_framework_device_differs", arg1); }
+    inline CopyText LegacyMapFrameworkInodeDiffers() { return detail::make_copy("legacy_map_framework_inode_differs"); }
+    inline CopyText LegacyMapDetailFrameworkInodeDiffers(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("legacy_map_detail_framework_inode_differs", arg1, arg2, arg3); }
+    inline CopyText LegacyMapMultipleAndroid10ZygoteJit() { return detail::make_copy("legacy_map_multiple_android10_zygote_jit"); }
+    inline CopyText LegacyMapDetailMultipleAndroid10ZygoteJit(CopyArg arg1) { return detail::make_copy("legacy_map_detail_multiple_android10_zygote_jit", arg1); }
+    inline CopyText LegacyMapMultipleArtAppJitInodes() { return detail::make_copy("legacy_map_multiple_art_app_jit_inodes"); }
+    inline CopyText LegacyMapMultipleArtZygoteJitInodes() { return detail::make_copy("legacy_map_multiple_art_zygote_jit_inodes"); }
+    inline CopyText LegacyMapCacheApp() { return detail::make_copy("legacy_map_cache_app"); }
+    inline CopyText LegacyMapCacheZygote() { return detail::make_copy("legacy_map_cache_zygote"); }
+    inline CopyText LegacyMapDetailMultipleCacheInodes(CopyArg arg1) { return detail::make_copy("legacy_map_detail_multiple_cache_inodes", arg1); }
+    inline CopyText LegacyMapArtAppJitViewDiffers() { return detail::make_copy("legacy_map_art_app_jit_view_differs"); }
+    inline CopyText LegacyMapArtZygoteJitViewDiffers() { return detail::make_copy("legacy_map_art_zygote_jit_view_differs"); }
+    inline CopyText LegacyMapDetailCacheViewDiffers(CopyArg arg1) { return detail::make_copy("legacy_map_detail_cache_view_differs", arg1); }
+    inline CopyText AntidebugMonitorUnavailable() { return detail::make_copy("antidebug_monitor_unavailable"); }
+    inline CopyText AntidebugDetailMonitorUnavailable() { return detail::make_copy("antidebug_detail_monitor_unavailable"); }
+    inline CopyText AntidebugMonitor() { return detail::make_copy("antidebug_monitor"); }
+    inline CopyText AntidebugDetailMonitor(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12) { return detail::make_copy("antidebug_detail_monitor", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12); }
+    inline CopyText AntidebugMonitorCoverageIncomplete() { return detail::make_copy("antidebug_monitor_coverage_incomplete"); }
+    inline CopyText AntidebugDetailMonitorCoverageIncomplete(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return detail::make_copy("antidebug_detail_monitor_coverage_incomplete", arg1, arg2, arg3, arg4); }
+    inline CopyText AntidebugMonitorSamplesIncomplete() { return detail::make_copy("antidebug_monitor_samples_incomplete"); }
+    inline CopyText AntidebugDetailMonitorSamplesIncomplete() { return detail::make_copy("antidebug_detail_monitor_samples_incomplete"); }
+    inline CopyText AntidebugSelfTextModified() { return detail::make_copy("antidebug_self_text_modified"); }
+    inline CopyText AntidebugDetailSelfTextModified() { return detail::make_copy("antidebug_detail_self_text_modified"); }
+    inline CopyText AntidebugSelfTextUnavailable() { return detail::make_copy("antidebug_self_text_unavailable"); }
+    inline CopyText AntidebugDetailSelfTextUnavailable() { return detail::make_copy("antidebug_detail_self_text_unavailable"); }
+    inline CopyText AntidebugBuildChecksumDiffers() { return detail::make_copy("antidebug_build_checksum_differs"); }
+    inline CopyText AntidebugDetailBuildChecksumDiffers() { return detail::make_copy("antidebug_detail_build_checksum_differs"); }
+    inline CopyText AntidebugBuildChecksumUnavailable() { return detail::make_copy("antidebug_build_checksum_unavailable"); }
+    inline CopyText AntidebugDetailBuildChecksumUnavailable() { return detail::make_copy("antidebug_detail_build_checksum_unavailable"); }
+    inline CopyText AntidebugHardwareBreakpointAnomaly() { return detail::make_copy("antidebug_hardware_breakpoint_anomaly"); }
+    inline CopyText AntidebugDetailHardwareBreakpointAnomaly() { return detail::make_copy("antidebug_detail_hardware_breakpoint_anomaly"); }
+    inline CopyText AntidebugHardwareBreakpointUnavailable() { return detail::make_copy("antidebug_hardware_breakpoint_unavailable"); }
+    inline CopyText AntidebugDetailHardwareBreakpointUnavailable() { return detail::make_copy("antidebug_detail_hardware_breakpoint_unavailable"); }
+    inline CopyText AntidebugObservedProcMemAccess() { return detail::make_copy("antidebug_observed_proc_mem_access"); }
+    inline CopyText AntidebugDetailObservedProcMemAccess(CopyArg arg1) { return detail::make_copy("antidebug_detail_observed_proc_mem_access", arg1); }
+    inline CopyText AntidebugThreadTracerPid() { return detail::make_copy("antidebug_thread_tracer_pid"); }
+    inline CopyText AntidebugDetailThreadTracerPid(CopyArg arg1) { return detail::make_copy("antidebug_detail_thread_tracer_pid", arg1); }
+    inline CopyText DebugLinkMapUnavailable() { return detail::make_copy("debug_link_map_unavailable"); }
+    inline CopyText DebugLinkMapDetailUnavailable() { return detail::make_copy("debug_link_map_detail_unavailable"); }
+    inline CopyText DebugLinkMapMismatch() { return detail::make_copy("debug_link_map_mismatch"); }
+    inline CopyText DebugLinkMapDetailMismatch(CopyArg arg1) { return detail::make_copy("debug_link_map_detail_mismatch", arg1); }
+    inline CopyText ExternalElfVmReadvCrcMismatch(CopyArg arg1) { return detail::make_copy("external_elf_vm_readv_crc_mismatch", arg1); }
+    inline CopyText ExternalElfSegmentCrcMismatch(CopyArg arg1) { return detail::make_copy("external_elf_segment_crc_mismatch", arg1); }
+    inline CopyText ExternalElfDetailExternalCrc(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return detail::make_copy("external_elf_detail_external_crc", arg1, arg2, arg3, arg4, arg5); }
+    inline CopyText ExternalElfDetailExternalCrcInprocMatch(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return detail::make_copy("external_elf_detail_external_crc_inproc_match", arg1, arg2, arg3, arg4, arg5); }
+    inline CopyText ExternalElfDetailInprocCrc(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return detail::make_copy("external_elf_detail_inproc_crc", arg1, arg2, arg3, arg4, arg5); }
+    inline CopyText FdExecutableAshmem() { return detail::make_copy("fd_executable_ashmem"); }
+    inline CopyText FdExecutableDevZero() { return detail::make_copy("fd_executable_dev_zero"); }
+    inline CopyText FdSuspiciousExecutableMemfd() { return detail::make_copy("fd_suspicious_executable_memfd"); }
+    inline CopyText FdDeletedExecutableLibrary() { return detail::make_copy("fd_deleted_executable_library"); }
+    inline CopyText FdSuspiciousMemfdHandle() { return detail::make_copy("fd_suspicious_memfd_handle"); }
+    inline CopyText FdDeletedSharedObjectHandle() { return detail::make_copy("fd_deleted_shared_object_handle"); }
+    inline CopyText FdDetailHandle(CopyArg arg1, CopyArg arg2) { return detail::make_copy("fd_detail_handle", arg1, arg2); }
+    inline CopyText FunctionHookGotPltEscaped() { return detail::make_copy("function_hook_got_plt_escaped"); }
+    inline CopyText FunctionHookDetailResolvedEscaped(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("function_hook_detail_resolved_escaped", arg1, arg2, arg3); }
+    inline CopyText FunctionHookBranchLikePrologue() { return detail::make_copy("function_hook_branch_like_prologue"); }
+    inline CopyText FunctionHookDetailBranchLike(CopyArg arg1, CopyArg arg2) { return detail::make_copy("function_hook_detail_branch_like", arg1, arg2); }
+    inline CopyText FunctionHookDetailBranchLikeWithDestination(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("function_hook_detail_branch_like_with_destination", arg1, arg2, arg3); }
+    inline CopyText FunctionHookTrampolineJumpHandoff() { return detail::make_copy("function_hook_trampoline_jump_handoff"); }
+    inline CopyText FunctionHookTrampolineEntry() { return detail::make_copy("function_hook_trampoline_entry"); }
+    inline CopyText FunctionHookDetailTrampoline(CopyArg arg1, CopyArg arg2) { return detail::make_copy("function_hook_detail_trampoline", arg1, arg2); }
+    inline CopyText HwdebugChildUnavailable() { return detail::make_copy("hwdebug_child_unavailable"); }
+    inline CopyText HwdebugNativetestAnomaly() { return detail::make_copy("hwdebug_nativetest_anomaly"); }
+    inline CopyText HwdebugUnsupportedRegsets() { return detail::make_copy("hwdebug_unsupported_regsets"); }
+    inline CopyText HwdebugSetregsetUnavailable() { return detail::make_copy("hwdebug_setregset_unavailable"); }
+    inline CopyText HwdebugActiveChecksPassed() { return detail::make_copy("hwdebug_active_checks_passed"); }
+    inline CopyText HwdebugUnsupportedAbi() { return detail::make_copy("hwdebug_unsupported_abi"); }
+    inline CopyText HwdebugDetailObservationUnavailable(CopyArg arg1, CopyArg arg2) { return detail::make_copy("hwdebug_detail_observation_unavailable", arg1, arg2); }
+    inline CopyText HwdebugDetailStats(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12, CopyArg arg13) { return detail::make_copy("hwdebug_detail_stats", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13); }
+    inline CopyText HwdebugDetailUnsupportedAbi() { return detail::make_copy("hwdebug_detail_unsupported_abi"); }
+    inline CopyText InlineJumpCrossSegmentUntrusted() { return detail::make_copy("inline_jump_cross_segment_untrusted"); }
+    inline CopyText InlineJumpDetailTarget(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return detail::make_copy("inline_jump_detail_target", arg1, arg2, arg3, arg4, arg5); }
+    inline CopyText AllocatorUnavailable() { return detail::make_copy("allocator_unavailable"); }
+    inline CopyText AllocatorFindunloadAbnormal() { return detail::make_copy("allocator_findunload_abnormal"); }
+    inline CopyText AllocatorPartialCoverage() { return detail::make_copy("allocator_partial_coverage"); }
+    inline CopyText AllocatorFindunloadUnavailable() { return detail::make_copy("allocator_findunload_unavailable"); }
+    inline CopyText AllocatorOrderGaps() { return detail::make_copy("allocator_order_gaps"); }
+    inline CopyText AllocatorOrderObserved() { return detail::make_copy("allocator_order_observed"); }
+    inline CopyText AllocatorUnsupportedAbi() { return detail::make_copy("allocator_unsupported_abi"); }
+    inline CopyText AllocatorDetailSymbolsIdentityUnavailable() { return detail::make_copy("allocator_detail_symbols_identity_unavailable"); }
+    inline CopyText AllocatorDetailLayoutUnavailable() { return detail::make_copy("allocator_detail_layout_unavailable"); }
+    inline CopyText AllocatorDetailPrefixMismatch() { return detail::make_copy("allocator_detail_prefix_mismatch"); }
+    inline CopyText AllocatorDetailSlotUnvalidated() { return detail::make_copy("allocator_detail_slot_unvalidated"); }
+    inline CopyText AllocatorDetailCountMismatch() { return detail::make_copy("allocator_detail_count_mismatch"); }
+    inline CopyText AllocatorDetailAbnormalAddress(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("allocator_detail_abnormal_address", arg1, arg2, arg3); }
+    inline CopyText AllocatorDetailPartialCoverage() { return detail::make_copy("allocator_detail_partial_coverage"); }
+    inline CopyText AllocatorDetailFindunloadUnavailable(CopyArg arg1) { return detail::make_copy("allocator_detail_findunload_unavailable", arg1); }
+    inline CopyText AllocatorDetailOrder(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return detail::make_copy("allocator_detail_order", arg1, arg2, arg3, arg4); }
+    inline CopyText AllocatorDetailUnsupportedAbi() { return detail::make_copy("allocator_detail_unsupported_abi"); }
+    inline CopyText NativeBridgeStateUnavailable() { return detail::make_copy("native_bridge_state_unavailable"); }
+    inline CopyText NativeBridgeNotLoaded() { return detail::make_copy("native_bridge_not_loaded"); }
+    inline CopyText NativeBridgeErrorPositive() { return detail::make_copy("native_bridge_error_positive"); }
+    inline CopyText NativeBridgeRuntimeState() { return detail::make_copy("native_bridge_runtime_state"); }
+    inline CopyText NativeBridgeDetailExportsUnverified() { return detail::make_copy("native_bridge_detail_exports_unverified"); }
+    inline CopyText NativeBridgeDetailNotLoaded() { return detail::make_copy("native_bridge_detail_not_loaded"); }
+    inline CopyText NativeBridgeDetailErrorPositive() { return detail::make_copy("native_bridge_detail_error_positive"); }
+    inline CopyText NativeBridgeDetailRuntimeState(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return detail::make_copy("native_bridge_detail_runtime_state", arg1, arg2, arg3, arg4); }
+    inline CopyText NativeBridgeDetailPartialState(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("native_bridge_detail_partial_state", arg1, arg2, arg3); }
+    inline CopyText NativeBridgeTokenTrue() { return detail::make_copy("native_bridge_token_true"); }
+    inline CopyText NativeBridgeTokenFalse() { return detail::make_copy("native_bridge_token_false"); }
+    inline CopyText NativeBridgeTokenUnavailable() { return detail::make_copy("native_bridge_token_unavailable"); }
+    inline CopyText NativeBridgeSourceAppLinker() { return detail::make_copy("native_bridge_source_app_linker"); }
+    inline CopyText NativeBridgeSourceVerifiedLoadedExports() { return detail::make_copy("native_bridge_source_verified_loaded_exports"); }
+    inline CopyText ZygiskStackUnavailable() { return detail::make_copy("zygisk_stack_unavailable"); }
+    inline CopyText ZygiskArgvMarker() { return detail::make_copy("zygisk_argv_marker"); }
+    inline CopyText ZygiskArgvMarkerAbsent() { return detail::make_copy("zygisk_argv_marker_absent"); }
+    inline CopyText ZygiskDetailArgvMissing() { return detail::make_copy("zygisk_detail_argv_missing"); }
+    inline CopyText ZygiskDetailStackNotValidated() { return detail::make_copy("zygisk_detail_stack_not_validated"); }
+    inline CopyText ZygiskDetailReadFailed() { return detail::make_copy("zygisk_detail_read_failed"); }
+    inline CopyText ZygiskDetailMarkerMatch(CopyArg arg1) { return detail::make_copy("zygisk_detail_marker_match", arg1); }
+    inline CopyText ZygiskMarkerOldTry() { return detail::make_copy("zygisk_marker_old_try"); }
+    inline CopyText ZygiskMarkerOldDebugRamdisk() { return detail::make_copy("zygisk_marker_old_debug_ramdisk"); }
+    inline CopyText ZygiskDetailMarkerAbsent() { return detail::make_copy("zygisk_detail_marker_absent"); }
+    inline CopyText VmOptionsUnavailable() { return detail::make_copy("vm_options_unavailable"); }
+    inline CopyText VmOptionsNativebridgeDeltaPositive() { return detail::make_copy("vm_options_nativebridge_delta_positive"); }
+    inline CopyText VmOptionsObservation() { return detail::make_copy("vm_options_observation"); }
+    inline CopyText VmOptionsUnsupportedAbi() { return detail::make_copy("vm_options_unsupported_abi"); }
+    inline CopyText ReasonSafeMemoryReaderUnavailable() { return detail::make_copy("reason_safe_memory_reader_unavailable"); }
+    inline CopyText VmOptionsDetailGetterSlotUnverified() { return detail::make_copy("vm_options_detail_getter_slot_unverified"); }
+    inline CopyText VmOptionsDetailRuntimeUnreadable() { return detail::make_copy("vm_options_detail_runtime_unreadable"); }
+    inline CopyText VmOptionsDetailLayoutControlsFailed(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return detail::make_copy("vm_options_detail_layout_controls_failed", arg1, arg2, arg3, arg4); }
+    inline CopyText VmOptionsDetailVectorUnreadable() { return detail::make_copy("vm_options_detail_vector_unreadable"); }
+    inline CopyText VmOptionsDetailCpuAbiNotUnique() { return detail::make_copy("vm_options_detail_cpu_abi_not_unique"); }
+    inline CopyText VmOptionsDetailNoCpuSlot() { return detail::make_copy("vm_options_detail_no_cpu_slot"); }
+    inline CopyText VmOptionsDetailTailExceedsBounds() { return detail::make_copy("vm_options_detail_tail_exceeds_bounds"); }
+    inline CopyText VmOptionsDetailTailNotOnStack() { return detail::make_copy("vm_options_detail_tail_not_on_stack"); }
+    inline CopyText VmOptionsDetailNoPrecedingOption() { return detail::make_copy("vm_options_detail_no_preceding_option"); }
+    inline CopyText VmOptionsDetailVectorChanged() { return detail::make_copy("vm_options_detail_vector_changed"); }
+    inline CopyText VmOptionsDetailDeltaVerified() { return detail::make_copy("vm_options_detail_delta_verified"); }
+    inline CopyText VmOptionsDetailDeltaInferred() { return detail::make_copy("vm_options_detail_delta_inferred"); }
+    inline CopyText VmOptionsDetailObservation(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return detail::make_copy("vm_options_detail_observation", arg1, arg2, arg3, arg4); }
+    inline CopyText VmOptionsPrefixCpuAbiValidated() { return detail::make_copy("vm_options_prefix_cpu_abi_validated"); }
+    inline CopyText VmOptionsPrefixLegacyTailInferred() { return detail::make_copy("vm_options_prefix_legacy_tail_inferred"); }
+    inline CopyText VmOptionsDetailUnsupportedAbi() { return detail::make_copy("vm_options_detail_unsupported_abi"); }
+    inline CopyText TokenPresent() { return detail::make_copy("token_present"); }
+    inline CopyText TokenNotObserved() { return detail::make_copy("token_not_observed"); }
+    inline CopyText TokenYes() { return detail::make_copy("token_yes"); }
+    inline CopyText TokenNo() { return detail::make_copy("token_no"); }
+    inline CopyText LinkerDeletedMappedLibrary() { return detail::make_copy("linker_deleted_mapped_library"); }
+    inline CopyText LinkerMapsOnlyModule() { return detail::make_copy("linker_maps_only_module"); }
+    inline CopyText LinkerDetailMapsOnly(CopyArg arg1) { return detail::make_copy("linker_detail_maps_only", arg1); }
+    inline CopyText LinkerHiddenLoaderEntry() { return detail::make_copy("linker_hidden_loader_entry"); }
+    inline CopyText LinkerDetailHiddenEntry(CopyArg arg1) { return detail::make_copy("linker_detail_hidden_entry", arg1); }
+    inline CopyText MapsAnomalyWritableExecutable() { return detail::make_copy("maps_anomaly_writable_executable"); }
+    inline CopyText MapsAnomalyDetailWritableExecutable(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("maps_anomaly_detail_writable_executable", arg1, arg2, arg3); }
+    inline CopyText MapsAnomalyAnonymousExecutable() { return detail::make_copy("maps_anomaly_anonymous_executable"); }
+    inline CopyText MapsAnomalyDetailAnonymousExecutable(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("maps_anomaly_detail_anonymous_executable", arg1, arg2, arg3); }
+    inline CopyText MapsRegionAnonymous() { return detail::make_copy("maps_region_anonymous"); }
+    inline CopyText MapsAnomalySwappedExecutable() { return detail::make_copy("maps_anomaly_swapped_executable"); }
+    inline CopyText MapsAnomalyDetailSwappedExecutable(CopyArg arg1, CopyArg arg2) { return detail::make_copy("maps_anomaly_detail_swapped_executable", arg1, arg2); }
+    inline CopyText MapsAnomalySharedDirtySystem() { return detail::make_copy("maps_anomaly_shared_dirty_system"); }
+    inline CopyText MapsAnomalyDetailSharedDirtySystem(CopyArg arg1, CopyArg arg2) { return detail::make_copy("maps_anomaly_detail_shared_dirty_system", arg1, arg2); }
+    inline CopyText MapsGapScanUnavailable() { return detail::make_copy("maps_gap_scan_unavailable"); }
+    inline CopyText MapsGapScanIncomplete() { return detail::make_copy("maps_gap_scan_incomplete"); }
+    inline CopyText MapsGapScanObserved() { return detail::make_copy("maps_gap_scan_observed"); }
+    inline CopyText MapsGapMappingAbsent() { return detail::make_copy("maps_gap_mapping_absent"); }
+    inline CopyText MapsGapDetailScratchAllocationFailed() { return detail::make_copy("maps_gap_detail_scratch_allocation_failed"); }
+    inline CopyText MapsGapDetailChildFailed(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4) { return detail::make_copy("maps_gap_detail_child_failed", arg1, arg2, arg3, arg4); }
+    inline CopyText MapsGapDetailScan(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12, CopyArg arg13, CopyArg arg14, CopyArg arg15, CopyArg arg16, CopyArg arg17, CopyArg arg18) { return detail::make_copy("maps_gap_detail_scan", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18); }
+    inline CopyText MapsGapDetailCandidate(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10) { return detail::make_copy("maps_gap_detail_candidate", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10); }
+    inline CopyText ProcfsTimingUnavailable() { return detail::make_copy("procfs_timing_unavailable"); }
+    inline CopyText ProcfsTimingElevated() { return detail::make_copy("procfs_timing_elevated"); }
+    inline CopyText ProcfsTimingObserved() { return detail::make_copy("procfs_timing_observed"); }
+    inline CopyText ProcfsTimingUnsupported() { return detail::make_copy("procfs_timing_unsupported"); }
+    inline CopyText ProcfsTimingDetailUnavailable(CopyArg arg1, CopyArg arg2) { return detail::make_copy("procfs_timing_detail_unavailable", arg1, arg2); }
+    inline CopyText ProcfsTimingDetailUnsupported() { return detail::make_copy("procfs_timing_detail_unsupported"); }
+    inline CopyText ProcfsTimingDetailWorkerFailed() { return detail::make_copy("procfs_timing_detail_worker_failed"); }
+    inline CopyText ProcfsTimingDetailMeasurement(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10) { return detail::make_copy("procfs_timing_detail_measurement", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10); }
+    inline CopyText ProcfsTimingAbove() { return detail::make_copy("procfs_timing_above"); }
+    inline CopyText ProcfsTimingBelow() { return detail::make_copy("procfs_timing_below"); }
+    inline CopyText ProcfsStageReadWorkerCpuAffinity() { return detail::make_copy("procfs_stage_read_worker_cpu_affinity"); }
+    inline CopyText ProcfsStageNoAllowedCpu() { return detail::make_copy("procfs_stage_no_allowed_cpu"); }
+    inline CopyText ProcfsStagePinSamplingWorker() { return detail::make_copy("procfs_stage_pin_sampling_worker"); }
+    inline CopyText ProcfsStageVerifyWorkerCpuAffinity() { return detail::make_copy("procfs_stage_verify_worker_cpu_affinity"); }
+    inline CopyText ProcfsStageWorkerCpuAffinityChanged() { return detail::make_copy("procfs_stage_worker_cpu_affinity_changed"); }
+    inline CopyText ProcfsStageOpenSelfMaps() { return detail::make_copy("procfs_stage_open_self_maps"); }
+    inline CopyText ProcfsStageOpenSelfStatusControl() { return detail::make_copy("procfs_stage_open_self_status_control"); }
+    inline CopyText ProcfsStageReadSamplingClock() { return detail::make_copy("procfs_stage_read_sampling_clock"); }
+    inline CopyText ProcfsStageSamplingTimeBudgetExceeded() { return detail::make_copy("procfs_stage_sampling_time_budget_exceeded"); }
+    inline CopyText ProcfsStageReadSamplingCpu() { return detail::make_copy("procfs_stage_read_sampling_cpu"); }
+    inline CopyText ProcfsStageZeroLengthReadOrClockFailed() { return detail::make_copy("procfs_stage_zero_length_read_or_clock_failed"); }
+    inline CopyText ProcfsStageSamplingCpuChanged() { return detail::make_copy("procfs_stage_sampling_cpu_changed"); }
+    inline CopyText ProcfsStageVerifyFinalWorkerCpuAffinity() { return detail::make_copy("procfs_stage_verify_final_worker_cpu_affinity"); }
+    inline CopyText RelroRemappedStashedBacking() { return detail::make_copy("relro_remapped_stashed_backing"); }
+    inline CopyText RelroDetailRemappedStashedBacking(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6) { return detail::make_copy("relro_detail_remapped_stashed_backing", arg1, arg2, arg3, arg4, arg5, arg6); }
+    inline CopyText SelfTextOwnUnavailable() { return detail::make_copy("self_text_own_unavailable"); }
+    inline CopyText SelfTextSystemUnavailable() { return detail::make_copy("self_text_system_unavailable"); }
+    inline CopyText SelfTextOwnDiffers() { return detail::make_copy("self_text_own_differs"); }
+    inline CopyText SelfTextSystemDiffers() { return detail::make_copy("self_text_system_differs"); }
+    inline CopyText SelfTextOwnMatched() { return detail::make_copy("self_text_own_matched"); }
+    inline CopyText SelfTextSystemMatched() { return detail::make_copy("self_text_system_matched"); }
+    inline CopyText SelfTextDetailSystemUnavailablePrefix(CopyArg arg1, CopyArg arg2) { return detail::make_copy("self_text_detail_system_unavailable_prefix", arg1, arg2); }
+    inline CopyText SelfTextDetailSystemDiffers(CopyArg arg1) { return detail::make_copy("self_text_detail_system_differs", arg1); }
+    inline CopyText SelfTextDetailOwnDiffers() { return detail::make_copy("self_text_detail_own_differs"); }
+    inline CopyText SelfTextDetailMatched(CopyArg arg1, CopyArg arg2) { return detail::make_copy("self_text_detail_matched", arg1, arg2); }
+    inline CopyText SelfTextDetailWithFullElfDiffers(CopyArg arg1) { return detail::make_copy("self_text_detail_with_full_elf_differs", arg1); }
+    inline CopyText SelfTextOwnElf() { return detail::make_copy("self_text_own_elf"); }
+    inline CopyText SelfTextReasonSegmentsUnidentified() { return detail::make_copy("self_text_reason_segments_unidentified"); }
+    inline CopyText SelfTextReasonMappingNotFileBacked() { return detail::make_copy("self_text_reason_mapping_not_file_backed"); }
+    inline CopyText SelfTextReasonSystemPathMismatch() { return detail::make_copy("self_text_reason_system_path_mismatch"); }
+    inline CopyText SelfTextReasonBackingPathUnavailable() { return detail::make_copy("self_text_reason_backing_path_unavailable"); }
+    inline CopyText SelfTextReasonExceedsBudget() { return detail::make_copy("self_text_reason_exceeds_budget"); }
+    inline CopyText SelfTextReasonOutsideBackingFile() { return detail::make_copy("self_text_reason_outside_backing_file"); }
+    inline CopyText SelfTextReasonBytesIncomplete() { return detail::make_copy("self_text_reason_bytes_incomplete"); }
+    inline CopyText SelfTextReasonBackingChanged() { return detail::make_copy("self_text_reason_backing_changed"); }
+    inline CopyText SelfTextReasonMappingChanged() { return detail::make_copy("self_text_reason_mapping_changed"); }
+    inline CopyText SelfTextReasonFileOrMappingChanged() { return detail::make_copy("self_text_reason_file_or_mapping_changed"); }
+    inline CopyText SignalAnonymousHandler() { return detail::make_copy("signal_anonymous_handler"); }
+    inline CopyText SignalSuspiciousHandlerPath() { return detail::make_copy("signal_suspicious_handler_path"); }
+    inline CopyText SignalDetailHandler(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("signal_detail_handler", arg1, arg2, arg3); }
+    inline CopyText SystemCopyModifiedPage() { return detail::make_copy("system_copy_modified_page"); }
+    inline CopyText SystemCopyCopiedMatchesFile() { return detail::make_copy("system_copy_copied_matches_file"); }
+    inline CopyText SystemCopyAnonymousUnverified() { return detail::make_copy("system_copy_anonymous_unverified"); }
+    inline CopyText SystemCopyDetailDiffers(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6) { return detail::make_copy("system_copy_detail_differs", arg1, arg2, arg3, arg4, arg5, arg6); }
+    inline CopyText SystemCopyDetailMatches(CopyArg arg1, CopyArg arg2) { return detail::make_copy("system_copy_detail_matches", arg1, arg2); }
+    inline CopyText SystemCopyDetailUnverified(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("system_copy_detail_unverified", arg1, arg2, arg3); }
+    inline CopyText SystemCopyDetailUnverifiedWithMatches(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5) { return detail::make_copy("system_copy_detail_unverified_with_matches", arg1, arg2, arg3, arg4, arg5); }
+    inline CopyText SystemCopyReasonPageSizeUnknown() { return detail::make_copy("system_copy_reason_page_size_unknown"); }
+    inline CopyText SystemCopyReasonPagemapUnavailable() { return detail::make_copy("system_copy_reason_pagemap_unavailable"); }
+    inline CopyText SystemCopyReasonPipeUnavailable() { return detail::make_copy("system_copy_reason_pipe_unavailable"); }
+    inline CopyText SystemCopyReasonNotReadable() { return detail::make_copy("system_copy_reason_not_readable"); }
+    inline CopyText SystemCopyReasonFileDeleted() { return detail::make_copy("system_copy_reason_file_deleted"); }
+    inline CopyText SystemCopyReasonFileUnopenable(CopyArg arg1) { return detail::make_copy("system_copy_reason_file_unopenable", arg1); }
+    inline CopyText SystemCopyReasonFileReplaced() { return detail::make_copy("system_copy_reason_file_replaced"); }
+    inline CopyText SystemCopyReasonNoResidentCopy() { return detail::make_copy("system_copy_reason_no_resident_copy"); }
+    inline CopyText SystemCopyReasonMemoryUnreadable() { return detail::make_copy("system_copy_reason_memory_unreadable"); }
+    inline CopyText SystemCopyReasonFileUnreadable() { return detail::make_copy("system_copy_reason_file_unreadable"); }
+    inline CopyText SystemCopyReasonBudgetExhausted() { return detail::make_copy("system_copy_reason_budget_exhausted"); }
+    inline CopyText SystemCopyReasonNotFinished() { return detail::make_copy("system_copy_reason_not_finished"); }
+    inline CopyText VdsoUnexpectedMappingCount() { return detail::make_copy("vdso_unexpected_mapping_count"); }
+    inline CopyText VdsoDetailUnexpectedCount(CopyArg arg1, CopyArg arg2) { return detail::make_copy("vdso_detail_unexpected_count", arg1, arg2); }
+    inline CopyText VdsoWritableMapping() { return detail::make_copy("vdso_writable_mapping"); }
+    inline CopyText VdsoDetailWritable(CopyArg arg1, CopyArg arg2) { return detail::make_copy("vdso_detail_writable", arg1, arg2); }
+    inline CopyText VdsoBaseMismatch() { return detail::make_copy("vdso_base_mismatch"); }
+    inline CopyText VdsoDetailBaseMismatch(CopyArg arg1, CopyArg arg2) { return detail::make_copy("vdso_detail_base_mismatch", arg1, arg2); }
+    inline CopyText JniTablesObservations() { return detail::make_copy("jni_tables_observations"); }
+    inline CopyText JniTablesDetailCaveat() { return detail::make_copy("jni_tables_detail_caveat"); }
+    inline CopyText JniOriginArtPath() { return detail::make_copy("jni_origin_art_path"); }
+    inline CopyText JniOriginPlatform() { return detail::make_copy("jni_origin_platform"); }
+    inline CopyText JniOriginVendor() { return detail::make_copy("jni_origin_vendor"); }
+    inline CopyText JniOriginAppPath() { return detail::make_copy("jni_origin_app_path"); }
+    inline CopyText JniOriginAnonymous() { return detail::make_copy("jni_origin_anonymous"); }
+    inline CopyText JniOriginOther() { return detail::make_copy("jni_origin_other"); }
+    inline CopyText JniTableWritable() { return detail::make_copy("jni_table_writable"); }
+    inline CopyText JniTableNotWritable() { return detail::make_copy("jni_table_not_writable"); }
+    inline CopyText JniTableHeader(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("jni_table_header", arg1, arg2, arg3); }
+    inline CopyText JniTableStateTableUnavailable(CopyArg arg1) { return detail::make_copy("jni_table_state_table_unavailable", arg1); }
+    inline CopyText JniTableStateUnreadableOrSplit(CopyArg arg1) { return detail::make_copy("jni_table_state_unreadable_or_split", arg1); }
+    inline CopyText JniTableStateChangedOrUnreadable(CopyArg arg1) { return detail::make_copy("jni_table_state_changed_or_unreadable", arg1); }
+    inline CopyText JniTableEntry(CopyArg arg1, CopyArg arg2, CopyArg arg3) { return detail::make_copy("jni_table_entry", arg1, arg2, arg3); }
+    inline CopyText JniTableEntryNonExecutable() { return detail::make_copy("jni_table_entry_non_executable"); }
+    inline CopyText JniTableResolved(CopyArg arg1, CopyArg arg2) { return detail::make_copy("jni_table_resolved", arg1, arg2); }
+    inline CopyText JniTableCount(CopyArg arg1, CopyArg arg2) { return detail::make_copy("jni_table_count", arg1, arg2); }
+    inline CopyText JniTablePeriod() { return detail::make_copy("jni_table_period"); }
+    inline CopyText JniTablesDetailJoin(CopyArg arg1, CopyArg arg2, CopyArg arg3, CopyArg arg4, CopyArg arg5, CopyArg arg6, CopyArg arg7, CopyArg arg8, CopyArg arg9, CopyArg arg10, CopyArg arg11, CopyArg arg12, CopyArg arg13, CopyArg arg14, CopyArg arg15, CopyArg arg16, CopyArg arg17, CopyArg arg18, CopyArg arg19, CopyArg arg20, CopyArg arg21, CopyArg arg22, CopyArg arg23, CopyArg arg24, CopyArg arg25, CopyArg arg26, CopyArg arg27, CopyArg arg28, CopyArg arg29, CopyArg arg30, CopyArg arg31) { return detail::make_copy("jni_tables_detail_join", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, arg30, arg31); }
 
 }  // namespace duckdetector::memory::copy
 
