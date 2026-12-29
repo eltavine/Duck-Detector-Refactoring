@@ -6,6 +6,7 @@ import org.junit.Test
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
 import com.eltavine.duckdetector.core.copy.DomainCopyText
+import com.eltavine.duckdetector.core.copy.TextArg as CopyArg
 import com.eltavine.duckdetector.core.copy.UiText as CopyUiText
 
 class KernelSuWrapperLeakPresentationTest {
@@ -71,7 +72,12 @@ class KernelSuWrapperLeakPresentationTest {
         assertEquals(method.detail, row.detail)
         assertEquals(NativeRootCopyId.METHOD_ROW_WRAPPER_LEAK, (copy.label as CopyUiText.Message).key)
         assertEquals(NativeRootCopyId.VALUE_DETECTED, (copy.value as CopyUiText.Message).key)
-        assertEquals(NativeRootCopyId.WRAPPER_DETAIL, (copy.detail as CopyUiText.Message).key)
+        val detail = copy.detail as CopyUiText.Message
+        assertEquals(NativeRootCopyId.WRAPPER_DETAIL, detail.key)
+        val raw = (detail.args.single() as CopyArg.Literal).value
+        assertTrue(raw.startsWith("collection=COLLECTED"))
+        assertTrue(raw.contains("10768/0"))
+        assertTrue(method.detail.endsWith(raw))
     }
 
     @Test fun `wrapper method copy and canonical summary describe the same outcome`() {

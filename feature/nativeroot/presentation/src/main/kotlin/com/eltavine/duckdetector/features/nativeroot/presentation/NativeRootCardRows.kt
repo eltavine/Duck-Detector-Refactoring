@@ -17,8 +17,10 @@
 
 package com.eltavine.duckdetector.features.nativeroot.presentation
 
+import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFinding
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootFindingSeverity
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
@@ -26,6 +28,7 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodOutc
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResult
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
+import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootDetailRowCopy
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootDetailRowModel
 
 internal fun buildNativeRows(report: NativeRootReport): List<NativeRootDetailRowModel> {
@@ -166,69 +169,82 @@ internal fun placeholderRows(
 
 internal fun buildMethodRows(report: NativeRootReport): List<NativeRootDetailRowModel> {
     return when (report.stage) {
-        NativeRootStage.LOADING -> typedPlaceholderMethodRows(
-            placeholderMethodRows(
-                DetectorStatus.info(InfoKind.SUPPORT),
-                "Pending"
-            ),
-            report,
+        NativeRootStage.LOADING -> placeholderMethodRows(
+            DetectorStatus.info(InfoKind.SUPPORT),
+            "Pending",
+            NativeRootCopyId.VALUE_PENDING,
         )
 
-        NativeRootStage.FAILED -> typedPlaceholderMethodRows(
-            placeholderMethodRows(
-                DetectorStatus.info(InfoKind.ERROR),
-                "Failed"
-            ),
-            report,
+        NativeRootStage.FAILED -> placeholderMethodRows(
+            DetectorStatus.info(InfoKind.ERROR),
+            "Failed",
+            NativeRootCopyId.VALUE_FAILED,
         )
 
-        NativeRootStage.READY -> (report.methods + wrapperLeakMethod(report.wrapperLeak)).map { result ->
-            val row = NativeRootDetailRowModel(
-                label = result.label,
-                value = result.summary,
-                status = methodStatus(result),
-                detail = result.detail,
-                hiddenCopyText = if (result.method == NativeRootMethod.KSU_THRONE_HUNT) {
+        NativeRootStage.READY -> buildList {
+            for (result in report.methods) {
+                val diagnostics = if (result.method == NativeRootMethod.KSU_THRONE_HUNT) {
                     buildThroneHuntDiagnostics(report)
                 } else {
                     null
-                },
-                detailMonospace = true,
-            )
-            row.copy(copy = resultCopy(result, row))
-        } + srcuTimingRow(report.srcuTiming) + initRcTimingRow(report.initRcTiming) +
-            kernelSuTimingRow(report.kernelSuTiming) + kernelSuSyscallTimingRow(report.kernelSuSyscallTiming)
+                }
+                add(methodRow(result, diagnostics))
+            }
+            add(methodRow(wrapperLeakMethod(report.wrapperLeak)))
+            add(srcuTimingRow(report.srcuTiming))
+            add(initRcTimingRow(report.initRcTiming))
+            add(kernelSuTimingRow(report.kernelSuTiming))
+            add(kernelSuSyscallTimingRow(report.kernelSuSyscallTiming))
+        }
     }
 }
+
+private fun methodRow(result: NativeRootMethodResult, diagnostics: String? = null) =
+    NativeRootDetailRowModel(
+        label = result.label,
+        value = result.summary,
+        status = methodStatus(result),
+        detail = result.detail,
+        hiddenCopyText = diagnostics,
+        detailMonospace = true,
+        copy = methodCopy(result, diagnostics),
+    )
 
 private fun placeholderMethodRows(
     status: DetectorStatus,
     value: String,
-): List<NativeRootDetailRowModel> {
-    return listOf(
-        "ksuReadonlySupercall",
-        "prctlProbe",
-        "kernelSuPrctlTiming",
-        "kernelSuSyscallTiming",
-        "susfsSideChannel",
-        "selfProcessIoc",
-        "isolatedMountDrift",
-        "ksuThroneHunt",
-        "ksuManagerFingerprint",
-        "runtimeArtifacts",
-        "cgroupLeakage",
-        "kernelTraces",
-        "propertyResidue",
-        "tempRootArtifacts",
-        "nativeLibrary",
-        "signalSummary",
-    ).map { label ->
-        NativeRootDetailRowModel(
-            label = label,
-            value = value,
-            status = status,
+    valueKey: NativeRootCopyId,
+): List<NativeRootDetailRowModel> = buildList {
+    val valueCopy = UiText.Message(valueKey)
+    fun addPlaceholder(label: String, labelCopy: UiText) {
+        add(
+            NativeRootDetailRowModel(
+                label = label,
+                value = value,
+                status = status,
+                copy = NativeRootDetailRowCopy(label = labelCopy, value = valueCopy),
+            ),
         )
     }
+
+    fun addMethod(method: NativeRootMethod) = addPlaceholder(method.label, methodLabel(method))
+
+    addMethod(NativeRootMethod.KSU_READONLY_SUPERCALL)
+    addMethod(NativeRootMethod.PRCTL_PROBE)
+    addPlaceholder("kernelSuPrctlTiming", UiText.Message(NativeRootCopyId.METHOD_ROW_KSU_TIMING))
+    addPlaceholder("kernelSuSyscallTiming", UiText.Message(NativeRootCopyId.METHOD_ROW_SYSCALL_TIMING))
+    addMethod(NativeRootMethod.SUSFS_SIDE_CHANNEL)
+    addMethod(NativeRootMethod.SELF_PROCESS_IOC)
+    addMethod(NativeRootMethod.ISOLATED_MOUNT_DRIFT)
+    addMethod(NativeRootMethod.KSU_THRONE_HUNT)
+    addMethod(NativeRootMethod.KSU_MANAGER_FINGERPRINT)
+    addMethod(NativeRootMethod.RUNTIME_ARTIFACTS)
+    addMethod(NativeRootMethod.CGROUP_LEAKAGE)
+    addMethod(NativeRootMethod.KERNEL_TRACES)
+    addMethod(NativeRootMethod.PROPERTY_RESIDUE)
+    addMethod(NativeRootMethod.TEMP_ROOT_ARTIFACTS)
+    addMethod(NativeRootMethod.NATIVE_LIBRARY)
+    addMethod(NativeRootMethod.SIGNAL_SUMMARY)
 }
 
 private fun methodStatus(result: NativeRootMethodResult): DetectorStatus {

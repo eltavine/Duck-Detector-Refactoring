@@ -12,8 +12,9 @@ import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakCollectio
 import com.eltavine.duckdetector.features.nativeroot.domain.WrapperLeakVerdict
 
 fun wrapperLeakMethod(observation: KernelSuWrapperLeakObservation): NativeRootMethodResult {
-    val matched = observation.verdict == WrapperLeakVerdict.REPEATED_GROWTH
-    val summary = wrapperLeakSummary(observation, matched)
+    val verdict = observation.verdict
+    val matched = verdict == WrapperLeakVerdict.REPEATED_GROWTH
+    val summary = wrapperLeakSummary(observation.collection, verdict)
     val observationDetail = buildString {
         append("collection=${observation.collection}; errno=${observation.error}; rounds=${observation.completedRounds}; reopens=${observation.reopens}\n")
         append("Points: baseline, then [idle, direct, reopen, direct] x3, persistence. Values are median/spread.\n")
@@ -47,24 +48,25 @@ fun wrapperLeakMethod(observation: KernelSuWrapperLeakObservation): NativeRootMe
 private data class WrapperLeakSummary(val canonical: String, val key: NativeRootCopyId, val argument: String? = null)
 
 private fun wrapperLeakSummary(
-    observation: KernelSuWrapperLeakObservation,
-    matched: Boolean,
+    collection: WrapperLeakCollection,
+    verdict: WrapperLeakVerdict,
 ): WrapperLeakSummary = when {
-    matched -> WrapperLeakSummary("Repeated file-object growth", NativeRootCopyId.VALUE_DETECTED)
-    observation.collection == WrapperLeakCollection.NOT_REQUESTED ->
+    verdict == WrapperLeakVerdict.REPEATED_GROWTH ->
+        WrapperLeakSummary("Repeated file-object growth", NativeRootCopyId.VALUE_DETECTED)
+    collection == WrapperLeakCollection.NOT_REQUESTED ->
         WrapperLeakSummary("Not evaluated", NativeRootCopyId.WRAPPER_SUMMARY_NOT_EVALUATED)
-    observation.collection == WrapperLeakCollection.NO_CANDIDATE ->
+    collection == WrapperLeakCollection.NO_CANDIDATE ->
         WrapperLeakSummary("No wrapper candidate; not evaluated", NativeRootCopyId.WRAPPER_SUMMARY_NO_CANDIDATE)
-    observation.collection == WrapperLeakCollection.PERMISSION_LIMITED ->
+    collection == WrapperLeakCollection.PERMISSION_LIMITED ->
         WrapperLeakSummary("Permission limited", NativeRootCopyId.WRAPPER_SUMMARY_PERMISSION_LIMITED)
-    observation.verdict == WrapperLeakVerdict.NO_PATTERN ->
+    verdict == WrapperLeakVerdict.NO_PATTERN ->
         WrapperLeakSummary("Leak pattern not observed", NativeRootCopyId.WRAPPER_SUMMARY_NO_PATTERN)
-    observation.verdict == WrapperLeakVerdict.INCONCLUSIVE ->
+    verdict == WrapperLeakVerdict.INCONCLUSIVE ->
         WrapperLeakSummary("Inconclusive", NativeRootCopyId.WRAPPER_SUMMARY_INCONCLUSIVE)
     else -> WrapperLeakSummary(
-        "Unavailable: ${observation.collection}",
+        "Unavailable: $collection",
         NativeRootCopyId.WRAPPER_SUMMARY_UNAVAILABLE,
-        observation.collection.toString(),
+        collection.toString(),
     )
 }
 

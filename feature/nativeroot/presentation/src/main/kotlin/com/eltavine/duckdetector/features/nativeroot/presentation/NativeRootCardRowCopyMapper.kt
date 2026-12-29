@@ -83,16 +83,6 @@ internal val kernelPlaceholderKeys = listOf(
 )
 internal val propertyPlaceholderKeys = listOf(NativeRootCopyId.ROW_ROOT_PROPERTIES)
 
-internal val methodPlaceholderKeys = listOf(
-    NativeRootCopyId.ROW_KSU_SUPERCALL, NativeRootCopyId.ROW_KERNELSU_PRCTL,
-    NativeRootCopyId.METHOD_ROW_KSU_TIMING, NativeRootCopyId.METHOD_ROW_SYSCALL_TIMING,
-    NativeRootCopyId.ROW_SUSFS, NativeRootCopyId.ROW_SELF_PROCESS_IOC, NativeRootCopyId.ROW_ISOLATED_MOUNT_DRIFT,
-    NativeRootCopyId.ROW_THRONE_HUNT, NativeRootCopyId.ROW_MANAGER_FINGERPRINT, NativeRootCopyId.ROW_RUNTIME_PATHS,
-    NativeRootCopyId.ROW_CGROUP_LEAKAGE, NativeRootCopyId.METHOD_ROW_KERNEL_TRACES,
-    NativeRootCopyId.METHOD_ROW_PROPERTY_RESIDUE, NativeRootCopyId.METHOD_ROW_TEMP_ROOT,
-    NativeRootCopyId.METHOD_ROW_NATIVE_LIBRARY, NativeRootCopyId.METHOD_ROW_SIGNAL_SUMMARY,
-)
-
 private fun placeholderValueKey(report: NativeRootReport): NativeRootCopyId = when (report.stage) {
     NativeRootStage.FAILED -> NativeRootCopyId.VALUE_ERROR
     else -> NativeRootCopyId.VALUE_PENDING
@@ -144,31 +134,12 @@ private fun litCopy(row: NativeRootDetailRowModel) = NativeRootDetailRowCopy(
     detail = row.detail?.let(::lit),
 )
 
-internal fun resultCopy(result: NativeRootMethodResult, row: NativeRootDetailRowModel): NativeRootDetailRowCopy {
+internal fun methodCopy(result: NativeRootMethodResult, hiddenCopyText: String?): NativeRootDetailRowCopy {
     val typed = result.copy
     return NativeRootDetailRowCopy(
         label = typed?.label?.toCopyText() ?: methodLabel(result.method),
-        value = typed?.summary?.toCopyText() ?: lit(row.value),
-        detail = typed?.detail?.toCopyText() ?: row.detail?.let(::lit),
-        hiddenCopyText = row.hiddenCopyText?.let(::lit),
+        value = typed?.summary?.toCopyText() ?: lit(result.summary),
+        detail = typed?.detail?.toCopyText() ?: lit(result.detail),
+        hiddenCopyText = hiddenCopyText?.let(::lit),
     )
-}
-
-internal fun typedPlaceholderMethodRows(
-    rows: List<NativeRootDetailRowModel>,
-    report: NativeRootReport,
-): List<NativeRootDetailRowModel> {
-    val valueKey = when (report.stage) {
-        NativeRootStage.FAILED -> NativeRootCopyId.VALUE_FAILED
-        else -> NativeRootCopyId.VALUE_PENDING
-    }
-    return rows.mapIndexed { index, row ->
-        val labelKey = methodPlaceholderKeys.getOrNull(index)
-        row.copy(
-            copy = NativeRootDetailRowCopy(
-                label = labelKey?.let { m(it) } ?: lit(row.label),
-                value = m(valueKey),
-            ),
-        )
-    }
 }

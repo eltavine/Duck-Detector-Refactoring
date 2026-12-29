@@ -31,8 +31,6 @@ import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethodResu
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootNativeCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootStage
-import com.eltavine.duckdetector.features.nativeroot.domain.TextArg
-import com.eltavine.duckdetector.features.nativeroot.domain.UiText
 import com.eltavine.duckdetector.features.nativeroot.presentation.copy.NativeRootNativeCopyKey
 import com.eltavine.duckdetector.features.nativeroot.presentation.model.NativeRootDetailRowModel
 import org.junit.Assert.assertEquals
@@ -131,7 +129,7 @@ class NativeRootNativeCopyPresentationTest {
                 detail = DomainCopyText.Message(NativeRootCopyId.M_SUPERKEY_DETAIL, DomainCopyArg.Nested(label)),
             ),
         )
-        val mapped = buildMethodRows(report(methods = listOf(result))).first()
+        val mapped = buildMethodRows(report(methods = listOf(result))).single { it.label == result.label }
         val copy = mapped.copy!!
 
         assertEquals(NativeRootCopyId.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
@@ -152,11 +150,38 @@ class NativeRootNativeCopyPresentationTest {
             outcome = NativeRootMethodOutcome.CLEAN,
             detail = "raw superkey detail",
         )
-        val copy = buildMethodRows(report(methods = listOf(result))).first().copy!!
+        val copy = buildMethodRows(report(methods = listOf(result))).single { it.label == result.label }.copy!!
 
         assertEquals(NativeRootCopyId.METHOD_ROW_SUPERKEY, (copy.label as CopyUiText.Message).key)
         assertEquals(CopyUiText.Literal("Clean"), copy.value)
         assertEquals(CopyUiText.Literal("raw superkey detail"), copy.detail)
+    }
+
+    @Test
+    fun `method copy follows result order and leaves the four timing rows intact`() {
+        val methods = listOf(
+            NativeRootMethodResult(NativeRootMethod.SIGNAL_SUMMARY, "first", NativeRootMethodOutcome.CLEAN, "a"),
+            NativeRootMethodResult(NativeRootMethod.PRCTL_PROBE, "second", NativeRootMethodOutcome.SUPPORT, "b"),
+        )
+        val rows = buildMethodRows(report(methods = methods))
+        for ((index, result) in methods.withIndex()) {
+            val row = rows[index]
+            val copy = requireNotNull(row.copy)
+            assertEquals(result.label, row.label)
+            assertEquals(methodLabel(result.method), copy.label)
+            assertEquals(CopyUiText.Literal(result.summary), copy.value)
+            assertEquals(CopyUiText.Literal(result.detail), copy.detail)
+        }
+        assertEquals(
+            listOf(
+                NativeRootCopyId.METHOD_ROW_WRAPPER_LEAK,
+                NativeRootCopyId.ROW_SRCU_TIMING,
+                NativeRootCopyId.METHOD_INIT_RC_TIMING_LABEL,
+                NativeRootCopyId.METHOD_ROW_KSU_TIMING,
+                NativeRootCopyId.METHOD_ROW_SYSCALL_TIMING,
+            ),
+            rows.drop(methods.size).map { (it.copy!!.label as CopyUiText.Message).key },
+        )
     }
 
     private fun finding(copy: NativeRootFindingCopy?): NativeRootFinding = NativeRootFinding(

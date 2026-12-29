@@ -20,6 +20,7 @@ package com.eltavine.duckdetector.features.nativeroot.presentation
 import com.eltavine.duckdetector.core.copy.UiText
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootCopyId
 import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootMethod
+import com.eltavine.duckdetector.features.nativeroot.domain.NativeRootReport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,9 +67,31 @@ class NativeRootMethodCopyMappingTest {
     }
 
     @Test
-    fun `presentation reuses the domain identifier and round trips every entry`() {
+    fun `presentation reuses each domain identifier directly`() {
         NativeRootCopyId.entries.forEach { id ->
-            assertEquals("$id round trip", id, id.toCopyKey().toDomainId())
+            assertEquals(id, id.toCopyKey())
+        }
+    }
+
+    @Test
+    fun `placeholders keep method and timing labels paired with the stage value`() {
+        val stages = listOf(
+            NativeRootReport.loading() to NativeRootCopyId.VALUE_PENDING,
+            NativeRootReport.failed("failed") to NativeRootCopyId.VALUE_FAILED,
+        )
+        for ((report, value) in stages) {
+            val rows = buildMethodRows(report)
+            assertEquals(16, rows.size)
+            for (row in rows) {
+                val label = when (row.label) {
+                    "kernelSuPrctlTiming" -> UiText.Message(NativeRootCopyId.METHOD_ROW_KSU_TIMING)
+                    "kernelSuSyscallTiming" -> UiText.Message(NativeRootCopyId.METHOD_ROW_SYSCALL_TIMING)
+                    else -> methodLabel(NativeRootMethod.entries.single { it.label == row.label })
+                }
+                val copy = requireNotNull(row.copy)
+                assertEquals(label, copy.label)
+                assertEquals(UiText.Message(value), copy.value)
+            }
         }
     }
 }
