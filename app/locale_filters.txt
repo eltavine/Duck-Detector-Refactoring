@@ -1,0 +1,12 @@
+# Android resource qualifiers packaged into the app. Every entry must map to an
+# AppLanguage option and an entry in src/main/res/xml/locales_config.xml.
+en
+zh-rCN
+zh-rTW
+ar
+vi
+ko
+ja
+th
+uk
+pt-rBR

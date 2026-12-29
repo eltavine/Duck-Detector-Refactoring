@@ -25,11 +25,21 @@ plugins {
     id("io.github.xiaotong6666.uihelper.glasmio-assets")
 }
 
+val packagedLocaleFilters = rootProject.file("app/locale_filters.txt")
+    .readLines()
+    .map(String::trim)
+    .filter { it.isNotEmpty() && !it.startsWith("#") }
+
 android {
     namespace = "com.eltavine.duckdetector"
 
     defaultConfig {
         applicationId = "com.eltavine.duckdetector"
+    }
+
+    // Ship only the translations offered by AppLanguage and declared in locales_config.xml.
+    androidResources {
+        localeFilters += packagedLocaleFilters
     }
 
     // This fixture needs the app's assembled native library; its source stays with the feature.
