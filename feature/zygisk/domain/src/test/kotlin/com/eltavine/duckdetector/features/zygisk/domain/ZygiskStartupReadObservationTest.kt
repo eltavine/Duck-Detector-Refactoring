@@ -234,4 +234,42 @@ class ZygiskStartupReadObservationTest {
         )
         assertEquals(ZygiskStartupReadState.INCONCLUSIVE, unstable.state)
     }
+
+    @Test
+    fun unavailableAndInconclusiveReduceCoverageWithoutOverridingStrongerFindings() {
+        fun cleanBaseReport(observation: ZygiskStartupReadObservation) = ZygiskReport.loading().copy(
+            stage = ZygiskStage.READY,
+            fdTrapAvailable = true,
+            nativeAvailable = true,
+            tracerPid = 0,
+            simdStack = ZygiskSimdStackObservation(ZygiskSimdStackState.COLLECTED, 1, 0),
+            atexitTable = ZygiskAtexitObservation(state = ZygiskAtexitState.COLLECTED),
+            pthreadKeyTable = ZygiskPthreadKeyObservation(state = ZygiskPthreadKeyState.COLLECTED),
+            startupReadDiff = observation,
+        )
+
+        val clean = cleanBaseReport(ZygiskStartupReadObservation(state = ZygiskStartupReadState.CLEAN))
+        assertFalse(clean.startupReadDiff.reducedCoverage)
+        assertFalse(clean.supportOnly)
+        assertTrue(clean.fullyClean)
+        assertEquals(DetectorStatus.allClear(), clean.toDetectorStatus())
+
+        for (state in listOf(ZygiskStartupReadState.UNAVAILABLE, ZygiskStartupReadState.INCONCLUSIVE)) {
+            val reduced = cleanBaseReport(ZygiskStartupReadObservation(state = state))
+            assertTrue(reduced.startupReadDiff.reducedCoverage)
+            assertTrue(reduced.supportOnly)
+            assertFalse(reduced.fullyClean)
+            assertEquals(DetectorStatus.info(com.eltavine.duckdetector.core.evidence.InfoKind.SUPPORT), reduced.toDetectorStatus())
+
+            val withHeuristic = reduced.copy(heuristicHitCount = 1)
+            assertFalse(withHeuristic.supportOnly)
+            assertFalse(withHeuristic.fullyClean)
+            assertEquals(DetectorStatus.warning(), withHeuristic.toDetectorStatus())
+
+            val withStrongHit = reduced.copy(nativeStrongHitCount = 1)
+            assertFalse(withStrongHit.supportOnly)
+            assertFalse(withStrongHit.fullyClean)
+            assertEquals(DetectorStatus.danger(), withStrongHit.toDetectorStatus())
+        }
+    }
 }

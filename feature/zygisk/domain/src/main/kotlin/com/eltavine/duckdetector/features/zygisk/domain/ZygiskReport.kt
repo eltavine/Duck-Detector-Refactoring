@@ -143,6 +143,7 @@ data class ZygiskReport(
                     simdStack.state != ZygiskSimdStackState.COLLECTED ||
                     atexitTable.state != ZygiskAtexitState.COLLECTED ||
                     pthreadKeyTable.state != ZygiskPthreadKeyState.COLLECTED ||
+                    startupReadDiff.reducedCoverage ||
                     (systemPtrace.requested && systemPtrace.analysis.reducedCoverage))
 
     val fullyClean: Boolean
@@ -156,6 +157,7 @@ data class ZygiskReport(
                 tracerPid >= 0 &&
                 atexitTable.state == ZygiskAtexitState.COLLECTED &&
                 pthreadKeyTable.state == ZygiskPthreadKeyState.COLLECTED &&
+                !startupReadDiff.reducedCoverage &&
                 (!systemPtrace.requested || !systemPtrace.analysis.reducedCoverage)
 
     companion object {

@@ -19,25 +19,34 @@ package com.eltavine.duckdetector.features.zygisk.data.startup;
 
 import android.app.AppComponentFactory;
 import android.app.Application;
-import android.os.Process;
-import android.system.Os;
-import android.system.OsConstants;
-import java.io.FileDescriptor;
-import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ZygiskEarlyIoComponentFactory extends AppComponentFactory {
-    private static volatile boolean captured = false;
+    interface IoTextSupplier {
+        String read() throws Exception;
+    }
+
+    private static final AtomicBoolean CAPTURED = new AtomicBoolean(false);
     private static volatile long earlySyscr = -1L;
     private static volatile long earlyRchar = -1L;
     private static volatile String earlyError = null;
 
-    static {
-        captureIfReadHelper();
-    }
-
     public ZygiskEarlyIoComponentFactory() {
         super();
-        captureIfReadHelper();
+        captureAtAppComponentFactory();
+    }
+
+    /**
+     * Captures the pre-component /proc/self/io snapshot for startup read helper processes.
+     * SDK hosts that keep their own {@link AppComponentFactory} may call this from their
+     * factory constructor to opt into early snapshot collection.
+     */
+    public static void captureAtAppComponentFactory() {
+        captureIfReadHelper(Application.getProcessName(), ZygiskSelfIoReader::readSelfIoText);
+    }
+
+    public static boolean hasCapturedSnapshot() {
+        return CAPTURED.get();
     }
 
     public static long getEarlySyscr() {
@@ -52,85 +61,26 @@ public final class ZygiskEarlyIoComponentFactory extends AppComponentFactory {
         return earlyError;
     }
 
-    private static void captureIfReadHelper() {
-        if (captured) {
-            return;
-        }
-        String processName = Application.getProcessName();
+    static void captureIfReadHelper(String processName, IoTextSupplier reader) {
         if (processName == null || !processName.contains(":zygisk_read_")) {
             return;
         }
-        captured = true;
+        if (!CAPTURED.compareAndSet(false, true)) {
+            return;
+        }
         try {
-            String text = readSelfIoText();
-            parseIoText(text);
+            ZygiskSelfIoReader.IoCounters counters = ZygiskSelfIoReader.parseIoText(reader.read());
+            earlySyscr = counters.syscr;
+            earlyRchar = counters.rchar;
         } catch (Throwable error) {
             earlyError = error.getMessage() != null ? error.getMessage() : "early /proc/self/io read failed";
         }
     }
 
-    static String readSelfIoText() throws Exception {
-        int flags = OsConstants.O_RDONLY | OsConstants.O_CLOEXEC;
-        byte[] buffer = new byte[1024];
-        long original = Os.prctl(OsConstants.PR_GET_DUMPABLE, 0, 0, 0, 0);
-        FileDescriptor fd;
-        if (original == 0L) {
-            Os.prctl(OsConstants.PR_SET_DUMPABLE, 1, 0, 0, 0);
-            try {
-                fd = Os.open("/proc/self/io", flags, 0);
-            } finally {
-                try {
-                    Os.prctl(OsConstants.PR_SET_DUMPABLE, 0, 0, 0, 0);
-                } catch (Exception restoreError) {
-                    Process.killProcess(Process.myPid());
-                    throw restoreError;
-                }
-            }
-        } else {
-            fd = Os.open("/proc/self/io", flags, 0);
-        }
-        int count;
-        try {
-            count = Os.read(fd, buffer, 0, buffer.length);
-        } finally {
-            try {
-                Os.close(fd);
-            } catch (Exception ignored) {
-            }
-        }
-        if (count <= 0 || count >= buffer.length || buffer[count - 1] != '\n') {
-            throw new IllegalStateException("Incomplete /proc/self/io");
-        }
-        return new String(buffer, 0, count, StandardCharsets.US_ASCII);
-    }
-
-    private static void parseIoText(String text) {
-        long parsedSyscr = -1L;
-        long parsedRchar = -1L;
-        int start = 0;
-        int length = text.length();
-        while (start < length) {
-            int end = text.indexOf('\n', start);
-            if (end < 0) {
-                end = length;
-            }
-            String line = text.substring(start, end).trim();
-            if (line.startsWith("syscr:")) {
-                parsedSyscr = parsePositiveLong(line.substring(6).trim());
-            } else if (line.startsWith("rchar:")) {
-                parsedRchar = parsePositiveLong(line.substring(6).trim());
-            }
-            start = end + 1;
-        }
-        earlySyscr = parsedSyscr;
-        earlyRchar = parsedRchar;
-    }
-
-    private static long parsePositiveLong(String value) {
-        try {
-            return Long.parseLong(value);
-        } catch (NumberFormatException ignored) {
-            return -1L;
-        }
+    static void resetForTest() {
+        CAPTURED.set(false);
+        earlySyscr = -1L;
+        earlyRchar = -1L;
+        earlyError = null;
     }
 }

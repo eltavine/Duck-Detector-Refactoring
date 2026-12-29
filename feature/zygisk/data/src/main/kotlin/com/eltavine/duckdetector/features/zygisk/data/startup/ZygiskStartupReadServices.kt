@@ -47,20 +47,9 @@ abstract class BaseZygiskStartupReadService : Service() {
             return
         }
         try {
-            var syscr = -1L
-            var rchar = -1L
-            val text = ZygiskEarlyIoComponentFactory.readSelfIoText()
-            for (line in text.lineSequence()) {
-                val trimmed = line.trim()
-                when {
-                    trimmed.startsWith("syscr:") ->
-                        syscr = trimmed.removePrefix("syscr:").trim().toLongOrNull() ?: -1L
-                    trimmed.startsWith("rchar:") ->
-                        rchar = trimmed.removePrefix("rchar:").trim().toLongOrNull() ?: -1L
-                }
-            }
-            bundle.putLong(KEY_SYSCR, syscr)
-            bundle.putLong(KEY_RCHAR, rchar)
+            val counters = ZygiskSelfIoReader.parseIoText(ZygiskSelfIoReader.readSelfIoText())
+            bundle.putLong(KEY_SYSCR, counters.syscr)
+            bundle.putLong(KEY_RCHAR, counters.rchar)
             bundle.putLong(KEY_EARLY_SYSCR, ZygiskEarlyIoComponentFactory.getEarlySyscr())
             bundle.putLong(KEY_EARLY_RCHAR, ZygiskEarlyIoComponentFactory.getEarlyRchar())
             ZygiskEarlyIoComponentFactory.getEarlyError()?.let { bundle.putString(KEY_EARLY_ERROR, it) }
