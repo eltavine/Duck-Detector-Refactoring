@@ -18,7 +18,9 @@ package com.eltavine.duckdetector.ui.language
 
 import com.eltavine.duckdetector.features.settings.presentation.model.AppLanguage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppLanguageRuntimeTest {
@@ -84,6 +86,67 @@ class AppLanguageRuntimeTest {
             AppLanguage.SYSTEM,
             resolveAppLanguage(34, listOf("fr-FR"), storedTag = "ja"),
         )
+    }
+
+    @Test
+    fun android13UpgradeHandsOffAValidLegacyChoiceOnce() {
+        val handoff = planLegacyLanguageHandoff(33, emptyList(), storedTag = "ja")
+
+        assertEquals("ja", handoff.platformLanguageTag)
+        assertTrue(handoff.clearLegacyPreference)
+        assertEquals(
+            AppLanguage.JAPANESE,
+            resolveAppLanguage(33, listOf("ja"), storedTag = null),
+        )
+        assertEquals(
+            LegacyLanguageHandoff(),
+            planLegacyLanguageHandoff(33, listOf("ja"), storedTag = null),
+        )
+    }
+
+    @Test
+    fun existingPlatformChoiceWinsAndRetiresTheLegacyPreference() {
+        val handoff = planLegacyLanguageHandoff(33, listOf("ko-KR"), storedTag = "ja")
+
+        assertNull(handoff.platformLanguageTag)
+        assertTrue(handoff.clearLegacyPreference)
+        assertEquals(
+            AppLanguage.KOREAN,
+            resolveAppLanguage(33, listOf("ko-KR"), storedTag = null),
+        )
+    }
+
+    @Test
+    fun resettingToSystemAfterHandoffCannotRestoreTheLegacyChoice() {
+        val handoff = planLegacyLanguageHandoff(33, emptyList(), storedTag = "ja")
+        val migratedPlatformTags = listOf(requireNotNull(handoff.platformLanguageTag))
+        // The app selected system in Settings (an empty platform list) while the old file is gone.
+        val reset = planLegacyLanguageHandoff(33, emptyList(), storedTag = null)
+
+        assertTrue(handoff.clearLegacyPreference)
+        assertNull(reset.platformLanguageTag)
+        assertFalse(reset.clearLegacyPreference)
+        assertEquals(
+            AppLanguage.SYSTEM,
+            resolveAppLanguage(33, emptyList(), storedTag = null),
+        )
+        assertEquals(AppLanguage.JAPANESE, resolveAppLanguage(33, migratedPlatformTags, null))
+    }
+
+    @Test
+    fun invalidLegacyTagDoesNotBecomeAPlatformSelection() {
+        val handoff = planLegacyLanguageHandoff(33, emptyList(), storedTag = "fr-FR")
+
+        assertNull(handoff.platformLanguageTag)
+        assertFalse(handoff.clearLegacyPreference)
+        assertEquals(AppLanguage.SYSTEM, resolveAppLanguage(33, emptyList(), storedTag = null))
+    }
+
+    @Test
+    fun olderAndroidKeepsUsingTheLegacyPreferenceWithoutAHandoff() {
+        val handoff = planLegacyLanguageHandoff(32, emptyList(), storedTag = "ja")
+
+        assertEquals(LegacyLanguageHandoff(), handoff)
     }
 
     @Test

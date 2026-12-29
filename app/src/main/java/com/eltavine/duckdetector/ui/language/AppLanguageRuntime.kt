@@ -43,6 +43,33 @@ internal fun resolveAppLanguage(
     return AppLanguage.fromLanguageTag(selectedTag)
 }
 
+internal data class LegacyLanguageHandoff(
+    val platformLanguageTag: String? = null,
+    val clearLegacyPreference: Boolean = false,
+)
+
+/**
+ * Android 13 moves ownership of the app language to [LocaleManager], whose empty selection means
+ * "follow system". Hand off a valid pre-33 preference once so an OS upgrade preserves it, and
+ * retire it only when a platform choice already owns the decision.
+ */
+internal fun planLegacyLanguageHandoff(
+    sdkInt: Int,
+    platformLanguageTags: List<String>,
+    storedTag: String?,
+): LegacyLanguageHandoff {
+    if (sdkInt < 33) return LegacyLanguageHandoff()
+    if (platformLanguageTags.isNotEmpty()) {
+        return LegacyLanguageHandoff(clearLegacyPreference = storedTag != null)
+    }
+    val legacyTag = AppLanguage.fromLanguageTag(storedTag).tag
+        ?: return LegacyLanguageHandoff()
+    return LegacyLanguageHandoff(
+        platformLanguageTag = legacyTag,
+        clearLegacyPreference = true,
+    )
+}
+
 internal object AppLanguageRuntime {
     fun current(activity: Activity): AppLanguage {
         val sdkInt = Build.VERSION.SDK_INT
@@ -75,7 +102,10 @@ internal object AppLanguageRuntime {
     }
 
     fun wrap(context: Context): Context {
-        if (Build.VERSION.SDK_INT >= 33) return context
+        if (Build.VERSION.SDK_INT >= 33) {
+            handOffLegacyLanguage(context)
+            return context
+        }
         val storedTag = languagePreferences(context).getString(LANGUAGE_TAG, null)
         val selected = AppLanguage.fromLanguageTag(storedTag)
         val locale = selected.tag?.let(Locale::forLanguageTag)
@@ -89,10 +119,27 @@ internal object AppLanguageRuntime {
     }
 
     @RequiresApi(33)
-    private fun platformLanguageTags(activity: Activity): List<String> {
-        val manager = activity.getSystemService(LocaleManager::class.java) ?: return emptyList()
+    private fun platformLanguageTags(context: Context): List<String> {
+        val manager = context.getSystemService(LocaleManager::class.java) ?: return emptyList()
         val locales = manager.applicationLocales
         return List(locales.size()) { index -> locales[index].toLanguageTag() }
+    }
+
+    @RequiresApi(33)
+    private fun handOffLegacyLanguage(context: Context) {
+        val manager = context.getSystemService(LocaleManager::class.java) ?: return
+        val preferences = languagePreferences(context)
+        val handoff = planLegacyLanguageHandoff(
+            Build.VERSION.SDK_INT,
+            platformLanguageTags(context),
+            preferences.getString(LANGUAGE_TAG, null),
+        )
+        handoff.platformLanguageTag?.let { tag ->
+            manager.applicationLocales = LocaleList.forLanguageTags(tag)
+        }
+        if (handoff.clearLegacyPreference) {
+            preferences.edit().remove(LANGUAGE_TAG).apply()
+        }
     }
 
     @RequiresApi(33)
