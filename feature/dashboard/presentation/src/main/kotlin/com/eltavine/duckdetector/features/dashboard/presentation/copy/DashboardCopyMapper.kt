@@ -113,6 +113,7 @@ object DashboardCopyMapper {
             listOf(TextArg.Literal(formattedBuildTimeUtc)),
         ),
         exportHint = UiText.Message(DashboardCopyKey.EXPORT_REPORT_HINT),
+        rescan = UiText.Message(DashboardCopyKey.RESCAN),
     )
 
     fun loadingCopy(): DashboardLoadingCopy = DashboardLoadingCopy(

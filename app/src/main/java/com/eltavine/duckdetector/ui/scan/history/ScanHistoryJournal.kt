@@ -36,6 +36,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,6 +64,7 @@ internal class ScanHistoryJournal(private val file: File) {
     private val mutableIssue = MutableStateFlow<Issue?>(null)
     val issue = mutableIssue.asStateFlow()
     private var initialized = false
+    private val pendingWrites = MutableStateFlow(0)
     private val requests = Channel<WriteRequest>(Channel.UNLIMITED)
     private val writer by lazy {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -70,6 +73,8 @@ internal class ScanHistoryJournal(private val file: File) {
                     record(request.runId, request.session, request.epochMillis, request.verdict)
                 } catch (error: IOException) {
                     mutableIssue.value = Issue.Failed(error.toFailure(ScanHistoryFailureKind.SAVE))
+                } finally {
+                    pendingWrites.update { it - 1 }
                 }
             }
         }
@@ -77,7 +82,12 @@ internal class ScanHistoryJournal(private val file: File) {
 
     fun enqueue(runId: UUID, session: Int, epochMillis: Long, verdict: HistoricalVerdict) {
         writer
+        pendingWrites.update { it + 1 }
         check(requests.trySend(WriteRequest(runId, session, epochMillis, verdict)).isSuccess)
+    }
+
+    suspend fun awaitPendingWrites() {
+        pendingWrites.first { it == 0 }
     }
 
     suspend fun load() = mutex.withLock {

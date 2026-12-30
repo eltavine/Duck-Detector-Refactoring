@@ -57,6 +57,7 @@ limitations under the License.
     <string name="dashboard_detectors_section_title">检测项目</string>
     <string name="dashboard_detectors_count">%1$d 项</string>
     <string name="dashboard_copy_export_report_hint">导出完整报告</string>
+    <string name="dashboard_copy_rescan">重新扫描</string>
     <string name="dashboard_copy_report_saved">报告已保存</string>
     <string name="dashboard_copy_report_save_failed">保存失败：%1$s</string>
     <string name="dashboard_copy_report_save_failed_unknown">保存失败</string>

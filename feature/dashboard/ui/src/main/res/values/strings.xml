@@ -57,6 +57,7 @@ limitations under the License.
     <string name="dashboard_detectors_section_title">Detection items</string>
     <string name="dashboard_detectors_count">%1$d items</string>
     <string name="dashboard_copy_export_report_hint">Export full report</string>
+    <string name="dashboard_copy_rescan">Rescan</string>
     <string name="dashboard_copy_report_saved">Report saved</string>
     <string name="dashboard_copy_report_save_failed">Save failed: %1$s</string>
     <string name="dashboard_copy_report_save_failed_unknown">Save failed</string>

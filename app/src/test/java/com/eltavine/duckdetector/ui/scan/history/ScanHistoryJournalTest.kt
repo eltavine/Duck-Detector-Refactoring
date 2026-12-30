@@ -22,11 +22,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -101,9 +97,7 @@ class ScanHistoryJournalTest {
                 journal.enqueue(id, session + 1, session.toLong(), HistoricalVerdict.CLEAR)
             }
             journal.enqueue(id, 50, 50L, HistoricalVerdict.DANGER)
-            withContext(Dispatchers.IO) {
-                withTimeout(10_000) { journal.counts.first { it.clear == 50L } }
-            }
+            journal.awaitPendingWrites()
             assertEquals(50L, journal.counts.value.clear)
             assertEquals(0L, journal.counts.value.danger)
             assertEquals(50L * 37L, file.length())

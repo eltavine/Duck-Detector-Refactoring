@@ -72,6 +72,10 @@ limitations under the License.
             </intent-filter>
         </activity>
         <activity
+            android:name=".RescanActivity"
+            android:exported="false"
+            android:process=":rescan" />
+        <activity
             android:name=".MainActivity"
             android:exported="true" />
 
