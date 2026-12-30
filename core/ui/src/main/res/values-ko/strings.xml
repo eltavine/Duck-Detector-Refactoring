@@ -25,6 +25,7 @@ limitations under the License.
     <string name="card_collapse">카드 접기</string>
     <string name="card_expand">카드 펼치기</string>
     <string name="status_all_clear">이상 없음</string>
+    <string name="status_checking">확인 중</string>
     <string name="status_danger">위험</string>
     <string name="status_info">정보</string>
     <string name="status_info_error">오류</string>

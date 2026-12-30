@@ -19,6 +19,7 @@ limitations under the License.
     <string name="card_collapse">Згорнути картку</string>
     <string name="card_expand">Розгорнути картку</string>
     <string name="status_all_clear">Все гаразд</string>
+    <string name="status_checking">Перевірка</string>
     <string name="status_danger">Небезпека</string>
     <string name="status_info">Інформація</string>
     <string name="status_info_error">Помилка</string>

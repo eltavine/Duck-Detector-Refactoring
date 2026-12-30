@@ -66,6 +66,7 @@ import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectorId
 import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardExpansionSignal
+import com.eltavine.duckdetector.core.ui.components.LocalDetectorCardLoading
 import com.eltavine.duckdetector.core.ui.copy.resolve
 import com.eltavine.duckdetector.core.ui.detector.DetectorSession
 import com.eltavine.duckdetector.core.ui.detector.DeviceProfileSession
@@ -233,7 +234,10 @@ fun DashboardScreen(
                 key = { detector -> detector.id.value },
             ) { detector ->
                 val expansionSignal = expansionRequest?.takeIf { it.detectorId == detector.id }?.signal ?: 0L
-                CompositionLocalProvider(LocalDetectorCardExpansionSignal provides expansionSignal) {
+                CompositionLocalProvider(
+                    LocalDetectorCardExpansionSignal provides expansionSignal,
+                    LocalDetectorCardLoading provides (detector.id in uiState.overview.pendingDetectorIds),
+                ) {
                     detector.Card()
                 }
             }
