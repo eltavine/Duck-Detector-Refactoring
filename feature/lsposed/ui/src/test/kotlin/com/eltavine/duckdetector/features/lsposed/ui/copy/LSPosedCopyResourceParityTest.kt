@@ -72,7 +72,7 @@ class LSPosedCopyResourceParityTest {
             }
         }
 
-        assertEquals(248 + LSPosedRuntimeCopyKey.entries.size, expectedStrings.size)
+        assertEquals(260 + LSPosedRuntimeCopyKey.entries.size, expectedStrings.size)
         assertEquals(21, expectedPlurals.size)
         assertEquals(expectedStrings, en.strings.keys)
         assertEquals(expectedStrings, zh.strings.keys)

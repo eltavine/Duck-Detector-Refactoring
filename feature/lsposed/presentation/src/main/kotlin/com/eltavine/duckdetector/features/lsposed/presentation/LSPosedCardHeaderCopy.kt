@@ -54,6 +54,7 @@ internal fun buildVerdictCopy(report: LSPosedReport): UiText {
             report.policySignalCount > 0 -> lsposedText(LSPosedCopyKey.VERDICT_POLICY_SIGNALS)
             report.hasZygoteGroupWarning() -> lsposedText(LSPosedCopyKey.VERDICT_ZYGOTE_REVIEW)
             report.hasStartupIoWarning() -> lsposedText(LSPosedCopyKey.VERDICT_STARTUP_REVIEW)
+            report.hasPackageManagerWarning() -> lsposedText(LSPosedCopyKey.VERDICT_PACKAGE_MANAGER)
             report.hasWarningSignals -> lsposedPlural(
                 LSPosedCopyKey.VERDICT_WARNING_SIGNALS,
                 report.warningSignalCount,
@@ -73,6 +74,7 @@ internal fun buildSummaryCopy(report: LSPosedReport): UiText {
             report.hasDangerSignals -> lsposedText(LSPosedCopyKey.SUMMARY_DANGER)
             report.hasZygoteGroupWarning() -> lsposedText(LSPosedCopyKey.SUMMARY_ZYGOTE)
             report.hasStartupIoWarning() -> lsposedText(LSPosedCopyKey.SUMMARY_STARTUP)
+            report.hasPackageManagerWarning() -> lsposedText(LSPosedCopyKey.SUMMARY_PACKAGE_MANAGER)
             report.hasWarningSignals -> lsposedText(LSPosedCopyKey.SUMMARY_WARNING)
             report.hasReducedCoverage() -> lsposedText(LSPosedCopyKey.SUMMARY_REDUCED)
             else -> lsposedText(LSPosedCopyKey.SUMMARY_CLEAN)
@@ -125,38 +127,4 @@ private fun headerCountCopy(count: Int, reducedCoverage: Boolean): UiText = when
     count > 0 -> lsposedLiteral(count.toString())
     reducedCoverage -> lsposedText(LSPosedCopyKey.VALUE_NA)
     else -> lsposedText(LSPosedCopyKey.VALUE_NONE)
-}
-
-internal fun buildImpactCopy(report: LSPosedReport): List<UiText> {
-    return when (report.stage) {
-        LSPosedStage.LOADING -> listOf(lsposedText(LSPosedCopyKey.IMPACT_LOADING))
-        LSPosedStage.FAILED -> listOf(
-            report.errorMessage?.let(::lsposedLiteral)
-                ?: lsposedText(LSPosedCopyKey.IMPACT_FAILED_FALLBACK),
-        )
-        LSPosedStage.READY -> when {
-            report.hasDangerSignals -> listOf(
-                lsposedText(LSPosedCopyKey.IMPACT_DANGER_1),
-                lsposedText(LSPosedCopyKey.IMPACT_DANGER_2),
-            )
-            report.hasWarningSignals -> listOf(
-                lsposedText(
-                    when {
-                        report.hasZygoteGroupWarning() -> LSPosedCopyKey.IMPACT_WARNING_ZYGOTE
-                        report.hasStartupIoWarning() -> LSPosedCopyKey.IMPACT_WARNING_STARTUP
-                        else -> LSPosedCopyKey.IMPACT_WARNING_GENERIC
-                    },
-                ),
-                lsposedText(LSPosedCopyKey.IMPACT_WARNING_COMMON),
-            )
-            report.hasReducedCoverage() -> listOf(
-                lsposedText(LSPosedCopyKey.IMPACT_REDUCED_1),
-                lsposedText(LSPosedCopyKey.IMPACT_REDUCED_2),
-            )
-            else -> listOf(
-                lsposedText(LSPosedCopyKey.IMPACT_CLEAN_1),
-                lsposedText(LSPosedCopyKey.IMPACT_CLEAN_2),
-            )
-        }
-    }
 }

@@ -25,6 +25,7 @@ limitations under the License.
     <string name="lsposed_copy_verdict_policy_signals">Dirty SELinux policy signal(s)</string>
     <string name="lsposed_copy_verdict_zygote_review">Zygote permissions need review</string>
     <string name="lsposed_copy_verdict_startup_review">Cold-start I/O needs review</string>
+    <string name="lsposed_copy_verdict_package_manager">Package Manager validation bypass observed</string>
     <string name="lsposed_copy_verdict_reduced">LSPosed scan has reduced coverage</string>
     <string name="lsposed_copy_verdict_clean">No LSPosed/Xposed runtime signal</string>
     <string name="lsposed_copy_summary_loading">Class loading, ClassLoader chains, XposedBridge fields, callbacks, package metadata, stack traces, Binder bridges, zygote permission GID audits, runtime artifacts, logcat leaks, and LSPosed-specific native traces are collecting local evidence.</string>
@@ -32,6 +33,7 @@ limitations under the License.
     <string name="lsposed_copy_summary_danger">Binder bridge replies, loaded Xposed classes, XposedBridge fields, callback handlers, runtime artifacts, logcat leaks, zygote permission GID mismatches, dirty SELinux policy rules, stack trace signatures, or native LSPosed mappings indicate high-risk framework presence. Heap matches remain WARNING unless early evidence is independently corroborated.</string>
     <string name="lsposed_copy_summary_zygote">The plain isolated helper is missing readproc (GID 3009). Review the Zygote permissions details and any other findings. This group difference does not establish LSPosed injection or ptrace.</string>
     <string name="lsposed_copy_summary_startup">All three ordinary write counts exceeded the range estimated from live isolated starts and LSPosed-disabled controls. This statistical comparison does not identify LSPosed on its own.</string>
+    <string name="lsposed_copy_summary_package_manager">PackageInstaller requested user action for a deliberately invalid package. This suggests a validation anomaly in system_server and does not identify LSPosed or a specific hook.</string>
     <string name="lsposed_copy_summary_warning">Early Heap bytes, package and module metadata, Logcat traces, SELinux policy changes, and runtime anomalies require review. Runtime Heap is diagnostic-only and never raises the LSPosed verdict. A WARNING is not proof that this process is hooked.</string>
     <string name="lsposed_copy_summary_reduced">No LSPosed/Xposed signal surfaced from the available probes, but at least one runtime, package, logcat, or native evidence path was unavailable.</string>
     <string name="lsposed_copy_summary_clean">No Xposed class loading, ClassLoader, callback, Binder bridge, runtime artifact, logcat, stack, native maps, or Early Heap detection signal surfaced. Runtime Heap findings remain diagnostic-only.</string>
@@ -58,6 +60,7 @@ limitations under the License.
     <string name="lsposed_copy_impact_danger_2">This card still observes only a narrow runtime slice. Read it together with Memory, Native Root, Mount, and System Properties when the setup is actively hiding itself.</string>
     <string name="lsposed_copy_impact_warning_zygote">The isolated helper\'s groups differ from the reviewed AOSP path. Review zygote or process setup changes; missing readproc alone does not prove a hook framework is active.</string>
     <string name="lsposed_copy_impact_warning_startup">Review the ordinary and isolated counters, projected write counts and rank score. The comparison covers all threads and cannot identify a particular IPC exchange.</string>
+    <string name="lsposed_copy_impact_warning_package_manager">PackageInstaller requested user action for an invalid package. Review the validation path in system_server. This observation alone cannot identify LSPosed or a specific hook.</string>
     <string name="lsposed_copy_impact_warning_generic">Manager packages, Xposed module meta-data, or dirty SELinux policy drift show framework or root-policy residue, but they do not prove the current process is hooked right now.</string>
     <string name="lsposed_copy_impact_warning_common">Hardened setups can avoid exposing direct stack or class evidence in the current app, so yellow-only results still deserve correlation with other detector cards.</string>
     <string name="lsposed_copy_impact_reduced_1">No LSPosed/Xposed signal surfaced from available probes, but one or more runtime evidence paths were unavailable.</string>
@@ -136,6 +139,7 @@ limitations under the License.
     <string name="lsposed_copy_ml_native_heap">Native heap</string>
     <string name="lsposed_copy_ml_native_library">Native library</string>
     <string name="lsposed_copy_ml_art_classloaders">ART ClassLoaders</string>
+    <string name="lsposed_copy_ml_package_manager">Package Manager validation</string>
     <string name="lsposed_copy_ml_signal_summary">Signal summary</string>
     <string name="lsposed_copy_md_class_load">Resolve known Xposed, libXposed, and LSPosed runtime classes through boot and app-facing class loaders.</string>
     <string name="lsposed_copy_md_class_loader_chain">Walks app-facing ClassLoader parent chains and flags loader names or chain depth that resemble LSPosed/Xposed injection.</string>
@@ -151,8 +155,14 @@ limitations under the License.
     <string name="lsposed_copy_md_native_maps">Scans /proc/self/maps for LSPosed, XposedBridge, libXposed, LSPlant, EdXposed, and LSPatch runtime mappings.</string>
     <string name="lsposed_copy_md_native_heap">Only Early Heap generates a detection signal; Runtime Heap (%1$s) is diagnostic-only and does not affect severity. %2$s: %3$s</string>
     <string name="lsposed_copy_md_art_classloaders">Compares ART ClassLinker entries with JVM parent chains. Their count difference is heuristic and not a confirmed number of hidden loaders.</string>
+    <string name="lsposed_copy_md_package_manager">Submits an unsigned archive containing only a manifest to PackageInstaller. The expected result is STATUS_FAILURE_INVALID (4). A request for user action (-1) suggests a validation anomaly in system_server and cannot identify LSPosed. %1$s</string>
     <string name="lsposed_copy_md_native_library">JNI-backed maps and heap probes for LSPosed-specific runtime evidence.</string>
     <string name="lsposed_copy_md_signal_summary">Runtime classes, stacks, Binder replies and native mappings are distinct from indirect package and cold-start observations.</string>
+    <string name="lsposed_copy_ms_pm_rejected">Expected rejection (4)</string>
+    <string name="lsposed_copy_ms_pm_pending">Pending user action (-1)</string>
+    <string name="lsposed_copy_ms_pm_status">Status %1$s</string>
+    <string name="lsposed_copy_ms_pm_inconclusive">Inconclusive</string>
+    <string name="lsposed_copy_ms_pm_timed_out">Timed out</string>
     <string name="lsposed_copy_ms_early_runtime">Early %1$s / Runtime %2$s</string>
     <string name="lsposed_copy_ms_no_early_hits">No early hits</string>
     <string name="lsposed_copy_ms_early_limited">Early coverage limited</string>
@@ -160,6 +170,8 @@ limitations under the License.
     <string name="lsposed_copy_ms_art_gap">%1$s (%2$s count gap)</string>
     <string name="lsposed_copy_ms_art_observed">%1$s observed</string>
     <string name="lsposed_copy_sl_class_anomaly">Class loading anomalies</string>
+    <string name="lsposed_copy_sl_package_manager">Package Manager validation bypass</string>
+    <string name="lsposed_copy_sd_package_manager">PackageInstaller requested user action for a deliberately invalid package. This indicates a general validation anomaly in system_server and does not identify LSPosed or a specific hook. %1$s</string>
     <string name="lsposed_copy_sl_legacy_xposed_api">Legacy Xposed API</string>
     <string name="lsposed_copy_sl_libxposed_api">libXposed API</string>
     <string name="lsposed_copy_sl_lsposed_runtime">LSPosed service classes</string>

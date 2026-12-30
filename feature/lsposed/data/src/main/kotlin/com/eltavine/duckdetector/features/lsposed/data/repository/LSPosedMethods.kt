@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.features.lsposed.domain.LSPosedHeapAssessment
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethod
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodOutcome
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedMethodResult
+import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageManagerObservation
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedPackageVisibility
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedProbe
 import com.eltavine.duckdetector.features.lsposed.domain.LSPosedSignal
@@ -60,6 +61,7 @@ internal fun LSPosedRepository.buildMethods(
     heapAssessment: LSPosedHeapAssessment,
     loaderCensus: LSPosedClassLoaderCensus,
     signals: List<LSPosedSignal>,
+    packageManagerObservation: LSPosedPackageManagerObservation = LSPosedPackageManagerObservation(),
 ): List<LSPosedMethodResult> {
     val reduced = !nativeSnapshot.available ||
             !nativeSnapshot.mapsAvailable ||
@@ -69,6 +71,7 @@ internal fun LSPosedRepository.buildMethods(
             !runtimeArtifactResult.available ||
             !logcatResult.available ||
             startupIo.coverageLimited || serverObservation.coverageLimited || timingObservation.coverageLimited ||
+            !packageManagerObservation.hasCompleteCoverage ||
             packageVisibility != LSPosedPackageVisibility.FULL
     return listOf(
         LSPosedMethod.CLASS_LOAD.result(
@@ -307,6 +310,7 @@ internal fun LSPosedRepository.buildMethods(
             detail = "JNI-backed maps and heap probes for LSPosed-specific runtime evidence.",
             detailCopy = lsposedText(LSPosedCopyKey.MD_NATIVE_LIBRARY),
         ),
+        packageManagerMethod(packageManagerObservation),
         LSPosedMethod.SIGNAL_SUMMARY.result(
             summary = when {
                 signals.any { it.severity == LSPosedSignalSeverity.DANGER } ->

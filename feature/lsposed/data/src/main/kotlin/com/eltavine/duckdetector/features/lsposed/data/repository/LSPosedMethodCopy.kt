@@ -39,6 +39,7 @@ internal fun LSPosedMethod.labelCopy(): LSPosedText = lsposedText(
         LSPosedMethod.NATIVE_HEAP -> LSPosedCopyKey.ML_NATIVE_HEAP
         LSPosedMethod.NATIVE_LIBRARY -> LSPosedCopyKey.ML_NATIVE_LIBRARY
         LSPosedMethod.ART_CLASSLOADERS -> LSPosedCopyKey.ML_ART_CLASSLOADERS
+        LSPosedMethod.PACKAGE_MANAGER_PROBE -> LSPosedCopyKey.ML_PACKAGE_MANAGER
         LSPosedMethod.SIGNAL_SUMMARY -> LSPosedCopyKey.ML_SIGNAL_SUMMARY
     },
 )
