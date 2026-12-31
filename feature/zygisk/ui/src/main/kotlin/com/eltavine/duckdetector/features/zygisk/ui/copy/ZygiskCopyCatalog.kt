@@ -126,6 +126,7 @@ val ZygiskCopyCatalog: AndroidCopyCatalog =
             ZygiskCopyKey.METHOD_ATEXIT_HANDLERS -> text(R.string.zygisk_copy_method_atexit_handlers)
             ZygiskCopyKey.METHOD_PTHREAD_KEY_DESTRUCTORS -> text(R.string.zygisk_copy_method_pthread_key_destructors)
             ZygiskCopyKey.METHOD_SIMD_STACK_RESIDUE -> text(R.string.zygisk_copy_method_simd_stack_residue)
+            ZygiskCopyKey.METHOD_STARTUP_READ_DIFF -> text(R.string.zygisk_copy_method_startup_read_diff)
             ZygiskCopyKey.METHOD_PROVIDER_STARTUP_IO -> text(R.string.zygisk_copy_method_provider_startup_io)
             ZygiskCopyKey.METHOD_PROVIDER_CONFIGURATION -> text(R.string.zygisk_copy_method_provider_configuration)
             ZygiskCopyKey.METHOD_DETAIL_FD_TRAP_FALLBACK -> text(R.string.zygisk_copy_method_detail_fd_trap_fallback)

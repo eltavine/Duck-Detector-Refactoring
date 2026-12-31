@@ -121,6 +121,30 @@ The preload runs each detector's app zygote work, such as Native Root's throne-h
 
 Each step of the preload is logged at info level under the `DuckZygotePreload` tag. If the app zygote is killed during the preload, it leaves no crash report, and the last line under that tag names the step it had reached.
 
+### Early startup read I/O (`AppComponentFactory`)
+
+The SDK's manifest does **not** set `android:appComponentFactory`, so it never replaces or conflicts with a host's own factory or AndroidX's `CoreComponentFactory`. To enable Zygisk's pre-`AppComponentFactory` startup read comparison:
+
+- If your application has no custom `AppComponentFactory`, declare `DuckDetectorAppComponentFactory` in your own manifest:
+
+```xml
+<application
+    android:appComponentFactory="com.eltavine.duckdetector.sdk.DuckDetectorAppComponentFactory"
+    tools:replace="android:appComponentFactory">
+```
+
+- If your application already has its own `AppComponentFactory`, keep it in your manifest and call `DuckDetectorAppComponentFactory.captureAtAppComponentFactory()` from its constructor (or delegate component creation through `DuckDetectorAppComponentFactory(hostFactory)`):
+
+```kotlin
+class HostAppComponentFactory : AppComponentFactory() {
+    init {
+        DuckDetectorAppComponentFactory.captureAtAppComponentFactory()
+    }
+}
+```
+
+Without this hook, the pre-factory comparison fails closed as inconclusive (`InfoKind.SUPPORT`) while the isolated-vs-app-zygote startup read comparison continues to run.
+
 ### Early launch capture
 
 The Mount and Virtualization detectors compare their scan with evidence captured before the first Java activity. Make the SDK's launcher your launch activity and name the activity it hands over to:

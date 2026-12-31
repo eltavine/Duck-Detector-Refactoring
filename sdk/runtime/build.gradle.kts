@@ -58,6 +58,7 @@ kotlin {
 
 dependencies {
     implementation(project(":capability:earlypreload:data"))
+    implementation(project(":capability:helperprocess:data"))
     implementation(project(":capability:packageinventory:data"))
     implementation(project(":capability:packageinventory:domain"))
     implementation(project(":capability:selinuxpolicy:data"))

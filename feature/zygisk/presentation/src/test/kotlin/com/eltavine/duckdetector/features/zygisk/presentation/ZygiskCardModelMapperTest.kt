@@ -167,6 +167,7 @@ class ZygiskCardModelMapperTest {
                 "Exit-handler table" to ZygiskRowIcon.LINKER,
                 "Thread-key table" to ZygiskRowIcon.LINKER,
                 "Initial-stack SIMD residue" to ZygiskRowIcon.MEMORY,
+                "Startup read I/O self-calibration" to ZygiskRowIcon.CROSS_PROCESS,
                 "Zygisk startup I/O" to ZygiskRowIcon.CROSS_PROCESS,
                 "Zygisk provider configuration" to null,
             ),
@@ -262,6 +263,32 @@ class ZygiskCardModelMapperTest {
         assertEquals(DetectorStatus.info(InfoKind.SUPPORT), mapper.map(result).status)
         assertEquals("Limited coverage", mapper.map(result).signalRows.single().value)
         assertEquals("The startup comparison could not collect three valid pairs.", mapper.map(result).summary)
+    }
+
+    @Test fun `early startup read residual maps to warning while isolated startup read stays danger`() {
+        val early = report().copy(
+            startupReadDiff = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation(
+                state = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadState.DETECTED,
+                trigger = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY,
+                earlyDeltaSyscr = 8L,
+                earlyDeltaReadRes = 846L,
+            ),
+        )
+        val earlyModel = mapper.map(early)
+        assertEquals(DetectorStatus.warning(), earlyModel.status)
+        assertEquals("One heuristic family needs review", earlyModel.verdict)
+
+        val isolated = report().copy(
+            startupReadDiff = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation(
+                state = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadState.DETECTED,
+                trigger = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger.ISOLATED_VS_APP_ZYGOTE,
+                deltaSyscr = 1530L,
+                syscrRatio = 37.4,
+            ),
+        )
+        val isolatedModel = mapper.map(isolated)
+        assertEquals(DetectorStatus.danger(), isolatedModel.status)
+        assertEquals("Startup read I/O anomaly detected", isolatedModel.verdict)
     }
 
     private fun report(

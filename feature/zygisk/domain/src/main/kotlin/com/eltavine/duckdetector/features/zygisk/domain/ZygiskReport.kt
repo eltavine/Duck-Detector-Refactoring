@@ -70,6 +70,7 @@ enum class ZygiskMethod(val label: String) {
     ATEXIT_HANDLERS("Exit-handler table"),
     PTHREAD_KEY_DESTRUCTORS("Thread-key table"),
     SIMD_STACK_RESIDUE("Initial-stack SIMD residue"),
+    STARTUP_READ_DIFF("Startup read I/O self-calibration"),
     PROVIDER_STARTUP_IO("Zygisk startup I/O"),
     PROVIDER_CONFIGURATION("Zygisk provider configuration"),
 }
@@ -104,16 +105,19 @@ data class ZygiskReport(
     val simdStack: ZygiskSimdStackObservation = ZygiskSimdStackObservation(),
     val provider: ZygiskProviderObservation = ZygiskProviderObservation(),
     val startupIo: ZygiskStartupIo? = null,
+    val startupReadDiff: ZygiskStartupReadObservation = ZygiskStartupReadObservation(),
     val referenceKinds: List<ZygiskReferenceKind> = emptyList(),
 ) {
     val strongHitCount: Int
-        get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount + if (fdTrapDetected) 1 else 0
+        get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount +
+            (if (fdTrapDetected) 1 else 0) +
+            (if (startupReadDiff.strongDetected) 1 else 0)
 
     val effectiveHeuristicHitCount: Int
         get() = maxOf(
             heuristicHitCount,
             // Specialization I/O can have the same cause as other runtime residue.
-            if (startupIo?.hasEvidence == true) 1 else 0,
+            if (startupIo?.hasEvidence == true || startupReadDiff.warningDetected) 1 else 0,
             if (simdStack.hasEvidence) 1 else 0,
             (if (atexitTable.hasEvidence) 1 else 0) + (if (pthreadKeyTable.hasEvidence) 1 else 0),
         )
@@ -139,6 +143,7 @@ data class ZygiskReport(
                     simdStack.state != ZygiskSimdStackState.COLLECTED ||
                     atexitTable.state != ZygiskAtexitState.COLLECTED ||
                     pthreadKeyTable.state != ZygiskPthreadKeyState.COLLECTED ||
+                    startupReadDiff.reducedCoverage ||
                     (systemPtrace.requested && systemPtrace.analysis.reducedCoverage))
 
     val fullyClean: Boolean
@@ -152,6 +157,7 @@ data class ZygiskReport(
                 tracerPid >= 0 &&
                 atexitTable.state == ZygiskAtexitState.COLLECTED &&
                 pthreadKeyTable.state == ZygiskPthreadKeyState.COLLECTED &&
+                !startupReadDiff.reducedCoverage &&
                 (!systemPtrace.requested || !systemPtrace.analysis.reducedCoverage)
 
     companion object {

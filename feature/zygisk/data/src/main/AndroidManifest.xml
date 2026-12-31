@@ -19,7 +19,6 @@ limitations under the License.
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!-- A plain isolated fork keeps readproc; app_zygote must not be used here -->
         <service
             android:name="com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceService"
             android:process=":ptrace_io"
@@ -30,6 +29,38 @@ limitations under the License.
             android:name="com.eltavine.duckdetector.features.zygisk.data.fdtrap.ZygiskFdTrapDetectorService"
             android:exported="false"
             android:process=":zygisk_fd_detector" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskPlainIsoReadService1"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:useAppZygote="false"
+            android:process=":zygisk_read_iso1" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskPlainIsoReadService2"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:useAppZygote="false"
+            android:process=":zygisk_read_iso2" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskAppZygoteReadService1"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:useAppZygote="true"
+            android:process=":zygisk_read_az1" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskAppZygoteReadService2"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:useAppZygote="true"
+            android:process=":zygisk_read_az2" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskOrdinaryReadService1"
+            android:exported="false"
+            android:process=":zygisk_read_ord1" />
+        <service
+            android:name="com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskOrdinaryReadService2"
+            android:exported="false"
+            android:process=":zygisk_read_ord2" />
     </application>
 
 </manifest>

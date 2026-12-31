@@ -41,6 +41,7 @@ limitations under the License.
 
     <application
         android:allowBackup="false"
+        android:appComponentFactory="com.eltavine.duckdetector.sdk.DuckDetectorAppComponentFactory"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
@@ -50,6 +51,7 @@ limitations under the License.
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.DuckDetector"
+        tools:replace="android:appComponentFactory"
         tools:targetApi="tiramisu">
         <meta-data
             android:name="com.eltavine.duckdetector.PRELOAD_VERSION_CODE"
