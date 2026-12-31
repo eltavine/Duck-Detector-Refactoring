@@ -36,6 +36,8 @@ class DashboardChromeCopyResolutionTest {
         assertEquals("构建时间（UTC）· 2026-12-28 00:00", chinese.resolve(chrome.buildTimeLabel))
         assertEquals("Export full report", english.resolve(chrome.exportHint))
         assertEquals("导出完整报告", chinese.resolve(chrome.exportHint))
+        assertEquals("Rescan", english.resolve(chrome.rescan))
+        assertEquals("重新扫描", chinese.resolve(chrome.rescan))
 
         val loading = DashboardCopyMapper.loadingCopy()
         assertEquals("Running local checks", english.resolve(loading.title))

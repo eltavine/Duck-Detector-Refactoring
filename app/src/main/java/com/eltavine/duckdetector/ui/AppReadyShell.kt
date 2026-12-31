@@ -74,6 +74,7 @@ import com.eltavine.duckdetector.features.update.ui.UpdateDownloadFailureToast
 import com.eltavine.duckdetector.features.update.ui.UpdateViewModel
 import com.eltavine.duckdetector.notifications.ScanProgressNotificationSnapshot
 import com.eltavine.duckdetector.notifications.ScanProgressNotifier
+import com.eltavine.duckdetector.restartForScan
 import com.eltavine.duckdetector.ui.scan.DetectorScanViewModel
 import com.eltavine.duckdetector.ui.scan.history.ScanHistoryJournal
 import com.eltavine.duckdetector.ui.shell.AppDestination
@@ -274,6 +275,12 @@ internal fun AppReadyShell(
                     when (page) {
                         0 -> DashboardScreen(
                             uiState = dashboardState,
+                            onRescan = {
+                                scope.launch {
+                                    history.awaitPendingWrites()
+                                    context.restartForScan()
+                                }
+                            },
                             history = scanHistory,
                             detectors = detectors,
                             deviceProfile = deviceProfile,

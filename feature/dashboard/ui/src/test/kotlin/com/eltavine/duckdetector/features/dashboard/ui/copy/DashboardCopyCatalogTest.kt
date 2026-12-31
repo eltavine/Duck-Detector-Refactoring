@@ -29,7 +29,6 @@ class DashboardCopyCatalogTest {
     @Test
     fun `catalog binds every dashboard copy key exactly once`() {
         val keys = DashboardCopyKey.entries
-        assertEquals(41, keys.size)
         assertEquals(keys.toSet(), DashboardCopyCatalog.keys)
         assertEquals(keys.size, DashboardCopyCatalog.size)
         for (key in keys) {
@@ -60,6 +59,7 @@ class DashboardCopyCatalogTest {
 
     private fun expectedResourceId(key: DashboardCopyKey): Int = when (key) {
         DashboardCopyKey.EXPORT_REPORT_HINT -> R.string.dashboard_copy_export_report_hint
+        DashboardCopyKey.RESCAN -> R.string.dashboard_copy_rescan
         DashboardCopyKey.REPORT_SAVED -> R.string.dashboard_copy_report_saved
         DashboardCopyKey.REPORT_SAVE_FAILED -> R.string.dashboard_copy_report_save_failed
         DashboardCopyKey.REPORT_SAVE_FAILED_UNKNOWN -> R.string.dashboard_copy_report_save_failed_unknown

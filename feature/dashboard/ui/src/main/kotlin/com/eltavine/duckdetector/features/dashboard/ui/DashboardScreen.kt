@@ -93,6 +93,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun DashboardScreen(
     uiState: DashboardUiState,
+    onRescan: () -> Unit,
     history: ScanHistoryCounts = ScanHistoryCounts(),
     detectors: List<DetectorSession>,
     deviceProfile: DeviceProfileSession,
@@ -184,6 +185,7 @@ fun DashboardScreen(
                     overview = uiState.overview,
                     findings = uiState.topFindings,
                     showLoadingOverlay = uiState.isLoading,
+                    onRescan = onRescan,
                     onExportReport = exportReport,
                     onFindingClick = { finding ->
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
@@ -258,6 +260,7 @@ private fun DashboardSummarySection(
     overview: DashboardOverviewModel,
     findings: List<DashboardFindingModel>,
     showLoadingOverlay: Boolean,
+    onRescan: () -> Unit,
     onExportReport: () -> Unit,
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
@@ -265,7 +268,7 @@ private fun DashboardSummarySection(
         DashboardLoadingOverlay()
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
-            DashboardOverviewCard(model = overview, onExportReport = onExportReport)
+            DashboardOverviewCard(model = overview, onExportReport = onExportReport, onRescan = onRescan)
             DashboardFindingsCard(
                 findings = findings,
                 onFindingClick = onFindingClick,

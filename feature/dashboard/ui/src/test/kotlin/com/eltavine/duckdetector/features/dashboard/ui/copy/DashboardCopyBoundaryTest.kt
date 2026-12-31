@@ -106,9 +106,8 @@ class DashboardCopyBoundaryTest {
     fun `catalog binds every key to its own copy resource and never legacy resources`() {
         val catalog = sources.getValue("copy/DashboardCopyCatalog.kt")
         val names = RESOURCE_REF.findAll(catalog).map { it.groupValues[1] }.toList()
-        assertEquals(41, names.size)
-        assertEquals(41, names.toSet().size)
         val expected = DashboardCopyKey.entries.map { DashboardCopyTestResources.resourceName(it) }.toSet()
+        assertEquals(expected.size, names.size)
         assertEquals(expected, names.toSet())
     }
 

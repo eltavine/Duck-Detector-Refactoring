@@ -25,6 +25,7 @@ import com.eltavine.duckdetector.features.dashboard.ui.R
 val DashboardCopyCatalog: AndroidCopyCatalog = AndroidCopyCatalog.from(DashboardCopyKey.entries) { key ->
     when (key) {
         DashboardCopyKey.EXPORT_REPORT_HINT -> CopyEntry.Text(R.string.dashboard_copy_export_report_hint)
+        DashboardCopyKey.RESCAN -> CopyEntry.Text(R.string.dashboard_copy_rescan)
         DashboardCopyKey.REPORT_SAVED -> CopyEntry.Text(R.string.dashboard_copy_report_saved)
         DashboardCopyKey.REPORT_SAVE_FAILED -> CopyEntry.Text(R.string.dashboard_copy_report_save_failed)
         DashboardCopyKey.REPORT_SAVE_FAILED_UNKNOWN -> CopyEntry.Text(R.string.dashboard_copy_report_save_failed_unknown)

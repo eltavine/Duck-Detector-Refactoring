@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.GppBad
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material.icons.rounded.Verified
@@ -74,6 +75,7 @@ import com.eltavine.duckdetector.features.dashboard.ui.copy.DashboardOwnedCopy
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import com.eltavine.duckdetector.core.ui.components.DuckIcon
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveStatusHeroCard
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveTonalButton
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioCardRow
 import io.github.xiaotong6666.uihelper.adaptive.StatusHeroTone
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
@@ -82,17 +84,8 @@ import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 internal fun DashboardOverviewCard(
     model: DashboardOverviewModel,
     onExportReport: () -> Unit,
-) {
-    DashboardOwnedCopy {
-        DashboardOverviewCardContent(model = model, onExportReport = onExportReport)
-    }
-}
-
-@Composable
-private fun DashboardOverviewCardContent(
-    model: DashboardOverviewModel,
-    onExportReport: () -> Unit,
-) {
+    onRescan: () -> Unit,
+) = DashboardOwnedCopy {
     val palette = DuckTheme.palette
     val buildInfo = LocalAppBuildInfo.current
     val copy = model.copy
@@ -175,7 +168,7 @@ private fun DashboardOverviewCardContent(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(if (fluent) 10.dp else 12.dp),
         ) {
-            OverviewTitle(model = model)
+            OverviewTitle(model, chromeCopy.rescan.resolve(), onRescan)
             DetectorHairline()
             OverviewMetrics(metrics = copy.metrics)
         }
@@ -297,10 +290,9 @@ private fun ReportMetaLine(icon: androidx.compose.ui.graphics.vector.ImageVector
 
 /** The title is one line, or the scan's completion time over its duration. */
 @Composable
-private fun OverviewTitle(model: DashboardOverviewModel) {
-    val lines = model.copy.title.resolve().lines().filter { it.isNotBlank() }
+private fun OverviewTitle(model: DashboardOverviewModel, rescanLabel: String, onRescan: () -> Unit) {
     Row(
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (model.showTitleIcon) {
@@ -308,18 +300,19 @@ private fun OverviewTitle(model: DashboardOverviewModel) {
                 imageVector = Icons.Outlined.Timer,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(14.dp),
+                modifier = Modifier.size(14.dp),
             )
         }
         WrapSafeText(
-            text = lines.joinToString(separator = " · "),
+            text = model.copy.title.resolve(),
+            modifier = Modifier.weight(1f),
             style = DuckTypography.Footnote,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
+        AdaptiveTonalButton(onClick = onRescan) {
+            DuckIcon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
+            WrapSafeText(text = rescanLabel, modifier = Modifier.padding(start = 6.dp))
+        }
     }
 }
 

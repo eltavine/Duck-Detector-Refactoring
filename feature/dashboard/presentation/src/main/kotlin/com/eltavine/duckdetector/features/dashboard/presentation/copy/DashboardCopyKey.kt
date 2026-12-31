@@ -26,6 +26,7 @@ import com.eltavine.duckdetector.core.copy.CopyKey
  */
 enum class DashboardCopyKey : CopyKey {
     EXPORT_REPORT_HINT,
+    RESCAN,
     REPORT_SAVED,
     REPORT_SAVE_FAILED,
     REPORT_SAVE_FAILED_UNKNOWN,

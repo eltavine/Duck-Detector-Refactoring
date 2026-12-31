@@ -40,6 +40,7 @@ data class DashboardOverviewChromeCopy(
     val versionLabel: UiText,
     val buildTimeLabel: UiText,
     val exportHint: UiText,
+    val rescan: UiText,
 )
 
 /** Typed source of the three text slots in a finding row. */

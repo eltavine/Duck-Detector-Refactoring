@@ -17,9 +17,17 @@
 
 package com.eltavine.duckdetector
 
+import android.app.Activity
+import android.app.NativeActivity
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Message
+import android.os.Messenger
+import android.os.RemoteException
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.FrameLayout
@@ -34,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.content.IntentCompat
 import com.eltavine.duckdetector.core.designsystem.theme.DuckDetectorTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckMiuixStyle
 import com.eltavine.duckdetector.core.designsystem.theme.FluentCoolMicaState
@@ -57,6 +66,7 @@ import io.github.xiaotong6666.uihelper.mode.LocalMiuixVisualStyle
 import io.github.xiaotong6666.uihelper.mode.MiuixVisualStyle
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 // Debug-only visual comparison without changing saved appearance preferences.
 private const val EXTRA_FLUENT_COOL_NAVIGATION = "com.eltavine.duckdetector.extra.FLUENT_COOL_NAVIGATION"
@@ -177,4 +187,30 @@ class MainActivity : ComponentActivity() {
         buildTimeUtc = BuildConfig.BUILD_TIME_UTC,
         isAlphaVersion = BuildConfig.isAlphaVersion,
     )
+}
+
+private const val EXTRA_EXIT = "exit"
+
+internal fun Context.restartForScan() {
+    val exit = Messenger(Handler(mainLooper) { exitProcess(0) })
+    startActivity(Intent(this, RescanActivity::class.java).putExtra(EXTRA_EXIT, exit))
+}
+
+internal class RescanActivity : Activity(), IBinder.DeathRecipient {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val exit = IntentCompat.getParcelableExtra(intent, EXTRA_EXIT, Messenger::class.java) ?: return finish()
+        try {
+            exit.binder.linkToDeath(this, 0)
+            exit.send(Message.obtain())
+        } catch (_: RemoteException) {
+            binderDied()
+        }
+    }
+
+    override fun binderDied() = runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        startActivity(Intent.makeRestartActivityTask(ComponentName(this, NativeActivity::class.java)))
+        finish()
+    }
 }
