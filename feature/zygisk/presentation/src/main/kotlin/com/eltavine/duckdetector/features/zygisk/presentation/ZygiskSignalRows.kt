@@ -115,6 +115,7 @@ internal fun ZygiskSignalGroup.rowIcon(): ZygiskRowIcon? = when (this) {
 }
 
 internal fun ZygiskMethod.rowIcon(): ZygiskRowIcon? = when (this) {
+    ZygiskMethod.STARTUP_PROCFS_TIMING,
     ZygiskMethod.STARTUP_READ_DIFF,
     ZygiskMethod.PROVIDER_STARTUP_IO,
     ZygiskMethod.CROSS_PROCESS_FD_TRAP -> ZygiskRowIcon.CROSS_PROCESS

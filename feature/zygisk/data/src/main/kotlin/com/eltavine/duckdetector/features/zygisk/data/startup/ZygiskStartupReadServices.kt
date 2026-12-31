@@ -64,10 +64,14 @@ abstract class BaseZygiskStartupReadService : Service() {
 
     override fun onBind(intent: Intent?): IBinder {
         val handler = Handler(Looper.getMainLooper()) { request ->
+            if (request.what != MSG_REQUEST) return@Handler true
+            val recipient = request.replyTo ?: return@Handler true
             val reply = Message.obtain(null, MSG_REPLY)
-            reply.data = capturedBundle
+            reply.data = Bundle(capturedBundle).apply {
+                putProcfsSnapshot(StartupEarlyIoCapture.takeProcfsSnapshot())
+            }
             try {
-                request.replyTo?.send(reply)
+                recipient.send(reply)
             } catch (_: RemoteException) {
             }
             true

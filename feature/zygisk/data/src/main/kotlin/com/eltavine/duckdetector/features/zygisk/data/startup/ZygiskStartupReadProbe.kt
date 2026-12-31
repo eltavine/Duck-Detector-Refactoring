@@ -90,6 +90,7 @@ private class AndroidStartupReadServiceTransport(
                                 pid = data.getInt(BaseZygiskStartupReadService.KEY_PID, -1),
                                 earlySyscr = data.getLong(BaseZygiskStartupReadService.KEY_EARLY_SYSCR, -1L),
                                 earlyRchar = data.getLong(BaseZygiskStartupReadService.KEY_EARLY_RCHAR, -1L),
+                                procfs = data.procfsSample(),
                             ),
                             error = null,
                             earlyError = earlyError,

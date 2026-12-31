@@ -66,4 +66,14 @@ limitations under the License.
     <string name="zygisk_copy_signal_fd_trap_label">FD トラップ</string>
     <string name="zygisk_copy_signal_group_runtime">ランタイム</string>
     <string name="zygisk_copy_signal_signals_label">シグナル</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">起動時の procfs メタデータの時刻比較</string>
+    <string name="zygisk_copy_procfs_earlier">maps の ctime が早い</string>
+    <string name="zygisk_copy_procfs_later">maps の ctime が遅い</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps). inode も同じ順に表示します。同時刻の場合、前後関係は不明です。</string>
+    <string name="zygisk_copy_procfs_ordinary">通常プロセス · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">隔離プロセス · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">アプリ Zygote · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s（%2$s）</string>
+    <string name="zygisk_copy_procfs_missing_reference">6 つの補助プロセスすべてで /proc/self/numa_maps が見つかりませんでした（errno=%1$s）。時刻の比較と採点は行いません。</string>
+    <string name="zygisk_copy_procfs_limits">採点対象外です。パスの検索やディレクトリの列挙でも inode は作成されるため、時刻だけでは読み取りやコード注入の有無を判断できません。</string>
 </resources>

@@ -177,6 +177,7 @@ sealed interface ZygiskMethodSemantic {
         val summaryKey: ZygiskMethodSummaryKey,
         val observation: ZygiskSimdStackObservation,
     ) : ZygiskMethodSemantic
+    data class StartupProcfs(val timing: StartupProcfsTiming) : ZygiskMethodSemantic
     data class ProviderStartupIo(
         val state: StartupIoState,
         val candidate: ProviderFamily?,

@@ -24,6 +24,8 @@ import android.system.OsConstants;
 import java.io.FileDescriptor;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 public final class StartupEarlyIoCapture {
     public interface IoTextSupplier {
@@ -45,6 +47,8 @@ public final class StartupEarlyIoCapture {
     private static volatile long earlyRchar = -1L;
     private static volatile String earlyError = null;
 
+    private static final AtomicReference<StartupProcfsSnapshot> PROCFS = new AtomicReference<>();
+
     private StartupEarlyIoCapture() {
     }
 
@@ -55,7 +59,34 @@ public final class StartupEarlyIoCapture {
         } catch (Throwable ignored) {
             return;
         }
-        captureIfReadHelper(processName, StartupEarlyIoCapture::readSelfIoText);
+        captureForFactory(processName, StartupEarlyIoCapture::readSelfIoText, StartupProcfsSnapshot::capture);
+    }
+
+    static void captureForFactory(String name, IoTextSupplier io, Supplier<StartupProcfsSnapshot> metadata) {
+        if (!captureOnce(name, io) || !isTimingHelper(name)) return;
+        // Keep the existing early I/O boundary ahead of optional metadata collection.
+        try {
+            PROCFS.set(metadata.get());
+        } catch (RuntimeException | LinkageError unavailable) {
+            // A missing optional snapshot must not abort factory construction or erase I/O.
+            PROCFS.set(null);
+        }
+    }
+
+    private static boolean isTimingHelper(String name) {
+        // ActiveServices may append the isolated service instance after a second colon.
+        int first = name.indexOf(':');
+        if (first <= 0) return false;
+        int end = name.indexOf(':', first + 1);
+        String role = name.substring(first + 1, end < 0 ? name.length() : end);
+        return role.equals("zygisk_read_ord1") || role.equals("zygisk_read_ord2")
+                || role.equals("zygisk_read_iso1") || role.equals("zygisk_read_iso2")
+                || role.equals("zygisk_read_az1") || role.equals("zygisk_read_az2");
+    }
+
+    /** A second binding to a live process must not replay its cold-start measurement. */
+    public static StartupProcfsSnapshot takeProcfsSnapshot() {
+        return PROCFS.getAndSet(null);
     }
 
     public static boolean hasCapturedSnapshot() {
@@ -75,11 +106,15 @@ public final class StartupEarlyIoCapture {
     }
 
     public static void captureIfReadHelper(String processName, IoTextSupplier reader) {
+        captureOnce(processName, reader);
+    }
+
+    private static boolean captureOnce(String processName, IoTextSupplier reader) {
         if (processName == null || !processName.contains(":zygisk_read_")) {
-            return;
+            return false;
         }
         if (!CAPTURED.compareAndSet(false, true)) {
-            return;
+            return false;
         }
         try {
             IoCounters counters = parseIoText(reader.read());
@@ -88,6 +123,7 @@ public final class StartupEarlyIoCapture {
         } catch (Throwable error) {
             earlyError = error.getMessage() != null ? error.getMessage() : "early /proc/self/io read failed";
         }
+        return true;
     }
 
     public static String readSelfIoText() throws Exception {
@@ -151,6 +187,7 @@ public final class StartupEarlyIoCapture {
         earlySyscr = -1L;
         earlyRchar = -1L;
         earlyError = null;
+        PROCFS.set(null);
     }
 
     private static long parseLongOrInvalid(String value) {

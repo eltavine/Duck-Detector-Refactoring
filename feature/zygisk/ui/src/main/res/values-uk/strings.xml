@@ -66,4 +66,14 @@ limitations under the License.
     <string name="zygisk_copy_signal_fd_trap_label">Пастка FD</string>
     <string name="zygisk_copy_signal_group_runtime">Середовище виконання</string>
     <string name="zygisk_copy_signal_signals_label">Сигнали</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">Часові мітки метаданих procfs під час запуску</string>
+    <string name="zygisk_copy_procfs_earlier">ctime для maps раніший</string>
+    <string name="zygisk_copy_procfs_later">ctime для maps пізніший</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps). Номери inode наведено в тому ж порядку. Якщо час збігається, порядок визначити неможливо.</string>
+    <string name="zygisk_copy_procfs_ordinary">Звичайний процес · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">Ізольований процес · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">Zygote застосунку · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s (%2$s)</string>
+    <string name="zygisk_copy_procfs_missing_reference">Жоден із шести допоміжних процесів не знайшов /proc/self/numa_maps (errno=%1$s). Час не порівнюється, бали не нараховуються.</string>
+    <string name="zygisk_copy_procfs_limits">Не впливає на оцінку. Пошук шляху або перегляд вмісту каталогу також може створити inode. Часові мітки не доводять читання файлу чи впровадження коду.</string>
 </resources>

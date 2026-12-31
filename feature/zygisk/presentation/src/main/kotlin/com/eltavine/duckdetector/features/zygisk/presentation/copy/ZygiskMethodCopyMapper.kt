@@ -136,6 +136,10 @@ internal class ZygiskMethodCopyMapper {
                 ),
             ),
         )
+        is ZygiskMethodSemantic.StartupProcfs -> Content(
+            value = semantic.timing.state.procfsText(),
+            detail = semantic.timing.procfsLines(),
+        )
         is ZygiskMethodSemantic.ProviderStartupIo -> Content(
             value = startup.summary(semantic.state, semantic.candidate),
             detail = startup.detailLines(semantic.io, semantic.state, semantic.configuration),

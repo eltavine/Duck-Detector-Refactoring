@@ -71,6 +71,7 @@ enum class ZygiskMethod(val label: String) {
     PTHREAD_KEY_DESTRUCTORS("Thread-key table"),
     SIMD_STACK_RESIDUE("Initial-stack SIMD residue"),
     STARTUP_READ_DIFF("Startup read I/O self-calibration"),
+    STARTUP_PROCFS_TIMING("Startup procfs metadata timing"),
     PROVIDER_STARTUP_IO("Zygisk startup I/O"),
     PROVIDER_CONFIGURATION("Zygisk provider configuration"),
 }

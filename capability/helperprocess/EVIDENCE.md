@@ -17,6 +17,17 @@ The helper process capability runs probes in a separate helper process and in an
 - Result states: observed link, errno, denial or missing input.
 - Interpretation: the capability transports observations. The Virtualization feature owns comparison and grading.
 
+### Factory-time procfs metadata
+
+- Observable signal: two stat results with inode numbers and ctime, or a failure with the lookup stage and errno where available.
+- Producing subsystem: AppComponentFactory creation, Android libcore stat and Android Common Kernel per-process procfs lookup.
+- Mechanism: after the existing early read-counter attempt, collect once for the six named Zygisk read helpers. Query the reference before the target. A missing reference stops the comparison. Validate regular files, device identity, distinct positive inodes and checked nanosecond arithmetic. Only the first request consumes the snapshot. A skipped callback cannot be recovered at service startup.
+- References: [Android 16 LoadedApk](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/app/LoadedApk.java#272), [ActiveServices isolated service naming](https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/services/core/java/com/android/server/am/ActiveServices.java#907), [StructStat](https://developer.android.com/reference/android/system/StructStat#st_ctim), [Android 10 libcore](https://android.googlesource.com/platform/libcore/+/android-10.0.0_r1/luni/src/main/native/libcore_io_Linux.cpp#482), [Android 16 libcore](https://android.googlesource.com/platform/libcore/+/android-16.0.0_r1/luni/src/main/native/libcore_io_Linux.cpp#487).
+- Applicability: API 29+ with the host factory callback enabled. The isolated process name can include a service class suffix. The metadata step only uses Os.stat on the current process, after the existing I/O descriptor has closed.
+- Visibility limits: optional kernel configuration, access restrictions, earlier framework lookups, cached entries and callback availability limit what is observed. A second request cannot reuse a snapshot.
+- Result states: pair, missing reference, permission limited, unavailable or absent snapshot.
+- Interpretation: [Zygisk](../../feature/zygisk/EVIDENCE.md#startup-procfs-metadata-timing) owns validation across helpers and reporting. No clock threshold or inference about file reads is applied here.
+
 ### Paired startup counters
 
 - Observable signal: three pairs of ordinary and isolated process readings, each with syscr, syscw, optional rchar and wchar, and the byte length of the actual UTF-8 process name.

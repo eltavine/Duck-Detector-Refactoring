@@ -38,6 +38,7 @@ data class StartupReadSample(
     val pid: Int,
     val earlySyscr: Long = -1L,
     val earlyRchar: Long = -1L,
+    val procfs: ProcfsTimingSample = ProcfsTimingSample.Unavailable(),
 ) {
     val valid: Boolean
         get() = syscr in 1..MAX_EXACT && rchar in 1..MAX_EXACT && pid > 1

@@ -118,6 +118,16 @@ limitations under the License.
     <string name="zygisk_copy_method_simd_stack_residue">初始栈 SIMD 残留</string>
     <string name="zygisk_copy_method_provider_startup_io">Zygisk 启动 I/O</string>
     <string name="zygisk_copy_method_startup_read_diff">启动读取 I/O 自校准</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">启动期 procfs 元数据时序</string>
+    <string name="zygisk_copy_procfs_earlier">maps 时间较早</string>
+    <string name="zygisk_copy_procfs_later">maps 时间较晚</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps)。inode 按相同顺序列出。时间相同则无法判断先后。</string>
+    <string name="zygisk_copy_procfs_ordinary">普通进程 · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">隔离进程 · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">应用 Zygote · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s（%2$s）</string>
+    <string name="zygisk_copy_procfs_missing_reference">六个辅助进程均未找到 /proc/self/numa_maps（errno=%1$s），无法对比时间，此项不计分。</string>
+    <string name="zygisk_copy_procfs_limits">此项不计分。路径查询或目录枚举也可能创建 inode，时间先后无法证明文件被读取或发生了注入。</string>
     <string name="zygisk_copy_method_provider_configuration">Zygisk 提供者配置</string>
     <string name="zygisk_copy_method_detail_fd_trap_fallback">在应用进程中创建已删除路径的陷阱描述符，并从特化子进程进行验证。</string>
     <string name="zygisk_copy_method_detail_native_snapshot">从当前应用进程收集链接器、命名空间、maps、smaps、atexit、pthread_key、线程、fd 和堆痕迹。</string>

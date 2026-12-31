@@ -18,6 +18,8 @@
 package com.eltavine.duckdetector.features.zygisk.presentation.copy
 
 import com.eltavine.duckdetector.core.copy.UiText
+import com.eltavine.duckdetector.features.zygisk.domain.ProcfsTimingSample
+import com.eltavine.duckdetector.features.zygisk.domain.StartupProcfsTiming
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderContext
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderFamily
 import com.eltavine.duckdetector.features.zygisk.domain.ProviderPolicyFailure
@@ -252,6 +254,16 @@ class ZygiskCopyReachabilityTest {
         methods += testMethod(ZygiskMethod.SIMD_STACK_RESIDUE, ZygiskMethodSemantic.SimdStackResidue(ZygiskMethodSummaryKey.DESCRIPTOR_RESIDUE_OBSERVED, ZygiskSimdStackObservation(state = ZygiskSimdStackState.COLLECTED, locators = 1, descriptors = 2)))
         methods += testMethod(ZygiskMethod.PROVIDER_STARTUP_IO, ZygiskMethodSemantic.ProviderStartupIo(StartupIoState.NAME_RESPONSE, ProviderFamily.MAGISK, configs[2], testStartupIo(StartupIoState.NAME_RESPONSE)))
         methods += testMethod(ZygiskMethod.PROVIDER_CONFIGURATION, ZygiskMethodSemantic.ProviderConfiguration(configs[2]))
+        val pair = listOf(ProcfsTimingSample.Pair(2, 1, 11, 12), ProcfsTimingSample.Pair(2, 3, 22, 21))
+        methods += testMethod(
+            ZygiskMethod.STARTUP_PROCFS_TIMING,
+            ZygiskMethodSemantic.StartupProcfs(StartupProcfsTiming(pair, pair, pair)),
+        )
+        val absent = List(2) { ProcfsTimingSample.ReferenceMissing(2) }
+        methods += testMethod(
+            ZygiskMethod.STARTUP_PROCFS_TIMING,
+            ZygiskMethodSemantic.StartupProcfs(StartupProcfsTiming(absent, absent, absent)),
+        )
         val reportWithMethods = testReport(methods = methods, references = ZygiskReport.defaultReferences(), referenceKinds = ZygiskReferenceKind.entries)
         collect(reportWithMethods)
 

@@ -66,4 +66,14 @@ limitations under the License.
     <string name="zygisk_copy_signal_fd_trap_label">Bẫy FD</string>
     <string name="zygisk_copy_signal_group_runtime">Thời gian chạy</string>
     <string name="zygisk_copy_signal_signals_label">Tín hiệu</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">Thời điểm của siêu dữ liệu procfs khi khởi động</string>
+    <string name="zygisk_copy_procfs_earlier">ctime của maps sớm hơn</string>
+    <string name="zygisk_copy_procfs_later">ctime của maps muộn hơn</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps). Các inode được liệt kê theo cùng thứ tự. Nếu hai mốc thời gian trùng nhau thì không thể xác định thứ tự.</string>
+    <string name="zygisk_copy_procfs_ordinary">Tiến trình thường · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">Tiến trình cách ly · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">Zygote ứng dụng · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s (%2$s)</string>
+    <string name="zygisk_copy_procfs_missing_reference">Cả sáu tiến trình phụ đều không tìm thấy /proc/self/numa_maps (errno=%1$s). Không so sánh thời gian hoặc tính điểm.</string>
+    <string name="zygisk_copy_procfs_limits">Không tính điểm. Tra cứu đường dẫn hoặc liệt kê thư mục cũng có thể tạo inode. Thứ tự thời gian không chứng minh việc đọc tệp hoặc chèn mã.</string>
 </resources>

@@ -67,4 +67,14 @@ limitations under the License.
     <string name="zygisk_copy_signal_fd_trap_label">Armadilha de FD</string>
     <string name="zygisk_copy_signal_group_runtime">Runtime</string>
     <string name="zygisk_copy_signal_signals_label">Sinais</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">Horários dos metadados do procfs na inicialização</string>
+    <string name="zygisk_copy_procfs_earlier">ctime de maps anterior</string>
+    <string name="zygisk_copy_procfs_later">ctime de maps posterior</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps). Os inodes seguem a mesma ordem. Tempos iguais não permitem determinar a ordem.</string>
+    <string name="zygisk_copy_procfs_ordinary">Processo comum · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">Processo isolado · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">Zygote do app · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s (%2$s)</string>
+    <string name="zygisk_copy_procfs_missing_reference">Nenhum dos seis processos auxiliares encontrou /proc/self/numa_maps (errno=%1$s). Sem comparação de horários nem pontuação.</string>
+    <string name="zygisk_copy_procfs_limits">Não afeta a pontuação. Consultar um caminho ou listar um diretório também pode criar um inode. Os horários não comprovam leitura nem injeção de código.</string>
 </resources>

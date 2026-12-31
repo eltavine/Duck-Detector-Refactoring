@@ -33,6 +33,7 @@ import com.eltavine.duckdetector.features.zygisk.data.ptraceio.SystemPtraceProbe
 import com.eltavine.duckdetector.features.zygisk.data.startup.ZygiskStartupReadProbe
 import com.eltavine.duckdetector.features.zygisk.data.startup.collectStartupIo
 import com.eltavine.duckdetector.features.zygisk.data.startup.methodResult
+import com.eltavine.duckdetector.features.zygisk.data.startup.procfsMethod
 import com.eltavine.duckdetector.features.zygisk.data.startup.signalOrNull
 import com.eltavine.duckdetector.features.zygisk.domain.SystemPtraceObservation
 import com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupIo
@@ -124,7 +125,8 @@ class ZygiskRepository(
                     .thenBy { groupPriority(it.group) }
                     .thenBy { it.label },
             ),
-            methods = buildZygiskMethods(fdTrap, snapshot) + startupReadDiff.methodResult() + startupMethod + provider.method(),
+            methods = buildZygiskMethods(fdTrap, snapshot) + startupReadDiff.methodResult() +
+                startupReadDiff.procfsMethod() + startupMethod + provider.method(),
             references = ZygiskReport.defaultReferences(),
             referenceKinds = ZygiskReferenceKind.entries,
         )

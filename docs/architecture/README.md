@@ -81,6 +81,10 @@ without running its native snapshot. The existing Zygote permissions method comb
 observation with the app's permission GIDs. Zygisk's I/O service separately checks its own
 readproc precondition; the two feature modules do not depend on each other.
 
+The six Zygisk read helpers can also return a one-shot procfs metadata snapshot captured by
+the host component factory after the early I/O read. The helperprocess capability owns that
+snapshot. Zygisk displays timestamp order separately from I/O scoring and coverage.
+
 The Zygisk provider checks reuse the scan epoch's SELinux carrier alongside LSPosed and SELinux.
 Only Zygisk interprets the two optional policy rules and bridge property as provider context.
 The helperprocess capability owns the paired startup services and shares one three-pair batch

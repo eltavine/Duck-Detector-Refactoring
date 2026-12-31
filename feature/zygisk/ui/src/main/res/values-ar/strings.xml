@@ -66,4 +66,14 @@ limitations under the License.
     <string name="zygisk_copy_signal_fd_trap_label">مصيدة FD</string>
     <string name="zygisk_copy_signal_group_runtime">وقت التشغيل</string>
     <string name="zygisk_copy_signal_signals_label">المؤشرات</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">توقيت بيانات procfs الوصفية عند بدء التشغيل</string>
+    <string name="zygisk_copy_procfs_earlier">وقت ctime لملف maps أسبق</string>
+    <string name="zygisk_copy_procfs_later">وقت ctime لملف maps لاحق</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps). تُعرض أرقام inode بالترتيب نفسه. عند تساوي الوقتين يتعذر تحديد الترتيب.</string>
+    <string name="zygisk_copy_procfs_ordinary">عملية عادية · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">عملية معزولة · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">Zygote للتطبيق · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s (%2$s)</string>
+    <string name="zygisk_copy_procfs_missing_reference">لم تعثر أي من العمليات المساعدة الست على /proc/self/numa_maps (errno=%1$s). لا تُجرى مقارنة ولا تُحتسب نقاط.</string>
+    <string name="zygisk_copy_procfs_limits">لا يؤثر هذا الفحص في التقييم. قد يُنشأ inode عند البحث عن مسار أو سرد محتويات دليل. لا يثبت التوقيت حدوث قراءة أو حقن تعليمات برمجية.</string>
 </resources>

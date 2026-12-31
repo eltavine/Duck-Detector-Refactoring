@@ -119,6 +119,16 @@ limitations under the License.
     <string name="zygisk_copy_method_simd_stack_residue">Initial-stack SIMD residue</string>
     <string name="zygisk_copy_method_provider_startup_io">Zygisk startup I/O</string>
     <string name="zygisk_copy_method_startup_read_diff">Startup read I/O self-calibration</string>
+    <string name="zygisk_copy_method_startup_procfs_timing">Startup procfs metadata timing</string>
+    <string name="zygisk_copy_procfs_earlier">Earlier maps ctime</string>
+    <string name="zygisk_copy_procfs_later">Later maps ctime</string>
+    <string name="zygisk_copy_procfs_header">AppComponentFactory · Δ = ctime(numa_maps) − ctime(maps). Inodes follow that order. A tie cannot establish order.</string>
+    <string name="zygisk_copy_procfs_ordinary">Ordinary · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_isolated">Isolated · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_app_zygote">App Zygote · %1$s | %2$s</string>
+    <string name="zygisk_copy_procfs_sample">%1$s (%2$s)</string>
+    <string name="zygisk_copy_procfs_missing_reference">All six helpers lacked /proc/self/numa_maps (errno=%1$s). No timing comparison or score.</string>
+    <string name="zygisk_copy_procfs_limits">Unscored. Lookup or directory enumeration can create an inode. Timing cannot establish a read or injection.</string>
     <string name="zygisk_copy_method_provider_configuration">Zygisk provider configuration</string>
     <string name="zygisk_copy_method_detail_fd_trap_fallback">Creates a deleted-path trap descriptor in the app process and verifies it from a specialized child process.</string>
     <string name="zygisk_copy_method_detail_native_snapshot">Collects linker, namespace, maps, smaps, atexit, pthread_key, thread, fd, and heap traces from the current app process.</string>
