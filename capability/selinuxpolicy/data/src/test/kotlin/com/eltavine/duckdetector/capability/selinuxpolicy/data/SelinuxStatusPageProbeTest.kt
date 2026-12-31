@@ -18,10 +18,12 @@
 package com.eltavine.duckdetector.capability.selinuxpolicy.data
 
 import com.eltavine.duckdetector.core.native.NativeLibraryHandle
+import com.eltavine.duckdetector.core.native.NativePayloadContractViolation
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,5 +164,24 @@ class SelinuxStatusPageProbeTest {
         assertFalse(result.attempted)
         assertTrue((result as SelinuxStatusPageResult.Inconclusive).reason.contains("dlopen failed"))
         assertTrue(result.accessCheckBlockReason.orEmpty().contains("dlopen failed"))
+    }
+
+    @Test
+    fun `an empty carrier reply reports no payload instead of a contract violation`() {
+        val empty = probe.parse("")
+
+        assertTrue(empty is SelinuxStatusPageResult.Inconclusive)
+        assertFalse(empty.attempted)
+        assertEquals(
+            SelinuxPayloadEvidence.NO_PAYLOAD_REASON,
+            (empty as SelinuxStatusPageResult.Inconclusive).reason,
+        )
+        assertTrue(empty.accessCheckBlockReason.orEmpty().contains("no payload"))
+
+        val violation = assertThrows(NativePayloadContractViolation::class.java) {
+            probe.parse("ATTEMPTED=0\n")
+        }
+        assertTrue(violation.message.orEmpty().contains("payload length="))
+        assertTrue(violation.message.orEmpty().contains("first key=ATTEMPTED"))
     }
 }

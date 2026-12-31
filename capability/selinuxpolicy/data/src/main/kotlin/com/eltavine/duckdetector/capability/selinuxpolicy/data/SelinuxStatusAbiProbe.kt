@@ -18,7 +18,6 @@
 package com.eltavine.duckdetector.capability.selinuxpolicy.data
 
 import com.eltavine.duckdetector.core.native.NativePayloadCodec
-import com.eltavine.duckdetector.core.native.NativePayloadContract
 import com.eltavine.duckdetector.core.native.NativeSnapshotCollector
 
 /**
@@ -49,7 +48,14 @@ internal class SelinuxStatusAbiProbe(
     )
 
     internal fun parse(raw: String): SelinuxStatusAbiSnapshot {
-        NativePayloadContract.requireKeys(raw, "OUTCOME")
+        if (SelinuxPayloadEvidence.hasNoPayload(raw)) {
+            return SelinuxStatusAbiSnapshot(
+                attempted = false,
+                state = SelinuxStatusAbiState.INCONCLUSIVE,
+                failureReason = SelinuxPayloadEvidence.NO_PAYLOAD_REASON,
+            )
+        }
+        SelinuxPayloadEvidence.requireOutcome(raw)
         val values = mutableMapOf<String, String>()
         val notes = mutableListOf<String>()
         raw.lineSequence()
