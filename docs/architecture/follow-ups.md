@@ -42,10 +42,6 @@ Each detector still collects its own platform evidence during its scan, even whe
 
 The Kotlin Gradle plugin's `abiValidation` fails on Android libraries built with AGP's built-in Kotlin: in KGP 2.4.20, the input that supplies their class files has no value. `DuckDetectorPublicApiPlugin` therefore hands AGP's release classes to `org.jetbrains.kotlin:abi-tools`, the engine `abiValidation` runs, and writes the same dump format. When `abiValidation` supports these libraries, replace the plugin with `kotlin { abiValidation() }` in the four contract modules; the committed dumps should not change.
 
-## TEE probes that classify keystore errors by message
-
-Two TEE deep checks still read platform error text. The oversized challenge probe counts any exception as a rejection, so a busy or failing keystore reads as the expected answer. The update subcomponent probe recognises a key-not-found style failure by matching "KEY_NOT_FOUND" or "error 7" in the exception message. On Android 13 and later, `android.security.KeyStoreException.getNumericErrorCode()` gives the typed code. Classify by it where it exists, and report the probe as not completed otherwise.
-
 ## The storage path filter check lives in Kernel Check
 
 `KernelCvePatchProbe` tests whether `/sdcard/Android/data` can be listed through paths with ignorable Unicode codepoints, which is MediaProvider's path handling rather than a kernel property, and the report calls it CVE-2024-43093 without a reviewed fix reference. Move it next to the Dangerous Apps directory listing methods that use the same bypass, or into a storage detector, and cite the fix. The move changes a card and the export, so it needs its own change with a golden update.
