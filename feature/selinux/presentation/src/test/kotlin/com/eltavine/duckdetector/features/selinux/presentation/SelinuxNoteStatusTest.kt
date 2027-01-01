@@ -33,18 +33,18 @@ import org.junit.Test
 class SelinuxNoteStatusTest {
 
     @Test
-    fun `each policy note kind keeps the status its text used to get`() {
+    fun `each policy note kind maps to its semantic status`() {
         val expected = mapOf(
             SelinuxPolicyNoteKind.VERSION_MEETS_MINIMUM to DetectorStatus.allClear(),
             SelinuxPolicyNoteKind.VERSION_BELOW_MINIMUM to DetectorStatus.warning(),
             SelinuxPolicyNoteKind.VERSION_UNREADABLE to DetectorStatus.info(InfoKind.SUPPORT),
-            SelinuxPolicyNoteKind.CLASSES_COMPLETE to DetectorStatus.info(InfoKind.SUPPORT),
+            SelinuxPolicyNoteKind.CLASSES_COMPLETE to DetectorStatus.allClear(),
             SelinuxPolicyNoteKind.CLASSES_MISSING to DetectorStatus.warning(),
             SelinuxPolicyNoteKind.CLASSES_UNREADABLE to DetectorStatus.info(InfoKind.SUPPORT),
             SelinuxPolicyNoteKind.DANGEROUS_CONTEXT_TYPES to DetectorStatus.danger(),
             SelinuxPolicyNoteKind.CONTEXT_TYPE_NORMAL to DetectorStatus.allClear(),
             SelinuxPolicyNoteKind.PERMISSIVE_DOMAINS_FOUND to DetectorStatus.warning(),
-            SelinuxPolicyNoteKind.NO_PERMISSIVE_DOMAINS to DetectorStatus.warning(),
+            SelinuxPolicyNoteKind.NO_PERMISSIVE_DOMAINS to DetectorStatus.allClear(),
         )
         val notes = buildPolicyNotes(analysis(SelinuxPolicyNoteKind.entries.map { SelinuxPolicyNote(it, it.name) }))
 
@@ -53,9 +53,9 @@ class SelinuxNoteStatusTest {
     }
 
     @Test
-    fun `each audit note kind keeps the status its text used to get`() {
+    fun `each audit note kind maps to its semantic status`() {
         val expected = mapOf(
-            SelinuxAuditNoteKind.PROBES_EXPOSED_TAMPERING to DetectorStatus.info(InfoKind.SUPPORT),
+            SelinuxAuditNoteKind.PROBES_EXPOSED_TAMPERING to DetectorStatus.danger(),
             SelinuxAuditNoteKind.SIDE_CHANNEL_LEAK to DetectorStatus.warning(),
             SelinuxAuditNoteKind.DIRECT_PROBE_NOT_LEAKED to DetectorStatus.allClear(),
             SelinuxAuditNoteKind.EVENT_BUFFER_CLEAN to DetectorStatus.info(InfoKind.SUPPORT),

@@ -288,19 +288,17 @@ internal fun buildPolicyNotes(policy: SelinuxPolicyAnalysis?): List<SelinuxImpac
 
 private fun SelinuxPolicyNoteKind.status(): DetectorStatus = when (this) {
     SelinuxPolicyNoteKind.VERSION_MEETS_MINIMUM,
-    SelinuxPolicyNoteKind.CONTEXT_TYPE_NORMAL -> DetectorStatus.allClear()
+    SelinuxPolicyNoteKind.CLASSES_COMPLETE,
+    SelinuxPolicyNoteKind.CONTEXT_TYPE_NORMAL,
+    SelinuxPolicyNoteKind.NO_PERMISSIVE_DOMAINS -> DetectorStatus.allClear()
 
     SelinuxPolicyNoteKind.VERSION_BELOW_MINIMUM,
     SelinuxPolicyNoteKind.CLASSES_MISSING,
     SelinuxPolicyNoteKind.PERMISSIVE_DOMAINS_FOUND -> DetectorStatus.warning()
 
-    // Keeps the status a keyword match gave these notes; see "SELinux note statuses" in the follow-ups.
-    SelinuxPolicyNoteKind.NO_PERMISSIVE_DOMAINS -> DetectorStatus.warning()
-
     SelinuxPolicyNoteKind.DANGEROUS_CONTEXT_TYPES -> DetectorStatus.danger()
 
     SelinuxPolicyNoteKind.VERSION_UNREADABLE,
-    SelinuxPolicyNoteKind.CLASSES_COMPLETE,
     SelinuxPolicyNoteKind.CLASSES_UNREADABLE -> DetectorStatus.info(InfoKind.SUPPORT)
 }
 
