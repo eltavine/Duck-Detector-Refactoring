@@ -53,12 +53,24 @@ class SelinuxContextValidityMethodTest {
     }
 
     @Test
-    fun `an untrusted reading flags repeatability exactly where its detail says so`() {
-        val method = methodFor(trustedSnapshot().copy(ksuResultsStable = false))
+    fun `an untrusted reading flags repeatability only when controls passed and repeats disagreed`() {
+        val unstable = methodFor(trustedSnapshot().copy(ksuResultsStable = false))
 
-        assertEquals(SelinuxContextValidityVerdict.SELF_TEST_FAILED, method.contextValidity?.verdict)
-        assertEquals(true, method.contextValidity?.repeatabilityFailed)
-        assertTrue(method.details.orEmpty().contains("repeatability failed"))
+        assertEquals(SelinuxContextValidityVerdict.SELF_TEST_FAILED, unstable.contextValidity?.verdict)
+        assertEquals(true, unstable.contextValidity?.repeatabilityFailed)
+        assertTrue(unstable.details.orEmpty().contains("repeatability failed"))
+
+        val controlFailure = methodFor(trustedSnapshot().copy(oracleControlsPassed = false))
+
+        assertEquals(SelinuxContextValidityVerdict.SELF_TEST_FAILED, controlFailure.contextValidity?.verdict)
+        assertEquals(false, controlFailure.contextValidity?.repeatabilityFailed)
+        assertTrue(controlFailure.details.orEmpty().contains("self-test failed"))
+        assertFalse(controlFailure.details.orEmpty().contains("repeatability failed"))
+
+        val bothFailed = methodFor(trustedSnapshot().copy(oracleControlsPassed = false, ksuResultsStable = false))
+
+        assertEquals(SelinuxContextValidityVerdict.SELF_TEST_FAILED, bothFailed.contextValidity?.verdict)
+        assertEquals(false, bothFailed.contextValidity?.repeatabilityFailed)
     }
 
     @Test

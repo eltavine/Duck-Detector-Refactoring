@@ -140,7 +140,13 @@ class SelinuxContextValidityProbe(
                     add("Bit pair 01/10 means the KSU-specific contexts split across live policy checks.")
 
                 SelinuxContextValidityState.INCONSISTENT ->
-                    add("Oracle self-test failed, so the KSU-specific context verdict is not trusted.")
+                    add(
+                        if (!oracleControlsPassed) {
+                            "Oracle self-test failed, so the KSU-specific context verdict is not trusted."
+                        } else {
+                            "Oracle repeatability failed, so the KSU-specific context verdict is not trusted."
+                        },
+                    )
 
                 SelinuxContextValidityState.UNAVAILABLE -> Unit
             }
