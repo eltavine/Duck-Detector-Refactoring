@@ -70,17 +70,58 @@ class BootloaderPropertyFindingsTest {
         assertFalse(BootloaderPropertyContext.from(reads(IMAGE_DIGEST)).hasDangerProperty)
     }
 
+    @Test
+    fun `unknown ro bootloader is reported as info with explanatory detail`() {
+        val reads = propertyReads(BootloaderCatalog.BOOTLOADER, "unknown")
+        val context = BootloaderPropertyContext.from(reads)
+        val finding = buildPropertyFindings(context, reads).single()
+
+        assertEquals(BootloaderFindingSeverity.INFO, finding.severity)
+        assertEquals("ro.bootloader", finding.label)
+        assertEquals("Unknown", finding.value)
+        assertTrue(finding.detail.orEmpty().contains("androidboot.bootloader"))
+        assertTrue(finding.detail.orEmpty().contains("Observed value: unknown"))
+        assertFalse(context.hasDangerProperty)
+        assertFalse(context.hasWarningProperty)
+    }
+
+    @Test
+    fun `blank ro bootloader is reported as unknown info finding`() {
+        val reads = propertyReads(BootloaderCatalog.BOOTLOADER, "")
+        val finding = buildPropertyFindings(BootloaderPropertyContext.empty(), reads).single()
+
+        assertEquals(BootloaderFindingSeverity.INFO, finding.severity)
+        assertEquals("Unknown", finding.value)
+        assertTrue(finding.detail.orEmpty().contains("androidboot.bootloader"))
+        assertTrue(finding.detail.orEmpty().contains("Observed value: (empty)"))
+    }
+
+    @Test
+    fun `populated ro bootloader stays plain info without unknown note`() {
+        val reads = propertyReads(BootloaderCatalog.BOOTLOADER, "c1-0.4-1234567")
+        val finding = buildPropertyFindings(BootloaderPropertyContext.empty(), reads).single()
+
+        assertEquals(BootloaderFindingSeverity.INFO, finding.severity)
+        assertEquals("c1-0.4-1234567", finding.value)
+        assertFalse(finding.detail.orEmpty().contains("androidboot.bootloader"))
+        assertTrue(finding.detail.orEmpty().contains("Observed value: c1-0.4-1234567"))
+    }
+
     private fun vbmetaDigestFinding(value: String) =
         buildPropertyFindings(BootloaderPropertyContext.empty(), reads(value)).single()
 
     private fun reads(vbmetaDigest: String): Map<String, MultiSourcePropertyRead> {
+        return propertyReads(BootloaderCatalog.VBMETA_DIGEST, vbmetaDigest)
+    }
+
+    private fun propertyReads(property: String, value: String): Map<String, MultiSourcePropertyRead> {
         return mapOf(
-            BootloaderCatalog.VBMETA_DIGEST to MultiSourcePropertyRead(
-                property = BootloaderCatalog.VBMETA_DIGEST,
+            property to MultiSourcePropertyRead(
+                property = property,
                 category = SystemPropertyCategory.VERIFIED_BOOT,
-                preferredValue = vbmetaDigest,
+                preferredValue = value,
                 preferredSource = SystemPropertySource.REFLECTION,
-                sourceValues = mapOf(SystemPropertySource.REFLECTION to vbmetaDigest),
+                sourceValues = mapOf(SystemPropertySource.REFLECTION to value),
             ),
         )
     }
