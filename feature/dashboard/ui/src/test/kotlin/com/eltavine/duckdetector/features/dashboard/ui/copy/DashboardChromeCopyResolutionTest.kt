@@ -37,14 +37,11 @@ class DashboardChromeCopyResolutionTest {
         assertEquals("Export full report", english.resolve(chrome.exportHint))
         assertEquals("导出完整报告", chinese.resolve(chrome.exportHint))
 
-        val loading = DashboardCopyMapper.loadingCopy()
+        val loading = DashboardCopyMapper.loadingCopy(17, 22)
         assertEquals("Running local checks", english.resolve(loading.title))
         assertEquals("正在执行本地检查", chinese.resolve(loading.title))
-        assertEquals(
-            "Dashboard summary will unlock when the detector cards finish collecting evidence.",
-            english.resolve(loading.summary),
-        )
-        assertEquals("检测器卡片完成证据收集后，将显示仪表盘摘要。", chinese.resolve(loading.summary))
+        assertEquals("17 of 22 checks completed", english.resolve(loading.summary))
+        assertEquals("已完成 17 项检查，共 22 项", chinese.resolve(loading.summary))
 
         val section = DashboardCopyMapper.detectorSectionCopy(12)
         assertEquals("Detection items", english.resolve(section.title))

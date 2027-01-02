@@ -73,7 +73,7 @@ import io.github.xiaotong6666.uihelper.fluent.fluentDisclosureFeedback
 @Composable
 internal fun FluentDetectorCardHeader(
     title: String,
-    status: DetectorStatus,
+    statusBadge: @Composable () -> Unit,
     verdict: String,
     leadingIcon: ImageVector,
     leadingBadgeIcon: ImageVector?,
@@ -170,7 +170,7 @@ internal fun FluentDetectorCardHeader(
                 )
             }
         }
-        CompactStatusBadge(status = status)
+        statusBadge()
         Spacer(modifier = Modifier.width(10.dp))
         Box(
             modifier = Modifier

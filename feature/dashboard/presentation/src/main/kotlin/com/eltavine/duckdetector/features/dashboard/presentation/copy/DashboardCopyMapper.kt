@@ -115,9 +115,12 @@ object DashboardCopyMapper {
         exportHint = UiText.Message(DashboardCopyKey.EXPORT_REPORT_HINT),
     )
 
-    fun loadingCopy(): DashboardLoadingCopy = DashboardLoadingCopy(
+    fun loadingCopy(completed: Int, total: Int): DashboardLoadingCopy = DashboardLoadingCopy(
         title = UiText.Message(DashboardCopyKey.LOADING_TITLE),
-        summary = UiText.Message(DashboardCopyKey.LOADING_SUMMARY),
+        summary = UiText.Message(
+            DashboardCopyKey.LOADING_SUMMARY,
+            listOf(TextArg.Count(completed.toLong()), TextArg.Count(total.toLong())),
+        ),
     )
 
     fun detectorSectionCopy(count: Int): DashboardDetectorSectionCopy = DashboardDetectorSectionCopy(

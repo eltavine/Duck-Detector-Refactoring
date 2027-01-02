@@ -25,6 +25,7 @@ limitations under the License.
     <string name="card_collapse">طي البطاقة</string>
     <string name="card_expand">توسيع البطاقة</string>
     <string name="status_all_clear">لا توجد مؤشرات مقلقة</string>
+    <string name="status_checking">جارٍ الفحص</string>
     <string name="status_danger">خطر</string>
     <string name="status_info">معلومات</string>
     <string name="status_info_error">خطأ</string>

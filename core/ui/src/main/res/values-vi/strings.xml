@@ -25,6 +25,7 @@ limitations under the License.
     <string name="card_collapse">Thu gọn thẻ</string>
     <string name="card_expand">Mở rộng thẻ</string>
     <string name="status_all_clear">Không có dấu hiệu bất thường</string>
+    <string name="status_checking">Đang kiểm tra</string>
     <string name="status_danger">Nguy hiểm</string>
     <string name="status_info">Thông tin</string>
     <string name="status_info_error">Lỗi</string>

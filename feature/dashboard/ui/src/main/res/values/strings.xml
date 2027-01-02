@@ -62,7 +62,7 @@ limitations under the License.
     <string name="dashboard_copy_report_save_failed_unknown">Save failed</string>
     <string name="dashboard_copy_build_time_utc">Build (UTC) · %1$s</string>
     <string name="dashboard_copy_loading_title">Running local checks</string>
-    <string name="dashboard_copy_loading_summary">Dashboard summary will unlock when the detector cards finish collecting evidence.</string>
+    <string name="dashboard_copy_loading_summary">%1$s of %2$s checks completed</string>
     <string name="dashboard_copy_severity_high">High</string>
     <string name="dashboard_copy_severity_medium">Medium</string>
     <string name="dashboard_copy_severity_check">Check</string>

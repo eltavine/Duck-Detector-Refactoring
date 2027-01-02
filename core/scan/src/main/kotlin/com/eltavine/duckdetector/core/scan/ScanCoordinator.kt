@@ -67,12 +67,11 @@ public data class ScanTimeline(
 public data class ScanState(
     val detectors: List<DetectorSummary>,
     val timeline: ScanTimeline,
+    private val progressFloor: Int = 0,
 ) {
-    public val isLoading: Boolean
-        get() = detectors.any { !it.ready }
-
-    public val readyCount: Int
-        get() = detectors.count { it.ready }
+    public val readyCount: Int = detectors.count { it.ready }
+    public val isLoading: Boolean = readyCount < detectors.size
+    public val peakReadyCount: Int = maxOf(progressFloor, readyCount)
 }
 
 /**
@@ -108,6 +107,7 @@ public class ScanCoordinator(
                     val next = ScanState(
                         detectors = summaries,
                         timeline = previous.timeline.advance(summaries.any { !it.ready }, clock),
+                        progressFloor = if (previous.isLoading) previous.peakReadyCount else 0,
                     )
                     mutableState.value = next
                     if (previous.timeline.completedAtEpochMillis == null) publishCompletion(next)

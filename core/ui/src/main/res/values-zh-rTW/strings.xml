@@ -25,6 +25,7 @@ limitations under the License.
     <string name="card_collapse">收起卡片</string>
     <string name="card_expand">展開卡片</string>
     <string name="status_all_clear">未發現異常</string>
+    <string name="status_checking">檢查中</string>
     <string name="status_danger">危險</string>
     <string name="status_info">資訊</string>
     <string name="status_info_error">錯誤</string>

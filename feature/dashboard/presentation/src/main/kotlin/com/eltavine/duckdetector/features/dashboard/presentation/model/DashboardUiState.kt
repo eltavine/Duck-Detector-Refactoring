@@ -70,6 +70,7 @@ data class DashboardOverviewModel(
     val status: DetectorStatus,
     val metrics: List<DashboardOverviewMetricModel>,
     val verdict: OverviewVerdict,
+    val pendingDetectorIds: Set<DetectorId> = emptySet(),
     val focusTitles: List<String> = emptyList(),
     /**
      * Typed focus titles aligned with [focusTitles]: the detector's published title when available,
@@ -126,6 +127,7 @@ data class DashboardUiState(
     /** Detector cards in display order: most severe first, then by title. */
     val cardOrder: List<DetectorId>,
     val isLoading: Boolean,
+    val completedCount: Int = 0,
 )
 
 fun buildDashboardOverview(
@@ -133,9 +135,9 @@ fun buildDashboardOverview(
     scanDurationMillis: Long? = null,
     scanCompletedAtEpochMillis: Long? = null,
 ): DashboardOverviewModel {
-    val total = contributions.size
-    val readyCount = contributions.count { it.ready }
-    val pendingCount = total - readyCount
+    val pending = contributions.filterNot { it.ready }
+    val pendingCount = pending.size
+    val readyCount = contributions.size - pendingCount
     val dangerCount = contributions.count { it.effectiveSeverity() == DetectionSeverity.DANGER }
     val warningCount = contributions.count { it.effectiveSeverity() == DetectionSeverity.WARNING }
     val infoErrorCount = contributions.count {
@@ -177,6 +179,7 @@ fun buildDashboardOverview(
         summary = summary,
         status = DetectorStatus(verdict.severity, verdict.infoKind),
         verdict = verdict,
+        pendingDetectorIds = pending.mapTo(mutableSetOf()) { it.id },
         focusTitles = focusTitles,
         focusTitleCopies = focusTitleCopies,
         scanDurationMillis = scanDurationMillis,

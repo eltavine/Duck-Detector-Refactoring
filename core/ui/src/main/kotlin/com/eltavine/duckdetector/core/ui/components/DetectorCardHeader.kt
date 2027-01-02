@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTheme
 import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.designsystem.theme.MotionTokens
-import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioExpandableCardHeader
@@ -61,7 +60,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun DetectorCardHeader(
     title: String,
-    status: DetectorStatus,
+    statusBadge: @Composable () -> Unit,
     verdict: String,
     leadingIcon: ImageVector,
     miuixLeadingIcon: ImageVector?,
@@ -104,7 +103,7 @@ internal fun DetectorCardHeader(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        CompactStatusBadge(status = status)
+                        statusBadge()
                         AdaptiveExpandIcon(expanded = isExpanded, miuixSize = 16.dp)
                     }
                 },
@@ -163,13 +162,13 @@ internal fun DetectorCardHeader(
                 badgeIcon = leadingBadgeIcon,
                 badgeTint = leadingBadgeAppearance.iconTint,
                 badgeContentDescription = leadingBadgeContentDescription,
-                accessory = { CompactStatusBadge(status) },
+                accessory = statusBadge,
             )
         },
         fluent = {
             FluentDetectorCardHeader(
                 title = title,
-                status = status,
+                statusBadge = statusBadge,
                 verdict = verdict,
                 leadingIcon = leadingIcon,
                 leadingBadgeIcon = leadingBadgeIcon,
@@ -253,7 +252,7 @@ internal fun DetectorCardHeader(
                             }
                         }
                     }
-                    CompactStatusBadge(status = status)
+                    statusBadge()
                     AdaptiveExpandIcon(expanded = isExpanded)
                 }
             }

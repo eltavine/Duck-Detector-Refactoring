@@ -25,6 +25,7 @@ limitations under the License.
     <string name="card_collapse">ยุบการ์ด</string>
     <string name="card_expand">ขยายการ์ด</string>
     <string name="status_all_clear">ไม่พบความผิดปกติ</string>
+    <string name="status_checking">กำลังตรวจสอบ</string>
     <string name="status_danger">อันตราย</string>
     <string name="status_info">ข้อมูล</string>
     <string name="status_info_error">ข้อผิดพลาด</string>

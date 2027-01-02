@@ -19,11 +19,11 @@ package com.eltavine.duckdetector.core.ui.components
 
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,11 +41,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.eltavine.duckdetector.core.designsystem.components.DuckPanel
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.ui.R
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
+import io.github.xiaotong6666.uihelper.adaptive.adaptivePrimaryColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
 import io.github.xiaotong6666.uihelper.mode.UiMode
@@ -55,6 +57,8 @@ import io.github.xiaotong6666.uihelper.mode.UiMode
  */
 public val LocalDetectorCardExpansionSignal: ProvidableCompositionLocal<Long> =
     compositionLocalOf { 0L }
+
+public val LocalDetectorCardLoading: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
 
 /**
  * A detector's card. Collapsed, it shows only what a reader scanning the dashboard needs: the
@@ -85,6 +89,7 @@ public fun DetectorCardFrame(
     deduplicateFluentVerdict: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val loading = LocalDetectorCardLoading.current
     val appearance = rememberStatusAppearance(status)
     val leadingBadgeAppearance = rememberStatusAppearance(leadingBadgeStatus ?: status)
     var internalExpanded by rememberSaveable(title) { mutableStateOf(false) }
@@ -134,7 +139,7 @@ public fun DetectorCardFrame(
     val cardContent: @Composable ColumnScope.() -> Unit = {
         DetectorCardHeader(
             title = title,
-            status = status,
+            statusBadge = { if (loading) CheckingBadge() else CompactStatusBadge(status) },
             verdict = verdict,
             leadingIcon = leadingIcon,
             miuixLeadingIcon = miuixLeadingIcon,
@@ -171,11 +176,19 @@ public fun DetectorCardFrame(
     }
 
     DuckPanel(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(0.dp),
-        verticalArrangement = Arrangement.spacedBy(0.dp),
+        modifier = modifier,
         onClick = if (isExpanded || LocalUiMode.current == UiMode.Glasmio || LocalUiMode.current == UiMode.Fluent) null else toggleExpanded,
-        materialShape = MaterialTheme.shapes.large,
-        content = cardContent,
-    )
+    ) {
+        Box(contentAlignment = Alignment.BottomCenter) {
+            Column(content = cardContent)
+            if (loading) {
+                val color = adaptivePrimaryColor()
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+                    color = color,
+                    trackColor = color.copy(alpha = 0.12f),
+                )
+            }
+        }
+    }
 }

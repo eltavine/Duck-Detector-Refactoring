@@ -22,6 +22,7 @@ limitations under the License.
     <string name="tee_diagnostic_copied_toast">Detalhe do diagnóstico copiado</string>
     <string name="severity_high">Alto</string>
     <string name="severity_medium">Médio</string>
+    <string name="status_checking">Verificando</string>
     <string name="ui_section_inconsistencies">Inconsistências</string>
     <string name="ui_section_signals">Sinais</string>
     <string name="ui_section_impact">Impacto</string>

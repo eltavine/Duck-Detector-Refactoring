@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveIcon
+import io.github.xiaotong6666.uihelper.adaptive.AdaptiveInfiniteProgressIndicator
+import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +44,7 @@ import com.eltavine.duckdetector.core.designsystem.theme.DuckTypography
 import com.eltavine.duckdetector.core.evidence.DetectionSeverity
 import com.eltavine.duckdetector.core.evidence.DetectorStatus
 import com.eltavine.duckdetector.core.evidence.InfoKind
+import com.eltavine.duckdetector.core.ui.R
 import com.eltavine.duckdetector.core.ui.presentation.StatusAppearance
 import com.eltavine.duckdetector.core.ui.presentation.rememberStatusAppearance
 import io.github.xiaotong6666.uihelper.common.StatusTag
@@ -188,6 +193,23 @@ public fun StatusBadge(
             }
         },
     )
+}
+
+@Composable
+internal fun CheckingBadge() {
+    val color = adaptivePrimaryColor()
+    Badge(containerColor = color.copy(alpha = 0.12f), contentColor = color) {
+        AdaptiveInfiniteProgressIndicator(
+            modifier = Modifier.padding(start = 4.dp).clearAndSetSemantics {},
+            size = 14.dp,
+            materialStrokeWidth = 2.dp,
+        )
+        Text(
+            text = stringResource(R.string.status_checking),
+            modifier = Modifier.padding(4.dp),
+            style = MaterialTheme.typography.labelSmallEmphasized,
+        )
+    }
 }
 
 @Composable

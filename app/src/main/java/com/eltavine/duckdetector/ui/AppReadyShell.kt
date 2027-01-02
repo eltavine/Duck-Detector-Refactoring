@@ -167,25 +167,17 @@ internal fun AppReadyShell(
     val scanState by scanViewModel.coordinator.state.collectAsStateWithLifecycle()
     val detectorSummaries = scanState.detectors
     val isDashboardLoading = scanState.isLoading
-    val dashboardScanDurationMillis = scanState.timeline.durationMillis
-    val dashboardScanCompletedAtEpochMillis = scanState.timeline.completedAtEpochMillis
-
-    val dashboardState = remember(
-        detectorSummaries,
-        dashboardScanDurationMillis,
-        dashboardScanCompletedAtEpochMillis,
-        isDashboardLoading,
-        failStopEnabled,
-    ) {
+    val dashboardState = remember(scanState, failStopEnabled) {
         DashboardUiState(
             overview = buildDashboardOverview(
                 contributions = detectorSummaries,
-                scanDurationMillis = dashboardScanDurationMillis,
-                scanCompletedAtEpochMillis = dashboardScanCompletedAtEpochMillis,
+                scanDurationMillis = scanState.timeline.durationMillis,
+                scanCompletedAtEpochMillis = scanState.timeline.completedAtEpochMillis,
             ),
             topFindings = buildDashboardFindings(detectorSummaries),
             cardOrder = dashboardCardOrder(detectorSummaries),
             isLoading = isDashboardLoading,
+            completedCount = scanState.peakReadyCount,
         ).also {
             if (failStopEnabled && failStopPreference.currentEnabled) {
                 it.enforceVerdictConsistency(detectorSummaries, NativeFailStop::terminate)
@@ -229,15 +221,10 @@ internal fun AppReadyShell(
             },
         )
     }
-    val notificationSnapshot = remember(
-        detectorSummaries.size,
-        detectorSummaries.count { it.ready },
-        dashboardState.overview,
-        isDashboardLoading,
-    ) {
+    val notificationSnapshot = remember(scanState, dashboardState.overview) {
         ScanProgressNotificationSnapshot(
             totalDetectorCount = detectorSummaries.size,
-            readyDetectorCount = detectorSummaries.count { it.ready },
+            readyDetectorCount = scanState.readyCount,
             dashboardOverview = dashboardState.overview,
             scanning = isDashboardLoading,
         )
