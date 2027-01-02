@@ -271,8 +271,7 @@ internal fun ZygiskStartupReadObservation.methodResult(): ZygiskMethodResult = Z
         else -> state.label
     },
     outcome = when {
-        strongDetected -> ZygiskMethodOutcome.DETECTED
-        warningDetected -> ZygiskMethodOutcome.WARNING
+        detected -> ZygiskMethodOutcome.WARNING
         state == ZygiskStartupReadState.CLEAN -> ZygiskMethodOutcome.CLEAN
         else -> ZygiskMethodOutcome.SUPPORT
     },
@@ -283,19 +282,19 @@ internal fun ZygiskStartupReadObservation.methodResult(): ZygiskMethodResult = Z
 
 internal fun ZygiskStartupReadObservation.signalOrNull(): ZygiskSignal? {
     if (!detected) return null
-    val isEarlyWarning = warningDetected
-    val signalValue = if (isEarlyWarning) {
+    val isEarly = trigger == ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY
+    val signalValue = if (isEarly) {
         "+$earlyDeltaSyscr early reads (+${earlyDeltaReadRes} B)"
     } else {
         "+$deltaSyscr reads (${"%.1f".format(syscrRatio)}x)"
     }
     return ZygiskSignal(
         id = "zygisk_startup_read_diff",
-        label = if (isEarlyWarning) "Early startup read I/O difference" else "Startup read I/O anomaly",
+        label = if (isEarly) "Early startup read I/O difference" else "Startup read I/O difference",
         value = signalValue,
         group = ZygiskSignalGroup.CROSS_PROCESS,
-        severity = if (isEarlyWarning) ZygiskSignalSeverity.WARNING else ZygiskSignalSeverity.DANGER,
+        severity = ZygiskSignalSeverity.WARNING,
         detail = detail,
-        direct = !isEarlyWarning,
+        direct = false,
     )
 }

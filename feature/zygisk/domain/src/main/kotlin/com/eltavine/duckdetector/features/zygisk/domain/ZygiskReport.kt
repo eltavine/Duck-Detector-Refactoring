@@ -111,14 +111,13 @@ data class ZygiskReport(
 ) {
     val strongHitCount: Int
         get() = nativeStrongHitCount + systemPtrace.analysis.detectedCount +
-            (if (fdTrapDetected) 1 else 0) +
-            (if (startupReadDiff.strongDetected) 1 else 0)
+            (if (fdTrapDetected) 1 else 0)
 
     val effectiveHeuristicHitCount: Int
         get() = maxOf(
             heuristicHitCount,
             // Specialization I/O can have the same cause as other runtime residue.
-            if (startupIo?.hasEvidence == true || startupReadDiff.warningDetected) 1 else 0,
+            if (startupIo?.hasEvidence == true || startupReadDiff.detected) 1 else 0,
             if (simdStack.hasEvidence) 1 else 0,
             (if (atexitTable.hasEvidence) 1 else 0) + (if (pthreadKeyTable.hasEvidence) 1 else 0),
         )

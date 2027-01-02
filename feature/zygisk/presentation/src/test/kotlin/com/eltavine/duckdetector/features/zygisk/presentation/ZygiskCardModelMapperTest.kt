@@ -266,7 +266,7 @@ class ZygiskCardModelMapperTest {
         assertEquals("The startup comparison could not collect three valid pairs.", mapper.map(result).summary)
     }
 
-    @Test fun `early startup read residual maps to warning while isolated startup read stays danger`() {
+    @Test fun `both startup read axes map to warning as corroborating evidence`() {
         val early = report().copy(
             startupReadDiff = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation(
                 state = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadState.DETECTED,
@@ -288,8 +288,8 @@ class ZygiskCardModelMapperTest {
             ),
         )
         val isolatedModel = mapper.map(isolated)
-        assertEquals(DetectorStatus.danger(), isolatedModel.status)
-        assertEquals("Startup read I/O anomaly detected", isolatedModel.verdict)
+        assertEquals(DetectorStatus.warning(), isolatedModel.status)
+        assertEquals("One heuristic family needs review", isolatedModel.verdict)
     }
 
     private fun report(

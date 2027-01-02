@@ -325,7 +325,7 @@ class ZygiskStartupReadProbeTest {
     }
 
     @Test
-    fun earlyAxisMapsToWarningAndIsolatedAxisStaysDanger() {
+    fun bothStartupReadAxesMapToIndirectWarning() {
         val earlyObservation = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadObservation(
             state = ZygiskStartupReadState.DETECTED,
             trigger = com.eltavine.duckdetector.features.zygisk.domain.ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY,
@@ -348,13 +348,13 @@ class ZygiskStartupReadProbeTest {
             syscrRatio = 37.4,
             detail = "isolated diff",
         )
-        assertEquals(ZygiskMethodOutcome.DETECTED, isolatedObservation.methodResult().outcome)
+        assertEquals(ZygiskMethodOutcome.WARNING, isolatedObservation.methodResult().outcome)
         val isolatedSignal = requireNotNull(isolatedObservation.signalOrNull())
         assertEquals(
-            com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity.DANGER,
+            com.eltavine.duckdetector.features.zygisk.domain.ZygiskSignalSeverity.WARNING,
             isolatedSignal.severity,
         )
-        assertTrue(isolatedSignal.direct)
+        assertFalse(isolatedSignal.direct)
     }
 
     private fun stubBinder(): IBinder = object : IBinder {

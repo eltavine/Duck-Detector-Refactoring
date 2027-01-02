@@ -73,7 +73,7 @@ class ZygiskStartupReadObservationTest {
     }
 
     @Test
-    fun zygiskActiveAndUnloadModeTriggerDanger() {
+    fun zygiskActiveAndUnloadModeTriggerWarning() {
         val active = ZygiskStartupReadObservation.evaluate(
             plain = listOf(
                 StartupReadSample(syscr = 1572, rchar = 6_329_504, pid = 16067),
@@ -87,8 +87,6 @@ class ZygiskStartupReadObservationTest {
         assertEquals(ZygiskStartupReadState.DETECTED, active.state)
         assertEquals(ZygiskStartupReadTrigger.ISOLATED_VS_APP_ZYGOTE, active.trigger)
         assertTrue(active.detected)
-        assertTrue(active.strongDetected)
-        assertFalse(active.warningDetected)
         assertEquals(1530L, active.deltaSyscr)
 
         val unloadMode = ZygiskStartupReadObservation.evaluate(
@@ -103,14 +101,16 @@ class ZygiskStartupReadObservationTest {
         )
         assertEquals(ZygiskStartupReadState.DETECTED, unloadMode.state)
         assertTrue(unloadMode.detected)
-        assertTrue(unloadMode.strongDetected)
 
         val report = ZygiskReport.loading().copy(
             stage = ZygiskStage.READY,
             startupReadDiff = unloadMode,
         )
-        assertEquals(1, report.strongHitCount)
-        assertEquals(DetectorStatus.danger(), report.toDetectorStatus())
+        assertEquals(0, report.strongHitCount)
+        assertEquals(1, report.effectiveHeuristicHitCount)
+        assertEquals(DetectorStatus.warning(), report.toDetectorStatus())
+        assertEquals(DetectorStatus.warning(), report.copy(heuristicHitCount = 1).toDetectorStatus())
+        assertEquals(DetectorStatus.danger(), report.copy(nativeStrongHitCount = 1).toDetectorStatus())
     }
 
     @Test
@@ -157,8 +157,6 @@ class ZygiskStartupReadObservationTest {
         assertEquals(ZygiskStartupReadState.DETECTED, zygiskNext.state)
         assertEquals(ZygiskStartupReadTrigger.ORDINARY_VS_ISOLATED_EARLY, zygiskNext.trigger)
         assertTrue(zygiskNext.detected)
-        assertFalse(zygiskNext.strongDetected)
-        assertTrue(zygiskNext.warningDetected)
         assertEquals(846L, zygiskNext.earlyDeltaReadRes)
         assertEquals(8L, zygiskNext.earlyDeltaSyscr)
 
