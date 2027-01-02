@@ -267,9 +267,12 @@ class DashboardFindingCopyMapperTest {
         assertEquals(
             DashboardLoadingCopy(
                 title = UiText.Message(DashboardCopyKey.LOADING_TITLE),
-                summary = UiText.Message(DashboardCopyKey.LOADING_SUMMARY),
+                summary = UiText.Message(
+                    DashboardCopyKey.LOADING_SUMMARY,
+                    listOf(TextArg.Count(17L), TextArg.Count(22L)),
+                ),
             ),
-            DashboardCopyMapper.loadingCopy(),
+            DashboardCopyMapper.loadingCopy(17, 22),
         )
         assertEquals(
             DashboardDetectorSectionCopy(

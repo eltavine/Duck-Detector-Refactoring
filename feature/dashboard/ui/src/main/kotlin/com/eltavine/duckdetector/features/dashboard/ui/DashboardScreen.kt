@@ -17,6 +17,7 @@
 
 package com.eltavine.duckdetector.features.dashboard.ui
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.consumeWindowInsets
 import io.github.xiaotong6666.uihelper.chrome.hasAdaptiveGlasmioLargeTitle
 import io.github.xiaotong6666.uihelper.chrome.AdaptiveGlasmioLargeTitle
@@ -42,8 +43,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -74,15 +77,14 @@ import com.eltavine.duckdetector.core.ui.components.WrapSafeText
 import com.eltavine.duckdetector.features.dashboard.presentation.copy.DashboardCopyMapper
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardFindingModel
 import com.eltavine.duckdetector.features.dashboard.ui.copy.DashboardOwnedCopy
-import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardOverviewModel
 import com.eltavine.duckdetector.features.dashboard.presentation.model.DashboardUiState
 import com.eltavine.duckdetector.features.dashboard.presentation.model.ScanHistoryCounts
 import io.github.xiaotong6666.uihelper.adaptive.AdaptiveCircularProgressIndicator
 import io.github.xiaotong6666.uihelper.glasmio.GlasmioActivityIndicator
 import io.github.xiaotong6666.uihelper.mode.UiMode
 import io.github.xiaotong6666.uihelper.mode.LocalUiMode
-import io.github.xiaotong6666.uihelper.adaptive.AdaptiveContent
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveContainerContentColor
+import io.github.xiaotong6666.uihelper.adaptive.adaptivePrimaryColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveScrollableOverscrollEffect
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveSecondaryTextColor
 import io.github.xiaotong6666.uihelper.adaptive.adaptiveValue
@@ -182,9 +184,7 @@ fun DashboardScreen(
             }
             item {
                 DashboardSummarySection(
-                    overview = uiState.overview,
-                    findings = uiState.topFindings,
-                    showLoadingOverlay = uiState.isLoading,
+                    uiState = uiState,
                     onExportReport = exportReport,
                     onFindingClick = { finding ->
                         val detectorId = finding.detectorId ?: return@DashboardSummarySection
@@ -259,54 +259,36 @@ private data class DashboardExpansionRequest(
 
 @Composable
 private fun DashboardSummarySection(
-    overview: DashboardOverviewModel,
-    findings: List<DashboardFindingModel>,
-    showLoadingOverlay: Boolean,
+    uiState: DashboardUiState,
     onExportReport: () -> Unit,
     onFindingClick: (DashboardFindingModel) -> Unit,
 ) {
-    if (showLoadingOverlay) {
-        DashboardLoadingOverlay()
+    if (uiState.isLoading) {
+        DashboardLoadingOverlay(completed = uiState.completedCount, total = uiState.cardOrder.size)
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(if (LocalUiMode.current == UiMode.Fluent) 8.dp else 12.dp)) {
-            DashboardOverviewCard(model = overview, onExportReport = onExportReport)
-            DashboardFindingsCard(
-                findings = findings,
-                onFindingClick = onFindingClick,
-            )
+            DashboardOverviewCard(model = uiState.overview, onExportReport = onExportReport)
+            DashboardFindingsCard(findings = uiState.topFindings, onFindingClick = onFindingClick)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DashboardLoadingOverlay(
-    modifier: Modifier = Modifier,
-) {
+private fun DashboardLoadingOverlay(completed: Int, total: Int) {
     DashboardOwnedCopy {
-        val copy = DashboardCopyMapper.loadingCopy()
-        DuckPanel(
-            modifier = modifier,
-            contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 44.dp, bottom = 44.dp),
-        ) {
+        val copy = DashboardCopyMapper.loadingCopy(completed, total)
+        DuckPanel {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 44.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                AdaptiveContent(
-                    miuix = {
-                        // Native MIUIX indeterminate progress: grey track and moving accent arc.
-                        AdaptiveCircularProgressIndicator(size = 48.dp)
-                    },
-                    material = {
-                        when (LocalUiMode.current) {
-                            UiMode.Glasmio -> GlasmioActivityIndicator()
-                            UiMode.Fluent -> AdaptiveCircularProgressIndicator(size = 48.dp)
-                            else -> LoadingIndicator(modifier = Modifier.size(56.dp))
-                        }
-                    },
-                )
+                when (LocalUiMode.current) {
+                    UiMode.Material -> LoadingIndicator(modifier = Modifier.size(56.dp))
+                    UiMode.Glasmio -> GlasmioActivityIndicator()
+                    UiMode.Miuix, UiMode.Fluent -> AdaptiveCircularProgressIndicator(size = 48.dp)
+                }
                 WrapSafeText(
                     text = copy.title.resolve(),
                     modifier = Modifier.padding(top = 6.dp),
@@ -321,6 +303,18 @@ private fun DashboardLoadingOverlay(
                     textAlign = TextAlign.Center,
                 )
             }
+            val fraction by animateFloatAsState(
+                targetValue = completed.toFloat() / total,
+                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+            )
+            val color = adaptivePrimaryColor()
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.fillMaxWidth(),
+                color = color,
+                trackColor = color.copy(alpha = 0.12f),
+                drawStopIndicator = {},
+            )
         }
     }
 }

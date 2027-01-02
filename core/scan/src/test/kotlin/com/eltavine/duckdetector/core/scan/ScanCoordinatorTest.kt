@@ -46,6 +46,11 @@ class ScanCoordinatorTest {
         assertTrue(coordinator.state.value.isLoading)
         assertNull(coordinator.state.value.timeline.durationMillis)
 
+        su.value = summary("su", ready = false)
+        assertEquals(0, coordinator.state.value.readyCount)
+        assertEquals(1, coordinator.state.value.peakReadyCount)
+        su.value = summary("su", ready = true)
+
         clock.elapsed = 2_250
         clock.wall = 1_700_000_000_000
         tee.value = summary("tee", ready = true)
@@ -84,6 +89,7 @@ class ScanCoordinatorTest {
         tee.value = summary("tee", ready = false)
         val restarted = coordinator.state.value.timeline
         assertEquals(2, restarted.session)
+        assertEquals(0, coordinator.state.value.peakReadyCount)
         assertEquals(5_000L, restarted.startedAtElapsedMillis)
         assertNull(restarted.finishedAtElapsedMillis)
         assertNull(restarted.completedAtEpochMillis)

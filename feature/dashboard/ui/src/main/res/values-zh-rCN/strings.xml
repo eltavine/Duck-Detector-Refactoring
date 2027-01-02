@@ -62,7 +62,7 @@ limitations under the License.
     <string name="dashboard_copy_report_save_failed_unknown">保存失败</string>
     <string name="dashboard_copy_build_time_utc">构建时间（UTC）· %1$s</string>
     <string name="dashboard_copy_loading_title">正在执行本地检查</string>
-    <string name="dashboard_copy_loading_summary">检测器卡片完成证据收集后，将显示仪表盘摘要。</string>
+    <string name="dashboard_copy_loading_summary">已完成 %1$s 项检查，共 %2$s 项</string>
     <string name="dashboard_copy_severity_high">高</string>
     <string name="dashboard_copy_severity_medium">中</string>
     <string name="dashboard_copy_severity_check">待检查</string>

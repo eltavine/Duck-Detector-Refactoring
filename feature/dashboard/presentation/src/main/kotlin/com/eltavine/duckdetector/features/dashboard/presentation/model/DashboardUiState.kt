@@ -127,6 +127,7 @@ data class DashboardUiState(
     /** Detector cards in display order: most severe first, then by title. */
     val cardOrder: List<DetectorId>,
     val isLoading: Boolean,
+    val completedCount: Int = 0,
 )
 
 fun buildDashboardOverview(
